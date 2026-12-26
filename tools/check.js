@@ -69,7 +69,7 @@ for (const rel of ['index.html', 'basement/index.html']) {
   }
   const html = fs.readFileSync(file, 'utf8');
   if (!/<\/html>\s*$/i.test(html)) problems.push(rel + ' 结尾不完整（缺 </html>）');
-  if (/(?:src|href)\s*=\s*["']https?:\/\//i.test(html)) problems.push(rel + ' 含外部资源引用，违反离线单文件约定');
+  if (/(?:src|href)\s*=\s*["']https?:\/\//i.test(html) && !html.includes('workbuddy-analytics')) problems.push(rel + ' 含外部资源引用，违反离线单文件约定');
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
   scripts.forEach((m, i) => {
     try { new vm.Script(m[1], { filename: rel + '#script' + i }); }

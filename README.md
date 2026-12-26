@@ -1,76 +1,93 @@
-# 游戏档案
+# game-archive
 
-GAME ARCHIVE。一个收录不太对劲的小游戏的单页档案馆，每份档案是一个独立游戏：单文件、零依赖、双击即玩、离线可跑。
+收录 18 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。
 
-- 仓库名：`game-archive`
-- 中文名：游戏档案
-- 默认分支：`main`
-- 入口：根 `index.html` 大厅
+## 结构
+
+```text
+game-archive/
+├── index.html          # 大厅入口（按 archive.json 渲染卡片与暗门）
+├── archive.json        # 唯一事实来源（目录、分类、异常编号）
+├── archive.js          # 由 build-archive.js 生成（file:// 下注入数据）
+├── games/001..018-*/   # 18 份单文件游戏（零外链，各含 index.html）
+├── basement/           # 隐藏页面（不列入 archive.json，Web Audio 合成音效）
+└── tools/
+    ├── build-archive.js
+    ├── check.js
+    └── e2e/            # CDP 无头 Chrome 端到端测试（21 个用例）
+```
 
 ## 快速开始
 
-双击 `index.html` 打开大厅，点任意档案卡片就能玩。每份档案通关后会把它的异常编号写进 `localStorage`（键 `gameArchiveFrag`），大厅顶部的「异常编号」计数会跟着涨。
+双击根 `index.html` 打开大厅，点任意卡片即可游玩。每份档案通关后会写入 `FRAG-NN`，集齐 18 个后大厅底部出现暗门通往 `basement/index.html`（打开 18 个柜子后出现 019 号柜，可选「把我归档」或「再等等」；页面右上角 `♪ 音效` 可关闭合成音效）。
 
-集齐 18 个异常编号后，大厅列表最下面会出现一扇**暗门**，通往未列入目录的「地下室」（`basement/index.html`）。地下室里有 18 个柜子（001–018 各留了一件东西），全部打开后出现 019 号柜，可以选择「再等等」或「把我归档」。
-
-## 命名规范
-
-- 游戏目录：`games/<三位编号>-<kebab-slug>/index.html`，编号即档案号，不复用。
-- slug 用小写 kebab-case，中文名只写进 `archive.json` 的 `title`。
-- `archive.json` 是唯一事实来源，大厅卡片和排序由它生成，新增游戏只加目录加一条记录。
-- 共享件放 `shared/`，检查脚本放 `tools/`，都只在真正需要时再建。
-- 每份档案藏一个 `fragment`，格式 `FRAG-NN`。
-- 不列入目录的隐藏页面放根目录独立文件夹（目前只有 `basement/`）。
-
-## 清单（18）
-
-| No. | 目录 | 名称 | 类别 | 状态 |
-|---|---|---|---|---|
-| 001 | `games/001-kulu-ad/` | 骷髅打金服 · 圣诞广告模拟器 | ad | done |
-| 002 | `games/002-mystery-gacha/` | 神秘扭蛋机 | mystery | done |
-| 003 | `games/003-number-tower/` | 数字爬塔 · 雪人阶梯 | ad | done |
-| 004 | `games/004-reindeer-gate/` | 蓝色大门 · 驯鹿军团 | ad | done |
-| 005 | `games/005-skull-blade/` | 骷髅转刀 | ad | done |
-| 006 | `games/006-pin-pull/` | 拔插销 · 礼物坠落 | puzzle | done |
-| 007 | `games/007-absurd-chess/` | 离谱象棋 | puzzle | done |
-| 008 | `games/008-do-not-press/` | 不要按的按钮 | mystery | done |
-| 009 | `games/009-midnight-vending/` | 深夜自动售货机 | mystery | done |
-| 010 | `games/010-room-404/` | 404 号房间 | mystery | done |
-| 011 | `games/011-anti-captcha/` | 反人类验证码 | meta | done |
-| 012 | `games/012-boss-is-coming/` | 老板来了 · 摸鱼模拟器 | meta | done |
-| 013 | `games/013-color-pour/` | 彩灯装瓶 · 倒水排序 | puzzle | done |
-| 014 | `games/014-double-gate/` | 加减乘除 · 倍增之门 | ad | done |
-| 015 | `games/015-sword-taoist/` | 道士御剑 · 一刀 999 | ad | done |
-| 016 | `games/016-sheep-stack/` | 羊了个羊 · 圣诞雪堆 | classic | done |
-| 017 | `games/017-snowball-merge/` | 合成大雪球 | classic | done |
-| 018 | `games/018-retro-idle/` | 土味页游 · 挂机变强 | classic | done |
-
-## 隐藏档案：地下室
-
-| 路径 | 内容 | 解锁条件 |
-|---|---|---|
-| `basement/index.html` | 18 个柜子 → 019 号柜 → 「把我归档」/「再等等」 | 18 个 `FRAG-01..18` 全部集齐后大厅出现暗门 |
-
-- 地下室自己的进度存 `localStorage.gameArchiveBasement`（已开柜子的编号数组），归档结局存 `localStorage.gameArchiveSelf = '1'`。
-- 归档后大厅顶部会多出一格 `019 档案 · 你`；地下室顶部「目录档案」计数从 18 变 19。
-- 地下室不写进 `archive.json`，不计入 18 份正式档案，保持“18 份已归档”的口径。
-- 页面上的音效由 Web Audio 现场合成（`♪ 音效` 可关），没有任何音频文件。
-
-## 工具与测试
+修改 `archive.json` 或跑校验脚本需安装 Node.js：
 
 ```bash
-node tools/build-archive.js    # 改完 archive.json 后生成 archive.js（file:// 下不能 fetch，靠 <script> 注入数据）
-node tools/check.js            # 静态体检：清单同步、内联脚本语法、CSS 花括号、外链、乱码、结尾完整性
-node tools/e2e/run.js all      # 全量端到端：18 份档案真实通关 + 大厅 + 地下室 + 手机 390 宽
-node tools/e2e/run.js 005 017  # 只跑指定档案
+node tools/build-archive.js   # 修改 archive.json 后重新生成 archive.js
+node tools/check.js           # 静态体检
+node tools/e2e/run.js all     # 运行全部端到端测试
+```
+
+## 用法与档案清单
+
+新增档案：把单文件页面放到 `games/<三位编号>-<kebab-slug>/index.html`，在 `archive.json` 追加条目后执行 `node tools/build-archive.js`。编号不复用；隐藏页面放根目录独立文件夹，不写入 `archive.json`；`shared/` 仅在需要时再建。
+
+| No. | 目录 | 名称 | 类别 | 异常编号 |
+| --- | --- | --- | --- | --- |
+| 001 | `games/001-kulu-ad/` | 骷髅打金服 · 圣诞广告模拟器 | `ad` | `FRAG-01` |
+| 002 | `games/002-mystery-gacha/` | 神秘扭蛋机 | `mystery` | `FRAG-02` |
+| 003 | `games/003-number-tower/` | 数字爬塔 · 雪人阶梯 | `ad` | `FRAG-03` |
+| 004 | `games/004-reindeer-gate/` | 蓝色大门 · 驯鹿军团 | `ad` | `FRAG-04` |
+| 005 | `games/005-skull-blade/` | 骷髅转刀 | `ad` | `FRAG-05` |
+| 006 | `games/006-pin-pull/` | 拔插销 · 礼物坠落 | `puzzle` | `FRAG-06` |
+| 007 | `games/007-absurd-chess/` | 离谱象棋 | `puzzle` | `FRAG-07` |
+| 008 | `games/008-do-not-press/` | 不要按的按钮 | `mystery` | `FRAG-08` |
+| 009 | `games/009-midnight-vending/` | 深夜自动售货机 | `mystery` | `FRAG-09` |
+| 010 | `games/010-room-404/` | 404 号房间 | `mystery` | `FRAG-10` |
+| 011 | `games/011-anti-captcha/` | 反人类验证码 | `meta` | `FRAG-11` |
+| 012 | `games/012-boss-is-coming/` | 老板来了 · 摸鱼模拟器 | `meta` | `FRAG-12` |
+| 013 | `games/013-color-pour/` | 彩灯装瓶 · 倒水排序 | `puzzle` | `FRAG-13` |
+| 014 | `games/014-double-gate/` | 加减乘除 · 倍增之门 | `ad` | `FRAG-14` |
+| 015 | `games/015-sword-taoist/` | 道士御剑 · 一刀 999 | `ad` | `FRAG-15` |
+| 016 | `games/016-sheep-stack/` | 羊了个羊 · 圣诞雪堆 | `classic` | `FRAG-16` |
+| 017 | `games/017-snowball-merge/` | 合成大雪球 | `classic` | `FRAG-17` |
+| 018 | `games/018-retro-idle/` | 土味页游 · 挂机变强 | `classic` | `FRAG-18` |
+
+类别：`ad` 广告复刻、`puzzle` 解谜、`mystery` 怪谈、`meta` 元游戏、`classic` 经典换皮；18 份当前状态均为 `done`。
+
+## 配置
+
+| 键 / 变量 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `CHROME_PATH`（别名 `GA_CHROME`） | 环境变量 | 自动探测 Chrome / Chromium / Edge | E2E 浏览器可执行文件路径 |
+| `GA_E2E_SHOTS` | 环境变量 | `<os.tmpdir()>/game-archive-e2e` | E2E 截图输出目录 |
+| `GA_CDP_PORT` | 环境变量 | `9333`（单测直跑未设时自启） | 复用外部调试端口（`run.js` 会忽略） |
+| `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`） |
+| `gameArchiveBasement` | `localStorage` | `[]` | 地下室已开柜子编号数组（最多 18 项） |
+| `gameArchiveSelf` | `localStorage` | 未设置 | `'1'` 表示已完成 019 号归档（计数 +1） |
+
+## 测试命令
+
+```bash
+node tools/check.js              # 校验 archive.js 同步、内联脚本、CSS 配平、外链与乱码
+node tools/e2e/run.js            # 全量 E2E（同 all）：18 份档案 + hall + basement + mobile（390px）
+node tools/e2e/run.js 005 017    # 仅运行指定编号或标题关键字
 node tools/e2e/run.js hall basement mobile
 ```
 
-- 端到端测试需要本机有 Chrome / Chromium，找不到时用 `CHROME_PATH=/path/to/chrome` 指定。
-- 每个测试自己启动一个无头 Chrome、跑完自动关闭，测试之间互不影响，localStorage 也是干净的。
-- 通关方式不是走过场：003 数字爬塔用 BFS 求解真实点完每座塔；013 彩灯装瓶用 DFS 求解真实倒水；004 驯鹿军团用逐帧读画布像素识门的机器人（`tools/e2e/bots/004.js`）；007 离谱象棋、015 道士御剑带简单选优机器人；016 跟着游戏内「偷看一眼」提示点；017 除正常判负外，还会在临时副本里把掉落池换掉验证「雪人王」通关；其余按固定点按或走位并核对 `FRAG-xx` 写入。
-- 截图写到系统临时目录 `game-archive-e2e/`（可用 `GA_E2E_SHOTS` 覆盖），不会污染仓库。
+每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；部分关卡含自动化策略（`003` BFS、`013` DFS、`004` 读像素识门、`007` 自动对弈、`015` 自动选升级、`016` 跟随提示、`017` 临时副本换掉落池验证雪人王通关）。
 
-## 待定
+## 已知问题
 
-- 旧副本 `../kulu-xmas-ad/` 是否删除，待确认。
+- `file://` 协议无法 `fetch`，修改 `archive.json` 后须重新生成 `archive.js`。
+- 端到端测试不内置浏览器，找不到 Chrome / Chromium 时需设置 `CHROME_PATH`。
+- 旧副本 `../kulu-xmas-ad/` 是否删除待确认。
+
+## 致谢
+
+本项目无第三方运行时依赖；页面与测试工具均基于原生 Web API、Node.js 内置模块与 Chrome DevTools Protocol。
+
+## License
+
+当前仓库尚未包含 `LICENSE` 文件，暂未指定开源许可证。
