@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>骷髅打金服 · 圣诞广告模拟器 🎄</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{background:#070304}
+body{
+  margin:0;overflow:hidden;background:#12070a;color:#ffe9c4;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC",sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit}
+[hidden]{display:none!important}
+.dim{color:#a98d70;font-size:12px}
+
+#fx{position:fixed;inset:0;z-index:2;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:2800;pointer-events:none;background:#fff;opacity:0;transition:opacity .1s linear}
+
+#app{
+  position:relative;z-index:10;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;
+  background:radial-gradient(110% 62% at 50% -6%,#6a1016 0%,#340a0f 42%,#150608 78%,#0c0406 100%);
+}
+#app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);
+}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 7px;position:relative;z-index:5;flex:0 0 auto}
+.tb-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ad-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:#ffe2b0;border:1px solid rgba(255,220,170,.55);border-radius:4px;padding:1px 5px;letter-spacing:.08em;line-height:1.35}
+.tb-title{font-size:clamp(12.5px,3.3vw,15px);font-weight:800;color:#ffd76a;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #5a0f0f}
+.tb-right{display:flex;gap:6px;flex:0 0 auto}
+.chip{font-size:10.5px;color:#e8c9a0;background:rgba(0,0,0,.38);border:1px solid rgba(255,207,94,.28);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.chip b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.chip.hot b{color:#ff9a8a}
+
+.marquee{flex:0 0 auto;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.38);border-top:1px solid rgba(255,200,100,.18);border-bottom:1px solid rgba(255,200,100,.18);position:relative;z-index:5}
+.mq-track{display:flex;width:max-content;padding:7px 0;font-size:12.5px;color:#ffd996;letter-spacing:.03em;animation:marq 42s linear infinite;will-change:transform}
+.mq-track span{padding-right:2.2em}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+.stage{
+  position:relative;flex:1 1 auto;min-height:210px;width:100%;max-width:980px;margin:0 auto;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 12px 2px;
+}
+.stage::after{
+  content:"";position:absolute;left:8%;right:8%;bottom:4%;height:24%;pointer-events:none;
+  background:radial-gradient(50% 55% at 50% 65%,rgba(255,238,225,.16),rgba(255,238,225,0) 72%);
+  border-radius:50%;
+}
+.beam{
+  position:absolute;left:50%;top:46%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(255,205,110,.11) 14deg,transparent 26deg,transparent 60deg,rgba(255,205,110,.08) 74deg,transparent 88deg,transparent 130deg,rgba(255,205,110,.10) 142deg,transparent 156deg,transparent 200deg,rgba(255,205,110,.09) 214deg,transparent 228deg,transparent 270deg,rgba(255,205,110,.10) 282deg,transparent 296deg,transparent 340deg,rgba(255,205,110,.07) 352deg,transparent 360deg);
+  mix-blend-mode:screen;pointer-events:none;animation:beamSpin 26s linear infinite;
+}
+@keyframes beamSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+.boss{position:relative;z-index:3;width:min(82%,430px);margin-top:4px}
+.boss-name{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#ffd9a0;letter-spacing:.02em;text-shadow:0 1px 0 #300;margin-bottom:4px}
+.boss-name em{font-style:normal;color:#ff8a6a;font-weight:700;font-size:11.5px}
+.hp{position:relative;height:16px;border:2px solid #ffcf5e;border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 18px rgba(255,120,50,.35)}
+.hp i{display:block;height:100%;width:73%;background:linear-gradient(90deg,#ff3b2f,#ff8a3d,#ffd24a);transition:width .6s ease}
+.hp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+
+.skellies{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:clamp(0px,2.6vw,26px);cursor:pointer;padding:4px 0 6px}
+.skel-wrap{
+  width:clamp(84px,19vw,142px);flex:0 0 auto;
+  animation:sway .8s ease-in-out infinite alternate;animation-delay:var(--d,0s);
+  transform-origin:50% 94%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));
+}
+.skel-wrap.s2{width:clamp(98px,22vw,164px)}
+@keyframes sway{from{transform:rotate(-5deg) translateY(2px)}to{transform:rotate(5deg) translateY(-6px)}}
+.skel{display:block;width:100%;height:auto;aspect-ratio:140/212;overflow:visible}
+.skel g{transform-box:view-box;animation-delay:var(--d,0s)}
+.head{transform-origin:70px 102px;animation:headBob .4s ease-in-out infinite alternate}
+.arm-l{transform-origin:49px 112px;animation:armL .4s ease-in-out infinite alternate}
+.arm-r{transform-origin:91px 112px;animation:armR .4s ease-in-out infinite alternate}
+.leg-l{transform-origin:58px 150px;animation:legL .4s ease-in-out infinite alternate}
+.leg-r{transform-origin:82px 150px;animation:legR .4s ease-in-out infinite alternate}
+@keyframes headBob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes armL{from{transform:rotate(-30deg)}to{transform:rotate(46deg)}}
+@keyframes armR{from{transform:rotate(30deg)}to{transform:rotate(-46deg)}}
+@keyframes legL{from{transform:rotate(9deg)}to{transform:rotate(-9deg)}}
+@keyframes legR{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+
+.dmg-layer{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.dmg{position:absolute;font-weight:900;color:#fff3dc;text-shadow:0 2px 0 #5a1010,0 0 14px rgba(255,150,60,.65);white-space:nowrap;animation:dmgUp 1.25s ease-out forwards;pointer-events:none}
+.dmg.loot{color:#ffd75e}
+@keyframes dmgUp{0%{opacity:0;transform:translateY(12px) scale(.7)}14%{opacity:1;transform:translateY(0) scale(1.12)}100%{opacity:0;transform:translateY(-72px) scale(.95)}}
+
+.float-tag{
+  position:absolute;z-index:4;font-size:12px;font-weight:700;color:#ffe7b0;
+  background:rgba(20,6,8,.74);border:1px solid rgba(255,207,94,.45);padding:4px 10px;border-radius:999px;
+  box-shadow:0 0 16px rgba(255,150,50,.25);animation:floatY 2.2s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap;
+}
+.ft1{left:3%;top:38%}
+.ft2{right:3%;top:24%;animation-delay:-.7s}
+.ft3{right:5%;top:58%;animation-delay:-1.3s}
+@keyframes floatY{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+
+.strip{
+  flex:0 0 auto;width:min(960px,calc(100% - 20px));margin:0 auto;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:5;
+}
+.cell{
+  background:linear-gradient(180deg,rgba(64,16,20,.88),rgba(24,8,10,.92));border:1.5px solid rgba(255,207,94,.35);
+  border-radius:12px;padding:7px 8px 8px;text-align:center;box-shadow:inset 0 0 18px rgba(255,150,50,.08);min-width:0;
+}
+.cell label{display:block;font-size:10.5px;color:#c79c69;letter-spacing:.08em;margin-bottom:2px}
+.cell b{display:block;font-size:clamp(13px,3.6vw,18px);color:#ffd76a;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,170,60,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell span{display:block;font-size:10px;color:#a98b6c;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-prog{height:8px;border:1.5px solid rgba(255,207,94,.4);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.4);margin:5px 0 4px}
+.mini-prog i{display:block;height:100%;width:99.9%;background:linear-gradient(90deg,#ff9a1f,#ffe08a)}
+
+.cta{flex:0 0 auto;display:flex;justify-content:center;padding:10px 16px 9px;position:relative;z-index:5}
+.start-btn{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;cursor:pointer;
+  padding:13px 44px 11px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#ffe680 0%,#ffb42b 55%,#ff8a1a 100%);color:#4a1404;font-weight:900;
+  box-shadow:0 6px 0 #a35404,0 0 44px rgba(255,170,50,.55),inset 0 2px 0 rgba(255,255,255,.55);
+  animation:ctaPulse 1.15s ease-in-out infinite;
+}
+.start-btn:active{transform:translateY(4px)}
+.sb-main{font-size:clamp(22px,5.6vw,30px);letter-spacing:.16em;text-shadow:0 2px 0 rgba(255,255,255,.45);line-height:1.15}
+.sb-sub{font-size:11px;font-weight:700;letter-spacing:.01em;color:#7a3206;opacity:.92}
+.sb-shine{
+  position:absolute;top:-40%;left:-40%;width:34%;height:180%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+  transform:rotate(18deg);animation:shine 2.4s ease-in-out infinite;
+}
+@keyframes shine{0%{left:-40%}55%,100%{left:140%}}
+@keyframes ctaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+
+.fineprint{flex:0 0 auto;padding:6px 16px 34px;text-align:center;font-size:10px;line-height:1.6;color:#8f7458;letter-spacing:.02em;position:relative;z-index:5}
+.fineprint span{display:block}
+.fp-2{color:#a8886a}
+
+#tinyClose{
+  position:fixed;right:16px;bottom:12px;z-index:900;cursor:pointer;
+  font-size:10px;line-height:1;letter-spacing:.05em;color:rgba(255,235,210,.30);
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,235,210,.16);border-radius:4px;padding:4px 7px;
+  transition:left .16s ease,top .16s ease,right .16s ease,bottom .16s ease,color .2s,border-color .2s;
+}
+#tinyClose.tired{color:#ffd76a;border-color:rgba(255,215,106,.75);animation:pulseGold 1s ease-in-out infinite alternate}
+@keyframes pulseGold{from{box-shadow:0 0 0 rgba(255,200,80,0)}to{box-shadow:0 0 16px rgba(255,200,80,.75)}}
+
+#muteBtn{
+  position:fixed;left:12px;bottom:10px;z-index:2700;cursor:pointer;
+  font-size:11px;line-height:1;letter-spacing:.04em;color:#ffe0ad;
+  background:rgba(10,4,6,.72);border:1px solid rgba(255,207,94,.4);border-radius:999px;padding:6px 10px;
+}
+#muteBtn:active{transform:scale(.96)}
+
+#toastRoot{
+  position:fixed;left:50%;top:9vh;transform:translateX(-50%);z-index:2000;width:min(92vw,460px);
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
+}
+.toast{
+  max-width:100%;background:rgba(20,8,10,.95);border:1.5px solid #ffcf5e;color:#ffe9c4;
+  padding:9px 16px;border-radius:999px;font-size:13px;line-height:1.45;text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,.55),0 0 20px rgba(255,170,50,.2);
+  animation:toastIn .25s ease-out both,toastOut .35s ease-in var(--hold,2.4s) forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.96)}}
+
+#popupRoot{position:fixed;inset:0;z-index:500;pointer-events:none}
+.popup{
+  position:fixed;left:50%;top:50%;width:min(90vw,430px);max-height:88vh;display:flex;flex-direction:column;
+  transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px))) rotate(var(--rot,0deg));
+  background:linear-gradient(180deg,#261018,#150a0f);border:3px solid #ffcf5e;border-radius:18px;
+  box-shadow:0 0 0 3px #6b1a10,0 22px 60px rgba(0,0,0,.65),0 0 44px rgba(255,180,60,.28);
+  color:#ffe9c4;overflow:hidden;pointer-events:auto;
+  animation:popIn .3s cubic-bezier(.2,1.4,.4,1) both;
+}
+.popup.shake{animation:shake .36s ease-in-out}
+.popup.out{animation:popOut .24s ease-in forwards}
+@keyframes popIn{
+  from{opacity:0;transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px) + 26px)) scale(.72) rotate(var(--rot,0deg))}
+  to{opacity:1;transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px))) scale(1) rotate(var(--rot,0deg))}
+}
+@keyframes popOut{
+  from{opacity:1;transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px))) scale(1) rotate(var(--rot,0deg))}
+  to{opacity:0;transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px) + 30px)) scale(.8) rotate(var(--rot,0deg))}
+}
+@keyframes shake{
+  0%,100%{transform:translate(calc(-50% + var(--ox,0px)),calc(-50% + var(--oy,0px))) rotate(var(--rot,0deg))}
+  20%{transform:translate(calc(-50% + var(--ox,0px) - 8px),calc(-50% + var(--oy,0px))) rotate(calc(var(--rot,0deg) - 1deg))}
+  40%{transform:translate(calc(-50% + var(--ox,0px) + 8px),calc(-50% + var(--oy,0px))) rotate(calc(var(--rot,0deg) + 1deg))}
+  60%{transform:translate(calc(-50% + var(--ox,0px) - 5px),calc(-50% + var(--oy,0px))) rotate(var(--rot,0deg))}
+  80%{transform:translate(calc(-50% + var(--ox,0px) + 5px),calc(-50% + var(--oy,0px))) rotate(var(--rot,0deg))}
+}
+.p-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:0 0 auto;
+  background:linear-gradient(90deg,#b3161a,#7a0e1c);border-bottom:2px solid rgba(255,207,94,.45);
+  padding:10px 10px 10px 14px;
+}
+.p-title{font-size:14.5px;font-weight:800;color:#ffe08a;letter-spacing:.02em;line-height:1.4;text-shadow:0 1px 0 #4a0505}
+.p-x{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,224,160,.55);
+  background:rgba(0,0,0,.3);color:#ffe8c2;font-size:13px;line-height:1;cursor:pointer;padding:0;margin-top:-1px;
+}
+.p-x.tiny{width:15px;height:15px;font-size:9.5px;opacity:.62}
+.p-x:active{transform:scale(.9)}
+.p-body{padding:14px 16px 16px;font-size:14px;line-height:1.65;text-align:center;overflow-y:auto}
+.p-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.p-btns.col{flex-direction:column;align-items:stretch}
+.btn{
+  cursor:pointer;border:2px solid #ffcf5e;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;
+  color:#ffe9c4;background:linear-gradient(180deg,#3a1a1a,#221010);transition:transform .08s ease;line-height:1.3;
+}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{
+  background:linear-gradient(180deg,#ffcf5e,#ff9a1f);color:#3a1405;border-color:#ffe6a8;
+  box-shadow:0 4px 0 #a85a00,0 0 24px rgba(255,180,60,.45);
+}
+.btn.ghost{border-color:rgba(255,207,94,.32);color:#d8b98a;background:rgba(255,255,255,.03);font-weight:600}
+.btn.big{font-size:17px;padding:13px 18px;letter-spacing:.08em}
+
+.pay-line{display:flex;gap:10px;justify-content:center;align-items:baseline}
+.pay-old{font-size:14px;color:#b99a78;text-decoration:line-through}
+.pay-now{font-size:30px;font-weight:900;color:#ffe08a;text-shadow:0 0 18px rgba(255,180,60,.6)}
+.pay-gift{margin-top:10px;font-size:14px;color:#ffd9a0;line-height:1.65}
+.pay-count{margin-top:8px;font-size:11.5px;color:#a98d70}
+.pay-count b{color:#ffd76a}
+
+.cap-tip{font-size:14px}
+.cap-tip span{font-size:11.5px;color:#a98d70}
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}
+.cap-tile{
+  font-size:30px;line-height:1.25;padding:6px 0;border-radius:12px;cursor:pointer;
+  border:2px solid rgba(255,207,94,.26);background:rgba(255,255,255,.04);transition:transform .08s ease;
+}
+.cap-tile:active{transform:scale(.94)}
+.cap-tile.sel{border-color:#6be08a;background:rgba(80,220,130,.18);box-shadow:0 0 16px rgba(80,220,130,.35)}
+.oktxt{color:#7ef29b}
+
+.idle-timer{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-bottom:6px}
+.idle-timer b{font-size:34px;letter-spacing:.04em;color:#ffd76a;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(255,170,60,.5)}
+.idle-timer span{color:#a98d70;font-size:13px}
+.idle-bar{height:10px;border:2px solid rgba(255,207,94,.5);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.45)}
+.idle-bar i{display:block;height:100%;width:96%;background:linear-gradient(90deg,#ff9a1f,#ffe08a);transition:width .4s ease}
+.idle-tip{margin-top:8px;font-size:11.5px;color:#b39574}
+.idle-giveup{margin-top:10px;font-size:11.5px;color:#c9a67e;border-bottom:1px dashed #8a6f55;cursor:pointer;display:inline-block;padding-bottom:1px}
+.popup.nearly .idle-timer b{color:#7ef29b;animation:blink .3s steps(2) infinite}
+
+.rc-text{font-size:14px;line-height:1.7}
+.rc-bar{height:10px;border:2px solid rgba(255,207,94,.45);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.45);margin:10px 0 6px}
+.rc-bar i{display:block;width:30%;height:100%;background:linear-gradient(90deg,transparent,#ffd76a,#ff9a1f);animation:rcRun 1.15s ease-in-out infinite alternate}
+@keyframes rcRun{from{margin-left:0}to{margin-left:70%}}
+.rc-sub{font-size:11.5px;color:#a98d70}
+.cl-body{font-size:14px;line-height:1.7}
+.fin-body{font-size:14px;line-height:1.75}
+
+#loading{
+  position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(80% 60% at 50% 30%,#3a0a10,#0b0406 72%);transition:opacity .5s ease,visibility .5s;
+}
+#loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+.load-box{width:min(88vw,420px);text-align:center}
+.load-logo{font-size:clamp(24px,6.4vw,36px);font-weight:900;letter-spacing:.12em;color:#ffd76a;text-shadow:0 0 30px rgba(255,170,50,.55),0 4px 0 #6d1a12}
+.load-sub{margin-top:8px;font-size:12.5px;color:#e3b98b;letter-spacing:.08em}
+.load-bar{height:14px;margin:22px 0 10px;border:2px solid rgba(255,207,94,.6);border-radius:999px;background:rgba(0,0,0,.5);overflow:hidden}
+.load-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a1f,#ffe08a,#ff9a1f);background-size:200% 100%;animation:barShift 1s linear infinite;transition:width .18s ease}
+@keyframes barShift{to{background-position:-200% 0}}
+.load-status{font-size:13px;color:#ffd9a0;min-height:1.5em}
+.load-hint{margin-top:16px;font-size:12px;color:#b98f66;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+
+#fakeLoad{
+  position:fixed;inset:0;z-index:2500;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;padding:24px;background:#070304;
+}
+#fakeLoad.show{display:flex}
+#fakeLoad.glitch{animation:glitch .3s steps(2) 3}
+.fl-title{font-size:18px;letter-spacing:.16em;color:#ffe0a6}
+.fl-bar{width:min(78vw,360px);height:12px;border:2px solid rgba(255,207,94,.55);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.5)}
+.fl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a1f,#ffe08a);transition:width .28s ease}
+.fl-step{font-size:13px;color:#d8b98a;min-height:1.7em;letter-spacing:.05em;line-height:1.6}
+.fl-step .warn{color:#ff8a6a;letter-spacing:.02em}
+
+#ending{position:fixed;inset:0;z-index:2600;display:none;background:#070304;color:#ffe9c4;overflow:hidden}
+#ending.show{display:block}
+#ending::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 42%,rgba(92,16,20,.55),transparent 72%)}
+.end-intro{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.end-intro.show{opacity:1}
+.end-intro-title{font-size:clamp(26px,6.4vw,46px);font-weight:900;letter-spacing:.2em;color:#f3e7d3;animation:flick .9s steps(2) infinite alternate;text-shadow:0 0 30px rgba(255,255,255,.15)}
+.end-intro-sub{margin-top:14px;font-size:14px;color:#a58b6e;letter-spacing:.08em;line-height:1.8;max-width:84vw}
+.dots i{display:inline-block;font-style:normal;animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes flick{from{opacity:.86;transform:translateY(0)}to{opacity:1;transform:translateY(-2px)}}
+
+.end-main{position:absolute;inset:0;display:none;overflow-y:auto;padding:14px 12px}
+.end-main.show{display:flex}
+.end-inner{margin:auto;display:flex;flex-direction:column;align-items:center;gap:13px;width:100%;padding:8px 0}
+.end-head{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:#e7c893;letter-spacing:.04em}
+.end-head b{color:#ffd76a}
+.end-hint{color:#b08c5f;font-size:11.5px}
+.end-nest{width:min(92vw,560px)}
+.end-nest.glitch{animation:glitch .36s steps(2) 2}
+@keyframes glitch{
+  0%{transform:translate(0);filter:none}
+  20%{transform:translate(-4px,1px) skewX(1.2deg);filter:hue-rotate(40deg) saturate(1.6)}
+  40%{transform:translate(3px,-2px);filter:invert(.08)}
+  60%{transform:translate(-2px,1px) skewX(-1.2deg);filter:hue-rotate(-30deg)}
+  100%{transform:translate(0);filter:none}
+}
+.layer{
+  position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;
+  border:2.5px solid rgba(255,207,94,.5);border-radius:16px;padding:calc(11px * var(--k,1)) calc(10px * var(--k,1));
+  background:radial-gradient(70% 80% at 50% 24%,rgba(118,20,26,.82),rgba(22,8,10,.96));
+  box-shadow:inset 0 0 40px rgba(255,150,50,.07);
+}
+.layer-inner{width:90%;display:flex;justify-content:center}
+.layer.deepest{
+  border-color:#ffd76a;
+  box-shadow:0 0 0 2px rgba(255,150,50,.35),0 0 34px rgba(255,170,50,.45),inset 0 0 28px rgba(255,150,50,.15);
+  animation:layerPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes layerPulse{
+  from{box-shadow:0 0 0 2px rgba(255,150,50,.3),0 0 22px rgba(255,170,50,.35),inset 0 0 24px rgba(255,150,50,.12)}
+  to{box-shadow:0 0 0 2px rgba(255,150,50,.5),0 0 44px rgba(255,170,50,.6),inset 0 0 30px rgba(255,150,50,.2)}
+}
+.layer-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 2px}
+.layer-tag{
+  color:#ffcf7a;letter-spacing:.04em;white-space:nowrap;
+  font-size:calc(11px * var(--k,1) + 1px);
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,207,94,.4);padding:1px 8px;border-radius:999px;
+}
+.layer.deepest .layer-tag{color:#ffe9c4;border-color:#ffd76a;font-weight:800}
+.here{font-size:calc(10px * var(--k,1) + 1px);color:#ffe9c4;font-weight:700;white-space:nowrap;animation:blink 1s steps(2) infinite}
+.layer-stage{
+  font-size:calc(32px * var(--k,1));letter-spacing:.3em;line-height:1.15;white-space:nowrap;
+  filter:drop-shadow(0 0 8px rgba(255,160,60,.5));
+  animation:miniDance .4s ease-in-out infinite alternate;
+}
+@keyframes miniDance{from{transform:rotate(-4deg) translateY(1px)}to{transform:rotate(4deg) translateY(-3px)}}
+.layer-marq{
+  max-width:100%;font-size:calc(10.5px * max(var(--k,1),.72));color:#f6c98a;background:rgba(0,0,0,.4);
+  padding:2px 10px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.end-copy{max-width:560px;text-align:center;font-size:14px;line-height:1.75;color:#ffe1ad;margin:0;min-height:3em;text-shadow:0 0 16px rgba(255,170,60,.25)}
+.end-next{font-size:16px;padding:12px 26px;letter-spacing:.08em}
+
+.end-final{
+  position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:10px;padding:28px 20px;overflow-y:auto;background:rgba(6,2,3,.93);
+}
+.end-final.show{display:flex;animation:fadeUp .4s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.end-final-kicker{font-size:11.5px;letter-spacing:.4em;color:#ffb347;border:1px solid rgba(255,180,70,.5);padding:4px 10px 4px 14px;border-radius:999px}
+.end-final h2{font-size:clamp(22px,5.8vw,40px);margin:8px 0 2px;color:#ffd76a;letter-spacing:.04em;text-shadow:0 0 26px rgba(255,170,50,.45);line-height:1.35}
+.end-final p{margin:0;font-size:14px;line-height:1.85;color:#e8cfa8;max-width:520px}
+.end-xmas{font-size:16px;letter-spacing:.3em;color:#ffdca0;margin-top:4px}
+.end-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.end-sponsor{font-size:11px;color:#8f7458;margin-top:8px;letter-spacing:.05em;line-height:1.6}
+
+@media (max-width:760px){
+  .float-tag{display:none}
+}
+@media (max-width:520px){
+  .chip.hot{display:none}
+  .fineprint{padding:5px 12px 10px;font-size:9.5px}
+}
+@media (max-height:600px){
+  .fineprint{display:none}
+  .stage{min-height:180px}
+}
+
+</style>
+</head>
+
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="ad-tag">广告</span>
+      <span class="tb-title">💀 骷髅打金服 · 圣诞限定服</span>
+    </div>
+    <div class="tb-right">
+      <span class="chip">在线 <b id="onlineNum">99,999</b></span>
+      <span class="chip hot">今日新服 <b>12/25</b></span>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="mq-track" id="mqTrack"></div></div>
+
+  <main class="stage" id="stage">
+    <div class="beam" aria-hidden="true"></div>
+
+    <div class="boss">
+      <div class="boss-name"><span>👹 圣诞老人 · 跑路形态</span><em>Lv.9999</em></div>
+      <div class="hp"><i id="hpBar"></i><span id="hpText">73%</span></div>
+    </div>
+
+    <div class="skellies" id="skellies" title="点我试试？"></div>
+
+    <div class="dmg-layer" id="dmgLayer" aria-hidden="true"></div>
+
+    <div class="float-tag ft1">💰 打金 +8888/秒</div>
+    <div class="float-tag ft2">⚔️ 攻速 +666%</div>
+    <div class="float-tag ft3">💥 爆率 +999%</div>
+  </main>
+
+  <section class="strip">
+    <div class="cell"><label>挂机收益</label><b id="ingotNum">0</b><span>元宝 / 秒</span></div>
+    <div class="cell"><label>已挂机</label><b id="idleClock">18:59:30</b><span>圣诞夜不打烊</span></div>
+    <div class="cell"><label>提现进度</label><div class="mini-prog"><i id="progBar"></i></div><span>99.9%（永远差 0.1%）</span></div>
+  </section>
+
+  <div class="cta">
+    <button id="startBtn" class="start-btn" type="button">
+      <span class="sb-shine" aria-hidden="true"></span>
+      <span class="sb-main" id="sbMain">开 始 游 戏</span>
+      <span class="sb-sub" id="sbSub">上线送圣诞神装 · 挂机也能变强（骗你的）</span>
+    </button>
+  </div>
+
+  <div class="fineprint">
+    <span>* 本页面为整活向广告模拟器：游戏、充值、爆装、提现均为气氛组演出，不收集任何数据，也不会真的扣款。</span>
+    <span class="fp-2">广告审核编号 XMAS-2026-1225 · 如果找不到关闭按钮，请仔细看看屏幕角落</span>
+  </div>
+</div>
+
+<button id="tinyClose" type="button" aria-label="关闭广告">关闭广告 ×</button>
+<button id="muteBtn" type="button" aria-label="切换背景音乐">🔊 BGM</button>
+
+<div id="popupRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<div id="loading">
+  <div class="load-box">
+    <div class="load-logo">💀 骷髅打金服 💀</div>
+    <div class="load-sub">圣诞限定 · 全服唯一 · 不肝不氪（才怪）</div>
+    <div class="load-bar"><i id="loadBar"></i></div>
+    <div class="load-status" id="loadStatus">正在加载骷髅…</div>
+    <div class="load-hint">🎵 点一下屏幕任意处，开启土味 BGM</div>
+  </div>
+</div>
+
+<div id="fakeLoad">
+  <div class="fl-title">正在进入游戏…</div>
+  <div class="fl-bar"><i id="flBar"></i></div>
+  <div class="fl-step" id="flStep">正在加载骷髅…</div>
+</div>
+<div id="ending" aria-hidden="true">
+  <div class="end-intro" id="endIntro">
+    <div class="end-intro-title" id="endIntroTitle">广告已关闭</div>
+    <div class="end-intro-sub" id="endIntroSub">正在返回游戏<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+  </div>
+  <div class="end-main" id="endMain">
+    <div class="end-inner">
+      <div class="end-head">
+        <span class="ad-tag">广告</span>
+        <span>骷髅打金服 · 圣诞限定版 · <b id="layerLabel">第 2 层</b></span>
+        <span class="end-hint">请欣赏：下一层广告</span>
+      </div>
+      <div class="end-nest" id="endNest"></div>
+      <p class="end-copy" id="endCopy"></p>
+      <button class="btn primary end-next" id="endNext" type="button">关闭这一层广告</button>
+    </div>
+  </div>
+  <div class="end-final" id="endFinal">
+    <div class="end-final-kicker">隐藏结局达成</div>
+    <h2>其实，这只是下一层广告。</h2>
+    <p>你以为是关闭广告的地方，其实是广告的封面。<br>广告的尽头没有游戏，只有下一层广告。</p>
+    <div class="end-xmas">🎄 圣诞快乐 🎄</div>
+    <div class="end-btns">
+      <button class="btn primary" id="endAgain" type="button">再进一层</button>
+      <button class="btn" id="endRestart" type="button">从头看一遍</button>
+    </div>
+    <div class="end-sponsor">本广告的广告位正在招商中 · 招商热线：请问圣诞老人</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var pick = function (arr) { return arr[(Math.random() * arr.length) | 0]; };
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+
+  /* ---------- state ---------- */
+  var endingStarted = false;
+  var chainStep = 0;
+  var dmgTimer = null;
+  var popZ = 500;
+
+  /* ---------- audio (8-bit synth, no external files) ---------- */
+  var Snd = (function () {
+    var ac = null, master = null, filt = null, muted = false, loopTimer = null, nextT = 0;
+    var EIGHTH = 0.2;
+    var F = { G2: 98.0, C3: 130.81, F3: 174.61, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, C5: 523.25 };
+    /* 32 eighths total: 4 bars x 8 (Jingle Bells, public domain, chiptune) */
+    var MELODY = [
+      ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['E4', 1], ['E4', 2],
+      ['E4', 1], ['G4', 1], ['C4', 1], ['D4', 1], ['E4', 4],
+      ['F4', 1], ['F4', 1], ['F4', 1], ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
+      ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 1], ['G4', 1], ['G4', 2]
+    ];
+    var BASS = [
+      ['C3', 2], ['C3', 2], ['G2', 2], ['G2', 2],
+      ['C3', 2], ['C3', 2], ['G2', 2], ['G2', 2],
+      ['F3', 2], ['F3', 2], ['C3', 2], ['C3', 2],
+      ['C3', 2], ['C3', 2], ['G2', 2], ['G2', 2]
+    ];
+
+    function tone(freq, t, dur, type, vol) {
+      if (!ac || !filt) return;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.03, dur));
+      o.connect(g); g.connect(filt);
+      o.start(t); o.stop(t + dur + 0.04);
+    }
+
+    function blip(freq, dur, type, vol, to) {
+      if (!ac || !filt) return;
+      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+      var t = ac.currentTime + 0.001;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(filt);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+
+    function cycle(t0) {
+      var t = t0, i;
+      for (i = 0; i < MELODY.length; i++) {
+        tone(F[MELODY[i][0]], t, MELODY[i][1] * EIGHTH * 0.9, 'square', 0.24);
+        t += MELODY[i][1] * EIGHTH;
+      }
+      var bt = t0;
+      for (i = 0; i < BASS.length; i++) {
+        tone(F[BASS[i][0]], bt, BASS[i][1] * EIGHTH * 0.85, 'triangle', 0.4);
+        bt += BASS[i][1] * EIGHTH;
+      }
+      for (i = 0; i < 32; i++) {
+        tone(i % 2 === 0 ? 1568 : 2093, t0 + i * EIGHTH, 0.028, 'square', i % 2 === 0 ? 0.045 : 0.028);
+      }
+    }
+
+    function pump() {
+      if (!ac) return;
+      while (nextT < ac.currentTime + 0.7) { cycle(nextT); nextT += 32 * EIGHTH; }
+    }
+
+    function startLoop() {
+      if (!ac) return;
+      nextT = ac.currentTime + 0.12;
+      pump();
+      if (loopTimer) clearInterval(loopTimer);
+      loopTimer = setInterval(pump, 220);
+    }
+
+    function ensure() {
+      if (ac) { if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} } return true; }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { ac = new AC(); } catch (e) { return false; }
+      master = ac.createGain();
+      master.gain.value = muted ? 0 : 0.15;
+      filt = ac.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 18000;
+      filt.Q.value = 0.6;
+      filt.connect(master);
+      master.connect(ac.destination);
+      startLoop();
+      return true;
+    }
+
+    return {
+      unlock: ensure,
+      click: function () { blip(620, 0.06, 'square', 0.2, 920); },
+      open: function () { blip(260, 0.14, 'sawtooth', 0.15, 520); },
+      close: function () { blip(320, 0.1, 'triangle', 0.18, 140); },
+      deny: function () { blip(180, 0.16, 'square', 0.2, 95); },
+      coin: function () { blip(988, 0.07, 'square', 0.2); setTimeout(function () { blip(1319, 0.16, 'square', 0.2); }, 70); },
+      win: function () {
+        [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { blip(f, 0.15, 'square', 0.2); }, i * 85); });
+      },
+      boom: function () { blip(110, 0.32, 'sawtooth', 0.26, 34); },
+      glitch: function () {
+        [0, 60, 120, 180, 240].forEach(function (d) {
+          setTimeout(function () { blip(rand(90, 1200), 0.05, 'sawtooth', 0.15, rand(60, 320)); }, d);
+        });
+      },
+      muffle: function (on) {
+        if (!ac || !filt) return;
+        var t = ac.currentTime;
+        filt.frequency.cancelScheduledValues(t);
+        filt.frequency.setTargetAtTime(on ? 420 : 18000, t, 0.08);
+      },
+      toggle: function () {
+        muted = !muted;
+        if (master && ac) master.gain.setTargetAtTime(muted ? 0 : 0.15, ac.currentTime, 0.02);
+        return muted;
+      }
+    };
+  })();
+
+  /* ---------- canvas fx: snow + gold ---------- */
+  var cv = $('#fx');
+  var gx = cv.getContext('2d');
+  var CW = 0, CH = 0;
+  var flakes = [], coins = [], bursts = [];
+
+  function resizeFx() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    CW = window.innerWidth; CH = window.innerHeight;
+    cv.width = Math.floor(CW * dpr); cv.height = Math.floor(CH * dpr);
+    cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+    gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (flakes.length === 0) {
+      var i;
+      for (i = 0; i < 110; i++) {
+        flakes.push({ x: Math.random() * CW, y: Math.random() * CH, r: rand(1.2, 3.4), s: rand(0.25, 0.9), dr: rand(-0.3, 0.3), ph: rand(0, 6.28), a: rand(0.35, 0.85) });
+      }
+      for (i = 0; i < 14; i++) {
+        coins.push({ x: Math.random() * CW, y: Math.random() * CH, s: rand(5, 9), vy: rand(0.6, 1.5), rot: rand(0, 6.28), vr: rand(-0.04, 0.04) });
+      }
+    }
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function goldBurst(x, y, n) {
+    n = n || 24;
+    for (var i = 0; i < n; i++) {
+      var a = rand(0, Math.PI * 2), v = rand(2, 9);
+      bursts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, rot: rand(0, 6.28), vr: rand(-0.3, 0.3), life: 1, s: rand(4, 8) });
+    }
+  }
+
+  function drawDiamond(x, y, s, rot, color, alpha) {
+    gx.save();
+    gx.translate(x, y);
+    gx.rotate(rot);
+    gx.globalAlpha = alpha;
+    gx.fillStyle = color;
+    gx.beginPath();
+    gx.moveTo(0, -s); gx.lineTo(s * 0.72, 0); gx.lineTo(0, s); gx.lineTo(-s * 0.72, 0);
+    gx.closePath(); gx.fill();
+    gx.fillStyle = 'rgba(255,255,255,.55)';
+    gx.beginPath();
+    gx.moveTo(0, -s); gx.lineTo(s * 0.3, -s * 0.1); gx.lineTo(0, 0); gx.lineTo(-s * 0.3, -s * 0.1);
+    gx.closePath(); gx.fill();
+    gx.restore();
+  }
+
+  function frame(t) {
+    gx.clearRect(0, 0, CW, CH);
+    var i, f, c, p;
+    gx.fillStyle = '#ffffff';
+    for (i = 0; i < flakes.length; i++) {
+      f = flakes[i];
+      f.y += f.s; f.x += f.dr + Math.sin(t / 1400 + f.ph) * 0.35;
+      if (f.y > CH + 6) { f.y = -6; f.x = Math.random() * CW; }
+      if (f.x < -6) f.x = CW + 6; else if (f.x > CW + 6) f.x = -6;
+      gx.globalAlpha = f.a;
+      gx.beginPath(); gx.arc(f.x, f.y, f.r, 0, 6.283); gx.fill();
+    }
+    gx.globalAlpha = 1;
+    for (i = 0; i < coins.length; i++) {
+      c = coins[i];
+      c.y += c.vy; c.rot += c.vr;
+      if (c.y > CH + 14) { c.y = -14; c.x = Math.random() * CW; }
+      drawDiamond(c.x, c.y, c.s, c.rot, '#ffd24a', 0.55);
+    }
+    for (i = bursts.length - 1; i >= 0; i--) {
+      p = bursts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.992; p.rot += p.vr; p.life -= 0.016;
+      if (p.life <= 0 || p.y > CH + 30) { bursts.splice(i, 1); continue; }
+      drawDiamond(p.x, p.y, p.s, p.rot, '#ffe08a', Math.min(1, p.life * 1.4));
+    }
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+
+  /* ---------- flash / toast / shake ---------- */
+  function flash(alpha) {
+    var f = $('#flash');
+    f.style.opacity = String(alpha || 0.7);
+    setTimeout(function () { f.style.opacity = '0'; }, 120);
+  }
+
+  function toast(msg, hold) {
+    var root = $('#toastRoot');
+    while (root.children.length >= 3) root.removeChild(root.firstChild);
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    if (hold) el.style.setProperty('--hold', hold + 's');
+    root.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, (hold || 2.4) * 1000 + 420);
+  }
+
+  function shake(el, ms) {
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    setTimeout(function () { el.classList.remove('shake'); }, ms || 380);
+  }
+
+  /* ---------- marquee ---------- */
+  var MARQ = [
+    '🎄 圣诞限定服 12/25 00:00 火爆开启',
+    '💀 开局三只骷髅，装备全靠爆',
+    '📢 恭喜【欧尼酱】爆出【传说·拐棍糖 +15】',
+    '🔥 攻速 +666% 爆率 +999% 打金效率 ×888',
+    '🎅 圣诞老人连夜跑路，只因爆率太高',
+    '💰 昨日回收：圣诞袜 ×9999 只',
+    '⏳ 挂机 3 分钟 = 领圣诞神装（大概）',
+    '🏆 在线人数 99,999+，其余都是机器人'
+  ];
+
+  /* ---------- skeleton svg ---------- */
+  var SKEL_SVG = '<svg class="skel" viewBox="0 0 140 212" aria-hidden="true">'
+    + '<g class="leg leg-l">'
+    + '<path d="M58 150 L46 184 L40 198" fill="none" stroke="#f7ecd7" stroke-width="11" stroke-linecap="round"/>'
+    + '<circle cx="46" cy="184" r="5.5" fill="#f7ecd7" stroke="#2a1708" stroke-width="2.5"/>'
+    + '<path d="M33 202 h14" fill="none" stroke="#f7ecd7" stroke-width="9" stroke-linecap="round"/>'
+    + '</g>'
+    + '<g class="leg leg-r">'
+    + '<path d="M82 150 L94 184 L100 198" fill="none" stroke="#f7ecd7" stroke-width="11" stroke-linecap="round"/>'
+    + '<circle cx="94" cy="184" r="5.5" fill="#f7ecd7" stroke="#2a1708" stroke-width="2.5"/>'
+    + '<path d="M93 202 h14" fill="none" stroke="#f7ecd7" stroke-width="9" stroke-linecap="round"/>'
+    + '</g>'
+    + '<path d="M52 138 h36 v14 a7 7 0 0 1 -7 7 h-22 a7 7 0 0 1 -7 -7 z" fill="#f7ecd7" stroke="#2a1708" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<g class="torso">'
+    + '<rect x="65" y="102" width="10" height="44" rx="4" fill="#f7ecd7" stroke="#2a1708" stroke-width="2.8"/>'
+    + '<path d="M44 110 q26 -12 52 0 v16 q-10 10 -26 10 q-16 0 -26 -10 z" fill="#f7ecd7" stroke="#2a1708" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<path d="M55 114 q15 -4 30 0 M55 121 q15 -4 30 0 M57 128 q13 -3 26 0" fill="none" stroke="#2a1708" stroke-width="2.2" stroke-linecap="round"/>'
+    + '</g>'
+    + '<g class="arm arm-l">'
+    + '<path d="M49 112 L28 146 L23 186" fill="none" stroke="#f7ecd7" stroke-width="11" stroke-linecap="round"/>'
+    + '<circle cx="28" cy="146" r="5.5" fill="#f7ecd7" stroke="#2a1708" stroke-width="2.5"/>'
+    + '</g>'
+    + '<g class="arm arm-r">'
+    + '<path d="M91 112 L112 146 L117 186" fill="none" stroke="#f7ecd7" stroke-width="11" stroke-linecap="round"/>'
+    + '<circle cx="112" cy="146" r="5.5" fill="#f7ecd7" stroke="#2a1708" stroke-width="2.5"/>'
+    + '</g>'
+    + '<g class="head">'
+    + '<ellipse cx="70" cy="62" rx="27" ry="24" fill="#f7ecd7" stroke="#2a1708" stroke-width="3.4"/>'
+    + '<path d="M55 80 h30 v14 a8 8 0 0 1 -8 8 h-14 a8 8 0 0 1 -8 -8 z" fill="#f7ecd7" stroke="#2a1708" stroke-width="3.4" stroke-linejoin="round"/>'
+    + '<rect x="57" y="78" width="26" height="7" fill="#f7ecd7"/>'
+    + '<ellipse cx="58" cy="63" rx="8.5" ry="9.5" fill="#1a0e06"/>'
+    + '<ellipse cx="82" cy="63" rx="8.5" ry="9.5" fill="#1a0e06"/>'
+    + '<circle cx="60" cy="65" r="3.2" fill="var(--accent,#ffd24a)"/>'
+    + '<circle cx="84" cy="65" r="3.2" fill="var(--accent,#ffd24a)"/>'
+    + '<path d="M70 73 l-5 8 h10 z" fill="#1a0e06"/>'
+    + '<path d="M62 93 v7 M67.5 93 v7 M73 93 v7 M78.5 93 v7" fill="none" stroke="#2a1708" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<path d="M43 45 Q46 16 66 5 Q70 3 73 7 Q81 26 97 44 Z" fill="var(--hat,#d92b2b)" stroke="#7a0d0d" stroke-width="3" stroke-linejoin="round"/>'
+    + '<ellipse cx="70" cy="46" rx="33" ry="9" fill="#fff8ec" stroke="#d0bda0" stroke-width="2"/>'
+    + '<circle cx="72" cy="6.5" r="9" fill="#fff8ec" stroke="#d0bda0" stroke-width="2"/>'
+    + '</g>'
+    + '</svg>';
+
+  var SKELS = [
+    { accent: '#ffe08a', hat: '#d92b2b', d: '0s' },
+    { accent: '#7ef29b', hat: '#1f9d55', d: '-0.133s' },
+    { accent: '#ffb08a', hat: '#b3161a', d: '-0.266s' }
+  ];
+
+  var mqText = MARQ.join('　　✦　　');
+  $('#mqTrack').innerHTML = '<span>' + mqText + '　　✦　　</span><span>' + mqText + '　　✦　　</span>';
+  $('#skellies').innerHTML = SKELS.map(function (s, i) {
+    return '<div class="skel-wrap s' + (i + 1) + '" style="--d:' + s.d + ';--accent:' + s.accent + ';--hat:' + s.hat + '">' + SKEL_SVG + '</div>';
+  }).join('');
+
+  /* ---------- live counters ---------- */
+  var ingot = 8888888;
+  setInterval(function () {
+    if (endingStarted) return;
+    ingot += Math.floor(rand(48, 666));
+    $('#ingotNum').textContent = fmt(ingot);
+  }, 140);
+
+  setInterval(function () {
+    if (endingStarted) return;
+    $('#onlineNum').textContent = fmt(99999 + Math.floor(rand(-900, 900)));
+  }, 2400);
+
+  var idleSec = 18 * 3600 + 59 * 60 + 30;
+  function two(n) { return n < 10 ? '0' + n : '' + n; }
+  setInterval(function () {
+    if (endingStarted) return;
+    idleSec += 1;
+    var h = Math.floor(idleSec / 3600) % 24, m = Math.floor(idleSec / 60) % 60, s = idleSec % 60;
+    $('#idleClock').textContent = two(h) + ':' + two(m) + ':' + two(s);
+  }, 1000);
+
+  var hpVal = 73;
+  setInterval(function () {
+    if (endingStarted) return;
+    hpVal -= rand(2, 7);
+    if (hpVal < 55) hpVal = 100;
+    $('#hpBar').style.width = hpVal + '%';
+    $('#hpText').textContent = Math.round(hpVal) + '%';
+  }, 1600);
+
+  /* ---------- damage numbers ---------- */
+  var DMG = ['-99999', '暴击 -188,888', '-66,666', '-888,888'];
+  var LOOT = ['爆！【圣诞袜】', '爆！【拐棍糖 +15】', '✨ 传说·驯鹿骷髅', '元宝 +888', '战力 +6,666', '爆！【圣诞老人の假发】'];
+
+  function spawnDmg() {
+    if (endingStarted || document.hidden) return;
+    var layer = $('#dmgLayer');
+    if (!layer) return;
+    var isLoot = Math.random() < 0.45;
+    var el = document.createElement('span');
+    el.className = 'dmg' + (isLoot ? ' loot' : '');
+    el.textContent = isLoot ? pick(LOOT) : pick(DMG);
+    el.style.left = rand(8, 70).toFixed(1) + '%';
+    el.style.top = rand(22, 66).toFixed(1) + '%';
+    el.style.fontSize = rand(13, 21).toFixed(0) + 'px';
+    layer.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1300);
+  }
+
+  /* ---------- popup system ---------- */
+  function closePopup(el) {
+    if (!el || el._closing) return;
+    el._closing = true;
+    if (el._timers) el._timers.forEach(function (t) { clearInterval(t); });
+    Snd.close();
+    el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+  }
+
+  function closeAllPopups() {
+    $$('#popupRoot .popup').forEach(function (el, i) {
+      setTimeout(function () { closePopup(el); }, i * 60);
+    });
+  }
+
+  function openPopup(opt) {
+    if (endingStarted) return null;
+    var el = document.createElement('div');
+    el.className = 'popup' + (opt.cls ? ' ' + opt.cls : '');
+    var ox = opt.ox != null ? opt.ox : rand(-16, 16);
+    var oy = opt.oy != null ? opt.oy : rand(-14, 14);
+    var rot = opt.rot != null ? opt.rot : rand(-1.6, 1.6);
+    el.style.setProperty('--ox', ox.toFixed(0) + 'px');
+    el.style.setProperty('--oy', oy.toFixed(0) + 'px');
+    el.style.setProperty('--rot', rot.toFixed(2) + 'deg');
+    el.style.zIndex = ++popZ;
+    el.innerHTML = '<div class="p-head"><span class="p-title">' + opt.title + '</span>'
+      + (opt.noX ? '' : '<button class="p-x' + (opt.tinyX ? ' tiny' : '') + '" type="button" aria-label="关闭">×</button>')
+      + '</div><div class="p-body">' + opt.html + '</div>';
+    $('#popupRoot').appendChild(el);
+    Snd.open();
+    var xbtn = el.querySelector('.p-x');
+    if (xbtn) {
+      xbtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (opt.onX) opt.onX(el); else closePopup(el);
+      });
+    }
+    if (opt.onMount) opt.onMount(el);
+    return el;
+  }
+
+  function advance(delay) {
+    setTimeout(function () { runChain(); }, delay || 240);
+  }
+
+  var CHAIN = [pFirstPay, pCaptcha, pIdle, pReconnect, pCloseLoop, pFinalTrap];
+
+  function runChain() {
+    if (endingStarted) return;
+    if (chainStep >= CHAIN.length) return;
+    var fn = CHAIN[chainStep];
+    chainStep += 1;
+    fn();
+  }
+
+  function pFirstPay() {
+    openPopup({
+      title: '🎁 首充大礼 🎁',
+      tinyX: true,
+      html: ''
+        + '<div class="pay-line"><span class="pay-old">原价 ¥648</span><span class="pay-now">首充 ¥6</span></div>'
+        + '<div class="pay-gift">即送【七彩神骷髅·驯鹿形态】<br>+ 圣诞袜×999 + 战力×8</div>'
+        + '<div class="pay-count">已有 <b>99,999+</b> 位玩家（的机器人）充值</div>'
+        + '<div class="p-btns"><button class="btn primary" data-a="pay" type="button">立即充值 ¥6</button>'
+        + '<button class="btn ghost" data-a="later" type="button">再想想</button></div>',
+      onMount: function (el) {
+        el.querySelector('[data-a="pay"]').addEventListener('click', function () {
+          Snd.coin();
+          goldBurst(window.innerWidth / 2, window.innerHeight / 2, 22);
+          toast('检测到你是欧尼酱，付款已被圣诞老人劫走 → 改为赠送 1 元宝 🎉');
+          closePopup(el);
+          advance();
+        });
+        el.querySelector('[data-a="later"]').addEventListener('click', function () {
+          Snd.deny();
+          toast('再想想？优惠只剩 0.01 秒了！');
+          closePopup(el);
+          advance(420);
+        });
+      },
+      onX: function (el) { closePopup(el); advance(); }
+    });
+  }
+
+  function pCaptcha() {
+    var tiles = ['🎅', '💀', '🎄', '💀', '🦌', '🍬', '💀', '🔔', '💀'];
+    var answers = [1, 3, 6, 8];
+    var picked = [];
+    openPopup({
+      title: '🖼 安全验证：请选出所有含「骷髅」的图片',
+      noX: true,
+      html: ''
+        + '<div class="cap-tip">请选出所有含「<b>骷髅</b>」的图片<br><span>（提示：戴圣诞帽的那个不算）</span></div>'
+        + '<div class="cap-grid">' + tiles.map(function (t, i) {
+          return '<button class="cap-tile" data-i="' + i + '" type="button">' + t + '</button>';
+        }).join('') + '</div>'
+        + '<div class="p-btns"><button class="btn primary" data-a="ok" type="button">确认</button>'
+        + '<button class="btn ghost" data-a="shuffle" type="button">换一批</button></div>',
+      onMount: function (el) {
+        var grid = el.querySelector('.cap-grid');
+        grid.addEventListener('click', function (e) {
+          var b = e.target;
+          while (b && b !== grid && !(b.classList && b.classList.contains('cap-tile'))) b = b.parentNode;
+          if (!b || b === grid) return;
+          var i = parseInt(b.getAttribute('data-i'), 10);
+          var k = picked.indexOf(i);
+          if (k >= 0) { picked.splice(k, 1); b.classList.remove('sel'); }
+          else { picked.push(i); b.classList.add('sel'); }
+          Snd.click();
+        });
+        el.querySelector('[data-a="shuffle"]').addEventListener('click', function () {
+          Snd.deny();
+          toast('换一批？这批还没看完呢 😤');
+        });
+        el.querySelector('[data-a="ok"]').addEventListener('click', function () {
+          var wrong = picked.filter(function (i) { return answers.indexOf(i) < 0; }).length;
+          var missing = answers.filter(function (i) { return picked.indexOf(i) < 0; }).length;
+          if (wrong === 0 && missing === 0) {
+            Snd.win();
+            el.querySelector('.cap-tip').innerHTML = '<b class="oktxt">✔ 验证通过</b><br><span>正在进入游戏…（第 1 次尝试）</span>';
+            grid.style.pointerEvents = 'none';
+            grid.style.opacity = '0.7';
+            el.querySelector('[data-a="ok"]').disabled = true;
+            el.querySelector('[data-a="shuffle"]').disabled = true;
+            setTimeout(function () {
+              toast('验证成功！奖励：0 元宝');
+              closePopup(el);
+              advance(140);
+            }, 900);
+          } else {
+            shake(el);
+            Snd.deny();
+            if (missing > 0) toast('还有 ' + missing + ' 个骷髅在逃 🕵️');
+            else toast('戴圣诞帽的那个是圣诞老人，不是骷髅哦～');
+          }
+        });
+      }
+    });
+  }
+
+  function pIdle() {
+    var tries = 0;
+    var secs = 177;
+    openPopup({
+      title: '⏳ 挂机 3 分钟 · 领圣诞神装',
+      tinyX: true,
+      html: ''
+        + '<div class="idle-timer"><b id="idleT">02:57</b><span>/ 03:00</span></div>'
+        + '<div class="idle-bar"><i id="idleBar"></i></div>'
+        + '<div class="idle-tip">已挂机 18 小时 59 分，还差一点点就能领了</div>'
+        + '<div class="p-btns"><button class="btn primary" data-a="claim" type="button">立即领取</button></div>'
+        + '<div class="idle-giveup" data-a="giveup" hidden>算了，不要了（不推荐）</div>',
+      onMount: function (el) {
+        var tEl = el.querySelector('#idleT');
+        var timer = setInterval(function () {
+          secs += 1;
+          if (secs > 179) { secs = 177; el.classList.remove('nearly'); tEl.textContent = '02:57'; return; }
+          tEl.textContent = '02:' + secs;
+          if (secs === 179) el.classList.add('nearly');
+        }, 900);
+        el._timers = [timer];
+        el.querySelector('[data-a="claim"]').addEventListener('click', function () {
+          tries += 1;
+          if (tries === 1) {
+            shake(el);
+            Snd.deny();
+            toast('还差 0.01 秒，再挂 3 分钟即可领取！');
+          } else if (tries === 2) {
+            Snd.deny();
+            toast('领取失败：圣诞袜正在派送中（预计 9999 年送达）');
+            el.querySelector('[data-a="giveup"]').hidden = false;
+          } else {
+            Snd.deny();
+            toast('骷髅：别点了，这奖励是薛定谔的');
+          }
+        });
+        el.querySelector('[data-a="giveup"]').addEventListener('click', function () {
+          Snd.close();
+          toast('奖励已放弃，骷髅表示理解');
+          closePopup(el);
+          advance();
+        });
+      },
+      onX: function (el) { closePopup(el); advance(); }
+    });
+  }
+
+  function pReconnect() {
+    var state = 0;
+    openPopup({
+      title: '📡 服务器公告',
+      html: ''
+        + '<div class="rc-text" data-el="txt">圣诞老人连夜卷走了服务器<br>正在重新连接…（第 <b>1</b> 次）</div>'
+        + '<div class="rc-bar"><i></i></div>'
+        + '<div class="rc-sub">预计恢复时间：圣诞节后（明年）</div>'
+        + '<div class="p-btns"><button class="btn primary" data-a="force" type="button">强制进入</button>'
+        + '<button class="btn" data-a="cancel" type="button">取消重连</button></div>',
+      onMount: function (el) {
+        var txt = el.querySelector('[data-el="txt"]');
+        var cancel = el.querySelector('[data-a="cancel"]');
+        el.querySelector('[data-a="force"]').addEventListener('click', function () {
+          Snd.deny();
+          shake(el);
+          toast('强制进入失败：服务器正在吃火鸡 🦃');
+        });
+        cancel.addEventListener('click', function () {
+          state += 1;
+          if (state === 1) {
+            Snd.click();
+            txt.innerHTML = '已取消重连 ✔<br>但取消重连需要先重连…（第 <b>2</b> 次）';
+          } else {
+            Snd.close();
+            cancel.disabled = true;
+            txt.innerHTML = '取消成功！<br>已自动开启第 <b>3</b> 次重连…';
+            setTimeout(function () { closePopup(el); advance(); }, 950);
+          }
+        });
+      },
+      onX: function (el) { closePopup(el); advance(); }
+    });
+  }
+
+  function pCloseLoop() {
+    var titles = [
+      '🚫 关闭广告？',
+      '关闭「关闭此广告」的弹窗',
+      '关闭「关闭『关闭广告』的弹窗」的弹窗',
+      '关闭「关闭『关闭“关闭广告”的弹窗』的弹窗」的弹窗',
+      '终极弹窗：全部关闭'
+    ];
+    var bodies = [
+      '确定要关闭这个广告吗？<br><span class="dim">（温馨提示：关闭之后，还会有新的广告）</span>',
+      '你关掉了广告，所以需要先关掉「关闭广告的确认弹窗」。<br><span class="dim">（逻辑非常严谨）</span>',
+      '关掉它，才能关掉它上面的它。<br><span class="dim">（别问，问就是弹窗协议）</span>',
+      '已经套了三层了，再套一层就到头了。<br><span class="dim">（真的，这次不骗你）</span>',
+      '弹窗已套至极限。<br><span class="dim">（实在关不掉的话，看看屏幕角落那个小小的「关闭广告」）</span>'
+    ];
+    var labels = ['关闭此广告', '关闭它', '再关它', '继续关', '全部关闭'];
+    var stack = [];
+
+    function spawnAt(i) {
+      var item = { el: null };
+      item.el = openPopup({
+        title: titles[i],
+        noX: true,
+        ox: (i - 2) * 14,
+        oy: (i - 2) * 10,
+        rot: (i - 2) * 0.5,
+        html: '<div class="dim" style="margin-bottom:2px">弹窗层数：' + (i + 1) + ' / 5</div>'
+          + '<div class="cl-body">' + bodies[i] + '</div>'
+          + '<div class="p-btns"><button class="btn primary" data-a="next" type="button">' + labels[i] + '</button></div>',
+        onMount: function (el) {
+          var btn = el.querySelector('[data-a="next"]');
+          btn.addEventListener('click', function () {
+            btn.disabled = true;
+            btn.style.opacity = '.55';
+            Snd.click();
+            if (i < 4) {
+              spawnAt(i + 1);
+            } else {
+              stack.forEach(function (it, k) {
+                setTimeout(function () { closePopup(it.el); }, k * 110);
+              });
+              setTimeout(function () {
+                toast('弹窗已全部关闭 ✅（但广告还在）');
+                advance(420);
+              }, 560);
+            }
+          });
+        }
+      });
+      if (item.el) stack.push(item);
+    }
+    spawnAt(0);
+  }
+
+  function pFinalTrap() {
+    var clicked = false;
+    openPopup({
+      title: '🎉 所有弹窗已关闭',
+      noX: true,
+      html: ''
+        + '<div class="fin-body">恭喜你看完了本广告的所有弹窗！<br>是否进入《骷髅打金服 · 圣诞限定版》？</div>'
+        + '<div class="p-btns col">'
+        + '<button class="btn primary big" data-a="go" type="button">进 入 游 戏</button>'
+        + '<button class="btn primary" data-a="go" type="button">进入游戏（真的）</button>'
+        + '<button class="btn ghost" data-a="go" type="button">进入游戏（这次不骗你）</button>'
+        + '</div>',
+      onMount: function (el) {
+        $$('[data-a="go"]', el).forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (clicked || endingStarted) return;
+            clicked = true;
+            Snd.click();
+            closePopup(el);
+            closeAllPopups();
+            fakeLoading();
+          });
+        });
+      }
+    });
+  }
+
+  function fakeLoading() {
+    var fl = $('#fakeLoad');
+    if (!fl || endingStarted) return;
+    fl.classList.add('show');
+    var bar = $('#flBar');
+    var step = $('#flStep');
+    var steps = [
+      [15, '正在加载骷髅… 15%'],
+      [38, '正在给骷髅戴圣诞帽… 38%'],
+      [61, '正在加载爆装光柱… 61%'],
+      [84, '正在加载充值入口… 84%'],
+      [100, '正在进入游戏… 100%']
+    ];
+    var i = 0;
+    var t = setInterval(function () {
+      if (endingStarted) { clearInterval(t); return; }
+      var cur = steps[i];
+      bar.style.width = cur[0] + '%';
+      step.textContent = cur[1];
+      if (i === steps.length - 1) {
+        clearInterval(t);
+        setTimeout(function () {
+          if (endingStarted) return;
+          Snd.glitch();
+          step.innerHTML = '<b class="warn">⚠ 检测到更精彩的内容，已为你自动跳转至下一层广告</b>';
+          fl.classList.add('glitch');
+          setTimeout(function () {
+            fl.classList.remove('show');
+            fl.classList.remove('glitch');
+            startEnding('enter');
+          }, 950);
+        }, 520);
+      }
+      i += 1;
+    }, 380);
+  }
+
+  var LAYER_STEPS = [
+    { n: '2', copy: '你只是关掉了第 1 层广告。欢迎来到第 2 层：下一层广告的广告。' },
+    { n: '3', copy: '第 3 层：上一位观众也以为关掉广告就能玩游戏。' },
+    { n: '5', copy: '第 5 层：广告位招租，圣诞老人已跑路，联系方式请咨询驯鹿。' },
+    { n: '9', copy: '第 9 层：九层妖塔，不如九层广告。' },
+    { n: '17', copy: '第 17 层：进度条只是装饰，广告才是本体。' },
+    { n: '33', copy: '第 33 层：据说最底层有圣诞礼物（并没有）。' },
+    { n: '65', copy: '第 65 层：护眼模式已开启，亮度 +200%。' },
+    { n: '129', copy: '第 129 层：广告委员会感谢你的耐心。' },
+    { n: '257', copy: '第 257 层：内存不足，已自动释放你的耐心。' },
+    { n: '513', copy: '第 513 层：圣诞大促，再看 513 层立减 1 层。' },
+    { n: '1025', copy: '第 1025 层：浏览器：我求你了。' },
+    { n: '2049', copy: '第 2049 层：广告的尽头是……' },
+    { n: '∞', copy: '第 ∞ 层：其实，这只是下一层广告。' }
+  ];
+
+  var INF_COPIES = [
+    '第 ∞ 层：其实，这只是下一层广告。',
+    '第 ∞+1 层：你关掉了 ∞，得到了 ∞+1。',
+    '第 ∞+2 层：广告位数已扩容，请继续。',
+    '第 ∞+3 层：圣诞老人：这广告位我不卖了。',
+    '第 ∞+4 层：好吧，再点下一次还会是广告。'
+  ];
+
+  var layerStep = 0;
+  var infinityCount = 0;
+
+  function nestHTML(label, depth) {
+    var html = '';
+    var i;
+    for (i = 0; i < depth; i++) {
+      var deep = (i === depth - 1);
+      var k = Math.pow(0.82, i).toFixed(3);
+      html += '<div class="layer' + (deep ? ' deepest' : '') + '" style="--k:' + k + '">'
+        + '<div class="layer-top"><span class="layer-tag">广告' + (deep ? ' · ' + label : '') + '</span>'
+        + (deep ? '<span class="here">← 你在这里</span>' : '')
+        + '</div>'
+        + '<div class="layer-stage">💀🎅💀</div>'
+        + '<div class="layer-marq">' + (deep ? '挂机 3 分钟，再送 3 层广告' : '圣诞限定 · 骷髅打金服') + '</div>'
+        + '<div class="layer-inner">';
+    }
+    for (i = 0; i < depth; i++) html += '</div></div>';
+    return html;
+  }
+
+  function renderLayerStep(step) {
+    layerStep = step;
+    var isLast = (step === LAYER_STEPS.length - 1);
+    var label = (isLast && infinityCount > 0)
+      ? ('第 ∞+' + infinityCount + ' 层')
+      : ('第 ' + LAYER_STEPS[step].n + ' 层');
+    var copy = (isLast && infinityCount > 0)
+      ? INF_COPIES[Math.min(infinityCount, INF_COPIES.length - 1)]
+      : LAYER_STEPS[step].copy;
+    $('#layerLabel').textContent = label;
+    $('#endCopy').textContent = copy;
+    var nest = $('#endNest');
+    nest.innerHTML = nestHTML(label, 5);
+    nest.classList.remove('glitch');
+    void nest.offsetWidth;
+    nest.classList.add('glitch');
+    var btn = $('#endNext');
+    btn.textContent = isLast ? '再关一层试试？' : '关闭这一层广告';
+    btn.disabled = false;
+    $('#endFinal').classList.remove('show');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (a.indexOf('FRAG-01') < 0) { a.push('FRAG-01'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function showFinal() {
+    var f = $('#endFinal');
+    if (f.classList.contains('show')) return;
+    f.classList.add('show');
+    unlockFrag(); // 看到「其实，这只是下一层广告」的最终卡片时收下 FRAG-01
+    Snd.boom();
+    flash(0.55);
+  }
+
+  function startEnding(via) {
+    if (endingStarted) return;
+    endingStarted = true;
+    if (dmgTimer) { clearInterval(dmgTimer); dmgTimer = null; }
+    closeAllPopups();
+    Snd.glitch();
+    flash(0.7);
+    Snd.muffle(true);
+    var end = $('#ending');
+    if (via === 'close') {
+      $('#endIntroTitle').textContent = '广告已关闭';
+      $('#endIntroSub').innerHTML = '正在返回游戏<span class="dots"><i>.</i><i>.</i><i>.</i></span>';
+    } else {
+      $('#endIntroTitle').textContent = '正在进入游戏…';
+      $('#endIntroSub').innerHTML = '未找到游戏，正在为你切换至下一层广告<span class="dots"><i>.</i><i>.</i><i>.</i></span>';
+    }
+    end.classList.add('show');
+    setTimeout(function () { $('#endIntro').classList.add('show'); }, 30);
+    setTimeout(function () {
+      $('#endIntro').classList.remove('show');
+      $('#endMain').classList.add('show');
+      renderLayerStep(0);
+    }, 1800);
+  }
+
+  $('#endNext').addEventListener('click', function () {
+    if (!endingStarted) return;
+    Snd.click();
+    if (layerStep < LAYER_STEPS.length - 1) {
+      renderLayerStep(layerStep + 1);
+      if (layerStep >= 4) Snd.glitch();
+    } else {
+      showFinal();
+    }
+  });
+
+  $('#endAgain').addEventListener('click', function () {
+    Snd.glitch();
+    flash(0.4);
+    infinityCount += 1;
+    renderLayerStep(LAYER_STEPS.length - 1);
+    setTimeout(showFinal, 700);
+  });
+
+  $('#endRestart').addEventListener('click', function () { window.location.reload(); });
+
+  var skullClicks = 0;
+  $('#skellies').addEventListener('click', function () {
+    if (endingStarted) return;
+    skullClicks += 1;
+    Snd.click();
+    if (skullClicks === 5) {
+      Snd.win();
+      goldBurst(window.innerWidth / 2, window.innerHeight * 0.45, 44);
+      toast('🎉 隐藏彩蛋：跨年限定服「骷髅打金服·2027」预约开启！预约送【骷髅·新年战袍】', 3.6);
+    } else if (skullClicks < 5) {
+      toast(pick([
+        '骷髅看了你一眼（' + skullClicks + '/5）',
+        '骷髅：别点我头（' + skullClicks + '/5）',
+        '骷髅：再点圣诞帽要掉了（' + skullClicks + '/5）'
+      ]), 1.6);
+    }
+  });
+
+  (function initTinyClose() {
+    var btn = $('#tinyClose');
+    var dodges = 0;
+    var px = -999, py = -999;
+    document.addEventListener('pointermove', function (e) {
+      if (endingStarted) return;
+      px = e.clientX; py = e.clientY;
+      if (btn.classList.contains('tired')) return;
+      var r = btn.getBoundingClientRect();
+      var dx = px - (r.left + r.width / 2);
+      var dy = py - (r.top + r.height / 2);
+      if (Math.sqrt(dx * dx + dy * dy) < 74) {
+        dodges += 1;
+        if (dodges > 6) {
+          btn.classList.add('tired');
+          btn.textContent = '关闭广告 ×（跑不动了）';
+          return;
+        }
+        var nx, ny, tries = 0;
+        do {
+          nx = rand(10, Math.max(14, window.innerWidth - 90));
+          ny = rand(10, Math.max(14, window.innerHeight - 46));
+          tries += 1;
+        } while (Math.sqrt(Math.pow(nx - px, 2) + Math.pow(ny - py, 2)) < 230 && tries < 14);
+        btn.style.left = nx.toFixed(0) + 'px';
+        btn.style.top = ny.toFixed(0) + 'px';
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+      }
+    }, { passive: true });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (endingStarted) return;
+      Snd.win();
+      startEnding('close');
+    });
+  })();
+
+  var started = false;
+  var waitToasts = [
+    '别催，广告正在加载',
+    '排队中：你前面还有 99,999 个欧尼酱',
+    '点我也没用，我又不是真的按钮'
+  ];
+
+  $('#startBtn').addEventListener('click', function () {
+    if (endingStarted) return;
+    if (started) {
+      Snd.deny();
+      toast(pick(waitToasts));
+      return;
+    }
+    started = true;
+    Snd.boom();
+    goldBurst(window.innerWidth / 2, window.innerHeight * 0.62, 30);
+    shake($('#stage'));
+    $('#sbMain').textContent = '排 队 中…';
+    $('#sbSub').textContent = '你前面还有 99,999 位玩家（都是机器人）';
+    setTimeout(runChain, 420);
+  });
+
+  $('#muteBtn').addEventListener('click', function () {
+    var m = Snd.toggle();
+    this.textContent = m ? '🔇 BGM' : '🔊 BGM';
+  });
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, function () { Snd.unlock(); }, { passive: true });
+  });
+
+  var LOAD_TEXTS = ['正在加载骷髅…', '正在给骷髅戴圣诞帽…', '正在刷金…', '正在说服圣诞老人…', '正在优化（并没有）…', '正在塞满广告位…', '99%…'];
+
+  function finishLoading() {
+    var ld = $('#loading');
+    if (!ld) return;
+    ld.classList.add('hide');
+    setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 650);
+    if (!dmgTimer) dmgTimer = setInterval(spawnDmg, 460);
+  }
+
+  (function runLoading() {
+    var bar = $('#loadBar'), st = $('#loadStatus');
+    var p = 0, ti = 0;
+    var t = setInterval(function () {
+      p = Math.min(99, p + rand(5, 13));
+      bar.style.width = p.toFixed(0) + '%';
+      if (Math.random() < 0.55) {
+        ti = (ti + 1) % LOAD_TEXTS.length;
+        st.textContent = LOAD_TEXTS[ti];
+      }
+      if (p >= 99) {
+        clearInterval(t);
+        st.textContent = '99%…（最后 1% 正在广告里加载）';
+        setTimeout(finishLoading, 1100);
+      }
+    }, 170);
+  })();
+
+  setTimeout(function () {
+    if (!endingStarted) toast('📢 全服公告：恭喜【欧尼酱】爆出【传说·拐棍糖 +15】', 2.8);
+  }, 5200);
+
+  /* debug hook (harmless) */
+  window.__kulu = {
+    startEnding: startEnding,
+    runChain: runChain,
+    renderLayerStep: renderLayerStep,
+    showFinal: showFinal
+  };
+})();
+
+</script>
+</body>
+</html>

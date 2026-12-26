@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字爬塔 · 档案 003</title>
+<style>
+:root{--ink:#0b0d11;--panel:#151a22;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(800px 460px at 50% 0%,#1c2330,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:56px 14px 30px;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{width:min(100%,430px)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
+h1{margin:0;font-size:21px;letter-spacing:.04em}
+.floor{font:11px/1 var(--mono);letter-spacing:.12em;color:var(--dim)}
+.floor b{color:var(--amber)}
+.hud{display:flex;align-items:center;gap:14px;background:#0f131a;border:1px solid #252d3a;border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.me{flex:0 0 auto;text-align:center}
+.me span{display:block;font:10px/1 var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:5px}
+.me b{font:800 30px/1 var(--mono);color:var(--green);letter-spacing:.02em}
+.rule{flex:1;font-size:11.5px;line-height:1.75;color:#8e97a8}
+.rule b{color:var(--bone)}
+.rule .bad{color:var(--red)}
+.board{display:grid;gap:7px;background:#0f131a;border:1px solid #252d3a;border-radius:8px;padding:12px;position:relative}
+.cell{aspect-ratio:1.5/1;border-radius:5px;border:1px solid #283140;background:linear-gradient(180deg,#1a202a,#131820);display:flex;align-items:center;justify-content:center;font:700 clamp(13px,4vw,18px)/1 var(--mono);color:#d6cfbe;position:relative;transition:border-color .12s,transform .07s,background .15s}
+.cell.num{cursor:pointer}
+.cell.num:hover{border-color:var(--amber)}
+.cell.eaten{background:#0d1117;border-color:#1a2029;cursor:default}
+.cell.eaten::after{content:"·";color:#2a3240;font-size:20px}
+.cell.door{background:radial-gradient(circle at 50% 40%,#3a2f16,#181209);border-color:var(--amber);font-size:clamp(18px,5vw,24px);cursor:default}
+.cell.player{border-color:var(--green);background:linear-gradient(180deg,#16281f,#0e1a14);box-shadow:0 0 0 1px rgba(99,214,156,.5),0 0 18px rgba(99,214,156,.22);color:var(--green);cursor:default}
+.cell.player::before{content:"你";position:absolute;left:5px;top:3px;font:700 9px/1 var(--mono);letter-spacing:.08em;color:#63d69c}
+.cell.blocked{animation:no .28s linear;border-color:var(--red)}
+@keyframes no{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cell.dead{animation:die .5s ease;border-color:var(--red);background:#3a1311;color:#fff}
+@keyframes die{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.cell.boom{animation:boom .3s ease}
+@keyframes boom{50%{background:#2c3a25;border-color:var(--green);transform:scale(1.06)}}
+.msg{min-height:22px;margin:10px 2px 0;font-size:12.5px;line-height:1.6;color:#98a1b2;text-align:center}
+.msg.good{color:var(--green)}
+.msg.bad{color:#ef7d76}
+.tip{font-size:11px;color:#5b6373;text-align:center;margin-top:12px;line-height:1.7}
+.acts{display:flex;justify-content:center;margin-top:12px}
+.acts button{padding:9px 16px;border:1px solid #303948;background:#171d27;color:var(--bone);border-radius:3px;font:inherit;font-size:12.5px;cursor:pointer;letter-spacing:.06em}
+.acts button:hover{border-color:var(--amber);color:var(--amber)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.88);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:30}
+.overlay.on{display:flex}
+.card{width:min(92vw,430px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--amber)}
+.card h2{margin:13px 0 10px;font-size:22px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:0}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#e2ae52;border-color:#e2ae52;color:#211607;font-weight:700}
+.card .acts button.primary{background:#d94b43;border-color:#d94b43;color:#fff3ef;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.003 / NUMBER TOWER</span>
+<div class="wrap">
+  <div class="hd"><h1>数字爬塔</h1><div class="floor">第 <b id="tower">1</b> / 3 座塔</div></div>
+  <div class="hud">
+    <div class="me"><span>你的数字</span><b id="me">2</b></div>
+    <div class="rule">只吃<b>比自己小</b>的数字，吃掉就变大；<br>撞上<span class="bad">一模一样的数字</span>会被它吃掉。</div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg">点相邻的格子移动。数字比你大，就吃不动。</div>
+  <div class="tip">爬到塔顶，走进那扇门。</div>
+  <div class="acts"><button id="restart">重来本座塔</button></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="ovTag">ARCHIVE 003 · 塔顶</div>
+    <h2 id="ovTitle">你爬上了三座塔。</h2>
+    <p id="ovText">塔顶什么也没有。只有一张贴反了的纸条，上面印着一个编号：FRAG-03。</p>
+    <div class="frag" id="ovFrag" style="display:none">FRAG-03 已收入</div>
+    <div class="acts" id="ovActs"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var COLS = 4, ROWS = 7, LEVELS = 3;
+  var el = {
+    tower: document.getElementById('tower'), me: document.getElementById('me'),
+    board: document.getElementById('board'), msg: document.getElementById('msg'),
+    overlay: document.getElementById('overlay'), ovTag: document.getElementById('ovTag'),
+    ovTitle: document.getElementById('ovTitle'), ovText: document.getElementById('ovText'),
+    ovFrag: document.getElementById('ovFrag'), ovActs: document.getElementById('ovActs')
+  };
+
+  var level = 0, n = 2, grid = [], pr = 0, pc = 0, over = false, ac = null;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.09));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.09));
+    } catch (e) {}
+  }
+
+  function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  // 从出生点做一次 BFS：只走空地、吃严格小于自己的数字，撞上同数视为死路
+  function towerSolvable(g, sr, sc) {
+    var TOTAL = ROWS * COLS;
+    var seen = {};
+    var queue = [[sr * COLS + sc, 0, 2]];
+    seen[sr * COLS + sc + ':0'] = 1;
+    var head = 0, guard = 0;
+    var DD = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    while (head < queue.length && guard++ < 60000) {
+      var cur = queue[head++], p = cur[0], mask = cur[1], val = cur[2];
+      var r = Math.floor(p / COLS), c = p % COLS;
+      for (var k = 0; k < 4; k++) {
+        var nr = r + DD[k][0], nc = c + DD[k][1];
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        var v = g[nr][nc];
+        if (v === 'door') return true;
+        var np = nr * COLS + nc, key;
+        if (v === 0) {
+          key = np + ':' + mask;
+          if (!seen[key]) { seen[key] = 1; queue.push([np, mask, val]); }
+        } else if (v < val) {
+          var nm = mask | (1 << np);
+          key = np + ':' + nm;
+          if (!seen[key]) { seen[key] = 1; queue.push([np, nm, val + v]); }
+        }
+        // v === val 会送命；v > val 吃不动
+      }
+    }
+    return false;
+  }
+
+  function buildTower(lv) {
+    // 每一行的数值带随行数倍增；系数越大，越往后越容易撞上同等数字
+    var g = 2.05 + lv * 0.4;
+    var centers = [2];
+    for (var k = 1; k < ROWS - 1; k++) centers.push(centers[k - 1] * g);
+    // 生成到有解为止，避免出现“开局两边都是 2，动一下就死”的死局
+    for (var attempt = 0; attempt < 80; attempt++) {
+      grid = [];
+      for (var r = 0; r < ROWS; r++) {
+        var row = [];
+        for (var c = 0; c < COLS; c++) {
+          if (r === 0) { row.push(0); continue; } // 顶层是走廊，门单独放
+          if (r === ROWS - 1) { row.push(rint(1, 2)); continue; }
+          var center = centers[ROWS - 2 - r];
+          row.push(Math.max(1, Math.round(center * (0.55 + Math.random() * 0.6))));
+        }
+        grid.push(row);
+      }
+      // 入口
+      pc = rint(0, COLS - 1);
+      grid[ROWS - 1][pc] = 0; // 0 表示空地（玩家所在）
+      pr = ROWS - 1;
+      // 塔顶的门
+      grid[0][rint(0, COLS - 1)] = 'door';
+      n = 2;
+      if (towerSolvable(grid, pr, pc)) return;
+    }
+    // 兜底：留一条确定能走通的路（底下一列 1 → 2 → 3 → 5 → 9 → 门）
+    grid = [];
+    for (var r2 = 0; r2 < ROWS; r2++) {
+      var row2 = [];
+      for (var c2 = 0; c2 < COLS; c2++) row2.push(500);
+      grid.push(row2);
+    }
+    var ladder = [1, 2, 3, 5, 9];
+    for (var i2 = 0; i2 < ladder.length; i2++) grid[ROWS - 2 - i2][0] = ladder[i2];
+    grid[ROWS - 1][0] = 0;
+    grid[0][0] = 'door';
+    pr = ROWS - 1; pc = 0; n = 2;
+  }
+
+  function render() {
+    el.tower.textContent = level + 1;
+    el.me.textContent = n.toLocaleString('en-US');
+    el.board.style.gridTemplateColumns = 'repeat(' + COLS + ',1fr)';
+    el.board.innerHTML = '';
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var v = grid[r][c];
+        var d = document.createElement('div');
+        var cls = 'cell';
+        if (r === pr && c === pc) cls += ' player';
+        else if (v === 'door') cls += ' door';
+        else if (v === 0 || v === null) cls += ' eaten';
+        else cls += ' num';
+        d.className = cls;
+        if (r === pr && c === pc) d.textContent = '●';
+        else if (v === 'door') d.textContent = '🚪';
+        else if (v === 0 || v === null) d.textContent = '';
+        else d.textContent = v.toLocaleString('en-US');
+        (function (rr, cc) {
+          d.addEventListener('click', function () { step(rr, cc, d); });
+        })(r, c);
+        el.board.appendChild(d);
+      }
+    }
+  }
+
+  function say(text, cls) {
+    el.msg.textContent = text;
+    el.msg.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function step(r, c, node) {
+    if (over) return;
+    if (r === pr && c === pc) return;
+    if (Math.abs(r - pr) + Math.abs(c - pc) !== 1) {
+      return;
+    }
+    var v = grid[r][c];
+
+    if (v === 'door') {
+      pr = r; pc = c; render();
+      beep(660, 0.1); setTimeout(function () { beep(880, 0.16); }, 100);
+      clearLevel();
+      return;
+    }
+    if (v === null) return; // 不该出现
+
+    if (v === 0) { // 空地
+      pr = r; pc = c; render();
+      return;
+    }
+    if (v > n) {
+      node.classList.add('blocked');
+      setTimeout(function () { node.classList.remove('blocked'); }, 300);
+      say('太大了，' + v.toLocaleString('en-US') + ' 吃不下。先去吃点小的。', 'bad');
+      beep(150, 0.12, 'sawtooth', 0.04);
+      return;
+    }
+    if (v === n) {
+      node.classList.add('dead');
+      pr = r; pc = c;
+      over = true;
+      beep(110, 0.5, 'sawtooth', 0.06);
+      say('撞上了和自己一样的 ' + n.toLocaleString('en-US') + '。', 'bad');
+      setTimeout(function () { death(); }, 520);
+      return;
+    }
+    // v < n：吃掉
+    pr = r; pc = c;
+    n += v;
+    grid[r][c] = 0;
+    render();
+    var fresh = el.board.children[r * COLS + c];
+    if (fresh) fresh.classList.add('boom');
+    beep(420 + Math.min(400, n), 0.07, 'square', 0.03);
+    say('吃掉 ' + v.toLocaleString('en-US') + '，你变成了 ' + n.toLocaleString('en-US') + '。', 'good');
+  }
+
+  function death() {
+    el.ovTag.textContent = 'ARCHIVE 003 · 被吃掉了';
+    el.ovTitle.textContent = '它把你吃了。';
+    el.ovText.textContent = '和你一模一样的那个数字，从头到尾就在那儿等着。';
+    el.ovFrag.style.display = 'none';
+    el.ovActs.innerHTML = '';
+    var b = document.createElement('button');
+    b.className = 'primary'; b.textContent = '再爬一次这座塔';
+    b.addEventListener('click', function () { el.overlay.classList.remove('on'); startLevel(level); });
+    var a = document.createElement('a');
+    a.href = '../../index.html'; a.textContent = '回到档案室';
+    el.ovActs.appendChild(b); el.ovActs.appendChild(a);
+    el.overlay.classList.add('on');
+  }
+
+  function clearLevel() {
+    over = true;
+    level++;
+    if (level >= LEVELS) {
+      finish();
+      return;
+    }
+    say('门开了。上面还有一座塔。', 'good');
+    el.ovTag.textContent = 'ARCHIVE 003 · 塔顶 ' + level;
+    el.ovTitle.textContent = '第 ' + level + ' 座塔，到了。';
+    el.ovText.textContent = '门后不是出口，是楼梯。上面还有一座更挤的塔。';
+    el.ovFrag.style.display = 'none';
+    el.ovActs.innerHTML = '';
+    var b = document.createElement('button');
+    b.className = 'primary'; b.textContent = '继续往上爬';
+    b.addEventListener('click', function () { el.overlay.classList.remove('on'); startLevel(level); });
+    el.ovActs.appendChild(b);
+    el.overlay.classList.add('on');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (a.indexOf('FRAG-03') < 0) { a.push('FRAG-03'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    unlockFrag();
+    el.ovTag.textContent = 'ARCHIVE 003 · 异常已确认';
+    el.ovTitle.textContent = '你爬上了三座塔。';
+    el.ovText.textContent = '塔顶什么也没有，只有一张贴反了的纸条，上面印着一个编号：FRAG-03。';
+    el.ovFrag.style.display = 'inline-block';
+    el.ovActs.innerHTML = '';
+    var a = document.createElement('a');
+    a.className = 'primary'; a.href = '../../index.html'; a.textContent = '回到档案室';
+    var b = document.createElement('button');
+    b.textContent = '从第一座塔再来';
+    b.addEventListener('click', function () { el.overlay.classList.remove('on'); level = 0; startLevel(0); });
+    el.ovActs.appendChild(a); el.ovActs.appendChild(b);
+    el.overlay.classList.add('on');
+  }
+
+  function startLevel(lv) {
+    level = lv; over = false;
+    buildTower(lv);
+    render();
+    say('点相邻的格子移动。数字比你大，就吃不动。', '');
+  }
+
+  document.getElementById('restart').addEventListener('click', function () {
+    el.overlay.classList.remove('on');
+    startLevel(level);
+  });
+
+  startLevel(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老板来了 · 档案 012</title>
+<style>
+:root{--ink:#0b0d11;--panel:#151a22;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#5b8def;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 600px at 50% 30%,#1b212c,#090b0f 78%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+body.warn{background:radial-gradient(900px 600px at 50% 30%,#3b1512,#100607 78%)}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:30}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:30}
+.app{position:relative;width:min(96vw,940px);aspect-ratio:16/10;max-height:92vh;background:#0d1219;border:1px solid #26303d;border-radius:6px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.7)}
+/* 顶栏 */
+.hud{position:absolute;left:0;right:0;top:0;height:44px;background:rgba(9,13,19,.92);border-bottom:1px solid #222c39;display:flex;align-items:center;gap:14px;padding:0 14px;font:600 11px/1 var(--mono);letter-spacing:.08em;color:#aab4c4;z-index:8}
+.hud .clock{color:var(--amber);font-size:13px}
+.prog{flex:1;display:flex;align-items:center;gap:8px;min-width:80px}
+.prog .bar{flex:1;height:8px;border:1px solid #34404f;border-radius:2px;background:#0c1219;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#63d69c,#b8e986);transition:width .12s}
+.prog .pct{color:#cfe9db;min-width:38px;text-align:right}
+.warns{display:flex;gap:5px;align-items:center}
+.warns i{width:10px;height:10px;border-radius:2px;border:1px solid #4a3340;background:#1a1218;display:inline-block}
+.warns i.on{background:var(--red);border-color:#ff9c8a;box-shadow:0 0 10px rgba(217,75,67,.7)}
+/* 办公室背景 */
+.office{position:absolute;inset:44px 0 0 0;background:
+  linear-gradient(180deg,rgba(120,150,190,.06),transparent 40%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 64px),
+  #10161f}
+/* 屏幕上的表格 */
+.sheet{position:absolute;left:4%;top:8%;width:64%;height:74%;background:#16202b;border:1px solid #2d3a4a;border-radius:4px;overflow:hidden;transition:.25s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.sheet .sbar{height:22px;background:#1f2c3a;border-bottom:1px solid #2d3a4a;display:flex;align-items:center;padding:0 9px;gap:6px;font:10px/1 var(--mono);color:#8fa2b8;letter-spacing:.04em}
+.sheet .sbar i{width:8px;height:8px;border-radius:50%;background:#3c4a5c;display:inline-block}
+.sheet .sbar span{margin-left:6px}
+.sheet table{width:100%;border-collapse:collapse;font:10px/1 var(--mono);color:#8ea0b5}
+.sheet td,.sheet th{border:1px solid #222e3c;height:7.2%}
+.sheet th{background:#1a2532;color:#a9bbd0;font-weight:600}
+.sheet td{padding:0 4px;text-align:right;white-space:nowrap}
+.sheet tr:nth-child(3n) td{background:rgba(91,141,239,.05)}
+.sheet.dim{filter:brightness(.55) saturate(.7)}
+.sheet.dim::after{content:"";position:absolute;inset:0;background:rgba(6,9,13,.45)}
+/* 摸鱼小窗 */
+.fishwin{position:absolute;left:29%;top:17%;width:40%;height:56%;background:linear-gradient(180deg,#182330,#101821);border:1px solid #3c4d64;border-radius:5px;box-shadow:0 22px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;opacity:0;transform:translateY(10px) scale(.96);transition:.2s;z-index:4}
+body.slack .fishwin{opacity:1;transform:none}
+body.slack .sheet{filter:brightness(.55) saturate(.7)}
+.fishwin .fbar{height:22px;background:#22303f;border-bottom:1px solid #3c4d64;display:flex;align-items:center;padding:0 9px;font:10px/1 var(--mono);color:#9db2c9;letter-spacing:.04em}
+.fishwin .fbody{flex:1;position:relative;overflow:hidden;background:radial-gradient(200px 130px at 50% 55%,rgba(91,141,239,.16),transparent 70%)}
+.fishwin .fbody .tank{position:absolute;inset:14% 12% 16%;border:1px solid #33506e;border-radius:4px;background:linear-gradient(180deg,rgba(91,141,239,.1),rgba(20,50,80,.28))}
+.fishwin .swap{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-top:1px solid #2a3a4c;font:10px/1 var(--mono);color:#8ea0b5}
+.swap b{font-size:18px;line-height:1;display:inline-block}
+body.slack .swap b{animation:bob 1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+.fish{position:absolute;left:44%;top:44%;font-size:clamp(26px,4.6vw,40px);transition:transform .1s}
+/* 门口 / 老板 */
+.door{position:absolute;right:3%;top:10%;width:27%;height:74%;border:1px solid #2a3545;border-radius:4px;background:linear-gradient(180deg,#141c26,#0c1219);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px}
+.door .face{font-size:clamp(28px,5vw,48px);line-height:1;transition:.15s;filter:grayscale(.4)}
+.door .state{font:600 11px/1.5 var(--mono);letter-spacing:.08em;color:#7c8aa0;min-height:30px}
+body[data-phase="away"] .door{border-color:#2a3545}
+body[data-phase="approach"] .door{border-color:#8a6a2c;background:linear-gradient(180deg,#221c12,#130f0a)}
+body[data-phase="approach"] .door .face{animation:step .38s linear infinite}
+@keyframes step{0%,100%{transform:translateX(-3px) rotate(-4deg)}50%{transform:translateX(3px) rotate(4deg)}}
+body[data-phase="watch"] .door{border-color:#d94b43;background:linear-gradient(180deg,#2c1112,#150809);box-shadow:0 0 40px rgba(217,75,67,.35) inset}
+body[data-phase="watch"] .door .face{filter:none;transform:scale(1.12)}
+body[data-phase="watch"] .door .state{color:#ff9c8a}
+body[data-phase="approach"] .door .state{color:#e2ae52}
+body[data-phase="watch"] .app{animation:none}
+.app.shake{animation:shk .32s linear}
+@keyframes shk{0%,100%{transform:none}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+/* 底部操作 */
+.ctrl{position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(9,13,19,.94);border-top:1px solid #222c39;display:flex;align-items:center;justify-content:center;gap:14px;z-index:8}
+.toggle{padding:11px 22px;border-radius:4px;border:1px solid #63d69c;background:rgba(99,214,156,.12);color:#b8eccf;font:600 13px/1 "PingFang SC",sans-serif;letter-spacing:.1em;cursor:pointer;transition:.14s;font-family:inherit}
+.toggle:hover{background:rgba(99,214,156,.22)}
+.toggle:active{transform:translateY(1px)}
+body.slack .toggle{border-color:#e2ae52;background:rgba(226,174,82,.14);color:#ffe0a3}
+.keyhint{font:10px/1.6 var(--mono);color:#5c6879;letter-spacing:.04em;text-align:center}
+.overlay{position:absolute;inset:0;background:rgba(5,7,10,.86);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.overlay.on{display:flex}
+.card{width:min(94%,460px);background:linear-gradient(180deg,#171c25,#10141b);border:1px solid #2b3341;border-radius:4px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--red);text-align:left}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.05em}
+.card p{margin:0 0 6px;color:#a7aebd;font-size:13px;line-height:1.8}
+.card .frag{display:inline-block;margin:10px 0 14px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button{font-family:inherit}
+.card button,.card a{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card button:hover,.card a:hover{border-color:var(--amber);color:var(--amber)}
+.card button.primary{background:#d94b43;border-color:#d94b43;color:#fff3ef}
+.card button.primary:hover{background:#e85a52;color:#fff}
+@media (max-width:620px){.app{aspect-ratio:4/5;max-height:88vh}.sheet{width:62%;height:58%}.fishwin{left:17%;top:22%;width:54%;height:52%}.door{width:30%;right:2%}.toggle{padding:10px 14px;font-size:12px}.keyhint{display:none}}
+</style>
+</head>
+<body data-phase="away">
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.012 / BOSS IS COMING</span>
+
+<div class="app" id="app">
+  <div class="hud">
+    <span class="clock" id="clockTxt">17:45</span>
+    <div class="prog"><span style="color:#7c8aa0">摸鱼</span><div class="bar"><i id="progFill"></i></div><span class="pct" id="progTxt">0%</span></div>
+    <div class="warns" id="warns"><i></i><i></i><i></i></div>
+  </div>
+  <div class="office">
+    <div class="sheet" id="sheet">
+      <div class="sbar"><i></i><i></i><i></i><span>Q4_年度总结_最终版_真的最终版_v3.xlsx</span></div>
+      <table id="sheetTable"></table>
+    </div>
+    <div class="fishwin">
+      <div class="fbar">会议纪要.docx（未保存）</div>
+      <div class="fbody"><div class="tank"></div><div class="fish" id="fish">🐟</div></div>
+      <div class="swap"><span>正在输入：<b>……</b></span><b id="tap">⌨️</b></div>
+    </div>
+    <div class="door">
+      <div class="face" id="bossFace">🚪</div>
+      <div class="state" id="phaseTxt">老板不在</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <button class="toggle" id="toggleBtn">摸一下鱼</button>
+    <div class="keyhint">空格 / 点按钮切换<br>摸鱼进度 100% 就下班</div>
+  </div>
+
+  <div class="overlay on" id="startOv">
+    <div class="card">
+      <div class="cno">ARCHIVE 012 · 摸鱼模拟器</div>
+      <h2>老板来了</h2>
+      <p>17:45，离下班还有一刻钟。<br>老板走开时切去摸鱼，听见脚步声就切回表格。</p>
+      <p style="color:#7e8696">进度凑到 100% 就准点下班；被抓到三次，去小会议室聊聊。</p>
+      <div class="acts"><button class="primary" id="startBtn">开始摸鱼</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv">
+    <div class="card">
+      <div class="cno" id="endNo">ARCHIVE 012 · 异常已确认</div>
+      <h2 id="endTitle">18:00，下班。</h2>
+      <p id="endDesc">你关掉表格，老板从门口探了下头，说「明天见」。你走出大楼才想起来，今天那格摸鱼进度，是从你打开这页起才开始算的。</p>
+      <div class="frag" id="endFrag">FRAG-12 已收入</div>
+      <div class="acts">
+        <button class="primary" id="againBtn">再摸一天</button>
+        <a href="../../index.html">回到档案室</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = 'gameArchiveFrag';
+  var DURATION = 58; // 17:45 → 18:00 的真实秒数
+
+  var state = 'ready'; // ready | play | end
+  var elapsed = 0, slackPct = 0, strikes = 0;
+  var phase = 'away', phaseT = 0, phaseDur = 3.2;
+  var mode = 'work'; // work | slack
+  var expose = 0, caughtThisWatch = false;
+  var lastTs = 0, raf = 0, ended = false;
+  var ac = null;
+
+  function unlock() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (a.indexOf('FRAG-12') < 0) { a.push('FRAG-12'); localStorage.setItem(STORE, JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function sfx(freq, dur, type, vol, slide) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), ac.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.04, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  // 假表格
+  function buildSheet() {
+    var cols = 6, rows = 12;
+    var html = '<tr><th>项目</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>合计</th></tr>';
+    var names = ['预算', '人力', '差旅', '培训', '团建', '云服务', '推广', '外包', '杂项', '备用', '其他', '待定'];
+    function rint(a, b) { return Math.round(a + Math.random() * (b - a)); }
+    // 只生成行骨架，数字由 tick 里偶尔刷新，像有在干活
+    for (var r = 0; r < rows; r++) {
+      html += '<tr><td style="text-align:left;color:#9fb2c8">' + names[r] + '</td>';
+      for (var c = 0; c < cols; c++) html += '<td>&nbsp;</td>';
+      html += '</tr>';
+    }
+    $('sheetTable').innerHTML = html;
+    window.__fillSheet = function () {
+      var tds = document.querySelectorAll('#sheetTable td');
+      for (var i = 0; i < tds.length; i++) {
+        if (tds[i].textContent.trim() === '' || Math.random() < .18) {
+          tds[i].textContent = rint(1, 9) + ',' + String(rint(0, 999)).padStart(3, '0');
+        }
+      }
+    };
+    window.__fillSheet();
+  }
+
+  function setMode(next) {
+    if (state !== 'play') { mode = next; return; }
+    mode = next;
+    document.body.classList.toggle('slack', mode === 'slack');
+    $('toggleBtn').textContent = mode === 'slack' ? '装作在工作' : '摸一下鱼';
+    if (mode === 'slack') sfx(520, .05, 'triangle', .03);
+    else sfx(360, .05, 'triangle', .03);
+  }
+  function toggleMode() {
+    if (state !== 'play') return;
+    setMode(mode === 'slack' ? 'work' : 'slack');
+  }
+
+  function setPhase(p) {
+    phase = p;
+    document.body.setAttribute('data-phase', p);
+    document.body.classList.toggle('warn', p === 'watch');
+    if (p === 'away') {
+      phaseDur = 2.6 + Math.random() * 1.5;
+      $('bossFace').textContent = '🚪';
+      $('phaseTxt').textContent = '老板不在';
+    } else if (p === 'approach') {
+      phaseDur = 1.15 + Math.random() * .25;
+      $('bossFace').textContent = '👣';
+      $('phaseTxt').textContent = '脚步声…';
+      sfx(170, .12, 'triangle', .025);
+    } else {
+      phaseDur = 2.3 + Math.random() * .8;
+      caughtThisWatch = false; expose = 0;
+      $('bossFace').textContent = '👀';
+      $('phaseTxt').textContent = '老板在看！';
+      sfx(220, .1, 'sawtooth', .03);
+    }
+  }
+
+  function clockText() {
+    var totalMin = 45 + Math.floor(elapsed / DURATION * 15);
+    var h = 17 + Math.floor(totalMin / 60);
+    var m = totalMin % 60;
+    return h + ':' + String(m).padStart(2, '0');
+  }
+
+  function strike() {
+    strikes++;
+    var ws = document.querySelectorAll('#warns i');
+    for (var i = 0; i < 3; i++) ws[i].classList.toggle('on', i < strikes);
+    $('app').classList.add('shake');
+    setTimeout(function () { $('app').classList.remove('shake'); }, 340);
+    sfx(120, .3, 'sawtooth', .06, .5);
+    setMode('work');
+    if (strikes >= 3) {
+      state = 'ending';
+      setTimeout(function () { finish(false, '老板把椅子转了过来：「来，小会议室聊聊。」'); }, 500);
+    } else {
+      $('phaseTxt').textContent = '老板：嗯？';
+    }
+  }
+
+  function tick(dt) {
+    elapsed += dt;
+    phaseT += dt;
+    if (phaseT >= phaseDur) {
+      phaseT = 0;
+      if (phase === 'away') setPhase('approach');
+      else if (phase === 'approach') setPhase('watch');
+      else setPhase('away');
+    }
+
+    var inSlack = mode === 'slack';
+    if (inSlack) {
+      if (phase === 'watch') {
+        expose += dt;
+        if (expose > .34 && !caughtThisWatch) {
+          caughtThisWatch = true;
+          strike();
+        }
+      } else {
+        slackPct = Math.min(100, slackPct + 5.4 * dt);
+      }
+    } else {
+      slackPct = Math.max(0, slackPct - 1.1 * dt);
+    }
+
+    // 画面小反馈
+    $('clockTxt').textContent = clockText();
+    $('progFill').style.width = slackPct.toFixed(1) + '%';
+    $('progTxt').textContent = Math.floor(slackPct) + '%';
+    var f = $('fish');
+    var fx = 42 + Math.sin(elapsed * (inSlack ? 2.6 : .9)) * 16;
+    var fy = 44 + Math.sin(elapsed * (inSlack ? 3.4 : 1.2)) * 9;
+    f.style.left = fx + '%';
+    f.style.top = fy + '%';
+    f.style.transform = 'scaleX(' + (Math.cos(elapsed * (inSlack ? 2.6 : .9)) > 0 ? -1 : 1) + ')';
+    if (inSlack && Math.random() < dt * 7) $('tap').textContent = Math.random() < .5 ? '⌨️' : '⌨';
+    if (Math.random() < dt * 3) window.__fillSheet();
+
+    if (slackPct >= 100) {
+      finish(true, '');
+      return;
+    }
+    if (elapsed >= DURATION) {
+      finish(false, '18:00 到了，摸鱼进度只到 ' + Math.floor(slackPct) + '%。你收拾包的时候，总觉得今天亏了点什么。');
+    }
+  }
+
+  function loop(ts) {
+    if (state !== 'play') return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    tick(dt);
+    if (state === 'play') raf = requestAnimationFrame(loop);
+  }
+
+  function finish(win, desc) {
+    if (ended) return;
+    ended = true;
+    state = 'end';
+    cancelAnimationFrame(raf);
+    if (win) {
+      unlock();
+      $('endNo').textContent = 'ARCHIVE 012 · 异常已确认';
+      $('endTitle').textContent = '18:00，下班。';
+      $('endDesc').textContent = '你关掉表格，老板从门口探了下头，说「明天见」。你走出大楼才想起来，今天的摸鱼进度条，是从你打开这一页才开始长的。';
+      $('endFrag').style.display = 'inline-block';
+      $('againBtn').textContent = '再摸一天';
+      sfx(620, .4, 'triangle', .05, 1.6);
+    } else {
+      $('endNo').textContent = 'ARCHIVE 012 · 今天先这样';
+      $('endTitle').textContent = '被约谈了。';
+      $('endDesc').textContent = desc || '老板把椅子转了过来：「来，小会议室聊聊。」';
+      $('endFrag').style.display = 'none';
+      $('againBtn').textContent = '重新摸一天';
+      sfx(110, .4, 'sawtooth', .05, .4);
+    }
+    $('endOv').classList.add('on');
+  }
+
+  function start() {
+    elapsed = 0; slackPct = 0; strikes = 0; exposed = 0; expose = 0; ended = false;
+    phase = 'away'; phaseT = 0; phaseDur = 3.0; caughtThisWatch = false;
+    state = 'play';
+    lastTs = 0;
+    document.querySelectorAll('#warns i').forEach(function (n) { n.classList.remove('on'); });
+    $('startOv').classList.remove('on');
+    $('endOv').classList.remove('on');
+    setMode('work');
+    setPhase('away');
+    $('clockTxt').textContent = '17:45';
+    $('progFill').style.width = '0%';
+    $('progTxt').textContent = '0%';
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  $('toggleBtn').addEventListener('click', toggleMode);
+  window.addEventListener('keydown', function (ev) {
+    if (ev.code === 'Space' || ev.key === ' ') {
+      ev.preventDefault();
+      if (state === 'ready') start(); else toggleMode();
+    }
+  });
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+
+  buildSheet();
+  document.body.setAttribute('data-phase', 'away');
+})();
+</script>
+</body>
+</html>

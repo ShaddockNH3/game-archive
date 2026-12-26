@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成大雪球 · 档案 017</title>
+<style>
+:root{--ink:#0b0d11;--panel:#151a22;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#5b8def;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 620px at 50% 36%,#16202c,#080a0e 78%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{position:relative;width:min(94vw,440px);aspect-ratio:480/640;max-height:92vh;border:1px solid #232b38;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65);background:#0c1118}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none;font:600 11px/1 var(--mono);letter-spacing:.06em;color:#a9b2c2}
+.hud .sc{position:absolute;left:14px;top:10px}
+.hud .sc b{color:var(--amber);font-size:14px}
+.hud .hi{position:absolute;right:14px;top:10px;text-align:right;line-height:1.6}
+.hud .hi b{color:#bfe3ff}
+.overlay{position:absolute;inset:0;background:rgba(6,8,12,.83);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.on{display:flex}
+.card{width:min(94%,380px);background:linear-gradient(180deg,#171c25,#10141b);border:1px solid #2b3341;border-radius:4px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--red);text-align:left}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.05em}
+.card p{margin:0 0 6px;color:#a7aebd;font-size:13px;line-height:1.8}
+.card .frag{display:inline-block;margin:10px 0 14px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button{font-family:inherit}
+.card button,.card a{flex:1;min-width:110px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card button:hover,.card a:hover{border-color:var(--amber);color:var(--amber)}
+.card button.primary{background:#d94b43;border-color:#d94b43;color:#fff3ef}
+.card button.primary:hover{background:#e85a52;color:#fff}
+@media (max-width:560px){body{align-items:flex-start;padding-top:52px}.wrap{width:min(96vw,400px)}}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.017 / SNOWBALL MERGE</span>
+
+<div class="wrap" id="wrap">
+  <canvas id="cv" width="480" height="640"></canvas>
+  <div class="hud">
+    <div class="sc">分数 <b id="scoreTxt">0</b></div>
+    <div class="hi">最高 <b id="highTxt">Lv.1</b><br><span id="ballTxt">0 个雪球</span></div>
+  </div>
+
+  <div class="overlay on" id="startOv">
+    <div class="card">
+      <div class="cno">ARCHIVE 017 · 经典换皮</div>
+      <h2>合成大雪球</h2>
+      <p>移动鼠标 / 手指瞄准，点一下丢一颗雪球。<br>两个一样的撞在一起，就长大一级。</p>
+      <p style="color:#7e8696">堆过红线太久会完蛋。合出两个最大的雪球，它们会变成一个雪人王。</p>
+      <div class="acts"><button class="primary" id="startBtn">开始堆</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv">
+    <div class="card">
+      <div class="cno" id="endNo">ARCHIVE 017 · 异常已确认</div>
+      <h2 id="endTitle">雪人王。</h2>
+      <p id="endDesc">两个最大的雪球撞在一起，没有变回来，而是叠成了一个雪人。它看了看你手里的最后一个小雪球，往后退了半步，给你腾了块地方。</p>
+      <div class="frag" id="endFrag">FRAG-17 已收入</div>
+      <div class="acts">
+        <button class="primary" id="againBtn">再堆一次</button>
+        <a href="../../index.html">回到档案室</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 480, H = 640;
+  var STORE = 'gameArchiveFrag';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var L = 36, R = 444, FLOOR = 616, DANGER = 122, DROP_Y = 62;
+  var RADII = [15, 21, 28, 36, 45, 55, 66, 78, 92, 110];
+  var MAXLVL = RADII.length - 1;
+  var DROP_POOL = [0, 0, 0, 0, 1, 1, 1, 2, 2];
+  var GRAV = 1500, STEP = 1 / 180;
+
+  var state = 'ready'; // ready | play | end
+  var balls = [], flowers = [], texts = [];
+  var score = 0, high = 0, overflowT = 0, dropCd = 0, ended = false;
+  var aimX = W / 2, nextLvl = 0, acc = 0, lastTs = 0;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function rndLvl() { return DROP_POOL[(Math.random() * DROP_POOL.length) | 0]; }
+
+  function unlock() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (a.indexOf('FRAG-17') < 0) { a.push('FRAG-17'); localStorage.setItem(STORE, JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  var ac = null;
+  function sfx(freq, dur, type, vol, slide) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), ac.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.04, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function updateHud() {
+    $('scoreTxt').textContent = String(score);
+    $('highTxt').textContent = 'Lv.' + (high + 1);
+    $('ballTxt').textContent = balls.length + ' 个雪球';
+  }
+
+  function reset() {
+    balls = []; flowers = []; texts = [];
+    score = 0; high = 0; overflowT = 0; dropCd = 0; acc = 0; ended = false; lastTs = 0;
+    nextLvl = rndLvl();
+    aimX = W / 2;
+    state = 'play';
+    $('endOv').classList.remove('on');
+    $('endFrag').style.display = 'inline-block';
+    $('endNo').textContent = 'ARCHIVE 017 · 异常已确认';
+    $('endTitle').textContent = '雪人王。';
+    $('endDesc').textContent = '两个最大的雪球撞在一起，没有变回来，而是叠成了一个雪人。它看了看你手里的最后一个小雪球，往后退了半步，给你腾了块地方。';
+    $('againBtn').textContent = '再堆一次';
+    updateHud();
+  }
+
+  function lerpAngle(a, b, t) {
+    var d = (b - a + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    return a + d * t;
+  }
+
+  function spawnMerge(a, b) {
+    var lvl = a.lvl + 1;
+    if (lvl > MAXLVL) { win(); return; }
+    var m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: (a.vx + b.vx) * .3, vy: Math.min((a.vy + b.vy) * .3, -40), lvl: lvl, r: RADII[lvl], born: .28 };
+    balls.push(m);
+    score += (lvl + 1) * (lvl + 2) * 5;
+    if (lvl > high) high = lvl;
+    for (var i = 0; i < 10; i++) {
+      flowers.push({ x: m.x, y: m.y, vx: rnd(-160, 160), vy: rnd(-200, 40), life: .45, max: .45, r: rnd(1.5, 3.6), c: lvl >= 6 ? '#ffe0a3' : '#cfe9ff' });
+    }
+    texts.push({ x: m.x, y: m.y - m.r - 8, text: 'Lv.' + (lvl + 1), life: .7, max: .7 });
+    sfx(240 + lvl * 55, .16, 'sine', .05, 1.9);
+    updateHud();
+    if (lvl > MAXLVL) win();
+  }
+
+  function physics(dt) {
+    // 积分
+    for (var i = 0; i < balls.length; i++) {
+      var b = balls[i];
+      b.vy += GRAV * dt;
+      b.vx *= (1 - 0.35 * dt);
+      if (Math.hypot(b.vx, b.vy) < 26) { b.vx *= 0.86; b.vy *= 0.86; }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.born > 0) b.born -= dt;
+      // 墙、地
+      if (b.x - b.r < L) { b.x = L + b.r; b.vx = Math.abs(b.vx) * 0.12; b.vy *= 0.98; }
+      if (b.x + b.r > R) { b.x = R - b.r; b.vx = -Math.abs(b.vx) * 0.12; b.vy *= 0.98; }
+      if (b.y + b.r > FLOOR) {
+        b.y = FLOOR - b.r;
+        if (b.vy > 0) b.vy = -b.vy * 0.14;
+        b.vx *= 0.86;
+      }
+    }
+    // 球与球：位置松弛 + 速度冲量 + 合成检测
+    var merges = [];
+    for (var iter = 0; iter < 3; iter++) {
+      for (var a = 0; a < balls.length; a++) {
+        var A = balls[a];
+        for (var c = a + 1; c < balls.length; c++) {
+          var B = balls[c];
+          var dx = B.x - A.x, dy = B.y - A.y;
+          var d = Math.hypot(dx, dy);
+          var minD = A.r + B.r;
+          if (d >= minD) continue;
+          var touching = d <= minD - 0.6;
+          if (d < 0.001) { dx = rnd(-1, 1); dy = -0.5; d = Math.hypot(dx, dy) || 1; }
+          var nx = dx / d, ny = dy / d;
+          var overlap = minD - d;
+          var push = overlap * 0.42;
+          A.x -= nx * push; A.y -= ny * push;
+          B.x += nx * push; B.y += ny * push;
+          // 速度
+          var rvx = B.vx - A.vx, rvy = B.vy - A.vy;
+          var vn = rvx * nx + rvy * ny;
+          if (vn < 0) {
+            var j = -(1 + 0.06) * vn * 0.5;
+            A.vx -= nx * j; A.vy -= ny * j;
+            B.vx += nx * j; B.vy += ny * j;
+            // 切向摩擦
+            var tx = -ny, ty = nx;
+            var vt = (B.vx - A.vx) * tx + (B.vy - A.vy) * ty;
+            A.vx += tx * vt * 0.25; A.vy += ty * vt * 0.25;
+            B.vx -= tx * vt * 0.25; B.vy -= ty * vt * 0.25;
+          }
+          if (iter === 0 && A.lvl === B.lvl && touching && !A.dead && !B.dead) {
+            A.dead = true; B.dead = true;
+            merges.push([A, B]);
+          }
+        }
+      }
+      // 墙地再约束
+      for (var k = 0; k < balls.length; k++) {
+        var q = balls[k];
+        if (q.x - q.r < L) q.x = L + q.r;
+        if (q.x + q.r > R) q.x = R - q.r;
+        if (q.y + q.r > FLOOR) q.y = FLOOR - q.r;
+      }
+    }
+    for (var mi = 0; mi < merges.length; mi++) {
+      var m = merges[mi];
+      var ia = balls.indexOf(m[0]), ib = balls.indexOf(m[1]);
+      if (ia >= 0) balls.splice(ia, 1);
+      ib = balls.indexOf(m[1]);
+      if (ib >= 0) balls.splice(ib, 1);
+      spawnMerge(m[0], m[1]);
+    }
+
+    // 越线检测
+    var over = false;
+    for (var bi = 0; bi < balls.length; bi++) {
+      var bb = balls[bi];
+      if (bb.born > 0) continue;
+      if (bb.y >= DANGER && bb.y - bb.r < DANGER) { over = true; break; }
+    }
+    if (over) overflowT += dt; else overflowT = Math.max(0, overflowT - dt * 1.5);
+    if (overflowT > 1.35) lose();
+  }
+
+  function drop() {
+    if (state !== 'play' || dropCd > 0) return;
+    var lvl = nextLvl, r = RADII[lvl];
+    var x = Math.max(L + r, Math.min(R - r, aimX));
+    balls.push({ x: x, y: DROP_Y, vx: 0, vy: 80, lvl: lvl, r: r, born: 0 });
+    dropCd = 0.42;
+    nextLvl = rndLvl();
+    sfx(320 + lvl * 40, .07, 'triangle', .03);
+    updateHud();
+  }
+
+  function win() {
+    if (ended) return;
+    ended = true;
+    state = 'end';
+    unlock();
+    $('endFrag').style.display = 'inline-block';
+    $('endOv').classList.add('on');
+    sfx(620, .5, 'triangle', .055, 1.7);
+  }
+
+  function lose() {
+    if (ended) return;
+    ended = true;
+    state = 'end';
+    $('endNo').textContent = 'ARCHIVE 017 · 堆过线了';
+    $('endTitle').textContent = '雪球堆过了红线。';
+    $('endDesc').textContent = '最后最高堆到了 Lv.' + (high + 1) + '，得分 ' + score + '。雪人说没关系，它还能再堆一会儿。';
+    $('endFrag').style.display = 'none';
+    $('againBtn').textContent = '再堆一次';
+    $('endOv').classList.add('on');
+    sfx(110, .45, 'sawtooth', .055, .45);
+  }
+
+  // ---------- 绘制 ----------
+  function drawBall(b, ghost) {
+    if (ghost) ctx.globalAlpha = .55;
+    var shade = b.lvl >= 7 ? '#dff0ff' : '#f4f9ff';
+    var g = ctx.createRadialGradient(b.x - b.r * .32, b.y - b.r * .36, b.r * .1, b.x, b.y, b.r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(.55, shade);
+    g.addColorStop(1, b.lvl >= 6 ? '#9cc2e8' : '#b9d4ec');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90,130,170,.35)';
+    ctx.lineWidth = Math.max(1, b.r * .05);
+    ctx.stroke();
+    // 眼睛
+    var er = Math.max(1.6, b.r * .13);
+    var ey = b.y - b.r * .08;
+    var ex = b.r * .3;
+    ctx.fillStyle = '#1a2432';
+    ctx.beginPath();
+    ctx.arc(b.x - ex, ey, er, 0, Math.PI * 2);
+    ctx.arc(b.x + ex, ey, er, 0, Math.PI * 2);
+    ctx.fill();
+    // 笑
+    ctx.strokeStyle = '#1a2432';
+    ctx.lineWidth = Math.max(1.2, b.r * .07);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y + b.r * .16, b.r * .3, .2, Math.PI - .2);
+    ctx.stroke();
+    // 等级帽子/装饰
+    if (b.lvl >= 3) {
+      ctx.fillStyle = b.lvl >= 8 ? '#e2ae52' : '#d94b43';
+      ctx.beginPath();
+      ctx.moveTo(b.x - b.r * .4, b.y - b.r * .82);
+      ctx.lineTo(b.x, b.y - b.r * 1.25);
+      ctx.lineTo(b.x + b.r * .4, b.y - b.r * .82);
+      ctx.closePath(); ctx.fill();
+    }
+    if (b.lvl >= 5) {
+      ctx.fillStyle = '#ffe0a3';
+      ctx.font = '700 ' + Math.max(9, Math.round(b.r * .32)) + 'px "SF Mono",ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Lv.' + (b.lvl + 1), b.x, b.y + b.r * .68);
+    }
+    if (b.born > 0) {
+      ctx.globalAlpha = b.born / .28 * .6;
+      ctx.strokeStyle = '#ffe0a3';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (1 - b.born / .28) * 18, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    // 背景
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#111a26');
+    bg.addColorStop(1, '#0a1018');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // 雪点
+    for (var i = 0; i < 34; i++) {
+      ctx.globalAlpha = .12 + (i % 5) * .05;
+      ctx.fillStyle = '#dfeaff';
+      ctx.beginPath(); ctx.arc((i * 97 + 31) % W, (i * 53) % H, 1 + (i % 3) * .6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 容器
+    ctx.fillStyle = 'rgba(120,160,205,.05)';
+    ctx.fillRect(L, DROP_Y, R - L, FLOOR - DROP_Y);
+    ctx.strokeStyle = '#3a4a5e';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(L, DROP_Y - 8); ctx.lineTo(L, FLOOR);
+    ctx.lineTo(R, FLOOR); ctx.lineTo(R, DROP_Y - 8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(L + 5, DROP_Y - 2); ctx.lineTo(L + 5, FLOOR - 4); ctx.lineTo(R - 5, FLOOR - 4); ctx.lineTo(R - 5, DROP_Y - 2);
+    ctx.stroke();
+
+    // 危险线
+    var dangerHot = overflowT > 0;
+    ctx.save();
+    ctx.setLineDash([9, 7]);
+    ctx.strokeStyle = dangerHot ? '#ff6b5c' : 'rgba(217,75,67,.45)';
+    ctx.lineWidth = dangerHot ? 2.5 : 1.6;
+    ctx.beginPath(); ctx.moveTo(L, DANGER); ctx.lineTo(R, DANGER); ctx.stroke();
+    ctx.restore();
+    if (dangerHot) {
+      ctx.fillStyle = 'rgba(255,107,92,' + (0.12 + 0.1 * Math.sin(performance.now() / 90)) + ')';
+      ctx.fillRect(L, DROP_Y, R - L, DANGER - DROP_Y);
+      ctx.fillStyle = '#ff9c8a';
+      ctx.font = '700 11px "SF Mono",ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('要堆过线了！', W / 2, DANGER - 8);
+    }
+
+    // 瞄准线
+    if (state === 'play') {
+      var r = RADII[nextLvl];
+      var ax = Math.max(L + r, Math.min(R - r, aimX));
+      ctx.save();
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = 'rgba(191,227,255,.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ax, DROP_Y); ctx.lineTo(ax, FLOOR); ctx.stroke();
+      ctx.restore();
+      drawBall({ x: ax, y: DROP_Y, lvl: nextLvl, r: r, born: 0 }, true);
+      // 下一个预览
+      ctx.fillStyle = 'rgba(170,195,225,.55)';
+      ctx.font = '10px "SF Mono",ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('NEXT', W / 2, 28);
+      var nr = Math.min(14, RADII[nextLvl] * .55);
+      ctx.save();
+      ctx.globalAlpha = .8;
+      var ng = ctx.createRadialGradient(W / 2 - nr * .3, 46 - nr * .3, 1, W / 2, 46, nr);
+      ng.addColorStop(0, '#fff'); ng.addColorStop(1, '#a9c8e4');
+      ctx.fillStyle = ng;
+      ctx.beginPath(); ctx.arc(W / 2, 46, nr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 雪球
+    for (var b = 0; b < balls.length; b++) drawBall(balls[b], false);
+
+    // 雪屑
+    for (var f = 0; f < flowers.length; f++) {
+      var fl = flowers[f];
+      ctx.globalAlpha = Math.max(0, fl.life / fl.max);
+      ctx.fillStyle = fl.c;
+      ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 飘字
+    for (var ti = 0; ti < texts.length; ti++) {
+      var tx = texts[ti];
+      ctx.globalAlpha = Math.max(0, tx.life / tx.max);
+      ctx.fillStyle = '#ffe0a3';
+      ctx.font = '800 15px "SF Mono",ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(tx.text, tx.x, tx.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state === 'play') {
+      dropCd = Math.max(0, dropCd - dt);
+      acc += dt;
+      var steps = 0;
+      while (acc >= STEP && steps < 12) {
+        physics(STEP);
+        acc -= STEP;
+        steps++;
+      }
+      if (acc > STEP * 4) acc = 0;
+      // 特效
+      for (var f = flowers.length - 1; f >= 0; f--) {
+        var fl = flowers[f];
+        fl.life -= dt;
+        fl.vy += 520 * dt;
+        fl.x += fl.vx * dt; fl.y += fl.vy * dt;
+        if (fl.life <= 0) flowers.splice(f, 1);
+      }
+      for (var t = texts.length - 1; t >= 0; t--) {
+        texts[t].life -= dt; texts[t].y -= 26 * dt;
+        if (texts[t].life <= 0) texts.splice(t, 1);
+      }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // 输入
+  function toWorldX(ev) {
+    var r = cv.getBoundingClientRect();
+    return (ev.clientX - r.left) / r.width * W;
+  }
+  cv.addEventListener('pointermove', function (ev) {
+    aimX = toWorldX(ev);
+  });
+  cv.addEventListener('pointerdown', function (ev) {
+    if (state !== 'play') return;
+    aimX = toWorldX(ev);
+    drop();
+  });
+  window.addEventListener('keydown', function (ev) {
+    if (state !== 'play') return;
+    if (ev.key === 'ArrowLeft') { aimX -= 22; ev.preventDefault(); }
+    else if (ev.key === 'ArrowRight') { aimX += 22; ev.preventDefault(); }
+    else if (ev.key === ' ' || ev.key === 'ArrowDown') { drop(); ev.preventDefault(); }
+  });
+
+  $('startBtn').addEventListener('click', function () {
+    $('startOv').classList.remove('on');
+    reset();
+  });
+  $('againBtn').addEventListener('click', function () { reset(); });
+
+  updateHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

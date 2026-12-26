@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骷髅转刀 · 档案 005</title>
+<style>
+:root{--ink:#0b0d11;--panel:#151a22;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 600px at 50% 40%,#141a24,#080a0e 76%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{position:relative;width:min(96vw,980px);aspect-ratio:900/600;max-height:92vh;border:1px solid #232b38;border-radius:4px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+canvas{display:block;width:100%;height:100%;background:#0e131b;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none;font:600 11px/1 var(--mono);letter-spacing:.06em}
+.hp{position:absolute;left:14px;top:12px;width:min(200px,36%)}
+.hp .bar{height:9px;border:1px solid #3a4658;background:#111821;border-radius:2px;overflow:hidden}
+.hp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d94b43,#e2ae52);transition:width .12s}
+.hp .lab{margin-top:5px;color:#a9b2c2}
+.stat{position:absolute;right:14px;top:12px;text-align:right;color:#a9b2c2;line-height:1.7}
+.stat b{color:var(--amber)}
+.bossbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(340px,44%);display:none}
+.bossbar.on{display:block}
+.bossbar .bar{height:7px;border:1px solid #6b2a2a;background:#1b0f10;border-radius:2px;overflow:hidden}
+.bossbar .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d94b43,#ff8a6b)}
+.bossbar span{display:block;text-align:center;margin-top:4px;font-size:10px;color:#ff9c8a;letter-spacing:.16em}
+.overlay{position:absolute;inset:0;background:rgba(6,8,12,.82);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.overlay.on{display:flex}
+.card{width:min(94%,460px);background:linear-gradient(180deg,#171c25,#10141b);border:1px solid #2b3341;border-radius:4px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--red);text-align:left}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.05em}
+.card p{margin:0 0 6px;color:#a7aebd;font-size:13px;line-height:1.8}
+.card .frag{display:inline-block;margin:10px 0 14px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font-family:inherit}
+.card button,.card a{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card button:hover,.card a:hover{border-color:var(--amber);color:var(--amber)}
+.card button.primary{background:#d94b43;border-color:#d94b43;color:#fff3ef}
+.card button.primary:hover{background:#e85a52;color:#fff}
+.ups{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.up{flex:1 1 120px;min-width:118px;max-width:150px;padding:14px 10px;border:1px solid #384356;background:#1a212c;border-radius:4px;cursor:pointer;transition:.14s;text-align:center}
+.up:hover{border-color:var(--amber);transform:translateY(-3px);background:#202835}
+.up .ic{font-size:22px;line-height:1}
+.up b{display:block;margin:8px 0 5px;font-size:13.5px;color:var(--bone)}
+.up span{display:block;font-size:11px;color:var(--dim);line-height:1.55}
+.foot{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;color:#4f5766;letter-spacing:.05em;white-space:nowrap}
+@media (max-width:560px){body{align-items:flex-start;padding-top:56px}.wrap{width:100vw;border-left:0;border-right:0;border-radius:0}.foot{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.005 / SKULL BLADE</span>
+
+<div class="wrap" id="wrap">
+  <canvas id="cv" width="900" height="600"></canvas>
+  <div class="hud">
+    <div class="hp">
+      <div class="bar"><i id="hpFill"></i></div>
+      <div class="lab" id="hpLab">HP 100 · Lv.1</div>
+    </div>
+    <div class="stat"><div>存活 <b id="timeTxt">0.0s</b></div><div>击杀 <b id="killTxt">0</b></div></div>
+    <div class="bossbar" id="bossBar">
+      <div class="bar"><i id="bossFill"></i></div>
+      <span id="bossName">雪怪统领</span>
+    </div>
+  </div>
+
+  <div class="overlay on" id="startOv">
+    <div class="card">
+      <div class="cno">ARCHIVE 005 · 广告复刻</div>
+      <h2>骷髅转刀</h2>
+      <p>一把刀不够，就多转几把。<br>怪一波波来，升级三选一，撑到雪怪统领出现并把它砍倒。</p>
+      <p style="color:#7e8696">WASD / 方向键移动，手机按住画面拖动。</p>
+      <div class="acts" style="margin-top:14px"><button class="primary" id="startBtn">开始转刀</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="upOv">
+    <div class="card" style="width:min(96%,620px)">
+      <div class="cno" id="upNo">LEVEL UP · 三选一</div>
+      <h2 style="margin-bottom:2px">挑一个变强</h2>
+      <div class="ups" id="upList"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv">
+    <div class="card">
+      <div class="cno" id="endNo">ARCHIVE 005 · 异常已确认</div>
+      <h2 id="endTitle">刀停了。</h2>
+      <p id="endDesc">雪怪统领倒下去的时候，三把刀还在转。你低头看了看手里——空的。刀从来不在你手里。</p>
+      <div class="frag">FRAG-05 已收入</div>
+      <div class="acts">
+        <button class="primary" id="againBtn">再转一局</button>
+        <a href="../../index.html">回到档案室</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot">WASD / 方向键 · 自动转刀 · 升级三选一</div>
+
+<script>
+(function () {
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 900, H = 600;
+  var STORE = 'gameArchiveFrag';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = 'ready'; // ready | play | upgrade | end
+  var t = 0, kills = 0, lastTs = 0, raf = 0;
+
+  var p = {
+    x: 450, y: 320, r: 13, hp: 140, maxhp: 140, speed: 190,
+    lvl: 1, xp: 0, need: 4, dmg: 16, bladeN: 3, bladeR: 74, rot: 0, rotSpd: 5.2,
+    magnet: 74, hurtCd: 0, angle: 0
+  };
+
+  var enemies = [], gems = [], pops = [], flakes = [], bladeHits = [];
+  var spawnT = 0, spawnEvery = 1.0, boss = null, bossSpawned = false;
+
+  for (var fi = 0; fi < 70; fi++) {
+    flakes.push({ x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2.2, vx: -8 - Math.random() * 10, vy: 16 + Math.random() * 26, a: .12 + Math.random() * .3 });
+  }
+
+  var keys = {};
+  var pointer = { on: false, x: 450, y: 320 };
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+
+  function unlock() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (a.indexOf('FRAG-05') < 0) { a.push('FRAG-05'); localStorage.setItem(STORE, JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  var ac = null;
+  function sfx(freq, dur, type, vol, slide) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), ac.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function pop(x, y, text, color, big) {
+    pops.push({ x: x, y: y, text: text, color: color || '#f3e9d2', life: .7, max: .7, big: !!big, vy: -34 - Math.random() * 18 });
+  }
+
+  function reset() {
+    t = 0; kills = 0; enemySeq = 0;
+    p.x = 450; p.y = 320; p.hp = 140; p.maxhp = 140; p.lvl = 1; p.xp = 0; p.need = 4;
+    p.dmg = 16; p.bladeN = 3; p.bladeR = 74; p.rotSpd = 5.2; p.speed = 190; p.magnet = 84; p.hurtCd = 0;
+    enemies = []; gems = []; pops = []; spawnT = .9; spawnEvery = 1.0; boss = null; bossSpawned = false;
+    $('bossBar').classList.remove('on');
+  }
+
+  function startGame() {
+    reset();
+    state = 'play';
+    $('startOv').classList.remove('on');
+    $('upOv').classList.remove('on');
+    $('endOv').classList.remove('on');
+    lastTs = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  var enemySeq = 0;
+  function spawnEnemy() {
+    var side = (Math.random() * 4) | 0;
+    var x, y;
+    if (side === 0) { x = rnd(0, W); y = -20; }
+    else if (side === 1) { x = W + 20; y = rnd(0, H); }
+    else if (side === 2) { x = rnd(0, W); y = H + 20; }
+    else { x = -20; y = rnd(0, H); }
+    var ice = t > 14 && Math.random() < Math.min(.38, .12 + t * .006);
+    var e;
+    if (ice) e = { x: x, y: y, r: 16, hp: 30 + t * 0.5, max: 30 + t * 0.5, spd: rnd(46, 58), dmg: 8, xp: 2, cd: 0, ice: false, hit: 0, type: 'ice' };
+    else e = { x: x, y: y, r: 11, hp: 12 + t * 0.22, max: 12 + t * 0.22, spd: rnd(60, 86), dmg: 5, xp: 1, cd: 0, ice: false, hit: 0, type: 'snow' };
+    enemies.push(e);
+  }
+
+  function spawnBoss() {
+    bossSpawned = true;
+    boss = { x: W + 60, y: H / 2, r: 38, hp: 260, max: 260, spd: 50, dmg: 12, xp: 14, cd: 0, hit: 0, ice: true, type: 'boss', boss: true };
+    enemies.push(boss);
+    $('bossBar').classList.add('on');
+    $('bossFill').style.width = '100%';
+    pop(W / 2, 150, '雪怪统领来了！', '#ff9c8a', true);
+    sfx(70, .5, 'sawtooth', .06, .5);
+  }
+
+  function addXp(n) {
+    p.xp += n;
+    while (p.xp >= p.need) {
+      p.xp -= p.need;
+      p.lvl++;
+      p.need = Math.round(p.need * 1.28 + 2);
+      openUpgrade();
+      break;
+    }
+  }
+
+  var UPGRADES = [
+    { ic: '❄', name: '多转一把', desc: '刀刃 +1', apply: function () { p.bladeN = Math.min(9, p.bladeN + 1); } },
+    { ic: '🌀', name: '风火轮', desc: '旋转速度 +28%', apply: function () { p.rotSpd *= 1.28; } },
+    { ic: '⚔', name: '开刃', desc: '刀刃伤害 +38%', apply: function () { p.dmg = Math.round(p.dmg * 1.38); } },
+    { ic: '⭕', name: '刀光外扩', desc: '旋转半径 +16', apply: function () { p.bladeR = Math.min(170, p.bladeR + 16); } },
+    { ic: '👢', name: '滑步', desc: '移动速度 +14%', apply: function () { p.speed *= 1.14; } },
+    { ic: '🧲', name: '元气引力', desc: '拾取范围 +55', apply: function () { p.magnet += 55; } },
+    { ic: '🍖', name: '啃骨头', desc: '立刻回血 35，上限 +10', apply: function () { p.maxhp += 10; p.hp = Math.min(p.maxhp, p.hp + 35); } },
+    { ic: '💥', name: '重砍', desc: '伤害 +22%，但半径 -6', apply: function () { p.dmg = Math.round(p.dmg * 1.22); p.bladeR = Math.max(56, p.bladeR - 6); } }
+  ];
+  var pendingUps = [];
+
+  function openUpgrade() {
+    if (state !== 'play') return;
+    state = 'upgrade';
+    // 抽不重复的三张
+    var pool = UPGRADES.slice(), pick = [];
+    while (pick.length < 3 && pool.length) {
+      pick.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+    }
+    pendingUps = pick;
+    var box = $('upList');
+    box.innerHTML = '';
+    pick.forEach(function (u, i) {
+      var d = document.createElement('div');
+      d.className = 'up';
+      d.setAttribute('data-i', i);
+      d.innerHTML = '<div class="ic">' + u.ic + '</div><b>' + u.name + '</b><span>' + u.desc + '</span>';
+      d.addEventListener('click', function () { chooseUpgrade(i); });
+      box.appendChild(d);
+    });
+    $('upNo').textContent = 'LEVEL ' + p.lvl + ' · 三选一';
+    $('upOv').classList.add('on');
+    sfx(660, .12, 'triangle', .05);
+  }
+
+  function chooseUpgrade(i) {
+    if (state !== 'upgrade' || !pendingUps[i]) return;
+    pendingUps[i].apply();
+    pendingUps = [];
+    $('upOv').classList.remove('on');
+    if (p.hp <= 0) { p.hp = 1; }
+    state = 'play';
+    cancelAnimationFrame(raf); lastTs = 0; raf = requestAnimationFrame(loop);
+    sfx(880, .09, 'square', .04);
+    // 若升级后又有溢出经验，继续弹
+    if (p.xp >= p.need) setTimeout(function () { if (state === 'play') addXp(0); }, 60);
+  }
+
+  function finish(win) {
+    if (state === 'end') return;
+    state = 'end';
+    $('bossBar').classList.remove('on');
+    sfx(win ? 520 : 120, .6, win ? 'triangle' : 'sawtooth', .06, win ? 2 : .4);
+    if (win) {
+      unlock();
+      $('endNo').textContent = 'ARCHIVE 005 · 异常已确认';
+      $('endTitle').textContent = '刀停了。';
+      $('endDesc').textContent = '雪怪统领倒下去的时候，' + p.bladeN + ' 把刀还在转。你低头看了看手心——空的。刀从来不在你手里。';
+      document.querySelector('#endOv .frag').style.display = 'inline-block';
+      $('againBtn').textContent = '再转一局';
+      $('endOv').classList.add('on');
+    } else {
+      $('endNo').textContent = 'ARCHIVE 005 · 转刀结束';
+      $('endTitle').textContent = '你被雪埋了。';
+      $('endDesc').textContent = '存活 ' + t.toFixed(1) + ' 秒，击杀 ' + kills + ' 只。刀还在转，只是没人握着。';
+      document.querySelector('#endOv .frag').style.display = 'none';
+      $('againBtn').textContent = '再来一局';
+      $('endOv').classList.add('on');
+    }
+  }
+
+  function update(dt) {
+    t += dt;
+    p.hurtCd = Math.max(0, p.hurtCd - dt);
+
+    // 移动
+    var mx = 0, my = 0;
+    if (keys['a'] || keys['arrowleft']) mx -= 1;
+    if (keys['d'] || keys['arrowright']) mx += 1;
+    if (keys['w'] || keys['arrowup']) my -= 1;
+    if (keys['s'] || keys['arrowdown']) my += 1;
+    if (pointer.on) {
+      var dx = pointer.x - p.x, dy = pointer.y - p.y, d = Math.hypot(dx, dy);
+      if (d > 14) { mx = dx / d; my = dy / d; }
+    }
+    if (mx || my) {
+      var len = Math.hypot(mx, my) || 1;
+      p.x += mx / len * p.speed * dt;
+      p.y += my / len * p.speed * dt;
+      p.angle = Math.atan2(my, mx);
+    }
+    p.x = Math.max(22, Math.min(W - 22, p.x));
+    p.y = Math.max(22, Math.min(H - 22, p.y));
+
+    // 旋转
+    p.rot += p.rotSpd * dt;
+
+    // 生成
+    if (!bossSpawned) {
+      spawnEvery = Math.max(.5, 0.95 - t * .011);
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        spawnT = spawnEvery * rnd(.78, 1.2);
+        if (enemies.length < 70) spawnEnemy();
+        if (t > 18 && Math.random() < .22 && enemies.length < 70) spawnEnemy();
+      }
+      if (t >= 38) spawnBoss();
+    }
+
+    // 敌人
+    for (var i = enemies.length - 1; i >= 0; i--) {
+      var e = enemies[i];
+      e.cd = Math.max(0, e.cd - dt);
+      e.hit = Math.max(0, e.hit - dt);
+      var ex = p.x - e.x, ey = p.y - e.y, ed = Math.hypot(ex, ey) || 1;
+      e.x += ex / ed * e.spd * dt;
+      e.y += ey / ed * e.spd * dt;
+
+      // 刀命中
+      for (var b = 0; b < p.bladeN; b++) {
+        var ba = p.rot + b * Math.PI * 2 / p.bladeN;
+        var bx = p.x + Math.cos(ba) * p.bladeR, by = p.y + Math.sin(ba) * p.bladeR;
+        if (e.cd <= 0 && dist(bx, by, e.x, e.y) < e.r + 16) {
+          var dmg = p.dmg, crit = Math.random() < .16;
+          if (crit) dmg = Math.round(dmg * 2);
+          e.hp -= dmg;
+          e.cd = .22;
+          e.hit = .12;
+          // 击退
+          e.x -= ex / ed * 4;
+          e.y -= ey / ed * 4;
+          pop(e.x + rnd(-6, 6), e.y - e.r, (crit ? '暴击 ' : '') + dmg, crit ? '#ffb45c' : '#f3e9d2', crit);
+          if (b === 0 && Math.random() < .55) sfx(rnd(240, 340), .05, 'square', .022, .6);
+          if (e.hp <= 0) break;
+        }
+      }
+      if (e.hp <= 0) {
+        kills++;
+        for (var g = 0; g < (e.boss ? 10 : (e.xp > 1 ? 2 : 1)); g++) {
+          gems.push({ x: e.x + rnd(-10, 10), y: e.y + rnd(-10, 10), v: e.boss ? 3 : 1, vx: rnd(-42, 42), vy: rnd(-42, 42), age: 0 });
+        }
+        if (e.boss) {
+          pop(e.x, e.y - 20, '统领倒下！', '#ffd479', true);
+          enemies.splice(i, 1);
+          boss = null;
+          sfx(180, .5, 'sawtooth', .07, .3);
+          setTimeout(function () { if (state === 'play' || state === 'upgrade') finish(true); }, 650);
+          continue;
+        }
+        enemies.splice(i, 1);
+        continue;
+      }
+
+      // 撞人
+      if (p.hurtCd <= 0 && dist(e.x, e.y, p.x, p.y) < e.r + p.r) {
+        p.hp -= e.dmg;
+        p.hurtCd = .7;
+        pop(p.x, p.y - 24, '-' + e.dmg, '#ff7b6b');
+        sfx(130, .12, 'square', .04, .6);
+        if (p.hp <= 0) { p.hp = 0; finish(false); return; }
+      }
+    }
+
+    // 元气（经验）吸附
+    for (var gi = gems.length - 1; gi >= 0; gi--) {
+      var gm = gems[gi];
+      gm.age += dt;
+      gm.vx *= .92; gm.vy *= .92;
+      gm.x += gm.vx * dt; gm.y += gm.vy * dt;
+      var gd = dist(gm.x, gm.y, p.x, p.y);
+      if (gm.age > .25 && gd < p.magnet) {
+        var pull = Math.min(1, 6 * dt + .12);
+        gm.x += (p.x - gm.x) * pull;
+        gm.y += (p.y - gm.y) * pull;
+      }
+      if (gd < p.r + 12) {
+        gems.splice(gi, 1);
+        addXp(gm.v);
+        if (state !== 'play') break;
+      }
+    }
+  }
+
+  function draw() {
+    // 背景雪地
+    var bg = ctx.createRadialGradient(W / 2, H * .45, 60, W / 2, H * .45, W * .7);
+    bg.addColorStop(0, '#1b2634');
+    bg.addColorStop(1, '#0b1018');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // 地面圆环刻度
+    ctx.strokeStyle = 'rgba(150,180,220,.07)';
+    ctx.lineWidth = 1;
+    for (var rr = 90; rr < 520; rr += 78) {
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    // 雪
+    ctx.fillStyle = '#dfe9f7';
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      ctx.globalAlpha = f.a;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 雪球（经验）
+    for (var gi = 0; gi < gems.length; gi++) {
+      var gm = gems[gi];
+      ctx.fillStyle = gm.v > 1 ? '#7fe3ff' : '#e2ae52';
+      ctx.beginPath(); ctx.arc(gm.x, gm.y, gm.v > 1 ? 4.4 : 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 敌人
+    for (var ei = 0; ei < enemies.length; ei++) {
+      var e = enemies[ei];
+      var body = e.boss ? '#5d3f7a' : (e.type === 'ice' ? '#6aa7d8' : '#c6d4e6');
+      if (e.hit > 0) body = '#ffffff';
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+      if (e.boss) {
+        ctx.strokeStyle = '#ff9c8a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 4, 0, Math.PI * 2); ctx.stroke();
+      }
+      // 眼睛
+      ctx.fillStyle = '#131a24';
+      var ex1 = e.x - e.r * .34, ey1 = e.y - e.r * .12, er = Math.max(1.6, e.r * .13);
+      ctx.beginPath(); ctx.arc(ex1, ey1, er, 0, Math.PI * 2); ctx.arc(e.x + e.r * .34, ey1, er, 0, Math.PI * 2); ctx.fill();
+      // 嘴
+      ctx.strokeStyle = '#131a24'; ctx.lineWidth = Math.max(1, e.r * .09);
+      ctx.beginPath(); ctx.arc(e.x, e.y + e.r * .28, e.r * .3, .15, Math.PI - .15); ctx.stroke();
+      // 血条
+      if (e.hp < e.max) {
+        var bw = e.boss ? 70 : e.r * 2.1;
+        ctx.fillStyle = 'rgba(0,0,0,.45)';
+        ctx.fillRect(e.x - bw / 2, e.y - e.r - 10, bw, 3.5);
+        ctx.fillStyle = e.boss ? '#ff8a6b' : '#d94b43';
+        ctx.fillRect(e.x - bw / 2, e.y - e.r - 10, bw * Math.max(0, e.hp / e.max), 3.5);
+      }
+    }
+
+    // 刀光
+    ctx.save();
+    for (var b = 0; b < p.bladeN; b++) {
+      var ba = p.rot + b * Math.PI * 2 / p.bladeN;
+      var bx = p.x + Math.cos(ba) * p.bladeR, by = p.y + Math.sin(ba) * p.bladeR;
+      // 轨迹弧
+      ctx.strokeStyle = 'rgba(255,196,107,.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.bladeR, ba - .55, ba); ctx.stroke();
+      // 刀身
+      var tx = -Math.sin(ba), ty = Math.cos(ba);
+      ctx.strokeStyle = '#ffe1a6';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx - tx * 17, by - ty * 17);
+      ctx.lineTo(bx + tx * 17, by + ty * 17);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - tx * 13, by - ty * 13);
+      ctx.lineTo(bx + tx * 13, by + ty * 13);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 玩家骷髅
+    var hitFlash = p.hurtCd > .38;
+    ctx.fillStyle = hitFlash ? '#ffb0a6' : '#f0e8d6';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    // 圣诞帽
+    ctx.fillStyle = '#d94b43';
+    ctx.beginPath();
+    ctx.moveTo(p.x - p.r * .95, p.y - p.r * .62);
+    ctx.lineTo(p.x + p.r * .2, p.y - p.r * 1.95);
+    ctx.lineTo(p.x + p.r * .9, p.y - p.r * .55);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff3ef';
+    ctx.beginPath(); ctx.arc(p.x + p.r * .26, p.y - p.r * 1.98, 2.6, 0, Math.PI * 2); ctx.fill();
+    // 眼窝
+    ctx.fillStyle = '#1a2029';
+    ctx.beginPath();
+    ctx.arc(p.x - 4.5, p.y - 1, 2.8, 0, Math.PI * 2);
+    ctx.arc(p.x + 4.5, p.y - 1, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(p.x - 4.5, p.y + 5, 9, 1.6);
+
+    // 飘字
+    for (var pi = pops.length - 1; pi >= 0; pi--) {
+      var po = pops[pi];
+      po.life -= 1 / 60;
+      po.y += po.vy / 60;
+      po.vy *= .96;
+      if (po.life <= 0) { pops.splice(pi, 1); continue; }
+      ctx.globalAlpha = Math.max(0, po.life / po.max);
+      ctx.fillStyle = po.color;
+      ctx.font = (po.big ? '800 20px ' : '700 14px ') + '"SF Mono",ui-monospace,Menlo,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(po.text, po.x, po.y);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function updateHud() {
+    $('hpFill').style.width = Math.max(0, p.hp / p.maxhp * 100) + '%';
+    $('hpLab').textContent = 'HP ' + Math.max(0, Math.ceil(p.hp)) + ' · Lv.' + p.lvl + ' · 刀×' + p.bladeN;
+    $('timeTxt').textContent = t.toFixed(1) + 's';
+    $('killTxt').textContent = String(kills);
+    if (boss) $('bossFill').style.width = Math.max(0, boss.hp / boss.max * 100) + '%';
+  }
+
+  function loop(ts) {
+    if (state === 'end') { draw(); updateHud(); return; }
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(.033, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state === 'play') {
+      update(dt);
+      if (state === 'end') { draw(); updateHud(); return; }
+      // 雪
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        if (f.x < -4) f.x = W + 4;
+      }
+    }
+    draw();
+    updateHud();
+    if (state === 'play' || state === 'upgrade') raf = requestAnimationFrame(loop);
+  }
+
+  // 输入
+  window.addEventListener('keydown', function (ev) {
+    var k = ev.key.toLowerCase();
+    keys[k] = true;
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) ev.preventDefault();
+  });
+  window.addEventListener('keyup', function (ev) { keys[ev.key.toLowerCase()] = false; });
+  window.addEventListener('blur', function () { keys = {}; pointer.on = false; });
+
+  function setPointer(ev) {
+    var r = cv.getBoundingClientRect();
+    pointer.x = (ev.clientX - r.left) / r.width * W;
+    pointer.y = (ev.clientY - r.top) / r.height * H;
+  }
+  cv.addEventListener('pointerdown', function (ev) { pointer.on = true; setPointer(ev); });
+  cv.addEventListener('pointermove', function (ev) { if (pointer.on) setPointer(ev); });
+  window.addEventListener('pointerup', function () { pointer.on = false; });
+  window.addEventListener('pointercancel', function () { pointer.on = false; });
+
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+
+  // 初始静态画面
+  draw();
+  updateHud();
+})();
+</script>
+</body>
+</html>

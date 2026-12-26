@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地下室 · 游戏档案</title>
+<style>
+:root{
+  --ink:#080a0d;--panel:#141820;--line:#252c38;--bone:#e9e2d1;--dim:#8b92a1;
+  --red:#d94b43;--amber:#e2ae52;--green:#63d69c;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(620px 380px at 50% -90px,rgba(226,174,82,.16),transparent 70%),
+    radial-gradient(900px 700px at 50% 110%,rgba(0,0,0,.85),transparent 70%),
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px) 0 0/100% 32px,
+    var(--ink);
+  padding:26px 22px 40px;-webkit-font-smoothing:antialiased;
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 40px rgba(0,0,0,.72);z-index:1}
+a{color:inherit}
+.top{position:relative;z-index:2;max-width:1080px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.back{font:11px/1 var(--mono);letter-spacing:.14em;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:2px;transition:.18s;margin-bottom:6px}
+.back:hover{color:var(--amber);border-color:#4a5568}
+.en{display:block;font:10px/1 var(--mono);letter-spacing:.34em;color:var(--red);text-transform:uppercase}
+h1{margin:9px 0 0;font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:.1em}
+.stats{display:flex;gap:22px;padding-bottom:3px}
+.stats div{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.stats b{font:700 22px/1 var(--mono);color:var(--bone)}
+.stats span{font:10.5px/1 var(--mono);color:var(--dim);letter-spacing:.12em}
+.lead{position:relative;z-index:2;max-width:1080px;margin:18px auto 22px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;line-height:1.8}
+.lead em{font-style:normal;color:var(--amber)}
+.lockers{position:relative;z-index:2;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.locker{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-height:108px;padding:14px 6px 10px;background:linear-gradient(180deg,#131922,#0e1218);
+  border:1px solid var(--line);border-radius:2px;color:var(--dim);cursor:pointer;font-family:inherit;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.locker:hover{transform:translateY(-2px);border-color:#465267}
+.locker:active{transform:translateY(0)}
+.locker .lk-no{position:absolute;left:8px;top:8px;font:600 10px/1 var(--mono);letter-spacing:.1em;color:#5a6474}
+.locker .lk-face{font-size:25px;line-height:1;filter:grayscale(1);opacity:.4;transition:.2s}
+.locker .lk-name{font-size:11px;line-height:1.4;letter-spacing:.04em;color:#737c8b;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locker.opened{border-color:rgba(226,174,82,.48);background:linear-gradient(180deg,#1c2129,#13171e)}
+.locker.opened .lk-no{color:var(--amber)}
+.locker.opened .lk-face{filter:none;opacity:1}
+.locker.opened .lk-name{color:var(--bone)}
+.locker.opened::after{content:"";position:absolute;right:8px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.strip{position:relative;z-index:2;max-width:1080px;margin:20px auto 0;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.hint-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#hint{font-size:12.5px;color:var(--dim);line-height:1.7;letter-spacing:.02em}
+#hint b{color:var(--amber);font-weight:600}
+.mute{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--dim);font:11px/1 var(--mono);letter-spacing:.08em;padding:6px 9px;border-radius:2px;cursor:pointer;font-family:var(--mono)}
+.mute:hover{color:var(--bone);border-color:#465267}
+.special{
+  display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:1px solid rgba(217,75,67,.55);
+  background:linear-gradient(90deg,rgba(217,75,67,.14),rgba(20,24,32,.9) 45%,rgba(20,24,32,.9));
+  color:var(--bone);cursor:pointer;font-family:inherit;border-radius:2px;text-align:left;
+  animation:breathe 2.6s ease-in-out infinite;transition:border-color .18s ease,transform .18s ease;
+}
+.special[hidden]{display:none}
+.special:hover{transform:translateY(-2px);border-color:var(--red)}
+.sp-no{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--red)}
+.sp-name{flex:1;font-size:15px;font-weight:700;letter-spacing:.06em}
+.sp-go{font:11px/1 var(--mono);letter-spacing:.1em;color:var(--amber)}
+@keyframes breathe{50%{box-shadow:0 0 26px rgba(217,75,67,.18)}}
+footer{position:relative;z-index:2;max-width:1080px;margin:26px auto 0;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#5c6472;font-size:11px;letter-spacing:.04em}
+
+.panel{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,6,9,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto}
+.panel.on{display:flex}
+.sheet{
+  width:100%;max-width:480px;background:linear-gradient(180deg,#151b24,#0f131a);border:1px solid #2e3847;border-radius:3px;
+  padding:24px 24px 20px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:rise .22s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.sheet .tag{font:10px/1 var(--mono);letter-spacing:.24em;color:var(--amber);text-transform:uppercase}
+.sheet .face{font-size:46px;line-height:1;margin:18px 0 8px}
+.sheet h2{margin:0 0 10px;font-size:21px;font-weight:800;letter-spacing:.05em;line-height:1.35}
+.sheet p{margin:0;font-size:13px;line-height:1.85;color:#c3c9d4}
+.sheet .note{margin:14px 0 0;font-size:11.5px;color:var(--dim);line-height:1.7}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{
+  flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;
+  border:1px solid #3a4658;background:rgba(255,255,255,.03);color:var(--bone);font-family:inherit;font-size:13px;
+  letter-spacing:.06em;border-radius:2px;cursor:pointer;text-decoration:none;transition:.16s;
+}
+.btn:hover{border-color:#5b6a82;background:rgba(255,255,255,.06)}
+.btn.primary{border-color:var(--red);color:#fff;background:linear-gradient(180deg,#a23833,#7d2723)}
+.btn.primary:hover{background:linear-gradient(180deg,#b9413b,#8d2d28)}
+.btn.amber{border-color:rgba(226,174,82,.6);color:var(--amber)}
+.dr-no{font:600 11px/1 var(--mono);letter-spacing:.18em;color:var(--amber)}
+.dr-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px dashed #2a3340;font-size:12.5px;line-height:1.6}
+.dr-row span{color:var(--dim);flex:0 0 auto}
+.dr-row b{font-weight:600;text-align:right;color:var(--bone);word-break:break-all}
+.dr-head{margin:20px 0 12px}
+.stamp{
+  position:absolute;right:22px;top:22px;padding:5px 8px;border:2px solid var(--red);color:var(--red);
+  font:700 11px/1 var(--mono);letter-spacing:.2em;transform:rotate(6deg);border-radius:2px;opacity:.92;
+}
+.end-sheet{max-width:520px;text-align:center}
+.end-sheet .face{margin-top:12px}
+.end-sheet h2{font-size:25px;letter-spacing:.08em}
+.end-sheet p{color:#c9cfda}
+.end-sheet .fr{display:inline-block;margin-top:16px;padding:6px 10px;border:1px solid rgba(99,214,156,.45);color:var(--green);font:11px/1 var(--mono);letter-spacing:.14em}
+#flash{position:fixed;inset:0;z-index:90;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s linear}
+#flash.on{opacity:.9}
+::selection{background:rgba(226,174,82,.3)}
+@media (max-width:820px){
+  .lockers{grid-template-columns:repeat(3,1fr);gap:8px}
+  .locker{min-height:96px}
+}
+@media (max-width:520px){
+  body{padding:18px 13px 30px}
+  .top{gap:10px}
+  .stats{gap:16px}
+  .locker{min-height:90px;padding:12px 4px 8px}
+  .locker .lk-face{font-size:22px}
+  .locker .lk-name{font-size:10px}
+  .sheet{padding:20px 16px 16px}
+  .sheet .face{font-size:38px}
+  .lead{font-size:12px;margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← 游戏档案</a>
+  <div class="brand"><span class="en">B1 · Unlisted</span><h1>地下室</h1></div>
+  <div class="stats">
+    <div><b id="openCount">00</b><span>柜子已开</span></div>
+    <div><b id="archCount">18</b><span>目录档案</span></div>
+  </div>
+</header>
+
+<p class="lead">你顺着楼梯下来。灯还亮着。<br>地下室放着十八个柜子，编号 <em>001</em> 到 <em>018</em>，对应楼上那十八份档案。<br>按一下柜门，看看每份档案最后留下了什么东西。</p>
+
+<main class="lockers" id="lockers"></main>
+
+<div class="strip">
+  <div class="hint-row">
+    <span id="hint">十八个柜子。慢慢看，不着急。</span>
+    <button class="mute" id="muteBtn" type="button">♪ 音效 开</button>
+  </div>
+  <button class="special" id="special" type="button" hidden>
+    <span class="sp-no">No.019</span>
+    <span class="sp-name">柜子最里面，多了一格没有编号的位置。</span>
+    <span class="sp-go">打开 →</span>
+  </button>
+</div>
+
+<footer><span>游戏档案 · 地下室（未列入目录）</span><span>单文件 · 零依赖 · 离线可玩</span></footer>
+
+<div class="panel" id="drawer" aria-hidden="true">
+  <div class="sheet">
+    <div class="dr-no" id="drNo">No.001</div>
+    <div class="face" id="drFace">🔒</div>
+    <h2 id="drName">柜子里的东西</h2>
+    <p id="drText"></p>
+    <div class="acts"><button class="btn" id="drClose" type="button">放回柜子</button></div>
+  </div>
+</div>
+
+<div class="panel" id="dossier" aria-hidden="true">
+  <div class="sheet">
+    <div class="stamp" id="dosStamp">未归档</div>
+    <div class="dr-no">No.019 · 未列入目录</div>
+    <div class="dr-head">
+      <div class="dr-row"><span>异常编号</span><b>FRAG-19</b></div>
+      <div class="dr-row"><span>姓名</span><b>正在玩这个游戏的人</b></div>
+      <div class="dr-row"><span>状态</span><b id="dosState">进行中</b></div>
+      <div class="dr-row"><span>备注</span><b>集齐十八个异常编号的人，本身也很异常。</b></div>
+    </div>
+    <p id="dosText">你站在柜子前面。里面空着，正好放得下一个人。<br>要签个字吗？</p>
+    <div class="acts" id="dosActs">
+      <button class="btn primary" id="archiveBtn" type="button">把我归档</button>
+      <button class="btn" id="waitBtn" type="button">再等等</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="endOv" aria-hidden="true">
+  <div class="sheet end-sheet">
+    <div class="stamp">已归档</div>
+    <div class="face">🗂️</div>
+    <h2>第 19 份档案</h2>
+    <p>从今天起，这间档案室一共收着十九份档案。<br>第十九份，是你。</p>
+    <p class="note">别担心，柜门没锁。想回来的时候，地下室一直在这儿。</p>
+    <span class="fr">FRAG-19 · 异常已确认</span>
+    <div class="acts">
+      <a class="btn amber" href="../index.html">回楼上去看看</a>
+      <button class="btn" id="endClose" type="button">再看一眼地下室</button>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script>
+(function () {
+  var FACTS = [
+    { no: '001', face: '🎅', name: '三顶圣诞帽', text: '柜子里还在放那首歌。三个骷髅朝你整齐地点了点头。' },
+    { no: '002', face: '🥚', name: '一颗白球', text: '空的。里面卷着一张纸条，上面只有五个字：「它归你了。」' },
+    { no: '003', face: '🔢', name: '一枚刻着 2 的雪块', text: '背面刻着一行小字：吃小的，躲一样大的。' },
+    { no: '004', face: '🦌', name: '一只驯鹿哨', text: '轻轻吹一下，柜子深处好像有五百只驯鹿同时抬头。' },
+    { no: '005', face: '🗡️', name: '半片转个不停的刀刃', text: '你把它按进盒子里。它还在转。' },
+    { no: '006', face: '🧷', name: '一根被拔弯的插销', text: '你刚碰到它，旁边的柜门「哐」地掉了下来。你假装没看见。' },
+    { no: '007', face: '♟️', name: '一枚换了位置的棋子', text: '你没碰它。它自己往旁边挪了一格。' },
+    { no: '008', face: '🔘', name: '一个按累的按钮', text: '上面贴着「别按」。你还是按了。它没反应，只是叹了口气。' },
+    { no: '009', face: '🥫', name: '一张 E-00 货道的小票', text: '时间印着今晚 02:00。商品名那一栏是空的。' },
+    { no: '010', face: '🔑', name: '一把 404 的钥匙', text: '钥匙是凉的。你一回头，楼梯口多了一扇门，门牌写着 404。' },
+    { no: '011', face: '🖼️', name: '一张九宫格截图', text: '九张图里，每一张都是一个你。题目写着：请选出所有「你」。' },
+    { no: '012', face: '⌨️', name: '一个被换掉的窗口', text: '标题栏现在写着：「档案库地下室 - 正在摸鱼」。' },
+    { no: '013', face: '🍶', name: '四只分好色的瓶子', text: '红、绿、金、蓝，倒映在墙上像一排彩窗。' },
+    { no: '014', face: '🚧', name: '一扇已经关上的门', text: '门缝里能看见一串小人排着队，手里都举着数字。' },
+    { no: '015', face: '🪵', name: '一柄桃木剑', text: '剑身贴着一张打印的纸条：「一刀 999」。' },
+    { no: '016', face: '🐑', name: '三只叠在一起的雪羊', text: '七格的托盘已经满了，最上面那只踩得很稳。' },
+    { no: '017', face: '⚪', name: '一颗最小的雪球', text: '放地上就自己滚。你追了两步，又把它捧回来了。' },
+    { no: '018', face: '💳', name: '一张 VIP 卡', text: '余额：∞ 元宝。卡背面印着：自动打开，自动变强。' }
+  ];
+  var K_OPEN = 'gameArchiveBasement', K_SELF = 'gameArchiveSelf';
+  var opened = [], archived = false, muted = false, ac = null;
+
+  function read() {
+    try {
+      var a = JSON.parse(localStorage.getItem(K_OPEN) || '[]');
+      if (Array.isArray(a)) opened = a.filter(function (x) { return typeof x === 'string'; });
+    } catch (e) { opened = []; }
+    archived = localStorage.getItem(K_SELF) === '1';
+  }
+  function save() {
+    try { localStorage.setItem(K_OPEN, JSON.stringify(opened.slice(-18))); } catch (e) {}
+  }
+  function $(id) { return document.getElementById(id); }
+
+  function tone(fr, dur, vol) {
+    if (muted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = ac || new AC();
+      if (ac.state === 'suspended') ac.resume();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(vol || 0.05, ac.currentTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.03);
+    } catch (e) {}
+  }
+  function flash(ms) {
+    var f = $('flash'); f.classList.add('on');
+    setTimeout(function () { f.classList.remove('on'); }, ms || 130);
+  }
+
+  /* ---------- 柜子 ---------- */
+  var lockerEls = {};
+  function buildLockers() {
+    var box = $('lockers');
+    FACTS.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'locker'; b.setAttribute('data-no', f.no);
+      var n = document.createElement('span'); n.className = 'lk-no'; n.textContent = 'No.' + f.no;
+      var e = document.createElement('span'); e.className = 'lk-face';
+      var t = document.createElement('span'); t.className = 'lk-name';
+      b.appendChild(n); b.appendChild(e); b.appendChild(t);
+      b.addEventListener('click', function () { openLocker(f, true); });
+      lockerEls[f.no] = { btn: b, face: e, name: t };
+      box.appendChild(b);
+    });
+  }
+  function paintLocker(f, isOpen) {
+    var r = lockerEls[f.no];
+    r.btn.classList.toggle('opened', isOpen);
+    r.face.textContent = isOpen ? f.face : '🔒';
+    r.name.textContent = isOpen ? f.name : '未开启';
+  }
+  function openLocker(f, byUser) {
+    var isNew = opened.indexOf(f.no) < 0;
+    if (isNew) { opened.push(f.no); save(); paintLocker(f, true); tone(196, 0.14, 0.05); }
+    else if (byUser) tone(150, 0.1, 0.035);
+    $('drNo').textContent = 'No.' + f.no + (isNew ? ' · 柜门打开了' : ' · 已开启');
+    $('drFace').textContent = f.face;
+    $('drName').textContent = f.name;
+    $('drText').textContent = f.text;
+    show('drawer');
+    refresh();
+  }
+
+  /* ---------- 19 号 ---------- */
+  function refresh() {
+    var n = opened.length;
+    $('openCount').textContent = String(n).padStart(2, '0');
+    $('archCount').textContent = archived ? '19' : '18';
+    if (n >= 18) {
+      $('special').hidden = false;
+      $('hint').innerHTML = archived
+        ? '柜子都看过了。<b>019</b> 已经归档，门没锁。'
+        : '十八个柜子都开过了。最里面<b>好像还多出一格</b>。';
+    } else {
+      $('special').hidden = true;
+      $('hint').textContent = '十八个柜子。慢慢看，不着急。';
+    }
+    paintSelf();
+  }
+  function paintSelf() {
+    var st = $('dosState'), stamp = $('dosStamp'), txt = $('dosText'), acts = $('dosActs');
+    if (archived) {
+      st.textContent = '已归档（019）';
+      stamp.textContent = '已归档';
+      txt.innerHTML = '档案 019 已经填好了。柜子里不再空着。<br>你要做的只是：<b>别把自己弄丢。</b>';
+      acts.innerHTML = '';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.textContent = '合上档案';
+      b.addEventListener('click', function () { hide('dossier'); tone(140, 0.1, 0.04); });
+      acts.appendChild(b);
+    } else {
+      st.textContent = '进行中';
+      stamp.textContent = '未归档';
+      txt.innerHTML = '你站在柜子前面。里面空着，正好放得下一个人。<br>要签个字吗？';
+      acts.innerHTML = '';
+      var a = document.createElement('button');
+      a.type = 'button'; a.className = 'btn primary'; a.id = 'archiveBtn'; a.textContent = '把我归档';
+      var w = document.createElement('button');
+      w.type = 'button'; w.className = 'btn'; w.id = 'waitBtn'; w.textContent = '再等等';
+      a.addEventListener('click', archiveSelf);
+      w.addEventListener('click', waitSelf);
+      acts.appendChild(a); acts.appendChild(w);
+    }
+  }
+  function openDossier() {
+    tone(98, 0.5, 0.06);
+    paintSelf();
+    show('dossier');
+  }
+  function archiveSelf() {
+    if (archived) return;
+    archived = true;
+    try { localStorage.setItem(K_SELF, '1'); } catch (e) {}
+    tone(392, 0.16, 0.05);
+    setTimeout(function () { tone(523, 0.22, 0.05); }, 120);
+    flash(220);
+    hide('dossier');
+    setTimeout(function () {
+      $('special').querySelector('.sp-name').textContent = 'No.019 · 已归档';
+      $('special').querySelector('.sp-go').textContent = '看看 →';
+      refresh();
+      show('endOv');
+    }, 360);
+  }
+  function waitSelf() {
+    hide('dossier');
+    tone(147, 0.16, 0.04);
+    $('hint').innerHTML = '「再等等。」—— 档案 <b>019</b> 暂存中。地下室没锁。';
+  }
+
+  /* ---------- 面板 ---------- */
+  function show(id) { var el = $(id); el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); }
+  function hide(id) { var el = $(id); el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); }
+  function topPanel() {
+    var ids = ['endOv', 'dossier', 'drawer'];
+    for (var i = 0; i < ids.length; i++) if ($(ids[i]).classList.contains('on')) return ids[i];
+    return null;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var t = topPanel();
+    if (t) { hide(t); tone(130, 0.08, 0.03); }
+  });
+  ['drawer', 'dossier', 'endOv'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      if (e.target === this && id !== 'dossier') hide(id);
+    });
+  });
+  $('drClose').addEventListener('click', function () { hide('drawer'); tone(140, 0.09, 0.035); });
+  $('endClose').addEventListener('click', function () { hide('endOv'); tone(147, 0.1, 0.035); });
+  $('special').addEventListener('click', openDossier);
+  $('muteBtn').addEventListener('click', function () {
+    muted = !muted;
+    this.textContent = muted ? '♪ 音效 关' : '♪ 音效 开';
+    if (!muted) tone(330, 0.1, 0.04);
+  });
+
+  /* ---------- 启动 ---------- */
+  read();
+  buildLockers();
+  FACTS.forEach(function (f) { paintLocker(f, opened.indexOf(f.no) >= 0); });
+  $('special').querySelector('.sp-name').textContent = archived
+    ? 'No.019 · 已归档'
+    : '柜子最里面，多了一格没有编号的位置。';
+  $('special').querySelector('.sp-go').textContent = archived ? '看看 →' : '打开 →';
+  refresh();
+  window.__basement = {
+    open: function (no) {
+      var f = FACTS.filter(function (x) { return x.no === no; })[0];
+      if (f) openLocker(f, true);
+    },
+    state: function () { return { opened: opened.slice(), archived: archived }; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深夜自动售货机 · 档案 009</title>
+<style>
+:root{--ink:#0b0d11;--panel:#151a22;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#5b8def;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(760px 520px at 32% 40%,#12202c,#06090e 76%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:54px 16px 28px;user-select:none;overflow-x:hidden}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.stage{display:flex;gap:26px;align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:900px;width:100%}
+/* 机器本体 */
+.machine{position:relative;width:min(92vw,380px);background:linear-gradient(180deg,#1d2734,#0f151e);border:1px solid #33404f;border-radius:10px;padding:16px 16px 18px;box-shadow:0 34px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.machine::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:600 10px/1 var(--mono);letter-spacing:.18em;color:#7e8ba0}
+.mhead b{color:#b7e3ff;font-weight:700;text-shadow:0 0 10px rgba(110,190,255,.55)}
+.glass{position:relative;background:radial-gradient(120% 100% at 20% 0%,rgba(126,196,255,.12),rgba(10,16,24,.72) 62%),#0a1018;border:1px solid #2b3a4b;border-radius:6px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;box-shadow:inset 0 0 34px rgba(0,0,0,.65)}
+.glass::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(180deg,rgba(160,210,255,.09),transparent);pointer-events:none;border-radius:6px 6px 0 0}
+.slot{position:relative;border:1px solid #263445;background:linear-gradient(180deg,rgba(24,34,48,.9),rgba(12,18,26,.95));border-radius:4px;padding:10px 4px 8px;text-align:center;cursor:pointer;transition:.16s;color:var(--bone);font-family:inherit;overflow:hidden}
+.slot:hover{border-color:#5c8fb8;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.slot:active{transform:translateY(1px)}
+.slot .code{position:absolute;left:5px;top:4px;font:9px/1 var(--mono);color:#566579;letter-spacing:.06em}
+.slot .ico{font-size:24px;line-height:1;margin-top:6px;filter:saturate(.85)}
+.slot .nm{font-size:11.5px;margin-top:6px;color:#d6dfec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .pr{font:10px/1 var(--mono);color:var(--amber);margin-top:4px;letter-spacing:.04em}
+.slot.sold{opacity:.32;pointer-events:none;filter:grayscale(.9)}
+.slot.sold::after{content:"售罄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--mono);color:#ffb0a6;background:rgba(8,10,14,.5);letter-spacing:.2em}
+.slot.secret{display:none;grid-column:1/-1;border-color:rgba(217,75,67,.55);background:linear-gradient(180deg,rgba(46,16,22,.92),rgba(18,8,12,.96));animation:secretPulse 1.8s ease-in-out infinite}
+.slot.secret.show{display:block}
+.slot.secret .code{color:#ff8a7a}
+.slot.secret .nm{color:#ffc9c2}
+@keyframes secretPulse{0%,100%{box-shadow:0 0 0 rgba(217,75,67,0)}50%{box-shadow:0 0 22px rgba(217,75,67,.35)}}
+.tray{margin-top:12px;height:44px;border:1px solid #2b3a4b;border-radius:5px;background:#070b11;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+.tray .drop{font-size:20px;opacity:0;transform:translateY(-18px)}
+.tray .drop.in{animation:dropIn .5s cubic-bezier(.2,1.5,.5,1) forwards}
+@keyframes dropIn{0%{opacity:0;transform:translateY(-22px)}70%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+.tray .lbl{font:10px/1 var(--mono);color:#435066;letter-spacing:.16em}
+/* 控制面板 */
+.panel{flex:1 1 300px;max-width:430px;min-width:min(92vw,300px);display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.panel h1{margin:0;font-size:22px;letter-spacing:.08em;font-weight:800}
+.panel .sub{font:11px/1.7 var(--mono);color:#66748a;letter-spacing:.06em}
+.coins{display:flex;gap:8px;align-items:center;padding:12px 14px;border:1px solid #263140;border-radius:4px;background:rgba(16,22,30,.7)}
+.coins .lab{font:10px/1 var(--mono);letter-spacing:.16em;color:#7e8ba0}
+.coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe6b0,#d9a94b 55%,#8a6420);box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.16);transition:.25s}
+.coin.used{opacity:.18;transform:scale(.82)}
+.coins .num{margin-left:auto;font:700 18px/1 var(--mono);color:var(--amber)}
+.logbox{flex:1;min-height:148px;max-height:230px;overflow-y:auto;border:1px solid #263140;border-radius:4px;background:rgba(12,17,24,.78);padding:12px 14px;font-size:13px;line-height:1.85;color:#b7c0cf}
+.logbox p{margin:0 0 8px;animation:lin .28s ease}
+.logbox p b{color:#e2ae52;font-weight:600}
+.logbox p.sys{color:#7f8ea6;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
+.logbox p.glitch{color:#ff9c8a}
+@keyframes lin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.take{display:none;padding:14px 16px;border:1px solid rgba(217,75,67,.55);border-radius:4px;background:linear-gradient(180deg,rgba(44,18,23,.92),rgba(20,9,13,.94));cursor:pointer;text-align:center;color:#ffd6cf;font-family:inherit;font-size:14px;letter-spacing:.14em;animation:secretPulse 1.9s ease-in-out infinite}
+.take.on{display:block}
+.take small{display:block;margin-top:6px;font:10px/1 var(--mono);color:#d98d83;letter-spacing:.1em}
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.86);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
+.overlay.on{display:flex}
+.card{width:min(94vw,460px);background:linear-gradient(180deg,#171c25,#10141b);border:1px solid #2b3341;border-radius:4px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--red);text-align:left}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.05em}
+.card p{margin:0 0 6px;color:#a7aebd;font-size:13px;line-height:1.8}
+.card .frag{display:inline-block;margin:10px 0 14px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button{font-family:inherit}
+.card button,.card a{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card button:hover,.card a:hover{border-color:var(--amber);color:var(--amber)}
+.card button.primary{background:#d94b43;border-color:#d94b43;color:#fff3ef}
+.card button.primary:hover{background:#e85a52;color:#fff}
+@media (max-width:760px){.stage{gap:16px}.panel{max-width:380px}}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.009 / MIDNIGHT VENDING</span>
+
+<div class="stage">
+  <div class="machine">
+    <div class="mhead"><span>24H · 自动售货机</span><b id="clockTxt">02:14</b></div>
+    <div class="glass" id="glass"></div>
+    <div class="tray"><span class="lbl" id="trayLbl">取货口</span></div>
+  </div>
+  <div class="panel">
+    <h1>深夜自动售货机</h1>
+    <div class="sub">凌晨两点十四分 · 走廊尽头只剩它还亮着<br>投币，选一件。别问为什么这里还有关东煮。</div>
+    <div class="coins">
+      <span class="lab">硬币</span>
+      <span id="coinRow" style="display:flex;gap:5px"></span>
+      <span class="num" id="coinTxt">6</span>
+    </div>
+    <div class="logbox" id="log"></div>
+    <button class="take" id="takeBtn">投下今晚<small>E-00 货道不退币</small></button>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="card">
+    <div class="cno">ARCHIVE 009 · 异常已确认</div>
+    <h2>晚安。</h2>
+    <p id="endDesc">机器吐出一罐没有牌子的热饮，罐身摸起来像刚被人握过。上面贴着一张纸条：晚安。你回头看货道，E-00 的位置已经空了。</p>
+    <div class="frag">FRAG-09 已收入</div>
+    <div class="acts">
+      <button class="primary" id="againBtn">再买一次</button>
+      <a href="../../index.html">回到档案室</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = 'gameArchiveFrag';
+
+  var ITEMS = [
+    { code: 'A1', ico: '☕', nm: '热美式', price: 3, line: '罐身是温的。你还没投币，它自己滚了出来。' },
+    { code: 'A2', ico: '🥛', nm: '草莓牛奶', price: 4, line: '保质期印着「明天」。瓶底有一行小字：别在两点以后喝。' },
+    { code: 'A3', ico: '🍢', nm: '关东煮', price: 6, line: '只有一块萝卜。咬开，里面是凉的。' },
+    { code: 'A4', ico: '🍙', nm: '鲑鱼饭团', price: 5, line: '包装纸上画着一条向上游的鱼。撕开的时候，它摆了一下尾巴。' },
+    { code: 'A5', ico: '🥫', nm: '黑咖啡', price: 3, line: '味道像加班。喝到最后一口，罐底写着「续杯请找 HR」。' },
+    { code: 'A6', ico: '🧃', nm: '柠檬茶', price: 4, line: '吸管插进去，吸上来一口空气。第二口才是茶。' },
+    { code: 'A7', ico: '🍬', nm: '薄荷糖', price: 2, line: '含在嘴里，走廊尽头的脚步声停了一下。只有一下。' },
+    { code: 'A8', ico: '🍫', nm: '不认识的巧克力', price: 4, line: '包装上没有字。你打开它，里面是另一层包装。' }
+  ];
+  var SECRET = { code: 'E-00', ico: '🕯', nm: '非常规货道', price: '面议' };
+
+  var coins = 6, bought = 0, secretShown = false, secretClicked = false, ended = false;
+  var ac = null;
+
+  function unlock() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (a.indexOf('FRAG-09') < 0) { a.push('FRAG-09'); localStorage.setItem(STORE, JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function sfx(freq, dur, type, vol, slide) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), ac.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.05, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function log(text, cls) {
+    var p = document.createElement('p');
+    if (cls) p.className = cls;
+    p.innerHTML = text;
+    var box = $('log');
+    box.appendChild(p);
+    box.scrollTop = box.scrollHeight;
+    while (box.children.length > 14) box.removeChild(box.firstChild);
+  }
+
+  function renderCoins() {
+    var row = '';
+    for (var i = 0; i < 6; i++) {
+      row += '<span class="coin' + (i < coins ? '' : ' used') + '"></span>';
+    }
+    $('coinRow').innerHTML = row;
+    $('coinTxt').textContent = String(coins);
+  }
+
+  function buildSlots() {
+    var g = $('glass');
+    g.innerHTML = '';
+    ITEMS.forEach(function (it, i) {
+      var b = document.createElement('button');
+      b.className = 'slot';
+      b.setAttribute('data-i', i);
+      b.innerHTML = '<span class="code">' + it.code + '</span><div class="ico">' + it.ico + '</div><div class="nm">' + it.nm + '</div><div class="pr">¥' + it.price + '</div>';
+      b.addEventListener('click', function () { buy(i); });
+      g.appendChild(b);
+    });
+    var sc = document.createElement('button');
+    sc.className = 'slot secret';
+    sc.id = 'secretSlot';
+    sc.innerHTML = '<span class="code">' + SECRET.code + '</span><div class="ico">' + SECRET.ico + '</div><div class="nm">' + SECRET.nm + '</div><div class="pr">价格：面议</div>';
+    sc.addEventListener('click', clickSecret);
+    g.appendChild(sc);
+  }
+
+  function drop(ico) {
+    var tray = document.querySelector('.tray');
+    var d = document.createElement('span');
+    d.className = 'drop';
+    d.textContent = ico;
+    tray.appendChild(d);
+    setTimeout(function () { d.classList.add('in'); }, 30);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+    sfx(220, .14, 'triangle', .05, .5);
+  }
+
+  function buy(i) {
+    if (ended) return;
+    var it = ITEMS[i];
+    if (it.sold) return;
+    if (coins <= 0) {
+      log('没有硬币了。你把口袋翻了个底朝天，只翻出一张 <b>E-00</b> 的取货小票。', 'glitch');
+      sfx(110, .2, 'sawtooth', .04, .5);
+      return;
+    }
+    it.sold = true;
+    coins--;
+    bought++;
+    renderCoins();
+    document.querySelector('.slot[data-i="' + i + '"]').classList.add('sold');
+    sfx(760, .06, 'square', .035, 1.3);
+    drop(it.ico);
+    log('你买了 <b>' + it.nm + '</b>。' + it.line);
+    if (bought >= 3 && !secretShown) {
+      secretShown = true;
+      setTimeout(function () {
+        var sc = $('secretSlot');
+        sc.classList.add('show');
+        log('价目表最下面多了一格，刚才看的时候明明没有。', 'sys');
+        log('发现非常规货道 <b>E-00</b>。', 'glitch');
+        sfx(140, .35, 'sawtooth', .05, .6);
+      }, 700);
+    }
+  }
+
+  function clickSecret() {
+    if (ended || secretClicked) return;
+    secretClicked = true;
+    log('你按下了 <b>E-00</b>。', 'glitch');
+    log('机器沉默了两秒，出货口滚出一行字：<b>本货道不收硬币。</b>', 'glitch');
+    log('请投入：<b>今晚</b>。', 'glitch');
+    $('takeBtn').classList.add('on');
+    sfx(170, .4, 'sawtooth', .05, .55);
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    unlock();
+    $('endOv').classList.add('on');
+    sfx(520, .5, 'triangle', .05, 1.6);
+  }
+
+  function reset() {
+    coins = 6; bought = 0; secretShown = false; secretClicked = false; ended = false;
+    ITEMS.forEach(function (it) { it.sold = false; });
+    $('log').innerHTML = '';
+    $('takeBtn').classList.remove('on');
+    $('endOv').classList.remove('on');
+    $('clockTxt').textContent = '02:14';
+    renderCoins();
+    buildSlots();
+    log('凌晨 02:14，售货机亮着。你摸了摸口袋：<b>6 枚硬币</b>。', 'sys');
+    log('投币，选一件。');
+  }
+
+  $('takeBtn').addEventListener('click', function () {
+    log('你把「今晚」投了进去。', 'glitch');
+    setTimeout(finish, 520);
+  });
+  $('againBtn').addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>
