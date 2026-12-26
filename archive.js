@@ -183,6 +183,66 @@ window.GAME_ARCHIVE = {
       "category": "classic",
       "status": "done",
       "fragment": "FRAG-18"
+    },
+    {
+      "no": "020",
+      "slug": "price-slash",
+      "path": "games/020-price-slash/index.html",
+      "title": "拼一刀 · 砍价永动机",
+      "tagline": "再砍一刀就免费拿，永远只差最后 0.00000001 元。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-20"
+    },
+    {
+      "no": "021",
+      "slug": "screw-plate",
+      "path": "games/021-screw-plate/index.html",
+      "title": "拆铁板 · 拧不完的螺丝",
+      "tagline": "拧掉 19 颗螺丝，四层板子下面压着「广告结束」。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-21"
+    },
+    {
+      "no": "022",
+      "slug": "spot-difference",
+      "path": "games/022-spot-difference/index.html",
+      "title": "找不同 · 只差一处",
+      "tagline": "两张图只有四处不同——第 5 处在题目里。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-22"
+    },
+    {
+      "no": "023",
+      "slug": "mole-offline",
+      "path": "games/023-mole-offline/index.html",
+      "title": "打地鼠 · 它们下班了",
+      "tagline": "打满 12 只，九只地鼠一起举起了牌子。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-23"
+    },
+    {
+      "no": "024",
+      "slug": "claw-machine",
+      "path": "games/024-claw-machine/index.html",
+      "title": "抓娃娃机 · 就差一点",
+      "tagline": "前八次爪子都松了手，第九次抓出来一个纸盒。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-24"
+    },
+    {
+      "no": "025",
+      "slug": "tic-tac-toe",
+      "path": "games/025-tic-tac-toe/index.html",
+      "title": "井字棋 · 它只差一格",
+      "tagline": "它只堵你、从不赢；三局之后，棋盘外多出一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-25"
     }
   ]
 };

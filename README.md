@@ -1,6 +1,6 @@
 # game-archive
 
-收录 18 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。
+收录 24 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。
 
 **[在线体验](https://game-archive-42247.app.workbuddy.host/?sharecode=2QD7VDQ5QZ)**
 
@@ -11,18 +11,19 @@ game-archive/
 ├── index.html          # 大厅入口（按 archive.json 渲染卡片与暗门）
 ├── archive.json        # 唯一事实来源（目录、分类、异常编号）
 ├── archive.js          # 由 build-archive.js 生成（file:// 下注入数据）
-├── games/001..018-*/   # 18 份单文件游戏（零外链，各含 index.html）
+├── games/001..025-*/   # 24 份单文件游戏（零外链，各含 index.html；019 留给隐藏档案）
 ├── basement/           # 隐藏页面（不列入 archive.json，Web Audio 合成音效）
 └── tools/
     ├── build-archive.js
     ├── check.js
-    └── e2e/            # CDP 无头 Chrome 端到端测试（21 个用例）
+    └── e2e/            # CDP 无头 Chrome 端到端测试（27 个用例）
 ```
 
 ## 快速开始
 
 双击根 `index.html` 打开大厅，点任意卡片游玩；每份档案通关会写入 `FRAG-NN`。
-集齐 18 个后大厅底部出现暗门通往 `basement/index.html`（019 号柜可选「把我归档 / 再等等」，`♪ 音效` 可关）。
+集齐主线 18 个编号（001–018）后大厅底部出现暗门通往 `basement/index.html`（019 号柜可选「把我归档 / 再等等」，`♪ 音效` 可关）；
+020 起是追加档案，也计入编号统计，但不影响暗门。
 
 修改 `archive.json` 或跑校验脚本需安装 Node.js：
 
@@ -35,7 +36,7 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 ## 用法与档案清单
 
 新增档案：把单文件放入 `games/<三位编号>-<kebab-slug>/index.html`，在 `archive.json` 追加条目，
-再执行 `node tools/build-archive.js`。编号不复用；隐藏页独立放根目录（不入清单），`shared/` 按需建。
+再执行 `node tools/build-archive.js`。编号不复用（019 已留给隐藏档案，追加档案从 020 起）；隐藏页独立放根目录（不入清单），`shared/` 按需建。
 
 | No. | 目录 | 名称 | 类别 | 异常编号 |
 | --- | --- | --- | --- | --- |
@@ -57,9 +58,15 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 | 016 | `games/016-sheep-stack/` | 羊了个羊 · 圣诞雪堆 | `classic` | `FRAG-16` |
 | 017 | `games/017-snowball-merge/` | 合成大雪球 | `classic` | `FRAG-17` |
 | 018 | `games/018-retro-idle/` | 土味页游 · 挂机变强 | `classic` | `FRAG-18` |
+| 020 | `games/020-price-slash/` | 拼一刀 · 砍价永动机 | `ad` | `FRAG-20` |
+| 021 | `games/021-screw-plate/` | 拆铁板 · 拧不完的螺丝 | `ad` | `FRAG-21` |
+| 022 | `games/022-spot-difference/` | 找不同 · 只差一处 | `meta` | `FRAG-22` |
+| 023 | `games/023-mole-offline/` | 打地鼠 · 它们下班了 | `classic` | `FRAG-23` |
+| 024 | `games/024-claw-machine/` | 抓娃娃机 · 就差一点 | `mystery` | `FRAG-24` |
+| 025 | `games/025-tic-tac-toe/` | 井字棋 · 它只差一格 | `puzzle` | `FRAG-25` |
 
 类别：`ad` 广告复刻、`puzzle` 解谜、`mystery` 怪谈、`meta` 元游戏、`classic` 经典换皮。
-当前 18 份状态均为 `done`。
+当前 24 份状态均为 `done`。001–018 为主线（对应地下室 18 个柜子），020–025 为追加档案。
 
 ## 配置
 
@@ -68,7 +75,7 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 | `CHROME_PATH` / `GA_CHROME` | 环境变量 | 自动探测本机浏览器 | Chrome/Chromium/Edge 路径 |
 | `GA_E2E_SHOTS` | 环境变量 | `<os.tmpdir()>/game-archive-e2e` | E2E 截图输出目录 |
 | `GA_CDP_PORT` | 环境变量 | `9333`（单测直跑未设时自启） | 复用外部调试端口（`run.js` 会忽略） |
-| `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`） |
+| `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`、`FRAG-20`–`FRAG-25`） |
 | `gameArchiveBasement` | `localStorage` | `[]` | 地下室已开柜子编号数组（最多 18 项） |
 | `gameArchiveSelf` | `localStorage` | 未设置 | `'1'` 表示已完成 019 号归档（计数 +1） |
 
@@ -76,13 +83,14 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 
 ```bash
 node tools/check.js              # 校验 archive.js 同步、内联脚本、CSS 配平、外链与乱码
-node tools/e2e/run.js            # 全量 E2E（同 all）：18 份档案 + hall + basement + mobile（390px）
+node tools/e2e/run.js            # 全量 E2E（同 all）：24 份档案 + hall + basement + mobile（390px）
 node tools/e2e/run.js 005 017    # 仅运行指定编号或标题关键字
 node tools/e2e/run.js hall basement mobile
 ```
 
 每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；部分关卡含自动化策略
-（`003` BFS、`013` DFS、`004` 读像素、`007` 对弈、`015` 自动选升级、`016` 跟提示、`017` 验证雪人王通关）。
+（`003` BFS、`013` DFS、`004` 读像素、`007` 对弈、`015` 自动选升级、`016` 跟提示、`017` 验证雪人王通关；
+`020` 循环砍价并关弹窗、`021` 全拆四层、`022` 点热区、`023` 打满 12 只、`024` 压缩动画连抓 9 次、`025` 连平三局点第 10 格）。
 
 ## 已知问题
 

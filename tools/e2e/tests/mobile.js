@@ -1,4 +1,4 @@
-// 手机竖屏（390×844）：大厅、地下室与 18 份档案全部无横向溢出、无控制台报错
+// 手机竖屏（390×844）：大厅、地下室与全部档案无横向溢出、无控制台报错
 const path = require('path');
 const fs = require('fs');
 const { open, BASE, ROOT, sleep, done } = require('../cdp');

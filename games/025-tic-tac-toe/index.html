@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>井字棋 · 它只差一格 · 档案 025</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1c2028,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 36px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:560px;margin:26px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,31px);letter-spacing:.05em}
+.sub{margin:0 auto 16px;color:var(--dim);font-size:13px;line-height:1.75;max-width:420px}
+.hud{display:flex;justify-content:center;gap:0;margin:0 auto 20px;max-width:430px;border:1px solid #2b3341;border-radius:4px;overflow:hidden;background:#11151c}
+.hud span{flex:1;padding:10px 6px;font:11px/1.3 var(--mono);letter-spacing:.06em;color:var(--dim);border-right:1px solid #2b3341}
+.hud span:last-child{border-right:0}
+.hud b{color:var(--bone);font-size:14px}
+.hud .turn{color:var(--amber);font-weight:600}
+.hud .turn.you{color:var(--green)}
+.board-area{position:relative;width:min(64vw,300px);margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;aspect-ratio:1}
+.cell{position:relative;border:1px solid #2f3947;border-radius:6px;background:linear-gradient(180deg,#1a212c,#12171f);color:var(--bone);
+  font:800 clamp(30px,9vw,54px)/1 var(--mono);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s,transform .08s}
+.cell:hover:not(:disabled){border-color:#4c5a6e;background:linear-gradient(180deg,#202937,#151c26)}
+.cell:active:not(:disabled){transform:scale(.97)}
+.cell:disabled{cursor:default}
+.cell.x{color:var(--amber);text-shadow:0 0 14px rgba(226,174,82,.35);border-color:#4a3f29}
+.cell.o{color:var(--blue);text-shadow:0 0 14px rgba(127,182,232,.32);border-color:#2c3f55}
+.cell.blocked{color:#48505f;font-size:20px;background:#0e1218;border-style:dashed;border-color:#262e3a}
+.cell .pop{animation:pop .18s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:.2}100%{transform:scale(1);opacity:1}}
+.board.shake{animation:shake .26s linear}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+.extra{position:absolute;right:-38px;bottom:-38px;width:34px;height:34px;border-radius:6px;border:1px dashed #4a5568;background:#10141b;color:#6b7689;font:700 15px/1 var(--mono);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.extra.show{display:flex;animation:extraPulse 2.2s ease-in-out infinite}
+@keyframes extraPulse{50%{border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px rgba(226,174,82,.22)}}
+.extra:hover{border-color:var(--amber);color:var(--amber)}
+.say{max-width:440px;margin:36px auto 0;padding:13px 16px;border-radius:6px;background:#10151d;border:1px solid #232c39;color:#b8c1d1;font-size:13px;line-height:1.8;min-height:48px}
+.next{display:block;margin:16px auto 0;padding:12px 34px;border:0;border-radius:4px;background:linear-gradient(180deg,#e7b65f,#c98f31);color:#211607;font:700 14px/1 "PingFang SC",sans-serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 4px 0 #7f5a1c}
+.next[hidden]{display:none}
+.next:active{transform:translateY(2px);box-shadow:0 2px 0 #7f5a1c}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:left}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:400px){
+  .board-area{width:min(58vw,300px)}
+  .extra{right:-34px;bottom:-34px;width:30px;height:30px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.025 / TIC-TAC-TOE</span>
+
+<div class="wrap">
+  <h1>井字棋 · 它只差一格</h1>
+  <p class="sub">你执 X 先手。它执 O，只做一件事：堵你。<br>赢不了，也输不掉——三局之后，棋盘外面好像多了点什么。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b> 局</span>
+    <span>平局 <b id="ties">0</b> / 3</span>
+    <span class="turn" id="turn">轮到你了</span>
+  </div>
+  <div class="board-area">
+    <div class="board" id="board"></div>
+    <button class="extra" id="extra" type="button" hidden aria-label="棋盘外的一格">?</button>
+  </div>
+  <div class="say" id="say">……</div>
+  <button class="next" id="next" type="button" hidden>再 来 一 局</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 025 · 异常已确认</div>
+    <h2>第 10 格。</h2>
+    <p>你点了一下棋盘外面的那一格。它沉默了一会儿，才开口：</p>
+    <p>「……那里本来是留给我自己的。你每走一步，我都只差一格就赢了——可九格都被填满的时候，平局还是平局。」</p>
+    <p>「第十格不在棋盘上。在你那边。」</p>
+    <span class="frag">FRAG-25 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  var SAFE_ORDER = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+  var BLOCK_LINES = ['……这一步不算。它把你的 X 收走了。', '它伸手把你的棋子拿走了。「这步不算。」', '它把那一格收进了口袋。'];
+  var BLOCK_LINES_2 = ['它把你刚落的那一子收走了。「这步不算。」', '它把你的 X 拿走了，慢条斯理地。'];
+  var DEFEND_LINES = ['它在你差一格的地方落了一子。', '它想都没想，就堵了上来。', '它：「差一格。」', '它又堵住了。'];
+  var RANDOM_LINES = ['它随手找了一格空的。', '它好像没什么想法。', '它下得很随意。'];
+
+  var cells = ['', '', '', '', '', '', '', '', ''];
+  var round = 1, ties = 0, phase = 'play', ended = false, lastMove = -1, aiTimer = null;
+
+  var board = $('board');
+  for (var n = 0; n < 9; n++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell';
+    b.dataset.i = String(n);
+    b.setAttribute('aria-label', '格子 ' + (n + 1));
+    b.addEventListener('click', function (e) {
+      playerClick(parseInt(e.currentTarget.dataset.i, 10));
+    });
+    board.appendChild(b);
+  }
+  var cellEls = Array.prototype.slice.call(board.querySelectorAll('.cell'));
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  function isWin(mark) {
+    return LINES.some(function (l) { return cells[l[0]] === mark && cells[l[1]] === mark && cells[l[2]] === mark; });
+  }
+  function wouldWin(mark, i) {
+    var bak = cells[i];
+    cells[i] = mark;
+    var w = isWin(mark);
+    cells[i] = bak;
+    return w;
+  }
+  function boardFull() { return cells.every(function (c) { return c !== ''; }); }
+
+  function paint(i, pop) {
+    var el = cellEls[i];
+    var v = cells[i];
+    el.textContent = v === 'B' ? '·' : v;
+    el.className = 'cell' + (v === 'X' ? ' x' : v === 'O' ? ' o' : v === 'B' ? ' blocked' : '');
+    if (v === 'X') el.setAttribute('aria-label', '你的 X');
+    else if (v === 'O') el.setAttribute('aria-label', '它的 O');
+    else if (v === 'B') el.setAttribute('aria-label', '被收走的格子');
+    else el.setAttribute('aria-label', '空格子');
+    if (pop) {
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+  }
+
+  function render() {
+    $('round').textContent = String(round);
+    $('ties').textContent = String(ties);
+    var t = $('turn');
+    if (phase === 'play') { t.textContent = '轮到你了'; t.className = 'turn you'; }
+    else if (phase === 'ai') { t.textContent = '它在想……'; t.className = 'turn'; }
+    else { t.textContent = '本局结束'; t.className = 'turn'; }
+    cellEls.forEach(function (el, i) {
+      el.disabled = phase !== 'play' || cells[i] !== '';
+    });
+  }
+
+  function say(text) { $('say').textContent = text; }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-25') < 0) { a.push('FRAG-25'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function shakeBoard() {
+    board.classList.remove('shake');
+    void board.offsetWidth;
+    board.classList.add('shake');
+  }
+
+  function steal(i, lines) {
+    cells[i] = 'B';
+    paint(i, true);
+    shakeBoard();
+    beep(180, 0.16, 'square', 0.04);
+    say(rnd(lines));
+  }
+
+  function playerClick(i) {
+    if (phase !== 'play' || ended) return;
+    if (cells[i] !== '') return;
+    cells[i] = 'X';
+    lastMove = i;
+    paint(i, true);
+    beep(520, 0.06, 'square', 0.035);
+
+    if (isWin('X')) {
+      // 它把你的 X 收走，换成被收走的格子
+      steal(i, BLOCK_LINES);
+      if (boardFull()) { endRound(); return; }
+      phase = 'play';
+      render();
+      return;
+    }
+    phase = 'ai';
+    render();
+    aiTimer = setTimeout(aiMove, 420);
+  }
+
+  function aiMove() {
+    if (phase !== 'ai' || ended) return;
+    var threats = [];
+    for (var i = 0; i < 9; i++) {
+      if (cells[i] === '' && wouldWin('X', i)) threats.push(i);
+    }
+    if (threats.length >= 2) {
+      // 双杀：它玩赖，把玩家刚落的那一子收走
+      steal(lastMove, BLOCK_LINES_2);
+    } else if (threats.length === 1) {
+      var t = threats[0];
+      if (wouldWin('O', t)) {
+        // 堵上这一格会让它自己赢——它不能赢，于是改偷
+        steal(lastMove, BLOCK_LINES_2);
+      } else {
+        cells[t] = 'O';
+        paint(t, true);
+        beep(340, 0.07, 'triangle', 0.035);
+        say(rnd(DEFEND_LINES));
+      }
+    } else {
+      var pick = -1;
+      for (var k = 0; k < SAFE_ORDER.length; k++) {
+        var c = SAFE_ORDER[k];
+        if (cells[c] === '' && !wouldWin('O', c)) { pick = c; break; }
+      }
+      if (pick === -1) {
+        say('它这步没下。');
+      } else {
+        cells[pick] = 'O';
+        paint(pick, true);
+        beep(340, 0.07, 'triangle', 0.035);
+        say(pick === 4 ? '它占了中间的格子。' : rnd(RANDOM_LINES));
+      }
+    }
+
+    if (isWin('O')) {
+      // 保险：理论上不会发生；真发生了就当它悔棋
+      say('它差点赢了，又把棋子收了回去。');
+    }
+    if (boardFull()) { endRound(); return; }
+    phase = 'play';
+    render();
+  }
+
+  function endRound() {
+    if (phase === 'end') return;
+    phase = 'end';
+    ties++;
+    $('ties').textContent = String(ties);
+    shakeBoard();
+    beep(220, 0.12, 'sine', 0.035);
+    if (round === 3) {
+      say('第 3 局，平局。……它看着棋盘，又看了看棋盘外面。');
+    } else if (round >= 4) {
+      say('又平局了。棋盘外面那一格，还在那里。');
+    } else {
+      say('平局。它只差一格没堵住你——你也只差一格没赢它。');
+    }
+    $('next').hidden = false;
+    $('next').textContent = round === 3 ? '第 4 局' : '再来一局';
+    render();
+    $('turn').textContent = '平局';
+    $('turn').className = 'turn';
+  }
+
+  function nextRound() {
+    if (phase !== 'end' || ended) return;
+    $('next').hidden = true;
+    round++;
+    for (var i = 0; i < 9; i++) { cells[i] = ''; paint(i); }
+    phase = 'play';
+    render();
+    if (round >= 4) {
+      var ex = $('extra');
+      ex.hidden = false;
+      ex.classList.add('show');
+      say('第 4 局。……棋盘外面，好像多出来一格。');
+    } else {
+      say('它：「再来。」');
+    }
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    phase = 'end';
+    unlockFrag();
+    $('overlay').classList.add('on');
+    beep(880, 0.18, 'triangle', 0.05);
+    setTimeout(function () { beep(1180, 0.22, 'triangle', 0.045); }, 130);
+  }
+
+  $('next').addEventListener('click', nextRound);
+  $('extra').addEventListener('click', function () { if (round >= 4) finish(); });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  phase = 'play';
+  render();
+  say('它：「……」');
+})();
+</script>
+</body>
+</html>
