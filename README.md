@@ -2,6 +2,8 @@
 
 收录 18 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。
 
+**[在线体验](https://game-archive-42247.app.workbuddy.host/?sharecode=2QD7VDQ5QZ)**
+
 ## 结构
 
 ```text
@@ -19,7 +21,8 @@ game-archive/
 
 ## 快速开始
 
-双击根 `index.html` 打开大厅，点任意卡片即可游玩。每份档案通关后会写入 `FRAG-NN`，集齐 18 个后大厅底部出现暗门通往 `basement/index.html`（打开 18 个柜子后出现 019 号柜，可选「把我归档」或「再等等」；页面右上角 `♪ 音效` 可关闭合成音效）。
+双击根 `index.html` 打开大厅，点任意卡片游玩；每份档案通关会写入 `FRAG-NN`。
+集齐 18 个后大厅底部出现暗门通往 `basement/index.html`（019 号柜可选「把我归档 / 再等等」，`♪ 音效` 可关）。
 
 修改 `archive.json` 或跑校验脚本需安装 Node.js：
 
@@ -31,7 +34,8 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 
 ## 用法与档案清单
 
-新增档案：把单文件页面放到 `games/<三位编号>-<kebab-slug>/index.html`，在 `archive.json` 追加条目后执行 `node tools/build-archive.js`。编号不复用；隐藏页面放根目录独立文件夹，不写入 `archive.json`；`shared/` 仅在需要时再建。
+新增档案：把单文件放入 `games/<三位编号>-<kebab-slug>/index.html`，在 `archive.json` 追加条目，
+再执行 `node tools/build-archive.js`。编号不复用；隐藏页独立放根目录（不入清单），`shared/` 按需建。
 
 | No. | 目录 | 名称 | 类别 | 异常编号 |
 | --- | --- | --- | --- | --- |
@@ -54,13 +58,14 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 | 017 | `games/017-snowball-merge/` | 合成大雪球 | `classic` | `FRAG-17` |
 | 018 | `games/018-retro-idle/` | 土味页游 · 挂机变强 | `classic` | `FRAG-18` |
 
-类别：`ad` 广告复刻、`puzzle` 解谜、`mystery` 怪谈、`meta` 元游戏、`classic` 经典换皮；18 份当前状态均为 `done`。
+类别：`ad` 广告复刻、`puzzle` 解谜、`mystery` 怪谈、`meta` 元游戏、`classic` 经典换皮。
+当前 18 份状态均为 `done`。
 
 ## 配置
 
 | 键 / 变量 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `CHROME_PATH`（别名 `GA_CHROME`） | 环境变量 | 自动探测 Chrome / Chromium / Edge | E2E 浏览器可执行文件路径 |
+| `CHROME_PATH` / `GA_CHROME` | 环境变量 | 自动探测本机浏览器 | Chrome/Chromium/Edge 路径 |
 | `GA_E2E_SHOTS` | 环境变量 | `<os.tmpdir()>/game-archive-e2e` | E2E 截图输出目录 |
 | `GA_CDP_PORT` | 环境变量 | `9333`（单测直跑未设时自启） | 复用外部调试端口（`run.js` 会忽略） |
 | `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`） |
@@ -76,11 +81,13 @@ node tools/e2e/run.js 005 017    # 仅运行指定编号或标题关键字
 node tools/e2e/run.js hall basement mobile
 ```
 
-每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；部分关卡含自动化策略（`003` BFS、`013` DFS、`004` 读像素识门、`007` 自动对弈、`015` 自动选升级、`016` 跟随提示、`017` 临时副本换掉落池验证雪人王通关）。
+每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；部分关卡含自动化策略
+（`003` BFS、`013` DFS、`004` 读像素、`007` 对弈、`015` 自动选升级、`016` 跟提示、`017` 验证雪人王通关）。
 
 ## 已知问题
 
 - `file://` 协议无法 `fetch`，修改 `archive.json` 后须重新生成 `archive.js`。
+- 根 `index.html` 含异步统计外链（`workbuddy-analytics`），`tools/check.js` 已放行。
 - 端到端测试不内置浏览器，找不到 Chrome / Chromium 时需设置 `CHROME_PATH`。
 - 旧副本 `../kulu-xmas-ad/` 是否删除待确认。
 
