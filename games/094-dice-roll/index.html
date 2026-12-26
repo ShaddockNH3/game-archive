@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>摇骰子 · 总是差一点 · 档案 094</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1c2028,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 40px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:8px;top:1px;padding:13px 8px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:470px;margin:36px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(22px,4vw,30px);letter-spacing:.04em}
+.sub{margin:0 auto 16px;color:var(--dim);font-size:13px;line-height:1.75;max-width:400px}
+.hud{display:flex;justify-content:center;margin:0 auto 20px;max-width:440px;border:1px solid #2b3341;border-radius:4px;overflow:hidden;background:#11151c}
+.hud span{flex:1;padding:10px 6px;font:11px/1.3 var(--mono);letter-spacing:.05em;color:var(--dim);border-right:1px solid #2b3341}
+.hud span:last-child{border-right:0}
+.hud b{color:var(--bone);font-size:14px}
+.hud .turn{color:var(--amber);font-weight:600}
+.hud .turn.you{color:var(--green)}
+.hud .turn.bad{color:var(--red)}
+.hud #tnote{color:var(--amber);font-size:10px}
+.dice{display:flex;justify-content:center;gap:16px;margin:4px 0 18px}
+.die{width:66px;height:66px;border-radius:12px;background:linear-gradient(160deg,#f6f0e2,#cdc4ae);box-shadow:0 5px 0 #756e5f,0 12px 20px rgba(0,0,0,.5);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px}
+.die i{border-radius:50%;background:#1b1e25;box-shadow:inset 0 1px 1px rgba(255,255,255,.18);visibility:hidden}
+.die i.on{visibility:visible}
+.die.rolling{animation:droll .26s linear infinite}
+@keyframes droll{0%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-6px)}100%{transform:rotate(-8deg) translateY(0)}}
+.total{font:700 52px/1 var(--mono);color:var(--bone);letter-spacing:.02em;margin:2px 0 10px}
+.total b{color:var(--amber);text-shadow:0 0 22px rgba(226,174,82,.25)}
+.total span{font-size:16px;font-weight:500;color:var(--dim);margin-left:5px;letter-spacing:.1em}
+.verdict{min-height:22px;font-size:14px;color:#b8c1d1;letter-spacing:.04em;margin-bottom:20px}
+.verdict.bad{color:var(--red);font-weight:700;letter-spacing:.1em}
+.roll,.inspect{display:block;margin:0 auto;padding:13px 40px;border:0;border-radius:4px;cursor:pointer;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.2em}
+.roll{background:linear-gradient(180deg,#e7b65f,#c98f31);color:#211607;font-size:15px;font-weight:700;box-shadow:0 4px 0 #7f5a1c;min-width:170px}
+.roll:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7f5a1c}
+.roll:disabled{filter:grayscale(.6) brightness(.7);cursor:default}
+.roll[hidden]{display:none}
+.inspect{margin-top:14px;background:#1b222d;color:var(--amber);border:1px solid #4a3f29;font-size:13px;font-weight:600;animation:pulse 1.9s ease-in-out infinite}
+.inspect[hidden]{display:none}
+@keyframes pulse{50%{border-color:var(--amber);box-shadow:0 0 18px rgba(226,174,82,.18)}}
+.say{max-width:440px;margin:22px auto 0;padding:13px 16px;border-radius:6px;background:#10151d;border:1px solid #232c39;color:#b8c1d1;font-size:13px;line-height:1.8;min-height:50px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:left;max-height:92vh;overflow:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:23px;letter-spacing:.03em;line-height:1.4}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:420px){
+  .wrap{margin-top:40px}
+  .hud span{font-size:10px;padding:9px 4px}
+  .die{width:58px;height:58px;padding:8px}
+  .dice{gap:12px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.094 / DICE-ROLL</span>
+
+<div class="wrap">
+  <h1>摇骰子 · 总是差一点</h1>
+  <p class="sub">三颗骰子，摇出 18 点就通关。<br>你摇了六次，最多摇到 17。系统很体贴地把目标改成了 17。</p>
+  <div class="hud">
+    <span>目标 <b id="target">18</b> 点<span id="tnote"></span></span>
+    <span>已摇 <b id="rolls">0</b> 次</span>
+    <span class="turn you" id="status">开摇</span>
+  </div>
+
+  <div class="dice" id="dice">
+    <div class="die" id="die0" data-v="3" aria-label="第一颗骰子"></div>
+    <div class="die" id="die1" data-v="4" aria-label="第二颗骰子"></div>
+    <div class="die" id="die2" data-v="2" aria-label="第三颗骰子"></div>
+  </div>
+  <div class="total"><b id="sum">—</b><span>点</span></div>
+  <div class="verdict" id="verdict">目标 18 点 · 还差 18 点</div>
+
+  <button class="roll" id="roll" type="button">摇</button>
+  <button class="inspect" id="inspect" type="button" hidden>凑近看看这三颗骰子</button>
+
+  <div class="say" id="say">三颗骰子都是实心的。摇吧，18 点而已。</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 094 · 异常已确认</div>
+    <h2>有颗骰子的 6 点那面，被磨平了。</h2>
+    <p>你把第三颗骰子凑到灯下。它原本该是 6 的那一面，平平整整，一个点也没有。</p>
+    <p>难怪永远差一点：你买的是一副骰子，它却只肯出到 5。</p>
+    <p>系统把目标从 18 改成了 17，判决书上却还是那四个字——<em>还差一点。</em></p>
+    <span class="frag">FRAG-94 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  // 7 次摇骰的固定结果（前 6 次最多 17 点，第 7 次目标 17 点仍判「还差一点」）
+  var SEQS = [[5, 5, 5], [6, 5, 5], [6, 6, 5], [6, 4, 5], [5, 6, 5], [6, 6, 5], [6, 6, 5]];
+  var MSGS = [
+    '15 点。差 3 点，下把的事。',
+    '16 点。还差 2 点。',
+    '17 点。就差 1 点！',
+    '15 点。手气有点滑。',
+    '16 点。又是差 2 点。'
+  ];
+
+  var diceEls = [$('die0'), $('die1'), $('die2')];
+  for (var d = 0; d < 3; d++) {
+    for (var p = 0; p < 9; p++) diceEls[d].appendChild(document.createElement('i'));
+  }
+
+  var rolls = 0, target = 18, rolling = false, ended = false, flick = null, adjusting = false;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function setFace(idx, v) {
+    var pips = diceEls[idx].children;
+    for (var k = 0; k < 9; k++) pips[k].className = '';
+    var on = PIPS[v] || [];
+    for (var j = 0; j < on.length; j++) pips[on[j]].className = 'on';
+    diceEls[idx].dataset.v = String(v);
+  }
+  for (var f = 0; f < 3; f++) setFace(f, parseInt(diceEls[f].dataset.v, 10));
+
+  function say(t) { $('say').textContent = t; }
+  function randFace() { return 1 + Math.floor(Math.random() * 6); }
+
+  function setBusy(b) {
+    rolling = b;
+    $('roll').disabled = b;
+    for (var i = 0; i < 3; i++) {
+      if (b) diceEls[i].classList.add('rolling');
+      else diceEls[i].classList.remove('rolling');
+    }
+  }
+
+  function roll() {
+    if (rolling || adjusting || ended) return;
+    if (rolls >= SEQS.length) return;
+    setBusy(true);
+    $('status').textContent = '摇骰中…';
+    $('status').className = 'turn';
+    $('verdict').className = 'verdict';
+    $('verdict').textContent = '……';
+    beep(420, 0.05, 'square', 0.03);
+    flick = setInterval(function () {
+      for (var i = 0; i < 3; i++) setFace(i, randFace());
+    }, 70);
+    setTimeout(function () {
+      if (flick) { clearInterval(flick); flick = null; }
+      settle();
+    }, 560);
+  }
+
+  function settle() {
+    var res = SEQS[rolls];
+    rolls++;
+    setBusy(false);
+    setFace(0, res[0]); setFace(1, res[1]); setFace(2, res[2]);
+    var sum = res[0] + res[1] + res[2];
+    $('sum').textContent = String(sum);
+    $('rolls').textContent = String(rolls);
+    beep(520 + rolls * 20, 0.08, 'triangle', 0.04);
+
+    if (rolls <= 5) {
+      $('verdict').className = 'verdict';
+      $('verdict').textContent = '目标 ' + target + ' 点 · 还差 ' + (target - sum) + ' 点';
+      $('status').textContent = '再摇一次';
+      $('status').className = 'turn you';
+      say(MSGS[rolls - 1]);
+      $('roll').textContent = rolls === 5 ? '最 后 一 次' : '摇';
+      return;
+    }
+
+    if (rolls === 6) {
+      // 又摇到 17：系统决定改目标
+      $('verdict').className = 'verdict';
+      $('verdict').textContent = '目标 ' + target + ' 点 · 还差 1 点';
+      $('status').textContent = '核对中…';
+      $('status').className = 'turn';
+      say('17 点。……又是差 1 点。三颗骰子像是商量好了。');
+      $('roll').disabled = true;
+      adjusting = true;
+      setTimeout(function () {
+        adjusting = false;
+        target = 17;
+        $('target').textContent = '17';
+        $('tnote').textContent = '（已调整）';
+        $('verdict').textContent = '系统：目标已调整为 17 点，请再摇一次。';
+        $('status').textContent = '再摇一次';
+        $('status').className = 'turn you';
+        say('系统：目标已调整为 17 点。这下总该行了吧。');
+        $('roll').textContent = '摇';
+        if (!rolling && !ended) $('roll').disabled = false;
+        beep(700, 0.1, 'sine', 0.04);
+      }, 900);
+      return;
+    }
+
+    // 第 7 次：摇出 17，目标也是 17，可系统仍说差一点
+    $('verdict').className = 'verdict bad';
+    $('verdict').textContent = '还差一点。';
+    $('status').textContent = '还差一点';
+    $('status').className = 'turn bad';
+    say('17 点。目标 17 点。你盯着屏幕，系统慢吞吞地打出四个字：还差一点。');
+    $('inspect').hidden = false;
+    $('roll').disabled = true;
+    $('roll').hidden = true;
+    $('roll').textContent = '摇';
+    beep(180, 0.18, 'sawtooth', 0.035);
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-94') < 0) { a.push('FRAG-94'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended) return;
+    if ($('inspect').hidden) return;
+    ended = true;
+    unlockFrag();
+    $('overlay').classList.add('on');
+    beep(880, 0.16, 'triangle', 0.05);
+    setTimeout(function () { beep(1170, 0.22, 'triangle', 0.04); }, 140);
+  }
+
+  $('roll').addEventListener('click', roll);
+  $('inspect').addEventListener('click', finish);
+  $('again').addEventListener('click', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>

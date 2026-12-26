@@ -28,7 +28,14 @@ async function dropAt(p, rect, x, cy) {
     const cx = rect.x + rect.w * 0.5, cy = rect.y + rect.h * 0.5;
     for (let i = 0; i < 8; i++) { await dropAt(p, rect, cx, cy); await sleep(480); }
     await sleep(1500);
-    const mid = await p.evaluate(`({ score: +document.getElementById('scoreTxt').textContent, high: document.getElementById('highTxt').textContent, balls: +document.getElementById('ballTxt').textContent.split(' ')[0], end: document.getElementById('endOv').classList.contains('on') })`);
+    const readMid = () => p.evaluate(`({ score: +document.getElementById('scoreTxt').textContent, high: document.getElementById('highTxt').textContent, balls: +document.getElementById('ballTxt').textContent.split(' ')[0], end: document.getElementById('endOv').classList.contains('on') })`);
+    let mid = await readMid();
+    // 掉落池随机，偶发 8 颗恰好没凑成同级相邻——继续丢几颗直到出现一次合成（最多补 6 颗）
+    for (let i = 0; i < 6 && mid.high === 'Lv.1' && mid.score === 0 && !mid.end; i++) {
+      await dropAt(p, rect, cx, cy);
+      await sleep(560);
+      mid = await readMid();
+    }
     console.log('  8 颗后:', JSON.stringify(mid));
     chk(mid.high !== 'Lv.1' || mid.score > 0, '同级雪球会合成（等级或得分上升）', 'high=' + mid.high + ' score=' + mid.score);
     await p.shot('017-mid');

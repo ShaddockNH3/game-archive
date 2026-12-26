@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赶地铁 · 末班车上没有别人 · 档案 099</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1c2028,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 40px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:8px;top:1px;padding:13px 8px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:470px;margin:36px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(22px,4vw,30px);letter-spacing:.04em}
+.sub{margin:0 auto 16px;color:var(--dim);font-size:13px;line-height:1.75;max-width:410px}
+.hud{display:flex;justify-content:center;margin:0 auto 16px;max-width:440px;border:1px solid #2b3341;border-radius:4px;overflow:hidden;background:#11151c}
+.hud span{flex:1;padding:10px 6px;font:11px/1.3 var(--mono);letter-spacing:.05em;color:var(--dim);border-right:1px solid #2b3341}
+.hud span:last-child{border-right:0}
+.hud b{color:var(--bone);font-size:14px}
+.hud .turn{color:var(--amber);font-weight:600}
+.hud .turn.you{color:var(--green)}
+.hud .turn.bad{color:var(--red)}
+.stage{position:relative;margin:0 auto;width:min(92vw,420px);border:1px solid #232c39;border-radius:12px;background:linear-gradient(180deg,#111720,#0c1016);padding:14px 14px 16px;text-align:left}
+.legname{font:600 11px/1.4 var(--mono);letter-spacing:.12em;color:var(--dim);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.legname em{font-style:normal;color:var(--amber);letter-spacing:.06em}
+.track{position:relative;height:74px;border-radius:8px;background:linear-gradient(180deg,#0d131b,#131a24);border:1px solid #263040;overflow:hidden}
+.rail{position:absolute;left:0;right:0;bottom:16px;height:2px;background:repeating-linear-gradient(90deg,#3a4759 0 10px,transparent 10px 18px);opacity:.8}
+.runner{position:absolute;bottom:14px;left:6%;transform:translateX(-50%);font-size:30px;line-height:1;transition:left .1s ease-out;filter:drop-shadow(0 0 10px rgba(226,174,82,.35))}
+.gate{position:absolute;right:8px;bottom:12px;font-size:30px;line-height:1;filter:grayscale(.2) brightness(.9)}
+.meterWrap{display:flex;align-items:center;gap:9px;margin-top:14px}
+.mlbl{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--dim);flex:none}
+.meter{flex:1;height:10px;border-radius:5px;background:#1a212b;border:1px solid #2b3544;overflow:hidden}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#c98f31,#e2ae52);transition:width .12s linear}
+.fill.low{background:linear-gradient(90deg,#c43e36,#e0655d)}
+.mpct{font:600 11px/1 var(--mono);color:var(--bone);width:40px;text-align:right;flex:none}
+.progTxt{margin-top:10px;font:11px/1.4 var(--mono);letter-spacing:.1em;color:var(--dim);text-align:center}
+.progTxt b{color:var(--amber);font-size:15px}
+.dash{display:block;margin:16px auto 0;width:min(70vw,240px);padding:15px 0;border:0;border-radius:6px;cursor:pointer;
+  background:linear-gradient(180deg,#e7b65f,#c98f31);color:#211607;font:800 20px/1 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.3em;text-indent:.3em;box-shadow:0 5px 0 #7f5a1c}
+.dash:active{transform:translateY(3px);box-shadow:0 2px 0 #7f5a1c}
+.dash:disabled{filter:grayscale(.7) brightness(.65);cursor:default;box-shadow:0 5px 0 #3a3323}
+.dash[hidden]{display:none}
+/* 车厢 */
+.carriage{padding:14px 14px 18px;animation:carIn .5s ease-out}
+.carriage[hidden]{display:none}
+@keyframes carIn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+.carTop{display:flex;justify-content:space-between;font:600 10px/1 var(--mono);letter-spacing:.14em;color:var(--dim);margin-bottom:12px}
+.carTop b{color:var(--amber);font-weight:600}
+.windows{display:flex;gap:8px;margin-bottom:14px}
+.windows i{flex:1;height:48px;border-radius:8px;border:1px solid #2a3646;background:linear-gradient(135deg,#0b1219 0%,#172434 46%,#0d151e 48%,#101a26 100%)}
+.seatRow{display:flex;gap:8px}
+.seat{position:relative;flex:1;height:118px;border-radius:8px 8px 5px 5px;border:1px solid #2f3a49;background:linear-gradient(180deg,#222b38,#151b24)}
+.emptySeat::after{content:"空 座";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:10px/1 var(--mono);letter-spacing:.2em;color:#3d4757;white-space:nowrap}
+.paper{position:absolute;left:50%;top:50%;width:92%;max-width:108px;height:92px;transform:translate(-50%,-50%) rotate(-3deg);border:0;border-radius:2px;cursor:pointer;padding:9px 8px 6px;
+  background:linear-gradient(180deg,#efe6cf,#ddd2b7);color:#1b1610;text-align:left;box-shadow:0 4px 0 #8f8468,0 8px 18px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px;transition:transform .12s}
+.paper:hover{transform:translate(-50%,-52%) rotate(-1deg)}
+.paper .ph{font:800 15px/1 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.12em;border-bottom:1px solid rgba(27,22,16,.35);padding-bottom:5px}
+.paper .pd{font:700 11px/1.3 var(--mono);letter-spacing:.04em;color:#8a2f26}
+.paper .pl{display:block;height:3px;border-radius:2px;background:rgba(27,22,16,.28);margin-top:3px}
+.paper .pl.s{width:64%}
+.adbar{display:flex;align-items:center;gap:8px;margin:16px auto 0;max-width:420px;padding:7px 10px;border:1px dashed #2c3644;border-radius:6px;background:#0d1117;font-size:11px;line-height:1.5;color:#6a7382;text-align:left}
+.adbar .adtag{flex:none;font:600 9px/1 var(--mono);letter-spacing:.1em;color:#8a6a2e;border:1px solid #4a3f29;padding:3px 5px;border-radius:2px}
+.adbar .adtxt{flex:1}
+.adclose{flex:none;width:36px;height:36px;border-radius:4px;border:1px solid #2f3a49;background:#141a22;color:#6a7382;font:13px/1 var(--mono);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.adclose:hover{color:var(--bone)}
+.say{max-width:440px;margin:20px auto 0;padding:13px 16px;border-radius:6px;background:#10151d;border:1px solid #232c39;color:#b8c1d1;font-size:13px;line-height:1.8;min-height:50px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:left;max-height:92vh;overflow:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:23px;letter-spacing:.03em;line-height:1.4}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:420px){
+  .wrap{margin-top:40px}
+  .hud span{font-size:10px;padding:9px 4px}
+  .seat{height:108px}
+  .paper{height:86px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.099 / RUSH-SUBWAY</span>
+
+<div class="wrap">
+  <h1>赶地铁 · 末班车上没有别人</h1>
+  <p class="sub">连按「冲刺」，在门合上之前冲过这 5 段路。<br>手慢了门会关，不过别担心——它总会再开一次。</p>
+  <div class="hud">
+    <span>第 <b id="leg">1</b> / 5 段</span>
+    <span>门户时钟 <b id="clock">22:41</b></span>
+    <span class="turn you" id="status">点 冲 刺</span>
+  </div>
+
+  <div class="stage" id="platform">
+    <div class="legname"><span id="legName">第 1 段 · 出小区</span><em>末班车 22:47</em></div>
+    <div class="track">
+      <div class="rail"></div>
+      <div class="runner" id="runner">🏃</div>
+      <div class="gate">🚪</div>
+    </div>
+    <div class="meterWrap">
+      <span class="mlbl">门 缝</span>
+      <div class="meter"><div class="fill" id="doorFill"></div></div>
+      <span class="mpct" id="doorPct">100%</span>
+    </div>
+    <div class="progTxt">已冲刺 <b id="prog">0</b> / <span id="need">6</span> 步</div>
+  </div>
+
+  <div class="stage carriage" id="carriage" hidden>
+    <div class="carTop"><span>末班车 · <b>7 号车厢</b></span><span>下一站：<b>——</b></span></div>
+    <div class="windows"><i></i><i></i><i></i></div>
+    <div class="seatRow">
+      <div class="seat">
+        <button class="paper" id="paper" type="button" aria-label="座位上摊着的报纸">
+          <span class="ph">明 日 报</span>
+          <span class="pd">日期：明天</span>
+          <span class="pl"></span>
+          <span class="pl s"></span>
+        </button>
+      </div>
+      <div class="seat emptySeat"></div>
+      <div class="seat emptySeat"></div>
+    </div>
+  </div>
+
+  <button class="dash" id="dash" type="button">冲 刺</button>
+
+  <div class="adbar" id="adbar">
+    <span class="adtag">广告</span>
+    <span class="adtxt" id="adtxt">极速地铁 App —— 再快一点，门就不会等你。</span>
+    <button class="adclose" id="adclose" type="button" aria-label="关闭广告">×</button>
+  </div>
+
+  <div class="say" id="say">22:41。小区门口的灯闪了两下。连按「冲刺」，在门关之前冲过去。</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 099 · 异常已确认</div>
+    <h2>末班车上，没有别人。</h2>
+    <p>你冲进车厢，门在身后合上。整节车厢空荡荡的，连报站的声音都没有。</p>
+    <p>座位上摊着一份报纸，头版只有三个字。你低头看日期栏——印的是：<em>明天</em>。</p>
+    <p>再抬头，线路图上每一站的站名都被换成了同一个词：「来不及」。</p>
+    <p>列车开动了。广播终于响起来，声音很轻：「下一站，你家。」</p>
+    <span class="frag">FRAG-99 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LEGS = [
+    { name: '出小区', need: 6, say: '22:41。小区门口的灯闪了两下。冲！' },
+    { name: '过马路', need: 7, say: '绿灯只剩 9 秒。冲！' },
+    { name: '进站口', need: 8, say: '卷帘门正往下落。弯腰，冲！' },
+    { name: '下站厅', need: 9, say: '末班车的灯已经亮了。冲！' },
+    { name: '末班车', need: 10, say: '车门正在合拢。最后一段——冲！' }
+  ];
+  var LEG_DONE = ['第 1 段过了。', '第 2 段过了。', '第 3 段过了。', '第 4 段过了。'];
+  var TICK = 260, DEC = 7; // 每 260ms 门缝合拢 7%
+
+  var leg = 0, prog = 0, door = 100, armed = false, timer = null;
+  var arriving = false, ended = false, phase = 'platform';
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function say(t) { $('say').textContent = t; }
+  function setStatus(t, cls) { $('status').textContent = t; $('status').className = cls; }
+
+  function render() {
+    var need = LEGS[leg].need;
+    var pct = Math.max(0, Math.min(1, prog / need));
+    $('prog').textContent = String(prog);
+    $('need').textContent = String(need);
+    $('runner').style.left = (6 + pct * 78) + '%';
+    $('doorFill').style.width = door + '%';
+    $('doorFill').className = 'fill' + (door <= 35 ? ' low' : '');
+    $('doorPct').textContent = door + '%';
+  }
+
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function startLeg(i) {
+    leg = i;
+    prog = 0;
+    door = 100;
+    armed = false;
+    stopTimer();
+    $('leg').textContent = String(i + 1);
+    $('legName').textContent = '第 ' + (i + 1) + ' 段 · ' + LEGS[i].name;
+    render();
+    setStatus('点 冲 刺', 'turn you');
+    say(LEGS[i].say);
+  }
+
+  function tickDoor() {
+    if (ended || arriving || phase !== 'platform') return;
+    door -= DEC;
+    if (door <= 0) {
+      door = 0;
+      stopTimer();
+      armed = false;
+      prog = 0;
+      render();
+      beep(140, 0.2, 'sawtooth', 0.035);
+      setStatus('门关了', 'turn bad');
+      say('门在眼前合上了。……三秒后，它又开了。再冲一次。');
+      setTimeout(function () {
+        if (ended || phase !== 'platform' || arriving) return;
+        door = 100;
+        render();
+        setStatus('点 冲 刺', 'turn you');
+        say(LEGS[leg].say);
+      }, 950);
+      return;
+    }
+    render();
+  }
+
+  function dash() {
+    if (ended || arriving || phase !== 'platform') return;
+    if (door <= 0) return;
+    if (!armed) {
+      armed = true;
+      timer = setInterval(tickDoor, TICK);
+    }
+    prog++;
+    beep(360 + prog * 18, 0.04, 'square', 0.028);
+    if (prog >= LEGS[leg].need) { completeLeg(); return; }
+    render();
+  }
+
+  function completeLeg() {
+    stopTimer();
+    armed = false;
+    render();
+    beep(700, 0.1, 'triangle', 0.04);
+    arriving = true;
+    if (leg < LEGS.length - 1) {
+      setStatus('赶上了', 'turn you');
+      say(LEG_DONE[leg]);
+      var next = leg + 1;
+      setTimeout(function () {
+        if (ended) return;
+        arriving = false;
+        startLeg(next);
+      }, 720);
+      return;
+    }
+    // 第 5 段完成：冲进末班车
+    setStatus('上车了', 'turn you');
+    say('你冲进去了。门在身后合上，一点声音都没有。');
+    setTimeout(function () {
+      if (ended) return;
+      boardTrain();
+    }, 760);
+  }
+
+  function boardTrain() {
+    arriving = false;
+    phase = 'carriage';
+    $('platform').hidden = true;
+    $('dash').hidden = true;
+    $('dash').disabled = true;
+    $('carriage').hidden = false;
+    $('clock').textContent = '22:47';
+    setStatus('空车厢', 'turn');
+    say('车厢里空无一人。座位上摊着一份报纸。');
+    beep(260, 0.25, 'sine', 0.035);
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-99') < 0) { a.push('FRAG-99'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended || phase !== 'carriage') return;
+    ended = true;
+    unlockFrag();
+    $('overlay').classList.add('on');
+    beep(880, 0.16, 'triangle', 0.05);
+    setTimeout(function () { beep(1170, 0.22, 'triangle', 0.04); }, 140);
+  }
+
+  $('dash').addEventListener('click', dash);
+  $('paper').addEventListener('click', finish);
+  $('adclose').addEventListener('click', function () {
+    $('adtxt').textContent = '广告已关闭。（它还在。）';
+    beep(220, 0.06, 'square', 0.03);
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

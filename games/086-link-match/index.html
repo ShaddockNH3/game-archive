@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连连看 · 最后两张 · 档案 086</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 30% 0%,#16202c,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 36px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;padding:13px 8px;margin:-13px -8px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:900px;margin:26px auto 0;display:grid;grid-template-columns:minmax(280px,352px) 1fr;gap:38px;align-items:start;justify-items:center}
+.stage{width:100%;max-width:352px;border-radius:14px;padding:13px 13px 14px;background:linear-gradient(180deg,#1b2433,#111723 55%,#0d121b);border:1px solid #2f3b50;box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.board-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 11px;font:10px/1 var(--mono);letter-spacing:.12em;color:#8ea0bb}
+.board-head b{color:var(--amber);font-weight:700}
+.grid-wrap{position:relative;width:100%}
+.grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;width:100%;aspect-ratio:1/1}
+.tile{position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #3b4862;background:linear-gradient(180deg,#2b354b,#1b2333);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #0c1119;font-size:clamp(22px,6.2vw,30px);line-height:1;color:var(--bone);cursor:pointer;user-select:none;padding:0;font-family:inherit;transition:transform .12s ease,opacity .25s ease,box-shadow .15s ease,border-color .15s ease}
+.tile:active{transform:scale(.94)}
+.tile.sel{border-color:var(--amber);box-shadow:0 0 0 2px rgba(226,174,82,.45),inset 0 0 20px rgba(226,174,82,.28);transform:scale(.95)}
+.tile.gone{opacity:0;transform:scale(.55);pointer-events:none}
+.tile.hint{animation:hintPulse .45s ease 2}
+.tile.bad{animation:shake .3s ease}
+.tile.lost{border-style:dashed;border-color:#6b3c47;background:linear-gradient(180deg,#35262d,#201820);color:#c98d99;font:800 20px/1 "PingFang SC",sans-serif}
+.tile.lost.reveal{border-style:solid;border-color:#d94b43;background:linear-gradient(180deg,#52232b,#2c141a);color:#ffe3de;font:800 24px/1 "PingFang SC",sans-serif;box-shadow:0 0 22px rgba(217,75,67,.4),inset 0 0 18px rgba(217,75,67,.25);animation:reveal .45s ease}
+.tile.lost.reveal.sel{border-color:#ffb0a6}
+@keyframes hintPulse{50%{border-color:var(--amber);box-shadow:0 0 0 3px rgba(226,174,82,.4)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+@keyframes reveal{0%{transform:rotateY(90deg) scale(.9);opacity:.4}100%{transform:rotateY(0) scale(1);opacity:1}}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+.wire line{stroke:var(--amber);stroke-width:1.4;stroke-linecap:round;opacity:0;vector-effect:non-scaling-stroke;transition:opacity .12s}
+.wire.on line{opacity:.95;filter:drop-shadow(0 0 4px rgba(226,174,82,.8))}
+.board-foot{display:flex;gap:9px;margin-top:13px}
+.board-foot button{flex:1;min-height:44px;border-radius:7px;border:1px solid #3a4862;background:#18202e;color:#d5dcec;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;transition:.12s}
+.board-foot button:hover{border-color:#5a6b8c}
+.board-foot button:active{transform:translateY(2px)}
+.board-foot #endBtn{flex:1.4;background:linear-gradient(180deg,#e9645b,#b53a33);border-color:#ff9a90;color:#2a0605;font-weight:800;letter-spacing:.14em;box-shadow:0 3px 0 #7a211c,0 8px 16px rgba(0,0,0,.4);animation:hotPulse 1.1s ease-in-out infinite}
+.board-foot #endBtn[hidden]{display:none}
+@keyframes hotPulse{50%{box-shadow:0 3px 0 #7a211c,0 0 22px rgba(233,100,91,.55)}}
+.side{padding-top:8px;min-width:0;width:100%}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,32px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 16px}
+.sub em{font-style:normal;color:var(--amber)}
+.stats{display:flex;border:1px solid #2b2f45;border-radius:4px;overflow:hidden;background:#111420;margin-bottom:12px}
+.stats div{flex:1;padding:11px 6px;text-align:center;border-right:1px solid #2b2f45;min-width:0}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:700 18px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.stats span{font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.msg{min-height:44px;padding:11px 13px;margin-bottom:10px;border-radius:4px;background:#131826;border:1px solid #27304a;color:#c3cbdf;font-size:12.5px;line-height:1.7}
+.msg.flash{animation:flash .3s ease}
+@keyframes flash{0%{background:#2c3348}}
+.log{background:#0f1320;border:1px solid #1f2740;border-radius:4px;padding:8px 12px;min-height:72px;max-height:176px;overflow-y:auto;font:11px/1.95 var(--mono);color:#8e97b3}
+.log .row{display:flex;gap:10px}
+.log .n{color:#4f5878}
+.log .what{flex:1;color:#aeb7d0}
+.log .cost{color:var(--green)}
+.log .cost.warn{color:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .ledger{display:flex;margin:14px 0 12px;border:1px solid #2b3341;border-radius:3px;overflow:hidden}
+.card .ledger div{flex:1;padding:10px 6px;text-align:center;border-right:1px solid #2b3341;background:#10141b;min-width:0}
+.card .ledger div:last-child{border-right:0}
+.card .ledger b{display:block;font:700 15px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.card .ledger span{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.card .frag{display:inline-block;margin:8px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;gap:22px;margin-top:44px}
+  .side{max-width:360px}
+  .stage{max-width:360px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.086 / LINK-MATCH</span>
+
+<div class="wrap">
+  <div class="stage">
+    <div class="board-head"><span>连连看 · 经典 4×4</span><span>配对 <b id="headPairs">0</b> / 7</span></div>
+    <div class="grid-wrap">
+      <div class="grid" id="grid" data-remaining="16" data-phase="play"></div>
+      <svg class="wire" id="wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="wireLine" x1="0" y1="0" x2="0" y2="0"/></svg>
+    </div>
+    <div class="board-foot">
+      <button id="hint" type="button">提示</button>
+      <button id="endBtn" type="button" hidden>硬连一次</button>
+      <button id="reset" type="button">重开</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <h1>连连看</h1>
+    <p class="sub">点两张相同的图案，它们就会连上、消掉。<br>七对图案，十六张牌。你算过了，<em>正好能消完</em>——如果最后那两张也肯配合的话。</p>
+    <div class="stats">
+      <div><b id="left">16</b><span>剩余牌数</span></div>
+      <div><b id="pairs">0</b><span>已消对数</span></div>
+      <div><b id="combo">0</b><span>最高连击</span></div>
+    </div>
+    <div class="msg" id="msg">点两张相同的图案。连不上就换一对。</div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 086 · 异常已确认</div>
+    <h2>最后两张，是一样的。</h2>
+    <p>七对图案，一对一对都消干净了。剩下的两张牌翻开——都是同一个字：<strong>你</strong>。</p>
+    <p>规则说：两张相同的牌，才能连上。你点了第一张，又点了第二张。它们一模一样，可线就是连不过去。</p>
+    <p>你按了「硬连一次」。这一次，线终于接上了——因为从始至终，那两张牌本来就是同一张。</p>
+    <div class="ledger">
+      <div><b>7 对</b><span>正常消掉</span></div>
+      <div><b>2 张</b><span>最后剩下</span></div>
+      <div><b>都是「你」</b><span>翻开的牌面</span></div>
+    </div>
+    <span class="frag">FRAG-86 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再连一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LAYOUT = ['a', 'b', 'lost', 'c', 'd', 'a', 'e', 'b', 'f', 'd', 'lost', 'g', 'c', 'e', 'g', 'f'];
+  var FACE = { a: '🍎', b: '🍋', c: '🍇', d: '🍓', e: '🍑', f: '🍒', g: '🥝' };
+  var NAMES = { a: '苹果', b: '柠檬', c: '葡萄', d: '草莓', e: '桃子', f: '樱桃', g: '猕猴桃' };
+  var grid = $('grid');
+  var sel = null, pairs = 0, combo = 0, bestCombo = 0, phase = 'play', ended = false;
+  var tiles = [];
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function setMsg(t) {
+    var m = $('msg');
+    m.textContent = t;
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+  }
+
+  function addLog(n, what, tag, warn) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    var a = document.createElement('span'); a.className = 'n'; a.textContent = String(n).padStart(2, '0');
+    var b = document.createElement('span'); b.className = 'what'; b.textContent = what;
+    var c = document.createElement('span'); c.className = 'cost' + (warn ? ' warn' : ''); c.textContent = tag;
+    row.appendChild(a); row.appendChild(b); row.appendChild(c);
+    $('log').appendChild(row);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  function build() {
+    tiles = [];
+    sel = null; pairs = 0; combo = 0; bestCombo = 0; phase = 'play'; ended = false;
+    grid.innerHTML = '';
+    grid.dataset.remaining = '16';
+    grid.dataset.phase = 'play';
+    for (var i = 0; i < 16; i++) {
+      (function (idx) {
+        var kind = LAYOUT[idx];
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'tile' + (kind === 'lost' ? ' lost' : '');
+        el.dataset.idx = String(idx);
+        el.dataset.kind = kind;
+        el.dataset.row = String(Math.floor(idx / 4));
+        el.dataset.col = String(idx % 4);
+        el.textContent = kind === 'lost' ? '？' : FACE[kind];
+        el.setAttribute('aria-label', kind === 'lost' ? '待翻开的牌' : NAMES[kind]);
+        el.addEventListener('click', function () { tap(el); });
+        grid.appendChild(el);
+        tiles.push(el);
+      })(i);
+    }
+    $('left').textContent = '16';
+    $('pairs').textContent = '0';
+    $('combo').textContent = '0';
+    $('headPairs').textContent = '0';
+    $('endBtn').hidden = true;
+    $('log').innerHTML = '';
+    $('wire').classList.remove('on');
+  }
+
+  function alive() {
+    return tiles.filter(function (t) { return !t.classList.contains('gone'); });
+  }
+
+  function center(el) {
+    return { x: (Number(el.dataset.col) + 0.5) * 25, y: (Number(el.dataset.row) + 0.5) * 25 };
+  }
+
+  function drawWire(a, b) {
+    var ca = center(a), cb = center(b), line = $('wireLine');
+    line.setAttribute('x1', ca.x); line.setAttribute('y1', ca.y);
+    line.setAttribute('x2', cb.x); line.setAttribute('y2', cb.y);
+    $('wire').classList.add('on');
+    setTimeout(function () { $('wire').classList.remove('on'); }, 330);
+  }
+
+  function shake(a, b) {
+    [a, b].forEach(function (el) {
+      el.classList.remove('bad');
+      void el.offsetWidth;
+      el.classList.add('bad');
+      setTimeout(function () { el.classList.remove('bad'); }, 340);
+    });
+  }
+
+  function deselect() {
+    if (sel) { sel.classList.remove('sel'); sel = null; }
+  }
+
+  function fail(a, b, text) {
+    combo = 0;
+    shake(a, b);
+    deselect();
+    setMsg(text);
+    beep(140, 0.12, 'square', 0.025);
+  }
+
+  function tap(el) {
+    if (ended || phase === 'done' || el.classList.contains('gone')) return;
+    if (sel === el) { deselect(); setMsg('取消选择。'); return; }
+    if (!sel) {
+      sel = el;
+      el.classList.add('sel');
+      beep(520, 0.04, 'sine', 0.02);
+      if (phase === 'final') setMsg('第一张「你」选中了。再点另一张试试。');
+      else if (el.classList.contains('lost')) setMsg('这张还盖着，牌面是「？」。先找别的对子。');
+      else setMsg('选中 ' + FACE[el.dataset.kind] + '。再点一张相同的。');
+      return;
+    }
+    var a = sel, b = el;
+    var ka = a.dataset.kind, kb = b.dataset.kind;
+    if (ka === kb && ka !== 'lost' && ka !== 'you') {
+      b.classList.add('sel');
+      sel = null;
+      matched(a, b, ka);
+    } else if (ka === 'you' && kb === 'you') {
+      fail(a, b, '两张一模一样的「你」，线到了半路就断了。连不上。');
+      if (phase === 'final') $('endBtn').hidden = false;
+    } else if (ka === 'lost' || kb === 'lost') {
+      fail(a, b, '这张牌还盖着，翻不开，也连不上。先消别的对子。');
+    } else {
+      fail(a, b, '图案不同，连不上。（' + (NAMES[ka] || '？') + ' 和 ' + (NAMES[kb] || '？') + '）');
+    }
+  }
+
+  function matched(a, b, kind) {
+    if (ended) return;
+    drawWire(a, b);
+    a.classList.remove('sel');
+    b.classList.remove('sel');
+    a.classList.add('gone');
+    b.classList.add('gone');
+    a.dataset.cleared = '1';
+    b.dataset.cleared = '1';
+    pairs++;
+    combo++;
+    if (combo > bestCombo) bestCombo = combo;
+    $('pairs').textContent = String(pairs);
+    $('headPairs').textContent = String(pairs);
+    $('combo').textContent = String(bestCombo);
+    var left = alive().length;
+    $('left').textContent = String(left);
+    grid.dataset.remaining = String(left);
+    setMsg('连上了！' + FACE[kind] + ' × 2 消除。剩余 ' + left + ' 张。');
+    addLog(pairs, '消除一对 ' + FACE[kind], '×2');
+    beep(660 + pairs * 40, 0.09, 'triangle', 0.035);
+    if (left === 2) {
+      phase = 'almost';
+      grid.dataset.phase = 'almost';
+      setTimeout(reveal, 260);
+    }
+  }
+
+  function reveal() {
+    var rest = alive();
+    if (rest.length !== 2 || phase === 'final' || ended) return;
+    phase = 'final';
+    grid.dataset.phase = 'final';
+    rest.forEach(function (el) {
+      el.dataset.kind = 'you';
+      el.textContent = '你';
+      el.classList.add('reveal');
+    });
+    setMsg('只剩最后两张了。翻开——两张都是「你」。');
+    addLog(8, '翻开最后两张：你 / 你', '相同', true);
+    beep(240, 0.2, 'sine', 0.04);
+    $('endBtn').hidden = false;
+    setMsg('最后两张，都是「你」。点一张，再点另一张，试试能不能连上。');
+  }
+
+  function hint() {
+    if (ended || phase === 'done') return;
+    if (phase === 'final') { setMsg('只剩两张「你」了。它们需要的是「硬连一次」。'); return; }
+    var kinds = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    for (var i = 0; i < kinds.length; i++) {
+      var hit = alive().filter(function (t) { return t.dataset.kind === kinds[i]; });
+      if (hit.length === 2) {
+        hit.forEach(function (el) {
+          el.classList.remove('hint');
+          void el.offsetWidth;
+          el.classList.add('hint');
+          setTimeout(function () { el.classList.remove('hint'); }, 980);
+        });
+        setMsg('提示：两张 ' + FACE[kinds[i]] + ' 可以连。');
+        return;
+      }
+    }
+    setMsg('没有能连的对子了。');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-86') < 0) { a.push('FRAG-86'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    phase = 'done';
+    grid.dataset.phase = 'done';
+    var rest = alive();
+    if (rest.length === 2) drawWire(rest[0], rest[1]);
+    rest.forEach(function (el) { el.classList.remove('sel'); });
+    setMsg('连上了。原来它们从来就是同一张。');
+    addLog(9, '硬连一次：你 ↔ 你', '连上');
+    unlockFrag();
+    setTimeout(function () { $('overlay').classList.add('on'); }, 380);
+  }
+
+  $('hint').addEventListener('click', hint);
+  $('endBtn').addEventListener('click', finish);
+  $('reset').addEventListener('click', function () {
+    $('wire').classList.remove('on');
+    build();
+    setMsg('牌重新摆好了。还是那十六张，一张没多，一张没少。');
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+  build();
+})();
+</script>
+</body>
+</html>

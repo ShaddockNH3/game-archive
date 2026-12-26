@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跳一跳 · 档案 064</title>
+<style>
+:root{--ink:#0b0d11;--line:#232a35;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 500px at 70% 0%,#151d2c,#0b0d11 70%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:54px 14px 34px;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:680px;margin:0 auto}
+h1{margin:12px 0 8px;font-size:clamp(22px,5vw,30px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 16px}
+.sub em{font-style:normal;color:var(--amber)}
+.hud{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#10131a;margin-bottom:12px}
+.hud div{flex:1;padding:10px 6px;text-align:center;border-right:1px solid var(--line)}
+.hud div:last-child{border-right:0}
+.hud b{display:block;font:700 19px/1.2 var(--mono);margin-bottom:4px;color:var(--green)}
+.hud div:nth-child(2) b{color:var(--amber)}
+.hud div:nth-child(3) b{color:var(--red)}
+.hud span{font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.stage{position:relative;height:300px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:radial-gradient(520px 200px at 30% 0%,#1b2740,#0e1420 62%,#080b11 100%);box-shadow:inset 0 0 44px rgba(0,0,0,.6)}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(235,228,211,.13) 1px,transparent 1px);background-size:110px 80px;background-position:20px 14px;pointer-events:none}
+.abyss{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(180deg,#0a0e16,#05070b);border-top:1px solid #263042;z-index:1}
+.tape{position:absolute;left:0;right:0;bottom:50px;height:1px;background:linear-gradient(90deg,transparent,rgba(139,146,161,.28) 12%,rgba(139,146,161,.28) 88%,transparent);z-index:2;pointer-events:none}
+.block{position:absolute;bottom:60px;height:28px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#3a475d,#212a39);border:1px solid #465570;border-bottom-color:#171d28;box-shadow:0 10px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:left .38s cubic-bezier(.3,.7,.3,1);z-index:3;pointer-events:none}
+.block.done{opacity:.5}
+.block.cur{border-color:rgba(226,174,82,.8);background:linear-gradient(180deg,#4c4334,#2a2318);box-shadow:0 0 20px rgba(226,174,82,.22),0 10px 18px rgba(0,0,0,.5)}
+.block.cur::after{content:"";position:absolute;left:9px;right:9px;top:-4px;height:2px;border-radius:2px;background:var(--amber);opacity:.85}
+.tick{position:absolute;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:2;transition:left .38s cubic-bezier(.3,.7,.3,1)}
+.tick i{display:block;width:1px;height:16px;background:#46556e}
+.tick b{font:700 10px/1 var(--mono);color:#64728b;font-style:normal}
+.tick.end i{background:var(--amber);height:20px;box-shadow:0 0 8px rgba(226,174,82,.6)}
+.tick.end b{color:var(--amber)}
+.piece{position:absolute;bottom:88px;width:26px;height:40px;z-index:5;pointer-events:none;transition:left .38s cubic-bezier(.3,.7,.3,1)}
+.piece .cap{position:absolute;inset:0;border-radius:9px 9px 6px 6px;background:linear-gradient(180deg,#f2c063,#c98a2c 60%,#96641c);box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+.piece .cap::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:linear-gradient(180deg,#ffe0a0,#e0a547);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.piece .cap::after{content:"";position:absolute;left:5px;top:13px;width:4px;height:4px;border-radius:50%;background:#2a1c08;opacity:.75}
+.piece.squash .cap{animation:squash .18s ease}
+@keyframes squash{50%{transform:scale(1.14,.84)}}
+.piece.leap .cap{animation:leap .42s ease}
+@keyframes leap{45%{transform:translateY(-24px) rotate(-10deg)}}
+.piece.fall .cap{animation:fall .62s cubic-bezier(.5,.05,.9,.5) forwards}
+@keyframes fall{to{transform:translateY(130px) rotate(190deg);opacity:0}}
+.void{position:absolute;bottom:60px;height:28px;border-radius:4px;border:1px dashed #52607a;background:repeating-linear-gradient(135deg,rgba(139,146,161,.1) 0 6px,transparent 6px 12px);color:#93a0b6;font:700 10px/1 "PingFang SC",sans-serif;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:voidPulse 1.5s ease-in-out infinite;transition:left .38s cubic-bezier(.3,.7,.3,1);z-index:4;padding:0}
+.void small{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font:600 9px/1 var(--mono);letter-spacing:.16em;color:var(--amber);white-space:nowrap}
+@keyframes voidPulse{50%{border-color:#c98f31;box-shadow:0 0 20px rgba(226,174,82,.28)}}
+.stage:not(.ready) .block,.stage:not(.ready) .piece,.stage:not(.ready) .tick,.stage:not(.ready) .void{transition:none}
+.ctrl{display:flex;gap:10px;margin-top:12px}
+.ctrl button{font:inherit;cursor:pointer;border-radius:6px;transition:.1s}
+#charge{flex:1;padding:14px 8px;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--bone);border:1px solid #3a4659;background:linear-gradient(180deg,#222d3e,#18202c);box-shadow:0 3px 0 #0d1219}
+#jump{flex:1.15;padding:14px 8px;font-size:17px;font-weight:800;letter-spacing:.24em;color:#221607;border:1px solid #e3aa4a;background:linear-gradient(180deg,#f0b95b,#cf8f2f);box-shadow:0 4px 0 #8a5c1a,0 10px 18px rgba(0,0,0,.4)}
+#release{flex:0 0 74px;background:#161b25;border:1px solid #2b3342;color:var(--dim);font-size:12.5px}
+.ctrl button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0d1219}
+.ctrl button:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:12px;padding:11px 13px;border-radius:5px;background:#11151d;border:1px solid var(--line);color:#c3cbdf;font-size:12.5px;line-height:1.7;min-height:46px}
+.msg.flash{animation:flash .3s ease}
+@keyframes flash{0%{background:#1c283c}}
+.ghost{display:block;margin:10px auto 0;padding:9px 16px;min-height:36px;border:1px solid #2b3342;border-radius:4px;background:#141922;color:var(--dim);font:inherit;font-size:12px;cursor:pointer}
+.ghost:hover{color:var(--bone);border-color:#3b4558}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .ledger{display:flex;margin:14px 0 12px;border:1px solid #2b3341;border-radius:3px;overflow:hidden}
+.card .ledger div{flex:1;padding:10px 8px;text-align:center;border-right:1px solid #2b3341;background:#10141b}
+.card .ledger div:last-child{border-right:0}
+.card .ledger b{display:block;font:700 16px/1.2 var(--mono);margin-bottom:4px}
+.card .ledger span{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.card .frag{display:inline-block;margin:8px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:560px){
+  .stage{height:270px}
+  .ctrl button{padding:13px 6px}
+  #charge{font-size:14px}
+  #release{flex:0 0 62px;font-size:12px}
+  .piece{bottom:88px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.064 / JUMP-JUMP</span>
+
+<main class="wrap">
+  <h1>跳一跳</h1>
+  <p class="sub">按「蓄力」加一格力，再按「跳 !」。缝隙里有刻度——数清楚，正好落在下一块上。<em>跳到第八次，前面就没有了</em>。</p>
+
+  <div class="hud">
+    <div><b id="jumps">0/8</b><span>已跳次数</span></div>
+    <div><b id="power">0/6</b><span>当前力度</span></div>
+    <div><b id="retries">0</b><span>失手重来</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="abyss"></div>
+    <div class="tape"></div>
+    <div id="blocks"></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="piece" id="piece"><span class="cap"></span></div>
+  </div>
+
+  <div class="ctrl">
+    <button id="charge" type="button">蓄力 +1</button>
+    <button id="jump" type="button">跳 !</button>
+    <button id="release" type="button">放气</button>
+  </div>
+
+  <div class="msg" id="msg">先看看脚下这块和下一块之间隔着几格，再决定蓄几次力。</div>
+  <button class="ghost" id="reset" type="button">重新开始</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 064 · 异常已确认</div>
+    <h2>前面没有下一块了。</h2>
+    <p>你数着刻度，一格、两格、三格、五格。前八块，每一块都正好在你算好的地方等着你。</p>
+    <p>第九次起跳之前，你抬头看了一眼：前面是空的。不是路远，也不是雾大——那里本来该有第九块的位置，只剩一圈虚线，像有人把下一块擦掉了，只留下描边。</p>
+    <p>你站在第八块上等了很久。没有下一块。也没有人在对面放一块过来。</p>
+    <div class="ledger">
+      <div><b>8 次</b><span>起跳次数</span></div>
+      <div><b id="ovRetry">0 次</b><span>失手重来</span></div>
+      <div><b>0 块</b><span>第 9 块</span></div>
+    </div>
+    <span class="frag">FRAG-64 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再跳一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), blocksBox = $('blocks'), ruler = $('ruler'), piece = $('piece');
+  var GAPS = [2, 3, 4, 3, 5, 4, 2, 3];
+  var TOTAL = GAPS.length;
+  var MAXP = 6;
+  var W = stage.clientWidth;
+  var STEP = Math.max(38, Math.min(62, Math.floor(W / 9.2)));
+  var BLW = Math.round(STEP * 1.18);
+  var PW = 26;
+  var BASE = Math.round(Math.min(110, Math.max(60, W * 0.17)));
+  var X = [0], i;
+  for (i = 0; i < TOTAL; i++) X.push(X[i] + GAPS[i] * STEP);
+
+  var blocks = [], ticks = [], voidEl = null;
+  var cur = 0, power = 0, jumps = 0, retries = 0, state = 'idle', ended = false;
+  var camX = X[0] - BASE, pieceX = X[0];
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.06));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.06));
+    } catch (e) {}
+  }
+
+  function msg(t) {
+    var m = $('msg');
+    m.textContent = t;
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-64') < 0) { a.push('FRAG-64'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended || jumps < TOTAL) return;
+    ended = true;
+    unlockFrag();
+    $('ovRetry').textContent = retries + ' 次';
+    $('overlay').classList.add('on');
+  }
+
+  function updateHud() {
+    $('jumps').textContent = jumps + '/' + TOTAL;
+    $('power').textContent = power + '/' + MAXP;
+    $('retries').textContent = String(retries);
+  }
+
+  function setBtns() {
+    var off = state !== 'idle';
+    $('charge').disabled = off;
+    $('jump').disabled = off;
+    $('release').disabled = off;
+  }
+
+  function buildRuler() {
+    ruler.innerHTML = '';
+    ticks = [];
+    var g = GAPS[cur];
+    for (var k = 1; k <= g; k++) {
+      var t = document.createElement('span');
+      t.className = 'tick' + (k === g ? ' end' : '');
+      t.innerHTML = '<i></i><b>' + k + '</b>';
+      ruler.appendChild(t);
+      ticks.push(t);
+    }
+  }
+
+  function layoutAll() {
+    for (var k = 0; k < blocks.length; k++) {
+      blocks[k].style.left = (X[k] - camX - BLW / 2) + 'px';
+      blocks[k].className = 'block' + (k === cur ? ' cur' : (k < cur ? ' done' : ''));
+    }
+    for (var t = 0; t < ticks.length; t++) {
+      ticks[t].style.left = (X[cur] + (t + 1) * STEP - camX) + 'px';
+    }
+    piece.style.left = (pieceX - camX - PW / 2) + 'px';
+    if (voidEl) voidEl.style.left = (X[TOTAL] + 3 * STEP - camX - BLW / 2) + 'px';
+  }
+
+  function spawnVoid() {
+    if (voidEl) return;
+    voidEl = document.createElement('button');
+    voidEl.type = 'button';
+    voidEl.id = 'void';
+    voidEl.className = 'void';
+    voidEl.style.width = BLW + 'px';
+    voidEl.innerHTML = '<small>下一块</small>（空的）';
+    voidEl.setAttribute('aria-label', '前面空着的位置');
+    voidEl.addEventListener('click', function () { finish(); });
+    blocksBox.appendChild(voidEl);
+    voidEl.style.left = (X[TOTAL] + 3 * STEP - camX - BLW / 2) + 'px';
+  }
+
+  function charge() {
+    if (ended || state !== 'idle') return;
+    if (jumps >= TOTAL) { msg('前面没有下一块了。点那片虚线看看。'); return; }
+    if (power >= MAXP) { msg('蓄满了。再蓄地板就要塌了，按「跳 !」。'); return; }
+    power++;
+    updateHud();
+    piece.classList.remove('squash');
+    void piece.offsetWidth;
+    piece.classList.add('squash');
+    beep(280 + power * 55, 0.04, 'square', 0.03);
+    var g = GAPS[cur];
+    if (power < g) msg('力度 ' + power + ' 格。还不够，看缝隙里的刻度。');
+    else if (power === g) msg('力度 ' + power + ' 格。刻度对上了。按「跳 !」。');
+    else msg('力度 ' + power + ' 格。过头了，按「放气」可以收回来。');
+  }
+
+  function release() {
+    if (ended || state !== 'idle' || power === 0) return;
+    power = 0;
+    updateHud();
+    beep(200, 0.05, 'sine', 0.03);
+    msg('放气了。重新数一遍刻度。');
+  }
+
+  function jump() {
+    if (ended || state !== 'idle') return;
+    if (jumps >= TOTAL) { msg('前面没有下一块了。点那片虚线看看。'); return; }
+    if (power <= 0) { msg('还没蓄力。先按「蓄力 +1」，再看缝隙里标到第几格。'); return; }
+    var g = GAPS[cur], p = power;
+    state = 'busy';
+    setBtns();
+    piece.classList.remove('squash');
+    piece.classList.add('leap');
+    pieceX = X[cur] + p * STEP;
+    layoutAll();
+    beep(520, 0.08, 'triangle', 0.04);
+    setTimeout(function () { piece.classList.remove('leap'); }, 380);
+    setTimeout(function () { land(p, g); }, 400);
+  }
+
+  function land(p, g) {
+    if (p === g) {
+      jumps++;
+      cur = jumps;
+      power = 0;
+      pieceX = X[cur];
+      camX = X[cur] - BASE;
+      buildRuler();
+      layoutAll();
+      updateHud();
+      beep(760, 0.09, 'triangle', 0.045);
+      if (jumps >= TOTAL) {
+        spawnVoid();
+        msg('八次。前面……没有下一块了，只有一片虚线。点那片空白。');
+      } else {
+        msg('第 ' + jumps + ' 次落稳了。下一块在 ' + GAPS[cur] + ' 格外——重新数刻度。');
+      }
+      state = 'idle';
+      setBtns();
+    } else {
+      retries++;
+      updateHud();
+      msg('力度 ' + p + ' 格，可那一块在 ' + g + ' 格外面。' + (p < g ? '掉进缝里了。' : '冲过头了，从另一头滑了出去。') + '这一关重来。');
+      piece.classList.add('fall');
+      beep(120, 0.25, 'sawtooth', 0.05);
+      setTimeout(function () {
+        piece.classList.remove('fall');
+        pieceX = X[cur];
+        power = 0;
+        updateHud();
+        state = 'idle';
+        setBtns();
+        layoutAll();
+        msg('回到起跳点。这一关的缝还在原地：重新看刻度、重新蓄力。');
+      }, 700);
+    }
+  }
+
+  for (i = 0; i <= TOTAL; i++) {
+    var b = document.createElement('div');
+    b.className = 'block';
+    b.style.width = BLW + 'px';
+    blocksBox.appendChild(b);
+    blocks.push(b);
+  }
+  buildRuler();
+  layoutAll();
+  updateHud();
+  setBtns();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { stage.classList.add('ready'); }); });
+  piece.style.left = (pieceX - camX - PW / 2) + 'px';
+
+  $('charge').addEventListener('click', charge);
+  $('jump').addEventListener('click', jump);
+  $('release').addEventListener('click', release);
+  $('reset').addEventListener('click', function () { location.reload(); });
+  $('again').addEventListener('click', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>来电显示 · 你什么时候回来 · 档案 092</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 30% 0%,#181f33,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 36px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;padding:13px 8px;margin:-13px -8px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:900px;margin:26px auto 0;display:grid;grid-template-columns:minmax(280px,352px) 1fr;gap:38px;align-items:start;justify-items:center}
+.stage{width:100%;max-width:352px;border-radius:14px;padding:12px 13px 14px;background:linear-gradient(180deg,#1a2233,#0f1622 52%,#0a0f18);border:1px solid #2d3c56;box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.adbar{display:flex;align-items:center;gap:7px;font:10px/1.4 var(--mono);letter-spacing:.04em;color:#8ea3c4;padding:0 2px 10px}
+.adbar span{flex:0 0 auto;background:#e2ae52;color:#241605;font-weight:700;padding:3px 5px;border-radius:2px;letter-spacing:.1em}
+.phone{position:relative;width:100%;max-width:326px;margin:0 auto;border-radius:30px;padding:10px 10px 12px;background:linear-gradient(180deg,#242c3c,#0d1119);border:1px solid #3b4862;box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.notch{position:absolute;left:50%;top:15px;transform:translateX(-50%);width:82px;height:16px;border-radius:10px;background:#05070b;z-index:6;border:1px solid #1b2333}
+.screen{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(300px 230px at 50% 0%,#263556,#0c1220 76%);border:1px solid #2b3750;padding:0 16px 14px;min-height:400px;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:9px 4px 0;font:600 10px/1 var(--mono);color:#93a3bf;letter-spacing:.04em;position:relative;z-index:5}
+.call{display:flex;flex-direction:column;align-items:center}
+.avatar{width:74px;height:74px;border-radius:50%;margin:34px auto 12px;display:flex;align-items:center;justify-content:center;font:800 30px/1 "PingFang SC",sans-serif;color:#fff;background:#7a5a48;box-shadow:0 0 0 3px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.45);text-shadow:0 2px 4px rgba(0,0,0,.4);transition:width .3s,height .3s,font-size .3s,margin .3s}
+.phone[data-phase="ring"] .avatar{animation:ringPulse 1.05s ease-in-out infinite}
+@keyframes ringPulse{50%{box-shadow:0 0 0 9px rgba(99,214,156,.16),0 0 0 3px rgba(99,214,156,.35),0 10px 24px rgba(0,0,0,.45)}}
+.phone[data-phase="talk"] .avatar,.phone[data-phase="ended"] .avatar{width:54px;height:54px;margin-top:22px;font-size:22px}
+.cname{text-align:center;font:800 27px/1.15 "PingFang SC",sans-serif;letter-spacing:.05em;color:#f2ecdd;text-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.csub{text-align:center;margin-top:7px;font:11px/1.5 var(--mono);letter-spacing:.04em;color:#8fa3c2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.wave{display:none;justify-content:center;align-items:center;gap:5px;height:30px;margin-top:22px}
+.phone[data-phase="ring"] .wave{display:flex}
+.wave i{display:block;width:4px;height:10px;border-radius:2px;background:var(--green);animation:waveBar .9s ease-in-out infinite;opacity:.85}
+.wave i:nth-child(2){height:16px;animation-delay:.12s}
+.wave i:nth-child(3){height:22px;animation-delay:.24s}
+.wave i:nth-child(4){height:16px;animation-delay:.36s}
+.wave i:nth-child(5){height:10px;animation-delay:.48s}
+@keyframes waveBar{50%{transform:scaleY(2.1)}}
+.talk,.ended{display:none}
+.phone[data-phase="talk"] .talk{display:flex;flex-direction:column;flex:1;margin-top:16px;min-height:0}
+.phone[data-phase="ended"] .ended{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+.tmeta{display:flex;justify-content:space-between;gap:8px;font:10px/1 var(--mono);letter-spacing:.1em;color:#7f92b3;margin-bottom:9px}
+.tline{flex:1;display:flex;align-items:center;justify-content:center;text-align:left;font:600 15px/1.8 "PingFang SC",sans-serif;color:#f0eadb;padding:16px 15px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);min-height:100px;animation:lineIn .22s ease}
+@keyframes lineIn{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:none}}
+.ended b{font:700 15px/1 "PingFang SC",sans-serif;color:#c8d3e6;letter-spacing:.16em}
+.ended span{font:11px/1.5 var(--mono);color:#8296b8;letter-spacing:.04em;text-align:center;padding:0 8px}
+.pad{display:flex;gap:10px;margin-top:12px;padding:0 2px}
+#ignore{flex:0 0 92px;min-height:54px;border-radius:14px;border:1px solid #3a4760;background:#1a2233;color:#aab6cd;font:inherit;font-size:12.5px;letter-spacing:.1em;cursor:pointer;transition:.12s}
+#ignore:hover:not(:disabled){border-color:#5a6d8f;color:#d6deee}
+#mainBtn{flex:1;min-height:54px;border-radius:16px;font:800 17px/1 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;border:1px solid #8ef0b4;background:linear-gradient(180deg,#58d68d,#1f9a58);color:#06210f;box-shadow:0 5px 0 #14633a,0 14px 22px rgba(0,0,0,.45);transition:transform .1s,box-shadow .1s,background .18s}
+#mainBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #14633a,0 6px 12px rgba(0,0,0,.4)}
+#mainBtn[data-act="next"]{background:linear-gradient(180deg,#f4bf62,#cf8f2f);border-color:#ffd98a;color:#2a1a05;box-shadow:0 5px 0 #8a5c1a,0 14px 22px rgba(0,0,0,.45)}
+#mainBtn[data-act="hang"]{background:linear-gradient(180deg,#ef6a60,#b53a33);border-color:#ff9a90;color:#2a0605;box-shadow:0 5px 0 #7a211c,0 14px 22px rgba(0,0,0,.45);letter-spacing:.2em}
+#mainBtn:disabled{opacity:.5;cursor:not-allowed}
+#ignore:disabled{opacity:.38;cursor:not-allowed}
+.phone:not([data-phase="ring"]) #ignore{visibility:hidden}
+.phone.shake{animation:phoneShake .42s ease}
+@keyframes phoneShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.home{width:104px;height:4px;border-radius:2px;background:#3a465e;margin:11px auto 0}
+.homenote{text-align:center;margin-top:7px;font:10px/1 var(--mono);letter-spacing:.08em;color:#7a8aa8}
+.side{padding-top:8px;min-width:0;width:100%}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,32px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 16px}
+.sub em{font-style:normal;color:var(--amber)}
+.stats{display:flex;border:1px solid #2b2f45;border-radius:4px;overflow:hidden;background:#111420;margin-bottom:12px}
+.stats div{flex:1;padding:11px 6px;text-align:center;border-right:1px solid #2b2f45;min-width:0}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:700 18px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.stats span{font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.msg{min-height:44px;padding:11px 13px;margin-bottom:10px;border-radius:4px;background:#131826;border:1px solid #27304a;color:#c3cbdf;font-size:12.5px;line-height:1.7}
+.msg.flash{animation:flash .3s ease}
+@keyframes flash{0%{background:#2c3348}}
+.clog{background:#0f1320;border:1px solid #1f2740;border-radius:4px;padding:6px 11px;min-height:100px;max-height:196px;overflow-y:auto;font:11px/1.5 var(--mono);color:#8e97b3}
+.crow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #1c2640}
+.crow:last-child{border-bottom:0}
+.crow .cn{flex:0 0 82px;color:#d3dbea;font:600 12px/1.3 "PingFang SC",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ck{flex:1;color:#9fb0c9;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .cd{color:#5f7190;flex:0 0 auto}
+.crow.last .ck{color:var(--red)}
+.clog .empty{color:#5b6b86;font:11px/1.8 var(--mono);padding:6px 0}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .ledger{display:flex;margin:14px 0 12px;border:1px solid #2b3341;border-radius:3px;overflow:hidden}
+.card .ledger div{flex:1;padding:10px 6px;text-align:center;border-right:1px solid #2b3341;background:#10141b;min-width:0}
+.card .ledger div:last-child{border-right:0}
+.card .ledger b{display:block;font:700 15px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.card .ledger span{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.card .frag{display:inline-block;margin:8px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;gap:22px;margin-top:44px}
+  .side{max-width:360px}
+  .stage{max-width:360px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.092 / FAKE-CALL</span>
+
+<div class="wrap">
+  <div class="stage">
+    <div class="adbar"><span>来电</span> 深夜模式 · 陌生号码请在响铃三声后接听</div>
+    <div class="phone" id="phone" data-phase="ring" data-call="1" data-line="0">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status"><span>09:41</span><span>▂▄▆ 5G ▮▮▮</span></div>
+        <div class="call">
+          <div class="avatar" id="avatar">妈</div>
+          <div class="cname" id="cname">妈妈</div>
+          <div class="csub" id="csub">来电 · 138****0001</div>
+        </div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="talk" id="talk">
+          <div class="tmeta"><span id="talkWho">妈妈</span><span id="lineDots">● ○ ○</span></div>
+          <div class="tline" id="tline"></div>
+        </div>
+        <div class="ended" id="ended">
+          <b>通 话 结 束</b>
+          <span id="endedNote"></span>
+        </div>
+      </div>
+      <div class="pad">
+        <button id="ignore" type="button">忽 略</button>
+        <button id="mainBtn" type="button" data-act="answer">接 听</button>
+      </div>
+      <div class="home"></div>
+      <div class="homenote" id="homenote">来电 1 / 5 · 响铃中</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <h1>来电显示</h1>
+    <p class="sub">手机在桌上震了五下。来电显示一个比一个熟：妈妈、前同事、邻居、客服……<br>你每一次都接了。<em>第五通，来电显示是你自己</em>。</p>
+    <div class="stats">
+      <div><b id="callStat">1 / 5</b><span>第几通</span></div>
+      <div><b id="answered">0</b><span>已接听</span></div>
+      <div><b id="hung">0</b><span>已挂断</span></div>
+    </div>
+    <div class="msg" id="msg">手机在桌上震了一下。来电显示：妈妈。</div>
+    <div class="clog" id="callLog"><div class="empty" id="logEmpty">暂无通话记录。</div></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 092 · 异常已确认</div>
+    <h2>你问：你什么时候回来？</h2>
+    <p>妈妈的电话是理财推销，老王的电话是 AI 代接，邻居的号码是空号，客服只会让你按 1。</p>
+    <p>第五通，来电显示只有一个字：你。你接了。对面沉默了一会儿，说：「喂？」「你终于接了。」「现在，你问：你什么时候回来？」</p>
+    <p>你挂了电话。屏幕暗下去之前，通话记录里多了一行：本机号码 · 已接听。你确实一直在等这个电话——只是没想到，是打给自己的。</p>
+    <div class="ledger">
+      <div><b>5 通</b><span>全部接听</span></div>
+      <div><b>4 通</b><span>没有一句真的</span></div>
+      <div><b>本机号码</b><span>第 5 通来电</span></div>
+    </div>
+    <span class="frag">FRAG-92 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再等一通</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CALLS = [
+    {
+      avatar: '妈', tint: 'linear-gradient(180deg,#c98f7a,#8a5647)', name: '妈妈', sub: '来电 · 138****0001',
+      ring: '手机在桌上震了一下。来电显示：妈妈。',
+      lines: [
+        '您好，这里是安心理财，恭喜您获得一张免年费信用卡——',
+        '您妈妈在我们这儿办了一张，留的紧急联系人是您。',
+        '她说，让您也办一张。'
+      ],
+      kind: '推销 · 通讯录', duration: '00:11'
+    },
+    {
+      avatar: '王', tint: 'linear-gradient(180deg,#5c86c4,#314e7e)', name: '前同事 · 老王', sub: '来电 · 139****4420',
+      ring: '第二通。来电显示：前同事 · 老王。他上周刚辞职。',
+      lines: [
+        '您好，我是老王的 AI 语音助手。',
+        '老王已授权我代他参加所有饭局。',
+        '请问您今晚有空吗？我会替您把单买了。'
+      ],
+      kind: 'AI 语音', duration: '00:08'
+    },
+    {
+      avatar: '邻', tint: 'linear-gradient(180deg,#5da37c,#33654b)', name: '邻居 · 302', sub: '来电 · 0571-****302',
+      ring: '第三通。来电显示：邻居 · 302。你们只在电梯里点过头。',
+      lines: [
+        '您好，您拨打的号码是空号。',
+        '请核对后再拨。',
+        '……可这是您打给我们的，',
+        '我们这边，也显示空号。'
+      ],
+      kind: '空号', duration: '00:07'
+    },
+    {
+      avatar: '客', tint: 'linear-gradient(180deg,#8c6bc4,#553d82)', name: '客服 10086', sub: '来电 · 10086',
+      ring: '第四通。来电显示：客服 10086。你不记得自己打过。',
+      lines: [
+        '业务办理请按 1。',
+        '话费查询请按 2。',
+        '人工服务请挂断后重新拨打。',
+        '业务办理请按 1。'
+      ],
+      kind: '循环录音', duration: '00:13'
+    },
+    {
+      avatar: '你', tint: 'linear-gradient(180deg,#d9584e,#86231d)', name: '你', sub: '来电 · 本机号码 · 正在呼叫你自己',
+      ring: '第五通。手机亮起来，来电显示只有一个字：你。号码是你自己的。',
+      lines: [
+        '喂？',
+        '你终于接了。别挂。',
+        '现在，你问：你什么时候回来？'
+      ],
+      kind: '本机号码', duration: '00:09'
+    }
+  ];
+  var idx = 0, lineIdx = 0, phase = 'ring', answered = 0, hung = 0, ended = false, ignoring = 0;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function setMsg(t) {
+    var m = $('msg');
+    m.textContent = t;
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+  }
+
+  function sync() {
+    var phone = $('phone');
+    phone.dataset.phase = phase;
+    phone.dataset.call = String(idx + 1);
+    phone.dataset.line = String(lineIdx);
+    $('mainBtn').disabled = (phase === 'ended' || phase === 'done');
+    $('ignore').disabled = (phase !== 'ring');
+  }
+
+  function dots(n, cur) {
+    var s = [];
+    for (var i = 0; i < n; i++) s.push(i === cur ? '●' : '○');
+    return s.join(' ');
+  }
+
+  function addCallRow(c) {
+    var empty = $('logEmpty');
+    if (empty) empty.remove();
+    var rows = document.querySelectorAll('#callLog .crow');
+    if (rows.length) rows[rows.length - 1].classList.remove('last');
+    var row = document.createElement('div');
+    row.className = 'crow last';
+    var a = document.createElement('span'); a.className = 'cn'; a.textContent = c.name;
+    var b = document.createElement('span'); b.className = 'ck'; b.textContent = c.kind;
+    var d = document.createElement('span'); d.className = 'cd'; d.textContent = c.duration;
+    row.appendChild(a); row.appendChild(b); row.appendChild(d);
+    $('callLog').appendChild(row);
+    $('callLog').scrollTop = $('callLog').scrollHeight;
+  }
+
+  function startCall(i) {
+    idx = i;
+    var c = CALLS[i];
+    lineIdx = 0;
+    phase = 'ring';
+    $('avatar').textContent = c.avatar;
+    $('avatar').style.background = c.tint;
+    $('cname').textContent = c.name;
+    $('csub').textContent = c.sub;
+    $('mainBtn').textContent = '接 听';
+    $('mainBtn').dataset.act = 'answer';
+    $('tline').textContent = '';
+    $('endedNote').textContent = '';
+    $('callStat').textContent = (i + 1) + ' / 5';
+    $('homenote').textContent = '来电 ' + (i + 1) + ' / 5 · 响铃中';
+    sync();
+    setMsg(c.ring);
+  }
+
+  function renderLine() {
+    var c = CALLS[idx];
+    $('talkWho').textContent = c.name;
+    $('lineDots').textContent = dots(c.lines.length, lineIdx);
+    var t = $('tline');
+    t.textContent = c.lines[lineIdx];
+    t.style.animation = 'none';
+    void t.offsetWidth;
+    t.style.animation = '';
+    var last = lineIdx >= c.lines.length - 1;
+    $('mainBtn').textContent = last ? '挂 断' : '继 续';
+    $('mainBtn').dataset.act = last ? 'hang' : 'next';
+    $('homenote').textContent = '通话中 · 第 ' + (lineIdx + 1) + ' / ' + c.lines.length + ' 句';
+    sync();
+  }
+
+  function answer() {
+    if (phase !== 'ring' || ended) return;
+    phase = 'talk';
+    lineIdx = 0;
+    answered++;
+    $('answered').textContent = String(answered);
+    beep(720, 0.08, 'triangle', 0.03);
+    renderLine();
+    setMsg('接通了。对方那边很安静，然后开口了。');
+  }
+
+  function next() {
+    if (phase !== 'talk' || ended) return;
+    var c = CALLS[idx];
+    if (lineIdx >= c.lines.length - 1) return;
+    lineIdx++;
+    beep(520, 0.04, 'sine', 0.02);
+    renderLine();
+  }
+
+  function hang() {
+    if (phase !== 'talk' || ended) return;
+    var c = CALLS[idx];
+    phase = 'ended';
+    hung++;
+    $('hung').textContent = String(hung);
+    $('mainBtn').dataset.act = 'none';
+    $('endedNote').textContent = c.kind + ' · 通话 ' + c.duration;
+    $('homenote').textContent = '通话结束 · ' + c.kind;
+    addCallRow(c);
+    beep(210, 0.14, 'sine', 0.03);
+    sync();
+    if (idx < 4) {
+      setMsg('通话结束。' + c.kind + '。手机安静了两秒——');
+    } else {
+      setMsg('通话结束。屏幕暗下去之前，通话记录里多了一行：本机号码 · ' + c.duration + '。');
+    }
+    setTimeout(function () {
+      if (ended) return;
+      if (idx < 4) startCall(idx + 1);
+      else finish();
+    }, 1100);
+  }
+
+  function ignore() {
+    if (phase !== 'ring' || ended) return;
+    ignoring++;
+    var phone = $('phone');
+    phone.classList.remove('shake');
+    void phone.offsetWidth;
+    phone.classList.add('shake');
+    beep(160, 0.12, 'square', 0.03);
+    setMsg(ignoring === 1 ? '你按了「忽略」。两秒后，同一个号码又打了进来。' : '你按了第 ' + ignoring + ' 次「忽略」。它还在打，来电显示一个字都没变。');
+    setTimeout(function () { phone.classList.remove('shake'); }, 440);
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-92') < 0) { a.push('FRAG-92'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    phase = 'done';
+    sync();
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+
+  $('mainBtn').addEventListener('click', function () {
+    var act = this.dataset.act;
+    if (act === 'answer') answer();
+    else if (act === 'next') next();
+    else if (act === 'hang') hang();
+  });
+  $('ignore').addEventListener('click', ignore);
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  startCall(0);
+})();
+</script>
+</body>
+</html>

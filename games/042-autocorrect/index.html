@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能纠错 · 档案 042</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1c2028,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:34px 16px 36px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:60}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:60}
+.wrap{max-width:540px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,31px);letter-spacing:.05em}
+.sub{margin:0 auto 14px;color:var(--dim);font-size:13px;line-height:1.75;max-width:430px}
+.hud{display:flex;margin:0 auto 14px;border:1px solid #2b3341;border-radius:4px;overflow:hidden;background:#11151c}
+.hud span{flex:1;padding:9px 4px;font:11px/1.4 var(--mono);letter-spacing:.02em;color:var(--dim);border-right:1px solid #2b3341}
+.hud span:last-child{border-right:0}
+.hud b{color:var(--bone);font-size:14px}
+.hud .st b{color:var(--amber);font-size:12px}
+.phone{border:1px solid #2b3341;border-radius:8px;background:linear-gradient(180deg,#121822,#0c1017);overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#141b26;border-bottom:1px solid #273245;font:10px/1 var(--mono);letter-spacing:.1em;color:#7b879b}
+.chathead .who{display:flex;align-items:center;gap:7px;color:#cfd6e2;font-family:"PingFang SC",sans-serif;font-size:12px;letter-spacing:.04em}
+.chathead .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(99,214,156,.7)}
+.chat{height:318px;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:9px;text-align:left;scrollbar-width:thin;scrollbar-color:#39465a #0c1017}
+.chat::-webkit-scrollbar{width:8px}
+.chat::-webkit-scrollbar-track{background:#0c1017}
+.chat::-webkit-scrollbar-thumb{background:#2c3748;border-radius:4px}
+.msg{display:flex;flex-direction:column;max-width:88%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.bot{align-self:flex-start;align-items:flex-start}
+.msg .lab{font:9.5px/1 var(--mono);letter-spacing:.1em;color:#667184;margin:0 4px 4px}
+.bubble{padding:9px 12px;border-radius:11px;font-size:14px;line-height:1.65;word-break:break-word;white-space:pre-wrap;max-width:100%;animation:bubIn .2s ease both}
+@keyframes bubIn{0%{opacity:0;transform:translateY(6px) scale(.97)}100%{opacity:1;transform:none}}
+.user .bubble{background:#243044;border:1px solid #35466a;color:#dfe6f2;border-bottom-right-radius:3px}
+.bot .bubble{background:rgba(226,174,82,.12);border:1px solid rgba(226,174,82,.45);color:#f6e2b8;border-bottom-left-radius:3px}
+.bot .lab{color:#8a7550}
+.sys{align-self:center;text-align:center;font-size:11.5px;line-height:1.75;color:#7f8a9c;padding:2px 10px;max-width:94%}
+.sys.giveup{color:var(--amber);font-size:13.5px;font-weight:800;letter-spacing:.06em;padding:9px 16px;border:1px dashed rgba(226,174,82,.55);border-radius:6px;background:rgba(226,174,82,.07);margin-top:4px;animation:bubIn .25s ease both}
+.composer{display:flex;gap:8px;padding:12px 12px 14px;border-top:1px solid #273245;background:#101620;align-items:stretch}
+#msg{flex:1;min-width:0;height:46px;padding:0 12px;border-radius:6px;border:1px solid #334052;background:#0c1119;color:var(--bone);font:14px/1.4 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;outline:none}
+#msg::placeholder{color:#4f5a6c}
+#msg:focus{border-color:#5a6f8f}
+#msg:disabled{opacity:.5}
+#send{flex:0 0 auto;min-width:82px;min-height:46px;padding:0 18px;border:0;border-radius:6px;background:linear-gradient(180deg,#e7b65f,#c98f31);color:#211607;font:700 14px/1.2 "PingFang SC",sans-serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 0 #7f5a1c;transition:transform .08s,filter .15s}
+#send:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #7f5a1c}
+#send:disabled{background:#1c2430;color:#5e697b;box-shadow:none;border:1px solid #2c3646;cursor:default}
+.say{max-width:460px;margin:14px auto 0;padding:11px 16px;border-radius:6px;background:#10151d;border:1px solid #232c39;color:#b8c1d1;font-size:13px;line-height:1.8;min-height:44px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.92);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:80;overflow-y:auto}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:left}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:22px;letter-spacing:.03em;line-height:1.4}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:400px){
+  body{padding-left:12px;padding-right:12px}
+  .chat{height:310px;padding:12px 10px 8px}
+  .hud span{font-size:10px;padding:8px 3px}
+  #send{min-width:70px;padding:0 14px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.042 / AUTOCORRECT</span>
+
+<div class="wrap">
+  <h1>智能纠错</h1>
+  <p class="sub">放心打，它会把你打的字改成「正确」的样子。<br>至于谁的正确——它说了算。</p>
+  <div class="hud">
+    <span>已纠错 <b id="cnt">0</b> 次</span>
+    <span>已发送 <b id="sent">0</b> 条</span>
+    <span class="st">状态 <b id="st">在线</b></span>
+  </div>
+
+  <div class="phone">
+    <div class="chathead">
+      <span class="who"><span class="dot"></span>智能纠错 · 在线</span>
+      <span>自动纠错已开启</span>
+    </div>
+    <div class="chat" id="chat">
+      <div class="sys intro">你好，我是智能纠错。你只管打字，剩下的交给我。</div>
+    </div>
+    <div class="composer">
+      <input id="msg" type="text" maxlength="40" placeholder="输入你想说的话…（试试：你好）" autocomplete="off" spellcheck="false">
+      <button id="send" type="button">发送</button>
+    </div>
+  </div>
+
+  <div class="say" id="say">打个招呼试试？它保证只改「错别字」。</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 042 · 异常已确认</div>
+    <h2>算了，你自己打吧。</h2>
+    <p>三次。你说「你好」，它给你改成「尼嚎」，再改成「泥嚎」，最后改成「你蚝」——每一次都更接近它理解的「正确」。</p>
+    <p>第四次，它终于把键盘还给了你，还附赠一句：<em>「算了，你自己打吧。」</em></p>
+    <p>然后它连输入框一起收了回去。聊天记录停在最上面那行小字：「你只管打字，剩下的交给我。」</p>
+    <p>你确实只管打字了。剩下的，它全拿走了。</p>
+    <span class="frag">FRAG-42 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新输入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FRAG = 'FRAG-42';
+
+  var PHRASES = [
+    ['你好', '尼嚎'], ['谢谢', '蟹蟹'], ['什么', '神么'], ['怎么', '肿么'], ['为什么', '为神么'],
+    ['老师', '老狮'], ['睡觉', '水饺'], ['游戏', '游系'], ['今天', '金天'], ['明天', '名天'],
+    ['晚上', '碗上'], ['开心', '开腥'], ['喜欢', '稀饭'], ['可以', '阔以'], ['没有', '煤油'],
+    ['不知道', '不滋道'], ['知道', '滋道'], ['朋友', '朋油'], ['同学', '童鞋'], ['这样', '酱紫'],
+    ['那样', '酿紫'], ['是不是', '似不似'], ['吃饭', '池范'], ['再见', '债见'], ['对不起', '对不骑'],
+    ['没关系', '没关西'], ['多少钱', '多少前'], ['便宜', '便姨'], ['帅哥', '帅锅'], ['美女', '镁铝'],
+    ['姑娘', '菇凉'], ['小朋友', '小朋油'], ['加油', '加柚'], ['好的', '嚎滴'], ['早安', '枣安'],
+    ['晚安', '碗安'], ['哈哈', '蛤蛤'], ['厉害', '梨害'], ['谢谢老板', '蟹蟹老板']
+  ];
+
+  var R1 = ['你尼', '好嚎', '我窝', '的滴', '是似', '吗马', '在崽', '不布', '有友', '人仁', '了撩', '吃池', '饭范', '谢蟹', '很狠', '太胎', '大达', '小晓', '说嗦', '想香', '要药', '去趣', '来莱', '看砍', '这介', '那辣', '谁水', '啊阿', '吧芭', '呢泥', '就旧', '都兜', '也野', '会汇', '能嫩', '过裹', '对队', '没煤', '事似', '天添', '年念', '钱前', '多哆', '少扫', '快块', '乐勒', '气汽', '爱艾', '心芯', '手首', '机鸡', '电店', '脑闹', '猫喵', '狗苟', '花哗', '草吵', '水睡', '山删', '风疯', '雨语', '云匀', '星腥', '月越', '日入', '生声', '真珍', '和河', '玩完', '喝呵'];
+  var R2 = ['尼泥', '窝蜗', '滴低', '似寺', '马玛', '崽仔', '布怖', '友有', '仁人', '撩缭', '池驰', '范饭', '蟹懈', '狠恨', '胎台', '达嗒', '晓筱', '嗦唆', '香乡', '药钥', '趣趋', '莱徕', '砍侃', '介芥', '辣腊', '水睡', '阿啊', '芭笆', '泥妮', '旧救', '兜斗', '野冶', '汇荟', '嫩恁', '裹果', '队怼', '煤霉', '添甜', '念捻', '前浅', '哆多', '扫嫂', '块筷', '勒肋', '汽气', '艾蔼', '芯馨', '首手', '鸡叽', '店惦', '闹淖', '喵描', '苟枸', '哗华', '吵炒', '睡税', '删煽', '疯枫', '语宇', '星惺', '月跃', '日褥', '生升', '真珍', '和河', '玩完'];
+  var R3 = ['泥你', '嚎蚝', '蜗握', '低迪', '寺四', '玛妈', '仔崽', '怖布', '有又', '人认', '缭聊', '驰持', '饭烦', '懈邂', '恨痕', '台苔', '嗒搭', '筱笑', '唆梭', '乡厢', '钥要', '趋区', '徕来', '侃坎', '芥界', '腊蜡', '睡岁', '啊阿', '笆吧', '妮呢', '救就', '斗豆', '冶也', '荟会', '恁嫩', '果裹', '怼对', '霉煤', '甜田', '捻念', '浅欠', '哆哆', '嫂扫', '筷快', '肋乐', '气汽', '蔼爱', '馨心', '手首', '叽机', '惦电', '淖脑', '描猫', '枸狗', '华花', '炒草', '税谁', '煽山', '枫风', '宇雨', '惺腥', '跃越', '褥日', '升声'];
+
+  function toMap(pairs) {
+    var m = {};
+    for (var i = 0; i < pairs.length; i++) m[pairs[i].charAt(0)] = pairs[i].charAt(1);
+    return m;
+  }
+  var MAPS = { 1: toMap(R1), 2: toMap(R2), 3: toMap(R3) };
+
+  // 按长度从长到短做短语替换，避免「不知道」被拆成「不滋道」
+  var phraseSorted = PHRASES.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+  var phraseLookup = {};
+  phraseSorted.forEach(function (p) { phraseLookup[p[0]] = p[1]; });
+  var phraseRe = new RegExp(phraseSorted.map(function (p) { return p[0]; }).join('|'), 'g');
+
+  function applyPhrases(text) {
+    return text.replace(phraseRe, function (m) { return phraseLookup[m] || m; });
+  }
+  function applyChars(text, map) {
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      out += (map[ch] !== undefined ? map[ch] : ch);
+    }
+    return out;
+  }
+  // 第 k 轮纠错：在前面每一轮的基础上再「优化」一步
+  function applyRound(text, k) {
+    var t = text;
+    for (var i = 1; i <= k; i++) {
+      if (i === 1) t = applyPhrases(t);
+      t = applyChars(t, MAPS[i]);
+      if (i === 1 && t === text) t = text + '叭';
+    }
+    return t;
+  }
+
+  var REPLIES = [
+    '检测到错别字，已自动纠正。不用谢。',
+    '根据您的输入习惯，又优化了一下。',
+    '再猜一次您真正想说的意思。'
+  ];
+  var SAYS = [
+    '已纠错 1 次。它说：不客气，这是我应该做的。',
+    '已纠错 2 次。你的原话正在被它「理解」。',
+    '已纠错 3 次。你开始怀疑自己本来想说什么了。'
+  ];
+
+  var sent = 0, cnt = 0, phase = 'chat', ended = false;
+  var chat = $('chat'), input = $('msg');
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(FRAG) < 0) { a.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function scrollBottom() { chat.scrollTop = chat.scrollHeight; }
+
+  function addUser(text) {
+    var d = document.createElement('div');
+    d.className = 'msg user';
+    var lab = document.createElement('div');
+    lab.className = 'lab';
+    lab.textContent = '你打的';
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    d.appendChild(lab); d.appendChild(b);
+    chat.appendChild(d);
+    scrollBottom();
+  }
+
+  function addBot(text, n) {
+    var d = document.createElement('div');
+    d.className = 'msg bot';
+    var lab = document.createElement('div');
+    lab.className = 'lab';
+    lab.textContent = '已纠错 · 第 ' + n + ' 次';
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    d.appendChild(lab); d.appendChild(b);
+    chat.appendChild(d);
+    scrollBottom();
+  }
+
+  function addSys(text, cls) {
+    var d = document.createElement('div');
+    d.className = 'sys' + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    chat.appendChild(d);
+    scrollBottom();
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    phase = 'done';
+    unlockFrag();
+    $('overlay').classList.add('on');
+    beep(880, 0.18, 'triangle', 0.05);
+    setTimeout(function () { beep(1180, 0.22, 'triangle', 0.045); }, 130);
+  }
+
+  function send() {
+    if (phase !== 'chat' || ended) return;
+    var raw = String(input.value || '');
+    if (raw.trim() === '') raw = '……';
+    if (raw.length > 40) raw = raw.slice(0, 40);
+    input.value = '';
+    sent++;
+    $('sent').textContent = String(sent);
+    addUser(raw);
+
+    if (sent >= 4) {
+      // 第四次：它不干了
+      phase = 'giveup';
+      $('st').textContent = '已放弃';
+      $('send').disabled = true;
+      input.disabled = true;
+      $('say').textContent = '它盯着你发的第 4 条消息看了很久。';
+      beep(300, 0.12, 'sawtooth', 0.035);
+      setTimeout(function () {
+        if (ended) return;
+        addSys('算了，你自己打吧。', 'giveup');
+        $('say').textContent = '它把输入框推回给你，然后连输入框一起收了回去。';
+        beep(200, 0.2, 'sawtooth', 0.04);
+        setTimeout(finish, 800);
+      }, 450);
+      return;
+    }
+
+    var out = applyRound(raw, sent);
+    cnt = sent;
+    $('cnt').textContent = String(cnt);
+    $('st').textContent = '已纠错';
+    addBot(out, cnt);
+    addSys(REPLIES[sent - 1]);
+    $('say').textContent = SAYS[sent - 1];
+    beep(520 + sent * 30, 0.06, 'square', 0.035);
+    if (!input.disabled) { try { input.focus(); } catch (e) {} }
+  }
+
+  $('send').addEventListener('click', send);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); send(); }
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  $('cnt').textContent = '0';
+  $('sent').textContent = '0';
+  $('st').textContent = '在线';
+})();
+</script>
+</body>
+</html>

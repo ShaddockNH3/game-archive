@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4×4 数独 · 最后一格填问号 · 档案 077</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1b2029,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 40px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:520px;margin:26px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,31px);letter-spacing:.06em}
+.sub{margin:0 auto 18px;color:var(--dim);font-size:13px;line-height:1.75;max-width:400px}
+.hud{display:flex;margin:0 auto 18px;max-width:420px;border:1px solid #2b3341;border-radius:4px;overflow:hidden;background:#11151c}
+.hud span{flex:1;padding:9px 4px;font:11px/1.3 var(--mono);letter-spacing:.04em;color:var(--dim);border-right:1px solid #2b3341}
+.hud span:last-child{border-right:0}
+.hud b{color:var(--bone);font-size:13px}
+.hud .st{color:var(--amber)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(84vw,300px);margin:0 auto}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid #242d3a;border-radius:9px;background:#0d1117}
+.cell{position:relative;aspect-ratio:1;border:1px solid #2c3543;border-radius:6px;background:linear-gradient(180deg,#1a212c,#12171f);color:var(--bone);font:700 clamp(24px,7vw,34px)/1 var(--mono);display:flex;align-items:center;justify-content:center;padding:0;cursor:default;transition:background .15s,border-color .15s,transform .08s}
+.cell.given{color:#cfc7b4;background:linear-gradient(180deg,#161b23,#0f131a);cursor:default}
+.cell.blank{border:1px dashed #6d5a33;background:linear-gradient(180deg,#1d1c18,#14120d);color:var(--amber);cursor:pointer}
+.cell.blank:not(.locked){animation:openPulse 2s ease-in-out infinite}
+.cell.blank.locked{opacity:.42;cursor:not-allowed;border-color:#3a3f4a;background:#11151c}
+@keyframes openPulse{50%{border-color:var(--amber);box-shadow:0 0 14px rgba(226,174,82,.18)}}
+.cell.blank:hover:not(.locked){border-color:var(--amber)}
+.cell.sel{border-style:solid;border-color:var(--amber);box-shadow:0 0 0 2px rgba(226,174,82,.28),0 0 18px rgba(226,174,82,.25);animation:none}
+.cell.filled{border:1px solid #2f6b4d;color:var(--green);background:linear-gradient(180deg,#15251d,#0f1a15);cursor:default}
+.cell.asked{border:1px solid #6d5a33;color:var(--amber);background:linear-gradient(180deg,#23201a,#17140e);text-shadow:0 0 14px rgba(226,174,82,.4);cursor:default}
+.cell.bad{animation:badShake .34s linear}
+.cell.bad::after{content:"";position:absolute;inset:0;border-radius:5px;border:1px solid var(--red);background:rgba(217,75,67,.24);pointer-events:none;animation:badFade .34s linear forwards}
+@keyframes badShake{25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+@keyframes badFade{0%{opacity:1}100%{opacity:0}}
+.pad{display:flex;justify-content:center;gap:9px;margin:18px auto 0;flex-wrap:wrap}
+.key{width:56px;height:52px;border-radius:6px;border:1px solid #38424f;background:linear-gradient(180deg,#212935,#161c25);color:var(--bone);font:700 21px/1 var(--mono);cursor:pointer;padding:0;transition:transform .08s,border-color .15s,background .15s}
+.key:hover{border-color:#5a6779}
+.key:active{transform:translateY(2px)}
+.key.qkey{display:none;border-color:#7a6230;color:var(--amber);background:linear-gradient(180deg,#2a2317,#1a150d);animation:qPulse 1.8s ease-in-out infinite}
+.key.qkey.show{display:block}
+@keyframes qPulse{50%{box-shadow:0 0 18px rgba(226,174,82,.4);border-color:var(--amber)}}
+.say{max-width:430px;margin:20px auto 0;padding:12px 15px;border-radius:6px;background:#10151d;border:1px solid #232c39;color:#b8c1d1;font-size:13px;line-height:1.8;min-height:48px}
+.say em{font-style:normal;color:var(--amber)}
+.mini{display:block;margin:13px auto 0;padding:9px 22px;border:1px solid #2d3644;background:#141a22;color:var(--dim);border-radius:4px;font:12px/1 "PingFang SC",sans-serif;letter-spacing:.14em;cursor:pointer}
+.mini:hover{color:var(--amber);border-color:#4a4130}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:left}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:23px;letter-spacing:.03em;line-height:1.35}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:400px){
+  body{padding:24px 14px 34px}
+  .key{width:50px;height:48px}
+  .cell{font-size:26px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.077 / SUDOKU-4</span>
+
+<div class="wrap">
+  <h1>4×4 数独</h1>
+  <p class="sub">四行四列，每个 2×2 宫里 1–4 各一次。<br>三格空白。前两格很听话，第三格谁都不肯收。</p>
+  <div class="hud">
+    <span>已填 <b id="prog">0</b> / 3</span>
+    <span>选中 <b id="sel">—</b></span>
+    <span class="st" id="state">待填</span>
+  </div>
+  <div class="board" id="board" aria-label="4×4 数独棋盘"></div>
+  <div class="pad" id="pad">
+    <button class="key" type="button" data-n="1">1</button>
+    <button class="key" type="button" data-n="2">2</button>
+    <button class="key" type="button" data-n="3">3</button>
+    <button class="key" type="button" data-n="4">4</button>
+    <button class="key qkey" id="qkey" type="button" hidden aria-label="问号键">?</button>
+  </div>
+  <div class="say" id="say">点一个虚线空格，再点下面的数字。</div>
+  <button class="mini" id="againTop" type="button">重 来</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 077 · 异常已确认</div>
+    <h2>最后一格，填什么都多余。</h2>
+    <p>你把「?」按进了那个空格。它没有报错，也没有变绿——它只是安静地待在那儿，像是这一格本来就该是个问号。</p>
+    <p>「前两格你都填对了。」它说，「可你回头看看<em>第一列</em>：3、2、1、2。两个 2。这道题从印出来那天起，就少了一个答案。」</p>
+    <p>「一格装不下四个数字。装一个问号，刚刚好。」</p>
+    <span class="frag">FRAG-77 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 题面（0 = 空格）。已用程序验算：给定数互不冲突；空格 1、2 唯一解为 2；空格 3 的 1–4 全部冲突。
+  var BOARD = [
+    [3, 0, 2, 1],
+    [0, 1, 3, 4],
+    [1, 3, 4, 2],
+    [0, 4, 1, 3]
+  ];
+  // 三个空格的填写顺序；ans 为 0 表示这一格没有合法数字
+  var ORDER = [
+    { r: 1, c: 0, ans: 2 },
+    { r: 3, c: 0, ans: 2 },
+    { r: 0, c: 1, ans: 0 }
+  ];
+
+  var cur = 0;            // 当前该填第几格（0..3，3 = 全部结束）
+  var filled = [false, false, false];
+  var vals = ['', '', ''];
+  var sel = -1;
+  var tried = 0;          // 第三格已经试过的数字个数（用位图）
+  var qShown = false;
+  var ended = false;
+  var finishTimer = null;
+
+  var boardEl = $('board');
+  var cells = [];
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function orderOf(r, c) {
+    for (var i = 0; i < ORDER.length; i++) { if (ORDER[i].r === r && ORDER[i].c === c) return i; }
+    return -1;
+  }
+  function blankIndex(r, c) {
+    for (var i = 0; i < ORDER.length; i++) {
+      if (ORDER[i].r === r && ORDER[i].c === c) return i;
+    }
+    return -1;
+  }
+
+  // 只和题面给的数字比：返回冲突说明数组
+  function conflicts(r, c, v) {
+    var out = [];
+    for (var j = 0; j < 4; j++) {
+      if (j !== c && BOARD[r][j] === v) { out.push('第 ' + (r + 1) + ' 行已经有一个 ' + v); break; }
+    }
+    for (var i = 0; i < 4; i++) {
+      if (i !== r && BOARD[i][c] === v) { out.push('第 ' + (c + 1) + ' 列已经有一个 ' + v); break; }
+    }
+    var br = Math.floor(r / 2) * 2, bc = Math.floor(c / 2) * 2;
+    for (var a = 0; a < 2; a++) {
+      for (var b2 = 0; b2 < 2; b2++) {
+        var rr = br + a, cc = bc + b2;
+        if ((rr !== r || cc !== c) && BOARD[rr][cc] === v) {
+          out.push('这个 2×2 宫里已经有一个 ' + v);
+          a = 2; break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function build() {
+    cells = new Array(16);
+    for (var br = 0; br < 2; br++) {
+      for (var bc = 0; bc < 2; bc++) {
+        var box = document.createElement('div');
+        box.className = 'box';
+        for (var a = 0; a < 2; a++) {
+          for (var b2 = 0; b2 < 2; b2++) {
+            (function (rr, cc) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'cell';
+              b.dataset.r = String(rr);
+              b.dataset.c = String(cc);
+              b.addEventListener('click', function () { tapCell(rr, cc); });
+              box.appendChild(b);
+              cells[rr * 4 + cc] = b;
+            })(br * 2 + a, bc * 2 + b2);
+          }
+        }
+        boardEl.appendChild(box);
+      }
+    }
+  }
+  function cellAt(r, c) { return cells[r * 4 + c]; }
+
+  function paint() {
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var el = cellAt(r, c);
+        var base = el.className.replace(/\s*(sel|filled|asked|locked|blank|bad)\b/g, '').replace(/\s+/g, ' ').trim();
+        var idx = blankIndex(r, c);
+        if (idx < 0) {
+          el.textContent = String(BOARD[r][c]);
+          el.className = base + ' given';
+          el.disabled = false;
+        } else if (filled[idx]) {
+          el.textContent = vals[idx];
+          el.className = base + (vals[idx] === '?' ? ' asked' : ' filled');
+          el.disabled = false;
+        } else {
+          el.textContent = '';
+          el.className = base + ' blank' + (idx === cur ? '' : ' locked') + (sel === idx ? ' sel' : '');
+          el.disabled = false;
+        }
+      }
+    }
+    var done = 0;
+    for (var i = 0; i < 3; i++) if (filled[i]) done++;
+    $('prog').textContent = String(done);
+    if (sel >= 0) {
+      $('sel').textContent = '第 ' + (ORDER[sel].r + 1) + ' 行 ' + (ORDER[sel].c + 1) + ' 列';
+    } else {
+      $('sel').textContent = '—';
+    }
+    var st = '待填';
+    if (ended) st = '已封存';
+    else if (done >= 2) st = '最后一格';
+    else if (done > 0) st = '继续';
+    $('state').textContent = st;
+  }
+
+  function say(html) { $('say').innerHTML = html; }
+
+  function flashBad(idx) {
+    var el = cellAt(ORDER[idx].r, ORDER[idx].c);
+    el.classList.remove('bad');
+    void el.offsetWidth;
+    el.classList.add('bad');
+    beep(170, 0.14, 'square', 0.04);
+    setTimeout(function () { el.classList.remove('bad'); }, 360);
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-77') < 0) { a.push('FRAG-77'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function tapCell(r, c) {
+    if (ended) return;
+    var idx = blankIndex(r, c);
+    if (idx < 0) { say('这一格是题面给的数，改不了。'); beep(200, 0.05, 'sine', 0.02); return; }
+    if (filled[idx]) { say('这一格已经填了。'); return; }
+    if (idx !== cur) { say('按顺序来，先填<em>前面那一格</em>。'); beep(200, 0.05, 'sine', 0.02); return; }
+    sel = idx;
+    paint();
+    beep(520, 0.05, 'sine', 0.03);
+    if (cur === 2) say('选中了第 ' + (r + 1) + ' 行 ' + (c + 1) + ' 列。……这一格，好像比别处暗一点。');
+    else say('选中了第 ' + (r + 1) + ' 行 ' + (c + 1) + ' 列。点数字填它。');
+  }
+
+  function showQ(lead) {
+    if (qShown) return;
+    qShown = true;
+    var q = $('qkey');
+    q.hidden = false;
+    q.classList.add('show');
+    say((lead ? lead + ' ' : '') + '1、2、3、4，四种冲突。你盯着空格看了很久——<em>键盘最右边，多出来一个键</em>：「?」');
+  }
+
+  function pressDigit(n) {
+    if (ended) return;
+    if (sel < 0) { say('先点一个空格选中它。'); return; }
+    var b = ORDER[sel];
+    if (b.ans === 0) {
+      var reasons = conflicts(b.r, b.c, n);
+      flashBad(sel);
+      tried = tried | (1 << n);
+      var cnt = 0;
+      for (var k = 1; k <= 4; k++) if (tried & (1 << k)) cnt++;
+      var head = '填 ' + n + '？不行。';
+      var msg = head + (reasons.length ? reasons.join('；') + '。' : '这一格没有它的位置。');
+      if (cnt >= 4) showQ(msg); else say(msg);
+      return;
+    }
+    if (n === b.ans) {
+      filled[sel] = true;
+      vals[sel] = String(n);
+      var was = sel;
+      sel = -1;
+      cur = cur + 1;
+      beep(680, 0.07, 'triangle', 0.04);
+      paint();
+      if (cur === 1) say('填 ' + n + '，对。第 2 行、第 1 列，剩下的只有它。');
+      else if (cur === 2) say('又对了。……可是你回头看<em>第 1 列</em>：3、2、1、2。两个 2。题目自己先打架了。');
+      else say('填 ' + n + '，对。还剩最后一格。');
+      return;
+    }
+    flashBad(sel);
+    var rs = conflicts(b.r, b.c, n);
+    say('填 ' + n + '？不行。' + (rs.length ? rs.join('；') + '。' : '这一格已经放不下它了。'));
+  }
+
+  function pressQ() {
+    if (ended) return;
+    if (!qShown) { say('键盘上还没有那个键。'); return; }
+    if (sel !== 2) {
+      if (sel === 0 || sel === 1) { say('「?」举在手里，只有那一格接得住它。'); return; }
+      say('先点一下那一格，再把「?」放进去。');
+      return;
+    }
+    filled[2] = true;
+    vals[2] = '?';
+    sel = -1;
+    cur = 3;
+    beep(880, 0.16, 'triangle', 0.05);
+    paint();
+    say('「?」放进去了。没有报错，没有冲突。这一格，终于不吵了。');
+    finishTimer = setTimeout(finish, 560);
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    paint();
+    unlockFrag();
+    $('overlay').classList.add('on');
+    beep(880, 0.18, 'triangle', 0.05);
+    setTimeout(function () { beep(1180, 0.22, 'triangle', 0.045); }, 130);
+  }
+
+  build();
+  Array.prototype.forEach.call(document.querySelectorAll('.key[data-n]'), function (k) {
+    k.addEventListener('click', function () { pressDigit(parseInt(k.dataset.n, 10)); });
+  });
+  $('qkey').addEventListener('click', pressQ);
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+
+  paint();
+  say('点一个虚线空格，再点下面的数字。');
+})();
+</script>
+</body>
+</html>

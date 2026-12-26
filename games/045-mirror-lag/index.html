@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜子慢半拍 · 档案 045</title>
+<style>
+:root{--ink:#0b0d11;--panel:#11151c;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 620px at 50% 0%,#151c26,#07090d 78%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:62px 16px 34px;overflow-x:hidden;user-select:none}
+.back{position:fixed;left:16px;top:15px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:30}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:15px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:30}
+.stage{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;max-width:860px}
+/* ---------- 镜面房间 ---------- */
+.room{display:flex;gap:12px;width:380px;max-width:100%;flex:0 0 auto}
+.pane{position:relative;flex:1;min-width:0;height:312px;border-radius:7px;overflow:hidden;border:1px solid #2a3340;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.pane.real{background:repeating-linear-gradient(0deg,rgba(255,255,255,.024) 0 1px,transparent 1px 34px),linear-gradient(180deg,#1a212c 0%,#11161e 60%,#0c1017 100%)}
+.pane.real::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#161c25,#0c1017);border-top:1px solid #2a3340}
+.pane.mirror{background:linear-gradient(155deg,#1e2c36 0%,#131d26 45%,#0d141b 100%);transition:box-shadow .4s,border-color .4s}
+.pane.mirror .glass{position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(116deg,rgba(190,225,255,.15) 0%,rgba(190,225,255,.035) 24%,transparent 39%),radial-gradient(120% 80% at 82% 100%,rgba(120,170,210,.13),transparent 62%)}
+.pane.mirror.wake{border-color:rgba(217,75,67,.78);box-shadow:0 0 0 1px rgba(217,75,67,.38),0 0 40px rgba(217,75,67,.3)}
+.pane .tagl{position:absolute;left:12px;top:11px;font:600 10px/1 var(--mono);letter-spacing:.16em;color:#69768a;z-index:7}
+.pane .stateLabel{position:absolute;left:8px;right:8px;bottom:11px;text-align:center;font:10px/1.5 var(--mono);letter-spacing:.08em;color:#6f7c8f;z-index:7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.figWrap{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;height:200px;z-index:3}
+/* ---------- 人形 ---------- */
+.fig{--skin:#c9b8a2;--coat:#3e4a5c;--limb:#2b3442;position:relative;width:120px;height:194px;transition:transform .3s ease,opacity .3s ease;transform-origin:50% 100%}
+.fig i,.fig b{position:absolute;display:block}
+.fig .head{left:36px;top:4px;width:48px;height:52px;border-radius:46% 46% 44% 44%;background:var(--skin);box-shadow:inset 0 -9px 12px rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.3);z-index:4;transition:transform .28s ease,box-shadow .3s}
+.fig .eye{top:21px;width:7px;height:9px;border-radius:50%;background:#0c0f14;transition:transform .1s ease,background .25s,box-shadow .25s}
+.fig .eye.l{left:11px}
+.fig .eye.r{right:11px}
+.fig .torso{left:26px;top:52px;width:68px;height:80px;border-radius:20px 20px 8px 8px;background:linear-gradient(180deg,var(--coat),#1b232e);box-shadow:0 8px 16px rgba(0,0,0,.3);z-index:3}
+.fig .torso::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:rgba(0,0,0,.32)}
+.fig .arm{top:58px;width:15px;height:70px;border-radius:8px;background:linear-gradient(180deg,var(--coat),var(--limb));transform-origin:50% 7px;transition:transform .26s ease;z-index:2}
+.fig .arm.l{left:14px}
+.fig .arm.r{right:14px}
+.fig .leg{top:128px;width:21px;height:64px;border-radius:5px 5px 8px 8px;background:linear-gradient(180deg,var(--limb),#10151c);z-index:1}
+.fig .leg.l{left:33px}
+.fig .leg.r{right:33px}
+.fig.raise .arm.r{transform:rotate(-165deg)}
+.fig.wave .arm.r{transform:rotate(-140deg);animation:waveIt .42s ease-in-out 2 alternate}
+@keyframes waveIt{to{transform:rotate(-116deg)}}
+.fig.nod .head{transform:translateY(9px) rotate(2deg)}
+.fig.blink .eye{transform:scaleY(.1)}
+.fig.back{transform:translateY(16px) scale(.85);opacity:.72}
+.fig.look .head{transform:rotate(10deg) translateX(3px);box-shadow:0 0 20px rgba(255,106,94,.3),inset 0 -9px 12px rgba(0,0,0,.28)}
+.fig.look .eye{background:#ff6a5e;box-shadow:0 0 10px rgba(255,106,94,.95);width:8px;height:10px;transform:scaleY(1)}
+.fig.refl{--skin:#8ba0b0;--coat:#2d3c4c;--limb:#1e2a36;filter:saturate(.72) brightness(.94)}
+.fig.refl .torso{background:linear-gradient(180deg,var(--coat),#111a24)}
+.fig.refl .leg{background:linear-gradient(180deg,var(--limb),#0b1218)}
+/* ---------- 控制面板 ---------- */
+.panel{flex:1 1 310px;max-width:400px;min-width:0}
+.panel h1{margin:0 0 8px;font-size:23px;letter-spacing:.1em;font-weight:800}
+.sub{font-size:12px;line-height:1.85;color:#7c8596;margin-bottom:14px}
+.meter{border:1px solid #263040;border-radius:6px;background:linear-gradient(180deg,#131923,#0c1017);padding:11px 13px;margin-bottom:12px}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;font:10px/1 var(--mono);letter-spacing:.14em;color:#74819a;margin-bottom:8px}
+.mrow b{font:700 16px/1 var(--mono);color:var(--amber);letter-spacing:.04em;transition:color .3s}
+.mrow b.warn{color:var(--red);text-shadow:0 0 12px rgba(217,75,67,.6)}
+.bar{height:6px;border-radius:3px;background:#1a212c;border:1px solid #262f3c;overflow:hidden}
+.bar i{display:block;height:100%;width:80%;background:linear-gradient(90deg,#8a6a2c,var(--amber));transition:width .4s ease,background .3s}
+.bar i.zero{width:0;background:var(--red)}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.act{height:46px;border-radius:5px;border:1px solid #2f3948;background:linear-gradient(180deg,#1b222d,#121821);color:#c8d1de;font-family:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer;transition:border-color .15s,color .15s,transform .1s,box-shadow .15s}
+.act:hover{border-color:rgba(226,174,82,.7);color:var(--amber);box-shadow:0 0 14px rgba(226,174,82,.14)}
+.act:active{transform:translateY(1px)}
+.act:disabled{opacity:.38;cursor:default;pointer-events:none}
+.readout{display:flex;justify-content:space-between;margin-top:11px;font:10px/1 var(--mono);letter-spacing:.12em;color:#74819a}
+.readout b{color:var(--bone);font-weight:600}
+.hint{margin-top:8px;font-size:11.5px;line-height:1.7;color:#657084;min-height:20px}
+.log{margin-top:10px;height:112px;overflow-y:auto;border:1px solid #263140;border-radius:4px;background:rgba(11,15,21,.82);padding:9px 12px;font-size:12.5px;line-height:1.75;color:#b7c0cf}
+.log p{margin:0 0 4px;animation:lin .26s ease}
+.log p.dim{color:#7b8696;font-family:var(--mono);font-size:11.5px}
+.log p.glitch{color:#ff9c8a}
+@keyframes lin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ---------- 结局 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,6,9,.88);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(94vw,470px);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--red)}
+.card h2{margin:13px 0 10px;font-size:21px;letter-spacing:.05em;line-height:1.4}
+.card p{margin:0 0 8px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .frag{display:inline-block;margin:8px 0 14px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts2{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts2 a,.card .acts2 button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts2 a:hover,.card .acts2 button:hover{border-color:var(--amber);color:var(--amber)}
+.card .acts2 a.primary{background:#e2ae52;border-color:#e2ae52;color:#211607;font-weight:700}
+.card .acts2 a.primary:hover{background:#f0bd62;color:#211607}
+@media (max-width:760px){
+  body{align-items:flex-start;padding-top:58px}
+  .stage{gap:18px}
+  .room{width:100%}
+  .pane{height:296px}
+  .panel{max-width:430px;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.045 / MIRROR-LAG</span>
+
+<div class="stage">
+  <div class="room">
+    <div class="pane real">
+      <div class="tagl">你</div>
+      <div class="figWrap">
+        <div class="fig" id="youFig">
+          <i class="head"><b class="eye l"></b><b class="eye r"></b></i>
+          <i class="arm l"></i><i class="arm r"></i>
+          <i class="torso"></i>
+          <i class="leg l"></i><i class="leg r"></i>
+        </div>
+      </div>
+      <div class="stateLabel" id="youState">站着</div>
+    </div>
+    <div class="pane mirror" id="mirrorPane">
+      <div class="tagl">镜子里</div>
+      <div class="figWrap">
+        <div class="fig refl" id="mirFig">
+          <i class="head"><b class="eye l"></b><b class="eye r"></b></i>
+          <i class="arm l"></i><i class="arm r"></i>
+          <i class="torso"></i>
+          <i class="leg l"></i><i class="leg r"></i>
+        </div>
+      </div>
+      <div class="stateLabel" id="mirState">……</div>
+      <div class="glass"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1>镜子慢半拍</h1>
+    <div class="sub">凌晨，洗手间的镜子。<br>你动一下，它总要晚一点才跟着动。你数过：大概 0.8 秒。</div>
+    <div class="meter">
+      <div class="mrow"><span>镜面延迟</span><b id="lagTxt">0.80 s</b></div>
+      <div class="bar"><i id="lagBar"></i></div>
+    </div>
+    <div class="acts" id="acts">
+      <button class="act" type="button" data-a="raise" id="act-raise">举手</button>
+      <button class="act" type="button" data-a="nod" id="act-nod">点头</button>
+      <button class="act" type="button" data-a="blink" id="act-blink">眨眼</button>
+      <button class="act" type="button" data-a="wave" id="act-wave">挥手</button>
+      <button class="act" type="button" data-a="back" id="act-back">后退</button>
+    </div>
+    <div class="readout"><span id="attemptTxt">第 0 次动作</span><span id="syncTxt">同步 0 次</span></div>
+    <div class="hint" id="hint">点一个动作，盯着镜子，数它晚了多久。</div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 045 · 异常已确认</div>
+    <h2>它先动了。</h2>
+    <p id="endDesc"></p>
+    <div class="frag">FRAG-45 已收入</div>
+    <div class="acts2">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againBtn" type="button">再照一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FRAG = 'FRAG-45', LAG = 800;
+  var ACTS = {
+    raise: { label: '举手', youState: '举着右手', do_: '你举起了右手。', did: '举起了右手', after: '0.8 秒后，镜子里的人才举起右手。', youLine: '你举起了右手。胳膊有点酸。', first: '它举着手，打量你停在半空的胳膊，像在看一件不合身的外套。' },
+    nod:   { label: '点头', youState: '低着头', do_: '你点了点头。', did: '点了点头', after: '0.8 秒后，镜子里的人才跟着点头。', youLine: '你点了点头。脖子「咔」了一声。', first: '它点着头，一下，两下，第三下才停下来。' },
+    blink: { label: '眨眼', youState: '眨了一下眼', do_: '你眨了眨眼。', did: '眨了眨眼', after: '0.8 秒后，镜子里那双眼睛才闭上又睁开。', youLine: '你眨了眨眼。镜子里那双眼睛还睁着。', first: '它眨完眼，睁得比刚才更圆，直直地对着你。' },
+    wave:  { label: '挥手', youState: '在挥手', do_: '你挥了挥手。', did: '挥了挥手', after: '0.8 秒后，镜子里的人才抬起手挥了两下。', youLine: '你对着镜子挥了挥手。它没有回应。', first: '它还在挥，一下比一下慢，像在等你先放下手。' },
+    back:  { label: '后退', youState: '退后了一步', do_: '你往后退了一步。', did: '往后退了一步', after: '0.8 秒后，镜子里的人也跟着退了一步。', youLine: '你往后退了一步，后腰碰到了门把手。', first: '它退了一步，退得比你远。玻璃里的空间，好像比这边大一点。' }
+  };
+  var EXTRA = {
+    2: '你告诉自己：大概是灯闪了一下。',
+    4: '你试着加快速度。它没有跟不上——它只是不着急。',
+    6: '六次了。每一次都刚好慢半拍。像在等你先动。'
+  };
+  var acts = ['raise', 'nod', 'blink', 'wave', 'back'];
+  var attempt = 0, sync = 0, busy = false, ended = false, ac = null;
+
+  function unlock() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(FRAG) < 0) { a.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function beep(freq, dur, type, vol, slide) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), ac.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function log(html, cls) {
+    var p = document.createElement('p');
+    if (cls) p.className = cls;
+    p.innerHTML = html;
+    var box = $('log');
+    box.appendChild(p);
+    box.scrollTop = box.scrollHeight;
+    while (box.children.length > 14) box.removeChild(box.firstChild);
+  }
+  function setBtns(b) {
+    var bs = document.querySelectorAll('.act');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = b;
+  }
+  function clearFig(fig) {
+    fig.classList.remove('raise', 'nod', 'blink', 'wave', 'back', 'look');
+  }
+  function resetAll() {
+    clearFig($('youFig'));
+    clearFig($('mirFig'));
+    $('mirrorPane').classList.remove('wake');
+    $('youState').textContent = '站着';
+    $('mirState').textContent = '……';
+  }
+  function updateHint() {
+    var h = $('hint');
+    if (sync >= 6) h.textContent = '你已经试了 6 次。它一次都没有先动过。';
+    else if (sync >= 3) h.textContent = '它每次都慢半拍。也许只是你手快。';
+    else if (sync >= 1) h.textContent = '每一下都慢了半拍。再来。';
+    else h.textContent = '点一个动作，盯着镜子，数它晚了多久。';
+  }
+
+  function doAct(a) {
+    if (busy || ended) return;
+    var A = ACTS[a];
+    busy = true;
+    setBtns(true);
+    var n = attempt + 1;
+    attempt = n;
+    resetAll();
+    $('attemptTxt').textContent = '第 ' + n + ' 次动作';
+    if (n >= 7) { seventh(a); return; }
+
+    $('youFig').classList.add(a);
+    $('youState').textContent = A.youState;
+    $('lagTxt').textContent = '0.80 s';
+    $('lagBar').className = '';
+    log(A.youLine);
+    beep(430, 0.06, 'triangle', 0.03);
+
+    setTimeout(function () {
+      if (ended) return;
+      $('mirFig').classList.add(a);
+      $('mirState').textContent = '慢半拍：' + A.label;
+      log(A.after, 'dim');
+      beep(340, 0.08, 'triangle', 0.03);
+    }, LAG);
+    setTimeout(function () {
+      if (ended) return;
+      sync++;
+      $('syncTxt').textContent = '同步 ' + sync + ' 次';
+      busy = false;
+      setBtns(false);
+      if (EXTRA[n]) log(EXTRA[n], n >= 6 ? 'glitch' : '');
+      updateHint();
+    }, LAG + 520);
+  }
+
+  function seventh(a) {
+    var A = ACTS[a];
+    // 这一次：镜子里的人在你抬手之前就动了
+    $('mirFig').classList.add(a);
+    void $('mirFig').offsetWidth;
+    $('mirFig').classList.add('look');
+    $('mirrorPane').classList.add('wake');
+    $('mirState').textContent = '它先动了';
+    $('youState').textContent = '手停在半空';
+    $('lagTxt').textContent = '0.00 s';
+    $('lagTxt').className = 'warn';
+    $('lagBar').className = 'zero';
+    $('hint').textContent = '这次它没有等。';
+    log('你的手刚抬起来——镜子里的人已经' + A.did + '。', 'glitch');
+    log('它比你先动。延迟 0 秒。', 'glitch');
+    log(A.first, 'glitch');
+    log('镜子里的人没有停下。它慢慢转过头，隔着玻璃，看向你。', 'glitch');
+    beep(110, 0.5, 'sawtooth', 0.045, 0.5);
+    setTimeout(finish, 1600);
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    unlock();
+    $('endDesc').textContent = '镜子里的人转过头，正对着你——你这才发现，它一直比你少动了一下。刚才那一下，是你欠它的。镜子里的手贴上了玻璃，从里面。你的手，不知什么时候也贴上去了。';
+    $('overlay').classList.add('on');
+  }
+
+  (function () {
+    var bs = document.querySelectorAll('.act');
+    for (var i = 0; i < bs.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () { doAct(b.getAttribute('data-a')); });
+      })(bs[i]);
+    }
+  })();
+  $('againBtn').addEventListener('click', function () { location.reload(); });
+
+  log('凌晨 00:20。你站在洗手间的镜子前。', 'dim');
+  log('你动一下，它慢半拍。大概 0.8 秒。');
+})();
+</script>
+</body>
+</html>

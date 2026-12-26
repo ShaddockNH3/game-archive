@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的大富翁 · 赢的是一段数据 · 档案 029</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--blue:#7fb6e8;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 50% 0%,#1b1f2b,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 14px 40px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:900px;margin:34px auto 0;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:30px;align-items:start}
+.board-area{width:100%;max-width:420px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px;aspect-ratio:1;position:relative}
+.bcell{position:relative;border:1px solid #2a3341;border-radius:7px;background:linear-gradient(180deg,#171e29,#11161e);padding:14px 3px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;min-width:0;min-height:0}
+.bcell b{font-size:clamp(10.5px,2.3vw,12.5px);font-weight:600;letter-spacing:.02em;color:#d3d9e4;white-space:nowrap}
+.bcell i{font:10px/1 var(--mono);font-style:normal;color:#7d8798}
+.bcell.c0{border-color:#46536a;background:linear-gradient(180deg,#1d2634,#131a24)}
+.bcell.c0 b{color:var(--amber)}
+.bcell.chance{border-style:dashed;border-color:#4c4460;background:linear-gradient(180deg,#191725,#13111d)}
+.bcell.chance b{color:#a79bcf}
+.bcell.chance i{color:#7a6fa0}
+.bcell.own-p{border-color:#b08a45;background:linear-gradient(180deg,#2c2416,#1b1710);box-shadow:inset 0 0 0 1px rgba(226,174,82,.16)}
+.bcell.own-a{border-color:#3f7396;background:linear-gradient(180deg,#16242f,#111a22);box-shadow:inset 0 0 0 1px rgba(127,182,232,.14)}
+.bcell .own{position:absolute;top:3px;right:4px;font:700 9px/1 "PingFang SC",sans-serif;letter-spacing:.04em;padding:2px 3px;border-radius:2px}
+.bcell.own-p .own{color:#211607;background:var(--amber)}
+.bcell.own-a .own{color:#08131c;background:var(--blue)}
+.bcell .toks{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:4px;height:8px}
+.bcell .tk{width:8px;height:8px;border-radius:50%;display:none}
+.bcell .tk.me{background:var(--amber);box-shadow:0 0 6px rgba(226,174,82,.7)}
+.bcell .tk.ai{background:var(--blue);box-shadow:0 0 6px rgba(127,182,232,.7)}
+.bcell .tk.on{display:block;animation:tkIn .2s ease}
+@keyframes tkIn{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.bcell.hit{animation:hit .35s ease}
+@keyframes hit{0%{box-shadow:0 0 0 2px rgba(226,174,82,.8) inset}100%{box-shadow:none}}
+.center{grid-area:2 / 2 / 4 / 4;position:relative;border:1px solid #2a3341;border-radius:8px;background:radial-gradient(160px 120px at 50% 0%,#222b3a,#12171f 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;overflow:hidden}
+.center .cround{font:10px/1 var(--mono);letter-spacing:.12em;color:#6a7486}
+.center .cround b{color:var(--bone)}
+.dice{width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#f3ead6,#d9cdb2);color:#26201a;display:flex;align-items:center;justify-content:center;font:800 24px/1 var(--mono);box-shadow:0 4px 0 #8e8368,0 8px 14px rgba(0,0,0,.5);transition:transform .12s}
+.dice.roll{animation:diceRoll .3s ease}
+@keyframes diceRoll{25%{transform:rotate(-14deg) scale(1.08)}60%{transform:rotate(12deg) scale(.96)}100%{transform:none}}
+.who{font:11px/1.2 "PingFang SC",sans-serif;letter-spacing:.06em;color:var(--amber)}
+.who.ai{color:var(--blue)}
+.who.over{color:var(--green)}
+#roll{width:82%;min-height:40px;padding:10px 6px;border-radius:6px;border:1px solid #e3aa4a;background:linear-gradient(180deg,#e7b65f,#c98f31);color:#211607;font:800 14px/1 "PingFang SC",sans-serif;letter-spacing:.18em;cursor:pointer;box-shadow:0 4px 0 #7f5a1c}
+#roll:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #7f5a1c}
+#roll:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.deal{position:absolute;inset:5px;border-radius:6px;background:linear-gradient(180deg,#232b3a,#161c26);border:1px solid #4a5568;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.6);animation:dealIn .18s ease}
+.deal[hidden]{display:none}
+@keyframes dealIn{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.deal .dn{font-size:13px;font-weight:700;letter-spacing:.04em}
+.deal .dp{font:11px/1 var(--mono);color:var(--amber)}
+.deal .dbtns{display:flex;gap:6px;width:100%;margin-top:3px}
+.deal button{flex:1;min-height:34px;padding:8px 4px;border-radius:4px;border:1px solid #3a4454;background:#1b222d;color:var(--bone);font:inherit;font-size:12px;cursor:pointer}
+.deal button#buy{background:#2a3f2f;border-color:#4f8a66;color:var(--green);font-weight:700}
+.deal button:active{transform:translateY(1px)}
+.money{display:flex;gap:8px;margin-top:12px}
+.mcard{flex:1;padding:9px 10px;border-radius:6px;border:1px solid #2b3341;background:#10151c;min-width:0}
+.mcard .whoami{font:10px/1 var(--mono);letter-spacing:.1em;color:#66707f;display:flex;justify-content:space-between;gap:4px}
+.mcard .amt{font:700 18px/1.3 var(--mono);margin-top:5px}
+.mcard.me{border-color:#4d4024}.mcard.me .amt{color:var(--amber)}.mcard.me .whoami b{color:var(--amber)}
+.mcard.ai{border-color:#2c4256}.mcard.ai .amt{color:var(--blue)}.mcard.ai .whoami b{color:var(--blue)}
+.mcard .amt.neg{color:var(--red)}
+.mcard .whoami b{font-weight:700;letter-spacing:.06em;font-family:"PingFang SC",sans-serif;font-size:11px}
+.side{min-width:0;width:100%}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,31px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 14px}
+.sub em{font-style:normal;color:var(--amber)}
+.msg{min-height:70px;padding:12px 14px;border-radius:4px;background:#10151d;border:1px solid #232c39;color:#bcc5d4;font-size:13px;line-height:1.8;margin-bottom:10px;transition:border-color .2s}
+.msg.sys{border-color:#3f7a58;color:#c6ecd6}
+.log{background:#0f131c;border:1px solid #1f2634;border-radius:4px;padding:8px 12px;min-height:58px;max-height:132px;overflow-y:auto;font:11px/1.9 var(--mono);color:#8d97ab}
+.log .row{display:flex;gap:8px}
+.log .n{color:#4b5468;flex:0 0 20px}
+.log .what{flex:1;min-width:0}
+.log .what.p{color:#e6c88c}
+.log .what.a{color:#9cc4e6}
+.log .what.s{color:#7fd0a4}
+.sysbox{margin-top:10px;padding:11px 13px;border-radius:4px;border:1px solid #3a4454;background:#0c1017;font:11px/1.9 var(--mono);color:#93a1b5;display:none}
+.sysbox.on{display:block;animation:sysIn .3s ease}
+@keyframes sysIn{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+.sysbox .k{color:#5a6478}
+.sysbox .v{color:#cdd6e4}
+.sysbox .neg{color:var(--red)}
+.sysbox .ok{color:var(--green)}
+.btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btns button{flex:1;min-width:110px;padding:12px 10px;border-radius:5px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);font:inherit;font-size:13.5px;cursor:pointer;letter-spacing:.08em}
+.btns #peek{background:#1f3a2c;border-color:#3f7a58;color:var(--green);font-weight:700}
+.btns button[hidden]{display:none}
+.legend{margin-top:12px;font-size:11.5px;color:#6f7a8c;line-height:1.9}
+.legend b{color:var(--amber);font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card p em{font-style:normal;color:var(--amber)}
+.card .frag{display:inline-block;margin:10px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:780px){
+  .wrap{grid-template-columns:1fr;gap:20px;margin-top:44px}
+  .board-area{max-width:min(94vw,420px)}
+  .side{max-width:420px;margin:0 auto}
+}
+@media (max-width:400px){
+  .dice{width:40px;height:40px;font-size:21px}
+  .center{gap:4px;padding:5px}
+  #roll{font-size:12.5px;letter-spacing:.12em;min-height:36px}
+  .deal .dn{font-size:12px}
+  .deal button{min-height:32px;font-size:11.5px;padding:6px 2px}
+  .deal .dp{font-size:10px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.029 / MINI-MONOPOLY</span>
+
+<div class="wrap">
+  <div class="board-area">
+    <div class="board" id="board"></div>
+    <div class="money">
+      <div class="mcard me">
+        <div class="whoami"><b>我</b><span id="pProps">0 块地</span></div>
+        <div class="amt" id="pMoney">¥1500</div>
+      </div>
+      <div class="mcard ai">
+        <div class="whoami"><b>对手</b><span id="aProps">0 块地</span></div>
+        <div class="amt" id="aMoney">¥1000</div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <h1>我的大富翁</h1>
+    <p class="sub">点「掷骰子」走格，空地能买就买。买下的地，对手踩到要付租金。<br>让他破产就赢了。<em>赢来的东西，好像不是地。</em></p>
+    <div class="msg" id="msg">……</div>
+    <div class="log" id="log"></div>
+    <div class="sysbox" id="sysbox"></div>
+    <div class="btns">
+      <button id="peek" type="button" hidden>看看赢到了什么</button>
+    </div>
+    <div class="legend">
+      环形棋盘 12 格：<b>8 块地</b> + 3 个机会 + 1 个起点。<br>
+      地块价格和租金印在格子上。租金 = 地价 × 1.25。<br>
+      骰子很老实，只掷它想掷的点数。
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 029 · 异常已确认</div>
+    <h2>你赢的是一段数据。</h2>
+    <p>七回合，四块地，一个余额变成负数的对手。你买下、收租、再买下——每一步都算得很准。</p>
+    <p>可对手从第一回合起就没离开过这块屏幕。它买地、踩空、付不出租金，都是<em>写好的那几个点数</em>。</p>
+    <p>你翻到它的账户页：没有名字，没有头像，只有一行「系统托管 · 陪玩账号」。<br>你赢来的不是地，是它账上那段负数。天一亮，这段数据就会被清零。</p>
+    <span class="frag">FRAG-29 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再赢一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CELLS = [
+    { t: 'start' },
+    { t: 'prop', n: '旧书店', p: 120 }, { t: 'prop', n: '煎饼摊', p: 140 }, { t: 'prop', n: '报刊亭', p: 160 },
+    { t: 'prop', n: '修鞋铺', p: 180 }, { t: 'prop', n: '录像厅', p: 200 }, { t: 'prop', n: '网吧', p: 220 },
+    { t: 'chance' },
+    { t: 'prop', n: '奶茶店', p: 240 }, { t: 'prop', n: '游戏厅', p: 260 },
+    { t: 'chance' }, { t: 'chance' }
+  ];
+  var GRID = [[4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [1, 2], [1, 1], [2, 1], [3, 1]];
+  var DECK = [
+    { d: 120, t: '路边捡到 ¥120。' }, { d: -150, t: '给店面刷漆，花掉 ¥150。' }, { d: 80, t: '旧外套口袋里有 ¥80。' },
+    { d: -100, t: '请街坊吃冰棍，花掉 ¥100。' }, { d: 60, t: '帮人搬箱子，挣了 ¥60。' }
+  ];
+  var P_ROLLS = [2, 2, 3, 4, 2, 2, 2, 1, 2, 3, 1, 2, 4, 1];
+  var A_ROLLS = [1, 3, 3, 3, 3, 1, 3, 2, 1, 2, 3, 1, 2, 4];
+  var P0 = 1500, A0 = 1000;
+  var pm = P0, am = A0, pp = 0, ap = 0, owner = [], deckI = 0, pIdx = 0, aIdx = 0, round = 1;
+  var phase = 'idle', ended = false, timers = [], logCount = 0;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.035, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+  function after(ms, fn) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function say(t, sys) { var m = $('msg'); m.textContent = t; m.className = 'msg' + (sys ? ' sys' : ''); }
+  function log(who, what) {
+    logCount++;
+    var row = document.createElement('div'); row.className = 'row';
+    var n = document.createElement('span'); n.className = 'n'; n.textContent = String(logCount).padStart(2, '0');
+    var w = document.createElement('span'); w.className = 'what ' + who; w.textContent = what;
+    row.appendChild(n); row.appendChild(w);
+    var box = $('log'); box.appendChild(row); box.scrollTop = box.scrollHeight;
+  }
+  function rentOf(i) { return Math.round(CELLS[i].p * 1.25); }
+  function money(v) { return (v < 0 ? '-¥' : '¥') + Math.abs(v); }
+  function countProps(who) { var n = 0; for (var i = 0; i < owner.length; i++) if (owner[i] === who) n++; return n; }
+
+  function cellHtml(i) {
+    var c = CELLS[i], r = GRID[i][0], col = GRID[i][1], cls = 'bcell', inner;
+    if (c.t === 'start') {
+      cls += ' c0';
+      inner = '<b>起点</b><i>歇一会儿</i>';
+    } else if (c.t === 'chance') {
+      cls += ' chance';
+      inner = '<b>机会</b><i>抽一张</i>';
+    } else {
+      if (owner[i] === 'P') cls += ' own-p'; else if (owner[i] === 'A') cls += ' own-a';
+      inner = '<b>' + c.n + '</b><i>¥' + c.p + '</i>';
+      if (owner[i] === 'P') inner += '<span class="own">我</span>';
+      if (owner[i] === 'A') inner += '<span class="own">对</span>';
+    }
+    return '<div class="' + cls + '" data-i="' + i + '" style="grid-area:' + r + ' / ' + col + ' / ' + (r + 1) + ' / ' + (col + 1) + '">' +
+      inner + '<span class="toks"><em class="tk me' + (pp === i ? ' on' : '') + '"></em><em class="tk ai' + (ap === i ? ' on' : '') + '"></em></span></div>';
+  }
+
+  function render(fresh) {
+    var html = '';
+    // 先把 12 个格子的内容拼好，中心面板留空位
+    for (var i = 0; i < 12; i++) html += cellHtml(i);
+    html += '<div class="center" id="center">' +
+      '<div class="cround">第 <b id="round">' + round + '</b> 回合</div>' +
+      '<div class="dice" id="dice">?</div>' +
+      '<div class="who" id="who">轮到你了</div>' +
+      '<button id="roll" type="button">掷 骰 子</button>' +
+      '<div class="deal" id="deal" hidden><span class="dn" id="dealName"></span><span class="dp" id="dealPrice"></span>' +
+      '<div class="dbtns"><button id="buy" type="button">买下</button><button id="skip" type="button">不买</button></div></div>' +
+      '</div>';
+    $('board').innerHTML = html;
+    $('roll').addEventListener('click', roll);
+    $('buy').addEventListener('click', buy);
+    $('skip').addEventListener('click', skip);
+    paint();
+  }
+
+  function paint() {
+    $('pMoney').textContent = money(pm);
+    $('aMoney').textContent = money(am);
+    $('pMoney').className = 'amt' + (pm < 0 ? ' neg' : '');
+    $('aMoney').className = 'amt' + (am < 0 ? ' neg' : '');
+    $('pProps').textContent = countProps('P') + ' 块地';
+    $('aProps').textContent = countProps('A') + ' 块地';
+    var r = $('round'); if (r) r.textContent = String(round);
+    var rb = $('roll'); if (rb) rb.disabled = !(phase === 'idle' && !ended);
+  }
+
+  function setWho(t, cls) {
+    var w = $('who');
+    if (!w) return;
+    w.textContent = t;
+    w.className = 'who' + (cls ? ' ' + cls : '');
+  }
+
+  function showDice(n) {
+    var d = $('dice');
+    if (!d) return;
+    d.textContent = String(n);
+    d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
+  }
+
+  // ---------- 玩家回合 ----------
+  function roll() {
+    if (phase !== 'idle' || ended) return;
+    phase = 'rolling';
+    paint();
+    var n = P_ROLLS[pIdx++ % P_ROLLS.length];
+    setWho('掷骰中……');
+    showDice(n);
+    beep(420, 0.06, 'square', 0.03);
+    after(320, function () { moveMe(n); });
+  }
+
+  function moveMe(n) {
+    setWho('走格中……');
+    for (var k = 1; k <= n; k++) {
+      (function (step) {
+        after(step * 85, function () {
+          var old = pp;
+          pp = (pp + 1) % 12;
+          paintTokens(old);
+          beep(300 + step * 20, 0.035, 'triangle', 0.025);
+          if (step === n) after(140, landMe);
+        });
+      })(k);
+    }
+  }
+
+  function paintTokens(oldCell) {
+    var olds = $('board').querySelectorAll('.tk.on');
+    for (var i = 0; i < olds.length; i++) olds[i].classList.remove('on');
+    var cell = $('board').querySelector('.bcell[data-i="' + pp + '"]');
+    if (cell) { cell.querySelector('.tk.me').classList.add('on'); cell.classList.remove('hit'); void cell.offsetWidth; cell.classList.add('hit'); }
+    var c2 = $('board').querySelector('.bcell[data-i="' + ap + '"]');
+    if (c2) c2.querySelector('.tk.ai').classList.add('on');
+  }
+
+  function landMe() {
+    var c = CELLS[pp];
+    if (c.t === 'prop') {
+      if (owner[pp] === undefined) {
+        if (pm >= c.p) {
+          phase = 'deal';
+          $('dealName').textContent = c.n;
+          $('dealPrice').textContent = '地价 ¥' + c.p + ' · 租金 ¥' + rentOf(pp);
+          $('deal').hidden = false;
+          setWho('要不要买？');
+          say('走到「' + c.n + '」，空地。地价 ¥' + c.p + '，买下后对手踩到要付 ¥' + rentOf(pp) + ' 租金。');
+          beep(520, 0.06, 'triangle', 0.03);
+          return;
+        }
+        say('走到「' + c.n + '」，可你钱不够，只能看看。');
+        log('p', '玩家 看中 ' + c.n + '，钱不够');
+      } else if (owner[pp] === 'A') {
+        var r = rentOf(pp);
+        pm -= r;
+        say('走到对手的「' + c.n + '」，付租金 ¥' + r + '。');
+        log('a', '玩家 付给对手 租金 ¥' + r + '（' + c.n + '）');
+        beep(220, 0.1, 'square', 0.03);
+      } else {
+        say('回到自己的「' + c.n + '」，不收租，歇口气。');
+        log('p', '玩家 回到 ' + c.n);
+      }
+    } else if (c.t === 'chance') {
+      var card = DECK[deckI++ % DECK.length];
+      pm += card.d;
+      say('机会：' + card.t);
+      log('s', '玩家 机会：' + card.t);
+      beep(card.d > 0 ? 620 : 260, 0.09, 'triangle', 0.03);
+    } else {
+      say('停在起点。什么也没发生，风有点凉。');
+      log('s', '玩家 停在起点');
+    }
+    paint();
+    if (pm < 0) { playerLose(); return; }
+    endTurn();
+  }
+
+  function buy() {
+    if (phase !== 'deal') return;
+    var c = CELLS[pp];
+    if (pm < c.p) { skip(); return; }
+    pm -= c.p; owner[pp] = 'P';
+    $('deal').hidden = true;
+    phase = 'settle';
+    say('买下「' + c.n + '」−¥' + c.p + '。现在它是你的了。');
+    log('p', '玩家 买下 ' + c.n + ' −¥' + c.p);
+    beep(560, 0.07, 'triangle', 0.03);
+    var cell = $('board').querySelector('.bcell[data-i="' + pp + '"]');
+    render(true);
+    if (cell) { var nc = $('board').querySelector('.bcell[data-i="' + pp + '"]'); if (nc) nc.classList.add('hit'); }
+    after(360, endTurn);
+  }
+
+  function skip() {
+    if (phase !== 'deal') return;
+    $('deal').hidden = true;
+    phase = 'settle';
+    say('没买。「' + CELLS[pp].n + '」还是空地。');
+    log('p', '玩家 没买 ' + CELLS[pp].n);
+    render(true);
+    after(360, endTurn);
+  }
+
+  function endTurn() {
+    if (ended) return;
+    paint();
+    phase = 'aiwait';
+    after(480, aiRoll);
+  }
+
+  // ---------- 对手回合 ----------
+  function aiRoll() {
+    if (ended) return;
+    phase = 'airoll';
+    setWho('对手掷骰中……', 'ai');
+    paint();
+    var n = A_ROLLS[aIdx++ % A_ROLLS.length];
+    showDice(n);
+    beep(360, 0.06, 'square', 0.025);
+    after(320, function () { moveAI(n); });
+  }
+
+  function moveAI(n) {
+    setWho('对手走格中……', 'ai');
+    for (var k = 1; k <= n; k++) {
+      (function (step) {
+        after(step * 85, function () {
+          ap = (ap + 1) % 12;
+          paintTokens(pp);
+          if (step === n) after(150, landAI);
+        });
+      })(k);
+    }
+  }
+
+  function landAI() {
+    var c = CELLS[ap];
+    if (c.t === 'prop') {
+      if (owner[ap] === undefined) {
+        if (am >= c.p) {
+          am -= c.p; owner[ap] = 'A';
+          say('对手买下了「' + c.n + '」−¥' + c.p + '。它好像算得很快。');
+          log('a', '对手 买下 ' + c.n + ' −¥' + c.p);
+          render(true);
+        } else {
+          say('对手走到「' + c.n + '」，钱不够，没买。');
+          log('a', '对手 买不起 ' + c.n);
+        }
+      } else if (owner[ap] === 'P') {
+        var r = rentOf(ap);
+        am -= r;
+        say('对手踩到你的「' + c.n + '」，付租金 ¥' + r + '。');
+        log('p', '对手 付给你 租金 ¥' + r + '（' + c.n + '）');
+        beep(660, 0.08, 'triangle', 0.035);
+        paint();
+        if (am < 0) { aiBankrupt(); return; }
+      } else {
+        say('对手回到自己的「' + c.n + '」，什么也没发生。');
+        log('a', '对手 回到 ' + c.n);
+      }
+    } else if (c.t === 'chance') {
+      var card = DECK[deckI++ % DECK.length];
+      am += card.d;
+      say('对手抽到机会：' + card.t);
+      log('a', '对手 机会：' + card.t);
+      paint();
+      if (am < 0) { aiBankrupt(); return; }
+    } else {
+      say('对手停在起点，歇了一会儿。');
+      log('a', '对手 停在起点');
+    }
+    paint();
+    after(560, nextRound);
+  }
+
+  function nextRound() {
+    if (ended) return;
+    round++;
+    phase = 'idle';
+    render(true);
+    setWho('轮到你了');
+    say('第 ' + round + ' 回合。点「掷骰子」。');
+  }
+
+  // ---------- 破产 / 结局 ----------
+  function aiBankrupt() {
+    phase = 'over';
+    clearTimers();
+    paint();
+    setWho('对手破产', 'over');
+    say('对手付不出租金了。它的余额：' + money(am) + '。');
+    log('s', '对手 余额 ' + money(am) + ' · 破产');
+    beep(240, 0.16, 'sawtooth', 0.035);
+    after(900, function () {
+      say('……对手退出了房间。');
+      log('s', '对手 已离线');
+    });
+    after(1700, function () {
+      $('sysbox').innerHTML =
+        '<div><span class="k">对手状态 </span><span class="v">已离线</span></div>' +
+        '<div><span class="k">账户类型 </span><span class="v">系统托管 · 陪玩账号</span></div>' +
+        '<div><span class="k">账户余额 </span><span class="neg">' + money(am) + '</span></div>' +
+        '<div><span class="k">持有地块 </span><span class="v">' + countProps('A') + ' 块（' + (countProps('A') ? '已冻结' : '无') + '）</span></div>' +
+        '<div><span class="k">备注 </span><span class="v">由存档点 029 自动生成，天亮清零</span></div>';
+      $('sysbox').classList.add('on');
+      say('对手不是一个玩家。它是一个账号——一个被托管、专门用来陪玩的账号。你赢的不是地，是它账上那段负数。', true);
+      $('peek').hidden = false;
+      beep(700, 0.12, 'triangle', 0.04);
+    });
+  }
+
+  function playerLose() {
+    ended = true; phase = 'over';
+    setWho('你破产了', 'over');
+    log('s', '玩家 余额 ' + money(pm) + ' · 破产');
+    say('你付不出租金了。这局输了——点「再来一局」重开。');
+    var b = $('peek');
+    b.textContent = '再来一局';
+    b.hidden = false;
+    b.onclick = function () { location.reload(); };
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-29') < 0) { a.push('FRAG-29'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true; phase = 'ended';
+    clearTimers();
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+
+  $('peek').addEventListener('click', function () {
+    if (phase !== 'over') return;
+    finish();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  for (var i = 0; i < 12; i++) owner.push(undefined);
+  phase = 'idle';
+  render(true);
+  setWho('轮到你了');
+  say('第 1 回合。你站在起点，对手站在起点对面——其实也站在起点。点「掷骰子」。');
+  log('s', '对局开始 · 你 ¥' + P0 + ' / 对手 ¥' + A0);
+})();
+</script>
+</body>
+</html>

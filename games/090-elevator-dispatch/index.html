@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电梯调度 · 你自己那层 · 档案 090</title>
+<style>
+:root{--ink:#0b0d11;--bone:#ebe4d3;--dim:#8b92a1;--amber:#e2ae52;--green:#63d69c;--red:#d94b43;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 480px at 30% 0%,#17202f,#0b0d11 72%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;padding:26px 18px 36px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;padding:13px 8px;margin:-13px -8px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:900px;margin:26px auto 0;display:grid;grid-template-columns:minmax(280px,352px) 1fr;gap:38px;align-items:start;justify-items:center}
+.stage{width:100%;max-width:352px;border-radius:14px;padding:11px 12px 13px;background:linear-gradient(180deg,#192334,#0f1622 52%,#0a0f18);border:1px solid #2d3c56;box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.adbar{display:flex;align-items:center;gap:7px;font:10px/1.4 var(--mono);letter-spacing:.04em;color:#8ea3c4;padding:0 2px 10px}
+.adbar span{flex:0 0 auto;background:#e2ae52;color:#241605;font-weight:700;padding:3px 5px;border-radius:2px;letter-spacing:.1em}
+.bldg{border:1px solid #2c3a54;border-radius:10px;overflow:hidden;background:#0d1420}
+.fl{display:flex;align-items:stretch;height:54px;border-bottom:1px solid #1c2940}
+.fl:last-child{border-bottom:0}
+.fl .shaft{flex:0 0 78px;position:relative;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(180deg,#0b111c 0 6px,#101827 6px 12px);border-right:1px solid #1c2940}
+.fl .shaft::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#22314a;opacity:.8}
+.fl .room{flex:1;display:flex;align-items:center;gap:8px;padding:0 9px;min-width:0;background:linear-gradient(90deg,#131c2d,#0f1624)}
+.fl .fno{flex:0 0 auto;font:700 13px/1 var(--mono);color:#65779a;letter-spacing:.02em;width:26px}
+.fl.cur .fno{color:var(--amber)}
+.fl.cur .room{background:linear-gradient(90deg,#1b2538,#111a29)}
+.fl .spot{flex:1;display:flex;align-items:center;justify-content:flex-end;min-width:0;overflow:hidden}
+.car{position:relative;width:60px;height:44px;border-radius:7px;border:1px solid #e2ae52;background:#1a2540;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(226,174,82,.22)}
+.car::before,.car::after{content:"";position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,#41537a,#263453);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .28s ease;z-index:3}
+.car::before{left:0}
+.car::after{right:0}
+.car.open::before{transform:translateX(-84%)}
+.car.open::after{transform:translateX(84%)}
+.car .rider{position:relative;z-index:2;font-size:19px;line-height:1;transform:translateY(-3px)}
+.car .cdest{position:absolute;z-index:4;left:0;right:0;bottom:2px;text-align:center;font:700 8.5px/1 var(--mono);color:#ffe3a8;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.pax{display:inline-flex;align-items:center;gap:5px;min-height:36px;max-width:100%;padding:4px 9px;border-radius:16px;border:1px solid #3a4a68;background:#162133;color:#e3e9f4;font:600 11.5px/1.2 "PingFang SC",sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
+.pax:hover{border-color:#5d7aa6}
+.pax .emo{font-size:17px;line-height:1}
+.pax .want{font:700 11px/1 var(--mono);color:var(--amber);letter-spacing:.02em}
+.pax.self{border-color:var(--red);background:#2c151a;color:#ffe1dc;animation:selfGlow 1.15s ease-in-out infinite}
+.pax.self .want{color:#ffb3ab;letter-spacing:.05em}
+@keyframes selfGlow{50%{box-shadow:0 0 18px rgba(217,75,67,.55)}}
+.ctrl{display:flex;gap:9px;margin-top:11px}
+.ctrl button{min-height:50px;border-radius:8px;cursor:pointer;font-family:inherit;transition:transform .1s,box-shadow .1s,opacity .15s}
+#up,#down{flex:1;border:1px solid #3d4d69;background:linear-gradient(180deg,#22304b,#182238);color:#d3ddee;font:700 13px/1 "PingFang SC",sans-serif;letter-spacing:.1em}
+#up:hover:not(:disabled),#down:hover:not(:disabled){border-color:#5d7aa6}
+#up:active:not(:disabled),#down:active:not(:disabled){transform:translateY(2px)}
+#open{flex:1.15;border:1px solid #ffd98a;background:linear-gradient(180deg,#f4bf62,#cf8f2f);color:#2a1a05;font:800 15px/1 "PingFang SC",sans-serif;letter-spacing:.22em;box-shadow:0 4px 0 #8a5c1a,0 12px 20px rgba(0,0,0,.4)}
+#open:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #8a5c1a}
+#open.self{background:linear-gradient(180deg,#ee6a60,#b83a32);border-color:#ff9c92;color:#2a0605;letter-spacing:.16em;box-shadow:0 4px 0 #7a211c,0 12px 20px rgba(0,0,0,.4);animation:selfGlow 1.15s ease-in-out infinite}
+.ctrl button:disabled{opacity:.45;cursor:not-allowed}
+.side{padding-top:8px;min-width:0;width:100%}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,32px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 16px}
+.sub em{font-style:normal;color:var(--amber)}
+.stats{display:flex;border:1px solid #2b2f45;border-radius:4px;overflow:hidden;background:#111420;margin-bottom:12px}
+.stats div{flex:1;padding:11px 6px;text-align:center;border-right:1px solid #2b2f45;min-width:0}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:700 18px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.stats b.sm{font-size:13px;line-height:1.55}
+.stats span{font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.msg{min-height:44px;padding:11px 13px;margin-bottom:10px;border-radius:4px;background:#131826;border:1px solid #27304a;color:#c3cbdf;font-size:12.5px;line-height:1.7}
+.msg.flash{animation:flash .3s ease}
+@keyframes flash{0%{background:#2c3348}}
+.log{background:#0f1320;border:1px solid #1f2740;border-radius:4px;padding:8px 12px;min-height:66px;max-height:172px;overflow-y:auto;font:11px/1.95 var(--mono);color:#8e97b3}
+.log .row{display:flex;gap:10px}
+.log .n{color:#4f5878}
+.log .what{flex:1;color:#aeb7d0}
+.log .cost{color:var(--amber)}
+.log .cost.red{color:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .ledger{display:flex;margin:14px 0 12px;border:1px solid #2b3341;border-radius:3px;overflow:hidden}
+.card .ledger div{flex:1;padding:10px 6px;text-align:center;border-right:1px solid #2b3341;background:#10141b;min-width:0}
+.card .ledger div:last-child{border-right:0}
+.card .ledger b{display:block;font:700 15px/1.2 var(--mono);margin-bottom:4px;white-space:nowrap}
+.card .ledger span{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.card .frag{display:inline-block;margin:8px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;gap:22px;margin-top:44px}
+  .side{max-width:360px}
+  .stage{max-width:360px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.090 / ELEVATOR-DISPATCH</span>
+
+<div class="wrap">
+  <div class="stage">
+    <div class="adbar"><span>广告</span> 电梯调度 · 单人值班 · 送到即好评</div>
+    <div class="bldg" id="bldg" data-floor="1" data-phase="idle" data-carrying="" data-done="0">
+      <div class="fl" data-floor="6"><div class="shaft" data-f="6"></div><div class="room"><span class="fno">6F</span><div class="spot" data-f="6"></div></div></div>
+      <div class="fl" data-floor="5"><div class="shaft" data-f="5"></div><div class="room"><span class="fno">5F</span><div class="spot" data-f="5"></div></div></div>
+      <div class="fl" data-floor="4"><div class="shaft" data-f="4"></div><div class="room"><span class="fno">4F</span><div class="spot" data-f="4"></div></div></div>
+      <div class="fl" data-floor="3"><div class="shaft" data-f="3"></div><div class="room"><span class="fno">3F</span><div class="spot" data-f="3"></div></div></div>
+      <div class="fl" data-floor="2"><div class="shaft" data-f="2"></div><div class="room"><span class="fno">2F</span><div class="spot" data-f="2"></div></div></div>
+      <div class="fl" data-floor="1"><div class="shaft" data-f="1"></div><div class="room"><span class="fno">1F</span><div class="spot" data-f="1"></div></div></div>
+    </div>
+    <div class="ctrl">
+      <button id="up" type="button">▲ 上行</button>
+      <button id="open" type="button">开 门</button>
+      <button id="down" type="button">▼ 下行</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <h1>电梯调度</h1>
+    <p class="sub">一栋 6 层小楼，只有你一个值班员。用 ▲ ▼ 把电梯开到乘客那层，按「开门」接人，再送到目的层开门。<br>送完五单就下班。<em>第六位乘客自己上来了</em>，它没报楼层。</p>
+    <div class="stats">
+      <div><b id="floorNow">1F</b><span>电梯所在</span></div>
+      <div><b id="done">0</b><span>已送达（共 5）</span></div>
+      <div><b id="riding" class="sm">空梯</b><span>电梯里</span></div>
+    </div>
+    <div class="msg" id="msg">电梯在 1 楼。1 楼有人等，要去 4 楼。按「开门」接他。</div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 090 · 异常已确认</div>
+    <h2>你在的这层，就是你要去的层。</h2>
+    <p>五单，五位乘客，一层一层都送到了。电梯停在 6 楼，轿厢里只剩下你。</p>
+    <p>这时门边站了第六位乘客。它不报楼层，只抬起手指了指你，又指了指电梯的地板：「按你自己那层。」</p>
+    <p>你把面板从 1 看到 6，每一层都亮过，没有一层叫「你」。然后你低头看了看脚下——你一直站在你要去的那一层。</p>
+    <div class="ledger">
+      <div><b>5 位</b><span>已送达</span></div>
+      <div><b>6F</b><span>电梯停靠</span></div>
+      <div><b>1 层</b><span>你自己那层</span></div>
+    </div>
+    <span class="frag">FRAG-90 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再值一班</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PAX = [
+    { name: '赶时间的上班族', emoji: '🧍', from: 1, to: 4 },
+    { name: '抱着三个快递的人', emoji: '🧑‍💼', from: 2, to: 5 },
+    { name: '拎着两袋菜的奶奶', emoji: '👵', from: 4, to: 1 },
+    { name: '背书包的学生', emoji: '🧑‍🎓', from: 6, to: 3 },
+    { name: '拎工具箱的师傅', emoji: '🧑‍🔧', from: 3, to: 6 }
+  ];
+  var floor = 1, orderIdx = 0, done = 0, carrying = null, pax = null;
+  var doorOpen = false, busy = false, phase = 'idle', ended = false;
+  var car = null, rider = null, carDest = null;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+
+  function setMsg(t) {
+    var m = $('msg');
+    m.textContent = t;
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+  }
+
+  function addLog(what, tag, cls) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    var a = document.createElement('span'); a.className = 'n'; a.textContent = String($('log').children.length + 1).padStart(2, '0');
+    var b = document.createElement('span'); b.className = 'what'; b.textContent = what;
+    var c = document.createElement('span'); c.className = 'cost' + (cls ? ' ' + cls : ''); c.textContent = tag;
+    row.appendChild(a); row.appendChild(b); row.appendChild(c);
+    $('log').appendChild(row);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  function build() {
+    car = document.createElement('div');
+    car.className = 'car';
+    car.id = 'car';
+    rider = document.createElement('span');
+    rider.className = 'rider';
+    rider.id = 'rider';
+    carDest = document.createElement('span');
+    carDest.className = 'cdest';
+    carDest.id = 'carDest';
+    car.appendChild(rider);
+    car.appendChild(carDest);
+  }
+
+  function sync() {
+    for (var f = 1; f <= 6; f++) {
+      var row = document.querySelector('.fl[data-floor="' + f + '"]');
+      var spot = document.querySelector('.spot[data-f="' + f + '"]');
+      row.classList.toggle('cur', f === floor);
+      spot.innerHTML = '';
+    }
+    document.querySelector('.shaft[data-f="' + floor + '"]').appendChild(car);
+    car.classList.toggle('open', doorOpen);
+    rider.textContent = carrying ? carrying.emoji : '';
+    carDest.textContent = carrying ? ('→ ' + carrying.to + 'F') : (phase === 'self' ? '只剩你' : '空梯');
+    if (pax) {
+      var spot2 = document.querySelector('.spot[data-f="' + pax.from + '"]');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      if (pax.self) {
+        btn.className = 'pax self';
+        btn.id = 'self';
+        btn.dataset.dest = 'self';
+        btn.innerHTML = '<span class="emo">' + pax.emoji + '</span><span class="want">按你自己那层</span>';
+      } else {
+        btn.className = 'pax';
+        btn.id = 'pax';
+        btn.dataset.dest = String(pax.to);
+        btn.innerHTML = '<span class="emo">' + pax.emoji + '</span><span>' + pax.name + '</span><span class="want">→ ' + pax.to + 'F</span>';
+      }
+      btn.addEventListener('click', paxClick);
+      spot2.appendChild(btn);
+    }
+    var bldg = $('bldg');
+    bldg.dataset.floor = String(floor);
+    bldg.dataset.phase = phase;
+    bldg.dataset.carrying = carrying ? String(carrying.to) : '';
+    bldg.dataset.done = String(done);
+    $('floorNow').textContent = floor + 'F';
+    $('done').textContent = String(done);
+    $('riding').textContent = carrying ? ('→ ' + carrying.to + 'F') : (phase === 'self' ? '只剩你' : '空梯');
+    var lock = busy || doorOpen;
+    $('up').disabled = lock;
+    $('down').disabled = lock;
+    $('open').disabled = lock;
+    $('open').classList.toggle('self', phase === 'self' && !ended);
+  }
+
+  function move(d) {
+    if (ended || busy || doorOpen) return;
+    var nf = floor + d;
+    if (nf < 1) { setMsg('已经在一楼了。再往下只有地下室，不在排班表上。'); return; }
+    if (nf > 6) { setMsg('已经是 6 楼了。再往上只有天台，风很大。'); return; }
+    floor = nf;
+    busy = true;
+    sync();
+    beep(300, 0.05, 'square', 0.022);
+    setMsg('电梯' + (d > 0 ? '上行' : '下行') + '…… ' + floor + ' 楼。');
+    setTimeout(function () {
+      busy = false;
+      sync();
+      if (phase === 'self') {
+        if (pax && pax.from === floor) setMsg('叮。' + floor + ' 楼到了。它站在门外，又说了一遍：「按你自己那层。」');
+        else setMsg('叮。' + floor + ' 楼到了。它还在 ' + (pax ? pax.from : floor) + ' 楼等你。');
+      } else if (pax && pax.from === floor) {
+        setMsg('叮。' + floor + ' 楼到了。有人在等——按「开门」接他。');
+      } else if (carrying) {
+        if (floor === carrying.to) setMsg('叮。' + floor + ' 楼到了。' + carrying.name + '要去的正是这一层——按「开门」。');
+        else setMsg('叮。' + floor + ' 楼到了。' + carrying.name + '要去的 ' + carrying.to + ' 楼还没到。');
+      } else {
+        setMsg('叮。' + floor + ' 楼到了。这一层没人等。');
+      }
+    }, 300);
+  }
+
+  function open() {
+    if (ended || busy || doorOpen) return;
+    if (phase === 'self') { finishSelf(); return; }
+    if (carrying) {
+      if (floor === carrying.to) {
+        doorOpen = true; busy = true; sync();
+        beep(720, 0.1, 'triangle', 0.04);
+        setMsg('叮——' + floor + ' 楼到了，门开了。' + carrying.name + '走了出去。');
+        setTimeout(function () {
+          if (ended) return;
+          carrying = null;
+          done++;
+          doorOpen = false;
+          busy = false;
+          if (done >= 5) {
+            spawnSelf();
+          } else {
+            orderIdx++;
+            pax = PAX[orderIdx];
+            sync();
+            setMsg('已送达 ' + done + ' / 5。' + pax.from + ' 楼有人按了电梯——去 ' + pax.from + ' 楼接第 ' + (done + 1) + ' 位乘客，他要去 ' + pax.to + ' 楼。');
+          }
+        }, 700);
+      } else {
+        doorOpen = true; busy = true; sync();
+        setMsg('门开了。这一层没人等，也不是 ' + carrying.to + ' 楼。' + carrying.name + '往里缩了缩。');
+        setTimeout(function () { doorOpen = false; busy = false; sync(); }, 450);
+      }
+      return;
+    }
+    if (pax && pax.from === floor) {
+      doorOpen = true; busy = true;
+      carrying = pax;
+      pax = null;
+      sync();
+      beep(640, 0.09, 'triangle', 0.035);
+      setMsg('门开了。' + carrying.name + '走了进来，按下了 ' + carrying.to + ' 楼。开去 ' + carrying.to + ' 楼，再按一次「开门」。');
+      addLog('接到 ' + carrying.name, '→ ' + carrying.to + 'F');
+      setTimeout(function () { doorOpen = false; busy = false; sync(); }, 520);
+    } else {
+      doorOpen = true; busy = true; sync();
+      setMsg('门开了。这一层空荡荡的，只有声控灯亮了一下。');
+      setTimeout(function () { doorOpen = false; busy = false; sync(); }, 420);
+    }
+  }
+
+  function spawnSelf() {
+    phase = 'self';
+    pax = { name: '第 6 位乘客', emoji: '🧍', from: floor, to: null, self: true };
+    sync();
+    setMsg('五位乘客都送到了。电梯里只剩下你。这时，这一层门边站了一个人，指了指你脚下的地板：「按你自己那层。」');
+    addLog('第 6 位乘客：按你自己那层', '？', 'red');
+    beep(200, 0.26, 'sine', 0.04);
+  }
+
+  function finishSelf() {
+    if (ended || phase !== 'self') return;
+    phase = 'ending';
+    ended = true;
+    busy = true;
+    doorOpen = true;
+    sync();
+    setMsg('门开了。第 6 位乘客没有进来，只是指了指你，又指了指电梯的地板。');
+    beep(240, 0.3, 'sine', 0.045);
+    addLog('第 6 位乘客 · 送到了', '你自己');
+    setTimeout(function () {
+      phase = 'ended';
+      sync();
+      unlockFrag();
+      $('overlay').classList.add('on');
+    }, 900);
+  }
+
+  function paxClick() {
+    if (ended) return;
+    if (phase === 'self') { finishSelf(); return; }
+    if (!pax) return;
+    if (busy) return;
+    if (pax.from === floor) setMsg('人就在这一层。按「开门」让他进来。');
+    else setMsg(pax.name + '在 ' + pax.from + ' 楼等，要去 ' + pax.to + ' 楼。先把电梯开过去。');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-90') < 0) { a.push('FRAG-90'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  $('up').addEventListener('click', function () { move(1); });
+  $('down').addEventListener('click', function () { move(-1); });
+  $('open').addEventListener('click', open);
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  build();
+  pax = PAX[0];
+  sync();
+})();
+</script>
+</body>
+</html>

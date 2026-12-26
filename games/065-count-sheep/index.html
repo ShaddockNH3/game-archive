@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数羊 · 档案 065</title>
+<style>
+:root{--ink:#0b0d11;--line:#232a35;--bone:#ebe4d3;--dim:#8b92a1;--red:#d94b43;--amber:#e2ae52;--green:#63d69c;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 500px at 30% 0%,#141b30,#0b0d11 70%);color:var(--bone);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:54px 14px 34px;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.back{position:fixed;left:16px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none;z-index:20}
+.back:hover{color:var(--amber)}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 var(--mono);letter-spacing:.14em;color:#5d6473;z-index:20}
+.wrap{max-width:680px;margin:0 auto}
+h1{margin:12px 0 8px;font-size:clamp(22px,5vw,30px);letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;line-height:1.8;margin:0 0 16px}
+.sub em{font-style:normal;color:var(--amber)}
+.hud{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#10131a;margin-bottom:12px}
+.hud div{flex:1;padding:10px 6px;text-align:center;border-right:1px solid var(--line)}
+.hud div:last-child{border-right:0}
+.hud b{display:block;font:700 19px/1.2 var(--mono);margin-bottom:4px;color:var(--green)}
+.hud div:nth-child(2) b{color:var(--amber)}
+.hud div:nth-child(3) b{color:#9db0cc}
+.hud span{font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.stage{position:relative;height:310px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#0c1324 0%,#131c33 52%,#16241f 52.2%,#0e1613 100%);box-shadow:inset 0 0 44px rgba(0,0,0,.6);transition:box-shadow .5s}
+.stage.reversed{box-shadow:inset 0 0 0 1px rgba(217,75,67,.5),inset 0 0 90px rgba(217,75,67,.22)}
+.stars{position:absolute;inset:0 0 48% 0;background-image:radial-gradient(rgba(235,228,211,.6) 1px,transparent 1.4px),radial-gradient(rgba(235,228,211,.35) 1px,transparent 1.4px),radial-gradient(rgba(235,228,211,.22) 1px,transparent 1.4px);background-size:120px 70px,170px 90px,90px 50px;background-position:12px 10px,50px 26px,70px 6px;pointer-events:none}
+.moon{position:absolute;right:26px;top:16px;font-size:30px;line-height:1;filter:drop-shadow(0 0 16px rgba(240,220,160,.55));pointer-events:none}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#182a21,#0d1713);border-top:1px solid #26382e;z-index:1}
+.hill{position:absolute;left:44%;right:-12%;bottom:32px;height:130px;z-index:1;pointer-events:none;background:radial-gradient(ellipse 62% 100% at 58% 100%,#1a2c22 0 68%,rgba(26,44,34,0) 69.5%)}
+.fence{position:absolute;left:46%;bottom:32px;width:120px;height:74px;transform:translateX(-50%);z-index:4;pointer-events:none}
+.fence::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#7a5c3d 0 10px,#57402a 10px 11px,transparent 11px 26px);border-radius:2px 2px 0 0}
+.fence i{position:absolute;left:-7px;right:-7px;height:8px;border-radius:2px;background:linear-gradient(180deg,#94714a,#5a4229);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.fence i:nth-child(1){top:12px}
+.fence i:nth-child(2){top:42px}
+.sheep{position:absolute;left:0;font-size:30px;line-height:1;z-index:3;pointer-events:none;will-change:transform;animation:hopX 1.15s cubic-bezier(.3,.1,.45,1) forwards}
+.sheep .bob{display:block;animation:hopY 1.15s cubic-bezier(.35,0,.5,1) forwards;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.sheep.look{z-index:6}
+.sheep.look.leave{animation:lookLeave .95s cubic-bezier(.4,0,.3,1) forwards}
+.sheep.turned .bob{filter:drop-shadow(0 0 10px rgba(226,174,82,.85)) drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.sheep.stare .bob{filter:drop-shadow(0 0 6px rgba(217,75,67,.55)) drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+@keyframes hopX{to{transform:translateX(var(--x1))}}
+@keyframes lookLeave{from{transform:translateX(var(--x1))}to{transform:translateX(var(--x1)) translate(var(--ldx),var(--ldy))}}
+@keyframes hopY{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(calc(-1 * var(--up) - var(--arc))) rotate(-9deg)}100%{transform:translateY(calc(-1 * var(--up))) rotate(0)}}
+.bubble{position:absolute;left:50%;bottom:calc(var(--up,0px) + 44px);transform:translateX(-50%) scale(.55);transform-origin:50% 100%;opacity:0;transition:transform .26s cubic-bezier(.2,1.5,.4,1),opacity .2s;background:#f4ebd4;color:#1c170f;font:700 12px/1.4 "PingFang SC","Hiragino Sans GB",sans-serif;padding:6px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.55);z-index:9;pointer-events:none}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#f4ebd4;transform:rotate(45deg);border-radius:2px}
+.sheep.turned .bubble{opacity:1;transform:translateX(-50%) scale(1)}
+.revnote{display:none;position:absolute;left:50%;top:20px;transform:translateX(-50%);text-align:center;z-index:8;padding:8px 16px;border-radius:5px;background:rgba(11,13,17,.82);border:1px solid rgba(217,75,67,.5);white-space:nowrap}
+.stage.reversed .revnote{display:block;animation:capIn .6s ease}
+.revnote b{display:block;font-size:14px;letter-spacing:.1em;color:#f0b3ad}
+.revnote small{display:block;margin-top:5px;font:600 10px/1 var(--mono);letter-spacing:.12em;color:#c98a84}
+@keyframes capIn{from{opacity:0;letter-spacing:.6em}}
+.ctrl{display:flex;gap:10px;margin-top:12px}
+.ctrl button{flex:1;font:inherit;cursor:pointer;border-radius:6px;padding:15px 10px;min-height:50px}
+#count{font-size:17px;font-weight:800;letter-spacing:.24em;color:#221607;border:1px solid #e3aa4a;background:linear-gradient(180deg,#f0b95b,#cf8f2f);box-shadow:0 4px 0 #8a5c1a,0 10px 18px rgba(0,0,0,.4)}
+#count:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5c1a}
+#endBtn{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--bone);border:1px solid #6b3a36;background:linear-gradient(180deg,#3a2224,#241517);box-shadow:0 4px 0 #170d0e,0 10px 18px rgba(0,0,0,.4)}
+#endBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #170d0e}
+.ctrl button[hidden]{display:none}
+.msg{margin-top:12px;padding:11px 13px;border-radius:5px;background:#11151d;border:1px solid var(--line);color:#c3cbdf;font-size:12.5px;line-height:1.7;min-height:46px}
+.msg.flash{animation:flash .3s ease}
+@keyframes flash{0%{background:#1d2740}}
+.ghost{display:block;margin:10px auto 0;padding:9px 16px;min-height:36px;border:1px solid #2b3342;border-radius:4px;background:#141922;color:var(--dim);font:inherit;font-size:12px;cursor:pointer}
+.ghost:hover{color:var(--bone);border-color:#3b4558}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(92vw,470px);background:linear-gradient(180deg,#181d27,#10141b);border:1px solid #2b3341;border-radius:4px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto}
+.card .cno{font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green)}
+.card h2{margin:13px 0 10px;font-size:24px;letter-spacing:.04em}
+.card p{margin:0 0 9px;color:#a7aebd;font-size:13.5px;line-height:1.85}
+.card .ledger{display:flex;margin:14px 0 12px;border:1px solid #2b3341;border-radius:3px;overflow:hidden}
+.card .ledger div{flex:1;padding:10px 8px;text-align:center;border-right:1px solid #2b3341;background:#10141b}
+.card .ledger div:last-child{border-right:0}
+.card .ledger b{display:block;font:700 16px/1.2 var(--mono);margin-bottom:4px}
+.card .ledger span{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.card .frag{display:inline-block;margin:8px 0 18px;font:11px/1 var(--mono);letter-spacing:.12em;color:var(--green);border:1px solid rgba(99,214,156,.4);padding:6px 9px;border-radius:2px}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1;min-width:120px;padding:11px 12px;border:1px solid #343d4d;background:#1b222d;color:var(--bone);border-radius:3px;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.card .acts a.primary{background:#c98f31;border-color:#c98f31;color:#211607;font-weight:700}
+@media (max-width:560px){
+  .stage{height:290px}
+  .sheep{font-size:25px}
+  .bubble{font-size:11px;padding:5px 8px}
+  .revnote{padding:7px 11px}
+  .revnote b{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.065 / COUNT-SHEEP</span>
+
+<main class="wrap">
+  <h1>数羊</h1>
+  <p class="sub">睡不着，就一只一只数。点「数一只」，一只羊翻过栅栏；<em>数到第十只的时候，留意它有没有跳过去</em>。</p>
+
+  <div class="hud">
+    <div><b id="cnt">0/20</b><span>已数的羊</span></div>
+    <div><b id="flock">0 只</b><span>栅栏那边</span></div>
+    <div><b id="sleep">0%</b><span>睡意</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="stars"></div>
+    <div class="moon">🌙</div>
+    <div class="hill"></div>
+    <div class="ground"></div>
+    <div class="fence" id="fence"><i></i><i></i></div>
+    <div class="pen" id="pen"></div>
+    <div class="revnote" id="revnote"><b>现在，换我们数你。</b><small>一只羊 · 两只羊 · 三只羊 · 你</small></div>
+  </div>
+
+  <div class="ctrl">
+    <button id="count" type="button">数一只</button>
+    <button id="endBtn" type="button" hidden>继续装睡 →</button>
+  </div>
+
+  <div class="msg" id="msg">第一只还站在栅栏这边。点「数一只」，让它跳过去。</div>
+  <button class="ghost" id="reset" type="button">翻个身，重新数</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 065 · 异常已确认</div>
+    <h2>现在，换我们数你了。</h2>
+    <p>前十只都很听话。第十只停在栅栏上，回头对你说：「你都数到我了。」你以为是困出来的错觉，翻了个身，继续数。</p>
+    <p>第二十只没有跳。它和第十只换了位置——不，是所有的羊都一齐转了过来，一只、两只、三只，数得很慢、很有耐心，跟你刚才一模一样。</p>
+    <p>你躺在床上，听见栅栏那边传来下一个数。二十一。那是你的编号。</p>
+    <div class="ledger">
+      <div><b id="ovCount">20 只</b><span>你数的羊</span></div>
+      <div><b>第 10 只</b><span>回过头的那只</span></div>
+      <div><b id="ovSleep">100%</b><span>睡意</span></div>
+    </div>
+    <span class="frag">FRAG-65 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再数一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), pen = $('pen');
+  var TOTAL = 20, HOP = 1150;
+  var W = stage.clientWidth;
+  var FX = Math.round(W * 0.46);
+  var BASE_Y = 34, FENCE_TOP = 106;
+  var SLOT_Y = [40, 64, 88, 112];
+  var COLN = 5;
+  var COL0 = FX + 48;
+  var COL_STEP = Math.max(26, (W - 26 - COL0) / (COLN - 1));
+
+  var count = 0, lookSheep = null, ended = false;
+
+  function beep(freq, dur, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.06));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (dur || 0.06));
+    } catch (e) {}
+  }
+
+  function msg(t) {
+    var m = $('msg');
+    m.textContent = t;
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+  }
+
+  function unlockFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-65') < 0) { a.push('FRAG-65'); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    unlockFrag();
+    $('ovCount').textContent = count + ' 只';
+    $('ovSleep').textContent = Math.min(100, count * 5) + '%';
+    $('overlay').classList.add('on');
+  }
+
+  function updateHud() {
+    $('cnt').textContent = count + '/' + TOTAL;
+    $('flock').textContent = (count - (lookSheep ? 1 : 0)) + ' 只';
+    $('sleep').textContent = Math.min(100, count * 5) + '%';
+  }
+
+  function slotX(slot) { return Math.round(COL0 + (slot % COLN) * COL_STEP - 15); }
+  function slotY(slot) { return SLOT_Y[Math.floor(slot / COLN)]; }
+
+  function makeSheep(k, opts) {
+    var el = document.createElement('span');
+    el.className = 'sheep' + (opts.look ? ' look' : '');
+    el.id = 'sheep' + k;
+    var x0 = Math.round(W * 0.05 + ((k * 5) % 3) * 16);
+    var x1, up, arc, y0;
+    if (opts.look) {
+      y0 = BASE_Y;
+      x1 = FX - 15;
+      up = FENCE_TOP - BASE_Y;
+      arc = 0;
+    } else {
+      y0 = BASE_Y + ((k * 3) % 2) * 4;
+      x1 = slotX(opts.slot);
+      up = (slotY(opts.slot) - BASE_Y) - ((k * 3) % 2) * 4;
+      arc = 86;
+    }
+    el.style.setProperty('--x0', x0 + 'px');
+    el.style.setProperty('--x1', x1 + 'px');
+    el.style.setProperty('--up', up + 'px');
+    el.style.setProperty('--arc', arc + 'px');
+    el.style.bottom = y0 + 'px';
+    el.innerHTML = '<span class="bob">🐑</span>' + (opts.look ? '<span class="bubble">' + opts.bubble + '</span>' : '');
+    pen.appendChild(el);
+    return el;
+  }
+
+  function sendLookAway(ls, slot) {
+    ls.dataset.gone = '1';
+    ls.classList.remove('turned');
+    ls.style.setProperty('--ldx', (slotX(slot) - (FX - 15)) + 'px');
+    ls.style.setProperty('--ldy', (FENCE_TOP - slotY(slot)) + 'px');
+    ls.classList.add('leave');
+  }
+
+  function countOne() {
+    if (ended || count >= TOTAL) return;
+    count++;
+    if (lookSheep) {
+      var ls = lookSheep;
+      lookSheep = null;
+      sendLookAway(ls, count - 2);
+    }
+    beep(340 + count * 11, 0.05, 'sine', 0.03);
+    if (count === 10) {
+      var s10 = makeSheep(count, { look: true, bubble: '你都数到我了。' });
+      lookSheep = s10;
+      updateHud();
+      msg('第十只跳上栅栏……然后停住了。');
+      setTimeout(function () {
+        if (s10.dataset.gone) return;
+        s10.classList.add('turned');
+        msg('第十只没有跳过去。它停在栅栏上，回头看你：「你都数到我了。」');
+        beep(880, 0.12, 'triangle', 0.04);
+      }, HOP);
+      return;
+    }
+    if (count === TOTAL) {
+      var s20 = makeSheep(count, { look: true, bubble: '……下一个，数你。' });
+      lookSheep = s20;
+      updateHud();
+      msg('第二十只。它没有跳过去。');
+      setTimeout(function () {
+        if (s20.dataset.gone) return;
+        s20.classList.add('turned');
+        stage.classList.add('reversed');
+        var all = pen.querySelectorAll('.sheep');
+        for (var i = 0; i < all.length; i++) all[i].classList.add('stare');
+        $('count').hidden = true;
+        $('endBtn').hidden = false;
+        msg('栅栏那边的羊一只接一只转过来，全都看着你。睡意 100%，可你现在一点都不困。');
+        beep(660, 0.16, 'triangle', 0.04);
+      }, HOP);
+      return;
+    }
+    makeSheep(count, { slot: count - 1 });
+    updateHud();
+    if (count === 1) msg('第一只跳过去了。它落在栅栏那边，低头吃草。');
+    else if (count === 11) msg('第十一只跳过去了。刚才那只也跳下了栅栏，好像什么都没发生过。');
+    else if (count === 19) msg('第十九只。羊圈那边，好像比刚才挤了一点。');
+    else msg('第 ' + count + ' 只。它翻过栅栏，落在那边。');
+  }
+
+  $('count').addEventListener('click', countOne);
+  $('endBtn').addEventListener('click', finish);
+  $('reset').addEventListener('click', function () { location.reload(); });
+  $('again').addEventListener('click', function () { location.reload(); });
+  updateHud();
+})();
+</script>
+</body>
+</html>

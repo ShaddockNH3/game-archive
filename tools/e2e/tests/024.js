@@ -54,12 +54,17 @@ const chk = makeChk();
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     document.getElementById('grab').click();
     for (let k = 0; k < 120 && document.getElementById('grab').disabled; k++) await wait(5);
-    await wait(60);
+    // 纸盒的 .show 是在 requestAnimationFrame 里加的；计时器被压缩后 wait 不可靠，等几帧
     const pr = document.getElementById('prize');
+    let prizeShown = false;
+    for (let k = 0; k < 90; k++) {
+      if (!pr.hidden && pr.classList.contains('show')) { prizeShown = true; break; }
+      await new Promise((r) => requestAnimationFrame(() => r()));
+    }
     return {
       count: document.getElementById('count').textContent,
       spent: document.getElementById('spent').textContent,
-      prizeShown: !pr.hidden && pr.classList.contains('show'),
+      prizeShown,
       msg: document.getElementById('msg').textContent,
       lastLog: document.querySelector('#log .row:last-child .what').textContent
     };
