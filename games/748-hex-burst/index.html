@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="六边爆破">
+<meta name="ga:tagline" content="六边形格子有六个邻居，同色邻居凑够两个就整簇炸开；凑不够，它自己染成邻居的颜色。">
+<meta name="ga:category" content="puzzle">
+<title>六边爆破 · 档案 748</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#12131f;color:#e9ecff;font-family:"Futura","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(90,200,255,.18),transparent 56%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8b92c2;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7b82b2;font-size:11px;letter-spacing:1px}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#8fe3ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a3aad4}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.tag{background:#1c2038;border:1px solid #323962;border-radius:6px;padding:4px 11px;color:#c3c8e8}
+.tag b{color:#8fe3ff}
+#hive{padding:12px 8px;background:#171b30;border:1px solid #2b3258;border-radius:14px}
+.hrow{display:flex;gap:3px;margin-bottom:-6px}
+.hrow.shift{margin-left:9.5%}
+.hx{flex:1 1 0;aspect-ratio:1.12;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0c1024;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s;margin:2px 0}
+.hx:active{transform:scale(.92)}
+.hx.void{background:rgba(255,255,255,.04)!important;cursor:default;color:#2b3258;border:none}
+.hx.void:active{transform:none}
+.msg{min-height:20px;margin-top:16px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1c2038;border:1px solid #363d6c;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8b92c2}
+.card h2{margin:12px 0 8px;font-size:20px;color:#8fe3ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a3aad4}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #455093;color:#d3e3ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #363d6c;background:#262b4c;color:#e9ecff;text-decoration:none;cursor:pointer}
+.acts button{background:#8fe3ff;color:#0d1c2e;border-color:#8fe3ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.748 / HEX-BURST</div>
+<main>
+<h1>六边爆破</h1>
+<p class="tip">5×5 的六边形蜂格，每格最多六个邻居。点一格：如果它有至少两个同色的相邻格，这一格连同那些同色邻居一起炸掉；如果同色邻居不到两个，它自己会被染成周围最多的那种颜色。12 次点击内炸掉 14 格即通关。</p>
+<div class="hud">
+  <span class="tag">已炸 <b id="hClear">0</b>/14 格</span>
+  <span class="tag">剩余点击 <b id="hMove">12</b> 次</span>
+</div>
+<div id="hive"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 748 · 异常已确认</div>
+    <h2>蜂格炸掉了十四块，空位却排成了完整的六边形</h2>
+    <p>你盯着那些空位看，它们中间的缝正好连成一张网。网心是空的，可它周围那一圈颜色，全变成了同一种。</p>
+    <span class="frag">FRAG-748 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8f7a','#7fd9ff','#ffd166'];
+  var N=5, GOAL=14, MOVES=12;
+  var board, cleared, moves, ended;
+  var hive=document.getElementById('hive');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function neighbours(r,c){
+    var out=[];
+    function add(rr,cc){ if(rr>=0&&rr<N&&cc>=0&&cc<N) out.push(rr*N+cc); }
+    add(r,c-1); add(r,c+1);
+    if(r%2===0){ add(r-1,c-1); add(r-1,c); add(r+1,c-1); add(r+1,c); }
+    else { add(r-1,c); add(r-1,c+1); add(r+1,c); add(r+1,c+1); }
+    return out;
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; moves=MOVES; ended=false;
+    msg.textContent='凑够两个同色邻居就炸；不够就当变色龙。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var r=0;r<N;r++){
+      h+='<div class="hrow'+(r%2?' shift':'')+'">';
+      for(var c=0;c<N;c++){
+        var v=board[r*N+c];
+        if(v<0) h+='<div class="hx void"></div>';
+        else h+='<div class="hx" data-i="'+(r*N+c)+'" style="background:'+TONE[v]+'">·</div>';
+      }
+      h+='</div>';
+    }
+    hive.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function click(i){
+    if(ended||board[i]<0||moves<=0) return;
+    var v=board[i], r=Math.floor(i/N), c=i%N;
+    var same=[];
+    neighbours(r,c).forEach(function(j){ if(board[j]===v) same.push(j); });
+    moves--;
+    if(same.length>=2){
+      board[i]=-1;
+      same.forEach(function(j){ board[j]=-1; });
+      cleared+=1+same.length;
+      msg.textContent='凑够了 '+same.length+' 个同色邻居，整簇炸开！';
+    } else {
+      var tally={};
+      neighbours(r,c).forEach(function(j){ if(board[j]>=0) tally[board[j]]=(tally[board[j]]||0)+1; });
+      var best=-1, bestN=-1;
+      Object.keys(tally).forEach(function(k){ if(tally[k]>bestN){ bestN=tally[k]; best=Number(k); } });
+      if(best>=0 && best!==v){
+        board[i]=best;
+        msg.textContent='同色邻居不够，它被染成了邻居里最多的那种颜色。';
+      } else {
+        msg.textContent='同色邻居不够，周围的颜色也没变，这一下白点了。';
+      }
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='点击用完，蜂格还没炸够';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-748')===-1){ arr.push('FRAG-748'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  hive.addEventListener('click', function(ev){
+    var x=ev.target.closest('.hx[data-i]');
+    if(x) click(Number(x.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='蜂格炸掉了十四块，空位却排成了完整的六边形';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

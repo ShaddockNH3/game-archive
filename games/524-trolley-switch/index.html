@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>道岔 · 档案 524</title>
+<meta name="ga:title" content="道岔">
+<meta name="ga:tagline" content="车每趟都会准点到岔口，扳不扳，它都会开过去">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0d0c0b;color:#e9e2d4;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#948b7c;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#4f4940;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:24px;margin:0 0 8px;letter-spacing:.3em;color:#d9c48f}
+.sub{font-size:12.5px;color:#a39a89;margin:0 auto 10px;max-width:430px;line-height:1.85;text-align:left}
+.hud{font-size:12px;color:#d9c48f;margin:0 0 8px}
+canvas{width:100%;max-width:350px;display:block;margin:0 auto;background:#15130f;border:1px solid #332d22;border-radius:12px}
+.lever{display:block;margin:14px auto 0;width:min(100%,280px);height:52px;border-radius:10px;border:0;background:#b04a35;color:#fff4e6;font:700 16px/1 system-ui,"PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 4px 0 #6e2a1c}
+.lever:active{transform:translateY(2px);box-shadow:0 2px 0 #6e2a1c}
+.lever.diverted{background:#3f6f8a;box-shadow:0 4px 0 #234456}
+.msg{min-height:44px;margin:12px auto 0;max-width:350px;font-size:12px;color:#a39a89;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(6,5,4,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1a1611;border:1px solid #463c2c;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#d9c48f}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b3a892}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#e2a45c;border:1px solid #6b4f2a;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2c261c;color:#e9e2d4}
+.acts button{background:#d9c48f;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.524 / trolley-switch</span>
+<h1>道岔</h1>
+<p class="sub">五趟有轨电车会依次从左边驶来。每趟车到岔口之前，你可以点下面的按钮扳一次道岔：不扳走上面主线，扳了走下面支线。车过岔口之后再扳就来不及了。五趟车全部通过，这一班就结束。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="220"></canvas>
+<button class="lever" id="lever" type="button">扳 道 岔</button>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 524 · 异常已确认</div>
+    <h2>五趟车都过去了</h2>
+    <p>岔口后面没有站台，也没有人。只有一块牌子写着：本线今日运行正常。</p>
+    <span class="frag">FRAG-524 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-524',ROUNDS=5,W=340,H=220,SPEED=62,FORK=170;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var round=1,diverted=false,pulls=0,skips=0,taken=[];
+  var tx=10,tx0=0,passedFork=false,leg='main',phase='run',timer=null,ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  function upperY(x){return 132-(x-FORK)*0.62;}
+  function lowerY(x){return 132+(x-FORK)*0.56;}
+  function trackY(x){
+    if(x<=FORK)return 132;
+    if(leg==='low')return lowerY(x);
+    return upperY(x);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.lineWidth=3;ctx.strokeStyle='#5c5343';
+    ctx.beginPath();ctx.moveTo(8,132);ctx.lineTo(FORK,132);ctx.lineTo(332,upperY(332));ctx.stroke();
+    ctx.strokeStyle=diverted?'#6fa8c9':'#3a342a';
+    ctx.beginPath();ctx.moveTo(FORK,132);ctx.lineTo(332,lowerY(332));ctx.stroke();
+    // 枕木
+    ctx.strokeStyle='#2b251c';ctx.lineWidth=2;
+    for(var x=14;x<=330;x+=16){
+      if(x<FORK){ctx.beginPath();ctx.moveTo(x,126);ctx.lineTo(x,138);ctx.stroke();}
+      else{
+        var yu=upperY(x),yl=lowerY(x);
+        ctx.beginPath();ctx.moveTo(x,yu-6);ctx.lineTo(x,yu+6);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x,yl-6);ctx.lineTo(x,yl+6);ctx.stroke();
+      }
+    }
+    // 道岔指示
+    ctx.beginPath();ctx.arc(FORK,132,7,0,Math.PI*2);
+    ctx.fillStyle=diverted?'#6fa8c9':'#8a7d63';ctx.fill();
+    // 上面五人 / 下面一人（静止的小点）
+    ctx.fillStyle='#c9bda5';
+    for(var k=0;k<5;k++){drawFig(246+k*15,upperY(246+k*15)-13,'#c9bda5');}
+    drawFig(270,lowerY(270)-13,'#c9bda5');
+    // 电车
+    var y=trackY(tx);
+    ctx.fillStyle='#d9c48f';ctx.fillRect(tx-13,y-11,26,16);
+    ctx.fillStyle='#8a6b32';ctx.fillRect(tx-13,y+5,26,3);
+    ctx.fillStyle='#2b251c';ctx.fillRect(tx-8,y-8,7,6);ctx.fillRect(tx+2,y-8,7,6);
+    ctx.beginPath();ctx.arc(tx-7,y+9,2.5,0,Math.PI*2);ctx.arc(tx+7,y+9,2.5,0,Math.PI*2);ctx.fill();
+    document.getElementById('hud').textContent='第 '+Math.min(round,ROUNDS)+' / '+ROUNDS+' 趟　已扳 '+pulls+' 次　没扳 '+skips+' 次';
+  }
+  function drawFig(x,y,col){
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-4,2.6,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(x-1.2,y-1,2.4,7);
+  }
+  function startRound(){
+    tx=10;tx0=10;passedFork=false;leg='main';diverted=false;phase='run';
+    document.getElementById('lever').className='lever';
+    document.getElementById('lever').textContent='扳 道 岔';
+  }
+  function step(){
+    if(ended)return;
+    if(phase==='run'){
+      tx+=SPEED*0.04;
+      if(!passedFork&&tx>=FORK){passedFork=true;leg=diverted?'low':'main';}
+      if(tx>=330){
+        phase='end';tx=330;
+        if(leg==='low'){pulls++;taken.push('低');say('第 '+round+' 趟走了下面支线。');}
+        else{skips++;taken.push('高');say('第 '+round+' 趟走了上面主线。');}
+        draw();
+        if(round>=ROUNDS){
+          ended=true;clearInterval(timer);
+          var h2=document.querySelector('#overlay h2'),p=document.querySelector('#overlay p');
+          if(pulls===0){h2.textContent='五趟车，没有一趟拐弯';p.textContent='你一次也没有碰那根拉杆。道岔自己保持着原来的方向，五趟车像五张叠好的旧照片，从同一条轨道上开了过去。';}
+          else if(skips===0){h2.textContent='五趟车，没有一趟直行';p.textContent='你扳了五次。最后一次松手的时候，拉杆留在了另一边——它比你更清楚下一趟车该往哪儿走。';}
+          else{h2.textContent='五趟车都过去了';p.textContent='你扳了 '+pulls+' 次，没扳 '+skips+' 次。两条轨道最后并回了同一条，就像它们从来没有分开过。';}
+          finish();return;
+        }
+        round++;
+        setTimeout(function(){if(!ended){startRound();say('下一趟车进站了。');}},900);
+      }
+      draw();
+    }else draw();
+  }
+  function toggle(){
+    if(ended||phase!=='run')return;
+    if(passedFork){say('车已经过了岔口，这一趟来不及了。');return;}
+    diverted=!diverted;
+    document.getElementById('lever').className='lever'+(diverted?' diverted':'');
+    document.getElementById('lever').textContent=diverted?'松开道岔（走上面）':'扳 道 岔';
+    say(diverted?'道岔扳过去了，车会走下面支线。':'道岔松回来了，车会走上面主线。');
+    draw();
+  }
+  function finish(){
+    ended=true;clearInterval(timer);
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('lever').addEventListener('click',toggle);
+  document.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();}});
+  startRound();draw();
+  say('五趟车，每一趟都由你决定走哪条线。没有标准答案。');
+  timer=setInterval(step,40);
+})();
+</script>
+</body>
+</html>

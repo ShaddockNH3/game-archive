@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="打水漂">
+<meta name="ga:tagline" content="石片擦着水面跳，每跳一下都要还一点速度。入水角二十度最划算，偏一点都不行。">
+<meta name="ga:category" content="classic">
+<title>打水漂 · 档案 336</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#07161d;color:#e8f4fa;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#12384a,#07161d 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8ab0c2;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f7285;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.18em;color:#8fe0ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a8c6d6}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c4dbe8;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #1f4a60;background:#07151d;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.ctrl{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a8c6d6}
+.ctrl output{color:#ffd67a;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd67a}
+#throw{grid-column:1/-1;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#9fe0ff,#2f8ec4);color:#04202e;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.3em;cursor:pointer;box-shadow:0 5px 0 #14506e}
+#throw:active{transform:translateY(3px);box-shadow:0 2px 0 #14506e}
+#throw:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e2836;border:1px solid #23546b;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a91a5}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fe0ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9d5e2}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f7686;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #23546b;background:#143646;color:#e8f4fa;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fe0ff;border-color:#8fe0ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.336 / stone-skipping-pond</span>
+<main>
+  <h1>打水漂</h1>
+  <p class="rule">石片从岸边（30, 284）出手，落水后每擦一次水面就反弹：<b>入水角 φ 越接近 20° 越划算</b>（恢复系数 e = 0.75·e^(−((φ−20°)/12°)²)），反弹时竖直速度乘 e、水平速度乘 0.72 + 0.10e。调「出手速度 v₀」和「出手角 θ」，让石片停在浮圈里（±14 px），并且至少漂够规定的次数。三处浮圈全中即过关；6 颗石片全用完成绩作废，重新捡石片。</p>
+  <div class="hud"><span>浮圈 <b id="rd">1</b>/3</span><span>目标 <b id="tx">215</b> px</span><span>至少漂 <b id="ts">2</b> 下</span><span>石片 <b id="stones">6</b> 颗</span></div>
+  <div id="msg">第一处浮圈在 215 px 外，至少漂 2 下。先试一个中等的速度和 10° 左右的角度。</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <div class="ctrl">
+    <label>出手速度 v₀ <output id="vOut">300</output><input id="v" type="range" min="180" max="420" step="5" value="300"></label>
+    <label>出手角 θ <output id="aOut">10°</output><input id="a" type="range" min="2" max="22" step="1" value="10"></label>
+    <button id="throw" type="button">出 手</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 336 · 异常已确认</div>
+    <h2>三处浮圈，石子都停在了圈心。</h2>
+    <p>你慢慢摸出来了：出手太平，第一下就飞出去；出手太陡，第一下就沉。二十度左右入水，石片才肯多跳几下。</p>
+    <p>最后一颗石片沉下去之前，在水面上点了三下——三下正好落在三个圈里。你盯着水面看了很久，总觉得它不是被扔出去的，是被水数着步子接过去的。</p>
+    <span class="frag">FRAG-336 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, G = 420, WY = 300, SX = 30, SY = 284, TOL = 14, STONES = 6, OPT = 20, SIG = 12;
+  var TARGETS = [{ x: 215, skips: 2 }, { x: 270, skips: 3 }, { x: 300, skips: 3 }];
+  var rd = 0, v0 = 300, ang = 10, stones = STONES, done = false, locked = false, flashBad = 0, flashGood = 0, ghosts = [];
+  var msgEl = $('msg'), vEl = $('v'), aEl = $('a'), vOut = $('vOut'), aOut = $('aOut'), btn = $('throw');
+  var sim = null, last = 0, tt = 0, phase = 'aim', simT = 0, replays = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return TARGETS[rd]; }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('tx').textContent = cur().x; $('ts').textContent = cur().skips;
+    $('stones').textContent = stones; vOut.textContent = v0; aOut.textContent = ang + '°';
+  }
+
+  function runSim() {
+    var th = ang * Math.PI / 180;
+    var x = SX, y = SY, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th);
+    var hops = [], skips = 0, guard = 0, t = 0, dt = 1 / 120, events = [{ type: 'launch', x: x, y: y, t: 0 }];
+    var frameDt = 1 / 60, acc = 0;
+    // record per-frame positions for the animation
+    var frames = [{ x: x, y: y }];
+    var landT = 0;
+    while (guard++ < 3000 && x < W + 30) {
+      vy += G * dt; x += vx * dt; y += vy * dt; t += dt; acc += dt;
+      if (acc >= frameDt) { frames.push({ x: x, y: y }); acc = 0; }
+      if (y >= WY && vy > 0) {
+        y = WY;
+        var phi = Math.atan2(vy, vx) * 180 / Math.PI;
+        var e = 0.75 * Math.exp(-Math.pow((phi - OPT) / SIG, 2));
+        skips++;
+        hops.push({ x: x, e: e, phi: phi, t: t });
+        events.push({ type: 'skip', x: x, t: t, e: e, phi: phi });
+        if (e < 0.22 || skips > 16 || vx < 35) { landT = t; break; }
+        vy = -e * vy;
+        vx = vx * (0.72 + 0.10 * e);
+      }
+    }
+    frames.push({ x: x, y: y });
+    return { frames: frames, hops: hops, skips: skips, stopX: x, t: t };
+  }
+
+  function throwStone() {
+    if (phase !== 'aim' || locked || done) return;
+    if (stones <= 0) { say('石片用完了。岸边又捡回 6 颗，三处浮圈重新来。', true); stones = STONES; rd = 0; refresh(); return; }
+    stones--; refresh();
+    sim = runSim(); simT = 0; phase = 'fly'; btn.disabled = true; replays = 0;
+    say('石片出手：v₀ = ' + v0 + '，θ = ' + ang + '°……');
+  }
+
+  function judge() {
+    var tg = cur();
+    ghosts.push(sim.frames); if (ghosts.length > 2) ghosts.shift();
+    var d = sim.stopX - tg.x, ok = Math.abs(d) <= TOL && sim.skips >= tg.skips;
+    phase = 'aim'; btn.disabled = false;
+    if (ok) {
+      flashGood = 1;
+      say('正中浮圈！漂了 ' + sim.skips + ' 下，停在 ' + sim.stopX.toFixed(0) + ' px（目标 ' + tg.x + ' ±' + TOL + '）。');
+      if (rd >= TARGETS.length - 1) { phase = 'done'; locked = true; done = true; finish(); return; }
+      locked = true;
+      setTimeout(function () {
+        rd++; locked = false; refresh();
+        say('第 ' + (rd + 1) + ' 处浮圈：' + cur().x + ' px 外，至少漂 ' + cur().skips + ' 下。');
+      }, 1100);
+    } else {
+      flashBad = 1;
+      var why = [];
+      if (sim.skips < tg.skips) why.push('只漂了 ' + sim.skips + ' 下（要 ' + tg.skips + ' 下）');
+      if (d < -TOL) why.push('停在 ' + sim.stopX.toFixed(0) + '，短了 ' + (-d).toFixed(0) + ' px');
+      if (d > TOL) why.push('停在 ' + sim.stopX.toFixed(0) + '，远了 ' + d.toFixed(0) + ' px');
+      say('没进圈：' + why.join('，') + '。漂 ' + sim.skips + ' 下，共停 ' + sim.stopX.toFixed(0) + ' px。', true);
+      if (stones <= 0) {
+        say('6 颗石片都用完了，成绩作废。重新捡 6 颗，从第一处浮圈开始。', true);
+        setTimeout(function () { stones = STONES; rd = 0; ghosts = []; refresh(); say('新捡的石片。第一处浮圈 215 px，至少漂 2 下。'); }, 1300);
+      }
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'fly' && sim) {
+      simT += dt;
+      var idx = Math.floor(simT * 60);
+      if (idx >= sim.frames.length - 1) { simT = (sim.frames.length - 1) / 60; phase = 'aim'; judge(); }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.6);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.6);
+  }
+
+  function drawStone(x, y, rot) {
+    c.save(); c.translate(x, y); c.rotate(rot);
+    c.fillStyle = '#d9d2c4'; c.beginPath(); c.ellipse(0, 0, 8, 3.4, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#9a9284'; c.beginPath(); c.ellipse(2, 1, 5, 1.6, 0, 0, 6.3); c.fill();
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var sky = c.createLinearGradient(0, 0, 0, WY);
+    sky.addColorStop(0, '#14364a'); sky.addColorStop(1, '#3a6a78');
+    c.fillStyle = sky; c.fillRect(0, 0, W, WY);
+    // far bank
+    c.fillStyle = 'rgba(16,44,50,.8)';
+    c.beginPath(); c.moveTo(0, 286); c.lineTo(60, 262); c.lineTo(130, 280); c.lineTo(210, 256); c.lineTo(300, 278); c.lineTo(340, 268); c.lineTo(340, WY); c.lineTo(0, WY); c.fill();
+    // water
+    var wg = c.createLinearGradient(0, WY, 0, H);
+    wg.addColorStop(0, '#1c6a86'); wg.addColorStop(1, '#0a2c3c');
+    c.fillStyle = wg; c.fillRect(0, WY, W, H - WY);
+    c.strokeStyle = 'rgba(190,240,255,.55)'; c.lineWidth = 2;
+    c.beginPath();
+    for (var x = 0; x <= W; x += 6) { var y = WY + Math.sin(x * 0.06 + tt * 2) * 2; if (x === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke();
+    // ripple lines
+    c.strokeStyle = 'rgba(160,220,240,.12)'; c.lineWidth = 1.2;
+    for (var r = 0; r < 6; r++) { c.beginPath(); c.moveTo(0, WY + 22 + r * 16); c.lineTo(W, WY + 24 + r * 16 + Math.sin(tt + r) * 2); c.stroke(); }
+    // bank
+    c.fillStyle = '#2a2a22'; c.fillRect(0, SY + 14, 22, WY - SY - 14);
+    c.fillStyle = '#4a4436'; c.fillRect(0, SY + 14, 26, 5);
+    // ghosts
+    ghosts.forEach(function (fr, gi) {
+      c.fillStyle = 'rgba(255,214,122,' + (0.12 + 0.08 * gi) + ')';
+      for (var k = 0; k < fr.length; k += 6) { c.beginPath(); c.arc(fr[k].x, Math.min(fr[k].y, WY + 4), 1.6, 0, 6.3); c.fill(); }
+    });
+    // target ring
+    var tg = cur();
+    c.strokeStyle = '#ffd67a'; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(tg.x, WY + 6, TOL, 7, 0, 0, 6.3); c.stroke();
+    c.strokeStyle = 'rgba(255,214,122,.35)'; c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(tg.x, WY + 6, TOL + 6, 11, 0, 0, 6.3); c.stroke();
+    c.fillStyle = 'rgba(255,214,122,.85)'; c.font = '10px ui-monospace,Menlo,monospace'; c.textAlign = 'center';
+    c.fillText('浮圈 ' + tg.x + ' px · 至少漂 ' + tg.skips + ' 下', tg.x, WY - 34);
+    c.textAlign = 'left';
+    // splash marks from the current sim
+    if (sim) {
+      for (var s = 0; s < sim.hops.length; s++) {
+        var hp = sim.hops[s];
+        if (hp.t <= simT) {
+          c.strokeStyle = 'rgba(210,245,255,' + (0.7 - s * 0.04) + ')'; c.lineWidth = 1.6;
+          c.beginPath(); c.ellipse(hp.x, WY + 2, 12 + s * 1.5, 4, 0, 0, 6.3); c.stroke();
+          c.fillStyle = 'rgba(210,245,255,.75)'; c.font = '9px ui-monospace,Menlo,monospace';
+          c.fillText('第' + (s + 1) + '下', hp.x - 12, WY - 8 - (s % 2) * 10);
+        }
+      }
+    }
+    // stone
+    var sx = SX, sy = SY, rot = 0;
+    if (sim && phase === 'fly') {
+      var fi = Math.min(sim.frames.length - 1, Math.floor(simT * 60));
+      var p = sim.frames[fi], pn = sim.frames[Math.min(sim.frames.length - 1, fi + 1)];
+      sx = p.x; sy = Math.min(p.y, WY + 3); rot = Math.atan2(pn.y - p.y, pn.x - p.x);
+    } else if (sim) {
+      var lastF = sim.frames[sim.frames.length - 1];
+      sx = lastF.x; sy = Math.min(lastF.y, WY + 3); rot = 0;
+    }
+    drawStone(sx, sy, rot);
+    // launch hand
+    c.fillStyle = '#e6c9a0'; c.beginPath(); c.arc(SX - 4, SY - 6, 6, 0, 6.3); c.fill();
+    // readouts
+    c.fillStyle = 'rgba(8,22,30,.72)'; c.fillRect(10, 10, 186, 46);
+    c.strokeStyle = 'rgba(120,170,190,.4)'; c.strokeRect(10, 10, 186, 46);
+    c.fillStyle = '#8fe0ff'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('v₀ = ' + v0 + ' px/s   θ = ' + ang + '°', 18, 28);
+    c.fillStyle = 'rgba(196,219,232,.7)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('e = 0.75·e^(−((φ−20)/12)²)', 18, 45);
+    if (sim && phase === 'aim') {
+      c.fillStyle = 'rgba(8,22,30,.78)'; c.fillRect(206, 10, 124, 46);
+      c.strokeStyle = 'rgba(120,170,190,.4)'; c.strokeRect(206, 10, 124, 46);
+      c.fillStyle = '#ffd67a'; c.font = '700 12px ui-monospace,Menlo,monospace';
+      c.fillText('漂 ' + sim.skips + ' 下', 214, 28);
+      c.fillText('停 ' + sim.stopX.toFixed(0) + ' px', 214, 45);
+    }
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true; btn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-336') < 0) { a.push('FRAG-336'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  vEl.addEventListener('input', function () { if (phase === 'aim') { v0 = Number(vEl.value); vOut.textContent = v0; } else vEl.value = v0; });
+  aEl.addEventListener('input', function () { if (phase === 'aim') { ang = Number(aEl.value); aOut.textContent = ang + '°'; } else aEl.value = ang; });
+  btn.addEventListener('click', throwStone);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三视图堆高 · 档案 232</title>
+<meta name="ga:title" content="三视图堆高">
+<meta name="ga:tagline" content="正视图、侧视图、俯视图都在，只有那堆方块不认账。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Songti SC","STSong",Georgia,"PingFang SC",serif;
+  background:#e9e4d8;color:#26241f;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(#dcd6c7 1px,transparent 1px);background-size:100% 31px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#26241f;text-decoration:none;font-size:12px;
+  background:#f7f3e8;border:1px solid #b8ae99;border-radius:2px;padding:5px 10px;font-family:"PingFang SC",sans-serif}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#7a6f58;
+  border-bottom:1px solid #7a6f58;padding:4px 2px;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,620px);margin:0 auto}
+h1{font-size:24px;font-weight:700;margin:4px 0 6px;letter-spacing:.08em}
+h1 i{font-style:normal;color:#b0482c}
+.rule{font-size:13.5px;line-height:1.85;color:#4b463b;margin:0 0 14px;max-width:560px}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.view{background:#f7f3e8;border:1px solid #b8ae99;padding:8px 8px 10px;position:relative}
+.view h3{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.14em;color:#6e6552;font-family:"PingFang SC",sans-serif}
+.view .flag{position:absolute;top:6px;right:7px;font-size:10px;font-family:"PingFang SC",sans-serif;padding:2px 5px;border-radius:2px;display:none}
+.view.ok .flag{display:block;background:#2f6b42;color:#fff}
+.view.bad .flag{display:block;background:#b0482c;color:#fff}
+.sky{height:76px;display:flex;align-items:flex-end;justify-content:center;gap:5px;border-bottom:2px solid #26241f;padding:0 4px}
+.col{width:20%;display:flex;flex-direction:column-reverse;gap:2px}
+.col i{display:block;height:22px;background:#26241f;border-radius:1px}
+.sideCol{width:20%;display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:12%;box-sizing:border-box}
+.sideCol i{display:block;height:14px;background:#8f3722;border-radius:1px;margin-bottom:2px}
+.sideWrap{height:76px;display:flex;justify-content:center;gap:2px;border-left:2px solid #26241f;border-bottom:2px solid #26241f;padding:0 6px}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:78px;margin:0 auto;padding:6px 0 3px}
+.top i{aspect-ratio:1;border:1px solid #b8ae99;background:transparent}
+.top i.fill{background:#26241f;border-color:#26241f}
+.stage{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+#tower{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,222px);background:#f7f3e8;border:1px solid #b8ae99;padding:8px}
+.stack{border:1px solid #b8ae99;border-radius:3px;height:62px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:2px;padding:4px;cursor:pointer;
+  background:repeating-linear-gradient(0deg,transparent 0 14px,#e2dccd 14px 15px);touch-action:manipulation}
+.stack:hover{border-color:#b0482c}
+.stack i{display:block;width:56%;height:12px;background:#b0482c;border-radius:1px;box-shadow:0 1px 0 #7d2f1b}
+.stack em{position:absolute;font-style:normal;font-size:11px;color:#8d8269;font-family:"PingFang SC",sans-serif;align-self:flex-start;margin:1px 0 0 2px}
+.stack.wrap{position:relative}
+.panel{flex:1 1 200px;min-width:190px}
+.meta{font-size:12px;line-height:1.7;color:#4b463b;margin-bottom:10px;font-family:"PingFang SC",sans-serif}
+.meta b{font-weight:600;color:#b0482c}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:"PingFang SC",sans-serif}
+.btns button{font-size:13px;padding:9px 15px;border-radius:3px;border:1px solid #26241f;background:#26241f;color:#f7f3e8;cursor:pointer}
+.btns button.ghost{background:transparent;color:#26241f}
+.msg{margin-top:10px;font-size:13px;line-height:1.65;min-height:24px;color:#8a3418;font-family:"PingFang SC",sans-serif}
+.msg.ok{color:#2f6b42}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f7f3e8;color:#26241f;border-radius:6px;padding:24px 22px;width:min(100%,430px);max-height:90vh;overflow:auto;border-top:5px solid #b0482c}
+.cno{font-size:10px;letter-spacing:.18em;color:#8a7d63;font-family:ui-monospace,Menlo,monospace;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.45;letter-spacing:.03em}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#4b463b}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#26241f;color:#f7f3e8;border-radius:2px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font-size:13px;padding:10px 12px;border-radius:3px;text-decoration:none;cursor:pointer;font-family:"PingFang SC",sans-serif}
+.acts a{background:#26241f;color:#f7f3e8;border:1px solid #26241f}
+.acts button{background:transparent;color:#26241f;border:1px solid #b8ae99}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.232 / THREE-VIEW-TOWER</div>
+<main>
+  <h1>三视图<i>堆高</i></h1>
+  <p class="rule">三张图纸画的是同一堆方块：正视图从南边看，侧视图从西边看，俯视图从天上往下看。点 3×3 的格子，把每一摞的高度在 0 到 3 之间循环切换，让三张图都对上，再按「交图纸」。交错三次，图纸作废。</p>
+  <div class="views">
+    <div class="view" id="vF"><h3>正视图 · 南望</h3><span class="flag">对</span><div class="sky" id="pF"></div></div>
+    <div class="view" id="vS"><h3>侧视图 · 西望</h3><span class="flag">对</span><div class="sideWrap" id="pS"></div></div>
+    <div class="view" id="vT"><h3>俯视图 · 俯瞰</h3><span class="flag">对</span><div class="top" id="pT"></div></div>
+  </div>
+  <div class="stage">
+    <div id="tower"></div>
+    <div class="panel">
+      <div class="meta">砖块总数：<b id="total">0</b><br>交图纸机会：<b id="lives">3</b> 次</div>
+      <div class="btns">
+        <button id="check" type="button">交图纸</button>
+        <button id="reset" class="ghost" type="button">推倒重来</button>
+      </div>
+      <div class="msg" id="msg">点格子摆高度，摆完交图纸。</div>
+    </div>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 232 · 异常已确认</div>
+    <h2>堆好了，可它比图纸上多出半米</h2>
+    <p>三张图都打了对勾。你绕着这堆方块走了一圈，才发现在正视图看不到的那一排后面，还贴着第四个方向——图纸上没有画。</p>
+    <span class="frag">FRAG-232 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var CODE = 'FRAG-232';
+  var N = 3;
+  var tower = document.getElementById('tower');
+  var pF = document.getElementById('pF'), pS = document.getElementById('pS'), pT = document.getElementById('pT');
+  var vF = document.getElementById('vF'), vS = document.getElementById('vS'), vT = document.getElementById('vT');
+  var msgEl = document.getElementById('msg'), totalEl = document.getElementById('total'), livesEl = document.getElementById('lives');
+  var secret = [], mine = [], lives = 3, ended = false;
+
+  function rnd(n) { return Math.floor(Math.random() * n); }
+
+  function viewsOf(h) {
+    var front = [], side = [], top = [];
+    for (var c = 0; c < N; c++) {
+      var mx = 0;
+      for (var r = 0; r < N; r++) mx = Math.max(mx, h[r][c]);
+      front.push(mx);
+    }
+    for (var r2 = 0; r2 < N; r2++) {
+      var my = 0;
+      for (var c2 = 0; c2 < N; c2++) my = Math.max(my, h[r2][c2]);
+      side.push(my);
+    }
+    for (var r3 = 0; r3 < N; r3++) {
+      var row = [];
+      for (var c3 = 0; c3 < N; c3++) row.push(h[r3][c3] > 0 ? 1 : 0);
+      top.push(row);
+    }
+    return { front: front, side: side, top: top };
+  }
+
+  function makeSecret() {
+    var h, sum, distinct;
+    do {
+      h = [];
+      sum = 0;
+      for (var r = 0; r < N; r++) {
+        var row = [];
+        for (var c = 0; c < N; c++) { var v = rnd(4); row.push(v); sum += v; }
+        h.push(row);
+      }
+      distinct = {};
+      h.forEach(function (row) { row.forEach(function (v) { distinct[v] = 1; }); });
+    } while (sum < 6 || sum > 18 || Object.keys(distinct).length < 3);
+    return h;
+  }
+
+  // 正视图画 3 根柱子
+  function drawFront(arr) {
+    var s = '';
+    for (var i = 0; i < arr.length; i++) {
+      s += '<div class="col">';
+      for (var k = 0; k < arr[i]; k++) s += '<i></i>';
+      s += '</div>';
+    }
+    pF.innerHTML = s;
+  }
+  function drawSide(arr) {
+    var s = '';
+    for (var i = 0; i < arr.length; i++) {
+      s += '<div class="sideCol">';
+      for (var k = 0; k < arr[i]; k++) s += '<i></i>';
+      s += '</div>';
+    }
+    pS.innerHTML = s;
+  }
+  function drawTop(mat) {
+    var s = '';
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) s += '<i class="' + (mat[r][c] ? 'fill' : '') + '"></i>';
+    pT.innerHTML = s;
+  }
+
+  function drawTower() {
+    var s = '', sum = 0;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var v = mine[r][c]; sum += v;
+      s += '<div class="stack" data-r="' + r + '" data-c="' + c + '">';
+      for (var k = 0; k < v; k++) s += '<i></i>';
+      s += '</div>';
+    }
+    tower.innerHTML = s;
+    totalEl.textContent = sum;
+  }
+
+  function start() {
+    ended = false; lives = 3;
+    secret = makeSecret();
+    mine = [[0,0,0],[0,0,0],[0,0,0]];
+    var tv = viewsOf(secret);
+    drawFront(tv.front); drawSide(tv.side); drawTop(tv.top);
+    [vF, vS, vT].forEach(function (v) { v.classList.remove('ok', 'bad'); });
+    msgEl.textContent = '点格子摆高度，摆完交图纸。';
+    msgEl.className = 'msg';
+    livesEl.textContent = lives;
+    drawTower();
+  }
+
+  tower.addEventListener('click', function (ev) {
+    var cell = ev.target.closest('.stack');
+    if (!cell || ended) return;
+    var r = Number(cell.getAttribute('data-r')), c = Number(cell.getAttribute('data-c'));
+    mine[r][c] = (mine[r][c] + 1) % 4;
+    [vF, vS, vT].forEach(function (v) { v.classList.remove('ok', 'bad'); });
+    drawTower();
+  });
+
+  document.getElementById('check').addEventListener('click', function () {
+    if (ended) return;
+    var a = viewsOf(mine), b = viewsOf(secret);
+    var okF = a.front.join() === b.front.join();
+    var okS = a.side.join() === b.side.join();
+    var okT = JSON.stringify(a.top) === JSON.stringify(b.top);
+    vF.classList.toggle('ok', okF); vF.classList.toggle('bad', !okF);
+    vS.classList.toggle('ok', okS); vS.classList.toggle('bad', !okS);
+    vT.classList.toggle('ok', okT); vT.classList.toggle('bad', !okT);
+    if (okF && okS && okT) {
+      ended = true;
+      msgEl.textContent = '三张图全对。这堆方块就是图纸上的那堆。';
+      msgEl.className = 'msg ok';
+      finish();
+      return;
+    }
+    lives--;
+    livesEl.textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      msgEl.textContent = '图纸被退回三次，作废了。点「推倒重来」。';
+      msgEl.className = 'msg';
+    } else {
+      var wrong = [];
+      if (!okF) wrong.push('正视');
+      if (!okS) wrong.push('侧视');
+      if (!okT) wrong.push('俯视');
+      msgEl.textContent = wrong.join('、') + ' 对不上。再数一遍。';
+      msgEl.className = 'msg';
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var prev = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(prev)) prev = [];
+      if (prev.indexOf(CODE) === -1) { prev.push(CODE); localStorage.setItem(k, JSON.stringify(prev)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

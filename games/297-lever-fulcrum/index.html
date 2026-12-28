@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="撬棍支点">
+<meta name="ga:tagline" content="给我一个支点，我能把石头撬走。支点放错地方，被撬走的就是你。">
+<meta name="ga:category" content="puzzle">
+<title>撬棍支点 · 档案 297</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#1b1712;color:#f3ead9;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 300px at 50% 0,#33291d,#1b1712 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#b3a083;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7d6d56;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.1em;color:#f0b955;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#c5b69d}
+.head{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;color:#d6c7ae;margin-bottom:8px}
+.head b{color:#f0b955}
+#msg{min-height:19px;font-size:12.5px;color:#9fdcae;margin-bottom:8px}
+#msg.warn{color:#ff9a7a}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #4b3c28;background:#241d15;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.math{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.math div{background:#241d15;border:1px solid #4b3c28;border-radius:9px;padding:7px 9px;font-size:11.5px;color:#c9b99f}
+.math b{display:block;font-size:15px;color:#f3ead9;margin-top:2px}
+.math .win{border-color:#5d8a5a}
+.math .win b{color:#9fdcae}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c0b097}
+.ctrl output{color:#f0b955;font-weight:700}
+input[type=range]{width:100%;accent-color:#e0a34a}
+#heave{margin-top:10px;width:100%;min-height:52px;border:0;border-radius:11px;background:linear-gradient(#f5c468,#cf8c2a);color:#2c1b02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.3em;cursor:pointer;box-shadow:0 5px 0 #855610}
+#heave:active{transform:translateY(3px);box-shadow:0 2px 0 #855610}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#261d14;border:1px solid #5a462c;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#96805f}
+.card h2{margin:10px 0 8px;font-size:20px;color:#f0b955}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#d5c5aa}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #6d8657;border-radius:4px;color:#9fdcae;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #5a462c;background:#33271a;color:#f1e5d1;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#f0b955;border-color:#f0b955;color:#2c1b02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.297 / lever-fulcrum</span>
+<main>
+  <h1>撬棍支点</h1>
+  <p class="rule">拖动滑块移动支点，让「你的力矩」大过「巨石的力矩」，再点「撬！」。三块巨石都撬走即过关；撬棍弯断三根，就得换新的重来。</p>
+  <div class="head"><span>巨石 <b id="lvNo">1</b>/3</span><span>你的力 <b>600 N</b></span><span>撬棍 <b id="rods">3</b> 根</span></div>
+  <div id="msg">第一块石头 1400 N，蹲在 300 cm 处。</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <div class="math">
+    <div id="cardL">你的力矩 = 600 × <span id="armL">170</span> cm<b id="tL">0</b></div>
+    <div id="cardR">巨石力矩 = <span id="wNow">1400</span> × <span id="armR">60</span> cm<b id="tR">0</b></div>
+  </div>
+  <div class="ctrl">
+    <label>支点位置 <output id="fxOut">214 cm</output><input id="fx" type="range" min="70" max="292" value="214"></label>
+    <button id="heave" type="button">撬 ！</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 297 · 异常已确认</div>
+    <h2>三块巨石，都滚下了山坡。</h2>
+    <p>撬棍弯了又直，支点挪了又挪。你越撬越顺手，直到发现自己脚下踩的那块石头，也被人画了一个小三角。</p>
+    <p>石碑上写着支点的位置。你量了量——正好在你站的地方。</p>
+    <span class="frag">FRAG-297 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height, GY = 332, PIVY = 322;
+  var EFFORT_X = 48, LOAD_X = 300, FORCE = 600;
+  var ROCKS = [1400, 2000, 2600];
+  var lvl = 0, rods = 3, fx = 214;
+  var anim = null, done = false, tt = 0, shake = 0, last = 0;
+  var fxEl = $('fx'), fxOut = $('fxOut'), heaveBtn = $('heave'), msgEl = $('msg');
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function torqueL() { return FORCE * (fx - EFFORT_X); }
+  function torqueR() { return ROCKS[lvl] * (LOAD_X - fx); }
+  function updateMath() {
+    fxOut.textContent = fx + ' cm';
+    $('armL').textContent = fx - EFFORT_X;
+    $('armR').textContent = LOAD_X - fx;
+    $('tL').textContent = torqueL().toLocaleString() + ' N·cm';
+    $('tR').textContent = torqueR().toLocaleString() + ' N·cm';
+    $('wNow').textContent = ROCKS[lvl];
+    var win = torqueL() > torqueR();
+    $('cardL').className = win ? 'win' : '';
+    $('cardR').className = win ? '' : 'win';
+  }
+
+  function heave() {
+    if (anim || done) return;
+    updateMath();
+    if (torqueL() > torqueR()) {
+      anim = { kind: 'lift', t: 0, dur: 1.15 };
+      say('撬动了！巨石开始打滚……');
+    } else {
+      rods--; $('rods').textContent = rods;
+      anim = { kind: 'kick', t: 0, dur: 0.95 };
+      shake = 1;
+      say('力矩不够！撬棍一弯，你被弹了起来。少了 ' + Math.round(torqueR() - torqueL()).toLocaleString() + ' N·cm。', true);
+    }
+  }
+
+  function afterAnim() {
+    if (anim.kind === 'lift') {
+      lvl++;
+      if (lvl >= ROCKS.length) { say('三块巨石都撬走了！'); finish(); return; }
+      say('第 ' + (lvl + 1) + ' 块巨石 ' + ROCKS[lvl] + ' N，还蹲在 300 cm 处。');
+      updateMath();
+    } else {
+      if (rods <= 0) {
+        lvl = 0; rods = 3; $('rods').textContent = rods;
+        say('三根撬棍都弯断了。换三根新撬棍，从第一块石头重新来。', true);
+      } else if (rods === 1) {
+        say('还剩最后一根撬棍。把支点再往石头那边挪一点。', true);
+      }
+      updateMath();
+    }
+  }
+
+  function drawPerson(x, y, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    ctx.fillStyle = '#d9c7a8'; ctx.beginPath(); ctx.arc(0, -22, 7, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = '#d9c7a8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(0, 2); ctx.moveTo(0, -9); ctx.lineTo(12, -4); ctx.moveTo(0, 2); ctx.lineTo(-7, 16); ctx.moveTo(0, 2); ctx.lineTo(7, 16); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var sky = ctx.createLinearGradient(0, 0, 0, GY);
+    sky.addColorStop(0, '#2b241c'); sky.addColorStop(.7, '#4a3a28'); sky.addColorStop(1, '#6a5236');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GY);
+    ctx.fillStyle = '#221a12'; ctx.fillRect(0, GY, W, H - GY);
+    ctx.fillStyle = '#3a2d1f'; ctx.fillRect(0, GY, W, 5);
+    // ground marks
+    ctx.fillStyle = 'rgba(240,185,85,.4)'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    [48, 300].forEach(function (m) {
+      ctx.fillRect(m - 1, GY, 2, 8);
+    });
+    ctx.fillText('你', EFFORT_X - 5, GY + 20);
+    ctx.fillText('石头', LOAD_X - 12, GY + 20);
+    ctx.save();
+    if (shake > 0) { ctx.translate((Math.random() - .5) * 10 * shake, (Math.random() - .5) * 10 * shake); }
+
+    var ang = 0, rockShift = 0, rockUp = 0, rockAlpha = 1;
+    if (anim) {
+      var p = Math.min(1, anim.t / anim.dur);
+      if (anim.kind === 'lift') {
+        ang = -0.15 * Math.sin(Math.PI * p);
+        rockShift = 120 * p * p; rockUp = 26 * Math.sin(Math.PI * p); rockAlpha = 1 - Math.max(0, p - 0.7) / 0.3;
+      } else {
+        ang = 0.13 * Math.sin(Math.PI * p);
+      }
+    }
+    // rock
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, rockAlpha);
+    var rx = LOAD_X + rockShift, ry = GY - 30 - rockUp + (anim && anim.kind === 'kick' ? Math.sin(Math.PI * Math.min(1, anim.t / anim.dur)) * 8 : 0);
+    var rockGrad = ctx.createRadialGradient(rx - 9, ry - 10, 3, rx, ry, 34);
+    rockGrad.addColorStop(0, '#9a8f80'); rockGrad.addColorStop(.6, '#655c50'); rockGrad.addColorStop(1, '#3d372f');
+    ctx.fillStyle = rockGrad;
+    ctx.beginPath();
+    for (var i = 0; i < 9; i++) {
+      var a = i / 9 * Math.PI * 2, rr = 30 + Math.sin(i * 2.3 + lvl) * 4;
+      var px = rx + Math.cos(a) * rr, py = ry + Math.sin(a) * rr * 0.86;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,25,20,.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(rx - 12, ry - 6); ctx.lineTo(rx - 2, ry + 2); ctx.lineTo(rx - 6, ry + 12); ctx.stroke();
+    ctx.fillStyle = '#f0b955'; ctx.font = '700 12px ui-monospace,Menlo,monospace';
+    ctx.fillText(ROCKS[lvl] + 'N', rx - 20, ry - 40);
+    ctx.restore();
+    // person
+    var py2 = 0, prot = 0;
+    if (anim && anim.kind === 'kick') {
+      var q = Math.min(1, anim.t / anim.dur);
+      py2 = -70 * Math.sin(Math.PI * q); prot = -0.9 * Math.sin(Math.PI * q);
+    }
+    drawPerson(EFFORT_X, GY - 14 + py2, prot);
+    // beam
+    ctx.save();
+    ctx.translate(fx, PIVY); ctx.rotate(ang);
+    var bg = ctx.createLinearGradient(0, -8, 0, 8);
+    bg.addColorStop(0, '#d9a256'); bg.addColorStop(1, '#8e5f26');
+    ctx.fillStyle = bg; ctx.fillRect(EFFORT_X - fx, -7, LOAD_X - EFFORT_X + 14, 14);
+    ctx.fillStyle = 'rgba(60,35,10,.45)'; ctx.fillRect(EFFORT_X - fx, 2, LOAD_X - EFFORT_X + 14, 2);
+    ctx.restore();
+    // fulcrum
+    ctx.fillStyle = '#f0b955';
+    ctx.beginPath(); ctx.moveTo(fx, PIVY + 4); ctx.lineTo(fx - 13, GY + 2); ctx.lineTo(fx + 13, GY + 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,35,5,.6)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(240,185,85,.9)'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillText('支点 ' + fx + 'cm', fx - 30, GY + 32);
+    // force arrows
+    ctx.strokeStyle = '#9fdcae'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(EFFORT_X, PIVY - 26); ctx.lineTo(EFFORT_X, PIVY - 46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(EFFORT_X - 5, PIVY - 40); ctx.lineTo(EFFORT_X, PIVY - 48); ctx.lineTo(EFFORT_X + 5, PIVY - 40); ctx.stroke();
+    ctx.strokeStyle = '#ff9a7a';
+    ctx.beginPath(); ctx.moveTo(LOAD_X, PIVY - 58); ctx.lineTo(LOAD_X, PIVY - 40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(LOAD_X - 5, PIVY - 46); ctx.lineTo(LOAD_X, PIVY - 38); ctx.lineTo(LOAD_X + 5, PIVY - 46); ctx.stroke();
+    ctx.restore();
+    if (shake > 0) shake *= 0.9;
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    if (anim) {
+      anim.t += dt;
+      if (anim.t >= anim.dur) { afterAnim(); anim = null; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; anim = null;
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-297') < 0) { arr.push('FRAG-297'); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  fxEl.addEventListener('input', function () { fx = Number(fxEl.value); updateMath(); });
+  heaveBtn.addEventListener('click', heave);
+  $('again').addEventListener('click', function () { location.reload(); });
+  updateMath();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

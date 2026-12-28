@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波形病理 · 档案 955</title>
+<meta name="ga:title" content="波形病理">
+<meta name="ga:tagline" content="示波器里躺着的每一张波形都病着，而病因只有四种。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:#0b1416;color:#bfe0da;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5f8781;text-decoration:none;z-index:30}
+.back:hover{color:#5fe0c8}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#3f5d59;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;font-weight:700;color:#e3fbf5}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#80a5a0}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #203a39;border-radius:6px;background:#0f1c1c;font:10px/1.4 ui-monospace,Menlo,monospace;color:#6f9590}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#5fe0c8}
+.panel{position:relative;border:1px solid #203a39;border-radius:10px;background:#07100f;padding:14px 10px 10px;margin-bottom:10px}
+.panel .cap{position:absolute;left:12px;top:-1px;transform:translateY(-50%);background:#0f1c1c;color:#7fb3ae;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;padding:4px 8px;border-radius:4px;border:1px solid #203a39}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border-radius:6px;background:#07100f}
+.msg{min-height:20px;font-size:12.5px;color:#80a5a0;margin:0 0 10px}
+.msg.ok{color:#7be0a8}.msg.bad{color:#f19a86}
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.diag button{min-height:50px;border-radius:9px;border:1px solid #234544;background:#0f2020;color:#d7f0ea;font:600 14px/1.3 "PingFang SC",sans-serif;cursor:pointer;padding:6px}
+.diag button:hover{border-color:#5fe0c8}
+.diag button:disabled{opacity:.45;cursor:default}
+.row button{width:100%;min-height:42px;border-radius:8px;border:1px dashed #2c5250;background:transparent;color:#8fb9b3;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#0f1c1c;border:1px solid #245050;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5f8781}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e3fbf5}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#80a5a0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #2f7a70;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5fe0c8;background:#0b2323}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e3fbf5;background:#122a2a;border:1px solid #245050;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.955 / waveform-pathology</div>
+<main class="wrap">
+  <h1>波形病理</h1>
+  <p class="rule">六张送检波形，病因只有四种：削波（波峰被平切）、直流偏移（整条波形离开中线）、半波丢失（只剩半边）、底噪（线上长毛）。读图下诊断。误诊 3 次，报告作废。</p>
+  <div class="hud"><span>病历<b id="hNo">1 / 6</b></span><span>确诊<b id="hOk">0</b></span><span>误诊<b id="hBad">0 / 3</b></span></div>
+  <div class="panel">
+    <span class="cap">示波器 · 实时</span>
+    <canvas id="scope" width="420" height="170"></canvas>
+  </div>
+  <p class="msg" id="msg">看看这张波形哪里不对。</p>
+  <div class="diag" id="diag">
+    <button type="button" data-d="clip">削波</button>
+    <button type="button" data-d="dc">直流偏移</button>
+    <button type="button" data-d="half">半波丢失</button>
+    <button type="button" data-d="noise">底噪</button>
+  </div>
+  <div class="row"><button id="hear" type="button">▶ 听一听这条波的声音</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 955 · 异常已确认</div>
+    <h2 id="ctitle">六张波形，全部确诊</h2>
+    <p id="ctext">平顶、偏中、缺半、长毛——你一眼就认出了它们。病理科把六张片子钉在墙上，下面压着一张便条：示波器不会说谎，但会生病。</p>
+    <span class="frag" id="cfrag">FRAG-955 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOTAL=6, MAXBAD=3;
+  var KIND={clip:'削波',dc:'直流偏移',half:'半波丢失',noise:'底噪'};
+  var KEYS=['clip','dc','half','noise'];
+  var round=1, ok=0, bad=0, cur='sine', last='', locked=false, dead=false, jit=[], ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('scope'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function play(kind){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime, o=c.createOscillator(), gn=c.createGain();
+    o.type='sine'; o.frequency.value=220;
+    var vol=0.16;
+    if(kind==='clip'){ o.type='square'; vol=0.12; }
+    if(kind==='half'){ o.type='triangle'; vol=0.09; }
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.03);
+    gn.gain.setValueAtTime(vol,t+0.55); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.65);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+0.7);
+    if(kind==='noise'){
+      var len=0.6, b=c.createBuffer(1,Math.floor(c.sampleRate*len),c.sampleRate), d=b.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.11;
+      var s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(t);
+    }
+    if(kind==='dc'){
+      var g2=c.createOscillator(), a2=c.createGain();
+      g2.type='sine'; g2.frequency.value=60; a2.gain.value=0.05;
+      g2.connect(a2); a2.connect(c.destination); g2.start(t); g2.stop(t+0.65);
+    }
+  }
+  function waveVal(kind,ph){
+    var s=Math.sin(ph);
+    if(kind==='clip') return Math.max(-0.55,Math.min(0.55,s));
+    if(kind==='dc') return s*0.62+0.42;
+    if(kind==='half') return s>0?s*0.85:0;
+    if(kind==='noise') return s*0.7+jit[Math.floor(ph*9)%97]*0.3;
+    return s;
+  }
+  function paint(){
+    g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle='#07100f'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#122a29'; g.lineWidth=1;
+    for(var y=0;y<cv.height;y+=17){ g.beginPath(); g.moveTo(0,y); g.lineTo(cv.width,y); g.stroke(); }
+    for(var x=0;x<cv.width;x+=34){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,cv.height); g.stroke(); }
+    g.strokeStyle='#2b5450'; g.setLineDash([4,4]);
+    g.beginPath(); g.moveTo(0,85); g.lineTo(cv.width,85); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='#5fe0c8'; g.lineWidth=2; g.beginPath();
+    for(var px=0;px<=cv.width;px+=1){
+      var ph=(px/cv.width)*Math.PI*7;
+      var v=waveVal(cur,ph);
+      var y=85-v*70;
+      if(px===0) g.moveTo(px,y); else g.lineTo(px,y);
+    }
+    g.stroke();
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#3f6663';
+    g.fillText('0 基线',6,16);
+  }
+  function pick(){
+    var pool=KEYS.slice();
+    if(last){ pool=pool.filter(function(k){return k!==last;}); }
+    cur=pool[Math.floor(Math.random()*pool.length)];
+    last=cur;
+    locked=false;
+    $('hNo').textContent=round+' / '+TOTAL;
+    paint();
+  }
+  function setBtns(off){ document.querySelectorAll('#diag button').forEach(function(b){ b.disabled=off; }); $('hear').disabled=off; }
+  function answer(d){
+    if(dead||locked) return;
+    locked=true; setBtns(true);
+    if(d===cur){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='确诊：'+KIND[cur]+'。'; $('msg').className='msg ok';
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='误诊。这其实是'+KIND[cur]+'。'; $('msg').className='msg bad';
+    }
+    if(bad>=MAXBAD){ dead=true; setTimeout(fail,800); return; }
+    if(round>=TOTAL){ dead=true; setTimeout(finish,800); return; }
+    round++;
+    setTimeout(function(){
+      if(dead) return;
+      pick(); setBtns(false);
+      $('msg').textContent='第 '+round+' 张片子送到。'; $('msg').className='msg';
+    },1000);
+  }
+  function resetAll(){
+    round=1; ok=0; bad=0; last=''; dead=false; locked=false;
+    $('hOk').textContent='0'; $('hBad').textContent='0 / '+MAXBAD;
+    setBtns(false);
+    ov.classList.remove('on');
+    setCard('ARCHIVE 955 · 异常已确认','六张波形，全部确诊','平顶、偏中、缺半、长毛——你一眼就认出了它们。病理科把六张片子钉在墙上，下面压着一张便条：示波器不会说谎，但会生病。','FRAG-955 · 已收入');
+    pick();
+    $('msg').textContent='看看这张波形哪里不对。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 955 · 报告作废','误诊三次','病理科收回了白大褂。六张片子还在示波器上躺着，等一个能把平顶、偏中、缺半和长毛分开的人。','FRAG-955 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-955')<0){ arr.push('FRAG-955'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 955 · 异常已确认','六张波形，全部确诊','平顶、偏中、缺半、长毛——你一眼就认出了它们。病理科把六张片子钉在墙上，下面压着一张便条：示波器不会说谎，但会生病。','FRAG-955 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.querySelectorAll('#diag button').forEach(function(b){
+    b.addEventListener('click',function(){ answer(b.dataset.d); });
+  });
+  $('hear').addEventListener('click',function(){ if(!dead) play(cur); });
+  $('again').addEventListener('click',resetAll);
+
+  for(var i=0;i<97;i++){ jit.push(Math.random()); }
+  pick();
+})();
+</script>
+</body>
+</html>

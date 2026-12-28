@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音色猜猜 · 档案 975</title>
+<meta name="ga:title" content="音色猜猜">
+<meta name="ga:tagline" content="六种波形轮流冒充乐器，示波器把它们的样子一五一十画了出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:#101013;color:#e9e6df;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c7a72;text-decoration:none;z-index:30}
+.back:hover{color:#ffcf5c}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4c4a45;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#f7f4ec}
+.rule{margin:0 auto 12px;max-width:430px;font-size:12.5px;line-height:1.85;color:#9a968c}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #2c2c28;border-radius:6px;background:#181815;font:10px/1.4 ui-monospace,Menlo,monospace;color:#8a867c}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffcf5c}
+.panel{position:relative;border:1px solid #2c2c28;border-radius:10px;background:#0b0b0a;padding:12px 8px 6px;margin-bottom:10px}
+.panel .cap{position:absolute;left:12px;top:-1px;transform:translateY(-50%);background:#181815;border:1px solid #2c2c28;color:#8a867c;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;padding:4px 8px;border-radius:4px}
+canvas#scope{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;background:#0b0b0a}
+.msg{min-height:20px;font-size:12.5px;color:#9a968c;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.opt{border:1px solid #2c2c28;border-radius:9px;background:#161613;color:#e9e6df;cursor:pointer;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.opt:hover{border-color:#ffcf5c}
+.opt canvas{width:100%;max-width:90px;height:auto;background:#0b0b0a;border-radius:4px}
+.opt .nm{font:600 12px/1.2 "PingFang SC",sans-serif;color:#d9d5cb}
+.opt:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #3a3934;background:#1c1b18;color:#e9e6df;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button.primary{background:#ffcf5c;border-color:#b8952a;color:#1b1405}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#181815;border:1px solid #3a3934;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7c7a72}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f7f4ec}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9a968c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #8a6c2c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf5c;background:#231d10}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f7f4ec;background:#21201c;border:1px solid #3a3934;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.975 / timbre-guess</div>
+<main class="wrap">
+  <h1>音色猜猜</h1>
+  <p class="rule">每次会有一个音色响 1 秒，示波器同步画出它的波形。看形状（或听声音），判断它是六种里的哪一种：正弦、方波、三角、锯齿、FM 钟、噪声。八次，猜错三次换人。听不见也没关系，波形形状就是答案。</p>
+  <div class="hud"><span>第几次<b id="hNo">1 / 8</b></span><span>猜对<b id="hOk">0</b></span><span>猜错<b id="hBad">0 / 3</b></span></div>
+  <div class="panel">
+    <span class="cap">示波器 · 本次音色</span>
+    <canvas id="scope" width="420" height="150"></canvas>
+  </div>
+  <p class="msg" id="msg">按「播放音色」，看看它长什么样。</p>
+  <div class="opts" id="opts"></div>
+  <div class="row"><button id="play" class="primary" type="button">▶ 播放音色</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 975 · 异常已确认</div>
+    <h2 id="ctitle">八次音色，全部听辨</h2>
+    <p id="ctext">正弦圆、方波方、三角尖、锯齿斜，钟声一圈圈荡开，噪声长满了毛。八次都对，示波器像是终于遇见了会读它的人。</p>
+    <span class="frag" id="cfrag">FRAG-975 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KINDS=[
+    {id:'sine',nm:'正弦',desc:'圆滑'},{id:'square',nm:'方波',desc:'平顶方角'},
+    {id:'triangle',nm:'三角',desc:'折线尖顶'},{id:'saw',nm:'锯齿',desc:'斜线陡落'},
+    {id:'fm',nm:'FM 钟',desc:'扭曲的圆'},{id:'noise',nm:'噪声',desc:'长毛'}
+  ];
+  var TOTAL=8, MAXBAD=3;
+  var round=1, ok=0, bad=0, cur='sine', last='', locked=false, dead=false, ac=null, noiseTab=[], playing=false, anim=0;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('scope'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function sample(kind,p){
+    if(kind==='sine') return Math.sin(2*Math.PI*p);
+    if(kind==='square') return Math.sin(2*Math.PI*p)>=0?0.82:-0.82;
+    if(kind==='triangle') return (2/Math.PI)*Math.asin(Math.sin(2*Math.PI*p));
+    if(kind==='saw'){ var x=p-Math.floor(p); return (x*2-1)*0.85; }
+    if(kind==='fm') return Math.sin(2*Math.PI*p+2.9*Math.sin(2*Math.PI*3*p))*0.9;
+    var idx=Math.floor(p*97*4)%97;
+    return noiseTab[idx]*0.85;
+  }
+  function drawShape(ctx,W,H,kind,phase,zoom){
+    ctx.fillStyle='#0b0b0a'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#23221e'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    ctx.strokeStyle='#ffcf5c'; ctx.lineWidth=1.8; ctx.beginPath();
+    var cycles=zoom||2.2;
+    for(var x=0;x<=W;x+=1){
+      var p=(x/W)*cycles+(phase||0);
+      var v=sample(kind,p);
+      var y=H/2-v*(H/2-8);
+      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  function play(kind){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime, gn=c.createGain(), end=t+0.95;
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(0.14,t+0.02);
+    gn.gain.setValueAtTime(0.14,end-0.1); gn.gain.exponentialRampToValueAtTime(0.0001,end);
+    gn.connect(c.destination);
+    if(kind==='noise'){
+      var b=c.createBuffer(1,Math.floor(c.sampleRate*1),c.sampleRate), d=b.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      var s=c.createBufferSource(); s.buffer=b; s.connect(gn); s.start(t); s.stop(t+1);
+      return;
+    }
+    var o=c.createOscillator();
+    o.type=(kind==='saw'?'sawtooth':(kind==='fm'?'sine':kind));
+    o.frequency.value=220;
+    if(kind==='fm'){
+      var m=c.createOscillator(), mg=c.createGain();
+      m.frequency.value=660; mg.gain.value=620; m.connect(mg); mg.connect(o.frequency); m.start(t); m.stop(t+1);
+    }
+    o.connect(gn); o.start(t); o.stop(t+1);
+  }
+  function animate(){
+    if(playing){
+      anim+=0.02;
+      drawShape(g, cv.width, cv.height, cur, anim, 2.2);
+      requestAnimationFrame(animate);
+    }else{
+      drawShape(g, cv.width, cv.height, cur, 0, 2.2);
+    }
+  }
+  function buildOpts(){
+    var box=$('opts'); box.innerHTML='';
+    KINDS.forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.className='opt';
+      var c=document.createElement('canvas'); c.width=90; c.height=46;
+      drawShape(c.getContext('2d'),90,46,k.id,0,1.6);
+      var nm=document.createElement('span'); nm.className='nm'; nm.textContent=k.nm;
+      b.appendChild(c); b.appendChild(nm);
+      b.addEventListener('click',function(){ answer(k.id); });
+      box.appendChild(b);
+    });
+  }
+  function setBtns(off){ document.querySelectorAll('.opt').forEach(function(b){ b.disabled=off; }); $('play').disabled=off; }
+  function pick(){
+    var pool=KINDS.map(function(k){return k.id;}).filter(function(id){ return id!==last; });
+    cur=pool[Math.floor(Math.random()*pool.length)];
+    last=cur; locked=false;
+    $('hNo').textContent=round+' / '+TOTAL;
+    anim=0; drawShape(g, cv.width, cv.height, cur, 0, 2.2);
+  }
+  function doPlay(){
+    if(dead||locked) return;
+    playing=true; anim=0; play(cur); animate();
+    setTimeout(function(){ playing=false; drawShape(g, cv.width, cv.height, cur, 0, 2.2); }, 1000);
+    $('msg').textContent='听（看）清了吗？选一个。'; $('msg').className='msg';
+  }
+  function nameOf(id){ var r=''; KINDS.forEach(function(k){ if(k.id===id) r=k.nm; }); return r; }
+  function answer(id){
+    if(dead||locked) return;
+    locked=true; setBtns(true);
+    if(id===cur){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='对，这是'+nameOf(cur)+'。'; $('msg').className='msg ok';
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='不对。这是'+nameOf(cur)+'：'+ (cur==='sine'?'一条圆滑的曲线':(cur==='square'?'平顶方角':(cur==='triangle'?'折线尖顶':(cur==='saw'?'一条斜线突然垂直落下':(cur==='fm'?'被拧弯的正弦':'满满都是毛')))))+'。';
+      $('msg').className='msg bad';
+    }
+    if(bad>=MAXBAD){ dead=true; setTimeout(fail,900); return; }
+    if(round>=TOTAL){ dead=true; setTimeout(finish,900); return; }
+    round++;
+    setTimeout(function(){
+      if(dead) return;
+      pick(); setBtns(false);
+      $('msg').textContent='下一个音色。按「播放音色」。'; $('msg').className='msg';
+    },1500);
+  }
+  function resetAll(){
+    round=1; ok=0; bad=0; last=''; dead=false; locked=false; playing=false;
+    $('hOk').textContent='0'; $('hBad').textContent='0 / '+MAXBAD;
+    setBtns(false);
+    ov.classList.remove('on');
+    setCard('ARCHIVE 975 · 异常已确认','八次音色，全部听辨','正弦圆、方波方、三角尖、锯齿斜，钟声一圈圈荡开，噪声长满了毛。八次都对，示波器像是终于遇见了会读它的人。','FRAG-975 · 已收入');
+    pick();
+    $('msg').textContent='按「播放音色」，看看它长什么样。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 975 · 换人','耳朵和眼睛都累了','三次没猜中。示波器被擦干净，屏幕暗下去之前，最后一条波形还在轻轻抖。','FRAG-975 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-975')<0){ arr.push('FRAG-975'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 975 · 异常已确认','八次音色，全部听辨','正弦圆、方波方、三角尖、锯齿斜，钟声一圈圈荡开，噪声长满了毛。八次都对，示波器像是终于遇见了会读它的人。','FRAG-975 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('play').addEventListener('click',doPlay);
+  $('again').addEventListener('click',resetAll);
+
+  for(var i=0;i<97;i++) noiseTab.push(Math.random()*2-1);
+  buildOpts(); pick();
+})();
+</script>
+</body>
+</html>

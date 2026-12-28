@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸飞机 · 档案 672</title>
+<meta name="ga:title" content="纸飞机">
+<meta name="ga:tagline" content="纸飞机不会回头。你能调的只有抬手的那一度，和它替你摔在墙上的那一声。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#2b2b2b;background:#e7e2d6;background-image:linear-gradient(180deg,#f4f0e6,#dcd5c4);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#5a5a5a;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8a8a8a;z-index:9}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.2em;color:#252525;font-weight:600}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#5c5c5c}
+.tip b{color:#1b1b1b;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#2b2b2b;background:#fbf8f0;border:1px solid #c7c0ae;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:1px solid #c7c0ae;border-radius:4px;background:#f7f3e8}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:13px 4px;border:1px solid #b9b09a;border-radius:3px;font-family:inherit;font-weight:700;font-size:13px;color:#2b2b2b;background:#fbf8f0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.th{flex:1.5;background:#2b2b2b;color:#fbf8f0;border-color:#2b2b2b}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#fbf8f0;border:1px solid #b9b09a;border-radius:4px;box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#7a7260}
+.card h2{margin:12px 0 8px;font-size:20px;color:#252525}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5c5c5c}
+.frag{display:inline-block;padding:7px 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#fbf8f0;background:#2b2b2b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border:1px solid #b9b09a;border-radius:3px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#2b2b2b;background:#fbf8f0}
+.acts button{background:#2b2b2b;color:#fbf8f0;border-color:#2b2b2b}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.672 / PAPER-PLANE-DART</span>
+<main class="wrap">
+  <h1>纸飞机</h1>
+  <p class="tip">站在楼下往对面扔纸飞机。用 <b>抬高</b> / <b>压低</b> 调角度，<b>投掷</b>（或空格）出手。纸飞机带滑翔升力，会把四个窗口依次钻一遍；投偏了随时再扔。</p>
+  <div class="hud"><span id="a">窗口 0 / 4</span><span id="b">投掷 0 次</span><span id="c">角度 26°</span></div>
+  <canvas id="cv" width="420" height="260"></canvas>
+  <div class="pad">
+    <button id="bup" type="button">抬高 +1.5°</button>
+    <button id="bdn" type="button">压低 −1.5°</button>
+    <button id="bth" class="th" type="button">投 掷</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 672 · 异常已确认</div>
+    <h2>四个窗口里，各坐着一个在折纸的人</h2>
+    <p>他们折的都是同一架飞机，抬头看见你，同时举高手里的纸——像是早就知道你会从哪个角度来。</p>
+    <span class="frag">FRAG-672 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=260,WX=336,AX=42,AY=212,V0=420,GRAV=300,FL=9;
+  var wins=[{y:186,hit:false},{y:154,hit:false},{y:122,hit:false},{y:90,hit:false}];
+  var ang=26,plane=null,hits=0,throws=0,over=false,fl=0,shake=0,marks=[],hintT=0,hint='';
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function adjust(d){
+    if(plane||over)return;
+    ang=Math.max(15,Math.min(47,ang+d));
+  }
+  function throwIt(){
+    if(plane||over)return;
+    var r=ang*Math.PI/180;
+    plane={x:AX,y:AY,vx:V0*Math.cos(r),vy:-V0*Math.sin(r),trail:[]};
+    throws++;hintT=0;
+  }
+  function winAt(y){
+    for(var i=0;i<wins.length;i++){
+      if(Math.abs(y-wins[i].y)<=16)return wins[i];
+    }
+    return null;
+  }
+  function step(dt){
+    if(over||!plane)return;
+    var p=plane;
+    var py=p.y;
+    p.vy+=GRAV*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.trail.length<60)p.trail.push({x:p.x,y:p.y});
+    if(p.x>=WX){
+      var w=winAt(p.y);
+      if(w&&!w.hit){w.hit=true;hits++;fl=.3;hint='第 '+(hits)+' 个窗口';hintT=1.2;}
+      else{marks.push({x:WX-4,y:p.y,a:1});shake=7;hintT=1.0;hint=w?'这个窗口已经钻过了':'撞墙了，再调一点';}
+      plane=null;return;
+    }
+    if(p.y>H-6){
+      marks.push({x:p.x,y:H-6,a:1});plane=null;
+      hintT=1.0;hint='落点太近，抬高手';
+      return;
+    }
+    if(p.x>W+20){plane=null;}
+    if(hits>=4){over=true;finish();}
+  }
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#f9f5ea');bg.addColorStop(1,'#ded6c3');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // buildings background
+    gl.fillStyle='#d3cbb7';
+    for(var b=0;b<7;b++){
+      var bx=b*62-18,bh=60+((b*37)%70);
+      gl.fillRect(bx,H-bh,50,bh);
+      gl.fillStyle='rgba(255,255,255,.5)';
+      for(var wy=H-bh+8;wy<H-8;wy+=14)for(var wx=bx+6;wx<bx+44;wx+=12)gl.fillRect(wx,wy,6,7);
+      gl.fillStyle='#d3cbb7';
+    }
+    // ground
+    gl.fillStyle='#c2b9a2';gl.fillRect(0,238,W,H-238);
+    gl.fillStyle='#a89e86';gl.fillRect(0,238,W,2);
+    // target wall
+    gl.fillStyle='#cbc2ac';gl.fillRect(WX,10,W-WX,H-10);
+    gl.fillStyle='#b6ac95';gl.fillRect(WX,10,W-WX,3);gl.fillRect(WX,10,3,H-10);
+    gl.fillStyle='rgba(255,255,255,.28)';
+    for(var ly=24;ly<H;ly+=22)gl.fillRect(WX+6,ly,W-WX-12,1);
+    for(var lx=WX+22;lx<W;lx+=22)gl.fillRect(lx,12,1,H-14);
+    for(var i=0;i<wins.length;i++){
+      var w=wins[i];
+      gl.fillStyle=w.hit?'#b8451c':'#3a3a3a';
+      gl.fillRect(WX+4,w.y-16,W-WX-8,32);
+      if(w.hit){
+        gl.fillStyle='#fbf8f0';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';
+        gl.fillText('已命中',WX+(W-WX)/2,w.y+3);
+      }else{
+        gl.fillStyle='rgba(247,243,232,.25)';
+        gl.fillRect(WX+8,w.y-12,W-WX-16,3);
+        gl.fillStyle='rgba(20,20,20,.75)';
+        gl.beginPath();gl.arc(WX+(W-WX)/2,w.y+2,5,0,6.3);gl.fill();
+      }
+    }
+    // marks
+    for(var m=marks.length-1;m>=0;m--){
+      var mk=marks[m];mk.a-=0.004;
+      if(mk.a<=0){marks.splice(m,1);continue;}
+      gl.strokeStyle='rgba(184,69,28,'+mk.a+')';gl.lineWidth=1.6;
+      gl.beginPath();gl.arc(mk.x,mk.y,5,0,6.3);gl.stroke();
+      gl.beginPath();gl.moveTo(mk.x-3,mk.y-3);gl.lineTo(mk.x+3,mk.y+3);gl.stroke();
+    }
+    // paneer
+    gl.fillStyle='#2b2b2b';
+    gl.fillRect(AX-10,AY-2,20,4);
+    gl.beginPath();gl.arc(AX,AY+10,5,0,6.3);gl.fill();
+    gl.fillRect(AX-4,AY+14,8,16);
+    // aim preview
+    if(!plane&&!over){
+      var r=ang*Math.PI/180,vx=V0*Math.cos(r),vy=-V0*Math.sin(r),px=AX,py=AY;
+      gl.fillStyle='rgba(43,43,43,.4)';
+      for(var k=0;k<9;k++){
+        var dtk=.04;
+        vy+=GRAV*dtk;px+=vx*dtk;py+=vy*dtk;
+        if(py>238)break;
+        gl.beginPath();gl.arc(px,py,1.6,0,6.3);gl.fill();
+      }
+      gl.strokeStyle='rgba(43,43,43,.5)';gl.lineWidth=1.4;
+      gl.beginPath();gl.moveTo(AX,AY);gl.lineTo(AX+Math.cos(r)*30,AY-Math.sin(r)*30);gl.stroke();
+    }
+    // plane
+    if(plane){
+      var p=plane;
+      gl.strokeStyle='rgba(43,43,43,.35)';gl.lineWidth=1.4;gl.beginPath();
+      for(var q=0;q<p.trail.length;q++){if(q===0)gl.moveTo(p.trail[q].x,p.trail[q].y);else gl.lineTo(p.trail[q].x,p.trail[q].y);}
+      gl.stroke();
+      var pa=Math.atan2(p.vy,p.vx);
+      gl.save();gl.translate(p.x,p.y);gl.rotate(pa);
+      gl.fillStyle='#fffdf6';gl.strokeStyle='#2b2b2b';gl.lineWidth=1.2;
+      gl.beginPath();gl.moveTo(11,0);gl.lineTo(-9,-6);gl.lineTo(-4,0);gl.lineTo(-9,6);gl.closePath();gl.fill();gl.stroke();
+      gl.beginPath();gl.moveTo(-4,0);gl.lineTo(11,0);gl.stroke();
+      gl.restore();
+    }
+    if(fl>0){gl.fillStyle='rgba(184,69,28,'+fl*0.6+')';gl.fillRect(0,0,W,H);}
+    if(hintT>0){
+      gl.fillStyle='rgba(43,43,43,.86)';gl.fillRect(58,H-40,264,24);
+      gl.fillStyle='#fbf8f0';gl.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText(hint,W/2,H-23);
+    }
+    gl.restore();
+    ea.textContent='窗口 '+hits+' / 4';
+    eb.textContent='投掷 '+throws+' 次';
+    ec.textContent='角度 '+ang.toFixed(1)+'°';
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(fl>0)fl-=dt*1.4;
+    if(shake>0)shake=Math.max(0,shake-dt*40);
+    if(hintT>0)hintT-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowUp'||e.code==='ArrowLeft'||e.code==='KeyW'||e.code==='KeyA'){e.preventDefault();if(!e.repeat)adjust(1.5);}
+    if(e.code==='ArrowDown'||e.code==='ArrowRight'||e.code==='KeyS'||e.code==='KeyD'){e.preventDefault();if(!e.repeat)adjust(-1.5);}
+    if(e.code==='Space'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)throwIt();}
+  });
+  document.getElementById('bup').addEventListener('pointerdown',function(e){e.preventDefault();adjust(1.5);});
+  document.getElementById('bdn').addEventListener('pointerdown',function(e){e.preventDefault();adjust(-1.5);});
+  document.getElementById('bth').addEventListener('pointerdown',function(e){e.preventDefault();throwIt();});
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-672')<0){a.push('FRAG-672');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

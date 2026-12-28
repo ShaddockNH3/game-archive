@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="跳马抢点">
+<meta name="ga:tagline" content="两匹马在六乘六的棋盘上赛跑，不按直线，只按日字；谁先踩到那颗星，谁就得分。">
+<meta name="ga:category" content="classic">
+<title>跳马抢点 · 档案 587</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#141a26;color:#eaf0fa;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:0 4px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#63708a}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em;padding:0 4px}
+.lead{font-size:13px;line-height:1.75;color:#a0aec6;margin:0 0 10px;padding:0 4px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px;padding:0 4px}
+.hud span{background:#1c2638;border:1px solid #2f3f5c;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px;padding:0 4px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#1c2638;padding:7px;border-radius:10px;border:1px solid #2f3f5c}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #2a3a55;background:#1a2334;color:#55698a;padding:0;cursor:default;font-size:clamp(14px,4.8vw,22px);display:flex;align-items:center;justify-content:center;line-height:1;font-family:"PingFang SC",sans-serif}
+.cell.star{background:#4a3c14;border-color:#e0b03a;color:#ffd166;cursor:default}
+.cell.star::after{content:"★";font-size:clamp(16px,5vw,24px)}
+.cell.star.p::after,.cell.star.a::after,.cell.star.both::after{display:none}
+.cell.can{background:#2d4a52;border-color:#6fc3c9;color:#d9fbff;cursor:pointer}
+.cell.can:hover{background:#3c626b}
+.cell.p{background:#1f5f8a;border-color:#5aa9e0;color:#e6f5ff}
+.cell.a{background:#8a2f45;border-color:#d05a78;color:#ffe6ec}
+.cell.both{background:linear-gradient(135deg,#1f5f8a 50%,#8a2f45 50%);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1c2638;border:1px solid #2f3f5c;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a0aec6;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #2f3f5c;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2f3f5c;background:#243350;color:#eaf0fa;text-decoration:none;cursor:pointer}
+.acts button{background:#d9a52f;border-color:#f0bf4a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.587 / KNIGHT-RACE</span></div>
+  <h1>跳马抢点</h1>
+  <p class="lead">6×6 棋盘。你的马（蓝）从左上角出发，对手的马（红）从右上角出发。棋盘上会亮起一颗<b>★ 星点</b>，双方轮流跳马（马走日），每步可跳到任意合法格。谁的马先踩到星点谁得 1 分，然后星点换到别处。先拿到 <b>2 分</b>者胜。你先跳。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hGoal">先得 2 分</span></div>
+  <div id="status">轮到你（蓝马）· 点一个亮起的落点</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 587 · 异常已确认</div>
+    <h2 id="ovTitle">两分到手，棋局归档</h2>
+    <p id="ovText">你的马第二次踩上星点，棋盘上的那颗星慢慢暗了下去。</p>
+    <span class="frag">FRAG-587 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,TOT=36,MV=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  var pK,aK,target,pScore,aScore,turn,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    pK=[0,0];aK=[0,5];pScore=0;aScore=0;turn='P';over=false;busy=false;
+    target=placeTarget();
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（蓝马）· 点一个亮起的落点';
+    render();
+  }
+  function idx(r,c){return r*N+c}
+  function inb(r,c){return r>=0&&r<N&&c>=0&&c<N}
+  function placeTarget(){
+    for(var t=0;t<200;t++){
+      var k=Math.floor(Math.random()*TOT),r=Math.floor(k/N),c=k%N;
+      if((r===pK[0]&&c===pK[1])||(r===aK[0]&&c===aK[1]))continue;
+      return [r,c];
+    }
+    return [3,3];
+  }
+  function knightMoves(r,c){
+    var out=[];
+    for(var i=0;i<8;i++){
+      var y=r+MV[i][0],x=c+MV[i][1];
+      if(inb(y,x))out.push([y,x]);
+    }
+    return out;
+  }
+  function kdist(from){
+    var dist=[],q=[];
+    for(var i=0;i<TOT;i++)dist.push(999);
+    dist[idx(from[0],from[1])]=0;q.push(from);
+    while(q.length){
+      var cur=q.shift(),cd=dist[idx(cur[0],cur[1])],ms=knightMoves(cur[0],cur[1]);
+      for(var k=0;k<ms.length;k++){
+        var j=idx(ms[k][0],ms[k][1]);
+        if(dist[j]>cd+1){dist[j]=cd+1;q.push(ms[k])}
+      }
+    }
+    return dist;
+  }
+  function render(){
+    $('hScore').textContent='你 '+pScore+' : '+aScore+' 对手';
+    var can={};
+    if(turn==='P'&&!over&&!busy){
+      var ms=knightMoves(pK[0],pK[1]);
+      for(var i=0;i<ms.length;i++)can[idx(ms[i][0],ms[i][1])]=1;
+    }
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var k=idx(r,c),el=document.createElement('button');el.type='button';
+      var isP=(pK[0]===r&&pK[1]===c),isA=(aK[0]===r&&aK[1]===c),isT=(target[0]===r&&target[1]===c),ok=!!can[k];
+      var cls='cell';
+      if(isT)cls+=' star';
+      if(isP)cls+=' p';
+      if(isA)cls+=' a';
+      if(isP&&isA)cls+=' both';
+      if(ok)cls+=' can';
+      el.className=cls;
+      el.textContent=isP?'马':isA?'敌':(isT&&!isP&&!isA?'':(ok?'·':''));
+      el.disabled=!ok;
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){jump(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function jump(r,c){
+    if(over||turn!=='P'||busy)return;
+    pK=[r,c];
+    if(r===target[0]&&c===target[1]){
+      pScore++;render();
+      if(pScore>=2)return end(true);
+      $('status').textContent='你踩到星点了！星点换位置，对手跳。';
+      target=placeTarget();render();
+      turn='A';busy=true;setTimeout(aiTurn,340);return;
+    }
+    turn='A';busy=true;render();$('status').textContent='对手（红马）正在找路……';
+    setTimeout(aiTurn,340);
+  }
+  function aiTurn(){
+    if(over)return;
+    var dist=kdist(aK),ms=knightMoves(aK[0],aK[1]);
+    var best=ms[0],bd=999;
+    for(var i=0;i<ms.length;i++){
+      var d=dist[idx(ms[i][0],ms[i][1])];
+      // 直接踩星优先
+      if(ms[i][0]===target[0]&&ms[i][1]===target[1]){d=-1}
+      if(d<bd){bd=d;best=ms[i]}
+    }
+    aK=[best[0],best[1]];
+    render();
+    if(aK[0]===target[0]&&aK[1]===target[1]){
+      aScore++;render();
+      if(aScore>=2)return end(false);
+      $('status').textContent='对手踩到星点了。星点换位置，轮到你。';
+      target=placeTarget();turn='P';busy=false;render();return;
+    }
+    turn='P';busy=false;render();
+    $('status').textContent='轮到你（蓝马）· 点一个亮起的落点';
+  }
+  function end(win){
+    over=true;busy=false;turn='';render();
+    $('ovTitle').textContent=win?'两分到手，棋局归档':'红马先拿到了两分';
+    $('ovText').textContent='终局 你 '+pScore+' : '+aScore+' 对手。'+(win?'你的马第二次踩上星点，棋盘上的那颗星慢慢暗了下去。':'红马总比你少跳一步。它踩上第二颗星时，你的马还差一个日字。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-587')===-1)arr.push('FRAG-587');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="发条青蛙：上几圈跳几步">
+<meta name="ga:tagline" content="荷叶的位置像有人提前量好了你的发条，一圈不多，一圈不少。">
+<meta name="ga:category" content="puzzle">
+<title>发条青蛙：上几圈跳几步 · 档案 899</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#cfe8c4;background-image:radial-gradient(#b6d8a8 1.5px,transparent 1.5px);background-size:22px 22px;color:#20402a;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#2d5a36;text-decoration:none;background:#f2fbec;border:2px solid #7fb27f;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4f7a55;font-family:ui-monospace,monospace;background:#f2fbec;border:2px solid #7fb27f;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:.03em}
+.desc{font-size:12.5px;line-height:1.7;color:#3d5f44;text-align:left;margin:0 0 8px;background:#eef8e6;border-radius:10px;padding:8px 10px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f2fbec;border:2px solid #7fb27f;border-radius:14px;padding:2px 10px}
+.pond{background:#f2fbec;border:3px solid #5d9a68;border-radius:16px;padding:4px;box-shadow:0 6px 0 #4a8656}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:11px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:bold;padding:9px 22px;border-radius:22px;border:2px solid #2d5a36;background:#fff;color:#2d5a36;cursor:pointer;box-shadow:0 3px 0 #2d5a36}
+#jump{background:#63c76a}
+#jump:active{transform:translateY(2px);box-shadow:0 1px 0 #2d5a36}
+.msg{min-height:20px;font-size:12.5px;color:#a33a1c;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2fbec;color:#20402a;border:2px solid #5d9a68;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#a33a1c;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3d5f44;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#2d5a36;color:#d9f2c9;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#2d5a36;border:2px solid #7fb27f;border-radius:20px;padding:7px 13px}
+.acts button{background:#63c76a;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.899 / wind-up-frog</span>
+<main>
+<h1>发条青蛙：上几圈跳几步</h1>
+<p class="desc">按住青蛙头顶的发条，转着圈给它上弦：转满 1 圈跳 1 格，最多 4 圈。上太满（转过 4 圈半）发条会崩。松手后点「跳」，正好落在下一片荷叶上才算成功，连跳 3 片荷叶过关。</p>
+<div class="hud"><span>发条 <b id="wd">0</b> 圈</span><span>荷叶 <b id="hp">0</b> / 3</span></div>
+<div class="pond"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="row"><button id="jump">跳</button><button id="re">重新来</button></div>
+<div class="msg" id="msg">按住发条，顺时针或逆时针转圈上弦。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 899 · 异常已确认</div>
+<h2>三跳落定，第四片荷叶自己浮了上来</h2>
+<p>池塘里本来只有三片。它慢慢漂到青蛙脚边，大小分毫不差——正好是一圈发条的距离。</p>
+<span class="frag">FRAG-899 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340;
+var wdEl=document.getElementById('wd'),hpEl=document.getElementById('hp'),msgEl=document.getElementById('msg'),jumpBtn=document.getElementById('jump');
+var KX=170,KY=62,STEP=66,SX=40,MAXW=4,SNAP=4.55;
+var pads=[],hop,cur,wind,angAcc,lastAng,winding,state,jumpA,last;
+function reset(){
+  pads=[];
+  var all=[1,2,3,4];var skip=Math.floor(Math.random()*4);
+  for(var i=0;i<4;i++)if(i!==skip)pads.push(all[i]);
+  pads.sort(function(a,b){return a-b;});
+  hop=0;cur=0;wind=0;angAcc=0;lastAng=null;winding=false;state='play';jumpA=null;
+  msgEl.textContent='按住发条转圈上弦，每圈跳一格。';upd();
+}
+function upd(){wdEl.textContent=wind;hpEl.textContent=hop;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e),d=Math.hypot(p.x-KX,p.y-KY);
+  if(d<58){winding=true;lastAng=Math.atan2(p.y-KY,p.x-KX);}
+  else msgEl.textContent='要按住头顶的发条转圈。';
+});
+cv.addEventListener('pointermove',function(e){
+  if(!winding||state!=='play')return;e.preventDefault();
+  var p=ptr(e),a=Math.atan2(p.y-KY,p.x-KX),d=a-lastAng;
+  while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+  angAcc+=Math.abs(d);lastAng=a;
+  var w=Math.floor(angAcc/(Math.PI*2));
+  if(angAcc>Math.PI*2*SNAP){state='lose';wind=0;upd();msgEl.textContent='发条上得太满，崩开了！点「重新来」再试。';winding=false;return;}
+  if(w!==wind){wind=Math.min(MAXW,w);upd();msgEl.textContent='发条 '+wind+' 圈 = 跳 '+wind+' 格。';}
+});
+function endW(){winding=false;}
+cv.addEventListener('pointerup',endW);cv.addEventListener('pointercancel',endW);
+window.addEventListener('pointerup',endW);
+jumpBtn.addEventListener('click',function(){
+  if(state!=='play')return;
+  if(wind<1){msgEl.textContent='发条还没上呢，先按住它转一圈。';return;}
+  var need=pads[hop]-cur;
+  jumpA={t0:performance.now(),dur:560,x0:SX+cur*STEP,x1:SX+(cur+wind)*STEP,ok:(wind===need),w:wind};
+  state='jump';msgEl.textContent='';jumpBtn.disabled=true;
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-899')<0)a.push('FRAG-899');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function lily(x,y,r,flower,glow){
+  g.save();g.translate(x,y);
+  if(glow){g.beginPath();g.arc(0,0,r+8+2*Math.sin(performance.now()/220),0,6.3);g.strokeStyle='rgba(255,255,150,.75)';g.lineWidth=3;g.stroke();}
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,r,-0.32,Math.PI*2-0.32);g.closePath();
+  g.fillStyle='#57a85e';g.fill();g.strokeStyle='#2f6d3a';g.lineWidth=2;g.stroke();
+  g.strokeStyle='rgba(220,255,210,.5)';g.lineWidth=1.2;
+  for(var i=0;i<5;i++){var a=i/5*6.28+0.3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*(r-4),Math.sin(a)*(r-4));g.stroke();}
+  if(flower){
+    g.fillStyle='#fff3b0';g.beginPath();g.arc(-6,-5,4,0,6.3);g.arc(6,-5,4,0,6.3);g.arc(0,4,4,0,6.3);g.fill();
+    g.fillStyle='#ff9f43';g.beginPath();g.arc(0,-2,3.2,0,6.3);g.fill();
+  }
+  g.restore();
+}
+function frog(x,y,scale,rot){
+  g.save();g.translate(x,y);g.scale(scale,scale);g.rotate(rot||0);
+  g.fillStyle='#63c76a';g.strokeStyle='#2d5a36';g.lineWidth=2;
+  g.beginPath();g.ellipse(0,2,19,15,0,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.ellipse(-18,6,8,5,0.4,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.ellipse(18,6,8,5,-0.4,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.arc(-8,-10,7,0,6.3);g.fillStyle='#fff';g.fill();g.stroke();
+  g.beginPath();g.arc(8,-10,7,0,6.3);g.fill();g.stroke();
+  g.fillStyle='#20402a';g.beginPath();g.arc(-6,-10,3,0,6.3);g.fill();g.beginPath();g.arc(10,-10,3,0,6.3);g.fill();
+  g.strokeStyle='#2d5a36';g.lineWidth=2;g.beginPath();g.arc(2,3,9,0.15,Math.PI-0.15);g.stroke();
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var wob=(state==='play')?Math.abs(Math.sin(angAcc*3))*2.5:0;
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#9fd6e6');bg.addColorStop(1,'#3a8f9c');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // ripples
+  for(var i=0;i<7;i++){
+    var rx=(i*97+30)%W,ry=120+((i*57)%180);
+    g.beginPath();g.ellipse(rx,ry,22+4*Math.sin(now/700+i),6,0,0,6.3);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1.5;g.stroke();
+  }
+  // reeds
+  g.strokeStyle='#2f6d3a';g.lineWidth=3;for(var k=0;k<4;k++){g.beginPath();g.moveTo(14+k*6,330);g.quadraticCurveTo(8+k*7,290,20+k*5,262+k*8);g.stroke();}
+  // start pad
+  lily(SX+10,300,24,false,false);
+  var PADY=296;
+  for(var p=0;p<4;p++){
+    var u=p+1;
+    var isTarget=pads.indexOf(u)>=0;
+    var isNext=(pads[hop]===u);
+    var done=isTarget&&pads.indexOf(u)<hop;
+    lily(SX+u*STEP,PADY-(u%2)*8,21,isTarget&&!done,isNext&&state==='play');
+    if(isTarget&&!done){
+      g.fillStyle='#1d4a2a';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+      g.fillText('第'+(pads.indexOf(u)+1)+'片',SX+u*STEP,PADY-(u%2)*8+36);
+    }
+  }
+  // key / wind knob
+  g.save();g.translate(KX,KY);
+  g.beginPath();g.arc(0,0,40,0,6.3);g.strokeStyle='rgba(255,240,150,.35)';g.lineWidth=7;g.stroke();
+  var frac=(angAcc/(Math.PI*2))%1;
+  g.beginPath();g.arc(0,0,40,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);g.strokeStyle='#ffd23f';g.lineWidth=7;g.lineCap='round';g.stroke();
+  g.rotate(angAcc);
+  g.fillStyle='#c9a227';g.strokeStyle='#6b4f10';g.lineWidth=2;
+  g.beginPath();g.arc(0,0,17,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.roundRect?g.roundRect(-4,-30,8,26,4):g.rect(-4,-30,8,26);g.fillStyle='#e0b93a';g.fill();g.stroke();
+  g.beginPath();g.roundRect?g.roundRect(-4,4,8,26,4):g.rect(-4,4,8,26);g.fill();g.stroke();
+  g.beginPath();g.arc(-31,0,10,0,6.3);g.fill();g.stroke();g.beginPath();g.arc(31,0,10,0,6.3);g.fill();g.stroke();
+  g.restore();
+  g.fillStyle='#20402a';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('按住这里转圈上弦',KX,30);
+  // frog
+  if(state==='jump'&&jumpA){
+    var pr=Math.min(1,(now-jumpA.t0)/jumpA.dur);
+    var jx=jumpA.x0+(jumpA.x1-jumpA.x0)*pr;
+    var jy=300-8-Math.sin(Math.PI*pr)*92;
+    frog(jx,jy,1,Math.sin(Math.PI*pr)*0.5);
+    // body moves even if failing
+    if(pr>=1){
+      jumpBtn.disabled=false;
+      if(jumpA.ok){
+        cur=pads[hop];hop++;wind=0;angAcc=0;jumpA=null;state='play';
+        msgEl.textContent=hop>=3?'三片荷叶全跳中了！':'稳稳落在荷叶上！再上弦跳下一片。';
+        if(hop>=3){upd();finish();}
+        else upd();
+      }else{
+        state='lose';jumpA=null;wind=0;upd();
+        msgEl.textContent='差了一点，青蛙跳进水里了。点「重新来」再试。';
+      }
+    }
+  }else if(state!=='lose'){
+    frog(SX+cur*STEP,300-8-wob,1,0);
+  }else{
+    // splash
+    frog(SX+cur*STEP,312,0.9,0.1);
+    g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;
+    g.beginPath();g.ellipse(SX+cur*STEP,314,26,7,0,0,6.3);g.stroke();
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

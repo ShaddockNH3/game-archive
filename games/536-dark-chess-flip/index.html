@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="暗棋翻翻">
+<meta name="ga:tagline" content="十二枚棋子全扣着，你翻开的第一枚，未必是站在你这边的。">
+<meta name="ga:category" content="classic">
+<title>暗棋翻翻 · 档案 536</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#131018;color:#efe7f5;font-family:"Songti SC","STSong",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#cba8ff;text-decoration:none}
+.badge{color:#7a6a92}
+h1{margin:16px 0 4px;font-size:30px;letter-spacing:.18em}
+.lead{font-size:13px;line-height:1.75;color:#b0a2c4;margin:0 0 10px}
+.lead b{color:#e5d2ff}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#e5d2ff;min-height:20px;margin-bottom:10px}
+#board{width:min(100%,400px);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#241d30;padding:8px;border-radius:10px;border:1px solid #45355e}
+.cell{aspect-ratio:1;border-radius:8px;border:1px solid #3b2f4f;background:#2c2340;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,7vw,30px);font-weight:700;padding:0;cursor:pointer;font-family:"Kaiti SC","STKaiti",serif}
+.cell.back{background:repeating-linear-gradient(45deg,#2f2545 0 6px,#342a4c 6px 12px);color:#7d6aa0;font-size:18px}
+.cell.p{color:#ffb8a6;background:#4a2b34;border-color:#7a4152}
+.cell.r{color:#b9d6ff;background:#243a56;border-color:#3a5c86}
+.cell.sel{box-shadow:0 0 0 3px #ffe08a inset}
+.cell.can{outline:2px dashed #ffe08a;outline-offset:-5px}
+.bar{display:flex;justify-content:center;margin-top:12px}
+.bar button{font:inherit;font-size:14px;padding:8px 18px;border-radius:6px;border:1px solid #4a3866;background:#6a4aa0;color:#fff;cursor:pointer}
+.bar button:disabled{opacity:.35;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1c1628;border:1px solid #4a3866;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#cba8ff}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b0a2c4;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#e5d2ff;border:1px dashed #4a3866;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #4a3866;background:#261e36;color:#efe7f5;text-decoration:none;cursor:pointer}
+.acts button{background:#6a4aa0;border-color:#8a68c4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.536 / DARK-CHESS-FLIP</span></div>
+  <h1>暗棋翻翻</h1>
+  <p class="lead">4×3 共十二枚棋子，全部扣着。每回合你可以翻开一枚暗子，或移动一枚自己的明子（上下左右一格）。吃子看等级：将5＞车4＞炮3＞马3＞兵2＞卒1，同级可吃，<b>卒(1)可吃将(5)，将吃不了卒</b>。吃掉对方的将即胜。</p>
+  <div id="status">轮到你（红）· 翻开一枚暗子，或移动明子</div>
+  <div id="board"></div>
+  <div class="bar"><button id="pass" type="button" disabled>结束回合</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 536 · 异常已确认</div>
+    <h2 id="ovTitle">暗子翻尽，棋局归档</h2>
+    <p id="ovText">当最后一枚扣着的棋子被翻开，棋盘上再也没有秘密了。</p>
+    <span class="frag">FRAG-536 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var C=4,R=3,NAMES={5:'将',4:'车',3:'炮',2:'兵',1:'卒'};
+  var D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var bd,turn,over,sel,busy,aiFlip;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    var pool=[];
+    var ranks=[5,4,3,3,2,1];
+    for(var i=0;i<ranks.length;i++){pool.push({rank:ranks[i],side:'P',open:false});pool.push({rank:ranks[i],side:'A',open:false})}
+    for(i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t}
+    bd=[];for(var r=0;r<R;r++){var row=[];for(var c=0;c<C;c++)row.push(pool[r*C+c]);bd.push(row)}
+    turn='P';over=false;sel=null;busy=false;aiFlip=0;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（红）· 翻开一枚暗子，或移动明子';
+    render();
+  }
+  function canEat(a,b){
+    if(a===1&&b===5)return true;
+    if(a===5&&b===1)return false;
+    return a>=b;
+  }
+  function inb(r,c){return r>=0&&r<R&&c>=0&&c<C}
+  function movesFrom(r,c){
+    var p=bd[r][c],out=[];if(!p||!p.open)return out;
+    for(var i=0;i<4;i++){
+      var y=r+D[i][0],x=c+D[i][1];if(!inb(y,x))continue;
+      var q=bd[y][x];
+      if(!q){out.push([y,x]);continue}
+      if(!q.open)continue;
+      if(q.side!==p.side&&canEat(p.rank,q.rank))out.push([y,x]);
+    }
+    return out;
+  }
+  function allMoves(side){
+    var out=[];
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){var p=bd[r][c];if(p&&p.open&&p.side===side){var m=movesFrom(r,c);for(var k=0;k<m.length;k++)out.push({from:[r,c],to:m[k]})}}
+    return out;
+  }
+  function field(side){
+    var n=0;for(var r=0;r<R;r++)for(var c=0;c<C;c++)if(bd[r][c]&&bd[r][c].side===side)n++;return n;
+  }
+  function findGeneral(side){
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++)if(bd[r][c]&&bd[r][c].side===side&&bd[r][c].rank===5)return [r,c];return null;
+  }
+  function render(){
+    var can={};
+    if(sel&&turn==='P'&&!over){var ms=movesFrom(sel[0],sel[1]);for(var i=0;i<ms.length;i++)can[ms[i][0]+','+ms[i][1]]=1}
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+      var p=bd[r][c],el=document.createElement('button');el.type='button';
+      var cls='cell';
+      if(!p)cls+='';
+      else if(!p.open)cls+=' back';
+      else cls+=p.side==='P'?' p':' r';
+      if(sel&&sel[0]===r&&sel[1]===c)cls+=' sel';
+      if(can[r+','+c])cls+=' can';
+      el.className=cls;
+      el.textContent=!p?'':p.open?NAMES[p.rank]:'？';
+      el.disabled=!p;
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over||turn!=='P'||busy)return;
+    var p=bd[r][c];if(!p)return;
+    if(!p.open){
+      p.open=true;sel=null;render();
+      if(p.side==='P'){
+        // 翻出自己的子：本回合仍可再走一步
+        sel=[r,c];render();$('pass').disabled=false;
+        $('status').textContent='翻出你的'+NAMES[p.rank]+'：可走一步，或点「结束回合」';
+        return;
+      }
+      afterAction('P');
+      return;
+    }
+    if(p.side==='P'){sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return}
+    if(!sel)return;
+    var ms=movesFrom(sel[0],sel[1]);
+    for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c){
+      var from=sel;sel=null;
+      var victim=bd[r][c],mover=bd[from[0]][from[1]];
+      bd[r][c]=mover;bd[from[0]][from[1]]=null;
+      afterAction('P',victim);
+      return;
+    }
+  }
+  function endFlipTurn(){
+    if(over||turn!=='P')return;
+    sel=null;afterAction('P');
+  }
+  function afterAction(who,victim){
+    $('pass').disabled=true;
+    render();
+    if(victim&&victim.rank===5)return end(who==='P');
+    if(!findGeneral('A'))return end(true);
+    if(!findGeneral('P'))return end(false);
+    if(who==='P'){
+      turn='A';busy=true;$('status').textContent='对手正在翻找暗子……';
+      setTimeout(aiAct,300);
+    }else{
+      turn='P';busy=false;$('status').textContent='轮到你（红）· 翻开一枚暗子，或移动明子';
+    }
+  }
+  function aiAct(){
+    if(over)return;
+    // 1. 能吃就吃，优先吃将
+    var ms=allMoves('A'),bestCap=null,bestVal=-1;
+    for(var i=0;i<ms.length;i++){
+      var q=bd[ms[i].to[0]][ms[i].to[1]];
+      if(q&&q.side==='P'){var v=q.rank===5?100:q.rank;if(v>bestVal){bestVal=v;bestCap=ms[i]}}
+    }
+    if(bestCap){
+      var victim=bd[bestCap.to[0]][bestCap.to[1]];
+      bd[bestCap.to[0]][bestCap.to[1]]=bd[bestCap.from[0]][bestCap.from[1]];
+      bd[bestCap.from[0]][bestCap.from[1]]=null;
+      return afterAction('A',victim);
+    }
+    // 2. 翻暗子
+    var hidden=[];
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++)if(bd[r][c]&&!bd[r][c].open)hidden.push([r,c]);
+    if(hidden.length){
+      var order=[[1,1],[1,2],[0,1],[2,1],[1,0],[1,3],[0,0],[2,3],[0,2],[2,0],[0,3],[2,2]];
+      var pick=null;
+      for(var k=0;k<order.length;k++){var o=order[(k+aiFlip)%order.length];if(inb(o[0],o[1])&&bd[o[0]][o[1]]&&!bd[o[0]][o[1]].open){pick=o;break}}
+      aiFlip++;
+      if(pick){bd[pick[0]][pick[1]].open=true;return afterAction('A')}
+    }
+    // 3. 没有暗子可翻：朝红方棋子靠近
+    if(!ms.length){busy=false;return end(true)}
+    var gen=findGeneral('P'),best=ms[0],bs=-1e9;
+    for(var m=0;m<ms.length;m++){
+      var mv=ms[m],tr=gen?gen[0]:1,tc=gen?gen[1]:1;
+      var s=-(Math.abs(mv.to[0]-tr)+Math.abs(mv.to[1]-tc))+Math.abs(mv.from[0]-tr)+Math.abs(mv.from[1]-tc);
+      if(s>bs){bs=s;best=mv}
+    }
+    bd[best.to[0]][best.to[1]]=bd[best.from[0]][best.from[1]];bd[best.from[0]][best.from[1]]=null;
+    afterAction('A');
+  }
+  function end(win){
+    over=true;sel=null;render();
+    $('ovTitle').textContent=win?'暗子翻尽，棋局归档':'你的将被翻了出来';
+    $('ovText').textContent=win?'你吃掉了对方的将。翻开的、没翻开的棋子，此刻都安静了。':'对方的棋子摸到了你的将。剩下那些扣着的子，再也没人去翻了。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-536')===-1)arr.push('FRAG-536');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var ov=document.getElementById('overlay');if(ov)ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  $('pass').onclick=endFlipTurn;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>再往右一点 · 档案 372</title>
+<meta name="ga:title" content="再往右一点">
+<meta name="ga:tagline" content="刻度盘上什么都不显示，只有一根冷热计告诉你离答案有多远。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#101418;color:#e6edf2;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8fd9ff;text-decoration:none;font-size:13px;background:rgba(14,18,24,.9);padding:6px 10px;border:1px solid #27313c;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#586878;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#8b9bab;line-height:1.7;margin:0 0 13px}
+.panel{background:#171d24;border:1px solid #27313c;border-radius:16px;padding:16px 14px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8b9bab;margin-bottom:11px}
+.hud b{color:#8fd9ff}
+.tbar{height:6px;background:#0d1218;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.tfill{height:100%;width:100%;background:#8fd9ff}
+.heatwrap{background:#0d1218;border:1px solid #27313c;border-radius:12px;padding:14px 12px;margin-bottom:6px}
+.heatlabel{font-size:12px;color:#8b9bab;display:flex;justify-content:space-between;margin-bottom:8px}
+.heatlabel b{font-size:16px;color:#ffd166;letter-spacing:2px}
+.heatbar{height:22px;border-radius:11px;background:#181f27;overflow:hidden;border:1px solid #2a3642}
+.heatbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#22c1a8 40%,#ffd166 74%,#ff5d3a);transition:width .05s linear}
+.zonehint{font:11px ui-monospace,monospace;color:#586878;margin-top:7px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:40px;margin:14px 0 4px;accent-color:#8fd9ff;touch-action:none}
+.scale{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:#586878;margin-bottom:12px}
+.lock{display:block;width:100%;padding:17px;border-radius:11px;border:0;background:#8fd9ff;color:#04141f;font-size:18px;font-weight:700;letter-spacing:5px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.lock:active{transform:translateY(1px)}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8b9bab;margin-top:11px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a8a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#171d24;border:1px solid #27313c;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5f707f;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eef6fc}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#9aabb9}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#8fd9ff;border:1px dashed #33414f;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#202832;color:#e2edf6;border:1px solid #33414f}
+.acts button{background:#8fd9ff;color:#04141f;border:1px solid #8fd9ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.372 / slider-calibrate</div>
+<div class="wrap">
+<h1>再往右一点</h1>
+<p class="sub">仪表里藏着一个看不见的刻度。拖动滑杆，只能靠「冷热计」判断离它还有多远——越接近越烫。三段校准，每段窄一点：冷热计显示「正好」时按「锁定」。16 秒内锁完三段即通过；错锁三次或超时失败。</p>
+<div class="panel">
+<div class="hud"><span>第 <b id="stg">1 / 3</b> 段</span><span>错锁 <b id="bad">0 / 3</b></span><span>剩 <b id="tm">16.0</b>s</span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="heatwrap">
+<div class="heatlabel"><span>冷热计</span><b id="word">冰凉</b></div>
+<div class="heatbar"><i id="heatfill"></i></div>
+<div class="zonehint"><span>冷</span><span>距目标？</span><span>烫</span></div>
+</div>
+<input type="range" id="slider" min="0" max="100" step="0.1" value="50">
+<div class="scale"><span>0</span><span>刻度不可见</span><span>100</span></div>
+<button class="lock" id="lockBtn" type="button">锁 定</button>
+<div class="msg" id="msg">先随便拖一下，看冷热计怎么变。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 372 · 异常已确认</div>
+<h2 id="oh">三段校准完成</h2>
+<p id="op"></p>
+<span class="frag">FRAG-372 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-372';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var TOL=[5.2,3.4,2.1];
+var TOTAL=16, MAXBAD=3;
+var slider=document.getElementById('slider'), heatfill=document.getElementById('heatfill'), word=document.getElementById('word');
+var elStg=document.getElementById('stg'), elBad=document.getElementById('bad'), elTm=document.getElementById('tm');
+var tfill=document.getElementById('tfill'), lockBtn=document.getElementById('lockBtn'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var stage=0, bads=0, target=50, timeLeft=TOTAL, state='run', last=0, raf=0, lockedT=0;
+function newTarget(){
+target=15+Math.random()*70;
+}
+function heatOf(v){
+return Math.max(0,Math.min(1,1-Math.abs(v-target)/26));
+}
+function paintHeat(){
+var v=parseFloat(slider.value)||0;
+var h=heatOf(v);
+var okH=1-TOL[Math.min(stage,2)]/26;
+heatfill.style.width=(h*100)+'%';
+var w;
+if(h>=okH) w='正好';
+else if(h>=okH-0.12) w='烫手';
+else if(h>=0.6) w='热';
+else if(h>=0.4) w='温';
+else if(h>=0.2) w='凉';
+else w='冰凉';
+word.textContent=w;
+word.style.color=h>=okH?'#8dffc0':(h>=okH-0.12?'#ff8a5c':(h>=0.4?'#ffd166':'#8fd9ff'));
+}
+function paintHud(){
+elStg.textContent=Math.min(stage+1,3)+' / 3';
+elBad.textContent=bads+' / '+MAXBAD;
+elTm.textContent=Math.max(0,timeLeft).toFixed(1);
+tfill.style.width=Math.max(0,timeLeft/TOTAL*100)+'%';
+}
+function lock(){
+if(state!=='run') return;
+var v=parseFloat(slider.value)||0;
+var err=Math.abs(v-target);
+if(err<=TOL[stage]){
+stage++;
+msg.className='msg ok';
+msg.textContent='锁住了。误差 '+err.toFixed(1)+' 格——第 '+stage+' 段完成。';
+paintHud();
+if(stage>=3){ end(true); return; }
+newTarget();
+paintHeat();
+msg.className='msg ok';
+msg.textContent='锁住了。下一段更窄：容差只剩 '+TOL[stage]+' 格。';
+}else{
+bads++;
+timeLeft=Math.max(0,timeLeft-1.5);
+msg.className='msg no';
+msg.textContent='没对到「正好」就锁了。'+(v<target?'偏左':'偏右')+'，扣 1.5 秒。';
+paintHud();
+if(bads>=MAXBAD){ end(false); return; }
+if(timeLeft<=0){ end(false); return; }
+}
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(state!=='run') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+timeLeft-=dt;
+if(timeLeft<=0){ timeLeft=0; paintHud(); end(false); return; }
+paintHud();
+}
+function end(won){
+if(state==='end') return;
+state='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'三段校准完成':'校准中止';
+op.textContent=won
+? '三段全部锁在「正好」上。你从未看见过那个刻度在哪里，却三次都摸到了它——仪表背面贴着一张泛黄的便签：『别找它，让它来找你。』'
+: '冷热计停在「温」和「烫」之间，再怎么拖也到不了「正好」。仪表轻轻咔了一声，把目标挪到了一个你永远够不着的地方。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+stage=0; bads=0; timeLeft=TOTAL; state='run'; last=0;
+slider.value=50;
+newTarget();
+msg.className='msg';
+msg.textContent='先随便拖一下，看冷热计怎么变。';
+paintHeat(); paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+slider.addEventListener('input', paintHeat);
+lockBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); lock(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) lock(); }
+});
+again.addEventListener('click', reset);
+newTarget();
+paintHeat(); paintHud();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展开图的对面 · 档案 231</title>
+<meta name="ga:title" content="展开图的对面">
+<meta name="ga:tagline" content="摊平的时候，已经有三个面在背后互相看着。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,"PingFang SC",monospace;
+  background:#0c2135;
+  background-image:linear-gradient(rgba(120,180,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,220,.07) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:#d8ecf7;min-height:100vh;padding:52px 14px 34px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#cfe8f7;text-decoration:none;font-size:12px;
+  background:#123149;border:1px solid #2c5e80;border-radius:3px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#7fb3d1;
+  border:1px solid #24506d;padding:5px 7px;background:#0f2a3e}
+main{width:min(100%,540px);margin:0 auto}
+h1{font-size:21px;margin:6px 0 6px;font-weight:600;letter-spacing:.04em;color:#eaf6ff}
+h1 span{color:#63c7ff}
+.rule{font-size:12.5px;line-height:1.85;color:#9cc3db;margin:0 0 14px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#8fc0dd;margin-bottom:12px}
+.hud b{display:inline-block;border:1px solid #2c5e80;border-radius:3px;padding:4px 8px;background:#10293d;color:#cbe9fb;font-weight:500}
+.hud b.hot{color:#ffd479;border-color:#8a6a2a}
+.panel{background:#102a3f;border:1px solid #27546f;border-radius:6px;padding:16px 12px;display:flex;justify-content:center;
+  box-shadow:0 0 0 1px #0a1c2b,0 12px 30px rgba(0,0,0,.35)}
+#net{display:grid;gap:5px}
+.face{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#eaf6ff;
+  background:linear-gradient(160deg,#1b4a6c,#143650);border:1px solid #3d7ea6;border-radius:4px;cursor:pointer;
+  user-select:none;touch-action:manipulation;transition:transform .08s}
+.face:hover{border-color:#6fd0ff}
+.face.blank{visibility:hidden;pointer-events:none}
+.face.pend{background:#2a6d97;border-color:#9fe4ff;transform:translateY(-2px);box-shadow:0 0 12px rgba(110,200,255,.45)}
+.face.good{background:#1d5a48;border-color:#4fd1a5;color:#b9ffe6;cursor:default;box-shadow:inset 0 0 0 1px #4fd1a5}
+.face.bad{background:#6d2121;border-color:#ff6d6d;animation:no .25s linear}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{font-size:13px;line-height:1.65;min-height:24px;margin:12px 0 6px;color:#ffd479}
+.msg.err{color:#ff8a7a}
+.msg.ok{color:#7fe7bd}
+.row{display:flex;gap:10px;margin-top:8px}
+.row button{font:inherit;font-size:12.5px;padding:9px 14px;border-radius:4px;cursor:pointer;border:1px solid #3a7699;
+  background:#173c57;color:#d8ecf7}
+.row button:hover{background:#1d4b6c}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#0f2a3f;color:#d8ecf7;border:1px solid #3a7699;border-radius:10px;padding:22px 20px;width:min(100%,420px);max-height:90vh;overflow:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#63c7ff;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45;color:#eaf6ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#9cc3db}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#1b4a6c;color:#cbe9fb;border:1px solid #3d7ea6;border-radius:3px;padding:4px 9px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:4px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a6d97;color:#eaf6ff;border:1px solid #63c7ff}
+.acts button{background:transparent;color:#9cc3db;border:1px solid #3a7699}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.231 / CUBE-NET-OPPOSITES</div>
+<main>
+  <h1>展开图的<span>对面</span></h1>
+  <p class="rule">这是一个摊开的立方体纸样，六个面写着 1 到 6。点两个你认为是「折起来以后互相背对背」的面，配对成功就会变绿；配错一次扣一次机会。四张纸样，三对都找齐就过关。</p>
+  <div class="hud">
+    <b id="hRound">纸样 1 / 4</b>
+    <b id="hPair">找到 0 / 3 对</b>
+    <b id="hLife">机会 3</b>
+  </div>
+  <div class="panel"><div id="net"></div></div>
+  <div class="msg" id="msg">先点一个面。</div>
+  <div class="row"><button id="reset" type="button">换一张重来</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 231 · 异常已确认</div>
+    <h2>六张纸样，折出来的都是同一个盒子</h2>
+    <p>每张展开图都恰好有一对数字，在折好之后永远背对着彼此。你把最后一对点绿的时候，纸面上有一条折痕自己弹了起来。</p>
+    <span class="frag">FRAG-231 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-231';
+  var NETS = [
+    { w: 4, h: 3, cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]] },
+    { w: 4, h: 3, cells: [[0,0],[1,0],[2,0],[3,0],[1,1],[1,2]] },
+    { w: 2, h: 4, cells: [[0,0],[1,0],[1,1],[1,2],[1,3],[0,3]] },
+    { w: 4, h: 3, cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] }
+  ];
+  var X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+  var netEl = document.getElementById('net');
+  var msgEl = document.getElementById('msg');
+  var hRound = document.getElementById('hRound'), hPair = document.getElementById('hPair'), hLife = document.getElementById('hLife');
+
+  function neg(v) { return [-v[0], -v[1], -v[2]]; }
+  function eq(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
+
+  // 把平面格子沿边折起来，得到每个面的朝向
+  function foldNet(cells) {
+    var at = {}, ori = [], i;
+    cells.forEach(function (p, idx) { at[p[0] + ',' + p[1]] = idx; });
+    ori[0] = { R: X, D: Y, N: Z };
+    var queue = [0];
+    while (queue.length) {
+      var cur = queue.shift(), p = cells[cur], o = ori[cur];
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var k = 0; k < 4; k++) {
+        var j = at[(p[0] + dirs[k][0]) + ',' + (p[1] + dirs[k][1])];
+        if (j === undefined || ori[j]) continue;
+        if (k === 0) ori[j] = { R: neg(o.N), D: o.D, N: o.R };
+        else if (k === 1) ori[j] = { R: o.N, D: o.D, N: neg(o.R) };
+        else if (k === 2) ori[j] = { R: o.R, D: neg(o.N), N: o.D };
+        else ori[j] = { R: o.R, D: o.N, N: neg(o.D) };
+        queue.push(j);
+      }
+    }
+    var pairs = [];
+    for (i = 0; i < cells.length; i++) {
+      for (var j2 = i + 1; j2 < cells.length; j2++) {
+        if (ori[i] && ori[j2] && eq(ori[i].N, neg(ori[j2].N))) pairs.push([i, j2]);
+      }
+    }
+    return pairs;
+  }
+
+  var deck = [], round = 0, lives = 3, found = {}, pending = -1, locked = false, finished = false;
+  var labels = [], pairs = [], cols = 4, rows = 3;
+
+  function key(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
+
+  function prepare() {
+    var order = [0, 1, 2, 3];
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    deck = order; round = 0; lives = 3; finished = false;
+    loadRound();
+  }
+
+  function loadRound() {
+    var def = NETS[deck[round]];
+    cols = def.w; rows = def.h;
+    var nums = [1, 2, 3, 4, 5, 6];
+    for (var i = nums.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = nums[i]; nums[i] = nums[j]; nums[j] = t; }
+    var idx = {};
+    var raw = foldNet(def.cells);
+    // 把「第几个格子」的对子映射成显示数字
+    var labelOf = [];
+    def.cells.forEach(function (p, k) { labelOf[k] = nums[k]; });
+    pairs = raw.map(function (pr) { return key(labelOf[pr[0]], labelOf[pr[1]]); });
+    def.cells.forEach(function (p, k) { idx[p[0] + ',' + p[1]] = labelOf[k]; });
+    labels = [];
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) labels.push(idx[c + ',' + r] || 0);
+    found = {}; pending = -1; locked = false;
+    msgEl.textContent = '这张纸样是第 ' + (round + 1) + ' 张。点两个相对的面。';
+    msgEl.className = 'msg';
+    paint();
+  }
+
+  function paint() {
+    netEl.style.gridTemplateColumns = 'repeat(' + cols + ',' + (cols > 2 ? 46 : 54) + 'px)';
+    var html = '';
+    for (var i = 0; i < labels.length; i++) {
+      var n = labels[i];
+      if (!n) { html += '<div class="face blank"></div>'; continue; }
+      var cls = 'face';
+      if (found[n]) cls += ' good';
+      if (pending === n) cls += ' pend';
+      html += '<div class="' + cls + '" data-n="' + n + '">' + n + '</div>';
+    }
+    netEl.innerHTML = html;
+    hRound.textContent = '纸样 ' + (round + 1) + ' / 4';
+    hPair.textContent = '找到 ' + Object.keys(found).length / 2 + ' / 3 对';
+    hLife.textContent = '机会 ' + lives;
+    hLife.className = lives <= 1 ? 'hot' : '';
+  }
+
+  netEl.addEventListener('click', function (ev) {
+    var el = ev.target.closest('.face');
+    if (!el || locked || finished) return;
+    var n = Number(el.getAttribute('data-n'));
+    if (found[n]) return;
+    if (pending < 0) {
+      pending = n; msgEl.textContent = '再点一个，看它是不是背面。'; msgEl.className = 'msg'; paint(); return;
+    }
+    if (pending === n) { pending = -1; paint(); return; }
+    var a = pending, b = n;
+    if (pairs.indexOf(key(a, b)) >= 0) {
+      found[a] = 1; found[b] = 1; pending = -1;
+      if (Object.keys(found).length === 6) {
+        locked = true;
+        msgEl.textContent = '三对都找到了。';
+        msgEl.className = 'msg ok';
+        paint();
+        setTimeout(nextRound, 700);
+        return;
+      }
+      msgEl.textContent = '对上了：' + a + ' 和 ' + b + ' 折起来后背对背。';
+      msgEl.className = 'msg ok';
+      paint();
+    } else {
+      lives--; pending = -1;
+      paint();
+      var other = netEl.querySelector('[data-n="' + a + '"]'), here = netEl.querySelector('[data-n="' + b + '"]');
+      if (other) other.classList.add('bad');
+      if (here) here.classList.add('bad');
+      setTimeout(function () {
+        if (other) other.classList.remove('bad');
+        if (here) here.classList.remove('bad');
+      }, 360);
+      if (lives <= 0) {
+        finished = true;
+        msgEl.textContent = '三次都看走了眼，纸样被你揉成了一团。点「换一张重来」。';
+        msgEl.className = 'msg err';
+      } else {
+        msgEl.textContent = a + ' 和 ' + b + ' 折起来是挨着的，不是对面。';
+        msgEl.className = 'msg err';
+      }
+    }
+  });
+
+  function nextRound() {
+    round++;
+    if (round >= 4) {
+      finished = true;
+      msgEl.textContent = '四张纸样全部找齐。';
+      msgEl.className = 'msg ok';
+      finish();
+      return;
+    }
+    loadRound();
+  }
+
+  document.getElementById('reset').addEventListener('click', prepare);
+
+  function finish() {
+    try {
+      var store = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(store) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      var exists = false;
+      for (var i = 0; i < arr.length; i++) if (arr[i] === TAG) exists = true;
+      if (!exists) { arr.push(TAG); localStorage.setItem(store, JSON.stringify(arr)); }
+    } catch (err) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    prepare();
+  });
+
+  prepare();
+})();
+</script>
+</body>
+</html>

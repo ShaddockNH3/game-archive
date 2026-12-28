@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传送门迷宫 · 档案 474</title>
+<meta name="ga:title" content="传送门迷宫">
+<meta name="ga:tagline" content="四扇门两两相通，每走十步它们就偷偷换一次搭档">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0d0b1a;color:#e6e2ff;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8a84c0;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#544f8a;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.08em;background:linear-gradient(90deg,#8ef2ff,#c59bff,#ff9bd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:13px;color:#a9a3d6;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#8ef2ff;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(92vw,356px);margin:0 auto;background:#1b1740;padding:5px;border-radius:12px}
+.c{aspect-ratio:1;border-radius:3px;background:#231d52}
+.c.wall{background:#120e30}
+.c.cell{background:#3a3182}
+.c.portal{border-radius:50%;background:#8ef2ff;color:#0d0b1a;display:flex;align-items:center;justify-content:center;font:700 11px/1 ui-monospace,Menlo,monospace}
+.c.portal.p1{background:#ff9bd2}
+.c.exit{background:#ffe27a}
+.c.me{box-shadow:0 0 0 2px #fff,0 0 12px #fff inset;background:#a3ffbe}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:12px;border:1px solid #4b44a0;background:#231d52;color:#e6e2ff;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#9a94cc}
+.overlay{position:fixed;inset:0;background:rgba(5,4,15,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#171339;border:1px solid #4b44a0;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8ef2ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b6b0e0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffe27a;border:1px solid #6f6130;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2c2668;color:#e6e2ff}
+.acts button{background:#8ef2ff;color:#0d0b1a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.474 / portal-labyrinth</span>
+<h1>传送门迷宫</h1>
+<p class="sub">方向键或按钮移动。踩上任意一扇发光的门，会被立刻送到它此刻的搭档那里。每走 10 步，四扇门会重新配对（甲配对会换）。70 步内走到右下角的金色出口。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 474 · 异常已确认</div>
+    <h2>出口外面，还是那四扇门</h2>
+    <p>它们还是两两相望，只是换了个搭档。你开始怀疑，先迈进去的和后迈进去的，究竟是不是同一扇。</p>
+    <span class="frag">FRAG-474 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,LIMIT=70,KEY='gameArchiveFrag',FRAG='FRAG-474';
+  var open=[],portals=[],pr=1,pc=1,mv=0,ended=false;
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var NAMES=['甲','乙','丙','丁'];
+  var PAIRS=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function phase(){return PAIRS[Math.floor(mv/10)%3]}
+  function build(){
+    var r,c,i,nr,nc,d,opt;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    var cells=[];
+    for(r=1;r<N-1;r+=2)for(c=1;c<N-1;c+=2){if((r===1&&c===1)||(r===N-2&&c===N-2))continue;cells.push([r,c]);}
+    portals=[];
+    for(i=0;i<4;i++){var j=i+rnd(cells.length-i);var tmp=cells[i];cells[i]=cells[j];cells[j]=tmp;portals.push(cells[i]);}
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',txt='',idx=-1;
+      for(var i=0;i<4;i++)if(portals[i][0]===r&&portals[i][1]===c)idx=i;
+      if(open[r][c]){
+        cls+=' cell';
+        if(idx>=0){cls+=' portal'+(idx<2?'':' p1');txt=NAMES[idx];}
+        if(r===N-1&&c===N-1){cls+=' exit';txt='出';}
+      }else cls+=' wall';
+      if(r===pr&&c===pc){cls+=' me';txt='我';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    var ph=phase(),txt2='步数 '+mv+' / '+LIMIT+'　当前配对：'+NAMES[0]+'-'+NAMES[ph[0]]+'　'+NAMES[1]+'-'+NAMES[ph[1]];
+    document.getElementById('hud').textContent=txt2;
+  }
+  function jumpFrom(cell){
+    var ph=phase();
+    for(var i=0;i<4;i++){
+      if(portals[i][0]===cell[0]&&portals[i][1]===cell[1])return cell.slice(0,0).concat(portals[ph[i]]);
+    }
+    return cell;
+  }
+  function step(k){
+    if(ended)return;
+    var nr=pr+DR[k],nc=pc+DC[k];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){say('那边是空心的，踩不下去。');return;}
+    var wasPhase=Math.floor(mv/10)%3;
+    pr=nr;pc=nc;mv++;
+    var dest=jumpFrom([pr,pc]);
+    var tele=dest[0]!==pr||dest[1]!==pc;
+    pr=dest[0];pc=dest[1];
+    if(pr===N-1&&pc===N-1){ended=true;paint();finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，门的低语停了。点「再来一次」重来。');return;}
+    var nowPhase=Math.floor(mv/10)%3;
+    if(nowPhase!==wasPhase)say('四扇门轻轻一转，重新配了对。');
+    else if(tele)say('一阵眩晕，你从另一扇门里跌出来。');
+    else say('脚下的格子还是实的。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('看清头顶那行配对，再决定踩哪一扇。');
+})();
+</script>
+</body>
+</html>

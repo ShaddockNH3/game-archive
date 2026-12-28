@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSD 盲调 · 档案 843</title>
+<meta name="ga:title" content="OSD 盲调">
+<meta name="ga:tagline" content="显示器只剩五个按键，菜单只亮一秒五，目标是便签上那个 72。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#14161a;color:#e7e9ee;min-height:100vh;padding:0 14px 40px;user-select:none}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7f8796;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#5a6270;z-index:70}
+.wrap{width:min(100%,470px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#8d95a4;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#1b1e24;border:1px solid #2a2f38;text-align:center;font-size:11px;color:#8d95a4}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#e7e9ee}
+.bezel{background:linear-gradient(180deg,#2a2d33,#17191d);border-radius:14px;padding:12px 12px 8px;border:1px solid #343943;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.view{position:relative;height:220px;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2f6fbf,#7fc0f0 55%,#e8e3c8);border:1px solid #0c0e12}
+.view .scene{position:absolute;inset:0}
+.view .scene .sun{position:absolute;right:34px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff3c4;box-shadow:0 0 30px #fff3c4}
+.view .scene .hill{position:absolute;bottom:-40px;width:280px;height:150px;border-radius:50% 50% 0 0;background:#3f7d4a}
+.view .scene .hill.b{left:190px;background:#2f6340}
+.view .scene .txt{position:absolute;left:14px;bottom:12px;font:600 13px/1.4 "PingFang SC",sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.shade{position:absolute;inset:0;background:#000;pointer-events:none}
+.osd{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-width:190px;padding:10px 14px;border-radius:9px;background:rgba(12,14,18,.86);border:1px solid rgba(255,255,255,.16);opacity:0;transition:opacity .12s;text-align:center}
+.osd.on{opacity:1}
+.osd .t{font-size:12px;letter-spacing:.14em;color:#aeb6c4}
+.osd .v{font:700 26px/1.2 ui-monospace,Menlo,monospace;color:#fff}
+.osd .track{height:6px;border-radius:3px;background:#30353f;margin-top:6px;overflow:hidden}
+.osd .track i{display:block;height:100%;background:#e7b04a}
+.bezel .label{display:flex;justify-content:center;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#6d7480;padding:7px 0 6px}
+.keys{display:flex;gap:7px;padding:0 4px 8px}
+.keys button{flex:1;padding:11px 2px;border-radius:8px;border:1px solid #3a404b;background:linear-gradient(180deg,#2e333c,#1d2026);color:#cfd5df;font:600 11px/1.2 ui-monospace,Menlo,monospace;cursor:pointer}
+.keys button:active{background:#111317;transform:translateY(1px)}
+.keys button.wide{flex:1.35}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#1b1e24;border:1px solid #2a2f38;font-size:12.5px;line-height:1.7;color:#8d95a4;min-height:44px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#e7b04a;color:#1c1405;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(5,6,8,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#1b1e24;border:1px solid #2e333c;border-radius:14px;padding:24px 22px;color:#e7e9ee;text-align:left}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#e7b04a}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.9;color:#98a0ae}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #6b5426;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#f0bd5a;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #333944;background:#242831;color:#e7e9ee;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.843 / OSD-BLIND</span>
+
+<main class="wrap">
+  <h1>OSD 盲调</h1>
+  <p class="sub">便签上写着目标亮度。按「MENU」只让屏幕菜单亮 1.5 秒，菜单一灭就看不见数值了——但 ◀ ▶ 还能继续调（每次 ±4）。调到目标的瞬间按「OK」。按 OK 时不对会亮出当前数值并记 1 次错，错 3 次显示器恢复出厂设置。</p>
+  <div class="hud">
+    <span>目标亮度<b id="goal">72</b></span>
+    <span>调错<b id="err">0 / 3</b></span>
+    <span>OSD<b id="osdState">已关闭</span>
+  </div>
+  <div class="bezel">
+    <div class="view">
+      <div class="scene">
+        <div class="sun"></div>
+        <div class="hill"></div>
+        <div class="hill b"></div>
+        <div class="txt">桌面 · 一张你从没换过的壁纸</div>
+      </div>
+      <div class="shade" id="shade"></div>
+      <div class="osd" id="osd"><div class="t">亮 度</div><div class="v" id="osdv">40</div><div class="track"><i id="osdbar" style="width:40%"></i></div></div>
+    </div>
+    <div class="keys">
+      <button class="wide" id="kmenu" type="button">MENU</button>
+      <button id="kleft" type="button">◀</button>
+      <button id="kright" type="button">▶</button>
+      <button id="kok" type="button">OK</button>
+      <button id="kback" type="button">返回</button>
+    </div>
+  </div>
+  <div class="msg" id="msg">先按 MENU 看一眼现在的亮度，记下来，然后靠数次数盲调。</div>
+  <button class="retry" id="retry" type="button">恢复出厂设置，重新来</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 843 · 异常已确认</div>
+    <h2>亮度刚好 72。然后 OSD 自己亮了，显示的却是 73。</h2>
+    <p>你按 OK 的那一刻，屏幕确实是最舒服的亮度。可显示器坚持说：当前值 73，目标 72。</p>
+    <p>你按 MENU 再确认，它显示 74。你按 ◀，它显示 75。你停下了手，它自己跳到了 76。</p>
+    <p>菜单这回一直亮着，数字一格一格往上走。它说：<em>「你不是要调到我吗？我正在过来。」</em></p>
+    <span class="frag">FRAG-843 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-843';
+  var STEP = 4, OSD_MS = 1500;
+  var bright = 40, goal = 72, strikes = 0, ended = false, dead = false, osdTimer = null, peekTimer = null, locked = false;
+  function $(id) { return document.getElementById(id); }
+  function storeFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(FRAG) < 0) { a.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (osdTimer) clearTimeout(osdTimer);
+    if (peekTimer) clearTimeout(peekTimer);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function paint() {
+    $('shade').style.opacity = (0.9 * (100 - bright) / 100).toFixed(3);
+    $('osdv').textContent = String(bright);
+    $('osdbar').style.width = bright + '%';
+  }
+  function showOsd(ms, label) {
+    $('osd').classList.add('on');
+    $('osdState').textContent = '显示中';
+    if (osdTimer) clearTimeout(osdTimer);
+    osdTimer = setTimeout(function () {
+      $('osd').classList.remove('on');
+      $('osdState').textContent = '已关闭';
+      if (!ended && !dead) $('msg').textContent = '菜单灭了。现在只能靠数按了多少下。';
+    }, ms || OSD_MS);
+    if (label) $('msg').textContent = label;
+  }
+  function menu() {
+    if (ended || dead) return;
+    showOsd(OSD_MS, 'OSD 只亮 1.5 秒，看清当前亮度：' + bright + '。');
+  }
+  function adjust(d) {
+    if (ended || dead) return;
+    if (locked) return;
+    bright = Math.max(0, Math.min(100, bright + d));
+    paint();
+    if ($('osd').classList.contains('on')) $('osdv').textContent = String(bright);
+  }
+  function ok() {
+    if (ended || dead) return;
+    if (bright === goal) {
+      $('osd').classList.remove('on');
+      $('osdState').textContent = '已保存';
+      $('msg').textContent = '亮度 ' + bright + '，和便签一致。OK！';
+      finish();
+      return;
+    }
+    strikes++;
+    $('err').textContent = strikes + ' / 3';
+    locked = true;
+    showOsd(1100, '不对。当前亮度是 ' + bright + '，便签上是 ' + goal + '。');
+    if (strikes >= 3) {
+      dead = true;
+      $('msg').textContent = '调错 3 次，显示器恢复出厂设置：亮度、对比度、色温全部重置，菜单再也打不开了。点下方按钮重来。';
+      $('retry').classList.add('on');
+      return;
+    }
+    setTimeout(function () { locked = false; if (!ended && !dead) $('msg').textContent = '刚才显示的是 ' + bright + '。接着数，别按 OK。'; }, 1150);
+  }
+  $('kmenu').addEventListener('click', menu);
+  $('kleft').addEventListener('click', function () { adjust(-STEP); });
+  $('kright').addEventListener('click', function () { adjust(STEP); });
+  $('kok').addEventListener('click', ok);
+  $('kback').addEventListener('click', function () {
+    if (ended || dead) return;
+    $('osd').classList.remove('on'); $('osdState').textContent = '已关闭';
+    $('msg').textContent = '退出菜单。亮度没变，画面变亮了——那只是你以为。';
+  });
+  $('retry').addEventListener('click', function () {
+    dead = false; strikes = 0; locked = false;
+    bright = (4 * Math.floor(Math.random() * 12) + 16) % 100;
+    var opts = [24, 48, 64, 72, 84, 92];
+    goal = opts[Math.floor(Math.random() * opts.length)];
+    if (goal === bright) bright = (bright + 20) % 100;
+    $('goal').textContent = String(goal);
+    $('err').textContent = '0 / 3'; $('osdState').textContent = '已关闭';
+    $('retry').classList.remove('on');
+    $('msg').textContent = '出厂设置还原了。便签换了张新的，目标亮度是 ' + goal + '。';
+    paint();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="邻数合并">
+<meta name="ga:tagline" content="只差 1 的两个数才肯合体，差 2 它们在棋盘上互相装看不见。">
+<meta name="ga:category" content="puzzle">
+<title>邻数合并 · 档案 716</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#07242a;color:#d9f4f1;font-family:"Trebuchet MS","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 15% 15%,rgba(45,180,170,.25),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7fb3ad;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6fa39d;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#7ff0dc}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#92c9c2}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.slotline{background:#0d333a;border:1px solid #1d5760;border-radius:6px;padding:4px 11px}
+.slotline b{color:#7ff0dc}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;background:#0b2d33;border:1px solid #1c555e;border-radius:14px}
+.cell{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#04221f;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.cell:active{transform:scale(.93)}
+.cell.hole{background:transparent;box-shadow:none;border:1px dashed #1c555e;cursor:default}
+.cell.hole:active{transform:none}
+.cell.sel{outline:3px solid #fff3b0;outline-offset:1px;transform:scale(1.04)}
+.cell.big{animation:pulse .6s}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,243,176,.5)}}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffe08a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#0d333a;border:1px solid #1f5d66;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7fb3ad}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7ff0dc}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#92c9c2}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #2a6f78;color:#9ff0e4}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:9px;border:1px solid #1f5d66;background:#114049;color:#d9f4f1;text-decoration:none;cursor:pointer}
+.acts button{background:#7ff0dc;color:#06302c;border-color:#7ff0dc}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.716 / NEIGHBOR-SUM</div>
+<main>
+<h1>邻数合并</h1>
+<p class="tip">点一个数，再点它上下左右相邻的另一个：两个数相同或只差 1，就合成它们的和，留在后点的那一格，前一格变成空洞；差 2 以上合不了。每次合并算一步，10 步之内造出一个不小于 18 的数即通关。</p>
+<div class="hud">
+  <span class="slotline">步数 <b id="hMove">10</b></span>
+  <span class="slotline">最大数 <b id="hMax">0</b></span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 716 · 异常已确认</div>
+    <h2>18 旁边站着一个 17，它们互相不理</h2>
+    <p>你把两个数推到只差 1 的距离，它们才肯合并。合成 18 的那一刻，棋盘角落不知谁新放了一个 17，好像专门来气它。</p>
+    <span class="frag">FRAG-716 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=18, MOVES=10;
+  var board, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hMove=document.getElementById('hMove');
+  var hMax=document.getElementById('hMax');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function tint(v){
+    var hue=(v*41+18)%360;
+    return 'hsl('+hue+',68%,62%)';
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(1+irand(5));
+    moves=MOVES; sel=-1; ended=false;
+    msg.textContent='先挑一个数，再挑它旁边差不超过 1 的数。';
+    paint();
+  }
+  function top(){
+    var m=0;
+    for(var i=0;i<board.length;i++) if(board[i]>m) m=board[i];
+    return m;
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0) h+='<div class="cell hole"></div>';
+      else h+='<div class="cell'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+tint(v)+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hMove.textContent=moves;
+    hMax.textContent=top();
+  }
+  function merge(a,b){
+    var va=board[a], vb=board[b];
+    if(Math.abs(va-vb)>1){
+      sel=-1; paint();
+      msg.textContent=va+' 和 '+vb+' 差了 '+Math.abs(va-vb)+'，合不了。';
+      return;
+    }
+    board[b]=va+vb; board[a]=0; moves--; sel=-1;
+    msg.textContent=va+' + '+vb+' = '+(va+vb)+'。';
+    paint();
+    if(board[b]>=GOAL){
+      var el=grid.querySelector('[data-i="'+b+'"]');
+      if(el) el.classList.add('big');
+      msg.textContent='合出了 '+(va+vb)+'，达标。';
+      finish(); return;
+    }
+    if(moves<=0){ fail(); }
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='十步走完，数字还停在门槛外';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-716')<0){ arr.push('FRAG-716'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    if(ended) return;
+    var c=ev.target.closest('.cell[data-i]');
+    if(!c) return;
+    var i=Number(c.getAttribute('data-i'));
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d===1){ var from=sel; sel=-1; merge(from,i); }
+    else { sel=i; paint(); }
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='18 旁边站着一个 17，它们互相不理';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

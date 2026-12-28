@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="货架补货">
+<meta name="ga:tagline" content="传送带只把最前面那箱货交给你，空货架不会等人。">
+<meta name="ga:category" content="classic">
+<title>货架补货 · 档案 598</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef3f7;color:#1d2b36;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d7e3ec;border-bottom:2px solid #9fb6c7}
+.back{color:#13496e;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5f7d93;text-align:right;word-break:break-all}
+.wrap{width:min(100%,600px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#13496e}
+.lead{font-size:13px;line-height:1.75;color:#476074;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#fff;border:1px solid #b9ccd9;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#13496e;font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.hud .bad b{color:#c4241c}
+.queue{display:flex;gap:8px;align-items:center;background:#dfe9f0;border:1px dashed #9fb6c7;border-radius:6px;padding:10px;margin-bottom:10px;overflow:hidden}
+.crate{flex:0 0 auto;border-radius:5px;padding:8px 10px;font-size:13px;line-height:1.35;color:#fff;text-align:center;opacity:.55;transform:scale(.9)}
+.crate.front{opacity:1;transform:scale(1.06);box-shadow:0 3px 0 rgba(0,0,0,.18);border:2px solid #fff}
+.crate b{display:block;font-size:18px}
+.k0{background:#2f7fd1}.k1{background:#d98a1f}.k2{background:#7a52c7}.k3{background:#2a9a62}
+.shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sh{background:#fff;border:2px solid #b9ccd9;border-radius:6px;padding:8px 4px;text-align:center}
+.sh .sn{font-size:12px;color:#476074;display:block}
+.sh .pips{display:flex;justify-content:center;gap:3px;margin:6px 0 2px}
+.sh .pip{width:9px;height:16px;border-radius:2px;background:#e3eaf0}
+.sh .pip.on{background:#2a9a62}
+.sh.empty{border-color:#c4241c;background:#fdeeee}
+.sh.empty .pn{color:#c4241c}
+.sh .pn{font-size:11px;color:#7b93a6}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.pick button{padding:14px 2px;font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.pick button:active{filter:brightness(1.2)}
+.pick button:disabled{opacity:.4}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#13496e;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#c4241c;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2f7fa;color:#1d2b36;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #13496e}
+.cno{font-size:10px;letter-spacing:2px;color:#13496e;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#476074;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #13496e;color:#13496e;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#13496e;color:#f2f7fa}
+.acts button{background:transparent;border:1px solid #13496e;color:#13496e}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.598 / SHELF-RESTOCK</span>
+</header>
+<main class="wrap">
+  <h1>货架补货</h1>
+  <p class="lead">传送带只会把最前面那一箱递给你。看准箱子品类，按下面对应的大按钮把它送上货架（+2 库存，上限 6）。货架每 2.4 秒各掉 1 件库存，空架就开始记缺货；按下 16 箱且缺货不满 3.5 秒即过关。</p>
+  <div class="hud">
+    <span>已上架 <b id="done">0</b>/16</span>
+    <span class="bad">误拣 <b id="err">0</b>/3</span>
+    <span class="bad">缺货 <b id="short">0.0</b>/3.5 秒</span>
+  </div>
+  <div class="queue" id="queue"></div>
+  <div class="shelves" id="shelves"></div>
+  <div class="pick" id="pick">
+    <button type="button" data-k="0" style="background:#2f7fd1">A 饮料</button>
+    <button type="button" data-k="1" style="background:#d98a1f">B 零食</button>
+    <button type="button" data-k="2" style="background:#7a52c7">C 日化</button>
+    <button type="button" data-k="3" style="background:#2a9a62">D 生鲜</button>
+  </div>
+  <div id="msg">第一箱已经在带口了。</div>
+  <button id="restart" class="restart" type="button">重新开传送带</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 598 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-598 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var NAMES=['饮料','零食','日化','生鲜'];
+  var TOTAL=16,MAXERR=3,MAXSHORT=3.5,DRAIN=2.4;
+  var st={queue:[],done:0,err:0,short:0,stock:[4,4,4,4],drain:0,over:false};
+  var pool=[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3];
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  st.queue=pool;
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var q='';
+    for(var i=0;i<Math.min(5,st.queue.length);i++){
+      var k=st.queue[i];
+      q+='<div class="crate k'+k+(i===0?' front':'')+'"><b>'+String.fromCharCode(65+k)+'</b>'+NAMES[k]+'</div>';
+    }
+    if(!st.queue.length)q='<div class="crate front k3"><b>✓</b>清空</div>';
+    $('queue').innerHTML=q;
+    var s='';
+    for(var g=0;g<4;g++){
+      var pips='';
+      for(var p=0;p<6;p++)pips+='<span class="pip'+(p<st.stock[g]?' on':'')+'"></span>';
+      s+='<div class="sh'+(st.stock[g]===0?' empty':'')+'"><span class="sn">'+String.fromCharCode(65+g)+' '+NAMES[g]+'</span><div class="pips">'+pips+'</div><span class="pn">'+(st.stock[g]===0?'缺货中':'库存 '+st.stock[g])+'</span></div>';
+    }
+    $('shelves').innerHTML=s;
+    $('done').textContent=st.done;
+    $('err').textContent=st.err;
+    $('short').textContent=st.short.toFixed(1);
+    var bs=document.querySelectorAll('.pick button');
+    for(var b=0;b<bs.length;b++)bs[b].disabled=st.over;
+  }
+  function fail(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+    draw();
+  }
+  function pick(k){
+    if(st.over||!st.queue.length)return;
+    if(st.queue[0]===k){
+      st.queue.shift();
+      st.stock[k]=Math.min(6,st.stock[k]+2);
+      st.done++;
+      $('msg').textContent=NAMES[k]+' 上架，'+String.fromCharCode(65+k)+' 架补到 '+st.stock[k]+' 件。';
+      if(st.done>=TOTAL){
+        st.over=true; draw();
+        finish('十六箱全部上架，缺货 '+st.short.toFixed(1)+' 秒。','卷帘门拉下一半，传送带还在转，带口空着，却每隔 2.4 秒又响一声。');
+        return;
+      }
+      draw();
+    } else {
+      st.err++;
+      $('msg').textContent='按错货架了！这箱是 '+NAMES[st.queue[0]]+'。';
+      if(st.err>=MAXERR){ fail('误拣满 3 次，店长把你换下了。'); return; }
+      draw();
+    }
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-598')<0){ a.push('FRAG-598'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('pick').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled)return;
+    pick(+b.getAttribute('data-k'));
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  setInterval(function(){
+    if(st.over)return;
+    var dt=0.1;
+    for(var g=0;g<4;g++)if(st.stock[g]===0)st.short+=dt;
+    if(st.short>MAXSHORT){ fail('空架累计 '+st.short.toFixed(1)+' 秒，货架组投诉，营业中止。'); return; }
+    st.drain+=dt;
+    if(st.drain>=DRAIN){
+      st.drain=0;
+      for(var i=0;i<4;i++)st.stock[i]=Math.max(0,st.stock[i]-1);
+    }
+    draw();
+  },100);
+  draw();
+})();
+</script>
+</body>
+</html>

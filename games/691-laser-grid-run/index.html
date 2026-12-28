@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>激光躲避 · 档案 691</title>
+<meta name="ga:title" content="激光躲避">
+<meta name="ga:tagline" content="每一道光都按秒表开合，秒表不为你调；你只能把脚步，卡在它睁开眼之前。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#ffe2e2;background:radial-gradient(700px 400px at 50% 20%,#2a0c14,#15060a 62%,#080304);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#d05a68;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8a3a44;z-index:9}
+.wrap{width:min(100%,430px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.2em;color:#ffb8b8}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#c08a8a}
+.tip b{color:#ff6b6b;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#ffb8b8;background:#1c0a0e;border:1px solid #40161c;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:1px solid #40161c;border-radius:4px;background:#0a0406}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;max-width:216px;margin-left:auto;margin-right:auto}
+.pad button{padding:12px 4px;border:1px solid #40161c;border-radius:3px;font-family:inherit;font-weight:800;font-size:15px;color:#ffe2e2;background:#1a090d;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active{background:#3a141c}
+.pad .sp{visibility:hidden}
+.pad .up{grid-column:2}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#160709;border:1px solid #40161c;border-radius:6px;box-shadow:0 0 70px rgba(255,80,90,.16)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#a34550}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffb8b8}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#c08a8a}
+.frag{display:inline-block;padding:7px 14px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#160709;background:#ff6b6b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:4px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#ffb8b8;background:#230c10;border:1px solid #40161c}
+.acts button{color:#160709;background:#ff6b6b;border-color:#ff6b6b}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.691 / LASER-GRID-RUN</span>
+<main class="wrap">
+  <h1>激光躲避</h1>
+  <p class="tip">方格地板：方向键 / 按钮<b>一格一格</b>移动。红色光束会按固定节奏<b>亮起 / 熄灭</b>（亮之前会先闪两下）。被亮着的光束扫到就退回起点，护盾 −1。从<b>左下角</b>走到右上角的出口。</p>
+  <div class="hud"><span id="a">心 3</span><span id="b">步 0</span><span id="c">被扫 0</span></div>
+  <canvas id="cv" width="360" height="290"></canvas>
+  <div class="pad">
+    <button class="sp" type="button">·</button>
+    <button class="up" id="bu" type="button">↑</button>
+    <button class="sp" type="button">·</button>
+    <button id="bl" type="button">←</button>
+    <button id="bd" type="button">↓</button>
+    <button id="br" type="button">→</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 691 · 异常已确认</div>
+    <h2>出口那一格，光束从来没亮过</h2>
+    <p>你数过每一道光的节奏，它们精准得像钟。只有出口前面那一格，你等了整整两分钟也没见它亮——它不是没亮，是根本没被接上。</p>
+    <span class="frag">FRAG-691 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var C=8,R=6,S=40,OX=20,OY=24,W=360,H=290;
+  var walls=[[0,3],[0,2],[1,0],[2,0],[3,0],[4,0]];
+  var lasers=[
+    {cells:[[1,4],[2,4],[3,4],[4,4],[5,4]],per:2.2,ph:0,on:1.05},
+    {cells:[[2,2],[3,2],[4,2],[5,2],[6,2]],per:2.0,ph:1.0,on:1.0},
+    {cells:[[2,1],[2,2],[2,3]],per:2.6,ph:.2,on:1.2},
+    {cells:[[5,1],[5,2],[5,3],[5,4]],per:2.6,ph:1.5,on:1.2},
+    {cells:[[1,1],[2,1],[3,1],[4,1]],per:2.0,ph:.5,on:1.0}
+  ];
+  var pc=0,pr=5,hearts=3,steps=0,scans=0,over=false,cd=0,inv=0,shk=0,fl=0,mv=null;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function isWall(c,r){for(var i=0;i<walls.length;i++)if(walls[i][0]===c&&walls[i][1]===r)return true;return false;}
+  function laserAt(c,r){for(var i=0;i<lasers.length;i++){var L=lasers[i];for(var k=0;k<L.cells.length;k++)if(L.cells[k][0]===c&&L.cells[k][1]===r)return L;}return null;}
+  function state(L,t){
+    var u=(t+L.ph)%L.per;
+    if(u<L.on)return 2;
+    if(u>L.per-.26)return 1;
+    return 0;
+  }
+  function hurt(){
+    if(inv>0)return;
+    hearts--;scans++;inv=1.0;shk=10;fl=.28;
+    if(hearts<=0)hearts=3;
+    pc=0;pr=5;
+  }
+  function tryMove(dc,dr){
+    if(over||cd>0)return;
+    var nc=pc+dc,nr=pr+dr;
+    if(nc<0||nc>=C||nr<0||nr>=R)return;
+    if(isWall(nc,nr))return;
+    pc=nc;pr=nr;steps++;cd=.13;
+    if(pc===7&&pr===0){over=true;finish();}
+  }
+  function step(dt,t){
+    if(over)return;
+    if(cd>0)cd-=dt;
+    if(inv>0)inv-=dt;
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    if(mv){var m=mv;mv=null;tryMove(m[0],m[1]);}
+    if(inv<=0){
+      var L=laserAt(pc,pr);
+      if(L&&state(L,t)===2)hurt();
+    }
+  }
+  function draw(t){
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    gl.fillStyle='#0a0406';gl.fillRect(-10,-10,W+20,H+20);
+    gl.strokeStyle='rgba(255,90,90,.08)';gl.lineWidth=1;
+    for(var gx=OX;gx<=OX+C*S;gx+=S){gl.beginPath();gl.moveTo(gx,OY);gl.lineTo(gx,OY+R*S);gl.stroke();}
+    for(var gy=OY;gy<=OY+R*S;gy+=S){gl.beginPath();gl.moveTo(OX,gy);gl.lineTo(OX+C*S,gy);gl.stroke();}
+    // floor cells
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+      if(isWall(c,r))continue;
+      gl.fillStyle=(c+r)%2?'#120709':'#0f0608';
+      gl.fillRect(OX+c*S+1,OY+r*S+1,S-2,S-2);
+    }
+    // walls
+    for(var w=0;w<walls.length;w++){
+      var x=OX+walls[w][0]*S,y=OY+walls[w][1]*S;
+      gl.fillStyle='#3a3236';gl.fillRect(x,y,S,S);
+      gl.fillStyle='#5a4c52';gl.fillRect(x,y,S,3);gl.fillRect(x,y,3,S);
+      gl.fillStyle='rgba(0,0,0,.3)';gl.fillRect(x+5,y+8,S-10,2);gl.fillRect(x+5,y+18,S-10,2);
+    }
+    // lasers
+    for(var i=0;i<lasers.length;i++){
+      var L=lasers[i],st=state(L,t);
+      for(var k=0;k<L.cells.length;k++){
+        var cx=OX+L.cells[k][0]*S,cy=OY+L.cells[k][1]*S;
+        if(st===2){
+          gl.fillStyle='rgba(255,60,80,.22)';gl.fillRect(cx,cy,S,S);
+          gl.fillStyle='#ff4258';gl.fillRect(cx+S/2-3,cy,6,S);
+          gl.fillStyle='#ffd0d6';gl.fillRect(cx+S/2-1,cy,2,S);
+          gl.fillStyle='#ff4258';gl.fillRect(cx,cy+S/2-3,S,6);
+        }else if(st===1){
+          gl.fillStyle='rgba(255,90,110,'+(.15+.25*Math.sin(t*40))+')';gl.fillRect(cx,cy,S,S);
+          gl.strokeStyle='rgba(255,120,130,.7)';gl.lineWidth=1.2;
+          gl.strokeRect(cx+3.5,cy+3.5,S-7,S-7);
+        }else{
+          gl.strokeStyle='rgba(255,90,110,.16)';gl.lineWidth=1.2;
+          gl.setLineDash([4,5]);gl.strokeRect(cx+3.5,cy+3.5,S-7,S-7);gl.setLineDash([]);
+          gl.fillStyle='rgba(255,90,110,.18)';gl.fillRect(cx+S/2-1,cy+S/2-6,2,12);
+        }
+      }
+    }
+    // exit
+    var ex=OX+7*S,ey=OY+0*S;
+    gl.fillStyle='#8dffa8';gl.fillRect(ex+5,ey+5,S-10,S-10);
+    gl.fillStyle='#0a0406';gl.font='700 11px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('出',ex+S/2,ey+S/2+4);
+    // start marker
+    gl.strokeStyle='rgba(160,220,255,.35)';gl.lineWidth=1.4;
+    gl.strokeRect(OX+3.5,OY+5*S+3.5,S-7,S-7);
+    // player
+    if(inv>0&&Math.floor(t*20)%2===0)gl.globalAlpha=.4;
+    var px=OX+pc*S+S/2,py=OY+pr*S+S/2;
+    gl.fillStyle='rgba(255,255,255,.12)';gl.beginPath();gl.arc(px,py,17,0,6.3);gl.fill();
+    gl.fillStyle='#fff3f3';gl.beginPath();gl.arc(px,py-1,8,0,6.3);gl.fill();
+    gl.fillStyle='#ff8f8f';gl.fillRect(px-6,py+4,12,7);
+    gl.fillStyle='#1a090d';gl.beginPath();gl.arc(px+2.4,py-2,1.6,0,6.3);gl.fill();
+    gl.globalAlpha=1;
+    if(fl>0){gl.fillStyle='rgba(255,80,90,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='心 '+Math.max(0,hearts);
+    eb.textContent='步 '+steps;
+    ec.textContent='被扫 '+scans;
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt,ts/1000);
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  var KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+  window.addEventListener('keydown',function(e){if(KM[e.code]){e.preventDefault();if(!e.repeat)mv=KM[e.code];}});
+  [['bu',[0,-1]],['bd',[0,1]],['bl',[-1,0]],['br',[1,0]]].forEach(function(p){
+    document.getElementById(p[0]).addEventListener('pointerdown',function(e){e.preventDefault();mv=p[1];});
+  });
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-691')<0){a.push('FRAG-691');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+})();
+</script>
+</body>
+</html>

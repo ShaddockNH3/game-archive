@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路灯规划 · 档案 520</title>
+<meta name="ga:title" content="路灯规划">
+<meta name="ga:tagline" content="整条街只剩下三盏灯的位置，而亮着的路面已经先画好了">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0f1320;color:#e6ecf8;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8a98b8;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#46536e;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#ffe08a}
+.sub{font-size:13px;color:#9eabc6;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffe08a;margin:0 0 12px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,350px);margin:0 auto;background:#1a2233;padding:5px;border-radius:12px}
+.c{aspect-ratio:1;border-radius:6px;background:#101623;display:flex;align-items:center;justify-content:center;font-size:15px;min-width:0}
+.c.st{background:#232d42;cursor:pointer}
+.c.lit{background:#5b4a1e}
+.c.lamp{background:#ffe08a;box-shadow:0 0 12px #ffe08a;color:#3a2c08}
+.tools{display:flex;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:38px;border-radius:19px;border:1px solid #3a4763;background:#1a2233;color:#e6ecf8;font-size:12px;cursor:pointer}
+.msg{min-height:22px;margin-top:10px;font-size:12px;color:#93a0bb}
+.overlay{position:fixed;inset:0;background:rgba(5,7,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161d2e;border:1px solid #3a4763;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffe08a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9b6d0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#222c42;color:#e6ecf8}
+.acts button{background:#ffe08a;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.520 / lamp-planner</span>
+<h1>路灯规划</h1>
+<p class="sub">图上浅一点色的格子是「街面」，深色的是房子。一盏路灯放在街面上，会把整条街面所在的整行、整列都照亮（不管中间隔没隔房子）。你手里只有 3 盏灯，而且 3 盏都必须放在街面上。点街面格放灯，再点一次收回。把所有街面都照亮，就正好花掉 3 盏灯。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools"><button type="button" id="clear">收回全部路灯</button></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 520 · 异常已确认</div>
+    <h2>三盏灯都亮了，第四盏也亮着</h2>
+    <p>它站在没人安排的位置上，照着你刚才好好规划过的那几条街。你熄灭它，三条街同时暗下去；再点一次，它又亮起来，比刚才更亮。</p>
+    <span class="frag">FRAG-520 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,MAXL=3,KEY='gameArchiveFrag',FRAG='FRAG-520';
+  var street=[],lamps=[],ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var rows=[],cols=[];
+    while(rows.length<3){var r=rnd(N);if(rows.indexOf(r)<0)rows.push(r);}
+    while(cols.length<3){var c=rnd(N);if(cols.indexOf(c)<0)cols.push(c);}
+    street=[];
+    for(var r2=0;r2<N;r2++)for(var c2=0;c2<N;c2++)street.push(rows.indexOf(r2)>=0||cols.indexOf(c2)>=0);
+    lamps=[];ended=false;
+  }
+  function lit(){
+    var res=[];for(var i=0;i<N*N;i++)res.push(false);
+    for(var l=0;l<lamps.length;l++){
+      var r=Math.floor(lamps[l]/N),c=lamps[l]%N;
+      for(var i2=0;i2<N*N;i2++)if(Math.floor(i2/N)===r||i2%N===c)res[i2]=true;
+    }
+    return res;
+  }
+  function paint(){
+    var l=lit(),b=document.getElementById('board'),h='',cnt=0,total=0,litN=0;
+    for(var i=0;i<N*N;i++){
+      if(!street[i]){h+='<div class="c"></div>';continue;}
+      total++;
+      var cls='c st',txt='';
+      if(l[i]){cls+=' lit';litN++;}
+      if(lamps.indexOf(i)>=0){cls+=' lamp';txt='灯';}
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    for(i=0;i<lamps.length;i++)cnt++;
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已放路灯 '+lamps.length+' / '+MAXL+'　已照亮 '+litN+' / '+total+' 格街面';
+  }
+  function check(){
+    var l=lit();
+    for(var i=0;i<N*N;i++)if(street[i]&&!l[i])return false;
+    return true;
+  }
+  function tap(i){
+    if(ended)return;
+    if(!street[i])return;
+    var idx=lamps.indexOf(i);
+    if(idx>=0){lamps.splice(idx,1);say('收回一盏路灯。');}
+    else{
+      if(lamps.length>=MAXL){say('只有 3 盏灯，先收回一盏再放。');return;}
+      lamps.push(i);say('放下一盏路灯。');
+    }
+    paint();
+    if(lamps.length>0&&check()){
+      ended=true;say('所有街面都亮了，正好 3 盏灯。');finish();
+    }
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('clear').addEventListener('click',function(){if(!ended){lamps=[];paint();say('路灯都收回来了。');}});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  build();paint();
+  say('街面的形状像一张蛛网：哪三行、哪三列是「满」的，就把灯放在它们的交点上。');
+})();
+</script>
+</body>
+</html>

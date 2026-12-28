@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹珠轨道：三块斜板">
+<meta name="ga:tagline" content="弹珠每次都停在杯子左边两厘米，像被谁量过一样准。">
+<meta name="ga:category" content="puzzle">
+<title>弹珠轨道：三块斜板 · 档案 885</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#d7e3e8;background-image:radial-gradient(#b9ccd6 1px,transparent 1px);background-size:18px 18px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#1f3845;padding:12px 10px 28px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1f3845;text-decoration:none;background:#f4fafc;border:1px solid #9bb8c6;border-radius:14px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#557688;font-family:ui-monospace,monospace;background:#f4fafc;border:1px solid #9bb8c6;border-radius:14px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.02em}
+.desc{font-size:12.5px;line-height:1.65;color:#3a5a6b;margin:0 0 10px;background:#eef6f9;border-left:4px solid #6fa3bb;padding:8px 10px;border-radius:0 8px 8px 0}
+.stage{background:#f4fafc;border:1px solid #9bb8c6;border-radius:14px;padding:6px;box-shadow:0 8px 18px rgba(40,80,100,.15)}
+canvas{display:block;width:100%;max-width:360px;height:auto;touch-action:none;border-radius:10px}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;padding:8px 16px;border-radius:20px;border:1px solid #6fa3bb;background:#fff;color:#1f3845;cursor:pointer}
+#go{background:#1f6f8b;color:#fff;border-color:#15536a}
+#go:disabled{opacity:.35}
+.tip{font-size:12px;color:#557688;text-align:center;margin-top:8px;min-height:18px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4fafc;color:#1f3845;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#1f6f8b;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3a5a6b;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1f3845;color:#d7e3e8;padding:4px 10px;border-radius:20px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{font-size:13px;text-decoration:none;color:#1f3845;border:1px solid #6fa3bb;border-radius:20px;padding:8px 14px;background:#fff}
+.acts button{background:#1f6f8b;color:#fff;border-color:#15536a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.885 / marble-ramp</span>
+<main>
+<h1>弹珠轨道：三块斜板</h1>
+<p class="desc">拖动斜板可移动，拖板尖的小圆钮可旋转。把三块斜板搭成台阶，点「放球」，让弹珠从右上角滚进左下角的杯子里。弹珠掉出画面就重来，不限次数。</p>
+<div class="stage"><canvas id="cv" width="360" height="440"></canvas></div>
+<div class="row"><button id="go">放球</button><button id="reset">复位斜板</button></div>
+<div class="tip" id="tip">先把斜板摆成向左下的台阶。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 885 · 异常已确认</div>
+<h2>弹珠落杯，杯底传来第二声轻响</h2>
+<p>杯里只有一颗弹珠，滚动声却持续了整整七秒才停。你把杯子倒过来——空的。声音还留在桌面上。</p>
+<span class="frag">FRAG-885 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=360,H=440;
+var tip=document.getElementById('tip'),goBtn=document.getElementById('go');
+var CUP={x:56,y:392,r:27};
+var HOME=[{x:238,y:436,a:0},{x:118,y:436,a:0}]; // placeholder not used
+var planks=[],ball=null,state='edit',drag=null,startT=0,restT=0;
+function initPlanks(){
+  planks=[{x:70,y:94,a:0.05,len:86},{x:190,y:154,a:0.05,len:86},{x:300,y:222,a:0.05,len:86}];
+  ball=null;state='edit';winLock=false;tip.textContent='把三块斜板摆成向左下的台阶，再点「放球」。';goBtn.disabled=false;
+}
+function ends(p){var dx=Math.cos(p.a)*p.len/2,dy=Math.sin(p.a)*p.len/2;return [{x:p.x-dx,y:p.y-dy},{x:p.x+dx,y:p.y+dy}];}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function hitPlank(p){
+  var m=ptr(p),i;
+  for(i=0;i<planks.length;i++){
+    var e=ends(planks[i]);
+    if(Math.hypot(m.x-e[1].x,m.y-e[1].y)<20)return {i:i,knob:true};
+  }
+  for(i=0;i<planks.length;i++){
+    var pl=planks[i],c=Math.cos(pl.a),s=Math.sin(pl.a),dx=m.x-pl.x,dy=m.y-pl.y;
+    var u=dx*c+dy*s,v=-dx*s+dy*c;
+    if(Math.abs(u)<pl.len/2+8&&Math.abs(v)<14)return {i:i,knob:false,ox:dx,oy:dy};
+  }
+  return null;
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state==='run')return;
+  var h=hitPlank(e);
+  if(!h)return;
+  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  if(h.knob){var pl=planks[h.i],m=ptr(e);drag={i:h.i,mode:'rot',ba:Math.atan2(m.y-pl.y,m.x-pl.x),pa:pl.a};}
+  else drag={i:h.i,mode:'move',ox:h.ox,oy:h.oy};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;e.preventDefault();
+  var m=ptr(e),pl=planks[drag.i];
+  if(drag.mode==='move'){
+    pl.x=Math.max(46,Math.min(W-46,m.x-drag.ox));
+    pl.y=Math.max(20,Math.min(H-30,m.y-drag.oy));
+  }else{
+    var na=Math.atan2(m.y-pl.y,m.x-pl.x);
+    pl.a=drag.pa+(na-drag.ba);
+    drag.ba=na;drag.pa=pl.a;
+  }
+});
+function endDrag(){drag=null;}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+goBtn.addEventListener('click',function(){
+  if(state!=='edit')return;
+  ball={x:W-44,y:16,vx:0,vy:0};state='run';startT=performance.now();restT=0;tip.textContent='滚……';goBtn.disabled=true;
+});
+document.getElementById('reset').addEventListener('click',function(){initPlanks();});
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');initPlanks();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-885')<0)a.push('FRAG-885');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function collide(p,dt){
+  var r=7;
+  // planks
+  for(var i=0;i<planks.length;i++){
+    var pl=planks[i],c=Math.cos(pl.a),s=Math.sin(pl.a),hl=pl.len/2;
+    var dx=ball.x-pl.x,dy=ball.y-pl.y;
+    var u=Math.max(-hl,Math.min(hl,dx*c+dy*s)),v=Math.max(-6,Math.min(6,-dx*s+dy*c));
+    var cx=pl.x+u*c-v*s,cy=pl.y+u*s+v*c;
+    var nx=ball.x-cx,ny=ball.y-cy,d=Math.hypot(nx,ny);
+    if(d<r+1&&d>0.001){
+      nx/=d;ny/=d;
+      ball.x=cx+nx*(r+1);ball.y=cy+ny*(r+1);
+      var vn=ball.vx*nx+ball.vy*ny;
+      if(vn<0){ball.vx-=1.55*vn*nx;ball.vy-=1.55*vn*ny;ball.vx*=.93;ball.vy*=.93;}
+    }
+  }
+  // walls
+  if(ball.x<10){ball.x=10;ball.vx=Math.abs(ball.vx)*.6;}
+  if(ball.x>W-10){ball.x=W-10;ball.vx=-Math.abs(ball.vx)*.6;}
+  if(ball.y<10){ball.y=10;ball.vy=Math.abs(ball.vy)*.5;}
+  // cup attraction
+  var ddx=CUP.x-ball.x,ddy=CUP.y-ball.y,dd=Math.hypot(ddx,ddy);
+  if(dd<105){ball.vx+=ddx/dd*.16;ball.vy+=ddy/dd*.16;}
+  if(dd<CUP.r-3){win();}
+  if(ball.y>H+20||ball.x<-20){fail();}
+}
+var winLock=false;
+function win(){if(winLock)return;winLock=true;state='done';goBtn.disabled=true;tip.textContent='进杯了！';finish();}
+function fail(){if(state!=='run')return;state='edit';ball=null;goBtn.disabled=false;tip.textContent='弹珠滚丢了。再调一下斜板，然后重放。';}
+function drawPlank(pl,hot){
+  var e=ends(pl);
+  g.save();g.translate(pl.x,pl.y);g.rotate(pl.a);
+  g.fillStyle='rgba(31,56,69,.15)';g.fillRect(-pl.len/2+2,-2,pl.len,12);
+  var grd=g.createLinearGradient(0,-7,0,7);grd.addColorStop(0,'#e2b877');grd.addColorStop(1,'#a9743a');
+  g.fillStyle=grd;g.strokeStyle='#6d4520';g.lineWidth=1.5;
+  g.beginPath();g.roundRect?g.roundRect(-pl.len/2,-7,pl.len,14,7):g.rect(-pl.len/2,-7,pl.len,14);g.fill();g.stroke();
+  g.restore();
+  // knob
+  g.beginPath();g.arc(e[1].x,e[1].y,8,0,6.3);g.fillStyle=hot?'#ffb347':'#1f6f8b';g.fill();
+  g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+}
+function draw(){
+  g.clearRect(0,0,W,H);
+  var grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#e8f4f8');grd.addColorStop(1,'#c9dfe8');
+  g.fillStyle=grd;g.fillRect(0,0,W,H);
+  // dotted guides
+  g.strokeStyle='rgba(31,111,139,.18)';g.setLineDash([4,6]);g.lineWidth=1.5;
+  g.beginPath();g.moveTo(W-44,26);g.lineTo(CUP.x,CUP.y-24);g.stroke();g.setLineDash([]);
+  // cup
+  g.save();g.translate(CUP.x,CUP.y);
+  g.fillStyle='#fdfdf6';g.strokeStyle='#1f6f8b';g.lineWidth=3;
+  g.beginPath();g.moveTo(-CUP.r,-8);g.lineTo(CUP.r,-8);g.lineTo(CUP.r*.68,CUP.r);g.lineTo(-CUP.r*.68,CUP.r);g.closePath();g.fill();g.stroke();
+  g.beginPath();g.ellipse(0,-8,CUP.r,7,0,0,6.3);g.fillStyle='#dff0f6';g.fill();g.stroke();
+  g.fillStyle='#1f6f8b';g.font='11px ui-monospace,monospace';g.textAlign='center';g.fillText('杯',0,18);
+  g.restore();
+  // start marker
+  g.fillStyle='#1f6f8b';g.beginPath();g.arc(W-44,16,5,0,6.3);g.fill();
+  g.strokeStyle='#1f6f8b';g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.moveTo(W-44,22);g.lineTo(W-44,40);g.stroke();g.setLineDash([]);
+  for(var i=0;i<planks.length;i++){
+    var hov=drag&&drag.i===i;
+    drawPlank(planks[i],hov);
+  }
+  if(ball){
+    g.beginPath();g.arc(ball.x,ball.y,8,0,6.3);
+    var bg=g.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,8);bg.addColorStop(0,'#fff');bg.addColorStop(.4,'#7fc3dd');bg.addColorStop(1,'#1f6f8b');
+    g.fillStyle=bg;g.fill();g.strokeStyle='#15536a';g.lineWidth=1;g.stroke();
+  }
+}
+var lastT=0;
+function loop(now){
+  var dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
+  if(state==='run'&&ball){
+    // substeps
+    var steps=3,sdt=dt/steps;
+    for(var s=0;s<steps&&state==='run';s++){
+      ball.vy+=520*sdt;ball.vx*=(1-.12*sdt);
+      ball.x+=ball.vx*sdt;ball.y+=ball.vy*sdt;
+      collide(sdt);
+      var sp=Math.hypot(ball.vx,ball.vy);
+      if(sp<14){restT+=sdt;if(restT>1.1)fail();}else restT=0;
+    }
+    if(state==='run'&&now-startT>12000)fail();
+  }
+  try{draw();}catch(e){}
+  requestAnimationFrame(loop);
+}
+initPlanks();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

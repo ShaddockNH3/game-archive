@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滚动的骰子 · 档案 272</title>
+<meta name="ga:title" content="滚动的骰子">
+<meta name="ga:tagline" content="它滚过的每一步都记得，只是不愿意告诉你哪一面朝上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f3e3bf;color:#2c2416;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 12% 10%,#fbefd2 0,transparent 45%),repeating-linear-gradient(0deg,rgba(120,80,30,.05) 0 2px,transparent 2px 20px);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#2c2416;text-decoration:none;font-size:12px;
+  background:#fff8e8;border:1px solid #d9c191;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8a744c;
+  border:1px solid #d9c191;border-radius:4px;padding:5px 7px;background:#fff8e8;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.1em;color:#2c2416;font-weight:800}
+h1 em{font-style:normal;color:#c9561f}
+.rule{font-size:13px;line-height:1.85;color:#5e4e32;margin:0 0 10px;text-align:left}
+.stage{background:#fff8e8;border:1px solid #d9c191;border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;box-shadow:0 10px 24px rgba(120,80,30,.14)}
+canvas{display:block;width:170px;height:152px}
+.seq{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;padding:6px 4px;border-radius:10px;background:#2c2416;color:#ffe7b8;font-family:ui-monospace,Menlo,monospace}
+.chip b{font-size:20px;line-height:1.1}
+.chip span{font-size:10px;color:#c9b184;letter-spacing:.08em}
+.q{font-size:15px;font-weight:700;color:#2c2416;margin:12px 0 10px}
+.q b{color:#c9561f}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto}
+.opt{font:inherit;font-size:26px;font-weight:800;padding:10px 0;border-radius:12px;border:2px solid #d9c191;background:#fff8e8;color:#2c2416;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.opt:hover{border-color:#c9561f}
+.opt.right{background:#2f7a4a;border-color:#2f7a4a;color:#fff}
+.opt.wrong{background:#b03a2a;border-color:#b03a2a;color:#fff;animation:no .24s linear}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#fff8e8;border:1px solid #d9c191;color:#6b5732;font-variant-numeric:tabular-nums}
+.hud b{color:#c9561f}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#c9561f}
+.msg.ok{color:#2f7a4a}
+.msg.err{color:#b03a2a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 15px;border-radius:14px;border:1px solid #d9c191;background:#fff8e8;color:#6b5732;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff8e8;color:#2c2416;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #c9561f;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#8a744c;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5e4e32}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2c2416;color:#fff8e8;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:6px;text-decoration:none;cursor:pointer}
+.acts a{background:#2c2416;color:#fff8e8;border:1px solid #2c2416}
+.acts button{background:transparent;color:#2c2416;border:1px solid #d9c191}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.272 / ROLLING-DIE-TOP</div>
+<main>
+  <h1>滚动的<em>骰子</em></h1>
+  <p class="rule">一颗标准骰子（相对两面加起来是 7）放在桌上，上面是 1，正面是 5，右面是 3。它按右边列出的方向一格一格地滚。滚完最后一步，朝上的是几？四题，错三次骰子就掉桌下了。</p>
+  <div class="stage">
+    <canvas id="cv" width="340" height="304"></canvas>
+    <div class="seq" id="seq"></div>
+  </div>
+  <div class="q">滚完这一串，<b>朝上</b>的那个面是几？</div>
+  <div class="opts" id="opts"></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">向东滚：上面转到东面，西面翻到上面。</div>
+  <div class="row"><button class="plain" id="reset" type="button">换一组方向</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 272 · 异常已确认</div>
+    <h2>四题都算对了，可骰子停在了桌沿外面</h2>
+    <p>你按每一次翻滚数到最后一面，一次不差。可抬头一看，骰子已经滚出了桌面，悬在桌沿外的空气里，稳稳地停在最后那个数字上——它滚过的最后一步，桌面没有参与。</p>
+    <span class="frag">FRAG-272 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-272';
+  var ROUNDS = 4, MAXLIFE = 3;
+  var DIRS = {
+    E: { glyph: '→', name: '向东' },
+    W: { glyph: '←', name: '向西' },
+    S: { glyph: '↓', name: '向南' },
+    N: { glyph: '↑', name: '向北' }
+  };
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var seqEl = document.getElementById('seq'), optsEl = document.getElementById('opts'), msgEl = document.getElementById('msg');
+  var answers = [], round = 0, lives = MAXLIFE, ended = false, locked = false, steps = [], optsVals = [], ans = 0;
+  var die = { top: 1, bottom: 6, north: 2, south: 5, east: 3, west: 4 };
+
+  function ri(n) { return Math.floor(Math.random() * n); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function roll(d, dir) {
+    if (dir === 'E') return { top: d.west, bottom: d.east, east: d.top, west: d.bottom, north: d.north, south: d.south };
+    if (dir === 'W') return { top: d.east, bottom: d.west, west: d.top, east: d.bottom, north: d.north, south: d.south };
+    if (dir === 'S') return { top: d.north, bottom: d.south, south: d.top, north: d.bottom, east: d.east, west: d.west };
+    return { top: d.south, bottom: d.north, north: d.top, south: d.bottom, east: d.east, west: d.west };
+  }
+
+  function simulate(dirs) {
+    var d = { top: 1, bottom: 6, north: 2, south: 5, east: 3, west: 4 };
+    dirs.forEach(function (dir) { d = roll(d, dir); });
+    return d.top;
+  }
+
+  function makeSteps(len) {
+    var keys = ['E', 'W', 'S', 'N'];
+    var out = [];
+    for (var i = 0; i < len; i++) {
+      var k = keys[ri(4)];
+      if (i > 0 && (k === 'E' && out[i - 1] === 'W' || k === 'W' && out[i - 1] === 'E' || k === 'S' && out[i - 1] === 'N' || k === 'N' && out[i - 1] === 'S')) k = keys[(keys.indexOf(k) + 1) % 4];
+      out.push(k);
+    }
+    return out;
+  }
+
+  function start() {
+    answers = [];
+    var lens = [3, 4, 5, 4];
+    for (var i = 0; i < ROUNDS; i++) {
+      var s = makeSteps(lens[i]);
+      answers.push({ steps: s, top: simulate(s) });
+    }
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    locked = false;
+    var item = answers[round];
+    steps = item.steps; ans = item.top;
+    var pool = [1, 2, 3, 4, 5, 6].filter(function (v) { return v !== ans; });
+    for (var i = pool.length - 1; i > 0; i--) { var j = ri(i + 1); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    optsVals = [ans, pool[0], pool[1], pool[2]];
+    for (var m = optsVals.length - 1; m > 0; m--) { var j2 = ri(m + 1); var t2 = optsVals[m]; optsVals[m] = optsVals[j2]; optsVals[j2] = t2; }
+    var oh = '';
+    optsVals.forEach(function (v) { oh += '<button type="button" class="opt" data-v="' + v + '">' + v + '</button>'; });
+    optsEl.innerHTML = oh;
+    var sh = '';
+    steps.forEach(function (d) { sh += '<div class="chip"><b>' + DIRS[d].glyph + '</b><span>' + DIRS[d].name + '</span></div>'; });
+    seqEl.innerHTML = sh;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('向东滚：上面转到东面，西面翻到上面。', '');
+    draw();
+  }
+
+  function draw() {
+    g.clearRect(0, 0, 340, 304);
+    g.fillStyle = '#fff8e8'; g.fillRect(0, 0, 340, 304);
+    // 初始骰子
+    var T = [170, 30], R = [292, 90], Cc = [170, 150], L = [48, 90];
+    var LB = [48, 210], CB = [170, 270], RB = [292, 210];
+    g.fillStyle = 'rgba(90,60,20,.14)';
+    g.beginPath(); g.ellipse(170, 268, 136, 22, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fffdf4';
+    g.beginPath(); g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(L[0], L[1]); g.closePath(); g.fill();
+    g.fillStyle = '#e8dfcb';
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(CB[0], CB[1]); g.lineTo(LB[0], LB[1]); g.closePath(); g.fill();
+    g.fillStyle = '#cdbf9f';
+    g.beginPath(); g.moveTo(Cc[0], Cc[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(CB[0], CB[1]); g.closePath(); g.fill();
+    g.strokeStyle = '#3b2c14'; g.lineWidth = 2.5; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(CB[0], CB[1]); g.lineTo(LB[0], LB[1]); g.lineTo(L[0], L[1]); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(R[0], R[1]); g.stroke();
+    g.beginPath(); g.moveTo(Cc[0], Cc[1]); g.lineTo(CB[0], CB[1]); g.stroke();
+    g.fillStyle = '#2c2416'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 46px "Helvetica Neue",Arial,sans-serif';
+    g.fillText('1', 170, 100);
+    g.fillText('5', 112, 190);
+    g.fillText('3', 228, 190);
+    g.textBaseline = 'alphabetic';
+    g.font = '12px "PingFang SC",sans-serif'; g.fillStyle = '#8a744c';
+    g.fillText('上', 170, 24); g.fillText('正', 112, 240); g.fillText('右', 228, 240);
+  }
+
+  optsEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.opt');
+    if (!btn || ended || locked) return;
+    var v = Number(btn.getAttribute('data-v'));
+    if (v === ans) {
+      locked = true;
+      btn.classList.add('right');
+      say('对，最后朝上的是 ' + ans + '。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四题全对，骰子停稳了。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 820);
+      return;
+    }
+    lives--;
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 480);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('三次都翻错了。口诀：向东滚——上面→东面，西面→上面；向北滚——上面→北面，南面→上面。点「换一组方向」。', 'err');
+    } else {
+      say('不对。每次只滚 90°：朝哪边滚，哪边的对面就翻上来。还剩 ' + lives + ' 次。', 'err');
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(TAG) < 0) { arr.push(TAG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

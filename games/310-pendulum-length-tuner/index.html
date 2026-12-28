@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="摆长调频">
+<meta name="ga:tagline" content="隔壁那口钟摆多长，你的锤摆就得有多长。长一点短一点，两只摆就各走各的。">
+<meta name="ga:category" content="puzzle">
+<title>摆长调频 · 档案 310</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#131017;color:#f1eadf;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#2c2233,#131017 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#a99bb0;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b5f73;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#e8c56b;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#b5a9bc}
+.rule b{color:#e8c56b}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#d3c8d9;margin-bottom:6px}
+.hud b{color:#e8c56b}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #40344c;background:#17121d;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b5a9bc}
+.ctrl output{color:#e8c56b;font-weight:700}
+input[type=range]{width:100%;accent-color:#e8c56b}
+#release{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#f2d27f,#c99a35);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.3em;cursor:pointer;box-shadow:0 5px 0 #7f5f18}
+#release:active{transform:translateY(3px);box-shadow:0 2px 0 #7f5f18}
+#release:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1f1826;border:1px solid #443656;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#86758f}
+.card h2{margin:10px 0 8px;font-size:20px;color:#e8c56b}
+.card p{margin:20px 0 10px;font-size:13px;line-height:1.75;color:#cbbfd2}
+.card p:first-of-type{margin-top:10px}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #7a6a55;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #443656;background:#2b2036;color:#f1eadf;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#e8c56b;border-color:#e8c56b;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.310 / pendulum-length-tuner</span>
+<main>
+  <h1>摆长调频</h1>
+  <p class="rule">钟摆和你的锤摆挂在同一个轴上。左边是<b>钟摆</b>（黄铜钟），右边是<b>锤摆</b>（钢锤）。<b>摆的周期只由摆长决定：T = 2π√(L/g)</b>，跟摆锤轻重无关。用尺子量出钟摆的长度，把锤摆调到一样长，再点「放开两摆」——两摆同步，锤才会在最低点敲到钟。三只钟全敲响过关，空放三次从头来。</p>
+  <div class="hud"><span>钟 <b id="rd">1</b>/3</span><span>空放 <b id="miss">0</b>/3</span><span>锤摆长 <b id="lh">120</b> px</span></div>
+  <div id="msg">第一只钟的钟摆悬在尺子的某个刻度上。读出它的长度，跟上它。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="ctrl">
+    <label>锤摆摆长 <output id="lhOut">120 px</output><input id="len" type="range" min="60" max="300" step="1" value="120"></label>
+    <button id="release" type="button">放开两摆</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 310 · 异常已确认</div>
+    <h2>三只钟，三声一模一样的响。</h2>
+    <p>你每换一只钟，就把锤摆调成它的长度。钟越大，摆越长，声音越沉；可三声叠在一起的时候，你听出来它们其实是同一个音。</p>
+    <p>钟摆下头的黄铜片上刻着一行小字：「我们量的是时间，不是长度。」</p>
+    <span class="frag">FRAG-310 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var PX = 176, PY = 52, RB = 15, RH = 12, G = 980, AMP = 0.5, HIT_R = 26;
+  var LENS = [120, 200, 92];
+  var rd = 0, Lh = 120, misses = 0, phase = 'idle', tb = 0, th = 0, wb = 0, wh = 0, simT = 0, done = false, flash = 0;
+  var lenEl = $('len'), lenOut = $('lhOut'), btn = $('release'), msgEl = $('msg');
+  var last = 0, tt = 0, ringT = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function Lb() { return LENS[rd]; }
+
+  function resetPose() {
+    tb = -AMP; th = -AMP; wb = 0; wh = 0; simT = 0; phase = 'idle'; btn.disabled = false;
+  }
+
+  function release() {
+    if (phase !== 'idle' || done) return;
+    resetPose(); phase = 'swing'; simT = 0; btn.disabled = true;
+    say('两摆从左侧同一角度同时松开……看它们能不能一起荡到最低点。');
+  }
+
+  function bob(L, ang) { return { x: PX + L * Math.sin(ang), y: PY + L * Math.cos(ang) }; }
+
+  function stepSim(dt) {
+    if (phase !== 'swing') return;
+    var sub = 5, h = dt / sub;
+    for (var i = 0; i < sub; i++) {
+      wb += -(G / Lb()) * Math.sin(tb) * h; tb += wb * h;
+      wh += -(G / Lh) * Math.sin(th) * h; th += wh * h;
+      simT += h;
+      var pb = bob(Lb(), tb), ph = bob(Lh, th);
+      var dx = pb.x - ph.x, dy = pb.y - ph.y;
+      if (simT > 0.35 && Math.abs(tb) < 0.24 && Math.abs(th) < 0.24 && dx * dx + dy * dy < HIT_R * HIT_R) { hit(); return; }
+      if (simT > 5.4) { miss(); return; }
+    }
+  }
+
+  function hit() {
+    phase = 'ring'; ringT = 1; flash = 1;
+    if (rd >= LENS.length - 1) { say('第三只钟也敲响了！'); finish(); return; }
+    say('铛——两摆同拍，锤子正好敲在钟口！下一只钟来了。');
+    setTimeout(function () {
+      rd++; $('rd').textContent = rd + 1; resetPose(); ringT = 0;
+      say('第 ' + (rd + 1) + ' 只钟：先读尺子，再调锤摆。');
+    }, 1000);
+  }
+
+  function miss() {
+    misses++; $('miss').textContent = misses;
+    resetPose();
+    if (misses >= 3) {
+      misses = 0; rd = 0; $('miss').textContent = 0; $('rd').textContent = 1;
+      say('空放三次。店老板把钟都转了回来：从第一只重新来，记得看尺子。', true);
+    } else {
+      say('没敲到：两摆越荡越不齐。钟摆长 ' + Lb() + ' px 左右，你的锤摆现在 ' + Lh + ' px。', true);
+    }
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#271d30'); bg.addColorStop(1, '#110d16');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // frame
+    c.fillStyle = '#4a3a58'; c.fillRect(40, 36, 284, 12);
+    c.fillStyle = '#6d5882'; c.fillRect(40, 36, 284, 4);
+    c.fillStyle = '#4a3a58'; c.fillRect(40, 36, 12, 356); c.fillRect(312, 36, 12, 356);
+    c.fillStyle = '#4a3a58'; c.fillRect(40, 384, 284, 10);
+    // ruler (0 at pivot height)
+    c.strokeStyle = 'rgba(232,197,107,.3)'; c.lineWidth = 1; c.fillStyle = 'rgba(232,197,107,.65)';
+    c.font = '9px ui-monospace,Menlo,monospace';
+    for (var v = 0; v <= 300; v += 10) {
+      var yy = PY + v, big = v % 20 === 0;
+      c.beginPath(); c.moveTo(58, yy); c.lineTo(big ? 78 : 68, yy); c.stroke();
+      if (big) c.fillText(String(v), 82, yy + 3);
+    }
+    c.beginPath(); c.moveTo(58, PY); c.lineTo(58, PY + 300); c.stroke();
+    c.fillStyle = 'rgba(232,197,107,.8)'; c.fillText('摆长(px)', 56, 24);
+    // pivot
+    c.fillStyle = '#2a2035'; c.beginPath(); c.arc(PX, PY, 10, 0, 6.3); c.fill();
+    c.fillStyle = '#e8c56b'; c.beginPath(); c.arc(PX, PY, 4, 0, 6.3); c.fill();
+    var pb = bob(Lb(), tb), ph = bob(Lh, th);
+    // swing arc hints
+    c.strokeStyle = 'rgba(232,197,107,.12)'; c.setLineDash([3, 5]); c.lineWidth = 1;
+    c.beginPath(); c.arc(PX, PY, Lb(), Math.PI / 2 - AMP, Math.PI / 2 + AMP); c.stroke();
+    c.strokeStyle = 'rgba(159,216,255,.14)';
+    c.beginPath(); c.arc(PX, PY, Lh, Math.PI / 2 - AMP, Math.PI / 2 + AMP); c.stroke(); c.setLineDash([]);
+    // strings
+    c.strokeStyle = 'rgba(207,195,160,.8)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(PX, PY); c.lineTo(pb.x, pb.y); c.stroke();
+    c.strokeStyle = 'rgba(159,216,255,.8)';
+    c.beginPath(); c.moveTo(PX, PY); c.lineTo(ph.x, ph.y); c.stroke();
+    // bell
+    c.save();
+    c.translate(pb.x, pb.y);
+    if (ringT > 0) c.rotate(Math.sin(tt * 40) * 0.25 * ringT);
+    var rg = c.createLinearGradient(-RB, -RB, RB, RB);
+    rg.addColorStop(0, '#ffe9a8'); rg.addColorStop(.5, '#d9a53f'); rg.addColorStop(1, '#7d5517');
+    c.fillStyle = rg;
+    c.beginPath();
+    c.moveTo(-RB * 0.4, -RB); c.quadraticCurveTo(-RB, -RB * 0.3, -RB * 1.1, RB * 0.7);
+    c.lineTo(RB * 1.1, RB * 0.7); c.quadraticCurveTo(RB, -RB * 0.3, RB * 0.4, -RB); c.closePath(); c.fill();
+    c.fillStyle = '#5c3d10'; c.fillRect(-RB * 1.15, RB * 0.7, RB * 2.3, 3.5);
+    c.fillStyle = '#3a2708'; c.beginPath(); c.arc(0, RB * 0.95, 4, 0, 6.3); c.fill();
+    c.restore();
+    // hammer ball
+    var hg = c.createRadialGradient(ph.x - 4, ph.y - 4, 1, ph.x, ph.y, RH);
+    hg.addColorStop(0, '#ffffff'); hg.addColorStop(.45, '#9fd8ff'); hg.addColorStop(1, '#3d7ea6');
+    c.fillStyle = hg; c.beginPath(); c.arc(ph.x, ph.y, RH, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(232,197,107,.85)'; c.font = '10px "PingFang SC",sans-serif';
+    c.fillText('钟摆', 104, PY + Lb() + 34);
+    c.fillStyle = 'rgba(159,216,255,.9)'; c.fillText('锤摆', 236, PY + Lh + 4);
+    if (flash > 0) { c.fillStyle = 'rgba(255,236,170,' + flash * 0.3 + ')'; c.fillRect(0, 0, W, H); }
+    c.fillStyle = 'rgba(211,200,217,.55)'; c.font = '11px "PingFang SC",sans-serif';
+    c.fillText('T = 2π√(L/g)　两摆等长 → 周期相等 → 同步', 54, H - 10);
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    stepSim(dt);
+    if (ringT > 0) ringT = Math.max(0, ringT - dt * 0.9);
+    if (flash > 0) flash = Math.max(0, flash - dt * 1.5);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done'; btn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-310') < 0) { a.push('FRAG-310'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  lenEl.addEventListener('input', function () {
+    Lh = Number(lenEl.value); lenOut.textContent = Lh + ' px'; $('lh').textContent = Lh;
+    if (phase === 'idle') { tb = -AMP; th = -AMP; wb = 0; wh = 0; }
+  });
+  btn.addEventListener('click', release);
+  $('again').addEventListener('click', function () { location.reload(); });
+  resetPose();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

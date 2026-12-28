@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斜线穿过的格子 · 档案 277</title>
+<meta name="ga:title" content="斜线穿过的格子">
+<meta name="ga:tagline" content="一条直线从角走到对角，它踩过的格子比你以为的少一格。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#eef4f1;color:#1d332c;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(rgba(30,110,90,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(30,110,90,.06) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#1d332c;text-decoration:none;font-size:12px;
+  background:#fff;border:1px solid #b6d3c9;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.06em;color:#63877b;
+  border:1px solid #b6d3c9;border-radius:4px;padding:5px 7px;background:#fff;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.08em;color:#123c31;font-weight:800}
+h1 span{color:#1f8f6e}
+.rule{font-size:13px;line-height:1.85;color:#43645a;margin:0 0 10px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 11px;border-radius:14px;background:#fff;border:1px solid #b6d3c9;color:#54776c;font-variant-numeric:tabular-nums}
+.hud b{color:#1f8f6e}
+.stage{background:#fff;border:1px solid #b6d3c9;border-radius:10px;padding:8px;box-shadow:0 10px 26px rgba(40,90,70,.12);width:min(100%,360px);margin:0 auto}
+canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto}
+.q{font-size:15px;font-weight:700;color:#123c31;margin:12px 0 10px;text-align:center}
+.q b{color:#1f8f6e}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto}
+.opt{font:inherit;font-size:22px;font-weight:800;padding:11px 0;border-radius:10px;border:2px solid #b6d3c9;background:#fff;color:#123c31;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.opt:hover{border-color:#1f8f6e}
+.opt.right{background:#1f8f6e;border-color:#1f8f6e;color:#fff}
+.opt.wrong{background:#b03a2a;border-color:#b03a2a;color:#fff;animation:no .24s linear}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;text-align:center;color:#1f8f6e}
+.msg.ok{color:#1f8f6e}
+.msg.err{color:#b03a2a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 15px;border-radius:14px;border:1px solid #b6d3c9;background:#fff;color:#54776c;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;color:#1d332c;border-radius:12px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #1f8f6e;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6c8c82;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#43645a}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#123c31;color:#fff;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:5px;text-decoration:none;cursor:pointer}
+.acts a{background:#123c31;color:#fff;border:1px solid #123c31}
+.acts button{background:transparent;color:#123c31;border:1px solid #b6d3c9}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.277 / DIAGONAL-CELLS</div>
+<main>
+  <h1>斜线穿过的<span>格子</span></h1>
+  <p class="rule">一个 m 列 n 行的方格纸，一条笔直的斜线从左上角连到右下角。数一数：这条线穿过了多少个小方格？（只擦过一个角、没从格子里穿过去的，不算。）四题，错三次，尺子就被收走了。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="340" height="280"></canvas></div>
+  <div class="q" id="q">这条线穿过了多少个格子？</div>
+  <div class="opts" id="opts"></div>
+  <div class="msg" id="msg">先数它路过几条竖线、几条横线，再想想有没有同时撞上两条线的时刻。</div>
+  <div class="row"><button class="plain" id="reset" type="button">换一组题</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 277 · 异常已确认</div>
+    <h2>四题都答对了，可这条斜线多穿过了一个格子</h2>
+    <p>你按「横 + 竖 − 最大公约数」算得清清楚楚。可盯着图上那条线看久了，它经过的格子之间会出现一格半透明的——只有线正好穿过格子角的时候才看得到，像两个格子之间的缝被算成了一间。</p>
+    <span class="frag">FRAG-277 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'FRAG-277';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 340, H = 280, PADX = 26, PADY = 20;
+  var ROUNDS = 4, MAXLIFE = 3;
+  var tasks = [], round = 0, lives = MAXLIFE, ended = false, locked = false, m = 4, n = 4, answer = 0;
+
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function say(t, cls) { var el = document.getElementById('msg'); el.textContent = t; el.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = ri(0, i); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function makeTasks() {
+    var out = [], seen = {};
+    while (out.length < ROUNDS) {
+      var a = ri(3, 9), b = ri(3, 9);
+      if (a === b) continue;
+      var tag = a + 'x' + b;
+      if (seen[tag]) continue;
+      seen[tag] = 1;
+      var ans = a + b - gcd(a, b);
+      out.push({ m: a, n: b, ans: ans });
+    }
+    return out;
+  }
+
+  function start() {
+    tasks = makeTasks();
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    locked = false;
+    m = tasks[round].m; n = tasks[round].n; answer = tasks[round].ans;
+    var cand = [answer, answer + 1, answer - 1, m + n, m + n - 1, m * n, gcd(m, n), answer + 2];
+    var opts = [answer], used = {};
+    used[answer] = 1;
+    shuffle(cand);
+    for (var i = 0; i < cand.length && opts.length < 4; i++) {
+      var v = cand[i];
+      if (v > 0 && v < 100 && !used[v]) { used[v] = 1; opts.push(v); }
+    }
+    opts = shuffle(opts);
+    var html = '';
+    opts.forEach(function (v) { html += '<button type="button" class="opt" data-v="' + v + '">' + v + '</button>'; });
+    document.getElementById('opts').innerHTML = html;
+    document.getElementById('q').innerHTML = '一个 <b>' + m + ' 列 × ' + n + ' 行</b> 的方格纸，斜线穿过了多少个格子？';
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先数它路过几条竖线、几条横线，再想想有没有同时撞上两条线的时刻。', '');
+    draw();
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    var cw = Math.min((W - PADX * 2) / m, (H - PADY * 2) / n * 2.4);
+    cw = Math.min((W - PADX * 2) / m, (H - PADY * 2) / n);
+    var bw = cw * m, bh = cw * n;
+    var ox = (W - bw) / 2, oy = (H - bh) / 2;
+    // 底纹
+    g.fillStyle = '#f2f8f5'; g.fillRect(ox, oy, bw, bh);
+    // 网格
+    g.strokeStyle = '#9dc4b8'; g.lineWidth = 1.2;
+    for (var i = 0; i <= m; i++) { g.beginPath(); g.moveTo(ox + i * cw, oy); g.lineTo(ox + i * cw, oy + bh); g.stroke(); }
+    for (var j = 0; j <= n; j++) { g.beginPath(); g.moveTo(ox, oy + j * cw); g.lineTo(ox + bw, oy + j * cw); g.stroke(); }
+    // 外框
+    g.strokeStyle = '#123c31'; g.lineWidth = 2;
+    g.strokeRect(ox, oy, bw, bh);
+    // 斜线
+    g.strokeStyle = '#e0573f'; g.lineWidth = 3.2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + bw, oy + bh); g.stroke();
+    // 端点
+    g.fillStyle = '#123c31';
+    g.beginPath(); g.arc(ox, oy, 5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(ox + bw, oy + bh, 5, 0, Math.PI * 2); g.fill();
+    // 标注
+    g.fillStyle = '#54776c'; g.font = '12px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+    g.fillText(m + ' 列', ox + bw / 2, oy + bh + 18);
+    g.save();
+    g.translate(ox - 12, oy + bh / 2); g.rotate(-Math.PI / 2);
+    g.fillText(n + ' 行', 0, 0);
+    g.restore();
+  }
+
+  document.getElementById('opts').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.opt');
+    if (!btn || ended || locked) return;
+    var v = Number(btn.getAttribute('data-v'));
+    if (v === answer) {
+      locked = true;
+      btn.classList.add('right');
+      var gg = gcd(m, n);
+      say('对：' + m + ' + ' + n + ' − ' + gg + ' = ' + answer + '。公式是 m + n − gcd(m, n)。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四题全对，斜线没多踩一格。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 1250);
+      return;
+    }
+    lives--;
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 480);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('正确答案是 ' + answer + '：' + m + ' + ' + n + ' − ' + gcd(m, n) + '。三次都错，点「换一组题」。', 'err');
+      return;
+    }
+    say('不对。斜线每跨进一列或一行就多穿一格，但每当它正好撞上格子角，就同时跨了一列一行——只算一格。一共撞上 gcd(' + m + ',' + n + ') 次。还剩 ' + lives + ' 次。', 'err');
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(KEY) < 0) { arr.push(KEY); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

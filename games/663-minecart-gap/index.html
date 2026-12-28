@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矿车 · 档案 663</title>
+<meta name="ga:title" content="矿车">
+<meta name="ga:tagline" content="铁轨断成五截，矿车不会停；你唯一能做的，是在断口前让四个轮子同时离地。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#f0e2c9;background:linear-gradient(180deg,#2a1a10,#1a0f08 60%,#0d0705);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#c08a52;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8a5f36;z-index:9}
+.wrap{width:min(100%,500px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.3em;color:#ffd9a0}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#b08a62}
+.tip b{color:#ffb35c;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#ffcf8f;background:#1b100a;border:1px solid #3d2818;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:1px solid #3d2818;border-radius:5px;background:#150c07}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:4px;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.1em;color:#1b100a;background:linear-gradient(#ffcf8f,#d98a3a);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 72px;background:#2a1a10;color:#c08a52;border:1px solid #3d2818;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1b100a;border:1px solid #3d2818;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#b07a45}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffd9a0}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#b08a62}
+.frag{display:inline-block;padding:7px 14px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#1b100a;background:#ffb35c}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:4px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#ffcf8f;background:#2a1a10;border:1px solid #3d2818}
+.acts button{color:#1b100a;background:#ffb35c;border-color:#ffb35c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.663 / MINECART-GAP</span>
+<main class="wrap">
+  <h1>矿车</h1>
+  <p class="tip">矿车不会停，也不会等你。按<b>跳</b>（或空格）让它连人带车越过断轨和落石。掉进断口会从本段轨道的起点重新出发，不扣命，只费工夫。</p>
+  <div class="hud"><span id="a">0 / 172 m</span><span id="b">翻车 0</span><span id="c">轨道 1 / 5</span></div>
+  <canvas id="cv" width="420" height="230"></canvas>
+  <div class="pad">
+    <button id="bj" type="button">跳 起 越 过</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 663 · 异常已确认</div>
+    <h2>终点站只有一条轨道，尽头是墙</h2>
+    <p>你跳过了五道断口。下车时铁轨从车底继续往前铺，一直铺到你身后那面墙上——像这趟车本来该从墙里出来。</p>
+    <span class="frag">FRAG-663 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=230,GY=168,SPD=170,GRAV=860,JUMP=-336,WORLD=1820,GOAL=1720;
+  var rails=[[0,330],[404,720],[794,1100],[1174,1500],[1560,1800]];
+  var rocks=[{x:212,w:30,h:24},{x:566,w:30,h:24},{x:900,w:34,h:27},{x:1326,w:30,h:24}];
+  var P={x:24,y:GY,vy:0,on:true},hits=0,over=false,cam=0,shake=0,fl=0,jq=false,inv=0,wheel=0,air=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function groundAt(x){for(var i=0;i<rails.length;i++){if(x>=rails[i][0]&&x<=rails[i][1])return true;}return false;}
+  function segIdx(x){var r=0;for(var i=0;i<rails.length;i++){if(rails[i][0]<=x+4)r=i;}return r;}
+  function respawn(){
+    var i=segIdx(P.x);
+    P.x=rails[i][0]+16;P.y=GY;P.vy=0;P.on=true;inv=.8;shake=9;fl=.24;
+  }
+  function step(dt){
+    if(over)return;
+    if(jq){jq=false;if(P.on){P.vy=JUMP;P.on=false;air=0;}}
+    wheel+=SPD*dt/9;
+    if(P.on){
+      P.x+=SPD*dt;P.y=GY;
+      if(!groundAt(P.x)){P.on=false;P.vy=0;}
+      else if(inv<=0){
+        for(var i=0;i<rocks.length;i++){
+          var rk=rocks[i];
+          if(P.x+11>rk.x&&P.x-11<rk.x+rk.w){hits++;respawn();break;}
+        }
+      }
+    }else{
+      P.vy+=GRAV*dt;P.x+=SPD*dt;P.y+=P.vy*dt;air+=dt;
+      if(P.vy>0&&P.y>=GY&&groundAt(P.x)){P.y=GY;P.vy=0;P.on=true;shake=4;}
+      if(P.y>H+70){hits++;respawn();}
+    }
+    if(P.x>=GOAL){over=true;finish();}
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-150));
+    cam+=(tc-cam)*.22;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1d1109');bg.addColorStop(.6,'#331d10');bg.addColorStop(1,'#0e0704');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // tunnel beams
+    gl.fillStyle='rgba(255,170,90,.07)';
+    for(var b=0;b<14;b++){
+      var bx=b*150-cam*.55;
+      gl.fillRect(bx,0,16,H);
+    }
+    // lamps
+    for(var l=0;l<12;l++){
+      var lx=l*160-cam*.55+40;
+      gl.fillStyle='rgba(255,190,110,.5)';gl.fillRect(lx,18,2,14);
+      var lg=gl.createRadialGradient(lx,36,2,lx,36,54);
+      lg.addColorStop(0,'rgba(255,190,110,.3)');lg.addColorStop(1,'rgba(255,190,110,0)');
+      gl.fillStyle=lg;gl.fillRect(lx-54,0,108,100);
+    }
+    // rails & sleepers
+    for(var i=0;i<rails.length;i++){
+      var a=rails[i][0]-cam,b2=rails[i][1]-cam;
+      if(b2<-40||a>W+40)continue;
+      gl.fillStyle='#4a2e17';gl.fillRect(a,GY,a===0?b2:b2-a,7);
+      gl.fillStyle='#8a5a2a';gl.fillRect(a,GY,b2-a,2);
+      for(var x=Math.max(a,Math.floor(a/18)*18);x<b2;x+=18)gl.fillRect(x,GY+7,7,5);
+      gl.fillStyle='rgba(20,10,4,.85)';gl.fillRect(a,GY+12,b2-a,H-GY-12);
+      gl.fillStyle='rgba(255,170,90,.14)';gl.fillRect(a,GY+12,b2-a,1);
+    }
+    // pit warning marks
+    for(var p=1;p<rails.length;p++){
+      var px=rails[p-1][1]-cam;
+      if(px>-60&&px<W+20){
+        gl.fillStyle='#c9502a';gl.fillRect(px-4,GY-6,4,22);
+        gl.fillStyle='rgba(201,80,42,.3)';gl.fillRect(px-4,GY+16,rails[p][0]-rails[p-1][1],H-GY-16);
+      }
+    }
+    // rocks
+    for(var k=0;k<rocks.length;k++){
+      var rk=rocks[k],rx=rk.x-cam;
+      if(rx>W+40||rx+rk.w<-40)continue;
+      gl.fillStyle='#3a2a1c';
+      gl.beginPath();gl.moveTo(rx,GY);gl.lineTo(rx+4,GY-rk.h+6);gl.lineTo(rx+rk.w/2,GY-rk.h);gl.lineTo(rx+rk.w-4,GY-rk.h+8);gl.lineTo(rx+rk.w,GY);gl.closePath();gl.fill();
+      gl.fillStyle='#5b4028';gl.fillRect(rx+6,GY-rk.h+8,rk.w-14,3);
+    }
+    // end sign
+    var gx=GOAL-cam;
+    if(gx<W+60&&gx>-60){
+      gl.fillStyle='#ffb35c';gl.fillRect(gx-6,GY-64,4,64);gl.fillRect(gx-6,GY-64,40,4);
+      gl.fillStyle='#1b100a';gl.font='800 10px ui-monospace,Menlo,monospace';gl.textAlign='left';
+      gl.fillStyle='#ffb35c';gl.fillText('终点',gx+2,GY-48);
+    }
+    // cart
+    var px=P.x-cam,cy=P.y;
+    gl.fillStyle='rgba(0,0,0,.4)';gl.beginPath();gl.ellipse(px,GY+6,16,3.4,0,0,6.3);gl.fill();
+    gl.fillStyle='#6b4a2a';gl.beginPath();
+    gl.moveTo(px-16,cy-26);gl.lineTo(px+16,cy-26);gl.lineTo(px+11,cy-8);gl.lineTo(px-11,cy-8);gl.closePath();gl.fill();
+    gl.fillStyle='#8a6238';gl.fillRect(px-17,cy-29,34,4);
+    gl.fillStyle='#3d2818';gl.fillRect(px-13,cy-22,26,3);
+    // rider
+    gl.fillStyle='#ffd9a0';gl.beginPath();gl.arc(px,cy-36,6.5,0,6.3);gl.fill();
+    gl.fillStyle='#ffb35c';gl.beginPath();gl.arc(px,cy-39,7.5,Math.PI,0);gl.fill();
+    gl.fillStyle='#1b100a';gl.beginPath();gl.arc(px+2,cy-35,1.4,0,6.3);gl.fill();
+    // wheels
+    gl.fillStyle='#2a1a10';
+    gl.beginPath();gl.arc(px-9,cy-4,5.4,0,6.3);gl.fill();
+    gl.beginPath();gl.arc(px+9,cy-4,5.4,0,6.3);gl.fill();
+    gl.strokeStyle='#c08a52';gl.lineWidth=1.4;
+    for(var w2=0;w2<2;w2++){
+      var wx2=px+(w2?9:-9);
+      gl.beginPath();gl.moveTo(wx2-Math.cos(wheel)*4,cy-4-Math.sin(wheel)*4);gl.lineTo(wx2+Math.cos(wheel)*4,cy-4+Math.sin(wheel)*4);gl.stroke();
+    }
+    if(fl>0){gl.fillStyle='rgba(255,150,80,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent=Math.round(Math.min(P.x,GOAL)/10)+' / 172 m';
+    eb.textContent='翻车 '+hits;
+    ec.textContent='轨道 '+(segIdx(P.x)+1)+' / 5';
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(inv>0)inv-=dt;
+    if(shake>0)shake=Math.max(0,shake-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jq=true;}
+  });
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;hits=0;shake=0;fl=0;inv=0;jq=false;air=0;
+    P.x=24;P.y=GY;P.vy=0;P.on=true;cam=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-663')<0){a.push('FRAG-663');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

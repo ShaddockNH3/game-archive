@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字递增路径 · 档案 499</title>
+<meta name="ga:title" content="数字递增路径">
+<meta name="ga:tagline" content="从 1 数到 25，每一格都只和上一格隔着一道墙的距离">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#10201c;color:#e6f5ee;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7fae9b;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#3f6354;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#7be0b0}
+.sub{font-size:13px;color:#97bcab;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:13px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,344px);margin:0 auto;background:#183028;padding:8px;border-radius:14px}
+.c{aspect-ratio:1;border-radius:10px;background:#22443a;display:flex;align-items:center;justify-content:center;font:700 17px/1 ui-monospace,Menlo,monospace;color:#bfe3d3;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .1s}
+.c.done{background:#2e6b52;color:#9ad9bd}
+.c.cur{background:#7be0b0;color:#0f2a20;box-shadow:0 0 12px #7be0b0}
+.c.bad{background:#b5493f;color:#fff}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fb3a4}
+.overlay{position:fixed;inset:0;background:rgba(4,9,7,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#132520;border:1px solid #2c5244;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7be0b0}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a3c7b8}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#22443a;color:#e6f5ee}
+.acts button{background:#7be0b0;color:#0f2a20;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.499 / number-order</span>
+<h1>数字递增路径</h1>
+<p class="sub">从 1 开始，按 1、2、3……一直到 25 依次点格子；每次要点的数必须和上一格上下左右相邻。点错一格扣 3 秒，50 秒内点到 25 就赢。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 499 · 异常已确认</div>
+    <h2>你数到 25，表却多走了一秒</h2>
+    <p>回头一看，1 和 2 中间还夹着一格，上面写着 1.5。它一直在那儿，只是刚才没人去数它。</p>
+    <span class="frag">FRAG-499 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,TOTAL=25,TIME=50,KEY='gameArchiveFrag',FRAG='FRAG-499';
+  var nums=[],pos=[],next=1,curIdx=-1,endsAt=0,timer=null,ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  function shuffle(){
+    nums=[];for(var i=1;i<=TOTAL;i++)nums.push(i);
+    for(i=TOTAL-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=nums[i];nums[i]=nums[j];nums[j]=t;}
+    pos=[];for(i=0;i<TOTAL;i++)pos[nums[i]]=i;
+    next=1;curIdx=-1;ended=false;
+  }
+  function left(){
+    var s=Math.ceil((endsAt-Date.now())/1000);
+    return s>0?s:0;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<TOTAL;i++){
+      var cls='c',txt=nums[i];
+      if(nums[i]<next){cls+=' done';}
+      if(nums[i]===next-1&&curIdx===i){cls+=' cur';}
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='时间 '+left()+' 秒　下一个要点：'+(next<=TOTAL?next:'—');
+  }
+  function tick(){
+    if(ended)return;
+    if(left()<=0){ended=true;clearInterval(timer);say('时间到，25 还没数完。点「再来一次」重来。');paint();return;}
+    paint();
+  }
+  function tap(i){
+    if(ended)return;
+    if(nums[i]!==next){endsAt-=3000;say('不是 '+next+'。手一抖，扣 3 秒。');tick();return;}
+    if(next>1){
+      var pr=Math.floor(curIdx/N),pc=curIdx%N,r=Math.floor(i/N),c=i%N;
+      if(Math.abs(pr-r)+Math.abs(pc-c)!==1){endsAt-=3000;say('要点的数必须挨着上一格，扣 3 秒。');tick();return;}
+    }
+    curIdx=i;next++;
+    if(next>TOTAL){ended=true;clearInterval(timer);paint();say('1 到 25，全数完了。');finish();return;}
+    paint();
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  shuffle();endsAt=Date.now()+TIME*1000;timer=setInterval(tick,200);paint();
+  say('先找到 1，再顺着相邻的格子往下数；别点错。');
+})();
+</script>
+</body>
+</html>

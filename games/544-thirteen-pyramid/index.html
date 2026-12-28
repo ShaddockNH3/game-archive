@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="合十三">
+<meta name="ga:tagline" content="两张牌加起来等于十三，就能一起消失；金字塔顶上那张老 K，从来只肯独自离开。">
+<meta name="ga:category" content="classic">
+<title>合十三 · 档案 544</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1a1426;color:#f1e8f7;font-family:"Georgia","Songti SC",serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#f3c46b;text-decoration:none}
+.badge{color:#81729b}
+h1{margin:18px 0 4px;font-size:30px;letter-spacing:.18em}
+.lead{font-size:13px;line-height:1.75;color:#b3a3c8;margin:0 0 12px}
+.lead b{color:#ffe1a1}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe1a1;min-height:20px;margin-bottom:10px;text-align:center}
+#pyr{display:flex;flex-direction:column;align-items:center;gap:6px;background:#211a30;border:1px solid #3d3057;border-radius:12px;padding:14px 8px;min-height:300px}
+.prow{display:flex;gap:6px;justify-content:center}
+.pcard{width:clamp(38px,11vw,62px);aspect-ratio:5/7;border-radius:6px;border:1px solid #4a3a68;background:#2f2547;color:#7d6c9c;font-family:Georgia,serif;font-weight:700;font-size:clamp(14px,4.4vw,22px);display:flex;align-items:center;justify-content:center;padding:0;cursor:default;line-height:1}
+.pcard.free{background:#f6efdd;color:#2a2140;border-color:#d9cba8;cursor:pointer}
+.pcard.free:hover{transform:translateY(-2px)}
+.pcard.sel{box-shadow:0 0 0 3px #f3c46b;background:#ffe9b8}
+.pcard.gone{visibility:hidden}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#241c35;border:1px solid #4a3a68;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#f3c46b}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b3a3c8;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe1a1;border:1px dashed #4a3a68;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #4a3a68;background:#2d2342;color:#f1e8f7;text-decoration:none;cursor:pointer}
+.acts button{background:#c9973a;border-color:#e6b558;color:#1d1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.544 / THIRTEEN-PYRAMID</span></div>
+  <h1>合十三</h1>
+  <p class="lead">十五张牌叠成五层金字塔。只有不被下层牌压住的<b>明牌</b>才能被取走：两张明牌点数之和为 <b>13</b> 可以一起拿走，老 K（13）可以单独拿走。清空金字塔即胜；若还压着牌却已找不到可配的对子，残局就卡死了。</p>
+  <div id="status">点选两张明牌，让它们的点数之和等于 13</div>
+  <div id="pyr"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 544 · 异常已确认</div>
+    <h2 id="ovTitle">十三合尽，金字塔归档</h2>
+    <p id="ovText">十五张牌一张不剩地配完了，顶上那张老 K 是最后一个走的。</p>
+    <span class="frag">FRAG-544 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROWS=5,cards,removed,sel,over,deck;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    deck=[];
+    for(var a=1;a<=6;a++){deck.push(a);deck.push(13-a)}
+    deck.push(13);
+    for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t}
+    build(deck);
+  }
+  function build(d){
+    cards=[];removed=[];sel=null;over=false;
+    var k=0;
+    for(var r=0;r<ROWS;r++){
+      cards.push([]);removed.push([]);
+      for(var c=0;c<=r;c++){cards[r].push(d[k++]);removed[r].push(false)}
+    }
+    $('overlay').classList.remove('on');
+    $('status').textContent='点选两张明牌，让它们的点数之和等于 13';
+    render();
+  }
+  function isFree(r,c){
+    if(removed[r][c])return false;
+    if(r===ROWS-1)return true;
+    return removed[r+1][c]&&removed[r+1][c+1];
+  }
+  function freeList(){
+    var out=[];
+    for(var r=0;r<ROWS;r++)for(var c=0;c<=r;c++)if(isFree(r,c))out.push([r,c]);
+    return out;
+  }
+  function render(){
+    var p=$('pyr');p.innerHTML='';
+    for(var r=0;r<ROWS;r++){
+      var row=document.createElement('div');row.className='prow';
+      for(var c=0;c<=r;c++){
+        var b=document.createElement('button');b.type='button';
+        var free=isFree(r,c);
+        b.className='pcard'+(removed[r][c]?' gone':'')+(free?' free':'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'');
+        b.textContent=cards[r][c]===13?'K':cards[r][c];
+        b.setAttribute('aria-label','第'+(r+1)+'层第'+(c+1)+'张');
+        b.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+        row.appendChild(b);
+      }
+      p.appendChild(row);
+    }
+  }
+  function aliveCount(){var n=0;for(var r=0;r<ROWS;r++)for(var c=0;c<=r;c++)if(!removed[r][c])n++;return n}
+  function tap(r,c){
+    if(over||!isFree(r,c))return;
+    if(sel&&sel[0]===r&&sel[1]===c){sel=null;render();return}
+    if(!sel){
+      if(cards[r][c]===13){return takeOne(r,c)}
+      sel=[r,c];render();return;
+    }
+    var a=cards[sel[0]][sel[1]],b=cards[r][c];
+    if(a+b===13){
+      removed[sel[0]][sel[1]]=true;removed[r][c]=true;sel=null;render();
+      if(aliveCount()===0)return win();
+      if(!hasMove())return stuck();
+      return;
+    }
+    if(b===13){sel=null;return takeOne(r,c)}
+    sel=[r,c];render();
+  }
+  function takeOne(r,c){
+    removed[r][c]=true;sel=null;render();
+    if(aliveCount()===0)return win();
+    if(!hasMove())return stuck();
+  }
+  function hasMove(){
+    var fl=freeList();
+    for(var i=0;i<fl.length;i++){
+      if(cards[fl[i][0]][fl[i][1]]===13)return true;
+      for(var j=i+1;j<fl.length;j++)if(cards[fl[i][0]][fl[i][1]]+cards[fl[j][0]][fl[j][1]]===13)return true;
+    }
+    return false;
+  }
+  function stuck(){
+    over=true;
+    $('status').textContent='没有可配的明牌了，残局卡死。点「再来一次」重新洗牌。';
+    $('ovTitle').textContent='金字塔卡死，残局封存';
+    $('ovText').textContent='还压着的牌已凑不出十三，金字塔停在半空，像一句没说完的话。';
+    finish();
+  }
+  function win(){
+    over=true;
+    $('ovTitle').textContent='十三合尽，金字塔归档';
+    $('ovText').textContent='十五张牌一张不剩地配完了，顶上那张老 K 是最后一个走的。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-544')===-1)arr.push('FRAG-544');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

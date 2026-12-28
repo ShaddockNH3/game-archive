@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>离心机要平衡 · 档案 775</title>
+<meta name="ga:title" content="离心机要平衡">
+<meta name="ga:tagline" content="七支试管等着对称放进转子，可称重单上的克数，总有一支对不上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#0e1a18,#0a1211 70%);color:#d8efe6;font-family:"PingFang SC",sans-serif;min-height:100vh;padding:52px 15px 36px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,monospace;color:#5c8b7d;text-decoration:none;z-index:60}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,monospace;color:#3f675c;letter-spacing:.12em;z-index:60}
+.wrap{width:min(100%,580px);margin:0 auto}
+h1{margin:0 0 5px;font-size:21px;letter-spacing:.03em}
+.sub{margin:0 0 13px;font-size:13px;line-height:1.8;color:#8fb9aa}
+.hud{display:flex;gap:8px;margin-bottom:12px;font:12px/1 ui-monospace,monospace}
+.hud span{flex:1;padding:9px 10px;border:1px solid #1e3a33;border-radius:4px;background:#101e1b;color:#8cb8a8}
+.hud b{color:#7fe3b8}
+.rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;padding:12px;border:1px solid #1e3a33;border-radius:6px;background:linear-gradient(180deg,#122420,#0d1a17)}
+.tube{position:relative;display:flex;flex-direction:column;align-items:center;padding:9px 4px 7px;border:1px solid #24443c;border-radius:6px 6px 16px 16px;background:#17302a;color:#c6e6da;cursor:pointer;font-family:inherit}
+.tube .liq{width:16px;height:34px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#6fd3a8,#2f8e6c);margin-bottom:6px}
+.tube .wt{font:11px/1 ui-monospace,monospace;color:#9ee6c6}
+.tube .id{font:10px/1 ui-monospace,monospace;color:#5f8b7c;margin-top:4px}
+.tube.sel{border-color:#7fe3b8;box-shadow:0 0 0 1px #7fe3b8 inset,0 0 18px rgba(110,220,175,.25);transform:translateY(-3px)}
+.tube.busy{opacity:.22;pointer-events:none}
+.tube.odd{background:#241c14;border-color:#5b4326}
+.tube.odd .liq{background:linear-gradient(180deg,#e0b96c,#8c6a2f)}
+.col{display:flex;gap:8px;margin-top:12px}
+.col button{flex:1;min-height:44px;border:1px solid #24443c;background:#132622;color:#b9dfd1;border-radius:5px;font-family:inherit;font-size:13px;cursor:pointer}
+.col button.main{background:#1d5a46;border-color:#3f9e7c;color:#e6fff5}
+.col button:active{filter:brightness(1.15)}
+.msg{margin-top:12px;padding:11px 13px;border-left:2px solid #2c6a56;background:#0f1e1a;font-size:13px;line-height:1.8;color:#9dbdad;min-height:56px}
+.msg.bad{border-left-color:#b06a4a;color:#e0a98e}
+.msg.good{border-left-color:#63c795;color:#a9e5c8}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#10201c;border:1px solid #27503f;border-radius:8px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#6f9c8b}
+.card h2{margin:12px 0 10px;font-size:20px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#a2c1b3}
+.frag{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#7fe3b8;border:1px solid #2c6a56;padding:7px 10px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts a,.acts button{flex:1;text-align:center;padding:11px 6px;font-size:13px;font-family:inherit;border:1px solid #27503f;background:#16302a;color:#bfe2d4;text-decoration:none;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.775 / centrifuge-balance</div>
+<div class="wrap">
+  <h1>离心机要平衡</h1>
+  <p class="sub">点一支试管，再点一支克数相同的，它们就对称进转子。配错两次转子会报警重来。七支里有一支没有对手——配完三对，它自己会告诉你该怎么办。</p>
+  <div class="hud"><span>已配平 <b id="pairs">0</b>/3</span><span>配错 <b id="err">0</b>/2</span></div>
+  <div class="rack" id="rack"></div>
+  <div class="col"><button class="main" id="run" type="button">启动离心机</button><button id="reset" type="button">重新摆管</button></div>
+  <div class="msg" id="msg">七支试管，三对同重，还有一支贴着空白标签。</div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 775 · 异常已确认</div>
+    <h2>空标签的样本，是你自己的</h2>
+    <p>转子转到每分钟四千转，七支试管的影子在舱里排成了一圈，多出来的那支没有影子。你按下停止键，机器却自己开盖：空白标签上慢慢显出字──编号栏填的是你的名字，采血时间填的是刚才。舱底剩下的那点离心液里，沉着七颗一模一样的小颗粒，数了数，是六颗。</p>
+    <span class="frag">FRAG-775 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SET=[
+    {id:'A1',w:4},{id:'B7',w:7},{id:'C2',w:2},{id:'D5',w:5},
+    {id:'E3',w:7},{id:'F9',w:2},{id:'G4',w:4}
+  ];
+  var rack=document.getElementById('rack'),msg=document.getElementById('msg');
+  var pEl=document.getElementById('pairs'),eEl=document.getElementById('err');
+  var sel=null,pairs=0,err=0,ended=false,won=false,tubes=[];
+
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+
+  function render(){
+    rack.innerHTML='';tubes=[];
+    SET.forEach(function(t){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='tube'+(t.w===5?' odd':'')+(t.paired?' busy':'');
+      b.innerHTML='<span class="liq"></span><span class="wt">'+t.w+' g</span><span class="id">'+t.id+'</span>';
+      b.addEventListener('click',function(){tap(t,b);});
+      rack.appendChild(b);tubes.push(b);
+    });
+  }
+
+  function tap(t,b){
+    if(ended||won||t.paired) return;
+    if(sel===t){sel=null;say('你把手里的试管放回架子。',null);render();return;}
+    if(!sel){sel=t;say('拿起 '+t.id+'，'+t.w+' 克。再找一支同重的。',null);render();return;}
+    if(sel.w===t.w){
+      sel.paired=1;t.paired=1;pairs++;pEl.textContent=pairs;
+      say(sel.id+' 和 '+t.id+' 配平。转子空出对称的两个孔。','good');
+      sel=null;render();
+      if(pairs>=3){
+        say('三对都配平了。剩下那支 5 克的，标签是空白的。','good');
+      }
+    }else{
+      err++;eEl.textContent=err;
+      say(sel.w+' 克对 '+t.w+' 克，转子会甩出去。重新选。','bad');
+      sel=null;render();
+      if(err>=2){
+        ended=true;
+        say('转子撞了一下，七支试管滚回架子，顺序全乱了。','bad');
+        setTimeout(function(){reset();},1500);
+      }
+    }
+  }
+
+  function run(){
+    if(ended||won) return;
+    if(pairs<3){say('还没配平：转子两侧的孔一重一轻，机器不肯转。还差 '+(3-pairs)+' 对。','bad');return;}
+    won=true;ended=true;
+    say('转子平稳升到四千转。那支 5 克的试管悬在舱口，一动不动。','good');
+    setTimeout(finish,450);
+  }
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('on');
+    sel=null;pairs=0;err=0;ended=false;won=false;
+    pEl.textContent=0;eEl.textContent=0;
+    SET.forEach(function(t){t.paired=0;});
+    render();
+    say('七支试管，三对同重，还有一支贴着空白标签。',null);
+  }
+
+  function finish(){
+    won=true;ended=true;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-775')<0){a.push('FRAG-775');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('run').addEventListener('click',run);
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  render();
+})();
+</script>
+</body>
+</html>

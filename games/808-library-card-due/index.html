@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在日历上点出应还的那一天 · 档案 808</title>
+<meta name="ga:title" content="在日历上点出应还的那一天">
+<meta name="ga:tagline" content="借阅卡上盖着借出与续借的日期，图书馆要你算出最迟归还日，可那年三月有三十一天。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#f2ecdf,#e2d8c4 72%);color:#332c22;font-family:"PingFang SC",sans-serif;min-height:100vh;padding:52px 14px 36px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,monospace;color:#8a7c62;text-decoration:none;z-index:60}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,monospace;color:#a89a80;letter-spacing:.12em;z-index:60}
+.wrap{width:min(100%,560px);margin:0 auto}
+h1{margin:0 0 5px;font-size:20px;letter-spacing:.03em}
+.sub{margin:0 0 12px;font-size:13px;line-height:1.8;color:#6d6250}
+.card{border:1px solid #cfc3aa;border-radius:4px;background:#fffdf6;padding:12px 13px;margin-bottom:12px;box-shadow:0 2px 0 #ded4bd}
+.card .ttl{display:flex;justify-content:space-between;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#8a7c62;margin-bottom:9px}
+.stamps{display:flex;flex-wrap:wrap;gap:8px}
+.stamp{font:12px/1.4 ui-monospace,monospace;padding:7px 10px;border:1px solid #d8cbb0;border-radius:3px;background:#fbf6ea;color:#5a4d3a}
+.stamp b{color:#a8512f}
+.rule{padding:11px 13px;border-left:4px solid #b98c3f;border-radius:0 4px 4px 0;background:#fbf3df;font-size:12px;line-height:1.85;color:#5e5138;margin-bottom:12px}
+.rule b{color:#96662a}
+.months{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.months{grid-template-columns:1fr 1fr}}
+.month{border:1px solid #cfc3aa;border-radius:4px;background:#fffdf6;padding:10px}
+.month h3{margin:0 0 8px;font:12px/1 ui-monospace,monospace;letter-spacing:.1em;color:#8a7c62;font-weight:400;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.grid .wd{font:9px/1 ui-monospace,monospace;color:#a99c82;text-align:center;padding:2px 0}
+.day{min-height:32px;border:1px solid transparent;border-radius:3px;background:#faf5e9;color:#5a4d3a;font:11px/1 ui-monospace,monospace;cursor:pointer;padding:0}
+.day:hover{border-color:#c9a45f;background:#fbf0d6}
+.day.mark{border-color:#3f8a63;background:#e6f5ea;color:#1f6b46}
+.day.no{animation:sh .34s}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.day.blank{background:transparent;cursor:default;pointer-events:none}
+.hud{display:flex;gap:8px;margin-top:12px;font:12px/1 ui-monospace,monospace}
+.hud span{flex:1;padding:9px 10px;border:1px solid #cfc3aa;border-radius:4px;background:rgba(255,253,246,.8);color:#6d6250}
+.hud b{color:#a8512f}
+.msg{margin-top:11px;padding:11px 13px;border-left:2px solid #b9aa8a;background:#fffdf6;font-size:13px;line-height:1.8;color:#5d5340;min-height:56px}
+.msg.bad{border-left-color:#c0675a;color:#8e3a2c}
+.msg.good{border-left-color:#3f8a63;color:#23613f}
+.foot{margin-top:11px}
+.foot button{width:100%;min-height:40px;border:1px solid #cfc3aa;background:#fffdf6;color:#6d6250;border-radius:4px;font-family:inherit;font-size:13px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card2{width:min(100%,420px);max-height:90vh;overflow:auto;background:#fbf7ec;border-radius:6px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#8a7c62}
+.card2 h2{margin:12px 0 10px;font-size:19px}
+.card2 p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5d5340}
+.frag{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#23613f;background:#dcece1;padding:7px 11px;border-radius:20px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts a,.acts button{flex:1;text-align:center;padding:11px 6px;font-size:13px;font-family:inherit;border:1px solid #cfc3aa;background:#fff;color:#5d5340;text-decoration:none;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.808 / library-card-due</div>
+<div class="wrap">
+  <h1>在日历上点出应还的那一天</h1>
+  <p class="sub">按规则算出最迟归还日，在下面两个月的日历上把它点出来。点错三次，借阅卡就要重打。</p>
+  <div class="card">
+    <div class="ttl"><span>借阅卡 · 第 0417 号</span><span>借阅人：本人</span></div>
+    <div class="stamps">
+      <span class="stamp">借出 <b>3 月 2 日</b></span>
+      <span class="stamp">续借一次 <b>3 月 16 日</b></span>
+      <span class="stamp">归还 <b>4 月 9 日</b>（已盖戳）</span>
+    </div>
+  </div>
+  <div class="rule"><b>馆规</b>　一、每次借期 <b>14 天</b>，从盖章当日起算。<br>二、可续借一次，续借期同为 <b>14 天</b>，从原到期日顺延。<br>三、以最迟归还日为准，超过这个日子按天计罚。<br>（提示：三月有 31 天，别把它当成 30 天。）</div>
+  <div class="months">
+    <div class="month"><h3>三 月</h3><div class="grid" id="m3"></div></div>
+    <div class="month"><h3>四 月</h3><div class="grid" id="m4"></div></div>
+  </div>
+  <div class="hud"><span>已点 <b id="pick">—</b></span><span>点错 <b id="bad">0</b>/3</span></div>
+  <div class="msg" id="msg">借阅卡是手写的，续借那一栏的橡皮擦痕很重，像是改过。</div>
+  <div class="foot"><button id="reset" type="button">重新比对</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card2">
+    <div class="cno">ARCHIVE 808 · 异常已确认</div>
+    <h2>逾期第十天，罚单上的日期写着今天</h2>
+    <p>你点中 3 月 30 日，机器吐出一条罚单：逾期 10 天，罚款按天计。可这本书不是今天还的——归还戳是 4 月 9 日，那张戳上的墨迹已经干了很久。你把罚单举到灯下，日期的墨迹是新的，计费栏的数字却在往回跳：10、9、8……罚金一分没少，只是描述的那一天，正一天一天地向你靠近。</p>
+    <span class="frag">FRAG-808 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var WANT={m:3,d:30};
+  var m3=document.getElementById('m3'),m4=document.getElementById('m4'),msg=document.getElementById('msg');
+  var pickEl=document.getElementById('pick'),badEl=document.getElementById('bad');
+  var bad=0,ended=false,won=false;
+
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+
+  function buildMonth(container,month,days,startWd){
+    container.innerHTML='';
+    ['一','二','三','四','五','六','日'].forEach(function(w){
+      var s=document.createElement('span');s.className='wd';s.textContent=w;container.appendChild(s);
+    });
+    for(var i=0;i<startWd;i++){
+      var b=document.createElement('span');b.className='day blank';container.appendChild(b);
+    }
+    for(var d=1;d<=days;d++){
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='day';
+      btn.setAttribute('data-m',month);btn.setAttribute('data-d',d);
+      btn.textContent=d;
+      container.appendChild(btn);
+    }
+  }
+
+  function build(){
+    bad=0;ended=false;won=false;
+    badEl.textContent='0';pickEl.textContent='—';
+    buildMonth(m3,3,31,0); /* 3月1日为周一 */
+    buildMonth(m4,4,30,3); /* 4月1日为周四 */
+  }
+
+  document.querySelector('.months').addEventListener('click',function(e){
+    var b=e.target.closest('.day');
+    if(!b||ended||won||b.classList.contains('blank')) return;
+    var m=+b.getAttribute('data-m'),d=+b.getAttribute('data-d');
+    pickEl.textContent=m+' 月 '+d+' 日';
+    if(m===WANT.m&&d===WANT.d){
+      b.classList.add('mark');
+      won=true;ended=true;
+      say('3 月 2 日 + 14 天 = 3 月 16 日；续借再 +14 天 = 3 月 30 日。对上了。','good');
+      setTimeout(finish,420);
+    }else{
+      bad++;badEl.textContent=bad;
+      b.classList.add('no');
+      setTimeout(function(){b.classList.remove('no');},380);
+      if(bad>=3){
+        ended=true;
+        say('点错三次。借阅卡被打孔作废，日期栏空了出来。','bad');
+        setTimeout(function(){reset();},1500);
+      }else{
+        say('不是 '+m+' 月 '+d+' 日。从 3 月 2 日起算十四天，再加十四天。','bad');
+      }
+    }
+  });
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('on');
+    build();
+    say('借阅卡是手写的，续借那一栏的橡皮擦痕很重，像是改过。',null);
+  }
+  function finish(){
+    won=true;ended=true;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-808')<0){a.push('FRAG-808');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  build();
+})();
+</script>
+</body>
+</html>

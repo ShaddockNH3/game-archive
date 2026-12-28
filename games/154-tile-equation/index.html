@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="算式拼图">
+<meta name="ga:tagline" content="把散落的数字牌放进方框，让这道算式刚好成立。">
+<meta name="ga:category" content="puzzle">
+<title>算式拼图 · 档案 154</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(165deg,#2a2a3a,#101018 78%);color:#eef0ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7f83ad;text-decoration:none}
+.back:hover{color:#9be6c0}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#565a82}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.18em;color:#f4f5ff}
+.sub{margin:0 auto 14px;max-width:408px;font-size:12.5px;line-height:1.85;color:#9aa0c8}
+.sub em{font-style:normal;color:#9be6c0}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#9aa0c8}
+.hud span{flex:1;padding:8px 4px;border:1px solid #3a3d5e;background:#15172a;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#9be6c0;font-size:13px}
+.board{width:min(100%,400px);margin:0 auto;padding:22px 10px 20px;border:1px solid #484c78;border-radius:12px;background:linear-gradient(180deg,#1e2040,#121427);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:72px}
+.eq .nb{font:700 clamp(30px,8.6vw,42px)/1 ui-monospace,Menlo,monospace;color:#fff3d6}
+.eq .op{font:700 clamp(28px,8vw,38px)/1 ui-monospace,Menlo,monospace;color:#9be6c0}
+.eq .res{font:700 clamp(30px,8.6vw,42px)/1 ui-monospace,Menlo,monospace;color:#ffd166}
+.blank{position:relative;width:64px;height:74px;display:flex;align-items:center;justify-content:center;border:2px dashed #6a6fa8;border-radius:10px;background:#12142a;color:#7f83ad;font:700 36px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;transition:border-color .12s,background .12s,transform .06s}
+.blank:hover{border-color:#9be6c0}
+.blank:active{transform:scale(.96)}
+.blank.focus{border-color:#9be6c0;background:#16283a;box-shadow:0 0 16px rgba(155,230,192,.28)}
+.blank.filled{border-style:solid;border-color:#5d6ab0;color:#f4f5ff;background:#1c2048}
+.blank.good{border-color:#6fbf8a;color:#a7f0cc;background:#12291f}
+.blank.bad{border-color:#c0504a;color:#ff9a86;background:#2a1512;animation:shake .3s linear}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.title{font-size:11px;letter-spacing:.3em;color:#7f83ad;margin-bottom:10px}
+.tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;width:min(100%,400px);margin:16px auto 0}
+.tile{width:68px;height:68px;border-radius:12px;border:2px solid #6a6fa8;background:linear-gradient(180deg,#3a3f78,#242850);color:#fff3d6;font:700 30px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 5px 0 #15173a,0 10px 16px rgba(0,0,0,.4);transition:transform .07s,border-color .12s}
+.tile:hover{border-color:#9be6c0}
+.tile.sel{border-color:#ffd166;background:linear-gradient(180deg,#6a5a24,#3a3012);color:#ffe6a3;transform:translateY(-4px)}
+.tile:active{transform:translateY(2px)}
+.say{max-width:408px;margin:14px auto 0;min-height:44px;font-size:12.5px;line-height:1.8;color:#9aa0c8}
+.say em{font-style:normal;color:#9be6c0}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #3a3d5e;border-radius:3px;background:none;color:#7f83ad;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#9be6c0}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1c1e3c,#0d0f1e);border:1px solid #484c78;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9be6c0}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f4f5ff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#a3a9cf}
+.card p em{font-style:normal;color:#9be6c0}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(155,230,192,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#9be6c0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #484c78;border-radius:3px;background:#181a33;color:#eef0ff;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#9be6c0;border-color:#9be6c0;color:#0b2419;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.154 / TILE-EQUATION</span>
+
+<main class="wrap">
+  <h1>算式拼图</h1>
+  <p class="sub">算式里空了两个方框。<em>先点方框、再点下面的数字牌</em>把它填进去，两个框都填满时算式成立就过关。共 6 道，填错 3 次收牌。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 道</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>拼成 <b id="score">0</b></span>
+  </div>
+  <div class="board">
+    <div class="title">把 数 字 牌 放 进 方 框</div>
+    <div class="eq" id="eq"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="say" id="say">先点一个虚线框，再点一张数字牌。点已经填了的框可以拿掉重放。</div>
+  <button class="mini" id="againTop" type="button">换 一 堆 牌</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 154 · 异常已确认</div>
+    <h2 id="h2">六道算式，全部拼得严丝合缝。</h2>
+    <p id="msg">最后一张牌放进去时，方框和数字牌同时亮了一下，接着牌面上的数字开始自己挪动——它们换了个位置，算式居然还是成立的。</p>
+    <p><em>「位置可以换，」</em>牌说，「但加法和乘法不在乎顺序，减法和除法在乎。你们人类也差不多。」</p>
+    <span class="frag" id="frag">FRAG-154 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再摆一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 6, MAXMISS = 3;
+  var OPS = ['+', '-', '×', '÷'];
+  var round = 1, hearts = MAXMISS, score = 0, op = '+', C = 0, x = 0, y = 0, tiles = [], blanks = [null, null], focus = 0, lock = false, over = false, t1 = null, blankEls = [], tileEls = [], selTile = -1;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function calc(a, b) {
+    if (op === '+') return a + b;
+    if (op === '-') return a - b;
+    if (op === '×') return a * b;
+    if (b === 0 || a % b !== 0) return null;
+    return a / b;
+  }
+  function makeEq() {
+    var tries = 0;
+    do {
+      op = OPS[rnd(0, 3)];
+      if (op === '+') { x = rnd(2, 9); y = rnd(2, 9); if (x === y) y = y % 9 + 1; C = x + y; }
+      else if (op === '-') { x = rnd(3, 9); y = rnd(2, x - 1); C = x - y; }
+      else if (op === '×') { x = rnd(2, 9); y = rnd(2, 9); if (x === y) x = x % 9 + 2; C = x * y; }
+      else {
+        var pairs = [[4, 2], [6, 2], [8, 2], [6, 3], [9, 3], [8, 4]];
+        var p = pairs[rnd(0, pairs.length - 1)];
+        x = p[0]; y = p[1]; C = x / y;
+      }
+      tries++;
+    } while (tries < 5 && C < 2);
+    var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (d) { return d !== x && d !== y; });
+    shuffle(pool);
+    tiles = shuffle([x, y, pool[0], pool[1]]);
+    blanks = [null, null]; focus = 0; selTile = -1; lock = false;
+  }
+  function drawEq() {
+    var eq = $('eq'); eq.innerHTML = ''; blankEls = [];
+    var b0 = document.createElement('button');
+    b0.type = 'button'; b0.className = 'blank'; b0.addEventListener('click', function () { tapBlank(0); });
+    eq.appendChild(b0); blankEls.push(b0);
+    var o = document.createElement('span'); o.className = 'op'; o.textContent = op; eq.appendChild(o);
+    var b1 = document.createElement('button');
+    b1.type = 'button'; b1.className = 'blank'; b1.addEventListener('click', function () { tapBlank(1); });
+    eq.appendChild(b1); blankEls.push(b1);
+    var e = document.createElement('span'); e.className = 'op'; e.textContent = '='; eq.appendChild(e);
+    var r = document.createElement('span'); r.className = 'res'; r.textContent = String(C); eq.appendChild(r);
+    paintBlanks();
+  }
+  function paintBlanks() {
+    for (var i = 0; i < 2; i++) {
+      var el = blankEls[i];
+      if (blanks[i] === null) { el.className = 'blank' + (focus === i ? ' focus' : ''); el.textContent = '?'; }
+      else { el.className = 'blank filled' + (focus === i ? ' focus' : ''); el.textContent = String(blanks[i]); }
+    }
+  }
+  function drawTiles() {
+    var box = $('tiles'); box.innerHTML = ''; tileEls = [];
+    tiles.forEach(function (v, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tile' + (selTile === i ? ' sel' : ''); b.textContent = String(v);
+      b.addEventListener('click', function () { pickTile(i); });
+      box.appendChild(b); tileEls.push(b);
+    });
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function nextPuzzle() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    makeEq();
+    drawEq(); drawTiles(); drawHud();
+    $('say').innerHTML = '先点一个虚线框，再点数字牌。想一想：' + (op === '÷' ? '被除数要能被除数整除。' : op === '-' ? '被减数要比减数大。' : op === '×' ? '背一背乘法口诀。' : '试着凑一凑。');
+  }
+  function tapBlank(i) {
+    if (lock || over) return;
+    if (blanks[i] !== null) { blanks[i] = null; }
+    focus = i; selTile = -1;
+    paintBlanks(); drawTiles();
+    $('say').innerHTML = '已选中第 ' + (i + 1) + ' 个框（' + (i === 0 ? '左边' : '右边') + '）。现在点一张数字牌。';
+  }
+  function pickTile(i) {
+    if (lock || over) return;
+    if (focus === -1) {
+      focus = blanks[0] === null ? 0 : blanks[1] === null ? 1 : 0;
+    }
+    selTile = i;
+    blanks[focus] = tiles[i];
+    beep(360 + tiles[i] * 22, 0.04, 'triangle', 0.028);
+    var next = blanks[0] === null ? 0 : blanks[1] === null ? 1 : -1;
+    if (next === -1) { paintBlanks(); drawTiles(); check(); return; }
+    focus = next;
+    paintBlanks(); drawTiles();
+    $('say').innerHTML = '已放进 <em>' + tiles[i] + '</em>。再填' + (next === 0 ? '左边' : '右边') + '那个框。';
+  }
+  function check() {
+    var a = blanks[0], b = blanks[1];
+    var v = calc(a, b);
+    if (v === C) {
+      lock = true; score++;
+      blankEls[0].className = 'blank good'; blankEls[1].className = 'blank good';
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '拼成了：<em>' + a + ' ' + op + ' ' + b + ' = ' + C + '</em>。下一道。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextPuzzle(); }, 800);
+    } else {
+      hearts--;
+      lock = true;
+      blankEls[0].className = 'blank bad'; blankEls[1].className = 'blank bad';
+      beep(150, 0.14, 'square', 0.035);
+      $('say').innerHTML = '不对：' + a + ' ' + op + ' ' + b + (v === null ? ' 除不尽' : ' = ' + v) + '，不是 ' + C + '。看看能不能交换两张牌。';
+      drawHud();
+      if (hearts <= 0) { lose(); return; }
+      t1 = setTimeout(function () {
+        if (over) return;
+        blanks = [null, null]; focus = 0; lock = false;
+        if (blankEls[0]) { blankEls[0].className = 'blank focus'; blankEls[0].textContent = '?'; }
+        if (blankEls[1]) { blankEls[1].className = 'blank'; blankEls[1].textContent = '?'; }
+        $('say').innerHTML = '框清空了。这次先想好再放：' + (op === '×' ? '哪两个数乘起来等于 ' + C + '？' : op === '+' ? '哪两个数加起来等于 ' + C + '？' : op === '-' ? '谁减谁等于 ' + C + '？' : '谁除以谁等于 ' + C + '？');
+      }, 850);
+    }
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-154') < 0) { arr.push('FRAG-154'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 154 · 收牌';
+    $('h2').textContent = '填错三次，数字牌被收回了盒子里。';
+    $('msg').textContent = '最后一题是「? ' + op + ' ? = ' + C + '」，正确答案之一是 ' + x + ' ' + op + ' ' + y + ' = ' + C + '。牌面上还留着你的体温。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextPuzzle();
+})();
+</script>
+</body>
+</html>

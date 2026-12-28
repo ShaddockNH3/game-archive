@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字流 · 档案 435</title>
+<meta name="ga:title" content="数字流">
+<meta name="ga:tagline" content="一串数字像水滴一样一颗颗落下，你得原封不动把它们接住。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#11303a,#081a20 62%,#040c10);color:#dff7fb;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7fb0bb;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#6795a0}
+main{width:min(100%,370px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.2em;color:#7ff0e0;text-shadow:0 0 22px rgba(80,230,210,.35)}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#7fb0bb}
+.hud{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,Menlo,monospace;color:#7fb0bb;margin-bottom:10px}
+#hearts{color:#ff7d8c;letter-spacing:.2em;font-size:15px}
+.screen{height:150px;border-radius:16px;background:linear-gradient(#0b222b,#071720);border:1px solid #1d4a57;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 44px rgba(0,0,0,.7);margin-bottom:10px}
+#digit{font:700 84px/1 ui-monospace,Menlo,Consolas,monospace;color:#7ff0e0;text-shadow:0 0 28px rgba(80,230,210,.6)}
+#digit.drop{animation:drop .2s ease-out}
+#digit.idle{color:#17323b;text-shadow:none}
+@keyframes drop{from{transform:translateY(-26px);opacity:.15}}
+.entered{display:flex;justify-content:center;gap:6px;min-height:46px;margin-bottom:8px}
+.entered span{width:32px;height:44px;border-radius:8px;border:1px solid #1d4a57;background:#0b1f27;display:flex;align-items:center;justify-content:center;font:700 22px/1 ui-monospace,Menlo,monospace;color:#7ff0e0}
+.say{min-height:20px;margin:0 0 8px;font-size:13px;color:#c9eef2}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pad button{height:46px;border-radius:10px;border:1px solid #1d4a57;background:linear-gradient(#123541,#0a2029);color:#dff7fb;font:700 19px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.pad button:active{background:#1a4a59}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #1d4a57;border-radius:12px;font-size:13px;line-height:1.7;color:#a9d6dc}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #1d4a57;background:#0e2b35;color:#7ff0e0;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#0b222b;border:1px solid #1d4a57;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6795a0;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#7ff0e0}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#7fb0bb}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #1d4a57;color:#7ff0e0;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #1d4a57;background:#0e2b35;color:#dff7fb;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#7ff0e0;color:#062024;border-color:#7ff0e0}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.435 / DIGIT-STREAM</div>
+<main>
+  <h1>数字流</h1>
+  <p class="sub">数字一个一个往外冒，每秒不到两个。整串放完后，用下面的键盘照原样敲回来。四串都要接住，按错三次就断流。</p>
+  <div class="hud"><span id="stage">第 1 / 4 串</span><span id="hearts">♥♥♥</span></div>
+  <div class="screen"><span id="digit" class="idle">·</span></div>
+  <div class="entered" id="entered"></div>
+  <div class="say" id="say">盯住屏幕，一个都别漏。</div>
+  <div class="pad" id="pad"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 435 · 异常已确认</div>
+    <h2>整条数字流都在你手里</h2>
+    <p>这是一台旧调制解调器的拨号序列。它本该在第 7 位停住，可它继续往外吐，吐出的位数正好是你刚才记住的位数——不多不少，像是有人照着你的记性在发。</p>
+    <span class="frag">FRAG-435 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var LENS=[5,6,6,7], LIVES=3, SHOW=520, GAP=120;
+  var digit=document.getElementById('digit'), enteredEl=document.getElementById('entered'), say=document.getElementById('say'), pad=document.getElementById('pad'),
+      stage=document.getElementById('stage'), hearts=document.getElementById('hearts'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, lives=LIVES, seq=[], entered='', phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-435')<0){ s.push('FRAG-435'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function drawHearts(){ hearts.textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(LIVES-Math.max(lives,0)); }
+  function drawEntered(){
+    var h='';
+    for(var i=0;i<seq.length;i++) h+='<span>'+(entered[i]||'')+'</span>';
+    enteredEl.innerHTML=h;
+  }
+  function startRound(newSeq){
+    if(newSeq){
+      seq=[]; for(var i=0;i<LENS[rnd];i++) seq.push(Math.floor(Math.random()*10));
+    }
+    entered=''; phase='show';
+    stage.textContent='第 '+(rnd+1)+' / '+LENS.length+' 串'; drawHearts();
+    drawEntered(); say.textContent='盯住屏幕，一个都别漏。';
+    digit.className='idle'; digit.textContent='·';
+    play(0);
+  }
+  function play(i){
+    if(i>=seq.length){
+      digit.className='idle'; digit.textContent='·'; phase='input';
+      say.textContent='按顺序把这一串敲回来。';
+      return;
+    }
+    digit.className=''; digit.textContent=seq[i]; void digit.offsetWidth; digit.classList.add('drop');
+    later(SHOW,function(){
+      digit.className='idle'; digit.textContent='·';
+      later(GAP,function(){ play(i+1); });
+    });
+  }
+  function key(k){
+    if(phase!=='input'||over) return;
+    if(k==='⌫'){ entered=entered.slice(0,-1); drawEntered(); return; }
+    if(k==='✓'){ if(entered.length===seq.length) submit(); return; }
+    if(entered.length>=seq.length) return;
+    entered+=k; drawEntered();
+    if(entered.length===seq.length) submit();
+  }
+  function submit(){
+    if(phase!=='input') return;
+    phase='done';
+    if(entered===seq.join('')){
+      rnd++;
+      say.textContent='接住了。';
+      later(750,function(){
+        if(rnd>=LENS.length){ finish(); return; }
+        startRound(true);
+      });
+    }else{
+      lives--; drawHearts();
+      say.textContent='刚才那串是 '+seq.join('')+'。';
+      later(1500,function(){
+        if(lives<=0){ failTxt.textContent='三次没接住，数字流断了。你接住了 '+rnd+' 串。'; fail.classList.add('on'); return; }
+        startRound(true);
+      });
+    }
+  }
+  function buildPad(){
+    pad.innerHTML='';
+    ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.textContent=k;
+      b.addEventListener('click',function(){ key(k); });
+      pad.appendChild(b);
+    });
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; lives=LIVES; entered=''; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    drawHearts(); startRound(true);
+  }
+  buildPad();
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

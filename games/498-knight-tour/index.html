@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>马步巡游 · 档案 498</title>
+<meta name="ga:title" content="马步巡游">
+<meta name="ga:tagline" content="一匹木马在 5×5 的格子里只走日字，要踏遍每一格又不许回头">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1d1710;color:#f2e6cf;font-family:Georgia,"Songti SC","SimSun",serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font:12px/1 system-ui,sans-serif;color:#a8916c;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f5c40;z-index:5}
+h1{font-size:25px;margin:0 0 8px;letter-spacing:.24em;font-weight:600;color:#e8c987}
+.sub{font-size:13px;color:#bba686;margin:0 auto 12px;max-width:430px;line-height:1.85;font-family:system-ui,sans-serif;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#e8c987;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,336px);margin:0 auto;background:#3a2c1c;padding:6px;border-radius:6px}
+.c{aspect-ratio:1;background:#e9dcc0;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 15px/1 ui-monospace,Menlo,monospace;color:#8a7658;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}
+.c.v{background:#c9b488;color:#5a4a30}
+.c.cur{background:#b8860b;color:#fff8e1;box-shadow:0 0 10px rgba(230,180,70,.7)}
+.c.hint{box-shadow:inset 0 0 0 3px #3f8a5c}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:40px;border-radius:4px;border:1px solid #6b5636;background:#2a2116;color:#f2e6cf;font-size:13px;cursor:pointer;font-family:system-ui,sans-serif}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a8916c;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(9,7,4,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#241b11;border:1px solid #6b5636;border-radius:6px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#e8c987}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c4b191}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#a8e08a;border:1px solid #476b38;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:4px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2c1c;color:#f2e6cf}
+.acts button{background:#e8c987;color:#241b11;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.498 / knight-tour</span>
+<h1>马步巡游</h1>
+<p class="sub">木马从左上角第一格出发，每一步只能按国际象棋「马走日」：横两格竖一格，或横一格竖两格。把 5×5 全部 25 格不重复地走完就赢；走到某格发现四处都去不了，就困死在那里。拿不准时点「提示」。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools">
+  <button type="button" id="hint">提示下一步</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 498 · 异常已确认</div>
+    <h2>第二十五格，是马厩</h2>
+    <p>木马站定回头，蹄印从第一格一路排到脚下，每一格都只踩了一次。可它记得自己出门时，马厩在另一个方向。</p>
+    <span class="frag">FRAG-498 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,KEY='gameArchiveFrag',FRAG='FRAG-498';
+  var offs=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  var vis=[],cur=0,hist=[],hint=-1,ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  function legal(r,c){
+    var out=[];
+    for(var k=0;k<8;k++){
+      var nr=r+offs[k][0],nc=c+offs[k][1];
+      if(nr<0||nc<0||nr>=N||nc>=N)continue;
+      if(!vis[nr*N+nc])out.push(nr*N+nc);
+    }
+    return out;
+  }
+  function onward(r,c){
+    var n=0;
+    for(var k=0;k<8;k++){
+      var nr=r+offs[k][0],nc=c+offs[k][1];
+      if(nr>=0&&nc>=0&&nr<N&&nc<N&&!vis[nr*N+nc])n++;
+    }
+    return n;
+  }
+  function start(){
+    vis=[];for(var i=0;i<25;i++)vis.push(0);
+    vis[0]=1;hist=[0];cur=0;hint=-1;ended=false;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<25;i++){
+      var cls='c',txt='';
+      if(vis[i]){cls+=' v';txt=String(hist.indexOf(i)+1);}
+      if(i===cur)cls+=' cur';
+      if(i===hint&&hint>=0)cls+=' hint';
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已走 '+hist.length+' / 25 格　当前位置：第 '+Math.floor(cur/N+1)+' 行第 '+(cur%N+1)+' 列';
+  }
+  function tap(i){
+    if(ended)return;
+    if(vis[i]){say('这一格已经踩过了，马不走回头路。');return;}
+    var r=Math.floor(cur/N),c=cur%N,nr=Math.floor(i/N),nc=i%N;
+    var dr=Math.abs(r-nr),dc=Math.abs(c-nc);
+    if(!((dr===1&&dc===2)||(dr===2&&dc===1))){say('这不是马步。马只走「日」字。');return;}
+    vis[i]=1;hist.push(i);cur=i;hint=-1;
+    if(hist.length===25){ended=true;paint();say('25 格全部走到。');finish();return;}
+    var opts=legal(Math.floor(cur/N),cur%N);
+    paint();
+    if(!opts.length){ended=true;say('四周全是走过的格子，马困死在第 '+hist.length+' 步。点「再来一次」重来。');return;}
+    say('落子。剩余可走 '+opts.length+' 个方向。');
+  }
+  function showHint(){
+    if(ended)return;
+    var opts=legal(Math.floor(cur/N),cur%N);
+    if(!opts.length){say('已经没有合法步了。');return;}
+    var best=opts[0],bv=99;
+    for(var k=0;k<opts.length;k++){
+      var v=onward(Math.floor(opts[k]/N),opts[k]%N);
+      if(v<bv){bv=v;best=opts[k];}
+    }
+    hint=best;paint();say('提示：先走绿框那一格，它出口最少，最不容易把自己困住。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  document.getElementById('hint').addEventListener('click',showHint);
+  start();paint();
+  say('从左上角开始。角上的格子出口少，要留到最后再进。');
+})();
+</script>
+</body>
+</html>

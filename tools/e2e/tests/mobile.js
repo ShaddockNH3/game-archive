@@ -1,4 +1,5 @@
-// 手机竖屏（390×844）：大厅、地下室与全部档案无横向溢出、无控制台报错
+// 手机竖屏（390×844）：大厅、地下室、原有 001–109 档案全量 + 新增档案抽样（每 25 份抽 1 份 + 首尾）
+// 新增 892 份的 390 宽全量检查在 new1–new4 批量冒烟里逐份执行
 const path = require('path');
 const fs = require('fs');
 const { open, BASE, ROOT, sleep, done } = require('../cdp');
@@ -6,11 +7,15 @@ const { makeChk } = require('../lib');
 
 const chk = makeChk();
 const archive = JSON.parse(fs.readFileSync(path.join(ROOT, 'archive.json'), 'utf8'));
+const doneGames = archive.games.filter((g) => g.status === 'done');
+const legacy = doneGames.filter((g) => Number(g.no) < 110);
+const fresh = doneGames.filter((g) => Number(g.no) >= 110);
+const freshSample = fresh.filter((g, i) => i === 0 || i === fresh.length - 1 || i % 25 === 0);
 
 (async () => {
-  const pages = [['大厅', 'index.html'], ['地下室', 'basement/index.html']].concat(
-    archive.games.filter((g) => g.status === 'done').map((g) => [g.no + ' ' + g.title, g.path])
-  );
+  const pages = [['大厅', 'index.html'], ['地下室', 'basement/index.html']]
+    .concat(legacy.map((g) => [g.no + ' ' + g.title, g.path]))
+    .concat(freshSample.map((g) => [g.no + ' ' + g.title + '（抽样）', g.path]));
   for (const [label, rel] of pages) {
     const p = await open(BASE + rel, 390, 844);
     await sleep(550);

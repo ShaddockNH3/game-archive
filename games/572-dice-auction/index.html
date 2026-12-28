@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="暗骰竞拍">
+<meta name="ga:tagline" content="六件拍品，每人六颗骰子，一颗只能用一次；你压上的点数，对手看不见，但迟早会知道。">
+<meta name="ga:category" content="ad">
+<title>暗骰竞拍 · 档案 572</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1b1410;color:#f7ecd9;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffb85c;text-decoration:none}
+.badge{color:#8a7860}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#beaa8c;margin:0 0 10px}
+.lead b{color:#ffd58a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2a2018;border:1px solid #4a3828;padding:5px 10px;border-radius:6px;color:#ffd58a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd58a;min-height:20px;margin-bottom:10px}
+.lot{background:linear-gradient(150deg,#2e2216,#1e1610);border:1px solid #5a432a;border-radius:14px;padding:18px;text-align:center;margin-bottom:12px}
+.lot .lb{font-size:12px;color:#beaa8c;font-family:ui-monospace,monospace;letter-spacing:.1em}
+.lot .lv{font-family:Georgia,serif;font-size:52px;font-weight:700;color:#ffd58a;line-height:1.1}
+.lot .ld{font-size:12px;color:#a8957a}
+.dicerow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.die{width:52px;height:52px;border-radius:10px;border:2px solid #6a5234;background:#f6eedb;color:#2a1e10;font-family:Georgia,serif;font-weight:700;font-size:24px;cursor:pointer;padding:0}
+.die:hover{border-color:#ffb85c;transform:translateY(-3px)}
+.die.used{background:#2a2018;color:#5a4a36;border-color:#3a2c1e;cursor:default;transform:none}
+#log{font-size:12px;line-height:1.8;color:#a8957a;min-height:60px;border-top:1px dashed #4a3828;padding-top:8px;font-family:ui-monospace,monospace}
+#log b{color:#ffd58a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#251c13;border:1px solid #5a432a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffb85c}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#beaa8c;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd58a;border:1px dashed #5a432a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #5a432a;background:#33261a;color:#f7ecd9;text-decoration:none;cursor:pointer}
+.acts button{background:#d98a2a;border-color:#f0a44a;color:#1d1206;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.572 / DICE-AUCTION</span></div>
+  <h1>暗骰竞拍</h1>
+  <p class="lead">六件拍品依次开拍，标价分别是 3、4、5、6、7、8 分（顺序随机）。你与对手各有六颗骰子 1–6，每轮暗出一颗，<b>点数大者</b>拍得这件、拿下它的标价；平点则流拍。骰子用掉就没了。六轮后总标价高者胜。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hRound">第 1 / 6 件</span></div>
+  <div id="status">点一颗骰子，把它暗压在这件拍品上</div>
+  <div class="lot" id="lot"></div>
+  <div class="dicerow" id="dice"></div>
+  <div id="log"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 572 · 异常已确认</div>
+    <h2 id="ovTitle">六件拍完，骰局归档</h2>
+    <p id="ovText">骰子全部用完，六件拍品都有了新主人。</p>
+    <span class="frag">FRAG-572 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ITEMS=[3,4,5,6,7,8];
+  var order,round,myDice,foeDice,myScore,foeScore,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    order=ITEMS.slice();
+    for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+    round=0;myDice=[1,2,3,4,5,6];foeDice=[1,2,3,4,5,6];myScore=0;foeScore=0;over=false;busy=false;
+    $('overlay').classList.remove('on');$('log').textContent='';
+    $('status').textContent='点一颗骰子，把它暗压在这件拍品上';
+    render();
+  }
+  function aiBid(v){
+    // 对手按拍品标价出骰：越贵越舍得压大点
+    var want=v>=7?6:v>=5?5:v>=4?4:3;
+    var pool=foeDice.slice().sort(function(a,b){return a-b});
+    for(var i=0;i<pool.length;i++)if(pool[i]>=want)return pool[i];
+    return pool[pool.length-1];
+  }
+  function render(){
+    $('hScore').textContent='你 '+myScore+' : '+foeScore+' 对手';
+    $('hRound').textContent='第 '+(round+1)+' / 6 件';
+    var v=order[round];
+    $('lot').innerHTML='<div class="lb">正在竞拍 · 标价</div><div class="lv">'+v+'</div><div class="ld">最高骰点者得，平点流拍</div>';
+    var d=$('dice');d.innerHTML='';
+    for(var k=1;k<=6;k++){
+      (function(face){
+        var b=document.createElement('button');b.type='button';
+        var have=myDice.indexOf(face)>=0;
+        b.className='die'+(have?'':' used');
+        b.textContent=face;b.disabled=!have||over||busy;
+        b.setAttribute('aria-label','出 '+face+' 点骰子');
+        b.onclick=function(){bid(face)};
+        d.appendChild(b);
+      })(k);
+    }
+  }
+  function addLog(s){var l=$('log');l.innerHTML=(s+'<br>'+l.innerHTML).slice(0,900)}
+  function bid(face){
+    if(over||busy)return;
+    var idx=myDice.indexOf(face);if(idx<0)return;
+    busy=true;
+    var v=order[round],af=aiBid(v);
+    myDice.splice(idx,1);
+    foeDice.splice(foeDice.indexOf(af),1);
+    var msg='第 '+(round+1)+' 件（标价 '+v+'）：你出 '+face+'，对手出 '+af+' —— ';
+    if(face>af){myScore+=v;msg+='<b>你拍得</b>，+'+v+' 分。'}
+    else if(face<af){foeScore+=v;msg+='<b>对手拍得</b>，他 +'+v+' 分。'}
+    else{msg+='平点，流拍。'}
+    addLog(msg);
+    $('status').textContent=msg.replace(/<[^>]+>/g,'');
+    render();
+    round++;
+    if(round>=6){busy=false;return settle()}
+    busy=false;render();
+  }
+  function settle(){
+    over=true;render();
+    var win=myScore>foeScore;
+    $('ovTitle').textContent=win?'六件拍完，骰局归档':'骰子出早了，拍品归了别人';
+    $('ovText').textContent='终局：你 '+myScore+' 分，对手 '+foeScore+' 分。'+(win?'大骰子留给了贵的拍品，小骰子用来试探——六颗骰子各得其所。':'你把大点数浪费在了便宜货上，真正值钱的那几件，对手只比你多一点。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-572')===-1)arr.push('FRAG-572');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

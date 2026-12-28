@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="计算器翻面">
+<meta name="ga:tagline" content="把计算器倒过来，数字会变成另一个数字——有的会变，有的不会。">
+<meta name="ga:category" content="puzzle">
+<title>计算器翻面 · 档案 128</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(165deg,#2b2f24,#11140d 78%);color:#e9f0d8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8b966e;text-decoration:none}
+.back:hover{color:#c6f06a}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#69724f}
+.wrap{width:min(100%,430px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.14em;color:#f0f7dc}
+.sub{margin:0 auto 14px;max-width:400px;font-size:12.5px;line-height:1.85;color:#a3ad86}
+.sub em{font-style:normal;color:#c6f06a}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#9aa582}
+.hud span{flex:1;padding:8px 4px;border:1px solid #434b2e;background:#191d12;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#c6f06a;font-size:13px}
+.calc{width:min(100%,360px);margin:0 auto;padding:16px 14px 14px;border-radius:18px;background:linear-gradient(180deg,#3c4130,#202416);border:2px solid #575e3d;box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.08)}
+.lcd{position:relative;padding:18px 12px 14px;border-radius:8px;background:linear-gradient(180deg,#b9c79a,#93a576);box-shadow:inset 0 3px 9px rgba(20,30,10,.55)}
+.lcd .cap{position:absolute;left:10px;top:6px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#4a5a35;opacity:.8}
+.screen{font:700 clamp(34px,10vw,48px)/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#1c2a12;text-align:right;min-height:48px;word-break:break-all}
+.screen.flip{transform:rotate(180deg);display:inline-block}
+.caption{margin-top:8px;font-size:11.5px;color:#4a5a35;letter-spacing:.06em;text-align:right}
+.answer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px 2px 0;font-size:11px;color:#9aa582}
+#typed{min-width:120px;padding:8px 10px;border-radius:6px;background:#10140a;border:1px solid #434b2e;font:700 24px/1 ui-monospace,Menlo,monospace;color:#c6f06a;text-align:right;min-height:42px}
+#typed.empty{font:400 12px/26px inherit;color:#6f7a54}
+#typed.bad{border-color:#c0504a;color:#ff9a86;animation:shake .3s linear}
+#typed.good{border-color:#7fd6a0;color:#a7f0cc}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.key{padding:13px 0;border-radius:8px;border:1px solid #5a6240;background:linear-gradient(180deg,#4a5137,#2f3522);color:#eef5da;font:700 21px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #191d10;transition:transform .05s}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 #191d10}
+.key.small{font-size:13px;letter-spacing:.06em}
+.key.go{background:linear-gradient(180deg,#d3f27a,#9fc244);border-color:#9fc244;color:#1b2408}
+.say{max-width:400px;margin:14px auto 0;min-height:42px;font-size:12.5px;line-height:1.8;color:#a3ad86}
+.say em{font-style:normal;color:#c6f06a}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #434b2e;border-radius:3px;background:none;color:#7f8a64;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#c6f06a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#242a19,#12150c);border:1px solid #4a5233;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#c6f06a}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f0f7dc}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#a3ad86}
+.card p em{font-style:normal;color:#c6f06a}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(198,240,106,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#c6f06a}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #4a5233;border-radius:3px;background:#222817;color:#e9f0d8;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#c6f06a;border-color:#c6f06a;color:#1b2408;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.128 / CALCULATOR-FLIP</span>
+
+<main class="wrap">
+  <h1>计算器翻面</h1>
+  <p class="sub">把计算器<em>倒过来转 180°</em>，数字会倒着读，6 和 9 还会互换，0、1、2、5、8 不变。算出翻面后读到的新数，用键盘输进去。共 6 次，错 3 次屏幕熄灭。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 次</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>翻对 <b id="score">0</b></span>
+  </div>
+  <div class="calc">
+    <div class="lcd">
+      <div class="cap">CALC · 当前显示</div>
+      <div class="screen" id="screen">1689</div>
+      <div class="caption" id="caption">正面朝上</div>
+    </div>
+    <div class="answer"><span>倒过来是：</span><div id="typed" class="empty">按下面键盘</div></div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <div class="say" id="say">倒过来以后，原来的个位会变成最高位。6 变 9，9 变 6。</div>
+  <button class="mini" id="againTop" type="button">换 一 台 计 算 器</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 128 · 异常已确认</div>
+    <h2 id="h2">六次翻面，六个数都对上了。</h2>
+    <p id="msg">最后一次，你按完答案没有把计算器转回来。屏幕上的数字就那样倒着亮着，像一排从另一边看你的窗户。</p>
+    <p><em>「6 变成 9 的时候，到底是数变了，还是你翻过来了？」</em>屏幕闪了一下，又自己翻了一次。</p>
+    <span class="frag" id="frag">FRAG-128 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再翻一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 6, MAXMISS = 3;
+  var FLIP = { '0': '0', '1': '1', '2': '2', '5': '5', '6': '9', '8': '8', '9': '6' };
+  var PICK = ['0', '1', '2', '5', '6', '8', '9'];
+  var KEYS = ['1', '2', '5', '6', '8', '9', '0', 'del', 'ok'];
+  var round = 1, hearts = MAXMISS, score = 0, cur = '', ans = '', typed = '', lock = false, over = false, t1 = null;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.025, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.05));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.05));
+    } catch (e) {}
+  }
+  function rot(n) {
+    var out = '';
+    for (var i = n.length - 1; i >= 0; i--) out += FLIP[n[i]];
+    return out;
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawTyped() {
+    var el = $('typed');
+    if (typed === '') { el.className = 'empty'; el.textContent = '按下面键盘'; }
+    else { el.className = ''; el.textContent = typed; }
+  }
+  function makeNum() {
+    var len = round <= 2 ? 3 : 4, n, r, tries = 0;
+    do {
+      var d = '';
+      d += PICK[rnd(1, 6)];
+      for (var i = 1; i < len; i++) d += PICK[rnd(0, 6)];
+      if (d[d.length - 1] === '0') { tries++; continue; }
+      n = d; r = rot(d);
+      if (r === n) { tries++; continue; }
+      if (r[0] === '0') { tries++; continue; }
+      break;
+    } while (tries < 60);
+    return n;
+  }
+  function nextRound() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    cur = makeNum(); ans = rot(cur);
+    typed = ''; lock = false;
+    $('screen').className = 'screen';
+    $('screen').textContent = cur;
+    $('caption').textContent = '正面朝上 · 请心算翻面后的读数';
+    drawTyped(); drawHud();
+    $('say').innerHTML = '把 <em>' + cur + '</em> 倒过来，屏幕上会显示什么？';
+  }
+  function press(k) {
+    if (lock || over) return;
+    if (k === 'del') { typed = typed.slice(0, -1); drawTyped(); return; }
+    if (k === 'ok') { submit(); return; }
+    if (typed.length >= 4) return;
+    if (typed === '0' && typed.length === 1) typed = '';
+    typed += k;
+    drawTyped();
+  }
+  function submit() {
+    if (typed === '') { $('say').innerHTML = '还没输入翻面后的数。'; return; }
+    if (typed === ans) {
+      lock = true; score++;
+      $('typed').className = 'good';
+      beep(540, 0.06, 'square', 0.03); beep(760, 0.08, 'triangle', 0.03);
+      $('screen').classList.add('flip');
+      $('caption').textContent = '已翻面 · ' + ans;
+      $('say').innerHTML = '对，倒过来读是 <em>' + ans + '</em>。下一台。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextRound(); }, 820);
+    } else {
+      hearts--;
+      $('typed').classList.remove('empty'); $('typed').className = 'bad';
+      beep(160, 0.12, 'square', 0.035);
+      $('say').innerHTML = typed + ' 不对。顺序整个倒过来，再逐个换：0→0，1→1，2→2，5→5，6↔9，8→8。';
+      typed = ''; drawHud();
+      setTimeout(function () { if (!lock && !over) drawTyped(); }, 340);
+      if (hearts <= 0) lose();
+    }
+  }
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'key' + (k === 'ok' ? ' go small' : '') + (k === 'del' ? ' small' : '');
+    b.textContent = k === 'del' ? '← 退格' : k === 'ok' ? '确 定' : k;
+    b.addEventListener('click', function () { press(k); });
+    $('pad').appendChild(b);
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-128') < 0) { arr.push('FRAG-128'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 128 · 屏幕熄灭';
+    $('h2').textContent = '错三次，计算器自动关机了。';
+    $('msg').textContent = cur + ' 倒过来其实是 ' + ans + '。屏幕黑下去之前，最后闪了一下「6」，又闪了一下「9」。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextRound();
+})();
+</script>
+</body>
+</html>

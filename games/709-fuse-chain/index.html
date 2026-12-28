@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="连锁引信">
+<meta name="ga:tagline" content="你只负责点第一下，剩下的爆炸由它们自己商量。">
+<meta name="ga:category" content="mystery">
+<title>连锁引信 · 档案 709</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#14110c;color:#f0e3c0;font-family:"Courier New",Courier,monospace;min-height:100vh;
+  background-image:repeating-linear-gradient(-45deg,rgba(255,190,60,.05) 0 10px,transparent 10px 20px)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#a8966c;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8a7a55;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:4px;color:#ffcf5c;text-shadow:0 0 18px rgba(255,180,40,.35)}
+.tip{margin:0 0 14px;font-size:12px;line-height:1.75;color:#b3a27b}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.box{border:1px solid #4a3d22;background:#1d180f;padding:4px 10px;border-radius:3px}
+.box b{color:#ffcf5c}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px;background:#1a150d;border:1px solid #3d3118;border-radius:6px}
+.cell{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell.bomb{background:radial-gradient(circle at 35% 30%,#5a4720,#2b2110 70%);border:1px solid #6b5526;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.45)}
+.cell.bomb .fuse{font-size:15px;font-weight:700;color:#ffd463}
+.cell.bomb.lit{background:radial-gradient(circle at 35% 30%,#b0472a,#5a1b0e 70%);border-color:#ff9152;box-shadow:0 0 14px rgba(255,110,40,.7)}
+.cell.bomb.lit .fuse{color:#fff1d0}
+.cell.ash{background:#221c12;border:1px dashed #352b1a}
+.cell.ash::after{content:"";width:26%;height:26%;border-radius:50%;background:#33291a}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#e2b25b}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1b160e;border:1px solid #5a4a26;border-radius:8px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8a7a55}
+.card h2{margin:12px 0 8px;font-size:19px;color:#ffd463}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.75;color:#b3a27b}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #7a6532;color:#e2c06c}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:4px;border:1px solid #5a4a26;background:#241d11;color:#f0e3c0;text-decoration:none;cursor:pointer}
+.acts button{background:#ffcf5c;color:#221a08;border-color:#ffcf5c;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.709 / FUSE-CHAIN</div>
+<main>
+<h1>连锁引信</h1>
+<p class="tip">格子里是引信，数字是它还能烧几拍。你只能点燃引信 3 次：被点燃的引信会自己倒数，烧到 0 就炸掉自己周围的 8 格，并让邻近引信也少烧一拍。清掉 18 格即通关，点火用尽还没烧够就失败。</p>
+<div class="hud">
+  <span class="box">点火 <b id="hTap">3</b> 次</span>
+  <span class="box">已清 <b id="hClear">0</b>/18</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 709 · 异常已确认</div>
+    <h2>点完火，整个仓库都在倒数</h2>
+    <p>你只划了三根火柴。最后一串火光熄灭后，墙角还剩一点没烧完的引信，在安静地自己数：三、二……</p>
+    <span class="frag">FRAG-709 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=18, TAPS=3, BEAT=330, BOMBS=22;
+  var board, lit, cleared, taps, gen=0, ended=false, settleTimer=0;
+  var grid=document.getElementById('grid');
+  var hTap=document.getElementById('hTap');
+  var hClear=document.getElementById('hClear');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rand(n){ return Math.floor(Math.random()*n); }
+  function setup(){
+    gen++;
+    clearTimeout(settleTimer);
+    board=[]; lit=[];
+    for(var i=0;i<N*N;i++){ board.push(0); lit.push(0); }
+    var pool=[];
+    for(var i2=0;i2<N*N;i2++) pool.push(i2);
+    for(var k=pool.length-1;k>0;k--){ var j=rand(k+1); var tmp=pool[k]; pool[k]=pool[j]; pool[j]=tmp; }
+    for(var b=0;b<BOMBS;b++) board[pool[b]]=1+rand(3);
+    cleared=0; taps=TAPS; ended=false;
+    msg.textContent='选一根引信点火，等它烧完。'; paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      if(board[i]>0) h+='<div class="cell bomb'+(lit[i]?' lit':'')+'" data-i="'+i+'"><span class="fuse">'+board[i]+'</span></div>';
+      else h+='<div class="cell ash"></div>';
+    }
+    grid.innerHTML=h;
+    hTap.textContent=taps;
+    hClear.textContent=cleared;
+  }
+  function boardIndex(ev){
+    var c=ev.target.closest('.cell.bomb');
+    return c?Number(c.getAttribute('data-i')):-1;
+  }
+  function blowUp(i,g){
+    if(board[i]<=0) return;
+    board[i]=0; lit[i]=0; cleared++;
+    var r=Math.floor(i/N), c=i%N;
+    for(var dr=-1;dr<=1;dr++){
+      for(var dc=-1;dc<=1;dc++){
+        if(dr===0&&dc===0) continue;
+        var rr=r+dr, cc=c+dc;
+        if(rr<0||rr>=N||cc<0||cc>=N) continue;
+        var j=rr*N+cc;
+        if(board[j]<=0) continue;
+        board[j]--;
+        if(board[j]<=0){ blowUp(j,g); }
+        else if(!lit[j]){ lit[j]=1; burn(j,g); }
+      }
+    }
+    paint();
+    settle(g);
+  }
+  function burn(i,g){
+    setTimeout(function(){
+      if(g!==gen||ended||board[i]<=0) return;
+      board[i]--;
+      if(board[i]<=0){ blowUp(i,g); }
+      else { paint(); burn(i,g); }
+    }, BEAT);
+  }
+  function settle(g){
+    clearTimeout(settleTimer);
+    settleTimer=setTimeout(function(){
+      if(g!==gen||ended) return;
+      var busy=false;
+      for(var i=0;i<N*N;i++) if(lit[i]&&board[i]>0) busy=true;
+      if(busy){ settle(g); return; }
+      if(cleared>=GOAL){ paint(); finish(); return; }
+      if(taps<=0){ paint(); fail(); return; }
+      msg.textContent='连锁停了。还剩 '+taps+' 次点火，已清 '+cleared+' 格。';
+    }, 430);
+  }
+  function light(i){
+    if(ended) return;
+    if(board[i]<=0){ msg.textContent='这一格已经只剩灰，没有引信可点。'; return; }
+    if(lit[i]){ msg.textContent='它已经在烧了，别催。'; return; }
+    if(taps<=0){ msg.textContent='没有点火次数了。'; return; }
+    taps--; lit[i]=1; paint();
+    msg.textContent='点燃了，倒计时 '+board[i]+' 拍。';
+    burn(i, gen);
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='火用完了，灰还没铺满';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag';
+      var cur=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(cur)) cur=[];
+      if(cur.indexOf('FRAG-709')===-1){ cur.push('FRAG-709'); localStorage.setItem(k,JSON.stringify(cur)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var i=boardIndex(ev);
+    if(i>=0) light(i);
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='点完火，整个仓库都在倒数';
+    setup();
+  });
+  setup();
+})();
+</script>
+</body>
+</html>

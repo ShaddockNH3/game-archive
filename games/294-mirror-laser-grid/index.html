@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="镜阵校准">
+<meta name="ga:tagline" content="转子镜片，把光折进接收器。光只走直线，转弯的地方都是别人摆好的。">
+<meta name="ga:category" content="puzzle">
+<title>镜阵校准 · 档案 294</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#070b12;color:#dfe7f5;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#7f93b5;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#56678a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,380px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.16em;color:#8fd8ff;font-weight:700}
+.rule{margin:0 0 10px;font-size:12.5px;line-height:1.65;color:#9fb0cc}
+.panel{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c3d0e8;margin-bottom:8px;flex-wrap:wrap}
+.panel b{color:#8fd8ff}
+#msg{min-height:19px;font-size:12.5px;color:#8fe3b0;margin-bottom:8px}
+#msg.warn{color:#ff9a8a}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #1f3550;background:#060a12;box-shadow:0 14px 30px rgba(0,0,0,.55);touch-action:manipulation}
+.keys{display:flex;gap:10px;margin-top:10px;font-size:11.5px;color:#7f93b5;line-height:1.6}
+.keys span{flex:1;background:#0d1626;border:1px solid #1d3049;border-radius:8px;padding:7px 9px}
+.keys em{color:#8fd8ff;font-style:normal}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0d1626;border:1px solid #23405f;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#607ba3}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fd8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b6c5df}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3c6a86;border-radius:4px;color:#8fe3b0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #23405f;background:#132238;color:#dbe6f7;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fd8ff;border-color:#8fd8ff;color:#06131f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.294 / mirror-laser-grid</span>
+<main>
+  <h1>镜阵校准</h1>
+  <p class="rule">点亮散落在格子里的镜片，它会从「/」翻成「\」。把发射器的光折进接收器，三张阵列都接通即过关；每张阵列只有 9 次翻转机会。</p>
+  <div class="panel"><span>阵列 <b id="lv">1</b>/3</span><span>翻转 <b id="mv">0</b>/9</span><span id="beamState">光束：未接通</span></div>
+  <div id="msg">第一张阵列：光要拐两个弯。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="keys"><span><em>/</em> 把「→」折成「↑」</span><span><em>\</em> 把「→」折成「↓」</span></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 294 · 异常已确认</div>
+    <h2>三张阵列，全部接通。</h2>
+    <p>第三束光穿过接收器时，没有发热，也没有读数——它只是安静地照在墙上，投出一行小字：</p>
+    <p>「镜子是你们摆的，路是我们先走过的。」</p>
+    <span class="frag">FRAG-294 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), g = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var COLS = 6, ROWS = 7, CELL = 42, OX = 44, OY = 60;
+  var MAXM = 9;
+  var LEVELS = [
+    {
+      start: { r: 2, c: 0, dr: 0, dc: 1, side: 'left' },
+      recv: { side: 'right', idx: 5 },
+      mirrors: [{ r: 2, c: 3, d: '/' }, { r: 5, c: 3, d: '/' }, { r: 4, c: 1, d: '/' }],
+      walls: [{ r: 0, c: 5 }, { r: 6, c: 2 }],
+      hint: '第一张阵列：光要拐两个弯。'
+    },
+    {
+      start: { r: 1, c: 0, dr: 0, dc: 1, side: 'left' },
+      recv: { side: 'bottom', idx: 5 },
+      mirrors: [{ r: 1, c: 4, d: '/' }, { r: 5, c: 4, d: '/' }, { r: 5, c: 5, d: '/' }, { r: 3, c: 1, d: '/' }],
+      walls: [{ r: 3, c: 5 }, { r: 0, c: 2 }],
+      hint: '第二张阵列：接收器在底下，别让它从左边漏出去。'
+    },
+    {
+      start: { r: 0, c: 0, dr: 1, dc: 0, side: 'top' },
+      recv: { side: 'right', idx: 2 },
+      mirrors: [{ r: 4, c: 0, d: '/' }, { r: 4, c: 3, d: '\\' }, { r: 2, c: 3, d: '\\' }, { r: 1, c: 4, d: '/' }],
+      walls: [{ r: 0, c: 4 }, { r: 6, c: 1 }],
+      hint: '第三张阵列：光从上面来。'
+    }
+  ];
+  var lvIdx = 0, moves = 0, state = [], walls = [], solved = false, locked = false, lockT = 0;
+  var lvEl = $('lv'), mvEl = $('mv'), beamEl = $('beamState'), msgEl = $('msg');
+  var pulse = 0, last = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function loadLevel(i) {
+    var L = LEVELS[i];
+    state = L.mirrors.map(function (m) { return { r: m.r, c: m.c, d: m.d }; });
+    walls = L.walls.slice();
+    moves = 0; solved = false; locked = false;
+    lvEl.textContent = i + 1; mvEl.textContent = '0';
+    say(L.hint);
+  }
+  function cellCenter(r, c) { return { x: OX + c * CELL + CELL / 2, y: OY + r * CELL + CELL / 2 }; }
+  function mirrorAt(r, c) {
+    for (var i = 0; i < state.length; i++) if (state[i].r === r && state[i].c === c) return state[i];
+    return null;
+  }
+  function wallAt(r, c) {
+    for (var i = 0; i < walls.length; i++) if (walls[i].r === r && walls[i].c === c) return true;
+    return false;
+  }
+
+  function trace() {
+    var L = LEVELS[lvIdx], s = L.start;
+    var pts = [], r = s.r, c = s.c, dr = s.dr, dc = s.dc, hit = false, guard = 0;
+    var first = cellCenter(r, c);
+    // entry point on grid edge
+    if (s.side === 'left') pts.push({ x: OX - 22, y: first.y });
+    else if (s.side === 'top') pts.push({ x: first.x, y: OY - 22 });
+    else if (s.side === 'right') pts.push({ x: OX + COLS * CELL + 22, y: first.y });
+    else pts.push({ x: first.x, y: OY + ROWS * CELL + 22 });
+    while (guard++ < 200) {
+      var cc = cellCenter(r, c);
+      if (wallAt(r, c)) { pts.push(cc); break; }
+      var m = mirrorAt(r, c);
+      if (m) {
+        pts.push(cc);
+        var ndr = dr, ndc = dc;
+        if (m.d === '/') { ndr = -dc; ndc = -dr; }
+        else { ndr = dc; ndc = dr; }
+        dr = ndr; dc = ndc;
+      }
+      var nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) {
+        var side, idx, ex, ey;
+        if (dc === 1) { side = 'right'; idx = r; ex = OX + COLS * CELL; ey = cc.y; }
+        else if (dc === -1) { side = 'left'; idx = r; ex = OX; ey = cc.y; }
+        else if (dr === 1) { side = 'bottom'; idx = c; ex = cc.x; ey = OY + ROWS * CELL; }
+        else { side = 'top'; idx = c; ex = cc.x; ey = OY; }
+        if (side === 'right') { ex += 22; } else if (side === 'left') { ex -= 22; } else if (side === 'top') { ey -= 22; } else { ey += 22; }
+        pts.push({ x: ex, y: ey });
+        if (L.recv.side === side && L.recv.idx === idx) hit = true;
+        break;
+      }
+      r = nr; c = nc;
+    }
+    return { pts: pts, hit: hit };
+  }
+
+  function recvPoint(L) {
+    if (L.recv.side === 'right') return { x: OX + COLS * CELL + 30, y: OY + L.recv.idx * CELL + CELL / 2 };
+    if (L.recv.side === 'bottom') return { x: OX + L.recv.idx * CELL + CELL / 2, y: OY + ROWS * CELL + 30 };
+    if (L.recv.side === 'left') return { x: OX - 30, y: OY + L.recv.idx * CELL + CELL / 2 };
+    return { x: OX + L.recv.idx * CELL + CELL / 2, y: OY - 30 };
+  }
+  function startPoint(L) {
+    var c = cellCenter(L.start.r, L.start.c);
+    if (L.start.side === 'left') return { x: OX - 28, y: c.y };
+    if (L.start.side === 'top') return { x: c.x, y: OY - 28 };
+    if (L.start.side === 'right') return { x: OX + COLS * CELL + 28, y: c.y };
+    return { x: c.x, y: OY + ROWS * CELL + 28 };
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#060a12'; g.fillRect(0, 0, W, H);
+    // board
+    g.fillStyle = '#0b1422'; g.fillRect(OX, OY, COLS * CELL, ROWS * CELL);
+    g.strokeStyle = 'rgba(60,100,150,.22)'; g.lineWidth = 1;
+    for (var i = 0; i <= COLS; i++) { g.beginPath(); g.moveTo(OX + i * CELL, OY); g.lineTo(OX + i * CELL, OY + ROWS * CELL); g.stroke(); }
+    for (var j = 0; j <= ROWS; j++) { g.beginPath(); g.moveTo(OX, OY + j * CELL); g.lineTo(OX + COLS * CELL, OY + j * CELL); g.stroke(); }
+    g.strokeStyle = 'rgba(90,140,200,.5)'; g.lineWidth = 1.5;
+    g.strokeRect(OX, OY, COLS * CELL, ROWS * CELL);
+    // walls
+    for (var w = 0; w < walls.length; w++) {
+      var wc = cellCenter(walls[w].r, walls[w].c);
+      g.fillStyle = '#1d2b3e'; g.fillRect(wc.x - CELL / 2 + 3, wc.y - CELL / 2 + 3, CELL - 6, CELL - 6);
+      g.strokeStyle = '#3a4f6b'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(wc.x - 12, wc.y - 12); g.lineTo(wc.x + 12, wc.y + 12);
+      g.moveTo(wc.x + 12, wc.y - 12); g.lineTo(wc.x - 12, wc.y + 12); g.stroke();
+    }
+    // mirrors
+    for (var k = 0; k < state.length; k++) {
+      var m = state[k], mc = cellCenter(m.r, m.c), a = CELL * 0.32;
+      var x1, y1, x2, y2;
+      if (m.d === '/') { x1 = mc.x - a; y1 = mc.y + a; x2 = mc.x + a; y2 = mc.y - a; }
+      else { x1 = mc.x - a; y1 = mc.y - a; x2 = mc.x + a; y2 = mc.y + a; }
+      g.strokeStyle = 'rgba(143,216,255,.22)'; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = '#bfeaff'; g.lineWidth = 3.5;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = '#5c9cc9'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x1 - 2, y1 - 2); g.lineTo(x2 - 2, y2 - 2); g.stroke();
+    }
+    // emitter
+    var L = LEVELS[lvIdx], sp = startPoint(L);
+    g.fillStyle = '#16324a'; g.strokeStyle = '#4e8fb8'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(sp.x, sp.y, 11, 0, 6.3); g.fill(); g.stroke();
+    g.fillStyle = '#8fd8ff'; g.beginPath(); g.arc(sp.x, sp.y, 4, 0, 6.3); g.fill();
+    // receiver
+    var rp = recvPoint(L), tr = trace();
+    g.strokeStyle = tr.hit ? '#8fe3b0' : '#44607f'; g.lineWidth = 2;
+    g.beginPath(); g.arc(rp.x, rp.y, 13, 0, 6.3); g.stroke();
+    g.beginPath(); g.arc(rp.x, rp.y, 8, 0, 6.3); g.stroke();
+    if (tr.hit) {
+      g.fillStyle = 'rgba(143,227,176,' + (0.45 + 0.35 * Math.sin(pulse * 7)) + ')';
+      g.beginPath(); g.arc(rp.x, rp.y, 5, 0, 6.3); g.fill();
+    }
+    // beam
+    g.save();
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.shadowColor = 'rgba(255,90,70,.9)'; g.shadowBlur = 12;
+    g.strokeStyle = 'rgba(255,120,96,.55)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(tr.pts[0].x, tr.pts[0].y);
+    for (var p = 1; p < tr.pts.length; p++) g.lineTo(tr.pts[p].x, tr.pts[p].y);
+    g.stroke();
+    g.shadowBlur = 4; g.strokeStyle = '#ffe6d8'; g.lineWidth = 1.6; g.stroke();
+    g.restore();
+    for (var q = 1; q < tr.pts.length - 1; q++) {
+      g.fillStyle = 'rgba(255,230,216,.9)';
+      g.beginPath(); g.arc(tr.pts[q].x, tr.pts[q].y, 2.5, 0, 6.3); g.fill();
+    }
+    // labels outside grid
+    g.fillStyle = 'rgba(143,216,255,.35)'; g.font = '10px ui-monospace,Menlo,monospace';
+    g.fillText('EMIT', 6, sp.y + 3);
+    g.fillText('RECV', rp.x - 12, rp.y + (L.recv.side === 'bottom' ? 22 : -16));
+  }
+
+  function checkSolved(tr) {
+    if (tr.hit && !solved) {
+      solved = true; locked = true;
+      beamEl.textContent = '光束：已接通 ✓';
+      if (lvIdx >= LEVELS.length - 1) {
+        say('第三张阵列接通！');
+        finish();
+      } else {
+        say('接通了！准备下一张阵列……');
+        setTimeout(function () {
+          lvIdx++; loadLevel(lvIdx); locked = false;
+          beamEl.textContent = '光束：未接通';
+        }, 800);
+      }
+    } else if (!tr.hit) {
+      beamEl.textContent = '光束：未接通';
+    }
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (locked || solved) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (e.clientX - rect.left) * W / rect.width, y = (e.clientY - rect.top) * H / rect.height;
+    var c = Math.floor((x - OX) / CELL), r = Math.floor((y - OY) / CELL);
+    var m = mirrorAt(r, c);
+    if (!m) return;
+    m.d = m.d === '/' ? '\\' : '/';
+    moves++; mvEl.textContent = moves;
+    pulse = 0;
+    var tr = trace();
+    checkSolved(tr);
+    if (!solved && moves >= MAXM) {
+      say('九次机会用完了，这张阵列被重置。', true);
+      locked = true;
+      setTimeout(function () {
+        state = LEVELS[lvIdx].mirrors.map(function (mm) { return { r: mm.r, c: mm.c, d: mm.d }; });
+        moves = 0; mvEl.textContent = '0'; locked = false; pulse = 0;
+        beamEl.textContent = '光束：未接通';
+        say('镜片归位。再想想：光只走直线。');
+      }, 700);
+    }
+  });
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.05); if (!last) dt = 0;
+    last = ts; pulse += dt;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    locked = true;
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-294') < 0) { arr.push('FRAG-294'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (err) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  loadLevel(0);
+  checkSolved(trace());
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

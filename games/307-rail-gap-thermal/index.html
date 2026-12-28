@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="铁轨热胀">
+<meta name="ga:tagline" content="十二米的钢轨，夏天会长出几毫米。留缝留少了它鼓起来，留多了车轮半夜来敲门。">
+<meta name="ga:category" content="puzzle">
+<title>铁轨热胀 · 档案 307</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#1b1b1f;color:#f0efe9;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#33333b,#1b1b1f 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#a7a7b3;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#73737f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffc56b;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#b9b7c2}
+.rule b{color:#ffc56b}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#cfccd8;margin-bottom:6px}
+.hud b{color:#ffc56b}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9ee3b4;margin-bottom:7px}
+#msg.warn{color:#ffa088}
+#stage{border-radius:12px;border:1px solid #3b3b47;overflow:hidden;background:#15161b;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+#board{display:block;width:100%;height:auto;touch-action:manipulation}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b9b7c2}
+.ctrl output{color:#ffc56b;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffc56b}
+#heat{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#ffd489,#d99434);color:#2c1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 5px 0 #855c14}
+#heat:active{transform:translateY(3px);box-shadow:0 2px 0 #855c14}
+#heat:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#26262d;border:1px solid #474754;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8a8a99}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffc56b}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#c9c6d2}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #7c7f56;border-radius:4px;color:#9ee3b4;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #474754;background:#33333c;color:#f0efe9;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffc56b;border-color:#ffc56b;color:#2c1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.307 / rail-gap-thermal</span>
+<main>
+  <h1>铁轨热胀</h1>
+  <p class="rule">每段钢轨长 <b>L = 12 m</b>，线膨胀系数 α = 1.2×10⁻⁵ /°C。暴晒后伸长 <b>ΔL = α × L × ΔT = 0.144 × ΔT</b>（mm）。拖滑块定好接缝 <b>g</b>，再点「通车暴晒」。钢轨伸长后：接缝被顶死（g &lt; ΔL）会<b>鼓包</b>；剩下的缝 &gt; 6 mm 会<b>打坏车轮</b>。三季全过即过关，道钉弯三根重来。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 季</span><span>升温 ΔT <b id="dt">32</b> °C</span><span>接缝 g <b id="gg">8</b> mm</span><span>道钉 <b id="spike">3</b> 根</span></div>
+  <div id="msg">先算 ΔL，再决定留多大的缝：要让 0 ≤ g − ΔL ≤ 6。</div>
+  <div id="stage">
+    <svg id="board" viewBox="0 0 330 300" role="img" aria-label="钢轨接缝示意图">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#5b4a3a"/></linearGradient>
+        <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde3"/><stop offset=".5" stop-color="#8c94a0"/><stop offset="1" stop-color="#4d545f"/></linearGradient>
+        <linearGradient id="railHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd7a0"/><stop offset=".5" stop-color="#e07a3c"/><stop offset="1" stop-color="#8b3d1c"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="330" height="300" fill="url(#sky)"/>
+      <g id="sun"><circle cx="288" cy="44" r="20" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="3" stroke-linecap="round"><line x1="288" y1="12" x2="288" y2="2"/><line x1="318" y1="44" x2="328" y2="44"/><line x1="309" y1="23" x2="316" y2="16"/><line x1="309" y1="65" x2="316" y2="72"/></g></g>
+      <rect x="0" y="232" width="330" height="68" fill="#2b2622"/>
+      <rect x="0" y="226" width="330" height="8" fill="#4a4038"/>
+      <g id="sleepers" fill="#3b3029"></g>
+      <rect id="railB" x="204" y="176" width="110" height="18" rx="3" fill="url(#rail)"/>
+      <path id="railA" d="M14,176 H204 V194 H14 Z" fill="url(#rail)"/>
+      <path id="bump" d="" fill="none" stroke="#e07a3c" stroke-width="0" stroke-linecap="round"/>
+      <rect id="gapArrow" x="0" y="206" width="0" height="4" fill="#ffc56b"/>
+      <text id="gapTxt" x="150" y="224" fill="#ffc56b" font-size="12" font-weight="700" text-anchor="middle">缝 8 mm</text>
+      <text id="dlTxt" x="16" y="160" fill="#f0efe9" font-size="12">ΔL = 0.0 mm</text>
+      <text id="tempTxt" x="16" y="42" fill="#ffd7a0" font-size="13" font-weight="700">轨温 20 °C</text>
+      <text id="verdict" x="165" y="140" fill="#9ee3b4" font-size="15" font-weight="800" text-anchor="middle"></text>
+      <g id="thermo">
+        <rect x="36" y="60" width="12" height="70" rx="6" fill="#1c1d24" stroke="#6b6b78" stroke-width="1.5"/>
+        <rect id="merc" x="38" y="84" width="8" height="44" rx="4" fill="#ff7a4a"/>
+        <text x="56" y="78" fill="#b9b7c2" font-size="10">轨温</text>
+      </g>
+    </svg>
+  </div>
+  <div class="ctrl">
+    <label>接缝宽度 g <output id="gOut">8 mm</output><input id="g" type="range" min="0" max="20" step="1" value="8"></label>
+    <button id="heat" type="button">通车暴晒</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 307 · 异常已确认</div>
+    <h2>三季钢轨，一处没鼓、一处没松。</h2>
+    <p>你留的缝一次比一次准：4.6 毫米、8.6 毫米、12.2 毫米，冬天再缩回去，刚刚好卡回原位。</p>
+    <p>巡道工的本子上却记着另一件事：这段轨，从你爷爷那辈起就没换过。它每年夏天长一点、冬天缩一点，十二米，一毫米都不多。</p>
+    <span class="frag">FRAG-307 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ALPHA_L = 0.144, MAXGAP = 6;
+  var ROUNDS = [32, 60, 85];
+  var rd = 0, g = 8, spikes = 3, phase = 'set', animT = 0, dl = 0, done = false, locked = false;
+  var coolT = 0, finalDl = 0, finalP = 1;
+  var gEl = $('g'), gOut = $('gOut'), heatBtn = $('heat'), msgEl = $('msg');
+  var railA = $('railA'), railB = $('railB'), gapArrow = $('gapArrow'), gapTxt = $('gapTxt'), dlTxt = $('dlTxt');
+  var tempTxt = $('tempTxt'), merc = $('merc'), verdict = $('verdict'), bump = $('bump'), sleepers = $('sleepers');
+  var last = 0, glow = 0;
+
+  // sleepers
+  (function () {
+    var s = '';
+    for (var x = 18; x < 330; x += 26) s += '<rect x="' + x + '" y="190" width="12" height="14" rx="2"></rect>';
+    sleepers.innerHTML = s;
+  })();
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function dT() { return ROUNDS[rd]; }
+  function expandMM() { return ALPHA_L * dT(); }
+
+  function render(curDl, heatP) {
+    var remain = g - curDl;
+    var right = 204 - g * 3;          // left rail right edge when cold gap = g
+    var shift = Math.min(curDl * 3, Math.min(g * 3, 60)); // how far the rail end moved right
+    var endX = right + shift;
+    var buckling = remain < -0.001;
+    var hot = heatP > 0.02;
+    railA.setAttribute('d', 'M14,176 H' + endX.toFixed(1) + ' V194 H14 Z');
+    railA.setAttribute('fill', hot ? 'url(#railHot)' : 'url(#rail)');
+    railB.setAttribute('fill', hot ? 'url(#railHot)' : 'url(#rail)');
+    gapArrow.setAttribute('x', endX); gapArrow.setAttribute('y', 206);
+    gapArrow.setAttribute('width', Math.max(0, 204 - endX));
+    gapTxt.setAttribute('x', Math.max(40, Math.min(290, (endX + 204) / 2))); gapTxt.setAttribute('y', 224);
+    gapTxt.textContent = buckling ? '顶死 ' + Math.abs(remain).toFixed(1) + ' mm' : '剩缝 ' + Math.max(0, remain).toFixed(1) + ' mm';
+    gapTxt.setAttribute('fill', buckling || remain > MAXGAP ? '#ff8f76' : '#9ee3b4');
+    dlTxt.textContent = 'ΔL = 0.144 × ' + dT() + ' = ' + (ALPHA_L * dT()).toFixed(2) + ' mm（已伸长 ' + curDl.toFixed(1) + '）';
+    var t = 20 + dT() * heatP;
+    tempTxt.textContent = '轨温 ' + t.toFixed(0) + ' °C';
+    var frac = Math.min(1, dT() * heatP / 100);
+    merc.setAttribute('y', 124 - 52 * frac - 4); merc.setAttribute('height', 8 + 52 * frac);
+    if (buckling) {
+      var bx = Math.min(180, right + 6);
+      var h = Math.min(26, 4 + Math.abs(remain) * 2.2);
+      bump.setAttribute('d', 'M' + bx + ',176 Q' + (bx + 20) + ',' + (176 - h) + ' ' + (bx + 40) + ',176');
+      bump.setAttribute('stroke-width', 7);
+    } else {
+      bump.setAttribute('d', ''); bump.setAttribute('stroke-width', 0);
+    }
+  }
+
+  function evaluate() {
+    var e = expandMM(), remain = g - e;
+    phase = 'set'; heatBtn.disabled = false; gEl.disabled = false;
+    coolT = 1.2; finalDl = e; finalP = 1;
+    if (remain < 0) {
+      fail('鼓包了！接缝只有 ' + g + ' mm，钢轨却伸长了 ' + e.toFixed(2) + ' mm，多出来的 ' + Math.abs(remain).toFixed(2) + ' mm 把轨道顶弯了。');
+    } else if (remain > MAXGAP) {
+      fail('接缝还剩 ' + remain.toFixed(2) + ' mm（上限 ' + MAXGAP + ' mm）。火车轮子压过去会「咔嗒」一声，道钉就松了。');
+    } else {
+      verdict.textContent = '刚刚好！';
+      verdict.setAttribute('fill', '#9ee3b4'); glow = 1;
+      if (rd >= ROUNDS.length - 1) { say('第三季也刚刚好！'); finish(); return; }
+      locked = true;
+      say('剩缝 ' + remain.toFixed(2) + ' mm，在 0 – 6 mm 之间 ✓。钢轨服服帖帖。');
+      setTimeout(function () {
+        rd++; locked = false; verdict.textContent = ''; gEl.disabled = false; gEl.value = Math.min(20, Math.ceil(ALPHA_L * dT()));
+        g = Number(gEl.value); $('gOut').textContent = g + ' mm';
+        $('rd').textContent = rd + 1; $('dt').textContent = dT(); $('gg').textContent = g;
+        coolT = 0; render(0, 0);
+        say('第 ' + (rd + 1) + ' 季：升温 ΔT = ' + dT() + ' °C，ΔL = ' + expandMM().toFixed(2) + ' mm。先算好再拖滑块。');
+      }, 1200);
+    }
+  }
+
+  function fail(text) {
+    spikes--; $('spike').textContent = spikes;
+    verdict.textContent = '不合格';
+    verdict.setAttribute('fill', '#ff8f76');
+    say(text + ' 道钉弯了一根（还剩 ' + spikes + ' 根）。', true);
+    if (spikes <= 0) {
+      locked = true;
+      setTimeout(function () {
+        rd = 0; spikes = 3; locked = false; coolT = 0; verdict.textContent = '';
+        $('spike').textContent = 3; $('rd').textContent = 1; $('dt').textContent = dT();
+        render(0, 0);
+        say('三根道钉都弯了。换一段新轨，从第一季重新来。');
+      }, 1500);
+    }
+  }
+
+  function startHeat() {
+    if (phase !== 'set' || locked || done) return;
+    phase = 'heat'; animT = 0; verdict.textContent = ''; coolT = 0;
+    heatBtn.disabled = true; gEl.disabled = true;
+    say('太阳晒起来了，钢轨一点一点变长……');
+  }
+
+  function tick(ts) {
+    if (!tick.last) tick.last = ts;
+    var dt = Math.min((ts - tick.last) / 1000, 0.04); tick.last = ts;
+    if (phase === 'heat') {
+      animT += dt;
+      var p = Math.min(1, animT / 1.3);
+      dl = expandMM() * p;
+      render(dl, p);
+      if (p >= 1) evaluate();
+    } else if (coolT > 0) {
+      coolT -= dt;
+      render(finalDl, finalP);
+    } else {
+      render(0, 0);
+    }
+    if (glow > 0) glow = Math.max(0, glow - dt * 1.5);
+    requestAnimationFrame(tick);
+  }
+
+  function finish() {
+    done = true; locked = true; heatBtn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-307') < 0) { a.push('FRAG-307'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  gEl.addEventListener('input', function () {
+    if (phase !== 'set' || locked) return;
+    g = Number(gEl.value); $('gOut').textContent = g + ' mm'; $('gg').textContent = g;
+    verdict.textContent = ''; coolT = 0;
+    render(0, 0);
+  });
+  heatBtn.addEventListener('click', startHeat);
+  $('again').addEventListener('click', function () { location.reload(); });
+  render(0, 0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

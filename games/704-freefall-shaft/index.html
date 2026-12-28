@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自由落体 · 档案 704</title>
+<meta name="ga:title" content="自由落体">
+<meta name="ga:tagline" content="竖井里没有楼梯，只有从两侧伸出来的挑檐；你只能越落越快，在它们之间找那条缝。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#e9f0ff;background:linear-gradient(180deg,#101a30,#0a1020 58%,#050810);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#7f9fe0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#4a5f96;z-index:9}
+.wrap{width:min(100%,420px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.16em;color:#cfe0ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8f9fc4}
+.tip b{color:#ffd24a;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#cfe0ff;background:#0e1730;border:1px solid #23325a;border-radius:4px}
+canvas{display:block;width:100%;height:auto;border:1px solid #23325a;border-radius:6px;background:#060a16}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:5px;font-family:inherit;font-weight:800;font-size:15px;color:#08101e;background:linear-gradient(#cfe0ff,#7f9fe0);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 68px;background:#121c38;color:#8f9fc4;border:1px solid #23325a;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#0e1730;border:1px solid #23325a;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#5a7ce0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#cfe0ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#8f9fc4}
+.frag{display:inline-block;padding:7px 14px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#08101e;background:#ffd24a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:5px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#cfe0ff;background:#121c38;border:1px solid #23325a}
+.acts button{color:#08101e;background:#ffd24a;border-color:#ffd24a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.704 / FREEFALL-SHAFT</span>
+<main class="wrap">
+  <h1>自由落体</h1>
+  <p class="tip">从井口跳下去，越落越快。<b>← →</b> 横移躲开两侧伸出来的挑檐，最后<b>落在最底下那块软垫正中</b>；撞到挑檐会弹一下并掉护盾，落在垫子外面会重来。</p>
+  <div class="hud"><span id="a">深度 0 m</span><span id="b">护盾 3</span><span id="c">撞檐 0</span></div>
+  <canvas id="cv" width="360" height="360"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">← 左</button>
+    <button id="br" type="button">右 →</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 704 · 异常已确认</div>
+    <h2>井口的盖子上，刻着你落地时的姿势</h2>
+    <p>你从上面掉到下面用了七秒。可井壁上被人敲进去十七枚钉子，钉帽全朝着同一个方向——朝上，像是有人一遍遍从底下往上走，走到一半就掉回来。</p>
+    <span class="frag">FRAG-704 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=360,H=360,SHL=70,SHR=290,WH=2400,PADY=2140,PADX=180,PADH=36;
+  var shelves=[
+    {s:'L',y:230,len:92},{s:'R',y:396,len:88},{s:'L',y:566,len:96},{s:'R',y:736,len:82},
+    {s:'L',y:906,len:90},{s:'R',y:1076,len:94},{s:'L',y:1246,len:86},{s:'R',y:1416,len:92},
+    {s:'L',y:1586,len:88},{s:'R',y:1756,len:84},{s:'L',y:1916,len:94},{s:'R',y:2026,len:78}
+  ];
+  var rings=[{x:180,y:420},{x:146,y:790},{x:216,y:1120},{x:152,y:1500},{x:210,y:1860}];
+  for(var i=0;i<rings.length;i++)rings[i].got=false;
+  var P={x:180,y:-10,vx:0,vy:70},hull=3,inv=0,over=false,cam=0,shk=0,fl=0,hits=0,ringN=0,falls=0,best=0;
+  var L=false,R=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function resetTop(){
+    P.x=180;P.y=-10;P.vx=0;P.vy=70;inv=.8;shk=9;fl=.24;
+  }
+  function step(dt){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    P.vx+=(dir*180-P.vx)*Math.min(1,dt*7);
+    P.vy=Math.min(252,P.vy+95*dt);
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(P.x<SHL+10)P.x=SHL+10;if(P.x>SHR-10)P.x=SHR-10;
+    for(var i=0;i<shelves.length;i++){
+      var s=shelves[i],rx=s.s==='L'?SHL:SHR-s.len;
+      if(inv<=0&&P.x+9>rx&&P.x-9<rx+s.len&&P.y+11>s.y&&P.y-11<s.y+13){
+        hull--;hits++;inv=1.05;shk=11;fl=.28;P.y=s.y-14;P.vy=-150;
+        if(hull<=0){hull=3;resetTop();}
+        break;
+      }
+    }
+    for(var r=0;r<rings.length;r++){
+      var rg=rings[r];
+      if(!rg.got&&Math.abs(P.x-rg.x)<22&&Math.abs(P.y-rg.y)<20){rg.got=true;ringN++;fl=.14;}
+    }
+    var dd=Math.round(P.y/10);
+    if(dd>best)best=dd;
+    if(P.y>=PADY-16){
+      if(Math.abs(P.x-PADX)<=PADH+2&&P.y>=PADY-10){over=true;fl=.4;finish();}
+      else{falls++;resetTop();}
+    }
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WH-H,P.y-190));
+    cam+=(tc-cam)*.22;
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    gl.fillStyle='#060a16';gl.fillRect(-10,-10,W+20,H+20);
+    gl.save();gl.translate(0,-cam);
+    // shaft
+    var sg=gl.createLinearGradient(SHL,0,SHR,0);
+    sg.addColorStop(0,'rgba(120,160,255,.1)');sg.addColorStop(.5,'rgba(10,16,32,.5)');sg.addColorStop(1,'rgba(120,160,255,.1)');
+    gl.fillStyle='#0a1024';gl.fillRect(SHL,0,SHR-SHL,WH);
+    gl.fillStyle=sg;gl.fillRect(SHL,0,SHR-SHL,WH);
+    // speed streaks
+    gl.strokeStyle='rgba(160,200,255,.12)';gl.lineWidth=1.4;
+    for(var k=0;k<18;k++){
+      var sx=SHL+10+((k*37)%(SHR-SHL-20)), off=((t*P.vy+k*90)%220);
+      var sy=Math.floor(cam/220)*220+off;
+      gl.beginPath();gl.moveTo(sx,sy);gl.lineTo(sx,sy-26);gl.stroke();
+    }
+    // walls
+    gl.fillStyle='#141c34';gl.fillRect(0,0,SHL,WH);gl.fillRect(SHR,0,W-SHR,WH);
+    gl.fillStyle='#26345a';
+    for(var wy=Math.floor(cam/40)*40;wy<cam+H+40;wy+=40){gl.fillRect(SHL-8,wy,8,3);gl.fillRect(SHR,wy,8,3);}
+    gl.fillStyle='#3a4c7a';gl.fillRect(SHL-2,0,2,WH);gl.fillRect(SHR,0,2,WH);
+    // shelves
+    for(var i=0;i<shelves.length;i++){
+      var s=shelves[i],rx=s.s==='L'?SHL:SHR-s.len;
+      if(s.y<cam-30||s.y>cam+H+30)continue;
+      gl.fillStyle='#2a3a60';gl.fillRect(rx,s.y,s.len,13);
+      gl.fillStyle='#5a7ce0';gl.fillRect(rx,s.y,s.len,3);
+      gl.fillStyle='rgba(255,180,110,.5)';
+      for(var d=0;d<s.len-8;d+=14)gl.fillRect(rx+4+d,s.y+8,7,3);
+    }
+    // rings
+    for(var r=0;r<rings.length;r++){
+      var rg=rings[r];
+      if(rg.got)continue;
+      if(rg.y<cam-30||rg.y>cam+H+30)continue;
+      gl.strokeStyle='rgba(255,210,74,.85)';gl.lineWidth=3;
+      gl.beginPath();gl.arc(rg.x,rg.y,17,0,6.3);gl.stroke();
+      gl.strokeStyle='rgba(255,230,150,.4)';gl.lineWidth=6;
+      gl.beginPath();gl.arc(rg.x,rg.y,17,.4+t*2,2.4+t*2);gl.stroke();
+    }
+    // bottom pad
+    if(PADY<cam+H+60){
+      gl.fillStyle='#3a1a18';gl.fillRect(SHL,PADY,SHR-SHL,WH-PADY);
+      gl.fillStyle='#ff5a4a';
+      for(var sx2=SHL+4;sx2<SHL+PADX-PADH-10;sx2+=14){gl.beginPath();gl.moveTo(sx2,PADY);gl.lineTo(sx2+7,PADY-16);gl.lineTo(sx2+14,PADY);gl.closePath();gl.fill();}
+      for(var sx3=PADX+PADH+8;sx3<SHR-4;sx3+=14){gl.beginPath();gl.moveTo(sx3,PADY);gl.lineTo(sx3+7,PADY-16);gl.lineTo(sx3+14,PADY);gl.closePath();gl.fill();}
+      gl.fillStyle='#1d3a2a';gl.fillRect(PADX-PADH,PADY-10,PADH*2,14);
+      gl.fillStyle='#7ef0c0';gl.fillRect(PADX-PADH+4,PADY-10,PADH*2-8,5);
+      gl.fillStyle='#7ef0c0';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText('软 垫',PADX,PADY-18);
+    }
+    // player
+    var px=P.x,py=P.y;
+    if(inv>0&&Math.floor(t*18)%2===0)gl.globalAlpha=.4;
+    gl.fillStyle='rgba(160,200,255,.16)';gl.beginPath();gl.arc(px,py,15,0,6.3);gl.fill();
+    gl.fillStyle='#eaf2ff';rr(px-9,py-11,18,22,7);gl.fill();
+    gl.fillStyle='#5a7ce0';gl.fillRect(px-9,py+6,18,4);
+    gl.fillStyle='#0a1020';gl.beginPath();gl.arc(px+2,py-3,1.8,0,6.3);gl.fill();
+    gl.strokeStyle='rgba(160,200,255,.45)';gl.lineWidth=2;
+    gl.beginPath();gl.moveTo(px-11,py-16);gl.lineTo(px-11,py-26);gl.moveTo(px+11,py-16);gl.lineTo(px+11,py-26);gl.stroke();
+    gl.globalAlpha=1;
+    gl.restore();
+    if(fl>0){gl.fillStyle='rgba(160,200,255,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='深度 '+Math.max(0,Math.round(best))+' m';
+    eb.textContent='护盾 '+Math.max(0,hull);
+    ec.textContent='撞檐 '+hits;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(inv>0)inv-=dt;
+    if(shk>0)shk=Math.max(0,shk-dt*46);
+    if(fl>0)fl-=dt*1.5;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;hull=3;inv=0;shk=0;fl=0;hits=0;ringN=0;falls=0;best=0;L=false;R=false;cam=0;
+    for(var i=0;i<rings.length;i++)rings[i].got=false;
+    resetTop();inv=.6;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-704')<0){a.push('FRAG-704');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

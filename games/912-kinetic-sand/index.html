@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="指尖沙：五颗玻璃珠">
+<meta name="ga:tagline" content="沙堆里埋着五颗珠子，你每拨开一层，沙就自己淌回去把它盖好。">
+<meta name="ga:category" content="classic">
+<title>指尖沙：五颗玻璃珠 · 档案 912</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#2a2118;background-image:radial-gradient(circle at 50% 0,#3d3022 0,#1a1410 70%);color:#f3e6cf;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#fbbf24;text-decoration:none;background:#221a12;border:1px solid #5a4630;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a89272;font-family:ui-monospace,monospace;background:#221a12;border:1px solid #5a4630;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.05em;color:#fbbf24}
+.desc{font-size:12.5px;line-height:1.7;color:#c9b594;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#c9b594}
+.hud b{color:#fbbf24}
+.box{background:#221a12;border:1px solid #5a4630;border-radius:12px;padding:5px;box-shadow:0 8px 0 #120d08}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:8px;cursor:none}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:8px;border:1px solid #fbbf24;background:#fbbf24;color:#221a12;cursor:pointer;font-weight:bold}
+.msg{min-height:20px;font-size:12.5px;color:#fbbf24;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#221a12;color:#f3e6cf;border:1px solid #5a4630;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#fbbf24;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c9b594;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#fbbf24;color:#221a12;padding:4px 10px;border-radius:6px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f3e6cf;border:1px solid #5a4630;border-radius:8px;padding:8px 12px}
+.acts button{background:#fbbf24;border-color:#fbbf24}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.912 / kinetic-sand</span>
+<main>
+<h1>指尖沙：五颗玻璃珠</h1>
+<p class="desc">沙堆里埋着 5 颗玻璃珠，底下正中间有个出沙口。按住沙堆拖动，把沙拨开，让珠子顺着流沙滚到出沙口落下去。珠子集齐 5 颗过关；30 秒内没集齐，或者你一直不拨，沙自己也会慢慢流光。</p>
+<div class="hud"><span>玻璃珠 <b id="bd">0</b> / 5</span><span>余时 <b id="tm">30</b>s</span></div>
+<div class="box"><canvas id="cv" width="340" height="360"></canvas></div>
+<div class="row"><button id="re">重新埋沙</button></div>
+<div class="msg" id="msg">按住并拖动，把珠子头顶的沙拨开。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 912 · 异常已确认</div>
+<h2>五颗珠子落尽，沙漏底下排列着第六个印</h2>
+<p>印子是圆的，大小刚好够放一颗玻璃珠。你伸手去摸，指尖碰到的地方，沙正自己往两边让开。</p>
+<span class="frag">FRAG-912 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=360;
+var bdEl=document.getElementById('bd'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var CS=5,COLS=Math.floor(W/CS),ROWS=Math.floor(H/CS);
+var grid,imgData,off,offc,octx,beads,got,left,state,started,down,px,py,last,acc,OUT_L,OUT_R,ENDY,flashOut;
+function idx(c,r){return r*COLS+c;}
+function reset(){
+  grid=new Uint8Array(COLS*ROWS);
+  beads=[];got=0;left=30;state='play';started=false;down=false;px=null;py=null;acc=0;
+  OUT_L=Math.floor(COLS*0.42);OUT_R=Math.ceil(COLS*0.58);
+  for(var c=0;c<COLS;c++){
+    var top=Math.round(ROWS*0.16+Math.sin(c/COLS*Math.PI)*ROWS*0.10+Math.sin(c*0.5)*2);
+    for(var r=top;r<ROWS;r++)grid[idx(c,r)]=1;
+  }
+  var placed=0,tries=0;
+  while(placed<5&&tries<500){
+    tries++;
+    var bc=3+Math.floor(Math.random()*(COLS-6)),br=Math.round(ROWS*0.32+Math.random()*ROWS*0.55);
+    if(grid[idx(bc,br)]===0)continue;
+    grid[idx(bc,br)]=2;beads.push({c:bc,r:br});placed++;
+  }
+  msgEl.textContent='按住并拖动，把珠子头顶的沙拨开。';upd();
+}
+function upd(){bdEl.textContent=got;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function dig(p){
+  var cx=Math.round(p.x/CS),cy=Math.round(p.y/CS),rd=3;
+  for(var dr=-rd;dr<=rd;dr++)for(var dc=-rd;dc<=rd;dc++){
+    if(dr*dr+dc*dc>rd*rd+1)continue;
+    var c=cx+dc,r=cy+dr;if(c<0||c>=COLS||r<0||r>=ROWS)continue;
+    if(grid[idx(c,r)]===1)grid[idx(c,r)]=0;
+  }
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  down=true;started=true;px=ptr(e);dig(px);msgEl.textContent='';
+});
+cv.addEventListener('pointermove',function(e){
+  if(state!=='play')return;e.preventDefault();
+  var p=ptr(e);px=p.x;py=p.y;
+  if(down){started=true;dig(p);}
+});
+function rel(){down=false;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);cv.addEventListener('pointerleave',rel);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-912')<0)a.push('FRAG-912');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function tick(){
+  var moves=false;
+  // bottom-up; rows ROWS-2 .. 0; bottom row handled as outlet
+  for(var r=ROWS-2;r>=0;r--){
+    var ltr=(r%2===0);
+    for(var k=0;k<COLS;k++){
+      var c=ltr?k:COLS-1-k;
+      var v=grid[idx(c,r)];
+      if(v===0)continue;
+      // below
+      var c2=c,r2=r+1;
+      if(r2>=ROWS){
+        if(c>=OUT_L&&c<=OUT_R){
+          if(v===2){got++;upd();}
+          grid[idx(c,r)]=0;moves=true;
+        }
+        continue;
+      }
+      if(grid[idx(c2,r2)]===0){
+        grid[idx(c,r)]=0;grid[idx(c2,r2)]=v;moves=true;
+        continue;
+      }
+      // diagonal slide (sand only, beads roll too)
+      if(Math.random()<0.7){
+        var dir=Math.random()<0.5?-1:1;
+        for(var dd=0;dd<2;dd++){
+          var dc=dir*(dd===0?1:-1),nc=c+dc;
+          if(nc<0||nc>=COLS)continue;
+          if(grid[idx(nc,r)]!==0)continue;
+          if(grid[idx(nc,r2)]!==0)continue;
+          // only roll if the cell diagonal-down is empty
+          grid[idx(c,r)]=0;grid[idx(nc,r2)]=v;moves=true;
+          break;
+        }
+      }
+    }
+  }
+  return moves;
+}
+function render(now){
+  var d=imgData.data;
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var v=grid[idx(c,r)],i=(r*COLS+c)*4;
+    var sh=((c*7+r*13)%5)*4;
+    if(v===0){
+      // outlet column shows dark slot near bottom
+      if(r>=ROWS-5&&c>=OUT_L&&c<=OUT_R){d[i]=30;d[i+1]=24;d[i+2]=18;}
+      else{d[i]=52;d[i+1]=40;d[i+2]=28;}
+      d[i+3]=255;
+    }else if(v===1){
+      d[i]=214-sh;d[i+1]=176-sh;d[i+2]=118-sh;d[i+3]=255;
+    }else{
+      var gl=0.6+0.4*Math.sin(now/250+c);
+      d[i]=110+gl*80;d[i+1]=210;d[i+2]=235;d[i+3]=255;
+    }
+  }
+  octx.putImageData(imgData,0,0);
+  g.imageSmoothingEnabled=false;
+  g.clearRect(0,0,W,H);
+  g.drawImage(off,0,0,W,H);
+  // outlet frame
+  g.save();g.strokeStyle='#6b5230';g.lineWidth=4;
+  g.beginPath();g.moveTo(OUT_L*CS,H-6);g.lineTo(OUT_L*CS,H-18);g.lineTo(OUT_R*CS+CS,H-18);g.lineTo(OUT_R*CS+CS,H-6);g.stroke();
+  g.restore();
+  g.fillStyle='rgba(251,191,36,.9)';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('▼ 出沙口 ▼',W/2,H-26);
+  // cursor
+  if(px!==null){
+    g.beginPath();g.arc(px,py,17,0,6.3);g.strokeStyle=down?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';g.lineWidth=2.5;g.stroke();
+    g.beginPath();g.arc(px,py,3,0,6.3);g.fillStyle='rgba(255,255,255,.7)';g.fill();
+  }
+  // collected beads tray
+  for(var b=0;b<5;b++){
+    g.beginPath();g.arc(14+b*13,14,5,0,6.3);
+    g.fillStyle=b<got?'#7dd3fc':'rgba(255,255,255,.12)';g.fill();
+  }
+  if(now-(loop.lastOut||0)>900){loop.lastOut=now;}
+}
+var off=document.createElement('canvas');off.width=COLS;off.height=ROWS;octx=off.getContext('2d');imgData=octx.createImageData(COLS,ROWS);
+reset();
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='play'){
+    acc+=dt;
+    if(acc>0.032){acc=0;tick();
+      if(got>=5){msgEl.textContent='五颗珠子全落进出沙口了！';finish();}
+    }
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只落出 '+got+' 颗珠子。点「重新埋沙」再来。';}}
+    upd();
+  }
+  render(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

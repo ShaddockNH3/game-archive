@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="锈铁塔防">
+<meta name="ga:tagline" content="锈迹沿着输送带一路爬过来，你只能在它能经过的路边，钉上几座会开火的铁家伙。">
+<meta name="ga:category" content="ad">
+<title>锈铁塔防 · 档案 549</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#15130f;color:#efe6d2;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffb35c;text-decoration:none}
+.badge{color:#7d7263}
+h1{margin:16px 0 4px;font-size:28px;letter-spacing:.12em}
+.lead{font-size:13px;line-height:1.7;color:#a79c88;margin:0 0 10px}
+.lead b{color:#ffcf8a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#211e17;border:1px solid #3c3628;padding:5px 10px;border-radius:5px;color:#ffcf8a}
+#status{font-family:ui-monospace,monospace;font-size:12px;color:#ffcf8a;min-height:18px;margin-bottom:6px}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:8px;border:1px solid #3c3628;background:#1d1b14;touch-action:manipulation}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.bar button{font:inherit;font-size:13px;padding:9px 12px;border-radius:7px;border:1px solid #3c3628;background:#211e17;color:#efe6d2;cursor:pointer}
+.bar button.on{background:#7a4a1c;border-color:#c07a34;color:#fff3e0}
+.bar button.go{background:#a33a24;border-color:#d05a3c;font-weight:700}
+.bar button:disabled{opacity:.35;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1e1b14;border:1px solid #3c3628;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffb35c}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a79c88;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffcf8a;border:1px dashed #3c3628;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:7px;border:1px solid #3c3628;background:#26221a;color:#efe6d2;text-decoration:none;cursor:pointer}
+.acts button{background:#a35a22;border-color:#c07a34;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.549 / RUST-TOWER-DEF</span></div>
+  <h1>锈铁塔防</h1>
+  <p class="lead">锈蚀的队伍会沿着深色轨道从左上一路爬向右下出口。在轨道外的空地部署<b>弩塔（35 金）</b>或<b>炮塔（60 金）</b>，它们会自动开火。挡住全部 <b>3 波</b>即胜；让 <b>6</b> 个漏过出口就输。点空地建塔，点「开战」放下一波。</p>
+  <div class="hud"><span id="hGold">金币 110</span><span id="hLife">生命 6</span><span id="hWave">波次 0 / 3</span></div>
+  <div id="status">先在轨道旁的空地建塔，再点「开战」</div>
+  <canvas id="cv" width="360" height="270" aria-label="塔防战场"></canvas>
+  <div class="bar">
+    <button type="button" id="t0" class="on">弩塔 35</button>
+    <button type="button" id="t1">炮塔 60</button>
+    <button type="button" id="go" class="go">开战 · 第 1 波</button>
+  </div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 549 · 异常已确认</div>
+    <h2 id="ovTitle">三波锈潮，阵地归档</h2>
+    <p id="ovText">最后一台锈蚀机兵倒在出口前几格，轨道安静了下来。</p>
+    <span class="frag">FRAG-549 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var CELL=45,COLS=8,ROWS=6,W=360,H=270;
+  var PATHCELLS=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]];
+  var WAY=[[0,0],[5,0],[5,2],[1,2],[1,5],[7,5]];
+  var TYPES=[{n:'弩塔',cost:35,range:78,dmg:3,cd:0.45,col:'#8fd3ff'},{n:'炮塔',cost:60,range:106,dmg:10,cd:1.4,col:'#ff9a4a'}];
+  var WAVES=[{n:5,hp:14,sp:50,gap:0.95},{n:6,hp:26,sp:56,gap:0.85},{n:8,hp:42,sp:62,gap:0.7}];
+  var cv,ctx,pathPts,totalLen,pathSet;
+  var gold,lives,wave,phase,towers,enemies,toSpawn,spawnT,selType,beams,lastT;
+  function $(i){return document.getElementById(i)}
+  function buildPath(){
+    pathPts=[];totalLen=0;
+    for(var i=0;i<WAY.length;i++){
+      var p={x:WAY[i][0]*CELL+CELL/2,y:WAY[i][1]*CELL+CELL/2};
+      if(i>0){var q=pathPts[pathPts.length-1];totalLen+=Math.hypot(p.x-q.x,p.y-q.y)}
+      pathPts.push({x:p.x,y:p.y,at:totalLen});
+    }
+    pathSet={};for(i=0;i<PATHCELLS.length;i++)pathSet[PATHCELLS[i][0]+','+PATHCELLS[i][1]]=1;
+  }
+  function posAt(d){
+    for(var i=1;i<pathPts.length;i++){
+      if(d<=pathPts[i].at){
+        var a=pathPts[i-1],b=pathPts[i],seg=b.at-a.at,t=seg?((d-a.at)/seg):0;
+        return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+      }
+    }
+    var e=pathPts[pathPts.length-1];return {x:e.x,y:e.y};
+  }
+  function init(){
+    buildPath();
+    gold=110;lives=6;wave=0;phase='build';towers=[];enemies=[];toSpawn=0;spawnT=0;selType=0;beams=[];lastT=0;
+    $('overlay').classList.remove('on');
+    $('status').textContent='先在轨道旁的空地建塔，再点「开战」';
+    updateHud();syncBtns();
+  }
+  function updateHud(){
+    $('hGold').textContent='金币 '+gold;
+    $('hLife').textContent='生命 '+lives;
+    $('hWave').textContent='波次 '+wave+' / 3';
+  }
+  function syncBtns(){
+    $('t0').className=selType===0?'on':'';
+    $('t1').className=selType===1?'on':'';
+    $('go').disabled=phase!=='build';
+    $('go').textContent=wave<3?('开战 · 第 '+(wave+1)+' 波'):'开战';
+  }
+  function place(c,r){
+    if(phase!=='build')return;
+    if(c<0||c>=COLS||r<0||r>=ROWS)return;
+    if(pathSet[c+','+r]){$('status').textContent='轨道上不能建塔';return}
+    for(var i=0;i<towers.length;i++)if(towers[i].c===c&&towers[i].r===r){$('status').textContent='这格已经有塔了';return}
+    var t=TYPES[selType];
+    if(gold<t.cost){$('status').textContent='金币不够，先打掉几台锈蚀机兵';return}
+    gold-=t.cost;
+    towers.push({c:c,r:r,x:c*CELL+CELL/2,y:r*CELL+CELL/2,type:selType,cd:0});
+    $('status').textContent=t.n+' 已就位';
+    updateHud();
+  }
+  function startWave(){
+    if(phase!=='build'||wave>=3)return;
+    var w=WAVES[wave];
+    toSpawn=w.n;spawnT=0;phase='fight';
+    $('status').textContent='第 '+(wave+1)+' 波来了！';
+    syncBtns();
+  }
+  function frame(ts){
+    var dt=Math.min(0.05,lastT?(ts-lastT)/1000:0.016);lastT=ts;
+    step(dt);draw();
+    requestAnimationFrame(frame);
+  }
+  function step(dt){
+    var i,j;
+    if(phase==='fight'){
+      var w=WAVES[wave];
+      spawnT-=dt;
+      if(toSpawn>0&&spawnT<=0){
+        enemies.push({d:0,hp:w.hp,max:w.hp,sp:w.sp,x:pathPts[0].x,y:pathPts[0].y,flash:0});
+        toSpawn--;spawnT=w.gap;
+      }
+      for(i=enemies.length-1;i>=0;i--){
+        var e=enemies[i];
+        e.d+=e.sp*dt;e.flash=Math.max(0,e.flash-dt);
+        var p=posAt(e.d);e.x=p.x;e.y=p.y;
+        if(e.d>=totalLen){
+          enemies.splice(i,1);lives--;
+          if(lives<=0){lose();return}
+        }
+      }
+      // 塔开火
+      for(i=0;i<towers.length;i++){
+        var t=towers[i],st=TYPES[t.type];
+        t.cd-=dt;
+        if(t.cd>0)continue;
+        var best=null;
+        for(j=0;j<enemies.length;j++){
+          var en=enemies[j];
+          if(Math.hypot(en.x-t.x,en.y-t.y)<=st.range&&(!best||en.d>best.d))best=en;
+        }
+        if(best){
+          best.hp-=st.dmg;best.flash=0.12;t.cd=st.cd;
+          beams.push({x1:t.x,y1:t.y,x2:best.x,y2:best.y,life:0.12,col:st.col});
+          if(best.hp<=0){
+            enemies.splice(enemies.indexOf(best),1);gold+=6;
+          }
+        }
+      }
+      if(!enemies.length&&toSpawn===0){
+        wave++;gold+=18;
+        beams=[];
+        if(wave>=3){return win()}
+        phase='build';updateHud();syncBtns();
+        $('status').textContent='第 '+wave+' 波已挡下，休整并补塔';
+      }
+    }
+    for(i=beams.length-1;i>=0;i--){beams[i].life-=dt;if(beams[i].life<=0)beams.splice(i,1)}
+    updateHud();
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var c,r;
+    for(c=0;c<COLS;c++)for(r=0;r<ROWS;r++){
+      var key=c+','+r;
+      ctx.fillStyle=pathSet[key]?'#4a3d2a':(phase==='build'&&((c+r)%2===0)?'#221f16':'#1d1a13');
+      ctx.fillRect(c*CELL,r*CELL,CELL-1,CELL-1);
+    }
+    ctx.strokeStyle='rgba(255,200,120,.10)';ctx.lineWidth=1;
+    for(var k=0;k<COLS;k++){ctx.beginPath();ctx.moveTo(k*CELL,0);ctx.lineTo(k*CELL,H);ctx.stroke()}
+    for(k=0;k<ROWS;k++){ctx.beginPath();ctx.moveTo(0,k*CELL);ctx.lineTo(W,k*CELL);ctx.stroke()}
+    // 出口
+    ctx.fillStyle='#a33a24';ctx.fillRect(7*CELL+6,5*CELL+6,CELL-13,CELL-13);
+    ctx.fillStyle='#ffd9c2';ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText('口',7*CELL+CELL/2,5*CELL+CELL/2+4);
+    // 塔
+    for(k=0;k<towers.length;k++){
+      var t=towers[k],st=TYPES[t.type];
+      ctx.beginPath();ctx.arc(t.x,t.y,13,0,Math.PI*2);ctx.fillStyle='#2c261b';ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle=st.col;ctx.stroke();
+      ctx.fillStyle=st.col;ctx.font='bold 12px monospace';ctx.fillText(t.type===0?'弩':'炮',t.x,t.y+4);
+    }
+    // 敌人
+    for(k=0;k<enemies.length;k++){
+      var e=enemies[k];
+      ctx.beginPath();ctx.arc(e.x,e.y,9,0,Math.PI*2);ctx.fillStyle=e.flash>0?'#ffe1a1':'#b8452c';ctx.fill();
+      ctx.fillStyle='#2a140d';ctx.fillRect(e.x-9,e.y-15,18*Math.max(0,e.hp/e.max),3);
+    }
+    // 光束
+    for(k=0;k<beams.length;k++){
+      var b=beams[k];ctx.strokeStyle=b.col;ctx.lineWidth=2;ctx.globalAlpha=Math.max(0,b.life/0.12);
+      ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(b.x2,b.y2);ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
+  function win(){
+    phase='win';updateHud();syncBtns();
+    $('ovTitle').textContent='三波锈潮，阵地归档';
+    $('ovText').textContent='最后一台锈蚀机兵倒在出口前几格，轨道安静了下来。剩余生命 '+lives+'，剩余金币 '+gold+'。';
+    finish();
+  }
+  function lose(){
+    phase='lose';updateHud();syncBtns();
+    $('ovTitle').textContent='出口失守，阵地生锈';
+    $('ovText').textContent='第 '+(wave+1)+' 波时，锈蚀的队伍越过了出口。轨道上只剩下它们留下的铁锈。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-549')===-1)arr.push('FRAG-549');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  cv=$('cv');ctx=cv.getContext('2d');
+  cv.addEventListener('click',function(e){
+    var rect=cv.getBoundingClientRect();
+    var x=(e.clientX-rect.left)*(cv.width/rect.width),y=(e.clientY-rect.top)*(cv.height/rect.height);
+    place(Math.floor(x/CELL),Math.floor(y/CELL));
+  });
+  $('t0').onclick=function(){selType=0;syncBtns()};
+  $('t1').onclick=function(){selType=1;syncBtns()};
+  $('go').onclick=startWave;
+  $('again').onclick=init;
+  init();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

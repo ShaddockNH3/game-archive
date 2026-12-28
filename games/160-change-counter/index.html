@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="收银台找零">
+<meta name="ga:tagline" content="付了 100 元买了 63 元的东西，找零得用最少的钱币凑出来。">
+<meta name="ga:category" content="ad">
+<title>收银台找零 · 档案 160</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(170deg,#1f3a32,#0a1714 78%);color:#eefaf4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5f9785;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#40705f}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;color:#f2fff9}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#8fb8a8}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#89b2a1}
+.hud span{flex:1;padding:8px 4px;border:1px solid #29493d;background:#0f1e19;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.receipt{position:relative;width:min(100%,400px);margin:0 auto;padding:16px 16px 12px;border-radius:8px;background:linear-gradient(180deg,#fffdf5,#f0e9d6);color:#2a2418;text-align:left;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:10px;background:linear-gradient(45deg,transparent 33.33%,#f0e9d6 33.33%,#f0e9d6 66.66%,transparent 66.66%) 0 0/14px 10px repeat-x}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed #cbbf9f;font-size:13px;color:#5c523c}
+.rrow b{font:700 22px/1 ui-monospace,Menlo,monospace;color:#2a2418}
+.rrow.big b{color:#1f7a55;font-size:28px}
+.rrow:last-child{border-bottom:0}
+.counter{width:min(100%,400px);margin:22px auto 0;padding:14px 12px;border:1px solid #2f5649;border-radius:10px;background:linear-gradient(180deg,#12261f,#0a1814)}
+.given{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px}
+.given .lab{font-size:11px;color:#89b2a1;letter-spacing:.08em;text-align:left;line-height:1.5}
+.given .lab b{display:block;font:700 24px/1 ui-monospace,Menlo,monospace;color:#ffd166}
+.coins{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex:1}
+.coins span{padding:4px 7px;border-radius:12px;background:#2a4a3f;border:1px solid #4a7a68;font:700 12px/1 ui-monospace,Menlo,monospace;color:#d6f5e6}
+.coins span.blank{background:none;border:1px dashed #2f5649;color:#6f9a89;font-weight:400}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,400px);margin:14px auto 0}
+.coin{padding:14px 2px;border-radius:8px;border:2px solid;cursor:pointer;font:700 18px/1.1 inherit;transition:transform .07s,filter .12s}
+.coin small{display:block;margin-top:4px;font:400 9.5px/1 inherit;opacity:.7}
+.coin.c20{border-color:#c9a23c;background:linear-gradient(180deg,#5a4a1c,#2e2510);color:#ffe6a3}
+.coin.c10{border-color:#c0683c;background:linear-gradient(180deg,#5a2e1c,#2e170e);color:#ffc9ad}
+.coin.c5{border-color:#4f9ad6;background:linear-gradient(180deg,#1c3c5a,#0e2030);color:#cfeaff}
+.coin.c1{border-color:#4f9a6e;background:linear-gradient(180deg,#1c4a33,#0e2820);color:#b7efcf}
+.coin:hover{filter:brightness(1.15)}
+.coin:active{transform:translateY(2px)}
+.coin:disabled{opacity:.3;cursor:default}
+.say{max-width:410px;margin:14px auto 0;min-height:46px;font-size:12.5px;line-height:1.8;color:#8fb8a8}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #29493d;border-radius:3px;background:none;color:#5f9785;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#12261f,#07130f);border:1px solid #2f5649;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f2fff9}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#93bcab}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2f5649;border-radius:3px;background:#102219;color:#eefaf4;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.160 / CHANGE-COUNTER</span>
+
+<main class="wrap">
+  <h1>收银台找零</h1>
+  <p class="sub">顾客付了钱，你从抽屉里拿 <em>20、10、5、1 元</em> 四种面额找零。<em>拿的钱币枚数必须正好等于最少枚数</em>，多拿一枚都算找错。共 5 位顾客，错 3 次店长来顶班。</p>
+  <div class="hud">
+    <span>顾客 <b id="round">1 / 5</b></span>
+    <span>剩余次数 <b id="clicks">5</b></span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+  </div>
+  <div class="receipt">
+    <div class="rrow"><span>商品</span><b>¥<span id="price">63</span></b></div>
+    <div class="rrow"><span>顾客付了</span><b>¥<span id="paid">100</span></b></div>
+    <div class="rrow big"><span>应找零</span><b>¥<span id="change">37</span></b></div>
+  </div>
+  <div class="counter">
+    <div class="given">
+      <div class="lab">已找出<b>¥ <span id="given">0</span></b></div>
+      <div class="coins" id="coins"><span class="blank">还没拿</span></div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="coin c20" type="button" data-v="20">20 元<small>一枚</small></button>
+    <button class="coin c10" type="button" data-v="10">10 元<small>一枚</small></button>
+    <button class="coin c5" type="button" data-v="5">5 元<small>一枚</small></button>
+    <button class="coin c1" type="button" data-v="1">1 元<small>一枚</small></button>
+  </div>
+  <div class="say" id="say">先看应找零里能装几个 20，剩下的再装 10、5、1。</div>
+  <button class="mini" id="againTop" type="button">换 一 班 收 银</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 160 · 异常已确认</div>
+    <h2 id="h2">五位顾客，零钱一枚不多、一枚不少。</h2>
+    <p id="msg">最后一位顾客接过零钱，没有走，而是把硬币一枚枚排在柜台上，排成一行：「你每次都拿最少的枚数——可你有没有想过，是谁规定了『最少』？」</p>
+    <p>你低头看抽屉，<em>20、10、5、1</em> 四种面额都空了一格，硬币却一枚没少。</p>
+    <span class="frag" id="frag">FRAG-160 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再上一班</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DEN = [20, 10, 5, 1], TOTAL = 5, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, price = 63, paid = 100, change = 37, best = 0, clicks = 0, sum = 0, given = [], lock = false, over = false, t1 = null;
+  var coinBtns = [].slice.call(document.querySelectorAll('.coin'));
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.05));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.05));
+    } catch (e) {}
+  }
+  function minCoins(n) {
+    var c = 0, i;
+    for (i = 0; i < DEN.length; i++) { c += Math.floor(n / DEN[i]); n %= DEN[i]; }
+    return c;
+  }
+  function breakdown(n) {
+    var out = [], i;
+    for (i = 0; i < DEN.length; i++) {
+      var k = Math.floor(n / DEN[i]);
+      for (var j = 0; j < k; j++) out.push(DEN[i]);
+      n %= DEN[i];
+    }
+    return out;
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('clicks').textContent = String(Math.max(0, clicks));
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawGiven() {
+    $('given').textContent = String(sum);
+    var box = $('coins'); box.innerHTML = '';
+    if (!given.length) { box.innerHTML = '<span class="blank">还没拿</span>'; }
+    else given.forEach(function (v) {
+      var sp = document.createElement('span'); sp.textContent = v + '元'; box.appendChild(sp);
+    });
+    for (var i = 0; i < coinBtns.length; i++) {
+      var v = Number(coinBtns[i].dataset.v);
+      coinBtns[i].disabled = lock || over || (v > change - sum) || (clicks <= 0);
+    }
+  }
+  function nextCustomer() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    price = rnd(12, 96);
+    paid = price <= 40 ? 50 : 100;
+    change = paid - price;
+    best = minCoins(change);
+    clicks = best; sum = 0; given = []; lock = false;
+    $('price').textContent = String(price);
+    $('paid').textContent = String(paid);
+    $('change').textContent = String(change);
+    drawGiven(); drawHud();
+    $('say').innerHTML = '要找回 <em>' + change + '</em> 元，最少用 <em>' + best + '</em> 枚。你只有 ' + best + ' 次拿钱的机会。';
+  }
+  function take(v) {
+    if (lock || over) return;
+    if (clicks <= 0 || sum + v > change) return;
+    clicks--; sum += v; given.push(v);
+    beep(420 + v * 6, 0.04, 'square', 0.022);
+    drawGiven(); drawHud();
+    if (sum === change) {
+      lock = true; score++;
+      beep(640, 0.08, 'triangle', 0.035); beep(840, 0.1, 'triangle', 0.03);
+      $('say').innerHTML = '正好！' + change + ' = <em>' + given.join(' + ') + '</em>，共 ' + given.length + ' 枚，是最少的。下一位。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextCustomer(); }, 820);
+    } else if (clicks === 0) {
+      lock = true; hearts--;
+      beep(150, 0.15, 'square', 0.035);
+      var b = breakdown(change);
+      $('say').innerHTML = '次数用完了，还差 <em>' + (change - sum) + '</em> 元。正确找法：' + change + ' = ' + b.join(' + ') + '（' + b.length + ' 枚）。';
+      drawGiven(); drawHud();
+      if (hearts <= 0) { lose(); return; }
+      t1 = setTimeout(function () { round++; nextCustomer(); }, 1400);
+    } else {
+      $('say').innerHTML = '已找 <em>' + sum + '</em> 元，还差 ' + (change - sum) + ' 元，剩 ' + clicks + ' 次。想想该拿多大面额。';
+    }
+  }
+  coinBtns.forEach(function (b) {
+    b.addEventListener('click', function () { take(Number(b.dataset.v)); });
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-160') < 0) { arr.push('FRAG-160'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    var b = breakdown(change);
+    $('cno').textContent = 'ARCHIVE 160 · 店长顶班';
+    $('h2').textContent = '找错三次，店长系上围裙走了过来。';
+    $('msg').textContent = '这一单应找 ' + change + ' 元，最少 ' + best + ' 枚：' + b.join(' + ') + '。先把 20 元拿够，剩下的再用小的补。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextCustomer();
+})();
+</script>
+</body>
+</html>

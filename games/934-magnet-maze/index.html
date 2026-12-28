@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="磁铁走迷宫：回形针跟得慢">
+<meta name="ga:tagline" content="磁铁走得越快，回形针越跟不上；它落在后面，像在替你试探哪条路不对。">
+<meta name="ga:category" content="puzzle">
+<title>磁铁走迷宫：回形针跟得慢 · 档案 934</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f0ece4;background-image:repeating-linear-gradient(0deg,rgba(120,110,90,.08) 0 1px,transparent 1px 28px);color:#2c2a24;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8a3b1c;text-decoration:none;background:#fbf8f2;border:1px solid #c9bfa8;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7a6f58;font-family:ui-monospace,monospace;background:#fbf8f2;border:1px solid #c9bfa8;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#544b3b;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#544b3b}
+.hud b{color:#b45309}
+.stage{background:#fbf8f2;border:1px solid #c9bfa8;border-radius:10px;padding:5px;box-shadow:0 6px 0 #d9d0bc}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;border-radius:6px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #8a3b1c;background:#8a3b1c;color:#fbf8f2;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf8f2;color:#2c2a24;border:1px solid #c9bfa8;border-radius:10px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#544b3b;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#8a3b1c;color:#fbf8f2;padding:4px 9px;border-radius:4px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#8a3b1c;border:1px solid #c9bfa8;border-radius:6px;padding:8px 12px}
+.acts button{background:#ffd166;color:#2c2a24;border-color:#2c2a24}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.934 / magnet-maze</span>
+<main>
+<h1>磁铁走迷宫：回形针跟得慢</h1>
+<p class="desc">上下左右移动鼠标或手指，磁铁会带着回形针走，但回形针永远慢半拍，而且不能穿过隔板。绕过四道隔板，把回形针带到右上角的「答案纸」红框里就过关。碰壁不扣分，只是会卡一下；30 秒内没送到算失败。</p>
+<div class="hud"><span>撞墙 <b id="hit">0</b> 次</span><span>余时 <b id="tm">30</b>s</span></div>
+<div class="stage"><canvas id="cv" width="320" height="360"></canvas></div>
+<div class="row"><button id="re">重新开始</button></div>
+<div class="msg" id="msg">移动鼠标，用磁铁牵回形针绕过隔板。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 934 · 异常已确认</div>
+<h2>回形针进了红框，磁铁却还留在迷宫外面</h2>
+<p>你松开手，磁铁"啪"地掉在桌上。红框里，那枚回形针慢慢伸直、弯折，自己别成了一张小小的答案纸——上面写满了解题步骤，第一步就是：别用磁铁。</p>
+<span class="frag">FRAG-934 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=360;
+var hitEl=document.getElementById('hit'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var TIME=30,CR=9,LEFT=20,RIGHT=300,TOP=44,BOT=340;
+var WALLS=[
+  {x:LEFT,y:286,w:80,h:10},
+  {x:216,y:232,w:RIGHT-216,h:10},
+  {x:LEFT,y:176,w:84,h:10},
+  {x:216,y:120,w:RIGHT-216,h:10}
+];
+var GOAL={x:242,y:52,w:52,h:48};
+var START={x:48,y:318};
+var mag,clip,hits,left,state,started,last,flash,flashCol,down;
+function reset(){
+  mag={x:150,y:200};clip={x:START.x,y:START.y,vx:0,vy:0};hits=0;left=TIME;state='play';started=false;flash=0;down=false;upd();
+  msgEl.textContent='移动鼠标，用磁铁牵回形针绕过隔板。';
+}
+function upd(){hitEl.textContent=hits;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setMag(p){
+  mag.x=Math.max(14,Math.min(W-14,p.x));
+  mag.y=Math.max(14,Math.min(H-14,p.y));
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();started=true;down=true;setMag(ptr(e));});
+cv.addEventListener('pointermove',function(e){e.preventDefault();setMag(ptr(e));});
+cv.addEventListener('pointerup',function(){down=false;});cv.addEventListener('pointercancel',function(){down=false;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-934')<0)a.push('FRAG-934');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function circleRect(cx,cy,r,b){
+  var nx=Math.max(b.x,Math.min(cx,b.x+b.w)),ny=Math.max(b.y,Math.min(cy,b.y+b.h));
+  return {dx:cx-nx,dy:cy-ny,d:Math.hypot(cx-nx,cy-ny),nx:nx,ny:ny};
+}
+function resolveWalls(){
+  // canvas bounds
+  if(clip.x<LEFT+CR){clip.x=LEFT+CR;clip.vx=Math.abs(clip.vx)*.3;}
+  if(clip.x>RIGHT-CR){clip.x=RIGHT-CR;clip.vx=-Math.abs(clip.vx)*.3;}
+  if(clip.y<TOP+CR){clip.y=TOP+CR;clip.vy=Math.abs(clip.vy)*.3;}
+  if(clip.y>BOT-CR){clip.y=BOT-CR;clip.vy=-Math.abs(clip.vy)*.3;}
+  for(var i=0;i<WALLS.length;i++){
+    var b=WALLS[i],c=circleRect(clip.x,clip.y,CR,b);
+    if(c.d<CR){
+      var nx,ny,d=c.d;
+      if(d>0.001){nx=c.dx/d;ny=c.dy/d;clip.x=c.nx+nx*CR;clip.y=c.ny+ny*CR;}
+      else{
+        // inside rect: push out to nearest side
+        var l=clip.x-b.x,r=b.x+b.w-clip.x,t=clip.y-b.y,bo=b.y+b.h-clip.y;
+        var m=Math.min(l,r,t,bo);
+        if(m===l){clip.x=b.x-CR;nx=-1;ny=0;}else if(m===r){clip.x=b.x+b.w+CR;nx=1;ny=0;}
+        else if(m===t){clip.y=b.y-CR;nx=0;ny=-1;}else{clip.y=b.y+b.h+CR;nx=0;ny=1;}
+      }
+      var vn=clip.vx*nx+clip.vy*ny;
+      if(vn<0){clip.vx-=1.4*vn*nx;clip.vy-=1.4*vn*ny;clip.vx*=.6;clip.vy*=.6;hits++;upd();flash=1;flashCol='#e07a2f';msgEl.textContent='碰到隔板，卡了一下。';}
+    }
+  }
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，回形针还没进红框。点「重新开始」再来。';}}
+    // spring to magnet
+    var dx=mag.x-clip.x,dy=mag.y-clip.y,d=Math.hypot(dx,dy);
+    var pull=Math.min(900,60+d*7.5);
+    if(d>4){
+      clip.vx+=dx/d*pull*dt;clip.vy+=dy/d*pull*dt;
+      // when magnet gets within ~24px of clip, clip's pull weakens -> it lags behind
+      if(d<26){clip.vx+=dx/d*70*dt;clip.vy+=dy/d*70*dt;}
+    }
+    clip.vx*=Math.pow(.12,dt);clip.vy*=Math.pow(.12,dt);
+    var sp=Math.hypot(clip.vx,clip.vy);if(sp>330){clip.vx*=330/sp;clip.vy*=330/sp;}
+    clip.x+=clip.vx*dt;clip.y+=clip.vy*dt;
+    resolveWalls();
+    if(clip.x>GOAL.x+6&&clip.x<GOAL.x+GOAL.w-6&&clip.y>GOAL.y+6&&clip.y<GOAL.y+GOAL.h-6){
+      state='won2';msgEl.textContent='回形针进红框了！';finish();
+    }
+    upd();
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#f6f1e6';g.fillRect(0,0,W,H);
+  // desk grid
+  g.strokeStyle='rgba(120,105,80,.10)';g.lineWidth=1;
+  for(var gx=20;gx<W;gx+=20){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,H);g.stroke();}
+  for(var gy=20;gy<H;gy+=20){g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();}
+  // maze border
+  g.strokeStyle='#b9ad93';g.lineWidth=4;g.strokeRect(LEFT-2,TOP-2,RIGHT-LEFT+4,BOT-TOP+4);
+  // goal
+  g.fillStyle='rgba(220,60,50,.14)';g.fillRect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);
+  g.strokeStyle='#d6453a';g.lineWidth=3;g.setLineDash([7,4]);g.strokeRect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);g.setLineDash([]);
+  g.fillStyle='#b5332a';g.font='bold 11px "PingFang SC",sans-serif';g.textAlign='center';
+  g.fillText('答案纸',GOAL.x+GOAL.w/2,GOAL.y+GOAL.h+16);
+  // walls
+  for(var i=0;i<WALLS.length;i++){
+    var w=WALLS[i];
+    g.fillStyle='#9a8f78';g.fillRect(w.x,w.y,w.w,w.h);
+    g.fillStyle='#c4b99f';g.fillRect(w.x,w.y,w.w,3);
+    g.strokeStyle='#6f6654';g.lineWidth=1.5;g.strokeRect(w.x,w.y,w.w,w.h);
+  }
+  // start mark
+  g.strokeStyle='rgba(138,59,28,.4)';g.setLineDash([3,4]);g.lineWidth=2;
+  g.beginPath();g.arc(START.x,START.y,15,0,6.3);g.stroke();g.setLineDash([]);
+  // field lines between magnet and clip
+  var mdx=clip.x-mag.x,mdy=clip.y-mag.y,md=Math.hypot(mdx,mdy);
+  g.strokeStyle='rgba(138,59,28,.28)';g.lineWidth=1.5;g.setLineDash([3,5]);
+  g.beginPath();g.moveTo(mag.x,mag.y);g.lineTo(clip.x,clip.y);g.stroke();g.setLineDash([]);
+  // clip (paperclip shape)
+  g.save();g.translate(clip.x,clip.y);g.rotate(Math.atan2(clip.vy,clip.vx)||0);
+  g.strokeStyle='#5a6b7c';g.lineWidth=2.6;g.lineCap='round';
+  g.beginPath();g.moveTo(-11,-4);g.lineTo(6,-4);g.arc(6,0,4, -Math.PI/2, Math.PI/2);g.lineTo(-7,4);g.arc(-7,0,2.4, Math.PI/2, -Math.PI/2, true);g.closePath();g.stroke();
+  g.restore();
+  // magnet
+  g.save();g.translate(mag.x,mag.y);
+  g.beginPath();g.arc(0,0,22,0,6.3);g.fillStyle='rgba(138,59,28,.15)';g.fill();
+  g.fillStyle='#8a3b1c';g.fillRect(-14,-14,28,14);
+  g.fillStyle='#3d5a80';g.fillRect(-14,0,28,14);
+  g.fillStyle='#fbf8f2';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('N',0,-3);g.fillText('S',0,12);
+  g.strokeStyle='#2c2a24';g.lineWidth=2;g.strokeRect(-14,-14,28,28);
+  g.restore();
+  // hud text
+  g.fillStyle='rgba(44,42,36,.6)';g.font='bold 11px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('拖磁铁 → 牵回形针',10,22);
+  g.textAlign='right';g.fillText('撞墙 '+hits+' 次',W-10,22);
+  if(flash>0){g.fillStyle='rgba(224,122,47,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

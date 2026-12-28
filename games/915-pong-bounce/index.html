@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="投杯球：先弹一下桌子">
+<meta name="ga:tagline" content="规则说必须先碰到桌面才算数，可杯子好像总在等那一弹之后的第二声。">
+<meta name="ga:category" content="classic">
+<title>投杯球：先弹一下桌子 · 档案 915</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#fbe9d0;color:#3a2312;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#9a3b12;text-decoration:none;background:#fff6e8;border:2px solid #e0b98a;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a8743e;font-family:ui-monospace,monospace;background:#fff6e8;border:2px solid #e0b98a;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#6b4520;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fff6e8;border:2px solid #e0b98a;border-radius:14px;padding:2px 10px}
+.stage{background:#fff6e8;border:3px solid #9a3b12;border-radius:14px;padding:4px}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 20px;border-radius:20px;border:2px solid #9a3b12;background:#fff;color:#9a3b12;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff6e8;color:#3a2312;border:2px solid #e0b98a;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b4520;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#9a3b12;color:#fff6e8;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#9a3b12;border:2px solid #e0b98a;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.915 / pong-bounce</span>
+<main>
+<h1>投杯球：先弹一下桌子</h1>
+<p class="desc">按住兵乓球往后拉，松手抛出。球必须先在桌面上弹一下，再落进纸杯才算得分，直接掉进杯子不算。纸杯每球换位置。共 5 球，进 3 球过关。</p>
+<div class="hud"><span>进球 <b id="gl">0</b> / 3</span><span>第 <b id="sh">1</b> / 5 球</span></div>
+<div class="stage"><canvas id="cv" width="340" height="360"></canvas></div>
+<div class="row"><button id="re">重新开球</button></div>
+<div class="msg" id="msg">按住球，往后拉，松手。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 915 · 异常已确认</div>
+<h2>进了三个球，杯底却只有一枚硬币</h2>
+<p>你投的是乒乓球。现在杯子里安安静静躺着一枚硬币，正面朝上，年份是你还没出生的那一年。</p>
+<span class="frag">FRAG-915 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=360;
+var glEl=document.getElementById('gl'),shEl=document.getElementById('sh'),msgEl=document.getElementById('msg');
+var SHOTS=5,NEED=3,HX=42,HY=236,BR=9,TABLE_Y=278,TB_L=112,TB_R=262,RIM_Y=250,CUP_HALF=20,G=980;
+var cx,ball,shot,goals,state,drag,last,ripples,bouncedOnce,deadT,floatTxt;
+function reset(){
+  shot=0;goals=0;ball=null;state='aim';drag=null;ripples=[];deadT=0;floatTxt=null;
+  cx=pickCup();msgEl.textContent='按住球，往后拉，松手。';upd();
+}
+function pickCup(){var xs=[168,206,238];var x=xs[Math.floor(Math.random()*3)];return x;}
+function upd(){glEl.textContent=goals;shEl.textContent=Math.min(SHOTS,shot+1);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function release(){
+  if(!drag||state!=='aim')return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y;drag=null;
+  var raw=Math.hypot(dx,dy);
+  if(raw<12){msgEl.textContent='再往后拉一点。';return;}
+  var len=Math.min(raw,135);
+  ball={x:HX,y:HY,vx:dx/raw*len*9.2,vy:dy/raw*len*9.2,rot:0,bounced:false,dead:false,scored:false};
+  state='fly';shot++;bouncedOnce=false;upd();msgEl.textContent='';
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-915')<0)a.push('FRAG-915');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function endShot(ok,why){
+  if(ok){goals++;floatTxt={t:0,txt:'+1 进杯！',col:'#2a9d8f'};}
+  else if(why){floatTxt={t:0,txt:why,col:'#b45309'};}
+  upd();
+  if(goals>=NEED){state='won2';msgEl.textContent='进了 '+goals+' 个球！';setTimeout(finish,350);return;}
+  if(shot>=SHOTS){state='lose';msgEl.textContent='5 球只进了 '+goals+' 个，需要 3 个。点「重新开球」再来。';return;}
+  ball=null;state='aim';cx=pickCup();
+  msgEl.textContent=ok?'进杯了！杯子换位置了。':(why||'没进。')+' 杯子换位置了。';
+}
+function step(dt){
+  var b=ball;if(!b)return;
+  var steps=4,sdt=dt/steps;
+  for(var s=0;s<steps&&state==='fly'&&!b.dead;s++){
+    b.vy+=G*sdt;b.x+=b.vx*sdt;b.y+=b.vy*sdt;b.rot+=b.vx*sdt*0.03;
+    var py=b.y-b.vy*sdt;
+    // table top surface
+    if(b.x>TB_L-4&&b.x<TB_R+4&&b.y+BR>=TABLE_Y&&b.vy>0){
+      b.y=TABLE_Y-BR;
+      if(!b.bounced){b.bounced=true;ripples.push({x:b.x,y:TABLE_Y,t:0});}
+      b.vy=-b.vy*0.70;b.vx*=0.94;
+      if(Math.abs(b.vy)<40){b.dead=true;}
+    }
+    // cup rim walls (only above table)
+    var rimL=cx-CUP_HALF,rimR=cx+CUP_HALF;
+    for(var w=0;w<2;w++){
+      var wx=w?rimR:rimL,wy=RIM_Y;
+      var ddx=b.x-wx,ddy=b.y-wy,d=Math.hypot(ddx,ddy);
+      if(d<6&&d>0.01){
+        var nx=ddx/d,ny=ddy/d;b.x=wx+nx*6;b.y=wy+ny*6;
+        var vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;b.vx*=.75;b.vy*=.75;}
+        if(wy===RIM_Y&&b.y>RIM_Y+10&&Math.abs(b.x-cx)<CUP_HALF){b.dead=true;floatTxt={t:0,txt:'弹出去啦',col:'#b45309'};}
+      }
+    }
+    // cross rim plane going down
+    if(!b.scored&&py<RIM_Y&&b.y>=RIM_Y&&b.vy>0){
+      if(Math.abs(b.x-cx)<11.5){
+        if(b.bounced&&py<RIM_Y&&b.y>=RIM_Y){
+          b.scored=true;b.vx=0;b.vy=200;b.x=cx;
+          ripples.push({x:cx,y:RIM_Y,t:0});
+        }else if(!b.bounced){
+          b.dead=true;floatTxt={t:0,txt:'要先弹桌面',col:'#b45309'};
+        }
+      }
+    }
+    if(b.scored){b.y+=220*sdt;if(b.y>TABLE_Y-4){endShot(true,'');return;}}
+    // floor
+    if(b.y>H+20||b.x>W+30||b.x<-30){endShot(false,b.bounced?'弹出桌外了':'没弹到桌面');return;}
+    if(b.dead){deadT+=sdt;if(deadT>0.35){deadT=0;var why=floatTxt?floatTxt.txt:'';endShot(false,why+'，没进');return;}}
+  }
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='fly'&&ball)step(dt);
+  for(var i=ripples.length-1;i>=0;i--){ripples[i].t+=dt*2.2;if(ripples[i].t>1)ripples.splice(i,1);}
+  if(floatTxt){floatTxt.t+=dt;if(floatTxt.t>1.3)floatTxt=null;}
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fdf4e3');bg.addColorStop(1,'#f3dfc0');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // wall poster
+  g.fillStyle='#e8d2b0';g.fillRect(200,40,104,80);g.strokeStyle='#c9a26a';g.lineWidth=4;g.strokeRect(200,40,104,80);
+  g.fillStyle='#c9a26a';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('先弹桌 · 再入杯',252,86);
+  // table
+  g.fillStyle='#b9803f';g.fillRect(TB_L,TABLE_Y,TB_R-TB_L,16);
+  g.fillStyle='#8f5f2a';g.fillRect(TB_L,TABLE_Y+16,TB_R-TB_L,8);
+  g.fillStyle='#8f5f2a';g.fillRect(TB_L+14,TABLE_Y+24,14,H-TABLE_Y);g.fillRect(TB_R-28,TABLE_Y+24,14,H-TABLE_Y);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(TB_L,TABLE_Y,TB_R-TB_L,3);
+  // bounce target marker
+  g.strokeStyle='rgba(42,157,143,.5)';g.lineWidth=2;g.setLineDash([5,5]);
+  g.beginPath();g.ellipse((TB_L+TB_R)/2+10,TABLE_Y,34,6,0,0,6.3);g.stroke();g.setLineDash([]);
+  // cup
+  g.save();
+  g.beginPath();g.moveTo(cx-CUP_HALF-4,RIM_Y);g.lineTo(cx+CUP_HALF+4,RIM_Y);g.lineTo(cx+CUP_HALF-4,TABLE_Y);g.lineTo(cx-CUP_HALF+4,TABLE_Y);g.closePath();
+  var cg=g.createLinearGradient(cx-24,0,cx+24,0);cg.addColorStop(0,'#e76f51');cg.addColorStop(.5,'#f4a261');cg.addColorStop(1,'#d3542f');
+  g.fillStyle=cg;g.fill();g.strokeStyle='#8a2f14';g.lineWidth=2.5;g.stroke();
+  g.beginPath();g.ellipse(cx,RIM_Y,CUP_HALF+4,5,0,0,6.3);g.fillStyle='#7a2a12';g.fill();g.stroke();
+  g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.ellipse(cx-8,RIM_Y+20,5,18,0.1,0,6.3);g.fill();
+  g.restore();
+  // ripples
+  for(var r=0;r<ripples.length;r++){var rp=ripples[r];g.strokeStyle='rgba(42,157,143,'+(1-rp.t)+')';g.lineWidth=2;g.beginPath();g.ellipse(rp.x,rp.y,10+rp.t*30,3+rp.t*8,0,0,6.3);g.stroke();}
+  // ball / aiming
+  if(state==='aim'||state==='lose'){
+    if(state==='aim'){
+      // hand
+      g.fillStyle='#f0c090';g.beginPath();g.ellipse(HX-8,HY+10,20,12,0.3,0,6.3);g.fill();
+      // ball
+      g.beginPath();g.arc(HX,HY,BR,0,6.3);var pg=g.createRadialGradient(HX-3,HY-3,1,HX,HY,BR);pg.addColorStop(0,'#fff');pg.addColorStop(.6,'#ffe9a8');pg.addColorStop(1,'#e0a83a');g.fillStyle=pg;g.fill();g.strokeStyle='#9a6b1c';g.lineWidth=1.5;g.stroke();
+      if(drag){
+        var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+        if(len>2){
+          var pl=Math.min(len,135);
+          g.strokeStyle='#b45309';g.lineWidth=3;g.setLineDash([6,5]);
+          g.beginPath();g.moveTo(HX,HY);g.lineTo(HX+dx/len*pl,HY+dy/len*pl);g.stroke();g.setLineDash([]);
+          g.beginPath();g.arc(HX+dx/len*pl,HY+dy/len*pl,5,0,6.3);g.fillStyle='#b45309';g.fill();
+        }
+      }
+      g.fillStyle='rgba(58,35,18,.55)';g.font='11px ui-monospace,monospace';g.textAlign='left';
+      g.fillText('按住球往后拉',HX-12,HY+44);
+    }
+  }
+  if(ball){
+    g.beginPath();g.arc(ball.x,ball.y,BR,0,6.3);var pg2=g.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,BR);pg2.addColorStop(0,'#fff');pg2.addColorStop(.6,'#ffe9a8');pg2.addColorStop(1,'#e0a83a');g.fillStyle=pg2;g.fill();g.strokeStyle='#9a6b1c';g.lineWidth=1.5;g.stroke();
+  }
+  if(floatTxt){g.globalAlpha=Math.max(0,1-floatTxt.t/1.3);g.fillStyle=floatTxt.col;g.font='bold 17px ui-monospace,monospace';g.textAlign='center';g.fillText(floatTxt.txt,W/2,110-floatTxt.t*20);g.globalAlpha=1;}
+  // status line
+  g.fillStyle='rgba(58,35,18,.6)';g.font='11px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('弹桌次数：'+(ball&&ball.bounced?'✓ 已弹':'× 还没弹'),12,22);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

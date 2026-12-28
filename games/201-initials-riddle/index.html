@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首字母暗号 · 每个字只肯露出它的第一声 · 档案 201</title>
+<meta name="ga:title" content="首字母暗号">
+<meta name="ga:tagline" content="一串拼音首字母，加上一句半遮半掩的提示。拼不出那四个字，暗号就废了。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#f3ede0,#e8dfc9 60%,#d8ccae);color:#2d2517;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 42px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6f6042;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#9b8c6b;z-index:40}
+.wrap{width:min(100%,540px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.16em;text-align:center;color:#2d2517}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#6f6042;text-align:center}
+.hud{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6f6042}
+.hud b{color:#9a3f1c}
+.hud .grow{flex:1}
+.track{height:6px;background:#d6cab0;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c9742a,#e9b25a);transition:width .2s linear}
+.code{display:flex;justify-content:center;gap:10px;margin:4px 0 12px}
+.letter{position:relative;width:56px;height:64px;display:flex;align-items:center;justify-content:center;font-family:"Courier New",ui-monospace,monospace;font-size:34px;font-weight:700;color:#f4ead6;background:linear-gradient(180deg,#3a2e1c,#261d10);border-radius:6px;box-shadow:0 4px 0 #120d06}
+.letter::after{content:"";position:absolute;bottom:7px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e9b25a}
+.cluebox{position:relative;margin:0 auto 12px;padding:16px 16px 14px;background:#fffaf0;border:1px solid #cbb98f;border-radius:6px;box-shadow:0 12px 26px -20px rgba(70,55,20,.65)}
+.cluebox::before{content:"提 示";position:absolute;left:14px;top:-9px;padding:2px 8px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#fffaf0;background:#9a3f1c;border-radius:2px}
+.clue{margin:0;font-size:14.5px;line-height:1.85;color:#3a2e1c}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{min-height:56px;padding:10px 8px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;letter-spacing:.06em;color:#2d2517;background:linear-gradient(180deg,#fffdf6,#f0e6d0);border:1.5px solid #c2ae86;border-radius:8px;cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover{border-color:#c9742a}
+.opt:active{transform:translateY(2px)}
+.opt.good{background:#c9efcf;border-color:#3f8a4a;color:#0d3f1c}
+.opt.bad{background:#f8d8cf;border-color:#b3503a;color:#6a1f12;animation:shake .3s}
+.opt.dim{opacity:.35}
+@keyframes shake{30%{transform:translateX(-4px)}65%{transform:translateX(3px)}100%{transform:none}}
+.msg{min-height:44px;margin:12px 0 0;text-align:center;font-size:12.5px;color:#6f6042;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#fffaf0;border:1px solid #dcb8ab;border-radius:8px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#8a2c1f}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#6f6042;line-height:1.8}
+.fail button{padding:11px 26px;border:0;border-radius:6px;background:#3a2e1c;color:#f4ead6;font:inherit;font-size:14px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(22,17,8,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,430px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#efe5cf);border:1px solid #cbb98f;border-radius:8px;padding:24px 22px 20px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#9a3f1c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.05em;color:#2d2517}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#5c4e33}
+.card em{font-style:normal;color:#9a3f1c;font-weight:600}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#9a3f1c;border:1px solid #d2b184;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:6px;cursor:pointer}
+.acts a{background:#9a3f1c;color:#fffaf0;border:0}
+.acts button{background:transparent;color:#2d2517;border:1px solid #cbb98f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.201 / INITIALS</div>
+<div class="wrap">
+  <h1>首字母暗号</h1>
+  <p class="sub">每个字只露出拼音的第一个字母，后面跟着一句提示。根据暗号和提示，从四个词里挑出它原本的样子。八串暗号，四十五秒，猜错三次暗号作废。</p>
+  <div class="hud">
+    <span>第 <b id="qn">1</b>/8 串</span>
+    <span class="grow"><span class="track"><i id="bar"></i></span></span>
+    <span><b id="sec">45</b>s</span>
+    <span>猜错 <b id="miss">0</b>/3</span>
+  </div>
+  <div class="code" id="code"></div>
+  <div class="cluebox"><p class="clue" id="clue"></p></div>
+  <div class="opts" id="opts"></div>
+  <p class="msg" id="msg">把首字母念出来，再对照提示。</p>
+  <div class="fail" id="fail">
+    <h2>暗号作废了</h2>
+    <p>接头人叹了口气：「把每个字母对应成一个汉字的拼音开头，再想提示。一次只猜一个。再来。」</p>
+    <button id="retry" type="button">重新接头</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 201 · 异常已确认</div>
+    <h2>八串暗号，全部对上</h2>
+    <p>接头人最后递来一张纸条，上面只有一串新暗号：<em>N · S · S · Z</em>——后面跟着一句提示：「你正在玩的这个东西。」</p>
+    <p>纸条背面已经写好了答案：「继续游戏。」</p>
+    <span class="frag">FRAG-201 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ITEMS=[
+    {ini:'bjdx',clue:'中国最著名的高等学府之一，在未名湖畔，简称「北大」。',ans:'北京大学',bad:['北京大雪','背景大学','北京大厦']},
+    {ini:'tsg',clue:'安安静静看书、借书还书的地方。',ans:'图书馆',bad:['体育馆','游泳馆','实验馆']},
+    {ini:'jsj',clue:'俗称「电脑」，能算数也能上网的机器。',ans:'计算机',bad:['计算器','计时器','计数机']},
+    {ini:'xyj',clue:'家里洗衣服用的那台电器。',ans:'洗衣机',bad:['洗衣粉','洗衣液','洗洁精']},
+    {ini:'czc',clue:'路边招招手就停、按里程收费的四轮车。',ans:'出租车',bad:['长途车','公交站','出站口']},
+    {ini:'hlj',clue:'中国最北端的省份，冬天会下很大的雪。',ans:'黑龙江',bad:['黑土地','红旗渠','贺兰山']},
+    {ini:'zgl',clue:'三顾茅庐请出来的蜀汉丞相，手里摇着羽扇。',ans:'诸葛亮',bad:['诸葛庐','周瑜亮','司马光']},
+    {ini:'lqz',clue:'宋代女词人，写过「知否，知否，应是绿肥红瘦」。',ans:'李清照',bad:['李清析','李照清','李清昭']}
+  ];
+  var LIMIT=45;
+  var g={i:0,lives:3,lock:false,end:0,deadline:0,timer:0};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function beat(){
+    if(g.end)return;
+    var ms=g.deadline-Date.now();
+    if(ms<=0){$('sec').textContent='0';$('bar').style.width='0%';over('时间到，暗号作废。');return}
+    $('sec').textContent=Math.ceil(ms/1000);
+    $('bar').style.width=(ms/(LIMIT*10))+'%';
+  }
+  function load(){
+    if(g.i>=ITEMS.length){win();return}
+    var it=ITEMS[g.i];g.lock=false;
+    $('qn').textContent=g.i+1;
+    $('miss').textContent=3-g.lives;
+    var ch='';
+    for(var k=0;k<it.ini.length;k++)ch+='<span class="letter">'+it.ini.charAt(k)+'</span>';
+    $('code').innerHTML=ch;
+    $('clue').textContent=it.clue;
+    $('msg').textContent='把首字母念出来，再对照提示。';
+    var h='';
+    shuffle([it.ans].concat(it.bad)).forEach(function(o){h+='<button type="button" class="opt" data-o="'+o+'">'+o+'</button>'});
+    $('opts').innerHTML=h;
+  }
+  function pick(o,btn){
+    if(g.lock||g.end)return;
+    var it=ITEMS[g.i];
+    if(o===it.ans){
+      g.lock=true;
+      btn.classList.add('good');
+      var all=$('opts').querySelectorAll('.opt');
+      for(var i=0;i<all.length;i++)if(all[i]!==btn)all[i].classList.add('dim');
+      $('msg').textContent='对上了：'+it.ini+' ＝ '+it.ans+'。下一串。';
+      g.i++;
+      setTimeout(load,520);
+    }else{
+      g.lives--;
+      btn.classList.add('bad');
+      btn.disabled=true;
+      $('miss').textContent=3-g.lives;
+      $('msg').textContent=g.lives>0?'这个不合首字母。再拼一遍。':'三次猜错，暗号作废。';
+      if(g.lives<=0)over('三次猜错。');
+    }
+  }
+  function over(text){
+    if(g.end)return;
+    g.end=1;clearInterval(g.timer);
+    $('msg').textContent=text;
+    $('opts').style.display='none';
+    $('fail').classList.add('on');
+  }
+  function win(){
+    g.end=1;clearInterval(g.timer);
+    finish();
+  }
+  function reset(){
+    clearInterval(g.timer);
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    $('opts').style.display='';
+    g={i:0,lives:3,lock:false,end:0,deadline:Date.now()+LIMIT*1000,timer:0};
+    $('sec').textContent=LIMIT;
+    $('miss').textContent='0';
+    $('bar').style.width='100%';
+    load();
+    g.timer=setInterval(beat,200);
+  }
+  function finish(){
+    if(g.timer)clearInterval(g.timer);
+    g.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-201')<0){a.push('FRAG-201');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('opts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.opt'):null;
+    if(b&&!b.disabled)pick(b.getAttribute('data-o'),b);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

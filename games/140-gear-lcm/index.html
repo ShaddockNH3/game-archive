@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="同步齿轮">
+<meta name="ga:tagline" content="两个齿轮 12 秒和 18 秒各转一圈，多久才会再次同时对齐？">
+<meta name="ga:category" content="puzzle">
+<title>同步齿轮 · 档案 140</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(700px 420px at 50% 0%,#26312b,#0b0f0d 74%);color:#e7f0ea;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6f8c7c;text-decoration:none}
+.back:hover{color:#9be6c0}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#4a5f54}
+.wrap{width:min(100%,440px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.18em;color:#f1faf4}
+.sub{margin:0 auto 14px;max-width:404px;font-size:12.5px;line-height:1.85;color:#8faa9a}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#89a595}
+.hud span{flex:1;padding:8px 4px;border:1px solid #2c3d34;background:#111a15;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.stage{width:min(100%,360px);margin:0 auto;padding:14px 10px 10px;border:1px solid #2c3d34;border-radius:12px;background:linear-gradient(180deg,#15211b,#0c1410);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.gears{display:flex;justify-content:center;align-items:center;gap:6px;height:136px}
+.gear{position:relative;width:118px;height:118px;border-radius:50%;border:7px dashed #5f8f78;background:radial-gradient(circle,#213a2e 0 34%,#16261e 35% 100%);box-shadow:inset 0 0 0 3px #2c4a3b,0 8px 16px rgba(0,0,0,.45);animation:spin 6s linear infinite}
+.gear.small{width:94px;height:94px;border-color:#a8875a;background:radial-gradient(circle,#3a2e1d 0 34%,#241b10 35% 100%);box-shadow:inset 0 0 0 3px #4a3a24,0 8px 16px rgba(0,0,0,.45);animation-direction:reverse}
+.gear::before{content:"";position:absolute;left:50%;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ff6b5e;box-shadow:0 0 10px rgba(255,107,94,.8)}
+.gear::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#0c1410;border:3px solid #5f8f78}
+.gear.small::after{border-color:#a8875a}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glabels{display:flex;justify-content:space-around;font:12px/1.5 ui-monospace,Menlo,monospace;color:#8faa9a}
+.glabels b{display:block;font-size:22px;color:#ffd166}
+.ansrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;font-size:12px;color:#8faa9a}
+#typed{min-width:120px;padding:8px 12px;border:1px solid #2c3d34;border-radius:6px;background:#0c1410;font:700 28px/1 ui-monospace,Menlo,monospace;color:#ffd166;text-align:center;min-height:46px}
+#typed.empty{font:400 12px/30px "PingFang SC",sans-serif;color:#6f8c7c}
+#typed.bad{border-color:#c0504a;color:#ff9a86;animation:shake .3s linear}
+#typed.good{border-color:#6fbf8a;color:#a7f0cc}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,300px);margin:14px auto 0}
+.k{padding:12px 0;border:1px solid #2c3d34;border-radius:6px;background:linear-gradient(180deg,#1d2e26,#101a15);color:#e7f0ea;font:600 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.k:active{transform:translateY(2px)}
+.k.ok{background:linear-gradient(180deg,#ffd777,#d9a12e);border-color:#d9a12e;color:#241703;font:700 14px/1 inherit;letter-spacing:.08em}
+.k.del{font-size:14px}
+.say{max-width:404px;margin:14px auto 0;min-height:44px;font-size:12.5px;line-height:1.8;color:#8faa9a}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #2c3d34;border-radius:3px;background:none;color:#6f8c7c;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#15231c,#0a120e);border:1px solid #2c3d34;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f1faf4}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#93ad9f}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2c3d34;border-radius:3px;background:#132019;color:#e7f0ea;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.140 / GEAR-LCM</span>
+
+<main class="wrap">
+  <h1>同步齿轮</h1>
+  <p class="sub">大轮每 A 秒转一圈，小轮每 B 秒转一圈，两个红点现在都在正上方。<em>至少经过多少秒，两个红点会再次同时回到正上方？</em>输入秒数（就是 A 和 B 的最小公倍数）。共 5 组，错 3 次卡死。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 5</b> 组</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>算对 <b id="score">0</b></span>
+  </div>
+  <div class="stage">
+    <div class="gears">
+      <div class="gear" id="gA"></div>
+      <div class="gear small" id="gB"></div>
+    </div>
+    <div class="glabels"><span>大轮<b id="ta">4</b>秒 / 圈</span><span>小轮<b id="tb">6</b>秒 / 圈</span></div>
+  </div>
+  <div class="ansrow"><span>再次对齐至少经过</span><div id="typed" class="empty">输入秒数</div><span>秒</span></div>
+  <div class="pad" id="pad"></div>
+  <div class="say" id="say">大轮在第 A、2A、3A… 秒回顶；小轮在第 B、2B、3B… 秒回顶。找第一个公共的。</div>
+  <button class="mini" id="againTop" type="button">换 一 对 齿 轮</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 140 · 异常已确认</div>
+    <h2 id="h2">五对齿轮，对齐的时间全算对了。</h2>
+    <p id="msg">最后一对齿轮咬合的那一刻，整个机房的钟同时跳了一下。你回头看，墙上的挂钟走得飞快——时针和分针又回到了原来重叠的位置。</p>
+    <p><em>「最小公倍数，」</em>机器嗡嗡地说，「就是所有周期第一次重合的那个时刻。你们人类管它叫『刚好再一次』。」</p>
+    <span class="frag" id="frag">FRAG-140 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再转一圈</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PAIRS = [[4, 6], [6, 9], [8, 12], [10, 15], [6, 10], [9, 12], [12, 18], [8, 10], [10, 12], [12, 15], [14, 21], [16, 24], [18, 27], [20, 30], [9, 15], [5, 7], [6, 7], [8, 9], [10, 14], [15, 20]];
+  var TOTAL = 5, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, a = 4, b = 6, ans = 12, typed = '', lock = false, over = false, t1 = null, used = {};
+  var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+
+  function rnd(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  function gcd(x, y) { while (y) { var t = x % y; x = y; y = t; } return x; }
+  function lcm(x, y) { return x / gcd(x, y) * y; }
+  function factText(n) {
+    var s = '', d = 2, first = true;
+    while (d * d <= n) {
+      var c = 0;
+      while (n % d === 0) { n /= d; c++; }
+      if (c) { s += (first ? '' : '×') + d + (c > 1 ? '^' + c : ''); first = false; }
+      d++;
+    }
+    if (n > 1) s += (first ? '' : '×') + n;
+    return s;
+  }
+  function fmtPow(n) {
+    return factText(n).replace(/\^(\d)/g, function (m, d) {
+      var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)];
+      return d === '1' ? '' : sup;
+    });
+  }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawTyped() {
+    var el = $('typed');
+    if (typed === '') { el.className = 'empty'; el.textContent = '输入秒数'; }
+    else { el.className = ''; el.textContent = typed; }
+  }
+  function nextRound() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var idx, tries = 0;
+    do { idx = rnd(0, PAIRS.length - 1); tries++; } while (used[idx] && tries < 40);
+    used[idx] = 1;
+    a = PAIRS[idx][0]; b = PAIRS[idx][1];
+    ans = lcm(a, b);
+    typed = ''; lock = false;
+    $('ta').textContent = String(a);
+    $('tb').textContent = String(b);
+    $('gA').style.animationDuration = a + 's';
+    $('gB').style.animationDuration = b + 's';
+    drawTyped(); drawHud();
+    $('say').innerHTML = '大轮 <em>' + a + ' 秒</em>一圈，小轮 <em>' + b + ' 秒</em>一圈。它们再次同时回到正上方，要多少秒？';
+  }
+  function press(k) {
+    if (lock || over) return;
+    if (k === 'del') { typed = typed.slice(0, -1); drawTyped(); return; }
+    if (k === 'ok') { submit(); return; }
+    if (typed.length >= 3) return;
+    if (typed === '0') typed = '';
+    typed += k;
+    drawTyped();
+  }
+  function submit() {
+    if (typed === '') { $('say').innerHTML = '还没输入秒数。'; return; }
+    var v = parseInt(typed, 10);
+    if (v === ans) {
+      lock = true; score++;
+      $('typed').className = 'good';
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '对：' + a + ' = ' + fmtPow(a) + '，' + b + ' = ' + fmtPow(b) + '，最小公倍数 = <em>' + ans + '</em> 秒。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextRound(); }, 1000);
+    } else {
+      hearts--;
+      $('typed').classList.remove('empty'); $('typed').className = 'bad';
+      beep(150, 0.13, 'square', 0.035);
+      $('say').innerHTML = v + ' 不对。' + (v % a === 0 && v % b === 0 ? '这个数确实能让两轮都回到顶上，但不是<em>第一次</em>。' : '它没能同时被 ' + a + ' 和 ' + b + ' 整除。') + '找最小的公共倍数。';
+      typed = ''; drawHud();
+      setTimeout(function () { if (!lock && !over) drawTyped(); }, 340);
+      if (hearts <= 0) lose();
+    }
+  }
+  KEYS.forEach(function (k) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'k' + (k === 'ok' ? ' ok' : '') + (k === 'del' ? ' del' : '');
+    btn.textContent = k === 'del' ? '← 退格' : k === 'ok' ? '确 定' : k;
+    btn.addEventListener('click', function () { press(k); });
+    $('pad').appendChild(btn);
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-140') < 0) { arr.push('FRAG-140'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 140 · 齿轮卡死';
+    $('h2').textContent = '算错三次，两排齿咬在了一起，谁也转不动。';
+    $('msg').textContent = '答案是 ' + ans + ' 秒：' + a + ' = ' + fmtPow(a) + '，' + b + ' = ' + fmtPow(b) + '，' + ans + ' 是两者第一次同时回到正上方的时刻。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextRound();
+})();
+</script>
+</body>
+</html>

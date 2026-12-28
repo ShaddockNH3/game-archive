@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="墨迹拼词">
+<meta name="ga:tagline" content="三个词挂在墙上，字母在格子里却总爱往一起挤。">
+<meta name="ga:category" content="puzzle">
+<title>墨迹拼词 · 档案 717</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f5f1e6;color:#2a2618;font-family:Georgia,"Times New Roman","Songti SC",serif;min-height:100vh;
+  background-image:linear-gradient(rgba(160,140,90,.12) 1px,transparent 1px);background-size:100% 28px}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8a7d55;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#9b8e63;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,410px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#3a2f0f}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#6e6140}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.sheet{background:#fffdf4;border:1px solid #d6c9a2;border-radius:2px;padding:4px 10px;box-shadow:1px 1px 0 rgba(0,0,0,.08)}
+.sheet b{color:#8a4b17}
+#orders{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.order{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:2px;background:#fffdf4;border:1px dashed #b7a273;border-radius:2px;padding:5px 12px;color:#4a3d1c}
+.order.done{opacity:.35;text-decoration:line-through}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;background:#ece3c8;border:1px solid #cbbd94;border-radius:3px}
+.glyph{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;background:#fffdf4;border:1px solid #d6c9a2;border-radius:3px;color:#33290f;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.glyph:active{background:#f0e6c8}
+.glyph.on{background:#3a2f0f;color:#fff4d6;border-color:#3a2f0f}
+.glyph.last{box-shadow:0 0 0 2px #c58a2a inset}
+.wordbar{min-height:24px;margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:5px;color:#8a4b17}
+.msg{min-height:18px;font-size:12px;color:#6e6140}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fffdf4;border:1px solid #cbbd94;border-radius:3px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#9b8e63}
+.card h2{margin:12px 0 8px;font-size:20px;color:#3a2f0f}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#6e6140}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #b7a273;color:#7a5a24}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:3px;border:1px solid #cbbd94;background:#f5f1e6;color:#2a2618;text-decoration:none;cursor:pointer;font-family:system-ui,sans-serif}
+.acts button{background:#3a2f0f;color:#fff4d6;border-color:#3a2f0f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.717 / WORD-HOLD</div>
+<main>
+<h1>墨迹拼词</h1>
+<p class="tip">墙上挂着三个英文词。从格子里依次点字母，相邻（上下左右）的字母才能连起来；拼出来的串正好是三个词之一，字母就被收走、换一批新词。点最后一个字母可以撤销。80 秒内拼出 4 个词即通关。</p>
+<div class="hud">
+  <span class="sheet">已拼 <b id="hSolved">0</b>/4</span>
+  <span class="sheet">剩余 <b id="hTime">80</b> 秒</span>
+</div>
+<div id="orders"></div>
+<div id="grid"></div>
+<div class="wordbar" id="wordbar"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 717 · 异常已确认</div>
+    <h2>拼完的词会被收进墙里，墙越拼越薄</h2>
+    <p>你拼出四个词，纸上却多出第五个，字母是它自己从格子里凑的。墙上那三个词又换了新的，没有一个是你会念的。</p>
+    <span class="frag">FRAG-717 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=4, SECONDS=80;
+  var DICT=('cat dog sun map key ink red fog owl box cup pen hat bug ice sea sky web jar ant bee '+
+    'book lamp moon star door hand tree fire wind rain snow boat road gold wolf crow bell mask '+
+    'coin wing root dust echo glow hive knot moss rung trap void '+
+    'earth stone cloud plant flame ghost river tower bread glass mouse night smoke spark train '+
+    'water wheel dream shelf light storm house apple chair table paper radio ocean tiger crown').split(' ');
+  var board, cands, picked, solved, ended, gen=0, ticks=0, timer;
+  var grid=document.getElementById('grid');
+  var orders=document.getElementById('orders');
+  var wordbar=document.getElementById('wordbar');
+  var hSolved=document.getElementById('hSolved');
+  var hTime=document.getElementById('hTime');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function shuffle(list){ for(var i=list.length-1;i>0;i--){ var j=rnd(i+1); var t=list[i]; list[i]=list[j]; list[j]=t; } return list; }
+  function neighbors(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function tryPlace(map, word){
+    for(var attempt=0;attempt<250;attempt++){
+      var start=rnd(N*N);
+      if(map[start]) continue;
+      var used={}; used[start]=1;
+      var trail=[start];
+      function walk(step, at){
+        if(step===word.length) return true;
+        var nb=shuffle(neighbors(at));
+        for(var k=0;k<nb.length;k++){
+          var j=nb[k];
+          if(map[j]||used[j]) continue;
+          used[j]=1; trail.push(j);
+          if(walk(step+1,j)) return true;
+          trail.pop(); used[j]=0;
+        }
+        return false;
+      }
+      if(walk(1,start)){
+        for(var t=0;t<word.length;t++) map[trail[t]]=word.charAt(t);
+        return true;
+      }
+    }
+    return false;
+  }
+  function deal(){
+    for(var round=0;round<40;round++){
+      var map=new Array(N*N).fill('');
+      var pool=shuffle(DICT.slice());
+      var chosen=[];
+      for(var p=0;p<pool.length && chosen.length<3;p++){
+        var w=pool[p];
+        if(tryPlace(map,w)) chosen.push(w);
+      }
+      if(chosen.length===3){
+        var filler='aeiourstlnmpcdgh';
+        for(var i=0;i<N*N;i++) if(!map[i]) map[i]=filler.charAt(rnd(filler.length));
+        board=map; cands=chosen; picked=[];
+        paint(); return;
+      }
+    }
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var at=picked.indexOf(i);
+      h+='<div class="glyph'+(at>=0?' on':'')+(at===picked.length-1&&at>=0?' last':'')+'" data-i="'+i+'">'+board[i]+'</div>';
+    }
+    grid.innerHTML=h;
+    var o='';
+    cands.forEach(function(w){ o+='<span class="order">'+w+'</span>'; });
+    orders.innerHTML=o;
+    wordbar.textContent=picked.map(function(i){ return board[i]; }).join(' ');
+    hSolved.textContent=solved;
+  }
+  function runOut(){
+    ended=true; clearInterval(timer);
+    headline.textContent='沙漏见了底，还剩半截没拼完的字母';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true; clearInterval(timer);
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-717')===-1){ arr.push('FRAG-717'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function tap(i){
+    if(ended) return;
+    if(picked.length && picked[picked.length-1]===i){ picked.pop(); paint(); msg.textContent=''; return; }
+    if(picked.length && picked.indexOf(i)>=0){ msg.textContent='同一个字母不能连用两次。'; return; }
+    if(picked.length){
+      var last=picked[picked.length-1];
+      var d=Math.abs(Math.floor(last/N)-Math.floor(i/N))+Math.abs(last%N-i%N);
+      if(d!==1){ picked=[i]; paint(); msg.textContent='只能连相邻的字母，从头开始。'; return; }
+    }
+    picked.push(i); paint();
+    var word=picked.map(function(k){ return board[k]; }).join('');
+    if(cands.indexOf(word)>=0){
+      solved++; picked=[];
+      if(solved>=GOAL){ msg.textContent='「'+word+'」拼成了。'; paint(); finish(); return; }
+      msg.textContent='「'+word+'」拼成了，墙上又换了一批新词。';
+      deal();
+    } else if(word.length>=5){
+      picked=[]; paint(); msg.textContent='五个字母都没对上，重来。';
+    }
+  }
+  grid.addEventListener('click', function(ev){
+    var g=ev.target.closest('.glyph[data-i]');
+    if(g) tap(Number(g.getAttribute('data-i')));
+  });
+  function start(){
+    gen++; clearInterval(timer);
+    solved=0; ended=false; ticks=0;
+    msg.textContent='先看墙上的三个词，再到格子里找它们的字母。';
+    deal();
+    hTime.textContent=SECONDS;
+    var my=gen;
+    timer=setInterval(function(){
+      if(my!==gen||ended) return;
+      ticks++;
+      var left=Math.max(0, SECONDS-Math.floor(ticks/4));
+      hTime.textContent=left;
+      if(left<=0) runOut();
+    }, 250);
+  }
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='拼完的词会被收进墙里，墙越拼越薄';
+    start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>

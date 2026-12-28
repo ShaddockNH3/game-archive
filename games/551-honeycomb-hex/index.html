@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="蜂巢连线">
+<meta name="ga:tagline" content="六只邻居的蜂巢里，你要把左边和右边缝在一起，对手却想先接通上下。">
+<meta name="ga:category" content="puzzle">
+<title>蜂巢连线 · 档案 551</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#15110e;color:#f6ead2;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffc857;text-decoration:none}
+.badge{color:#86735a}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#b8a586;margin:0 0 10px}
+.lead b{color:#ffd98a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd98a;min-height:20px;margin-bottom:10px}
+.boardwrap{width:min(100%,330px);margin:0 auto;padding:10px 4px;border-radius:14px;background:#231c14;border:1px solid #43362a}
+.row{display:flex;gap:5px;margin-bottom:5px}
+.cell{width:52px;height:46px;flex:0 0 52px;clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%);border:0;padding:0;background:#3a3024;color:#b8a586;font-size:15px;font-weight:700;cursor:pointer;line-height:1}
+.cell:hover:not(.p):not(.a){background:#4b3e2d}
+.cell.p{background:#d9482f;color:#fff3e6}
+.cell.a{background:#3f7ec2;color:#eaf5ff}
+.cell.winP{background:#ff8a6b}
+.cell.winA{background:#8fc3ff}
+.legend{display:flex;gap:10px;font-size:12px;color:#a8967a;margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#241d15;border:1px solid #43362a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffc857}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b8a586;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd98a;border:1px dashed #43362a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #43362a;background:#2c241a;color:#f6ead2;text-decoration:none;cursor:pointer}
+.acts button{background:#c9862b;border-color:#e6a84a;color:#1d1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.551 / HONEYCOMB-HEX</span></div>
+  <h1>蜂巢连线</h1>
+  <p class="lead">5×5 六边形蜂巢。你执<b>红</b>先手，目标是把<b>左边缘与右边缘</b>用红格连成一条；对手执蓝，想把<b>上边缘与下边缘</b>连成一条。已连成的线路会变亮，双方轮流落子，不能提子。</p>
+  <div id="status">轮到你（红）· 点任意空格落子</div>
+  <div class="boardwrap" id="board"></div>
+  <div class="legend"><span><i style="background:#d9482f"></i>你：左 ↔ 右</span><span><i style="background:#3f7ec2"></i>对手：上 ↕ 下</span></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 551 · 异常已确认</div>
+    <h2 id="ovTitle">两缘接通，蜂巢归档</h2>
+    <p id="ovText">红格从左边缘一路连到了右边缘，蓝格在蜂巢里绕来绕去也没能接通上下。</p>
+    <span class="frag">FRAG-551 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,TOT=N*N;
+  var NB=[];
+  for(var i=0;i<TOT;i++){
+    var r=Math.floor(i/N),c=i%N;
+    var list=[[r,c-1],[r,c+1],[r-1,c],[r-1,c+1],[r+1,c-1],[r+1,c]];
+    NB.push(list.filter(function(p){return p[0]>=0&&p[0]<N&&p[1]>=0&&p[1]<N}).map(function(p){return p[0]*N+p[1]}));
+  }
+  var bd,turn,over,winSet;
+  function $(id){return document.getElementById(id)}
+  function init(){
+    bd=[];for(var i=0;i<TOT;i++)bd.push('');
+    turn='P';over=false;winSet={};
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（红）· 点任意空格落子';
+    render();
+  }
+  var LEFT=[0,5,10,15,20],RIGHT=[4,9,14,19,24],TOP=[0,1,2,3,4],BOT=[20,21,22,23,24];
+  function connectedPath(side,source,target){
+    var seen={},prev={},q=[],i;
+    for(i=0;i<source.length;i++){if(bd[source[i]]===side){seen[source[i]]=1;prev[source[i]]=-1;q.push(source[i])}}
+    while(q.length){
+      var cur=q.shift();
+      if(target.indexOf(cur)>=0){
+        var path=[],x=cur;while(x!==-1){path.push(x);x=prev[x]}
+        return path;
+      }
+      var nbs=NB[cur];
+      for(i=0;i<nbs.length;i++){var nb=nbs[i];if(!seen[nb]&&bd[nb]===side){seen[nb]=1;prev[nb]=cur;q.push(nb)}}
+    }
+    return null;
+  }
+  function winPath(side){
+    return side==='P'?connectedPath('P',LEFT,RIGHT):connectedPath('A',TOP,BOT);
+  }
+  function minCost(side){
+    // 0-1 最短路：己方格代价 0，空格 1，敌格不可入
+    var dist=[],done=[];
+    for(var i=0;i<TOT;i++){dist.push(1e9);done.push(false)}
+    var starts=side==='P'?LEFT:TOP,goals=side==='P'?RIGHT:BOT;
+    for(i=0;i<starts.length;i++){
+      var s=starts[i],v=bd[s]===side?0:(bd[s]===''?1:1e9);
+      if(v<dist[s])dist[s]=v;
+    }
+    for(var k=0;k<TOT;k++){
+      var u=-1,best=1e9;
+      for(i=0;i<TOT;i++)if(!done[i]&&dist[i]<best){best=dist[i];u=i}
+      if(u<0)break;
+      done[u]=true;
+      var nbs=NB[u];
+      for(i=0;i<nbs.length;i++){
+        var nb=nbs[i];
+        if(bd[nb]!==''&&bd[nb]!==side)continue;
+        var w=bd[nb]===side?0:1;
+        if(dist[u]+w<dist[nb])dist[nb]=dist[u]+w;
+      }
+    }
+    var ans=1e9;for(i=0;i<goals.length;i++)if(dist[goals[i]]<ans)ans=dist[goals[i]];
+    return ans;
+  }
+  function render(){
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++){
+      var row=document.createElement('div');row.className='row';row.style.paddingLeft=(r*15)+'px';
+      for(var c=0;c<N;c++){
+        var idx=r*N+c,el=document.createElement('button');el.type='button';
+        el.className='cell'+(bd[idx]==='P'?' p':bd[idx]==='A'?' a':'')+((winSet[idx]==='P')?' winP':(winSet[idx]==='A')?' winA':'');
+        el.textContent=bd[idx]==='P'?'●':bd[idx]==='A'?'●':'';
+        if(bd[idx]==='P')el.style.color='#fff3e6';
+        if(bd[idx]==='A')el.style.color='#eaf5ff';
+        el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'格');
+        el.onclick=(function(ii){return function(){tap(ii)}})(idx);
+        row.appendChild(el);
+      }
+      b.appendChild(row);
+    }
+  }
+  function tap(idx){
+    if(over||turn!=='P'||bd[idx])return;
+    bd[idx]='P';
+    var p=winPath('P');
+    if(p){winSet={};for(var i=0;i<p.length;i++)winSet[p[i]]='P';return end(true)}
+    if(bd.indexOf('')<0)return end(false);
+    turn='A';render();$('status').textContent='对手正在找路……';
+    setTimeout(aiTurn,240);
+  }
+  function aiTurn(){
+    if(over)return;
+    var best=-1,bs=-1e9;
+    for(var i=0;i<TOT;i++){
+      if(bd[i])continue;
+      bd[i]='A';
+      var ca=minCost('A');
+      var s;
+      if(ca===0){s=1e6}
+      else{
+        var cp=minCost('P');
+        s=-(ca*3)-cp*1.6;
+        var r=Math.floor(i/N),c=i%N;
+        s+=-(Math.abs(r-2)+Math.abs(c-2))*0.05;
+      }
+      bd[i]='';
+      if(s>bs){bs=s;best=i}
+    }
+    bd[best]='A';
+    var p=winPath('A');
+    if(p){winSet={};for(var k=0;k<p.length;k++)winSet[p[k]]='A';return end(false)}
+    if(bd.indexOf('')<0)return end(false);
+    turn='P';render();$('status').textContent='轮到你（红）· 点任意空格落子';
+  }
+  function end(win){
+    over=true;render();
+    $('ovTitle').textContent=win?'两缘接通，蜂巢归档':'蓝线先接通了上下';
+    $('ovText').textContent=win?'红格从左边缘一路连到了右边缘，蓝格在蜂巢里绕来绕去也没能接通上下。':'蓝格先从上边缘连到了下边缘。你的红线还差一格，那一格已经被占了。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-551')===-1)arr.push('FRAG-551');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

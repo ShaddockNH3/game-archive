@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="两色调色盘">
+<meta name="ga:tagline" content="墙上只留一个色块，你得猜出是哪两种颜料搅在一起的。">
+<meta name="ga:category" content="puzzle">
+<title>两色调色盘 · 档案 721</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#e8e5dd;color:#23211c;font-family:"Arial","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 85% 12%,rgba(255,180,90,.22),rgba(255,180,90,0) 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#767066;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8a8478;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:2px}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#615c52}
+.stage{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+.swatch{flex:1;border-radius:14px;border:1px solid #c8c2b4;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;min-height:108px;position:relative;color:#fff;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.swatch b{position:absolute;left:10px;top:8px;font-size:11px;letter-spacing:1px}
+#targetBox{background:#dcd8cc}
+#mixBox{background:#f6f4ee;color:#6b665c;text-shadow:none;align-items:flex-start;justify-content:flex-start}
+.slots{display:flex;gap:8px;margin-bottom:12px}
+.slot{flex:1;height:56px;border-radius:12px;border:2px dashed #bdb6a6;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8c8577;background:#f6f4ee}
+.slot.full{border-style:solid;border-color:rgba(0,0,0,.15)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#f6f4ee;border:1px solid #c8c2b4;border-radius:20px;padding:4px 12px}
+.pill b{color:#a8571a}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 15%;min-width:52px;height:62px;border-radius:14px;border:1px solid rgba(0,0,0,.16);cursor:pointer;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.chip:active{transform:scale(.95)}
+.chip.picked{outline:3px solid #23211c;outline-offset:2px}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#a8571a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#f6f4ee;border:1px solid #c8c2b4;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8a8478}
+.card h2{margin:12px 0 8px;font-size:20px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#615c52}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #b3ac9c;color:#7a6a4a}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #c8c2b4;background:#e8e5dd;color:#23211c;text-decoration:none;cursor:pointer}
+.acts button{background:#23211c;color:#f6f4ee;border-color:#23211c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.721 / PALETTE-MIX</div>
+<main>
+<h1>两色调色盘</h1>
+<p class="tip">右上角的色块是别人调好的颜色。从下面五种颜料里挑两种，等量搅在一起——调出来的颜色跟目标色够接近就算成功，换下一个目标。一共 4 个目标、8 次调配机会，用完还没调齐就失败。</p>
+<div class="hud">
+  <span class="pill">目标 <b id="hRound">1</b>/4</span>
+  <span class="pill">剩余调配 <b id="hMix">8</b> 次</span>
+</div>
+<div class="stage">
+  <div class="swatch" id="targetBox"><b>目标色</b></div>
+  <div class="swatch" id="mixBox"><b>上一次调出</b><span id="mixText">还没开始</span></div>
+</div>
+<div class="slots">
+  <div class="slot" id="slotA">第一种</div>
+  <div class="slot" id="slotB">第二种</div>
+</div>
+<div class="chips" id="chips"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 721 · 异常已确认</div>
+    <h2>四种颜色都调齐了，画布上还空着第五块</h2>
+    <p>你记得自己只调了四次。那块空白的颜色说明写着「红 + 红」，可盘子里根本没有两支红颜料。</p>
+    <span class="frag">FRAG-721 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=[
+    {n:'红',rgb:[224,62,62],css:'#e03e3e'},
+    {n:'黄',rgb:[242,196,61],css:'#f2c43d'},
+    {n:'蓝',rgb:[58,111,240],css:'#3a6ff0'},
+    {n:'白',rgb:[244,241,234],css:'#f4f1ea'},
+    {n:'黑',rgb:[34,32,30],css:'#22201e'}
+  ];
+  var GOAL=4, MIXES=8, NEAR=30;
+  var targets, round, left, pickA, pickB, ended;
+  var targetBox=document.getElementById('targetBox');
+  var mixBox=document.getElementById('mixBox');
+  var mixText=document.getElementById('mixText');
+  var slotA=document.getElementById('slotA');
+  var slotB=document.getElementById('slotB');
+  var chips=document.getElementById('chips');
+  var hRound=document.getElementById('hRound');
+  var hMix=document.getElementById('hMix');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function css(rgb){ return 'rgb('+rgb[0]+','+rgb[1]+','+rgb[2]+')'; }
+  function blend(a,b){
+    return [Math.round((a[0]+b[0])/2), Math.round((a[1]+b[1])/2), Math.round((a[2]+b[2])/2)];
+  }
+  function dist(a,b){
+    var d0=a[0]-b[0], d1=a[1]-b[1], d2=a[2]-b[2];
+    return Math.sqrt(d0*d0+d1*d1+d2*d2);
+  }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function start(){
+    var pairs=[];
+    for(var i=0;i<BASE.length;i++) for(var j=i+1;j<BASE.length;j++) pairs.push({a:i,b:j});
+    shuffle(pairs);
+    targets=pairs.slice(0,GOAL).map(function(p){ return {a:p.a,b:p.b,rgb:blend(BASE[p.a].rgb,BASE[p.b].rgb)}; });
+    round=0; left=MIXES; pickA=-1; pickB=-1; ended=false;
+    mixText.textContent='还没开始';
+    mixBox.style.background='#f6f4ee';
+    msg.textContent='挑两种颜料，看看能不能调出目标色。';
+    render();
+  }
+  function render(){
+    var cur=targets[Math.min(round,GOAL-1)];
+    targetBox.style.background=css(cur.rgb);
+    targetBox.style.color = dist(cur.rgb,[255,255,255])<120 ? '#1c1a16' : '#ffffff';
+    slotA.textContent = pickA>=0 ? BASE[pickA].n : '第一种';
+    slotA.className = 'slot'+(pickA>=0?' full':'');
+    slotA.style.background = pickA>=0 ? BASE[pickA].css : '#f6f4ee';
+    slotA.style.color = pickA>=0 ? '#fff' : '#8c8577';
+    slotB.textContent = pickB>=0 ? BASE[pickB].n : '第二种';
+    slotB.className = 'slot'+(pickB>=0?' full':'');
+    slotB.style.background = pickB>=0 ? BASE[pickB].css : '#f6f4ee';
+    slotB.style.color = pickB>=0 ? '#fff' : '#8c8577';
+    var h='';
+    for(var k=0;k<BASE.length;k++){
+      var on = k===pickA || k===pickB;
+      h+='<div class="chip'+(on?' picked':'')+'" data-k="'+k+'" style="background:'+BASE[k].css+';color:'+(k===3?'#23211c':'#fff')+'">'+BASE[k].n+'</div>';
+    }
+    chips.innerHTML=h;
+    hRound.textContent=Math.min(round+1,GOAL);
+    hMix.textContent=left;
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', cur=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(cur)) cur=[];
+      if(cur.indexOf('FRAG-721')===-1){ cur.push('FRAG-721'); localStorage.setItem(key,JSON.stringify(cur)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function lose(){
+    ended=true;
+    headline.textContent='颜料用完了，目标色还挂在墙上';
+    overlay.classList.add('on');
+  }
+  function doMix(){
+    if(ended||pickA<0||pickB<0||pickA===pickB) return;
+    var cur=targets[round];
+    if(!cur) return;
+    var rgb=blend(BASE[pickA].rgb, BASE[pickB].rgb);
+    left--;
+    mixBox.style.background=css(rgb);
+    mixBox.style.color = dist(rgb,[255,255,255])<120 ? '#1c1a16' : '#ffffff';
+    mixText.textContent='第 '+(MIXES-left)+' 次：'+BASE[pickA].n+' + '+BASE[pickB].n;
+    if(dist(rgb,cur.rgb)<=NEAR){
+      round++;
+      msg.textContent='颜色对上了！';
+      pickA=-1; pickB=-1;
+      if(round>=GOAL){ render(); finish(); return; }
+      render();
+    } else {
+      msg.textContent='差得还挺远，再想想是哪两种。';
+      pickA=-1; pickB=-1;
+      render();
+      if(left<=0) lose();
+    }
+  }
+  chips.addEventListener('click', function(ev){
+    if(ended) return;
+    var c=ev.target.closest('.chip[data-k]');
+    if(!c) return;
+    var k=Number(c.getAttribute('data-k'));
+    if(pickA<0){ pickA=k; render(); return; }
+    if(k===pickA){ pickA=-1; render(); return; }
+    pickB=k; render(); doMix();
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='四种颜色都调齐了，画布上还空着第五块';
+    start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="配方台">
+<meta name="ga:tagline" content="火加水会冒出蒸汽，蒸汽再碰到什么，配方本上没写。">
+<meta name="ga:category" content="puzzle">
+<title>配方台 · 档案 601</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f6efe0;color:#3a2a1c;font-family:"Songti SC","STSong",serif;min-height:100vh;background-image:linear-gradient(180deg,#f6efe0,#efe2c8)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#e7d6b6;border-bottom:2px solid #b08b58}
+.back{color:#4c3217;text-decoration:none}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#836743;text-align:right;word-break:break-all}
+.wrap{width:min(100%,560px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:5px;color:#5a3c1a}
+.lead{font-size:13px;line-height:1.75;color:#6d5638;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#fffaf0;border:1px solid #c9ad7c;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#a3541c;font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.cauldron{background:#fffaf0;border:2px solid #b08b58;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
+.slots{display:flex;justify-content:center;gap:10px;margin-bottom:8px}
+.slot{width:84px;height:56px;border:2px dashed #b08b58;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#5a3c1a;background:#f6ecd8}
+.slot.full{border-style:solid;background:#ead9b8;font-weight:700}
+.plus{font-size:22px;color:#b08b58;align-self:center}
+.hint{font-size:12px;color:#8a6f4c;min-height:18px}
+.inv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.item{background:#fffaf0;border:1px solid #c9ad7c;border-radius:6px;padding:6px 2px;text-align:center;cursor:pointer;user-select:none}
+.item:active{transform:scale(.96)}
+.item b{display:block;font-size:15px;color:#5a3c1a}
+.item small{font-size:11px;color:#a3541c;font-family:ui-monospace,Menlo,monospace}
+.item.new{border-color:#3f7d3a;background:#eaf5e2}
+.item.locked{opacity:.28;cursor:default}
+.shake{animation:sh .3s ease}
+@keyframes sh{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#3f7d3a;text-align:center}
+#msg.bad{color:#b0301c}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#a3541c;color:#fff6e6;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf4e4;color:#33220f;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #a3541c}
+.cno{font-size:10px;letter-spacing:2px;color:#a3541c;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#6d5638;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #a3541c;color:#a3541c;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#33220f;color:#fbf4e4}
+.acts button{background:transparent;border:1px solid #33220f;color:#33220f}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.601 / RECIPE-FORGE</span>
+</header>
+<main class="wrap">
+  <h1>配方台</h1>
+  <p class="lead">从下面点两样材料放进坩埚，火候一到就自动出结果。12 次机会内，把蒸汽、沙、泥、岩、玻璃、陶这六样都试出来。配不出来的组合也会耗掉一次机会。</p>
+  <div class="hud">
+    <span>已发现 <b id="disc">0</b>/6</span>
+    <span>剩余机会 <b id="chance">12</b></span>
+  </div>
+  <div class="cauldron" id="caul">
+    <div class="slots"><div class="slot" id="s0">?</div><div class="plus">＋</div><div class="slot" id="s1">?</div></div>
+    <div class="hint" id="hint">点选两样材料</div>
+  </div>
+  <div class="inv" id="inv"></div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">洗锅重来</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 601 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-601 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var NAMES=['火','水','土','风','蒸汽','沙','泥','岩','玻璃','陶'];
+  var BASE=4,TARGETS=[4,5,6,7,8,9];
+  var RECIPES={'0-1':4,'2-3':5,'1-2':6,'0-2':7,'0-5':8,'6-7':9};
+  var TOTAL_CHANCE=12;
+  var st={inv:[99,99,99,99,0,0,0,0,0,0],found:[false,false,false,false,false,false,false,false,false,false],slot:[],chance:TOTAL_CHANCE,over:false,busy:false,disc:0};
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var h='';
+    for(var i=0;i<NAMES.length;i++){
+      var base=i<BASE;
+      var has=base||st.inv[i]>0;
+      var isNew=st.found[i]&&i>=BASE&&i<10&&st.found[i];
+      h+='<div class="item'+(isNew?' new':'')+(!has?' locked':'')+'" data-i="'+i+'"><b>'+NAMES[i]+'</b><small>'+(base?'∞':(st.found[i]?'×'+st.inv[i]:'??'))+'</small></div>';
+    }
+    $('inv').innerHTML=h;
+    $('disc').textContent=st.disc;
+    $('chance').textContent=st.chance;
+    for(var k=0;k<2;k++){
+      var el=$('s'+k),v=st.slot[k];
+      el.textContent=(v===undefined)?'?':NAMES[v];
+      el.className='slot'+(v!==undefined?' full':'');
+    }
+    $('hint').textContent=st.slot.length===0?'点选两样材料':(st.slot.length===1?'再点一样':'正在反应…');
+  }
+  function add(i){
+    if(st.over||st.busy)return;
+    if(st.slot.length>=2)return;
+    if(i>=BASE&&st.inv[i]<=0){ $('msg').className='bad'; $('msg').textContent='这一样已经用完了，得先再配出来。'; return; }
+    st.slot.push(i);
+    if(i>=BASE)st.inv[i]--;
+    draw();
+    if(st.slot.length===2){ st.busy=true; setTimeout(resolve,380); }
+  }
+  function resolve(){
+    var a=st.slot[0],b=st.slot[1];
+    var key=Math.min(a,b)+'-'+Math.max(a,b);
+    var out=RECIPES[key];
+    st.slot=[]; st.busy=false; st.chance--;
+    if(out!==undefined){
+      st.inv[out]++;
+      var isNew=!st.found[out];
+      st.found[out]=true;
+      if(isNew&&TARGETS.indexOf(out)>=0)st.disc++;
+      $('msg').className='';
+      $('msg').textContent=NAMES[a]+' ＋ '+NAMES[b]+' → '+NAMES[out]+'。'+(isNew?'新配方！':'又配出一份。');
+    } else {
+      $('msg').className='bad';
+      $('msg').textContent=NAMES[a]+' ＋ '+NAMES[b]+'，什么都没剩下。';
+    }
+    draw();
+    if(st.disc>=6){
+      st.over=true;draw();
+      finish('六张配方全部试出，剩 '+st.chance+' 次机会。','配方本最后一页，六行字都是你的笔迹。可你分明记得，这本书是空白的。');
+      return;
+    }
+    if(st.chance<=0){
+      st.over=true;draw();
+      $('msg').className='bad';
+      $('msg').textContent='机会用完了，只试出 '+st.disc+' 样。';
+      $('restart').classList.add('on');
+    }
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-601')<0){ a.push('FRAG-601'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('inv').addEventListener('click',function(e){
+    var el=e.target.closest('.item'); if(!el)return;
+    add(+el.getAttribute('data-i'));
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+})();
+</script>
+</body>
+</html>

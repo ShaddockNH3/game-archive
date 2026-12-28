@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="双面棋局">
+<meta name="ga:tagline" content="每落一子，周围的棋子都会改口。六路棋盘上，没有谁是真正站得稳的。">
+<meta name="ga:category" content="puzzle">
+<title>双面棋局 · 档案 532</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0f1512;color:#e9f1e6;font-family:Georgia,"Songti SC","STSong",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#8fd18a;text-decoration:none}
+.badge{color:#5d7563}
+h1{margin:18px 0 6px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9db39f;margin:0 0 10px}
+.lead b{color:#c7f0b8}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#b9e8a4;min-height:20px;margin-bottom:10px}
+.score{display:flex;gap:12px;align-items:center;font-family:ui-monospace,monospace;font-size:13px;margin-bottom:8px}
+.pill{padding:4px 10px;border-radius:20px;background:#1a2a20;border:1px solid #2f4a38}
+.pill.black{color:#a9c5b2}.pill.white{color:#f2efd6}
+#board{width:min(100%,396px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#0c2a1c;padding:8px;border-radius:10px;border:1px solid #2f5a3e}
+.cell{aspect-ratio:1;border-radius:50%;background:#1d3d2c;border:1px solid #2c5a40;padding:0;cursor:pointer;position:relative}
+.cell.b{background:radial-gradient(circle at 35% 30%,#4c5a58,#121816 65%);border-color:#4a5a55}
+.cell.w{background:radial-gradient(circle at 35% 30%,#fffdf0,#d9d2ac 65%);border-color:#f6f0d0}
+.cell.hint::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#7fe07c;opacity:.75}
+.cell.hint:hover::after{opacity:1;transform:scale(1.25)}
+.cell.dead{opacity:.55}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#132019;border:1px solid #35604a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#7fc98a}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a7bfa9;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#c7f0b8;border:1px dashed #35604a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #35604a;background:#1a2c21;color:#e9f1e6;text-decoration:none;cursor:pointer}
+.acts button{background:#3f7a4f;border-color:#5c9e6a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.532 / FLIPPER-REVERSI</span></div>
+  <h1>双面棋局</h1>
+  <p class="lead">6×6 棋盘。你执<b>黑</b>先手，只能在能夹住对方棋子的位置落子；被夹住的棋子会当场翻面归你。双方都无子可下时，棋子多的一方胜。</p>
+  <div id="status">轮到你（黑）· 点闪烁的空位</div>
+  <div class="score"><span class="pill black" id="sBlack">黑 2</span><span class="pill white" id="sWhite">白 2</span><span id="sPass"></span></div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 532 · 异常已确认</div>
+    <h2 id="ovTitle">棋面翻转，黑白归档</h2>
+    <p id="ovText">当最后一步落定，整块棋盘已经分不清哪一面朝上过。</p>
+    <span class="frag">FRAG-532 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,D=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  var bd,turn,over,passed;
+  function $(id){return document.getElementById(id)}
+  function init(){
+    bd=[];for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push('');bd.push(row)}
+    bd[2][2]='w';bd[2][3]='b';bd[3][2]='b';bd[3][3]='w';
+    turn='b';over=false;passed=0;$('overlay').classList.remove('on');
+    render();$('status').textContent='轮到你（黑）· 点闪烁的空位';
+  }
+  function inB(r,c){return r>=0&&r<N&&c>=0&&c<N}
+  function flips(r,c,p){
+    if(bd[r][c])return [];
+    var out=[],q=D.length;
+    for(q=0;q<D.length;q++){
+      var dr=D[q][0],dc=D[q][1],y=r+dr,x=c+dc,line=[];
+      while(inB(y,x)&&bd[y][x]&&bd[y][x]!==p){line.push([y,x]);y+=dr;x+=dc}
+      if(line.length&&inB(y,x)&&bd[y][x]===p)out=out.concat(line);
+    }
+    return out;
+  }
+  function legal(p){
+    var a=[];for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(flips(r,c,p).length)a.push([r,c]);return a;
+  }
+  function count(p){var n=0;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(bd[r][c]===p)n++;return n}
+  function render(){
+    var b=$('board');b.innerHTML='';
+    var hints={},lm=legal(turn);
+    if(turn==='b'&&!over)for(var i=0;i<lm.length;i++)hints[lm[i][0]+','+lm[i][1]]=1;
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var el=document.createElement('button');el.type='button';
+      el.className='cell'+(bd[r][c]?' '+bd[r][c]:'')+(hints[r+','+c]?' hint':'');
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){hit(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+    $('sBlack').textContent='黑 '+count('b');
+    $('sWhite').textContent='白 '+count('w');
+  }
+  function hit(r,c){
+    if(over||turn!=='b')return;
+    var f=flips(r,c,'b');if(!f.length)return;
+    bd[r][c]='b';for(var i=0;i<f.length;i++)bd[f[i][0]][f[i][1]]='b';
+    passed=0;turn='w';render();$('status').textContent='对手（白）正在盘算……';
+    setTimeout(aiTurn,260);
+  }
+  function aiTurn(){
+    if(over)return;
+    var lm=legal('w');
+    if(!lm.length){
+      passed++;
+      if(passed>=2)return settle();
+      turn='b';render();$('status').textContent='白方无子可下，仍轮到你（黑）';
+      return;
+    }
+    var best=lm[0],bs=-1e9;
+    for(var i=0;i<lm.length;i++){
+      var r=lm[i][0],c=lm[i][1],f=flips(r,c,'w');
+      var s=f.length*10;
+      // 角位与边位更稳
+      if((r===0||r===N-1)&&(c===0||c===N-1))s+=12;
+      else if(r===0||r===N-1||c===0||c===N-1)s+=5;
+      // 尽量少给黑棋可乘之机
+      bd[r][c]='w';var ff=f.slice();
+      for(var k=0;k<f.length;k++)bd[f[k][0]][f[k][1]]='w';
+      s-=legal('b').length*1.2;
+      bd[r][c]='';for(k=0;k<ff.length;k++)bd[ff[k][0]][ff[k][1]]='w';
+      // 还原被翻子原来颜色：重新计算更稳妥
+      for(k=0;k<ff.length;k++)bd[ff[k][0]][ff[k][1]]='b';
+      if(s>bs){bs=s;best=lm[i]}
+    }
+    var rr=best[0],cc=best[1],fl=flips(rr,cc,'w');
+    // 修正颜色（上面试探时已还原为 b，这里重新翻成 w）
+    bd[rr][cc]='w';for(var m=0;m<fl.length;m++)bd[fl[m][0]][fl[m][1]]='w';
+    passed=0;
+    if(!legal('b').length){
+      var wl=legal('w');
+      if(!wl.length)return settle();
+      render();$('status').textContent='你无子可下，白方继续……';
+      setTimeout(aiTurn,420);return;
+    }
+    turn='b';render();$('status').textContent='轮到你（黑）· 点闪烁的空位';
+  }
+  function settle(){
+    over=true;render();
+    var b=count('b'),w=count('w');
+    var win=b>w;
+    $('ovTitle').textContent=win?'黑棋占优，棋面归档':'白棋翻盘，棋面封存';
+    $('ovText').textContent='终局：黑 '+b+' 对白 '+w+'。'+(win?'整块棋盘最后都朝向了你这边。':'对手把大部分棋子翻到了自己那一面。');
+    finish();
+  }
+  function finish(){
+    var a=[];try{a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){a=[]}
+    if(!Array.isArray(a))a=[];
+    if(a.indexOf('FRAG-532')<0)a.push('FRAG-532');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

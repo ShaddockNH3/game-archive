@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换了座位 · 档案 452</title>
+<meta name="ga:title" content="换了座位">
+<meta name="ga:tagline" content="灯灭了半秒，再亮时有两位乘客悄悄对调了座位，你得把他们都指出来。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(600px 400px at 50% 0%,#2a3446,#141b28 70%,#0b1019);color:#e9eef7;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#94a5bd;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7c8da6}
+main{width:min(100%,370px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.18em;color:#ffd48a}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#94a5bd}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#94a5bd;margin-bottom:10px}
+.car{position:relative;border-radius:18px;background:linear-gradient(#1f2a3d,#172133 70%);border:1px solid #2f3e57;padding:16px 12px;box-shadow:inset 0 0 34px rgba(0,0,0,.45);margin-bottom:6px;overflow:hidden}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative;z-index:1}
+.seat{aspect-ratio:1/1;border-radius:14px;border:1px solid #3a4c68;background:linear-gradient(#26344c,#1b2638);font-size:38px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s,transform .1s}
+.seat:active{transform:scale(.96)}
+.seat.sel{box-shadow:0 0 0 3px #ffd48a,0 0 18px rgba(255,212,138,.35)}
+.seat.ok{background:#1a3a2a;border-color:#6fce93;box-shadow:0 0 0 3px rgba(111,206,147,.4)}
+.seat.no{background:#3b1f24;border-color:#e0707a;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.curtain{position:absolute;inset:0;z-index:3;background:#06090f;display:flex;align-items:center;justify-content:center;color:#4a5a72;font-size:13px;letter-spacing:.4em;opacity:0;pointer-events:none;transition:opacity .16s}
+.curtain.on{opacity:.98}
+.say{min-height:22px;margin:8px 0 0;font-size:13.5px;color:#ffd48a}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #2f3e57;border-radius:12px;font-size:13px;line-height:1.7;color:#b6c5da}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #2f3e57;background:#1a2538;color:#ffd48a;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#141d2d;border:1px solid #2f3e57;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7c8da6;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffd48a}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#94a5bd}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #2f3e57;color:#ffd48a;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #2f3e57;background:#1a2538;color:#e9eef7;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffd48a;color:#2a1c04;border-color:#ffd48a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.452 / SWAPPED-SEATS</div>
+<main>
+  <h1>换了座位</h1>
+  <p class="sub">末班车厢里六位乘客坐成两排，只亮 2.6 秒。熄灯再亮时，其中两位悄悄对调了座位。依次点出换了位置的那两位。四轮里认对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 站</span><span id="score">认对 0</span></div>
+  <div class="car">
+    <div class="seats" id="seats"></div>
+    <div class="curtain" id="curtain">熄 灯</div>
+  </div>
+  <div class="say" id="say">记住谁坐在哪儿。</div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 452 · 异常已确认</div>
+    <h2>你认出了那两位换了座的人</h2>
+    <p>这节车厢在车辆段的报废名单上躺了六年。可每晚末班车时间，六张座椅上都会留下新鲜的体温——排列顺序，和你指出的那两位一模一样。</p>
+    <span class="frag">FRAG-452 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var POOL=['🐻','🐰','🦊','🐼','🐨','🐯','🐸','🐷'], N=6, ROUNDS=4, NEED=3, SHOW=2600, DARK=650;
+  var seatsEl=document.getElementById('seats'), curtain=document.getElementById('curtain'), say=document.getElementById('say'), stage=document.getElementById('stage'),
+      scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, before=[], after=[], swapped=[], sel=[], seats=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-452')<0){ s.push('FRAG-452'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function render(arr, clickable){
+    seatsEl.innerHTML=''; seats=[];
+    arr.forEach(function(e,i){
+      var b=document.createElement('button'); b.type='button'; b.className='seat'; b.textContent=e;
+      if(clickable) b.addEventListener('click',function(){ tap(i,b); });
+      seatsEl.appendChild(b); seats.push(b);
+    });
+  }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; phase='show'; sel=[]; curtain.classList.remove('on');
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 站'; scoreEl.textContent='认对 '+score;
+    before=shuffle(POOL).slice(0,N);
+    render(before,false);
+    say.textContent='记住谁坐在哪儿。';
+    later(SHOW,function(){
+      curtain.classList.add('on');
+      later(DARK,function(){
+        var a=Math.floor(Math.random()*N), b=Math.floor(Math.random()*N);
+        while(b===a) b=Math.floor(Math.random()*N);
+        swapped=[a,b];
+        after=before.slice(); var tmp=after[a]; after[a]=after[b]; after[b]=tmp;
+        // find where the swapped passengers now sit (by animal identity)
+        var whoA=before[a], whoB=before[b];
+        swapped=[after.indexOf(whoA), after.indexOf(whoB)];
+        render(after,true);
+        curtain.classList.remove('on');
+        phase='pick';
+        say.textContent='有两位换了座位。依次点出他们（现在的位置）。';
+      });
+    });
+  }
+  function tap(i,btn){
+    if(phase!=='pick'||over) return;
+    if(sel.indexOf(i)>=0){ btn.classList.remove('sel'); sel=sel.filter(function(k){ return k!==i; }); return; }
+    sel.push(i); btn.classList.add('sel');
+    if(sel.length<2) return;
+    phase='done';
+    var ok = (sel[0]===swapped[0] && sel[1]===swapped[1]) || (sel[0]===swapped[1] && sel[1]===swapped[0]);
+    seats[swapped[0]].classList.add('ok'); seats[swapped[1]].classList.add('ok');
+    sel.forEach(function(k){ seats[k].classList.remove('sel'); });
+    if(ok){ score++; say.textContent='对，换座位的就是他们俩。'; }
+    else{
+      sel.forEach(function(k){ if(swapped.indexOf(k)<0) seats[k].classList.add('no'); });
+      say.textContent='换座位的是亮绿边的两位：'+after[swapped[0]]+' 和 '+after[swapped[1]]+'。';
+    }
+    scoreEl.textContent='认对 '+score;
+    later(1700,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四站里只认对 '+score+' 站（至少 '+NEED+' 站）。车厢又熄了灯，这次没人再坐回去。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; sel=[]; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    curtain.classList.remove('on');
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

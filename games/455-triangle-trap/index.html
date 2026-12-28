@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形陷阱 · 档案 455</title>
+<meta name="ga:title" content="三角形陷阱">
+<meta name="ga:tagline" content="数的时候别只数小的，大三角形都是拿好几个小块拼出来的。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:#f4f1ea;color:#1f2a33;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#5a6a7a;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7c8b9a}
+main{width:min(100%,360px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.16em;color:#12374f}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#5a6a7a}
+.hud{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,Menlo,monospace;color:#5a6a7a;margin-bottom:10px}
+#hearts{color:#e0564a;letter-spacing:.2em;font-size:15px}
+.fig{width:100%;border-radius:16px;background:#fff;border:1px solid #d9d3c4;box-shadow:0 12px 24px rgba(40,60,80,.12);margin-bottom:10px;padding:6px}
+.fig svg{display:block;width:100%;height:auto}
+.fig line{stroke:#1d3a52;stroke-width:4;stroke-linecap:round}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#12374f}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{height:60px;border-radius:12px;border:1px solid #c9d3dc;background:#fff;color:#12374f;font:800 24px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 4px 0 #c9d3dc}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #c9d3dc}
+.opt.ok{background:#d9f2df;border-color:#3f9e5a;box-shadow:0 4px 0 #3f9e5a}
+.opt.no{background:#f8dad3;border-color:#d9695a;box-shadow:0 4px 0 #d9695a}
+.opt:disabled{cursor:default;transform:none}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #b9c6d2;border-radius:12px;font-size:13px;line-height:1.7;color:#3d5468;background:#fff}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #12374f;background:#12374f;color:#fff;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7c8b9a;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#12374f}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#5a6a7a}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #c9d3dc;color:#12374f;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;background:#f1f5f8}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #c9d3dc;background:#f1f5f8;color:#12374f;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#12374f;color:#fff;border-color:#12374f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.455 / TRIANGLE-TRAP</div>
+<main>
+  <h1>三角形陷阱</h1>
+  <p class="sub">图里一共藏着多少个三角形？大的也算、拼起来的也算。三道题全部算完，但只有三次机会，答错一次少一次。</p>
+  <div class="hud"><span id="stage">第 1 / 3 题</span><span id="hearts">♥♥♥</span></div>
+  <div class="fig"><svg id="fig" viewBox="0 0 300 260" aria-label="三角形图形"></svg></div>
+  <div class="say" id="say">图里一共有多少个三角形？</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 455 · 异常已确认</div>
+    <h2>你数到了最后一个三角形</h2>
+    <p>这三张图印在一本旧数学竞赛辅导书的最后一页，页码被撕掉了。你算完最后一题，书脊里滑出一小片纸，上面用铅笔写着第四张图，和你的草稿纸上一模一样。</p>
+    <span class="frag">FRAG-455 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PUZ=[
+    {segs:[[[150,30],[40,230]],[[40,230],[260,230]],[[260,230],[150,30]],[[150,30],[150,230]]], ans:3},
+    {segs:[[[150,30],[30,230]],[[30,230],[270,230]],[[270,230],[150,30]],[[150,30],[150,230]],[[30,230],[210,130]]], ans:8},
+    {segs:[[[150,24],[30,238]],[[30,238],[270,238]],[[270,238],[150,24]],[[150,24],[150,238]],[[30,238],[210,131]],[[270,238],[90,131]]], ans:16}
+  ];
+  var LIVES=3;
+  var fig=document.getElementById('fig'), say=document.getElementById('say'), opts=document.getElementById('opts'), stage=document.getElementById('stage'),
+      hearts=document.getElementById('hearts'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, lives=LIVES, list=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-455')<0){ s.push('FRAG-455'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function drawHearts(){ hearts.textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(LIVES-Math.max(lives,0)); }
+  function roundStart(){
+    if(rnd>=PUZ.length){ finish(); return; }
+    var p=PUZ[rnd]; rnd++; phase='ask';
+    stage.textContent='第 '+rnd+' / '+PUZ.length+' 题'; drawHearts();
+    var h='';
+    p.segs.forEach(function(s){ h+='<line x1="'+s[0][0]+'" y1="'+s[0][1]+'" x2="'+s[1][0]+'" y2="'+s[1][1]+'"/>'; });
+    fig.innerHTML=h;
+    say.textContent='图里一共有多少个三角形？';
+    var cands=[p.ans], v;
+    while(cands.length<4){ v=p.ans+Math.floor(Math.random()*7)-3; if(v>1&&cands.indexOf(v)<0) cands.push(v); }
+    list=shuffle(cands);
+    opts.innerHTML='';
+    list.forEach(function(n){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=n;
+      b.addEventListener('click',function(){ choose(n,b,p.ans); });
+      opts.appendChild(b);
+    });
+  }
+  function choose(n,btn,ans){
+    if(phase!=='ask'||over) return;
+    phase='done';
+    Array.prototype.forEach.call(opts.children,function(b,i){ b.disabled=true; if(list[i]===ans) b.classList.add('ok'); });
+    if(n===ans){ say.textContent='对，一共 '+ans+' 个（小的和拼起来的都算）。'; }
+    else{
+      btn.classList.remove('ok'); btn.classList.add('no');
+      lives--; drawHearts();
+      say.textContent='其实是 '+ans+' 个（小的和拼起来的都算）。';
+    }
+    if(lives<=0){ later(400,function(){ failTxt.textContent='三次机会用完了。你算到了第 '+rnd+' 题，答案一共是 '+ans+' 个。'; fail.classList.add('on'); }); return; }
+    later(1600,roundStart);
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; lives=LIVES; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    drawHearts(); roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

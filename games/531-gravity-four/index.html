@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="重力四子">
+<meta name="ga:tagline" content="棋子只会往下掉，可每一步都像被什么东西从底下推了一把。">
+<meta name="ga:category" content="puzzle">
+<title>重力四子 · 档案 531</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0d1220;color:#e7ecf7;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#6fd0ff;text-decoration:none}
+.badge{color:#5b6a8a}
+h1{margin:18px 0 6px;font-size:29px;letter-spacing:.14em;font-weight:800}
+.lead{font-size:13px;line-height:1.7;color:#95a3c2;margin:0 0 12px}
+.lead b{color:#ffd166}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd166;min-height:20px;margin-bottom:10px}
+.board{width:min(100%,376px);margin:0 auto;background:#14203a;border:2px solid #2b4270;border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;box-shadow:inset 0 8px 24px rgba(0,0,0,.5)}
+.col{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;cursor:pointer;border-radius:8px;padding:0;border:0;background:transparent}
+.col:hover .slot.top{background:#23385e}
+.slot{aspect-ratio:1;border-radius:50%;background:#0a1020;box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+.slot.r{background:radial-gradient(circle at 35% 30%,#ff8a7a,#d92d3a 60%,#8d1622)}
+.slot.y{background:radial-gradient(circle at 35% 30%,#ffe58a,#e8ac1c 60%,#946408)}
+.slot.win{outline:3px solid #fff;outline-offset:-3px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#111a2e;border:1px solid #2b4270;border-radius:14px;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#6fd0ff}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9fb0d0;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd166;border:1px dashed #3c5a92;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2b4270;background:#17233d;color:#e7ecf7;text-decoration:none;cursor:pointer}
+.acts button{background:#2f6fd6;border-color:#4c8bf0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.531 / GRAVITY-FOUR</span></div>
+  <h1>重力四子</h1>
+  <p class="lead">点一列，棋子就落到该列最低处。你执<b>红</b>先手，与程序轮流落子，先让四枚同色棋子横、竖、斜连成一线者胜。</p>
+  <div id="status">轮到你（红）· 点任意一列</div>
+  <div class="board" id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 531 · 异常已确认</div>
+    <h2 id="ovTitle">四子落地，重力归档</h2>
+    <p id="ovText">四枚红子稳稳落在同一行，像什么都没发生过。</p>
+    <span class="frag">FRAG-531 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var R=6,C=7,EMPTY=0,RED=1,YEL=2;
+  var grid,turn,over,won;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    grid=[];for(var r=0;r<R;r++){var row=[];for(var c=0;c<C;c++)row.push(EMPTY);grid.push(row)}
+    turn=RED;over=false;won=null;$('status').textContent='轮到你（红）· 点任意一列';
+    $('overlay').classList.remove('on');paint();
+  }
+  function paint(){
+    var bd=$('board');bd.innerHTML='';
+    for(var c=0;c<C;c++){
+      var col=document.createElement('button');col.type='button';col.className='col';
+      col.setAttribute('aria-label','第'+(c+1)+'列');
+      for(var r=0;r<R;r++){
+        var s=document.createElement('div');
+        s.className='slot'+(grid[r][c]===RED?' r':grid[r][c]===YEL?' y':'')+(r===0?' top':'');
+        if(won){for(var k=0;k<won.length;k++)if(won[k][0]===r&&won[k][1]===c)s.className+=' win'}
+        col.appendChild(s);
+      }
+      col.onclick=(function(cc){return function(){drop(cc)}})(c);
+      bd.appendChild(col);
+    }
+  }
+  function low(c){for(var r=R-1;r>=0;r--)if(grid[r][c]===EMPTY)return r;return -1}
+  function cellsOf(p,r,c){
+    var out=[[r,c]],D=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dr=D[d][0],dc=D[d][1],line=[[r,c]],y=r+dr,x=c+dc;
+      while(y>=0&&y<R&&x>=0&&x<C&&grid[y][x]===p){line.push([y,x]);y+=dr;x+=dc}
+      y=r-dr;x=c-dc;
+      while(y>=0&&y<R&&x>=0&&x<C&&grid[y][x]===p){line.unshift([y,x]);y-=dr;x-=dc}
+      if(line.length>=4)return line;
+    }
+    return null;
+  }
+  function drop(c){
+    if(over||turn!==RED)return;
+    var r=low(c);if(r<0)return;
+    grid[r][c]=RED;
+    var w=cellsOf(RED,r,c);
+    if(w){won=w;paint();return end(true,'红棋连成四子。重力没有偏袒任何人，只是你算得更早。')}
+    if(full()){paint();return end(false,'棋盘填满了，谁也没能连成四子。和局。')}
+    turn=YEL;paint();$('status').textContent='对手（黄）正在思考……';
+    setTimeout(aiTurn,220);
+  }
+  function full(){for(var r=0;r<R;r++)for(var c=0;c<C;c++)if(grid[r][c]===EMPTY)return false;return true}
+  function validCols(){var a=[];for(var c=0;c<C;c++)if(low(c)>=0)a.push(c);return a}
+  function place(c,p){var r=low(c);grid[r][c]=p;return r}
+  function unplace(c){for(var r=0;r<R;r++)if(grid[r][c]!==EMPTY){grid[r][c]=EMPTY;return}}
+  function scoreWindow(a,b,c,d,p){
+    var vals=[a,b,c,d],mine=0,opp=0;
+    for(var i=0;i<4;i++){if(vals[i]===p)mine++;else if(vals[i]!==EMPTY)opp++}
+    if(mine&&opp)return 0;
+    if(mine===4)return 100000;
+    if(mine===3)return 120;
+    if(mine===2)return 14;
+    if(mine===1)return 1;
+    return 0;
+  }
+  function evalBoard(p){
+    var total=0,r,c;
+    for(r=0;r<R;r++)for(c=0;c<C;c++){
+      if(c+3<C)total+=scoreWindow(grid[r][c],grid[r][c+1],grid[r][c+2],grid[r][c+3],p);
+      if(r+3<R)total+=scoreWindow(grid[r][c],grid[r+1][c],grid[r+2][c],grid[r+3][c],p);
+      if(r+3<R&&c+3<C)total+=scoreWindow(grid[r][c],grid[r+1][c+1],grid[r+2][c+2],grid[r+3][c+3],p);
+      if(r+3<R&&c-3>=0)total+=scoreWindow(grid[r][c],grid[r+1][c-1],grid[r+2][c-2],grid[r+3][c-3],p);
+    }
+    for(r=0;r<R;r++)if(grid[r][3]===p)total+=6;
+    return total;
+  }
+  function negamax(depth,alpha,beta,p){
+    var cols=validCols(),i;
+    for(i=0;i<cols.length;i++){var r=place(cols[i],p);if(cellsOf(p,r,cols[i])){unplace(cols[i]);return 10000+depth}unplace(cols[i])}
+    if(depth===0||!cols.length)return evalBoard(p)-evalBoard(p===RED?YEL:RED);
+    var best=-1e9;
+    for(i=0;i<cols.length;i++){
+      var rr=place(cols[i],p);
+      var v=-negamax(depth-1,-beta,-alpha,p===RED?YEL:RED);
+      unplace(cols[i]);
+      if(v>best)best=v;
+      if(best>alpha)alpha=best;
+      if(alpha>=beta)break;
+    }
+    return best;
+  }
+  function pickAI(){
+    var cols=validCols(),best=cols[0],bs=-1e9;
+    for(var i=0;i<cols.length;i++){
+      var r=place(cols[i],YEL);
+      var v=cellsOf(YEL,r,cols[i])?50000:-negamax(3,-1e9,1e9,RED);
+      unplace(cols[i]);
+      v+=(3-Math.abs(cols[i]-3))*0.5;
+      if(v>bs){bs=v;best=cols[i]}
+    }
+    return best;
+  }
+  function aiTurn(){
+    if(over)return;
+    var c=pickAI(),r=place(c,YEL);
+    var w=cellsOf(YEL,r,c);
+    if(w){won=w;paint();return end(false,'黄棋先连成四子。它每一步都落在你刚才犹豫过的地方。')}
+    if(full()){paint();return end(false,'棋盘填满了，谁也没能连成四子。和局。')}
+    turn=RED;paint();$('status').textContent='轮到你（红）· 点任意一列';
+  }
+  function end(win,msg){
+    over=true;
+    $('ovTitle').textContent=win?'四子落地，重力归档':'这一局被重力压住了';
+    $('ovText').textContent=msg;
+    finish();
+  }
+  function finish(){
+    var list=[];try{list=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){list=[]}
+    if(!Array.isArray(list))list=[];
+    if(list.indexOf('FRAG-531')===-1)list.push('FRAG-531');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(list))}catch(e){}
+    var ov=document.getElementById('overlay');if(ov)ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="火柴算式：只许挪一根">
+<meta name="ga:tagline" content="数学老师说这题只有一种移法，可火柴盒里每次都少一根。">
+<meta name="ga:category" content="puzzle">
+<title>火柴算式：只许挪一根 · 档案 917</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#20342c;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.08) 0 10px,transparent 10px 20px);color:#f4ead2;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffd98a;text-decoration:none;background:#182921;border:1px solid #4f7566;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#9dbcae;font-family:ui-monospace,monospace;background:#182921;border:1px solid #4f7566;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.05em;color:#ffd98a}
+.desc{font-size:12.5px;line-height:1.75;color:#c4d6cb;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#c4d6cb}
+.hud b{color:#ffd98a}
+.board{background:#17261f;border:1px solid #4f7566;border-radius:8px;padding:5px;box-shadow:0 5px 0 #0e1914}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:4px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #ffd98a;background:transparent;color:#ffd98a;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffb86b;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#182921;color:#f4ead2;border:1px solid #4f7566;border-radius:8px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffd98a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c4d6cb;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffd98a;color:#182921;padding:4px 9px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f4ead2;border:1px solid #4f7566;border-radius:6px;padding:8px 12px}
+.acts button{background:#ffd98a;color:#182921;border-color:#ffd98a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.917 / match-equation</span>
+<main>
+<h1>火柴算式：只许挪一根</h1>
+<p class="desc">点一根亮着的火柴把它拿起来，再点一个空着的灰色位置放下去，让算式成立。只有一次机会：放下后如果算错，火柴会自动回到原位。连续解对 3 题过关，卡住了可以按「换一题」。</p>
+<div class="hud"><span>第 <b id="rd">1</b> / 3 题</span><span>已解对 <b id="wn">0</b></span></div>
+<div class="board"><canvas id="cv" width="340" height="300"></canvas></div>
+<div class="row"><button id="skip">换一题</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">点一根火柴拿起来。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 917 · 异常已确认</div>
+<h2>三题都解开了，火柴盒里剩的火柴从没变过</h2>
+<p>你把挪动的火柴一根根摆回盒子。数了三遍，还是少一根——和昨天、和上一节课，一模一样地少着。</p>
+<span class="frag">FRAG-917 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=300;
+var rdEl=document.getElementById('rd'),wnEl=document.getElementById('wn'),msgEl=document.getElementById('msg');
+var DIG=[63,62,91,79,102,109,125,7,127,111];
+var V2D={};for(var i=0;i<10;i++)V2D[DIG[i]]=i;
+// bit order: a,b,c,d,e,f,g
+var POS=[[56,120],[160,120],[262,120]];
+var SL=[['H',20,0],['V',38,17],['V',38,53],['H',20,72],['V',2,53],['V',2,17],['H',20,36]];
+var HL=17;
+var masks,opType,picked,round,wins,state,flash,flashCol,waitT;
+function slotXY(p,s){var o=POS[p],q=SL[s];return {x:o[0]+q[1],y:o[1]+q[2],h:q[0]==='H'};}
+function evalMasks(ms){
+  var ds=[V2D[ms[0]],V2D[ms[1]],V2D[ms[2]]];
+  if(ds[0]===undefined||ds[1]===undefined||ds[2]===undefined)return false;
+  return opType==='+'?ds[0]+ds[1]===ds[2]:ds[0]-ds[1]===ds[2];
+}
+function hasSolution(ms,op){
+  for(var p=0;p<3;p++)for(var s=0;s<7;s++){
+    if(!(ms[p]&(1<<s)))continue;
+    for(var q=0;q<3;q++)for(var t=0;t<7;t++){
+      if(q===p&&t===s)continue;
+      if(ms[q]&(1<<t))continue;
+      var m2=[ms[0],ms[1],ms[2]];
+      m2[p]&=~(1<<s);m2[q]|=(1<<t);
+      var saveOp=opType;opType=op;
+      var ok=evalMasks(m2);opType=saveOp;
+      if(ok)return true;
+    }
+  }
+  return false;
+}
+function gen(){
+  for(var tries=0;tries<600;tries++){
+    var op=Math.random()<0.6?'+':'-';
+    var a=Math.floor(Math.random()*10),b=Math.floor(Math.random()*10);
+    var res=op==='+'?a+b:a-b;
+    var c=Math.floor(Math.random()*10);
+    if(c===res)continue;
+    var ms=[DIG[a],DIG[b],DIG[c]];
+    if(hasSolution(ms,op)){
+      masks=ms;opType=op;picked=null;return;
+    }
+  }
+  masks=[DIG[2],DIG[3],DIG[5]];opType='+';
+  // 2+3=5 is true; fallback ensure a valid puzzle instead:
+  masks=[DIG[6],DIG[4],DIG[3]];opType='+'; // 6+4=3 wrong; 6-4=2 (move match from + ...) not solvable by digit move? keep trying below
+  for(var a2=0;a2<10;a2++)for(var b2=0;b2<10;b2++)for(var c2=0;c2<10;c2++){
+    var m3=[DIG[a2],DIG[b2],DIG[c2]];
+    if(!hasSolution(m3,'+'))continue;
+    var t2=[m3[0],m3[1],m3[2]];var so=opType;opType='+';if(evalMasks(t2)){opType=so;continue;}opType=so;
+    masks=m3;opType='+';picked=null;return;
+  }
+}
+function reset(){round=1;wins=0;state='play';flash=0;waitT=0;gen();msgEl.textContent='点一根火柴拿起来。';upd();}
+function upd(){rdEl.textContent=Math.min(3,round);wnEl.textContent=wins;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function hit(p){
+  var best=null,bd=20;
+  for(var d=0;d<3;d++)for(var s=0;s<7;s++){
+    var c=slotXY(d,s),dist=Math.hypot(p.x-c.x,p.y-c.y);
+    if(dist<bd){bd=dist;best={d:d,s:s};}
+  }
+  return best;
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='play')return;
+  var p=ptr(e),h=hit(p);
+  if(!h){msgEl.textContent='点在火柴上。';return;}
+  var lit=!!(masks[h.d]&(1<<h.s));
+  if(!picked){
+    if(!lit){msgEl.textContent='这里是空的，先拿一根亮着的火柴。';return;}
+    picked=h;masks[h.d]&=~(1<<h.s);
+    msgEl.textContent='拿起来了。现在点一个灰色空位放下。';
+  }else{
+    if(lit){msgEl.textContent='这里已经有火柴了。';return;}
+    masks[h.d]|=(1<<h.s);
+    if(h.d===picked.d&&h.s===picked.s){picked=null;msgEl.textContent='放回原位了。';return;}
+    if(evalMasks(masks)){
+      // success
+      wins++;flash=1;flashCol='#3fae6a';picked=null;state='wait';waitT=performance.now();
+      msgEl.textContent='算式成立了！';
+      upd();
+      if(wins>=3){state='won';setTimeout(finish,420);}
+    }else{
+      // revert
+      masks[h.d]&=~(1<<h.s);
+      var pk=picked;picked=null;flash=1;flashCol='#f87171';
+      // put back after a blink? immediate revert
+      masks[pk.d]|=(1<<pk.s);
+      msgEl.textContent='这样不成立，火柴回到原位了。再想想。';
+    }
+  }
+});
+document.getElementById('skip').addEventListener('click',function(){
+  if(state!=='play')return;
+  gen();msgEl.textContent='换了一题。点一根火柴拿起来。';
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-917')<0)a.push('FRAG-917');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function match(x,y,horiz,len,col,head){
+  g.save();g.translate(x,y);if(!horiz)g.rotate(Math.PI/2);
+  g.lineCap='round';
+  g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.moveTo(-len+4,0);g.lineTo(len-6,0);g.stroke();
+  g.fillStyle=head||'#d9483b';g.beginPath();g.arc(len-4,0,5.2,0,6.3);g.fill();
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(len-5.5,-1.8,1.6,0,6.3);g.fill();
+  g.restore();
+}
+function loop(now){
+  if(flash>0)flash=Math.max(0,flash-0.035);
+  if(state==='wait'&&now-waitT>750){
+    round++;
+    if(wins<3){gen();state='play';msgEl.textContent='下一题。点一根火柴拿起来。';upd();}
+  }
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#1b2c24';g.fillRect(0,0,W,H);
+  // table grain
+  g.strokeStyle='rgba(255,255,255,.04)';g.lineWidth=1;
+  for(var y=10;y<H;y+=20){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  // digits
+  for(var d=0;d<3;d++){
+    for(var s=0;s<7;s++){
+      var c=slotXY(d,s),lit=!!(masks[d]&(1<<s));
+      if(lit){
+        var isPicked=false;
+        if(picked&&picked.d===d&&picked.s===s)isPicked=true;
+        match(c.x,c.y,c.h,HL,'#f2e2b8','#e05a3a');
+      }else{
+        // empty slot dot/guide
+        g.save();g.globalAlpha=0.35;
+        match(c.x,c.y,c.h,HL,'#3a5246','rgba(0,0,0,0)');
+        g.restore();
+      }
+      if(picked&&picked.d===d&&picked.s===s&&!lit){
+        g.beginPath();g.arc(c.x,c.y,6,0,6.3);g.fillStyle='rgba(255,217,138,.4)';g.fill();
+      }
+    }
+  }
+  // operator
+  if(opType==='+'){
+    match(124,156,true,13,'#f2e2b8','#e05a3a');
+    match(124,156,false,13,'#f2e2b8','#e05a3a');
+  }else{
+    match(124,156,true,13,'#f2e2b8','#e05a3a');
+  }
+  // equals
+  match(224,149,true,13,'#f2e2b8','#e05a3a');
+  match(224,163,true,13,'#f2e2b8','#e05a3a');
+  // picked match floating in hand
+  if(picked){
+    match(W/2,H-34,true,HL,'#fff3c4','#e05a3a');
+    g.fillStyle='rgba(255,217,138,.7)';g.font='11px ui-monospace,monospace';g.textAlign='center';
+    g.fillText('手里握着 1 根 —— 点灰色空位放下',W/2,H-58);
+  }
+  // hint bar
+  g.fillStyle='#9dbcae';g.font='12px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('只许挪动 1 根火柴',12,24);
+  if(flash>0){g.fillStyle=flashCol==='#3fae6a'?'rgba(63,174,106,'+(flash*.28)+')':'rgba(248,113,113,'+(flash*.22)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

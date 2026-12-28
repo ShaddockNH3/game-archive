@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="潮汐船闸">
+<meta name="ga:tagline" content="潮水每 3 秒涨落一次，闸室水位却纹丝不动。船底擦到门槛的声音，比潮声轻得多。">
+<meta name="ga:category" content="mystery">
+<title>潮汐船闸 · 档案 301</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#07141b;color:#e2f0f0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#12303c,#07141b 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#86a8b3;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#52727e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#ffd98a;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6bfc5}
+.rule b{color:#ffd98a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c2d6d8;margin-bottom:6px}
+.hud b{color:#ffd98a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe3c0;margin-bottom:7px}
+#msg.warn{color:#ffa084}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #21414d;background:#08161d;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+#gate{margin-top:11px;width:100%;min-height:58px;border:0;border-radius:12px;background:linear-gradient(#ffe08a,#cf9a2c);color:#2a1c02;font:800 20px/1 "PingFang SC",sans-serif;letter-spacing:.4em;cursor:pointer;box-shadow:0 5px 0 #81600f}
+#gate:active{transform:translateY(3px);box-shadow:0 2px 0 #81600f}
+#gate:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e2029;border:1px solid #234855;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#638794}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd98a}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9d2d7}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4b7f86;border-radius:4px;color:#9fe3c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #234855;background:#15303a;color:#e2f0f0;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd98a;border-color:#ffd98a;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.301 / tide-lock</span>
+<main>
+  <h1>潮汐船闸</h1>
+  <p class="rule">海面随潮汐上下摆动，闸室水位不动。等海面落到闸室水位的<b>绿带内</b>再点「开闸」，船就能平着进闸。擦到门槛会刮漏船底，漏满三艘就得从头再来。</p>
+  <div class="hud"><span>船 <b id="shipNo">1</b>/4</span><span>船体完好 <b id="hull">3</b>/3</span><span>海面 <b id="seaY">—</b></span><span>闸室 <b id="lockY">—</b></span></div>
+  <div id="msg">第一艘：闸室水位 192，绿带 ±14。看海面什么时候落进去。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <button id="gate" type="button">开 闸</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 301 · 异常已确认</div>
+    <h2>四艘船，一艘没刮。</h2>
+    <p>最后一艘进闸时，你顺手看了一眼潮汐表：今天的潮，每 3 秒一个来回。表是新的，墨迹没干。</p>
+    <p>闸室墙上却刻着一行旧字：「海会动，闸不会。等它的人，会。」</p>
+    <span class="frag">FRAG-301 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var MID = 250, AMP = 62, WALLX = 232, WALLW = 16, BASIN = 384;
+  var ROUNDS = [
+    { yLock: 192, w: 14, T: 3.4, dir: 1 },
+    { yLock: 306, w: 12, T: 3.0, dir: 1 },
+    { yLock: 196, w: 10, T: 2.6, dir: -1 },
+    { yLock: 304, w: 9, T: 2.3, dir: 1 }
+  ];
+  var rd = 0, hull = 3, t = 0, phase = 'wait', shipX = 104, passT = 0, done = false;
+  var shake = 0, glow = 0, flock, gateBtn = $('gate'), msgEl = $('msg');
+  var last = 0, tt = 0;
+
+  function cur() { return ROUNDS[rd]; }
+  function seaY() { return MID - cur().dir * AMP * Math.cos(2 * Math.PI * t / cur().T); }
+  function say(s, warn) { msgEl.textContent = s; msgEl.className = warn ? 'warn' : ''; }
+
+  function tryGate() {
+    if (phase !== 'wait' || done) return;
+    var yl = seaY(), yk = cur().yLock, diff = yl - yk;
+    if (Math.abs(diff) <= cur().w) {
+      phase = 'pass'; passT = 0; glow = 1;
+      gateBtn.disabled = true;
+      say('闸门开了。海面 ' + Math.round(yl) + ' 与闸室 ' + yk + ' 齐平，船平着滑了进去。');
+    } else {
+      hull--; $('hull').textContent = hull; shake = 1;
+      say('船底刮到门槛！海面 ' + Math.round(yl) + '，闸室 ' + yk + '，差了 ' + Math.abs(Math.round(diff)) + ' px（只允许 ±' + cur().w + '）。', true);
+      if (hull <= 0) {
+        phase = 'sink'; passT = 0;
+        setTimeout(function () {
+          rd = 0; hull = 3; $('hull').textContent = 3; t = 0; shipX = 104; phase = 'wait';
+          $('shipNo').textContent = 1;
+          say('三艘船的船底都漏了。码头换了新船，从第一艘重新来。');
+        }, 1300);
+      }
+    }
+  }
+
+  function update(dt) {
+    t += dt; tt += dt;
+    if (phase === 'pass') {
+      passT += dt;
+      var p = Math.min(1, passT / 1.0);
+      shipX = 104 + (292 - 104) * (p * p * (3 - 2 * p));
+      if (p >= 1) {
+        phase = 'wait'; shipX = 104; gateBtn.disabled = false; glow = 0;
+        if (rd >= ROUNDS.length - 1) { say('最后一艘船也进闸了。'); finish(); return; }
+        rd++; $('shipNo').textContent = rd + 1;
+        var r = cur();
+        say('第 ' + (rd + 1) + ' 艘：闸室水位 ' + r.yLock + '，绿带 ±' + r.w + '，潮水更快了。');
+      }
+    } else if (phase === 'sink') {
+      passT += dt;
+      shipX += 14 * dt * (passT > 0.5 ? 0 : 1);
+      shipX += 0;
+    }
+    if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
+    if (glow > 0 && phase !== 'pass') glow = Math.max(0, glow - dt * 2);
+  }
+
+  function drawShip(x, y) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = '#c94a3c';
+    c.beginPath(); c.moveTo(-32, -10); c.lineTo(34, -10); c.lineTo(26, 9); c.lineTo(-26, 9); c.closePath(); c.fill();
+    c.fillStyle = '#f4e6cf'; c.fillRect(-12, -26, 24, 16);
+    c.fillStyle = '#3f6f8a'; c.fillRect(-8, -22, 6, 6); c.fillRect(2, -22, 6, 6);
+    c.fillStyle = '#7a2a22'; c.fillRect(-32, -10, 66, 3);
+    c.restore();
+  }
+
+  function draw() {
+    var r = cur(), yl = phase === 'sink' ? Math.max(seaY(), r.yLock) : seaY(), yLock = r.yLock;
+    c.clearRect(0, 0, W, H);
+    var sky = c.createLinearGradient(0, 0, 0, MID);
+    sky.addColorStop(0, '#0b1f2b'); sky.addColorStop(.7, '#1e4050'); sky.addColorStop(1, '#4a6a70');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // moon
+    c.fillStyle = 'rgba(255,236,190,.85)'; c.beginPath(); c.arc(286, 56, 17, 0, 6.3); c.fill();
+    c.fillStyle = '#122b37'; c.beginPath(); c.arc(278, 50, 15, 0, 6.3); c.fill();
+    // sea water (left)
+    var seaGrad = c.createLinearGradient(0, 180, 0, H);
+    seaGrad.addColorStop(0, '#2e7d96'); seaGrad.addColorStop(1, '#0b2a3a');
+    c.save();
+    if (shake > 0) c.translate((Math.random() - .5) * 8 * shake, 0);
+    c.fillStyle = seaGrad;
+    c.beginPath(); c.moveTo(0, yl);
+    for (var x = 0; x <= WALLX; x += 6) c.lineTo(x, yl + Math.sin(x * 0.07 + tt * 2.4) * 2.6);
+    c.lineTo(WALLX, H); c.lineTo(0, H); c.closePath(); c.fill();
+    // lock chamber water (right, fixed)
+    var lkGrad = c.createLinearGradient(0, yLock, 0, H);
+    lkGrad.addColorStop(0, '#236a84'); lkGrad.addColorStop(1, '#081f2c');
+    c.fillStyle = lkGrad;
+    c.beginPath(); c.moveTo(WALLX + WALLW, yLock);
+    for (var x2 = WALLX + WALLW; x2 <= W; x2 += 6) c.lineTo(x2, yLock + Math.sin(x2 * 0.09 + tt * 1.6) * 2);
+    c.lineTo(W, H); c.lineTo(WALLX + WALLW, H); c.closePath(); c.fill();
+    // wall
+    c.fillStyle = '#34474f'; c.fillRect(WALLX, 100, WALLW, H - 100);
+    c.fillStyle = '#4a626c'; c.fillRect(WALLX, 100, 4, H - 100);
+    // gate window
+    var gy1 = yLock - r.w - 12, gy2 = yLock + r.w + 12;
+    c.fillStyle = (Math.abs(yl - yLock) <= r.w) ? 'rgba(140,240,180,.85)' : 'rgba(140,240,180,.35)';
+    c.fillRect(WALLX + 3, gy1, WALLW - 6, gy2 - gy1);
+    c.fillStyle = '#0d2029'; c.fillRect(WALLX + 6, gy1 + 3, WALLW - 12, gy2 - gy1 - 6);
+    // level band lines
+    c.strokeStyle = 'rgba(140,240,180,.6)'; c.setLineDash([6, 5]); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(0, yLock - r.w); c.lineTo(WALLX, yLock - r.w); c.moveTo(0, yLock + r.w); c.lineTo(WALLX, yLock + r.w); c.stroke();
+    c.setLineDash([]);
+    // lock level line across chamber
+    c.strokeStyle = 'rgba(255,217,138,.6)'; c.beginPath(); c.moveTo(WALLX + WALLW, yLock); c.lineTo(W, yLock); c.stroke();
+    // sea surface glow line
+    c.strokeStyle = 'rgba(190,240,255,.75)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, yl); c.lineTo(WALLX, yl); c.stroke();
+    // ship
+    var sy = phase === 'pass' || phase === 'sink' ? Math.min(yl, yLock) + 10 : yl + 10;
+    if (phase === 'pass') {
+      var p = Math.min(1, passT / 1.0);
+      sy = (yl + 10) * (1 - p) + (yLock + 10) * p;
+    }
+    drawShip(shipX, sy + Math.sin(tt * 2.1) * 1.6);
+    c.restore();
+    // gauge
+    c.fillStyle = 'rgba(8,22,29,.7)'; c.fillRect(8, 160, 52, 182);
+    c.strokeStyle = 'rgba(134,168,179,.4)'; c.strokeRect(8, 160, 52, 182);
+    c.fillStyle = 'rgba(134,168,179,.75)'; c.font = '9px ui-monospace,Menlo,monospace';
+    for (var g = 0; g <= 6; g++) {
+      var yy = 170 + g * 28;
+      c.fillRect(56, yy, 6, 1);
+      c.fillText(String(190 + g * 25), 12, yy + 3);
+    }
+    c.fillStyle = '#ffd98a'; c.fillRect(60, yLock - 1, W - 60 - 280, 2);
+    c.fillRect(42, yLock - 1, 16, 2);
+    c.fillStyle = '#9fe3c0';
+    c.fillRect(42, Math.max(163, Math.min(338, yl)) - 3, 16, 6);
+    if (glow > 0) { c.fillStyle = 'rgba(255,220,140,' + glow * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+    // labels
+    c.fillStyle = 'rgba(190,240,255,.7)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('海面 ' + Math.round(yl), 14, 152);
+    c.fillStyle = 'rgba(255,217,138,.85)';
+    c.fillText('闸室 ' + yLock + ' ±' + r.w, W - 96, yLock - 8);
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts;
+    update(dt);
+    $('seaY').textContent = Math.round(phase === 'pass' ? cur().yLock : seaY());
+    $('lockY').textContent = cur().yLock;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done'; gateBtn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-301') < 0) { a.push('FRAG-301'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  gateBtn.addEventListener('click', tryGate);
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); tryGate(); } });
+  $('again').addEventListener('click', function () { location.reload(); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="镜面配对">
+<meta name="ga:tagline" content="中间那道缝是一面镜子，两边的色块得先照成同一种颜色，才肯一起消失。">
+<meta name="ga:category" content="puzzle">
+<title>镜面配对 · 档案 738</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0d1626;color:#dbe8f7;font-family:"Optima","PingFang SC","Segoe UI",sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 50%,rgba(110,160,255,.15),transparent 62%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7f9bc2;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6f8cb3;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#a9c8ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9bb2d0}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12px}
+.gem{background:#152441;border:1px solid #27406e;border-radius:20px;padding:4px 12px;color:#b6c9e6}
+.gem b{color:#a9c8ff}
+.mirror{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:12px;background:#111d33;border:1px solid #21375c;border-radius:14px}
+.mirror::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:0;border-left:2px dashed rgba(169,200,255,.45)}
+.tile{aspect-ratio:1;border-radius:7px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);transition:transform .12s,opacity .15s}
+.tile:active{transform:scale(.92)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #21375c}
+.tile.void:active{transform:none}
+.tile.flash{animation:shim .3s}
+@keyframes shim{50%{filter:brightness(2)}}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#152441;border:1px solid #2b4675;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7f9bc2}
+.card h2{margin:12px 0 8px;font-size:20px;color:#a9c8ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#9bb2d0}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #3d639c;color:#cfe2ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #2b4675;background:#1b3159;color:#dbe8f7;text-decoration:none;cursor:pointer}
+.acts button{background:#a9c8ff;color:#0d1e3c;border-color:#a9c8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.738 / MIRROR-MATCH</div>
+<main>
+<h1>镜面配对</h1>
+<p class="tip">6×6 色块，中间竖缝是镜面：每格都对应另一侧同一行、左右对称的那一格。点一格——若镜像格和它同色，两块一起消失；若异色，它会被镜里的颜色同化；若镜像格已空，它自己消失。10 次操作内消掉 14 块即通关。</p>
+<div class="hud">
+  <span class="gem">已消 <b id="hGone">0</b>/14 块</span>
+  <span class="gem">剩余操作 <b id="hMove">10</b> 次</span>
+</div>
+<div class="mirror" id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 738 · 异常已确认</div>
+    <h2>镜子里那一半，总是比你先消失</h2>
+    <p>你消掉十四块，缝的另一边空得更早。伸手去摸，玻璃是热的，像刚有人从里面把手抽走。</p>
+    <span class="frag">FRAG-738 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff7d87','#6fc7ff','#ffd46b','#8be08f'];
+  var N=6, GOAL=14, MOVES=10;
+  var board, gone, moves, ended;
+  var grid=document.getElementById('grid');
+  var hGone=document.getElementById('hGone');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    gone=0; moves=MOVES; ended=false;
+    msg.textContent='先找已经同色的镜像对，异色的点一下会被同化。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+    }
+    grid.innerHTML=h;
+    hGone.textContent=gone;
+    hMove.textContent=moves;
+  }
+  function mirrorOf(i){ return Math.floor(i/N)*N + (N-1-(i%N)); }
+  function tap(i){
+    if(ended||board[i]<0) return;
+    var m=mirrorOf(i);
+    moves--;
+    if(board[m]<0){
+      board[i]=-1; gone++;
+      msg.textContent='镜子里那格已经空了，它自己也跟着消失。';
+    } else if(board[m]===board[i]){
+      board[i]=-1; board[m]=-1; gone+=2;
+      msg.textContent='两边一模一样的颜色，成对消失。';
+    } else {
+      board[i]=board[m];
+      msg.textContent='它照了照镜子，被同化成了镜像格的颜色。';
+    }
+    paint();
+    if(gone>=GOAL){ finish(); return; }
+    if(moves<=0){ fail(); }
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='操作用完，镜面两侧还没对上';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', list=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-738')<0){ list.push('FRAG-738'); localStorage.setItem(key,JSON.stringify(list)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='镜子里那一半，总是比你先消失';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

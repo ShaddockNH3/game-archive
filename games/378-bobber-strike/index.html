@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮标沉了 · 档案 378</title>
+<meta name="ga:title" content="浮标沉了">
+<meta name="ga:tagline" content="浮标轻轻点一下，那是它在试探。真沉下去的时候，你只有半秒多一点的工夫。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#07161a;color:#e3f7f2;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#7fe3c8;text-decoration:none;font-size:13px;background:rgba(8,24,28,.9);padding:6px 10px;border:1px solid #1a3d42;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#3f6b70;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#86b3ae;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#86b3ae;margin-bottom:8px}
+.hud b{color:#7fe3c8}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #1a3d42;background:#061316}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.strike{display:block;width:100%;margin-top:12px;padding:19px;border-radius:13px;border:1px solid #7fe3c8;background:#7fe3c8;color:#04231e;font-size:20px;font-weight:700;letter-spacing:8px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.strike:active{transform:scale(.985);background:#a5f0dc}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#86b3ae;margin-top:11px;line-height:1.5}
+.msg.ok{color:#9dffcf}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0d2429;border:1px solid #1a3d42;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#4f7e83;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eafaf6}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#96bdb8}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#7fe3c8;border:1px dashed #265055;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#123239;color:#d6f3ec;border:1px solid #265055}
+.acts button{background:#7fe3c8;color:#04231e;border:1px solid #7fe3c8;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.378 / bobber-strike</div>
+<div class="wrap">
+<h1>浮标沉了</h1>
+<p class="sub">浮标轻轻点一下——那是鱼在试探，别动。等它整根沉进水里，才是咬钩，这时立刻按「提竿」（或空格）。30 秒内钓上 4 条鱼即通过；空竿或让鱼跑掉 3 次就收竿回家。</p>
+<div class="hud"><span>上钩 <b id="catch">0 / 4</b></span><span>失误 <b id="miss">0 / 3</b></span><span>剩 <b id="tm">30.0</b>s</span></div>
+<div class="frame"><canvas id="cv" width="340" height="250"></canvas></div>
+<button class="strike" id="strikeBtn" type="button">提 竿</button>
+<div class="msg" id="msg">浮标在晃。小点小点是试探，整根沉下去才提。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 378 · 异常已确认</div>
+<h2 id="oh">钓够了四条</h2>
+<p id="op"></p>
+<span class="frag">FRAG-378 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-378';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, SURF=108, BX=W*0.44;
+var NEED=4, MAXMISS=3, LIMIT=30;
+var elCatch=document.getElementById('catch'), elMiss=document.getElementById('miss'), elTm=document.getElementById('tm');
+var msg=document.getElementById('msg'), strikeBtn=document.getElementById('strikeBtn');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var phase='wait', timer=1.2, nextBite=false, dip=0, dipTarget=0, catches=0, misses=0, t=0;
+var biteDur=0.62, ripples=[], splash=[], over=false, last=0, raf=0, flash=0, rodBend=0, floatT=0;
+function resetVars(){
+phase='wait'; timer=1.2+Math.random()*0.5; nextBite=false; dip=0; dipTarget=0; catches=0; misses=0; t=0;
+biteDur=0.62; ripples=[]; splash=[]; over=false; last=0; flash=0; rodBend=0; floatT=0;
+}
+function paintHud(){
+elCatch.textContent=Math.min(NEED,catches)+' / '+NEED;
+elMiss.textContent=misses+' / '+MAXMISS;
+elTm.textContent=Math.max(0,LIMIT-t).toFixed(1);
+}
+function startBite(){
+phase='bite';
+timer=biteDur;
+dipTarget=17;
+addRipple(true);
+msg.className='msg';
+msg.textContent='沉下去了——提！';
+}
+function addRipple(big){
+ripples.push({x:BX+(Math.random()-0.5)*6,y:SURF+2,r:6,max:big?46:22,life:big?0.75:0.4,big:big,w:big?2.2:1.2});
+}
+function strike(){
+if(over) return;
+if(phase==='bite'){
+catches++;
+flash=0.25; rodBend=0.3;
+for(var i=0;i<10;i++){
+var a=-Math.PI*0.1-Math.random()*Math.PI*0.8, sp=60+Math.random()*130;
+splash.push({x:BX,y:SURF,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.5});
+}
+dipTarget=0;
+msg.className='msg ok';
+msg.textContent='提竿！上钩了——第 '+catches+' 条。';
+phase='pause'; timer=0.85;
+paintHud();
+if(catches>=NEED){ end(true); return; }
+return;
+}
+if(phase==='wait' || phase==='twitch'){
+misses++;
+dipTarget=0;
+msg.className='msg no';
+msg.textContent=phase==='twitch'?'空竿——那只是它在试探，鱼惊了。':'空竿——浮标还没动呢。';
+phase='pause'; timer=0.85;
+rodBend=0.2;
+paintHud();
+if(misses>=MAXMISS){ end(false); }
+return;
+}
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'钓够了四条':'收竿回家';
+op.textContent=won
+? '四条鱼，一条比一条沉。收线时你发现鱼线上没有钩——四条鱼都是自己咬着线跟上来的，它们的嘴里，各衔着一枚旧纽扣。'
+: '空竿太多次，水面终于安静了。浮标稳稳立在那里，一动不动，像一只盯着你的眼睛。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+floatT+=dt;
+if(flash>0) flash-=dt;
+if(rodBend>0) rodBend-=dt;
+dip+=(dipTarget-dip)*Math.min(1,dt*16);
+if(phase==='wait'){
+timer-=dt;
+if(timer<=0){
+if(nextBite){ nextBite=false; startBite(); }
+else if(Math.random()<0.58){ phase='twitch'; timer=0.32; dipTarget=5; nextBite=true; addRipple(false); msg.className='msg'; msg.textContent='（轻轻一点……别动）'; }
+else { startBite(); }
+}
+}else if(phase==='twitch'){
+timer-=dt;
+if(timer<=0){ nextBite=false; startBite(); }
+}else if(phase==='bite'){
+timer-=dt;
+if(timer<=0){
+misses++;
+dipTarget=0;
+msg.className='msg no';
+msg.textContent='鱼吐了钩，跑了。';
+paintHud();
+if(misses>=MAXMISS){ end(false); return; }
+phase='pause'; timer=0.85;
+}
+}else if(phase==='pause'){
+timer-=dt;
+if(timer<=0){
+biteDur=Math.max(0.42,0.62-catches*0.055);
+phase='wait'; timer=0.85+Math.random()*1.1; dipTarget=0;
+}
+}
+for(var i=ripples.length-1;i>=0;i--){
+var r=ripples[i];
+r.r+=(r.max-r.r)*Math.min(1,dt*5); r.life-=dt;
+if(r.life<=0) ripples.splice(i,1);
+}
+for(var j=splash.length-1;j>=0;j--){
+var s=splash[j];
+s.x+=s.vx*dt; s.y+=s.vy*dt; s.vy+=380*dt; s.life-=dt;
+if(s.life<=0) splash.splice(j,1);
+}
+if(t>=LIMIT){ paintHud(); end(catches>=NEED); return; }
+paintHud();
+draw(now);
+}
+function draw(now){
+// sky
+var sky=ctx.createLinearGradient(0,0,0,SURF);
+sky.addColorStop(0,'#122e3e'); sky.addColorStop(1,'#255468');
+ctx.fillStyle=sky; ctx.fillRect(0,0,W,SURF);
+// far hills
+ctx.fillStyle='#17394a';
+ctx.beginPath(); ctx.moveTo(0,SURF); ctx.lineTo(0,72); ctx.quadraticCurveTo(60,44,120,74); ctx.quadraticCurveTo(190,40,250,72); ctx.quadraticCurveTo(300,54,340,68); ctx.lineTo(340,SURF); ctx.fill();
+ctx.fillStyle='rgba(255,220,150,.75)';
+ctx.beginPath(); ctx.arc(270,34,14,0,6.283); ctx.fill();
+// water
+var wg=ctx.createLinearGradient(0,SURF,0,H);
+wg.addColorStop(0,'#12414c'); wg.addColorStop(1,'#08222b');
+ctx.fillStyle=wg; ctx.fillRect(0,SURF,W,H-SURF);
+ctx.strokeStyle='rgba(160,230,220,.12)';
+ctx.lineWidth=1.4;
+for(var w=0;w<6;w++){
+var wy=SURF+14+w*22;
+ctx.beginPath();
+for(var x=0;x<=W;x+=10){
+var yy=wy+Math.sin((x*0.03)+(now/700)+(w*1.7))*2.6;
+if(x===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+}
+ctx.stroke();
+}
+// ripples
+for(var i=0;i<ripples.length;i++){
+var r=ripples[i];
+ctx.globalAlpha=Math.max(0,Math.min(1,r.life*(r.big?1.6:2.4)));
+ctx.strokeStyle=r.big?'#b6fff0':'rgba(200,240,235,.8)';
+ctx.lineWidth=r.w;
+ctx.beginPath(); ctx.ellipse(r.x,r.y,r.r,r.r*0.36,0,0,6.283); ctx.stroke();
+}
+ctx.globalAlpha=1;
+// rod
+var tipX=232, tipY=44+rodBend*36;
+ctx.strokeStyle='#c99a5c'; ctx.lineWidth=4; ctx.lineCap='round';
+ctx.beginPath(); ctx.moveTo(W-4,H-4); ctx.quadraticCurveTo(290,120,tipX,tipY); ctx.stroke();
+ctx.strokeStyle='#7a5a30'; ctx.lineWidth=5;
+ctx.beginPath(); ctx.moveTo(W-22,H-2); ctx.lineTo(W-4,H-10); ctx.stroke();
+// bobber
+var by=SURF+dip+Math.sin(now/420)*1.6;
+ctx.strokeStyle='rgba(230,245,240,.65)'; ctx.lineWidth=1.2;
+ctx.beginPath(); ctx.moveTo(tipX,tipY); ctx.quadraticCurveTo((tipX+BX)/2, by-44, BX, by-22); ctx.stroke();
+ctx.fillStyle='#f4f1e6';
+ctx.beginPath(); ctx.arc(BX,by-2,7,0,Math.PI); ctx.fill();
+ctx.fillStyle='#ff5d4d';
+ctx.beginPath(); ctx.arc(BX,by-2,7,Math.PI,0); ctx.fill();
+ctx.fillStyle='#ffe6a8';
+ctx.fillRect(BX-1.3,by-22,2.6,13);
+// splash
+for(var k=0;k<splash.length;k++){
+var s=splash[k];
+ctx.globalAlpha=Math.max(0,s.life*2);
+ctx.fillStyle='#c9fff2';
+ctx.fillRect(s.x-1.5,s.y-1.5,3,3);
+}
+ctx.globalAlpha=1;
+if(flash>0){
+ctx.fillStyle='rgba(200,255,240,'+(flash*1.1).toFixed(2)+')';
+ctx.fillRect(0,0,W,H);
+}
+// bottom line hint
+if(phase==='twitch'){
+ctx.fillStyle='rgba(255,230,168,.8)';
+ctx.font='11px sans-serif'; ctx.textAlign='center';
+ctx.fillText('试探', BX, SURF-34);
+}
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='浮标在晃。小点小点是试探，整根沉下去才提。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+strikeBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); strike(); });
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); strike(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) strike(); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

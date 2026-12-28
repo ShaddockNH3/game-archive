@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="骰子分栏">
+<meta name="ga:tagline" content="五个骰子，两次重掷，四个栏位；每一栏都在等它最想要的那个点数。">
+<meta name="ga:category" content="classic">
+<title>骰子分栏 · 档案 563</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0e2b2b;color:#f2f7ef;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#5f8a88}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#a3c6c2;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#123c3b;border:1px solid #235c5a;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:10px}
+.dice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.die{width:56px;height:56px;border-radius:12px;border:2px solid #2b6a66;background:#f8f5e8;color:#123c3b;font-family:Georgia,serif;font-weight:700;font-size:28px;cursor:pointer;padding:0;position:relative;line-height:1}
+.die.keep{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166 inset;background:#fff3c4}
+.die.keep::after{content:"留";position:absolute;right:3px;bottom:1px;font-size:9px;font-family:ui-monospace,monospace;color:#8a6a12}
+.die:disabled{opacity:.55;cursor:default}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.btns button{font:inherit;font-size:14px;padding:10px 20px;border-radius:9px;border:1px solid #2b6a66;background:#174746;color:#f2f7ef;cursor:pointer}
+.btns button:disabled{opacity:.35;cursor:default}
+.slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:1.2fr 2fr 0.7fr 0.7fr;gap:6px;align-items:center;background:#123c3b;border:1px solid #235c5a;border-radius:9px;padding:9px 10px;font-size:13px}
+.slot .sn{font-weight:700;letter-spacing:.06em}
+.slot .sd{font-size:11px;color:#8fb5b1}
+.slot .sc{font-family:ui-monospace,monospace;text-align:center;font-size:15px;color:#ffe08a}
+.slot .sc small{display:block;font-size:9px;color:#7fa5a1}
+.slot button{grid-column:1 / -1;font:inherit;font-size:13px;padding:7px;border-radius:7px;border:1px solid #a07a2c;background:#d9a52f;color:#1a1408;font-weight:700;cursor:pointer}
+.slot button:disabled{opacity:.35;cursor:default}
+.slot.done{opacity:.75}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#123c3b;border:1px solid #2b6a66;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a3c6c2;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #2b6a66;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2b6a66;background:#174746;color:#f2f7ef;text-decoration:none;cursor:pointer}
+.acts button{background:#d9a52f;border-color:#f0bf4a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.563 / DICE-COLUMNS</span></div>
+  <h1>骰子分栏</h1>
+  <p class="lead">四轮，每轮 5 个骰子，可<b>重掷两次</b>（点骰子把它留下，其余重掷）。随后把这一手填进一个空栏：<b>一</b>（1 的数量）、<b>二</b>（2 的数量）、<b>三</b>（3 的数量）、<b>杂烩</b>（五点总和）。每轮你先填，对手随后自动掷骰填栏；四轮后总分高者胜。</p>
+  <div class="hud"><span id="hRound">第 1 / 4 轮</span><span id="hYou">你 0</span><span id="hFoe">对手 0</span></div>
+  <div id="status">已掷出第一手：点骰子留下想保留的点数，再按「重掷」</div>
+  <div class="dice" id="dice"></div>
+  <div class="btns"><button type="button" id="reroll">重掷（剩 2 次）</button></div>
+  <div class="slots" id="slots"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 563 · 异常已确认</div>
+    <h2 id="ovTitle">四栏填满，骰局归档</h2>
+    <p id="ovText">最后一颗骰子停在了一个似曾相识的点数上。</p>
+    <span class="frag">FRAG-563 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SLOTS=[{n:'一',ds:'只数 1 点，每颗 1 分'},{n:'二',ds:'只数 2 点，每颗 2 分'},{n:'三',ds:'只数 3 点，每颗 3 分'},{n:'杂烩',ds:'五颗骰子点数全加'}];
+  var round,dice,keep,rollsLeft,myScore,foeScore,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    round=0;myScore=[null,null,null,null];foeScore=[null,null,null,null];over=false;busy=false;
+    $('overlay').classList.remove('on');
+    startRoll();
+  }
+  function startRoll(){
+    dice=[];keep=[false,false,false,false,false];
+    for(var i=0;i<5;i++)dice.push(1+Math.floor(Math.random()*6));
+    rollsLeft=2;
+    $('status').textContent='已掷出第一手：点骰子留下想保留的点数，再按「重掷」，或直接点下面的栏位填分';
+    render();
+  }
+  function slotValue(i){
+    var s=0,k;
+    if(i===0){for(k=0;k<5;k++)if(dice[k]===1)s++}
+    else if(i===1){for(k=0;k<5;k++)if(dice[k]===2)s+=2}
+    else if(i===2){for(k=0;k<5;k++)if(dice[k]===3)s+=3}
+    else{for(k=0;k<5;k++)s+=dice[k]}
+    return s;
+  }
+  function total(arr){var s=0;for(var i=0;i<4;i++)if(arr[i]!==null)s+=arr[i];return s}
+  function render(){
+    $('hRound').textContent='第 '+(round+1)+' / 4 轮';
+    $('hYou').textContent='你 '+total(myScore);
+    $('hFoe').textContent='对手 '+total(foeScore);
+    var d=$('dice');d.innerHTML='';
+    for(var i=0;i<5;i++){
+      (function(v,idx){
+        var b=document.createElement('button');b.type='button';
+        b.className='die'+(keep[idx]?' keep':'');
+        b.textContent=v;
+        b.disabled=over||busy||rollsLeft<=0;
+        b.setAttribute('aria-label','第'+(idx+1)+'颗骰子，点数'+v);
+        b.onclick=function(){if(busy||over)return;keep[idx]=!keep[idx];render()};
+        d.appendChild(b);
+      })(dice[i],i);
+    }
+    $('reroll').textContent=rollsLeft>0?('重掷（剩 '+rollsLeft+' 次）'):'不能重掷了';
+    $('reroll').disabled=over||busy||rollsLeft<=0;
+    var sl=$('slots');sl.innerHTML='';
+    for(i=0;i<4;i++){
+      (function(k){
+        var row=document.createElement('div');
+        var done=myScore[k]!==null;
+        row.className='slot'+(done?' done':'');
+        row.innerHTML='<div><div class="sn">'+SLOTS[k].n+'</div><div class="sd">'+SLOTS[k].ds+'</div></div>'+
+          '<div class="sd">'+(done?'本轮已填':'本轮可得 '+slotValue(k)+' 分')+'</div>'+
+          '<div class="sc">'+(myScore[k]===null?'—':myScore[k])+'<small>你</small></div>'+
+          '<div class="sc">'+(foeScore[k]===null?'—':foeScore[k])+'<small>对手</small></div>'+
+          (done?'':'<button type="button">填进「'+SLOTS[k].n+'」＝<span>'+slotValue(k)+'</span> 分</button>');
+        var btn=row.querySelector('button');
+        if(btn)btn.onclick=function(){assign(k)};
+        if(!done&&(over||busy)&&btn)btn.disabled=true;
+        sl.appendChild(row);
+      })(i);
+    }
+  }
+  function assign(k){
+    if(over||busy||myScore[k]!==null)return;
+    myScore[k]=slotValue(k);
+    foeFill();
+    round++;
+    render();
+    if(round>=4){
+      return settle();
+    }
+    startRoll();
+  }
+  function foeFill(){
+    // 对手：优先填「杂烩」（期望约 17.5），再填三个点数栏；锁定目标后按目标点数留骰重掷
+    var target=-1;
+    if(foeScore[3]===null)target=3;
+    else{for(var i=0;i<3;i++)if(foeScore[i]===null){target=i;break}}
+    if(target<0)return;
+    var d=[];for(var j=0;j<5;j++)d.push(1+Math.floor(Math.random()*6));
+    if(target<3){
+      var face=target+1;
+      for(var r=0;r<2;r++){
+        for(var m=0;m<5;m++)if(d[m]!==face)d[m]=1+Math.floor(Math.random()*6);
+      }
+      var sc=0;for(m=0;m<5;m++)if(d[m]===face)sc+=face;
+      foeScore[target]=sc;
+    }else{
+      foeScore[3]=d[0]+d[1]+d[2]+d[3]+d[4];
+    }
+  }
+  $('reroll').onclick=function(){
+    if(over||busy||rollsLeft<=0)return;
+    for(var i=0;i<5;i++)if(!keep[i])dice[i]=1+Math.floor(Math.random()*6);
+    rollsLeft--;
+    $('status').textContent=rollsLeft>0?'重掷完成：继续留骰，或直接点栏位填分':'最后一手：点一个空栏填进这一手';
+    render();
+  };
+  function settle(){
+    over=true;
+    var a=total(myScore),b=total(foeScore),win=a>b;
+    render();
+    $('ovTitle').textContent=win?'四栏填满，骰局归档':'对手的点数更整齐';
+    $('ovText').textContent='终局：你 '+a+' 分，对手 '+b+' 分。'+(win?'你每一栏都等到了它最想要的那个点数。':'对手每栏都只留自己需要的点数，而你总想多留两颗。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-563')===-1)arr.push('FRAG-563');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹跳球：别让它落地">
+<meta name="ga:tagline" content="每颠一下，球就高一点；你开始怀疑是自己在拍球，还是球在数你的手。">
+<meta name="ga:category" content="classic">
+<title>弹跳球：别让它落地 · 档案 931</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e7f3fb;background-image:radial-gradient(#c6e0f2 1.5px,transparent 1.5px);background-size:24px 24px;color:#14314a;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#155e8a;text-decoration:none;background:#f4faff;border:2px solid #93c2e2;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4f7e9f;font-family:ui-monospace,monospace;background:#f4faff;border:2px solid #93c2e2;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#35607e;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f4faff;border:2px solid #93c2e2;border-radius:14px;padding:2px 10px}
+.stage{background:#f4faff;border:3px solid #14314a;border-radius:14px;padding:4px;box-shadow:0 6px 0 #93c2e2}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:ew-resize}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:2px solid #14314a;background:#fff;color:#14314a;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4faff;color:#14314a;border:2px solid #93c2e2;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#35607e;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#14314a;color:#e7f3fb;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#14314a;border:2px solid #93c2e2;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;border-color:#14314a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.931 / paddle-ball</span>
+<main>
+<h1>弹跳球：别让它落地</h1>
+<p class="desc">左右移动鼠标或手指（或按住画面左右拖）让底下的板子接住小球。球每次弹起都会更飘、更歪，还会往一侧跑。接到 12 下过关；球落到板子下面就算失败。在球碰到板子的瞬间点一下，还能多弹高一点。</p>
+<div class="hud"><span>接住 <b id="ht">0</b> / 12</span><span>高度 <b id="al">--</b></span></div>
+<div class="stage"><canvas id="cv" width="300" height="380"></canvas></div>
+<div class="row"><button id="re">重新开始</button></div>
+<div class="msg" id="msg">移动板子，接住小球。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 931 · 异常已确认</div>
+<h2>接到第十二下，球停在板子上，没再弹</h2>
+<p>你轻轻一颠，它纹丝不动。低头细看，它的一半已经陷进了板子里——板子底下，有什么东西正托着它往上顶。</p>
+<span class="frag">FRAG-931 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=380;
+var htEl=document.getElementById('ht'),alEl=document.getElementById('al'),msgEl=document.getElementById('msg');
+var NEED=12,PADY=336,PADW=74,BR=11,G=640;
+var px,ball,hits,state,last,flash,popFx,trail,shake;
+function reset(){
+  px=150;ball={x:150,y:150,vx:40,vy:-80};hits=0;state='play';flash=0;popFx=0;trail=[];shake=0;
+  msgEl.textContent='移动板子，接住小球。';upd();
+}
+function upd(){htEl.textContent=hits;alEl.textContent=Math.round(Math.max(0,(H-PADY-ball.y)/10))+'格';}
+function move(e){
+  var r=cv.getBoundingClientRect();var x=(e.clientX-r.left)*W/r.width;
+  px=Math.max(PADW/2,Math.min(W-PADW/2,x));
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();move(e);
+  if(state==='play'&&Math.abs(ball.y-(PADY-BR))<52){ball.vy-=185;popFx=1;flash=1;}
+});
+cv.addEventListener('pointermove',function(e){if(state!=='play')return;move(e);});
+window.addEventListener('keydown',function(e){
+  if(state!=='play')return;
+  if(e.key==='ArrowLeft'||e.key==='a'){px=Math.max(PADW/2,px-28);}
+  if(e.key==='ArrowRight'||e.key==='d'){px=Math.min(W-PADW/2,px+28);}
+  if(e.code==='Space'){e.preventDefault();if(Math.abs(ball.y-(PADY-BR))<52){ball.vy-=185;popFx=1;flash=1;}}
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-931')<0)a.push('FRAG-931');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(popFx>0)popFx=Math.max(0,popFx-dt*3);
+  if(shake>0)shake=Math.max(0,shake-dt*30);
+  if(state==='play'){
+    var b=ball,sub=4,sdt=dt/sub;
+    for(var s=0;s<sub;s++){
+      b.vy+=G*sdt;b.vx*=Math.pow(.75,sdt);
+      b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+      if(b.x<BR+6){b.x=BR+6;b.vx=Math.abs(b.vx)*.8;}
+      if(b.x>W-BR-6){b.x=W-BR-6;b.vx=-Math.abs(b.vx)*.8;}
+      if(b.y<BR+6){b.y=BR+6;b.vy=Math.abs(b.vy)*.7;}
+      // paddle collision
+      if(b.vy>0&&b.y+BR>=PADY&&b.y+BR<PADY+26&&Math.abs(b.x-px)<PADW/2+BR-3){
+        b.y=PADY-BR;
+        var off=(b.x-px)/(PADW/2);
+        var power=370+hits*9;
+        b.vy=-power-Math.abs(off)*40+Math.min(0,off*0);
+        b.vx+=off*95+(Math.random()-0.5)*40;
+        hits++;upd();flash=1;popFx=1;
+        // small gust every 4 hits
+        if(hits%4===0)b.vx+=(Math.random()<0.5?-1:1)*70;
+        if(hits>=NEED){state='won2';msgEl.textContent='接到 12 下！';setTimeout(finish,300);return;}
+        msgEl.textContent='接住第 '+hits+' 下！';
+      }
+    }
+    if(b.y>H+30){state='lose';msgEl.textContent='球落到板子下面了，只接到 '+hits+' 下。点「重新开始」再来。';}
+    if(b.y>PADY-90){trail.push({x:b.x,y:b.y,a:1});if(trail.length>10)trail.shift();}
+  }
+  for(var i=trail.length-1;i>=0;i--){trail[i].a-=dt*3;if(trail[i].a<=0)trail.splice(i,1);}
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eef7fd');bg.addColorStop(1,'#cfe3f2');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // height marks
+  g.strokeStyle='rgba(20,49,74,.10)';g.lineWidth=1;
+  for(var y=60;y<PADY;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  g.fillStyle='rgba(20,49,74,.35)';g.font='10px ui-monospace,monospace';g.textAlign='left';
+  for(var yy=60;yy<PADY;yy+=80){g.fillText(Math.round((H-PADY-yy)/10)+'格',6,yy-4);}
+  // target star at top
+  g.save();g.translate(150,50);g.rotate(now/1500);
+  g.beginPath();for(var p=0;p<10;p++){var rr=p%2?7:16,aa=p/10*6.283-1.57;if(p===0)g.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);else g.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}g.closePath();
+  g.fillStyle='rgba(255,180,60,.5)';g.fill();g.restore();
+  // paddle (hand / book)
+  g.save();g.translate(px+ (shake?Math.sin(now/16)*shake:0),PADY);
+  g.fillStyle='#1f4e79';if(g.roundRect){g.beginPath();g.roundRect(-PADW/2,0,PADW,14,7);g.fill();}else g.fillRect(-PADW/2,0,PADW,14);
+  g.fillStyle='#7fb3d8';if(g.roundRect){g.beginPath();g.roundRect(-PADW/2,0,PADW,5,3);g.fill();}else g.fillRect(-PADW/2,0,PADW,5);
+  // grip
+  g.fillStyle='#e8b48a';g.fillRect(-14,14,28,26);
+  g.strokeStyle='rgba(120,70,30,.4)';g.lineWidth=1.5;for(var f=0;f<3;f++){g.beginPath();g.moveTo(-12,20+f*6);g.lineTo(12,20+f*6);g.stroke();}
+  // pop burst
+  if(popFx>0){g.strokeStyle='rgba(255,180,60,'+popFx+')';g.lineWidth=4;g.beginPath();g.arc(0,0,PADW/2+10+(1-popFx)*22,-Math.PI,0);g.stroke();}
+  g.restore();
+  // trail
+  for(var t=0;t<trail.length;t++){var tr=trail[t];g.beginPath();g.arc(tr.x,tr.y,BR*tr.a*0.7,0,6.3);g.fillStyle='rgba(255,160,80,'+(tr.a*0.35)+')';g.fill();}
+  // ball
+  if(state!=='lose'){
+    var b2=ball;
+    g.beginPath();g.arc(b2.x,b2.y,BR,0,6.3);
+    var bg2=g.createRadialGradient(b2.x-3.5,b2.y-4,1,b2.x,b2.y,BR+2);bg2.addColorStop(0,'#fff4c2');bg2.addColorStop(.5,'#ffb347');bg2.addColorStop(1,'#e06a1a');
+    g.fillStyle=bg2;g.fill();g.strokeStyle='#8a3b10';g.lineWidth=2;g.stroke();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(b2.x,b2.y,BR*0.62,0.3,2.2);g.stroke();
+  }
+  // progress dots
+  for(var d=0;d<NEED;d++){g.beginPath();g.arc(14+d*10,H-14,3.5,0,6.3);g.fillStyle=d<hits?'#1f7a52':'rgba(20,49,74,.18)';g.fill();}
+  g.fillStyle='rgba(20,49,74,.55)';g.font='bold 11px ui-monospace,monospace';g.textAlign='right';
+  g.fillText('接住 '+hits+' / '+NEED,W-10,H-10);
+  if(flash>0){g.fillStyle='rgba(255,180,60,'+(flash*.12)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="正负归零">
+<meta name="ga:tagline" content="正数遇负数，合起来正好是零，两块就相抵不见；合得太猛超过三，谁也不肯动。">
+<meta name="ga:category" content="puzzle">
+<title>正负归零 · 档案 764</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#141821;color:#e9eef8;font-family:"Helvetica Neue","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 100%,rgba(250,120,90,.16),transparent 52%),radial-gradient(circle at 50% 0%,rgba(80,140,255,.2),transparent 52%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8c9bb5;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7c8ba5;font-size:11px;letter-spacing:1px}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#ffb27d}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a7b3c9}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.stat{background:#1d2635;border:1px solid #35435a;border-radius:6px;padding:4px 11px;color:#c2cfe4}
+.stat b{color:#ffb27d}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#1a2231;border:1px solid #2f3d54;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);transition:transform .1s;color:#0d1320}
+.tile:active{transform:scale(.92)}
+.tile.sel{outline:3px solid #fff;outline-offset:2px}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #2f3d54}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffb27d}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1d2635;border:1px solid #37465f;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8c9bb5}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffb27d}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a7b3c9}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #4b5e82;color:#ffd6b8}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #37465f;background:#25334a;color:#e9eef8;text-decoration:none;cursor:pointer}
+.acts button{background:#ffb27d;color:#2e1c08;border-color:#ffb27d}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.764 / ZERO-SUM-MERGE</div>
+<main>
+<h1>正负归零</h1>
+<p class="tip">盘上是 +1 到 +3 和 −1 到 −3 的数字。点一个数，再点上下左右相邻的另一个：两数相加，和正好是 0 就一起消失（记 1 次归零）；和不是 0 但绝对值不超过 3，就合成那个和（留在后点的格子）；加起来超过 3 或小于 −3 就合不了。10 步内归零 6 次即通关。</p>
+<div class="hud">
+  <span class="stat">已归零 <b id="hZero">0</b>/6 次</span>
+  <span class="stat">剩余步数 <b id="hMove">10</b> 步</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 764 · 异常已确认</div>
+    <h2>六次归零，账本上的总和却还是 1</h2>
+    <p>你每一笔正负都记得。最后剩下的那个 1 不属于任何一格，像是从所有相抵的瞬间里，谁悄悄留下的一点零头。</p>
+    <span class="frag">FRAG-764 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=6, MOVES=10, CAP=3, POOL=[-3,-2,-1,1,2,3];
+  var board, zeros, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hZero=document.getElementById('hZero');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function tint(v){
+    var a=Math.abs(v);
+    if(v>0) return ['','#ffd0b0','#ffab7d','#ff8558'][a];
+    return ['','#c6e0ff','#93c1ff','#5f9dff'][a];
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(POOL[irand(POOL.length)]);
+    zeros=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='找一对加起来正好是 0 的邻居。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v===0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+tint(v)+'">'+(v>0?'+':'−')+Math.abs(v)+'</div>';
+    }
+    grid.innerHTML=h;
+    hZero.textContent=zeros;
+    hMove.textContent=moves;
+  }
+  function combine(a,b){
+    var va=board[a], vb=board[b], s=va+vb;
+    if(Math.abs(s)>CAP){
+      sel=-1; paint();
+      msg.textContent=va+' 和 '+vb+' 合成 '+(s>0?'+':'')+s+'，超出范围了，合不了。';
+      return;
+    }
+    moves--; sel=-1;
+    if(s===0){
+      board[a]=0; board[b]=0; zeros++;
+      msg.textContent=va+' 和 '+vb+' 正好相抵，归零！';
+    } else {
+      board[a]=0; board[b]=s;
+      msg.textContent=va+' + '+vb+' 合成 '+(s>0?'+':'')+s+'，还在盘上。';
+    }
+    paint();
+    if(zeros>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='步数用完，相抵的还不够六次';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-764')===-1){ got.push('FRAG-764'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    if(ended) return;
+    var t=ev.target.closest('.tile[data-i]');
+    if(!t) return;
+    var i=Number(t.getAttribute('data-i'));
+    if(board[i]===0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d===1){ var from=sel; sel=-1; combine(from,i); }
+    else { sel=i; paint(); }
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='六次归零，账本上的总和却还是 1';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

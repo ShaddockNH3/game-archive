@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保持车距 · 档案 364</title>
+<meta name="ga:title" content="保持车距">
+<meta name="ga:tagline" content="前车忽快忽慢，像在故意逗你。它知道你跟得太近会出什么事。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a0f1a;color:#e3edf9;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#6fd3ff;text-decoration:none;font-size:13px;background:rgba(10,15,26,.9);padding:6px 10px;border:1px solid #1e2f4a;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#42597a;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:23px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#8497b3;line-height:1.7;margin:0 0 13px}
+.car{background:#101a2b;border:1px solid #1e2f4a;border-radius:16px;padding:13px 12px 15px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8497b3;margin-bottom:8px}
+.hud b{color:#6fd3ff}
+.bars{display:flex;gap:8px;margin-bottom:11px}
+.bar{flex:1;height:6px;background:#0b1322;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%}
+#tfill{background:#6fd3ff}
+#bfill{background:#ff5d6c}
+.road{position:relative;height:246px;border-radius:12px;overflow:hidden;background:linear-gradient(#0c1626,#0a1220);border:1px solid #1e2f4a;margin-bottom:10px}
+.road::before{content:"";position:absolute;left:16%;top:0;bottom:0;width:1px;background:#243a59}
+.road::after{content:"";position:absolute;right:16%;top:0;bottom:0;width:1px;background:#243a59}
+.dash{position:absolute;left:50%;width:4px;margin-left:-2px;height:20px;background:#33496b;border-radius:2px}
+.zoneband{position:absolute;left:22%;right:22%;border-top:1px dashed rgba(80,220,150,.5);border-bottom:1px dashed rgba(80,220,150,.5);background:rgba(80,220,150,.09)}
+.zoneband span{position:absolute;right:4px;top:2px;font:9px ui-monospace,monospace;color:rgba(120,240,180,.7)}
+.leadcar,.mycar{position:absolute;left:50%;width:52px;height:82px;margin-left:-26px;border-radius:12px 12px 8px 8px}
+.leadcar{background:linear-gradient(#8fa8c9,#5d7699);border:1px solid #a9c0dd;box-shadow:0 0 18px rgba(111,211,255,.18)}
+.leadcar::before,.mycar::before{content:"";position:absolute;left:7px;right:7px;top:14px;height:20px;border-radius:5px;background:rgba(10,20,35,.55)}
+.leadcar::after{content:"";position:absolute;left:5px;right:5px;bottom:4px;height:6px;border-radius:3px;background:#ff5d6c}
+.mycar{background:linear-gradient(#6fd3ff,#2f8fce);border:1px solid #a7e6ff;bottom:14px}
+.leadcar{top:20px;transition:top .05s linear}
+.gapbadge{position:absolute;left:8px;top:8px;font:12px ui-monospace,monospace;background:rgba(8,14,26,.78);border:1px solid #22375a;border-radius:6px;padding:3px 8px;color:#9fc4e8}
+.gapbadge.close{color:#ff8f9a;border-color:#5a2230}
+.safety{font-size:11.5px;color:#8497b3;margin-bottom:10px;text-align:center}
+.controls{display:flex;gap:9px}
+.controls button{flex:1;padding:19px 6px;border-radius:12px;border:1px solid #27405f;background:#152540;color:#dcecff;font-size:16px;letter-spacing:3px;font-family:inherit;cursor:pointer;user-select:none;touch-action:none}
+.controls button.on{background:#234a6e;border-color:#6fd3ff;color:#fff}
+#brakeBtn.on{background:#5a1f2c;border-color:#ff5d6c}
+.msg{min-height:20px;font-size:13px;color:#8497b3;margin-top:10px;text-align:center;line-height:1.5}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101a2b;border:1px solid #1e2f4a;border-radius:14px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#4f678a;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eaf5ff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.75;color:#8fa3bf}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#6fd3ff;border:1px dashed #27405f;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#16253d;color:#cfe6ff;border:1px solid #27405f}
+.acts button{background:#6fd3ff;color:#04182a;border:1px solid #6fd3ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.364 / tailgate-gap</div>
+<div class="wrap">
+<h1>保持车距</h1>
+<p class="sub">你在高速上跟着前车。按住「油门」加速，按住「刹车」减速（或 ↑ / ↓ 键），把两车距离稳在绿色安全带（4–10 米）里，撑过 18 秒。追尾、被甩开、或累计偏离安全带超过 3.5 秒，都算出局。</p>
+<div class="car">
+<div class="hud"><span>时间 <b id="tm">0.0</b> / 18s</span><span>偏离 <b id="bad">0.0</b> / 3.5s</span><span>前车 <b id="vlead">18</b></span></div>
+<div class="bars"><div class="bar"><i id="tfill"></i></div><div class="bar"><i id="bfill"></i></div></div>
+<div class="road" id="road">
+<div class="zoneband" id="zoneband"><span>安全车距 4–10m</span></div>
+<div class="leadcar" id="leadcar"></div>
+<div class="mycar"></div>
+<div class="gapbadge" id="gapbadge">车距 6.5 m</div>
+</div>
+<div class="safety">绿带里最安全。太近会追尾，太远前车就跑没影了。</div>
+<div class="controls">
+<button id="gasBtn" type="button">油 门</button>
+<button id="brakeBtn" type="button">刹 车</button>
+</div>
+<div class="msg" id="msg">前车 18 m/s。先稳住，别贴上去。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 364 · 异常已确认</div>
+<h2 id="oh">安全抵达</h2>
+<p id="op"></p>
+<span class="frag">FRAG-364 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-364';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var DUR=18, BADMAX=3.5, SAFE_LO=4, SAFE_HI=10, CRASH=1.5, LOST=17;
+var leadcar=document.getElementById('leadcar'), zoneband=document.getElementById('zoneband'), gapbadge=document.getElementById('gapbadge');
+var tmEl=document.getElementById('tm'), badEl=document.getElementById('bad'), vleadEl=document.getElementById('vlead');
+var tfill=document.getElementById('tfill'), bfill=document.getElementById('bfill');
+var msg=document.getElementById('msg'), oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var gasBtn=document.getElementById('gasBtn'), brakeBtn=document.getElementById('brakeBtn');
+var g=6.5, v=18, vl=18, vlTarget=18, vlTimer=1.2, t=0, bad=0;
+var gas=false, brake=false, state='play', last=0, raf=0;
+function yFor(dist){
+var y=150-dist*8.2;
+if(y<14) y=14; if(y>150) y=150;
+return y;
+}
+function place(){
+zoneband.style.top=yFor(SAFE_HI)+'px';
+zoneband.style.height=Math.max(8,yFor(SAFE_LO)-yFor(SAFE_HI))+'px';
+leadcar.style.top=yFor(g)+'px';
+}
+function paint(){
+place();
+gapbadge.textContent='车距 '+g.toFixed(1)+' m';
+gapbadge.className='gapbadge'+(g<SAFE_LO?' close':'');
+tmEl.textContent=t.toFixed(1);
+badEl.textContent=bad.toFixed(1);
+vleadEl.textContent=Math.round(vl);
+tfill.style.width=Math.min(100,t/DUR*100)+'%';
+bfill.style.width=Math.min(100,bad/BADMAX*100)+'%';
+}
+function end(won, why){
+if(state==='end') return;
+state='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'安全抵达':'出局';
+if(won){
+op.textContent='十八秒，车距一直咬着绿带。下高速时你从后视镜里看了一眼——前车没有车牌，它只是保持着那个距离，一直跟着你。';
+}else if(why==='crash'){
+op.textContent='太近了。保险杠贴上保险杠的瞬间，前车的尾灯熄了，它没有刹车，是你自己撞上去的。';
+}else if(why==='lost'){
+op.textContent='太远了。前车缩成一个光点，然后在下一个弯道消失——像是从来没打算让你跟上。';
+}else{
+op.textContent='车距长时间飘在安全带外。副驾的安全员伸手按了双闪：「靠边，换人。」';
+}
+finish();
+}
+function loop(now){
+if(state!=='play') return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+vlTimer-=dt;
+if(vlTimer<=0){
+vlTarget=11+Math.random()*14;
+vlTimer=1.1+Math.random()*1.9;
+}
+vl+=Math.max(-6*dt,Math.min(6*dt,vlTarget-vl));
+var a=gas?4.4:(brake?-10:-1.4);
+v+=a*dt; if(v<0) v=0; if(v>40) v=40;
+g+=(vl-v)*dt;
+if(g<=CRASH){ g=CRASH; paint(); end(false,'crash'); return; }
+if(g>=LOST){ g=LOST; paint(); end(false,'lost'); return; }
+if(g<SAFE_LO||g>SAFE_HI){
+bad+=dt;
+if(bad>=BADMAX){ paint(); end(false,'drift'); return; }
+}
+t+=dt;
+if(t>=DUR){ t=DUR; paint(); end(true); return; }
+paint();
+}
+function reset(){
+overlay.classList.remove('on');
+g=6.5; v=18; vl=18; vlTarget=18; vlTimer=1.2; t=0; bad=0;
+gas=false; brake=false; state='play'; last=0;
+gasBtn.classList.remove('on'); brakeBtn.classList.remove('on');
+msg.textContent='前车 18 m/s。先稳住，别贴上去。';
+paint();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+function bind(btn, setter){
+btn.addEventListener('pointerdown', function(e){ e.preventDefault(); setter(true); btn.classList.add('on'); });
+function off(e){ if(e && e.preventDefault) e.preventDefault(); setter(false); btn.classList.remove('on'); }
+btn.addEventListener('pointerup', off);
+btn.addEventListener('pointerleave', off);
+btn.addEventListener('pointercancel', off);
+}
+bind(gasBtn, function(x){ gas=x; });
+bind(brakeBtn, function(x){ brake=x; });
+window.addEventListener('keydown', function(e){
+if(e.code==='ArrowUp'||e.code==='KeyW'){ e.preventDefault(); gas=true; gasBtn.classList.add('on'); }
+if(e.code==='ArrowDown'||e.code==='KeyS'){ e.preventDefault(); brake=true; brakeBtn.classList.add('on'); }
+});
+window.addEventListener('keyup', function(e){
+if(e.code==='ArrowUp'||e.code==='KeyW'){ gas=false; gasBtn.classList.remove('on'); }
+if(e.code==='ArrowDown'||e.code==='KeyS'){ brake=false; brakeBtn.classList.remove('on'); }
+});
+again.addEventListener('click', reset);
+paint();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="余数罐">
+<meta name="ga:tagline" content="先点一个数，再点罐子：它除以 7 余几，就进哪个罐。">
+<meta name="ga:category" content="puzzle">
+<title>余数罐 · 档案 131</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(170deg,#16251f,#08110e 78%);color:#e4f6ec;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5f8a77;text-decoration:none}
+.back:hover{color:#8fe6b4}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#3f6253}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;color:#eafbf1}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#84ab99}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 12px;font-size:11px;color:#7da592}
+.hud span{flex:1;padding:8px 4px;border:1px solid #234236;background:#0b1a14;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.divbar{width:min(100%,410px);margin:0 auto 12px;padding:10px;border:1px solid #2c5243;border-radius:8px;background:#0d1f18;font-size:12px;color:#84ab99;letter-spacing:.06em}
+.divbar b{font:700 26px/1 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 6px;vertical-align:-3px}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,400px);margin:0 auto;min-height:50px}
+.chip{padding:11px 14px;border:1px solid #2f5a49;border-radius:8px;background:linear-gradient(180deg,#17382c,#0d221b);color:#e4f6ec;font:700 21px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:transform .07s,border-color .12s}
+.chip:hover{border-color:#6fc79c}
+.chip.sel{border-color:#ffd166;background:linear-gradient(180deg,#4a3a12,#2b230b);color:#ffe6a3;box-shadow:0 0 14px rgba(255,209,102,.25)}
+.chip.gone{display:none}
+.chip.no{border-color:#c0504a;animation:shake .3s linear}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.jars{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:min(100%,412px);margin:16px auto 0}
+.jar{position:relative;flex:1 1 46px;max-width:72px;min-height:78px;padding:8px 2px 6px;border:2px solid #2f5a49;border-top:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,rgba(60,120,95,.18),rgba(20,50,40,.55));color:#bfe6d4;font:11px/1.3 inherit;cursor:pointer;transition:transform .07s,border-color .12s}
+.jar::before{content:"";position:absolute;left:-3px;right:-3px;top:-5px;height:6px;border-radius:3px;background:#4f8a72}
+.jar b{display:block;font:700 22px/1 ui-monospace,Menlo,monospace;color:#ffd166;margin-bottom:5px}
+.jar:hover{border-color:#6fc79c}
+.jar:active{transform:translateY(2px)}
+.jar.no{border-color:#c0504a;background:rgba(120,50,40,.35);animation:shake .3s linear}
+.jar.yes{border-color:#6fc79c;background:rgba(80,180,130,.35)}
+.say{max-width:410px;margin:14px auto 0;min-height:42px;font-size:12.5px;line-height:1.8;color:#84ab99}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:8px auto 0;padding:8px 20px;border:1px solid #234236;border-radius:3px;background:none;color:#5f8a77;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#12271f,#08130f);border:1px solid #2c5243;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#eafbf1}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#93bca9}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2c5243;border-radius:3px;background:#10241c;color:#e4f6ec;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.131 / REMAINDER-JARS</span>
+
+<main class="wrap">
+  <h1>余数罐</h1>
+  <p class="sub">罐子上写着余数。<em>先点一个数，再点它除以 m 后余数对应的罐子</em>。每轮有新的 m 和一批数；收满 18 个数封坛，放错 3 次碎罐。</p>
+  <div class="hud">
+    <span>已入罐 <b id="score">0</b> / 18</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>本轮 <b id="round">1 / 3</b></span>
+  </div>
+  <div class="divbar">这一轮的数是除以<b id="mod">7</b>的余数</div>
+  <div class="nums" id="nums"></div>
+  <div class="jars" id="jars"></div>
+  <div class="say" id="say">先点一个数（会变黄），再点它该进的那个罐子。</div>
+  <button class="mini" id="againTop" type="button">换 一 批 罐 子</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 131 · 异常已确认</div>
+    <h2 id="h2">十八个数，一个罐子都没放错。</h2>
+    <p id="msg">封坛的时候，你数了数罐子：每次余数罐都多出一个空的，可桌上明明只剩这一排。</p>
+    <p><em>「除不尽的那部分，」</em>最边上那只空罐里传出声音，「都被分到看不见的罐子里去了。」</p>
+    <span class="frag" id="frag">FRAG-131 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再装一批</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PER_ROUND = 6, ROUNDS = 3, TOTAL = PER_ROUND * ROUNDS, MAXMISS = 3;
+  var round = 1, score = 0, hearts = MAXMISS, m = 7, pending = 0, sel = -1, nums = [], chips = [], jarEls = [], lock = false, over = false, t1 = null, prevM = -1;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('score').textContent = String(score);
+    $('round').textContent = Math.min(round, ROUNDS) + ' / ' + ROUNDS;
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function newRound() {
+    if (over) return;
+    do { m = rnd(3, 9); } while (m === prevM);
+    prevM = m;
+    $('mod').textContent = String(m);
+    pending = PER_ROUND; sel = -1; nums = []; chips = [];
+    var box = $('nums'); box.innerHTML = '';
+    var used = {};
+    for (var i = 0; i < PER_ROUND; i++) {
+      var v, tries = 0;
+      do { v = rnd(11, 199); tries++; } while (used[v % m + '-' + v] && tries < 40);
+      used[v % m + '-' + v] = 1;
+      nums.push(v);
+      var c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip'; c.textContent = String(v);
+      (function (idx) { c.addEventListener('click', function () { select(idx); }); })(i);
+      box.appendChild(c); chips.push(c);
+    }
+    var jb = $('jars'); jb.innerHTML = ''; jarEls = [];
+    for (var r = 0; r < m; r++) {
+      var j = document.createElement('button');
+      j.type = 'button'; j.className = 'jar';
+      j.innerHTML = '<b>' + r + '</b>余 ' + r;
+      (function (rr) { j.addEventListener('click', function () { drop(rr, j); }); })(r);
+      jb.appendChild(j); jarEls.push(j);
+    }
+    select(0);
+    drawHud();
+    $('say').innerHTML = '这一轮除以 <em>' + m + '</em>。已选中 <em>' + nums[0] + '</em>，它该进哪个罐？';
+  }
+  function select(i) {
+    if (lock || over) return;
+    if (chips[i].classList.contains('gone')) return;
+    sel = i;
+    for (var k = 0; k < chips.length; k++) chips[k].classList.toggle('sel', k === i);
+    $('say').innerHTML = '已选中 <em>' + nums[i] + '</em>。点它除以 ' + m + ' 的余数罐。';
+  }
+  function drop(r, jar) {
+    if (lock || over) return;
+    if (sel < 0 || chips[sel].classList.contains('gone')) { $('say').innerHTML = '先点一个数，再点罐子。'; return; }
+    var v = nums[sel], real = v % m;
+    if (r === real) {
+      score++; pending--;
+      var c = chips[sel];
+      c.classList.add('gone');
+      jar.classList.add('yes');
+      (function (jl) { setTimeout(function () { jl.classList.remove('yes'); }, 260); })(jar);
+      beep(500 + score * 10, 0.05, 'triangle', 0.03);
+      sel = -1;
+      drawHud();
+      $('say').innerHTML = v + ' ÷ ' + m + ' 余 <em>' + real + '</em>，放对了。已入罐 ' + score + ' 个。';
+      if (score >= TOTAL) { lock = true; finish(); return; }
+      if (pending === 0) {
+        lock = true;
+        $('say').innerHTML = '这一轮清空了。换一个除数，换一批数。';
+        t1 = setTimeout(function () {
+          if (over) return;
+          round++; lock = false; newRound();
+        }, 700);
+        return;
+      }
+      for (var k = 0; k < chips.length; k++) {
+        if (!chips[k].classList.contains('gone')) { select(k); break; }
+      }
+    } else {
+      hearts--;
+      jar.classList.add('no');
+      beep(150, 0.13, 'square', 0.035);
+      $('say').innerHTML = '放错了。' + v + ' ÷ ' + m + '：' + m + ' × ' + Math.floor(v / m) + ' = ' + (Math.floor(v / m) * m) + '，余 <em>' + real + '</em>。';
+      drawHud();
+      (function (jl) { setTimeout(function () { jl.classList.remove('no'); }, 340); })(jar);
+      if (hearts <= 0) lose();
+    }
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-131') < 0) { arr.push('FRAG-131'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 131 · 碎罐';
+    $('h2').textContent = '放错三次，罐子碎了一地。';
+    $('msg').textContent = '这一轮除以 ' + m + '。数一数整倍数：能被 ' + m + ' 整除的部分先进商，剩下的才是余数。你已入罐 ' + score + ' 个。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  drawHud();
+  newRound();
+})();
+</script>
+</body>
+</html>

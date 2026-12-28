@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四色地图 · 档案 282</title>
+<meta name="ga:title" content="四色地图">
+<meta name="ga:tagline" content="相邻的省不能同色，可这张地图上的省，隔着一格也算邻居。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#ece7dc;color:#2b2620;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 88% 8%,#f8f3e8 0,transparent 45%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#2b2620;text-decoration:none;font-size:12px;
+  background:#fffdf6;border:1px solid #cbbfa6;border-radius:3px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.06em;color:#877a60;
+  border:1px solid #cbbfa6;border-radius:3px;padding:5px 7px;background:#fffdf6;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.1em;color:#2b2620;font-weight:800}
+h1 em{font-style:normal;color:#b0502c}
+.rule{font-size:13px;line-height:1.85;color:#584f3f;margin:0 0 10px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#fffdf6;border:1px solid #cbbfa6;color:#6b5f47;font-variant-numeric:tabular-nums}
+.hud b{color:#b0502c}
+.stage{background:#fffdf6;border:1px solid #cbbfa6;border-radius:12px;padding:8px;box-shadow:0 12px 28px rgba(90,70,40,.14);width:min(100%,356px);margin:0 auto}
+canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#6b5f47}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#b0502c}
+.msg.ok{color:#2f7a4a}
+.msg.err{color:#b0341f}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:8px 16px;border-radius:14px;border:1px solid #cbbfa6;background:#fffdf6;color:#6b5f47;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffdf6;color:#2b2620;border-radius:12px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #b0502c;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#8b7d62;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#584f3f}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2b2620;color:#fffdf6;border-radius:3px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:4px;text-decoration:none;cursor:pointer}
+.acts a{background:#2b2620;color:#fffdf6;border:1px solid #2b2620}
+.acts button{background:transparent;color:#2b2620;border:1px solid #cbbfa6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.282 / MAP-FOUR-COLOR</div>
+<main>
+  <h1>四色<em>地图</em></h1>
+  <p class="rule">这块大陆被划成了十来个小国。点一个国家，它就换一种颜色（四种颜色轮流）。规则只有一条：共享一段边界的两国不能同色。所有边界都不冲突就过关。只给你 30 次改色机会，用完还没涂好，地图就糊了。</p>
+  <div class="hud">
+    <span>冲突边界 <b id="hBad">0</b> 条</span>
+    <span>剩余改色 <b id="hMove">30</b> 次</span>
+  </div>
+  <div class="stage"><canvas id="cv" width="340" height="340"></canvas></div>
+  <div class="legend" id="legend"></div>
+  <div class="msg" id="msg">先随便涂，再一国一国把冲突改掉。</div>
+  <div class="row"><button id="reset" type="button">换一块大陆</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 282 · 异常已确认</div>
+    <h2>地图涂好了，可邻国表上多出一条边界</h2>
+    <p>你按四色定理涂完每一个国家，没有任何一对邻国同色。可把地图折起来对着光看，有两个隔得很远的国家透出了同一条边——它们在这张纸上从来不相邻，在折起来的那一面却共享着整条国境线。</p>
+    <span class="frag">FRAG-282 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var CODE = 'FRAG-282';
+  var N = 6, MAXMOVES = 30;
+  var COLORS = ['#e9c46a', '#8ecfa0', '#7fb3d9', '#d98fb0'];
+  var NAMES = ['麦黄', '草绿', '湖蓝', '莓粉'];
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 340, PAD = 8, CS = (W - PAD * 2) / N;
+  var legendEl = document.getElementById('legend'), msgEl = document.getElementById('msg');
+  var owner = [], regionCount = 0, color = [], edges = [], moves = MAXMOVES, ended = false, cursor = {};
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function buildMap() {
+    // 多源随机生长，把 6x6 切成若干个国家
+    for (var attempt = 0; attempt < 60; attempt++) {
+      var seedCount = 9 + ri(4);
+      var own = [], sizes = [], fronts = [];
+      for (var i = 0; i < N * N; i++) own.push(-1);
+      var used = {};
+      for (var s = 0; s < seedCount; s++) {
+        var p = ri(N * N);
+        while (used[p]) p = ri(N * N);
+        used[p] = 1; own[p] = s; sizes.push(1); fronts.push([p]);
+      }
+      var left = N * N - seedCount, guard = 0;
+      while (left > 0 && guard < 600) {
+        guard++;
+        var r = ri(seedCount);
+        var f = fronts[r];
+        if (!f || !f.length) continue;
+        var idx = ri(f.length), cell = f[idx];
+        var cr = Math.floor(cell / N), cc = cell % N;
+        var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        var opts = [];
+        dirs.forEach(function (d) {
+          var nr = cr + d[0], nc = cc + d[1];
+          if (nr < 0 || nr >= N || nc < 0 || nc >= N) return;
+          if (own[nr * N + nc] >= 0) return;
+          opts.push(nr * N + nc);
+        });
+        if (!opts.length) { fronts[r].splice(idx, 1); continue; }
+        var pick = opts[ri(opts.length)];
+        own[pick] = r; sizes[r]++;
+        fronts[r] = fronts[r].filter(function (c) { return c !== cell; });
+        fronts[r].push(pick);
+        left--;
+      }
+      if (left > 0) continue;
+      // 至少 8 个国家、每个国家至少 2 格
+      var small = sizes.filter(function (v) { return v < 2; }).length;
+      if (small > 0) continue;
+      // 邻接表
+      var edgeSet = {}, edgeList = [];
+      for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+        var a = own[r2 * N + c2];
+        [[1,0],[0,1]].forEach(function (d) {
+          var nr = r2 + d[0], nc = c2 + d[1];
+          if (nr >= N || nc >= N) return;
+          var b = own[nr * N + nc];
+          if (a === b) return;
+          var k = Math.min(a, b) + '-' + Math.max(a, b);
+          if (!edgeSet[k]) { edgeSet[k] = 1; edgeList.push([Math.min(a, b), Math.max(a, b)]); }
+        });
+      }
+      if (edgeList.length < 10) continue;
+      return { own: own, count: seedCount, edges: edgeList };
+    }
+    // 兜底：切成 3x3 的九块
+    var own2 = [];
+    for (var i2 = 0; i2 < N * N; i2++) {
+      var r3 = Math.floor(i2 / N), c3 = i2 % N;
+      own2.push(Math.floor(r3 / 2) * 3 + Math.floor(c3 / 2));
+    }
+    var el = [];
+    for (var r4 = 0; r4 < N; r4++) for (var c4 = 0; c4 < N; c4++) {
+      var a2 = own2[r4 * N + c4];
+      if (c4 + 1 < N) { var b2 = own2[r4 * N + c4 + 1]; if (a2 !== b2) el.push([Math.min(a2, b2), Math.max(a2, b2)]); }
+      if (r4 + 1 < N) { var c5 = own2[(r4 + 1) * N + c4]; if (a2 !== c5) el.push([Math.min(a2, c5), Math.max(a2, c5)]); }
+    }
+    return { own: own2, count: 9, edges: el };
+  }
+
+  function start() {
+    var m = buildMap();
+    owner = m.own; regionCount = m.count; edges = m.edges;
+    color = [];
+    for (var i = 0; i < regionCount; i++) color.push(i % 4);
+    moves = MAXMOVES; ended = false;
+    var lg = '';
+    COLORS.forEach(function (c, i) { lg += '<span><i style="background:' + c + '"></i>' + NAMES[i] + '</span>'; });
+    legendEl.innerHTML = lg;
+    say('先随便涂，再一国一国把冲突改掉。', '');
+    draw();
+  }
+
+  function conflicts() {
+    var bad = [];
+    edges.forEach(function (e) { if (color[e[0]] === color[e[1]]) bad.push(e); });
+    return bad;
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, W);
+    var bad = conflicts(), badSet = {};
+    bad.forEach(function (e) { badSet[e[0] + '-' + e[1]] = 1; });
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var id = owner[r * N + c];
+      g.fillStyle = COLORS[color[id]];
+      g.fillRect(PAD + c * CS, PAD + r * CS, CS, CS);
+    }
+    // 国界
+    g.lineWidth = 3; g.strokeStyle = '#2b2620';
+    for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+      var a = owner[r2 * N + c2];
+      var x = PAD + c2 * CS, y = PAD + r2 * CS;
+      if (c2 + 1 < N) {
+        var b = owner[r2 * N + c2 + 1];
+        if (a !== b) {
+          g.strokeStyle = badSet[Math.min(a, b) + '-' + Math.max(a, b)] ? '#d93025' : '#2b2620';
+          g.beginPath(); g.moveTo(x + CS, y); g.lineTo(x + CS, y + CS); g.stroke();
+        }
+      }
+      if (r2 + 1 < N) {
+        var d = owner[(r2 + 1) * N + c2];
+        if (a !== d) {
+          g.strokeStyle = badSet[Math.min(a, d) + '-' + Math.max(a, d)] ? '#d93025' : '#2b2620';
+          g.beginPath(); g.moveTo(x, y + CS); g.lineTo(x + CS, y + CS); g.stroke();
+        }
+      }
+    }
+    g.lineWidth = 3; g.strokeStyle = '#2b2620';
+    g.strokeRect(PAD, PAD, CS * N, CS * N);
+    document.getElementById('hBad').textContent = bad.length;
+    document.getElementById('hMove').textContent = moves;
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (ended) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var y = (ev.clientY - rect.top) * (W / rect.height);
+    var c = Math.floor((x - PAD) / CS), r = Math.floor((y - PAD) / CS);
+    if (r < 0 || r >= N || c < 0 || c >= N) return;
+    var id = owner[r * N + c];
+    color[id] = (color[id] + 1) % 4;
+    moves--;
+    draw();
+    var bad = conflicts();
+    if (!bad.length) {
+      ended = true;
+      say('所有边界两边都不一样色了，这块大陆安静下来。', 'ok');
+      finish();
+      return;
+    }
+    if (moves <= 0) {
+      ended = true;
+      say('30 次改色用完了，还剩 ' + bad.length + ' 条边界两边同色。点「换一块大陆」。', 'err');
+      return;
+    }
+    say('还剩 ' + bad.length + ' 条冲突边界，改色机会 ' + moves + ' 次。', '');
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(CODE) < 0) { arr.push(CODE); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

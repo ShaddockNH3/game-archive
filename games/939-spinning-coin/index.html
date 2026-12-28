@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="旋转硬币：围着它画圈">
+<meta name="ga:tagline" content="硬币立着转的时候，边缘会拖出一道残影；残影里的字，和你手里这枚不一样。">
+<meta name="ga:category" content="classic">
+<title>旋转硬币：围着它画圈 · 档案 939</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#2a2320;background-image:radial-gradient(#3a2f2a 1.5px,transparent 1.5px);background-size:22px 22px;color:#f3e6cf;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffcf6b;text-decoration:none;background:#1f1915;border:1px solid #5c4832;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a88d68;font-family:ui-monospace,monospace;background:#1f1915;border:1px solid #5c4832;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#c9b08a;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#1f1915;border:1px solid #5c4832;border-radius:14px;padding:2px 10px}
+.stage{background:#1b1512;border:2px solid #5c4832;border-radius:16px;padding:4px;box-shadow:0 6px 0 #100c0a}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:12px;cursor:crosshair}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 20px;border-radius:20px;border:1px solid #ffcf6b;background:transparent;color:#ffcf6b;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffcf6b;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1f1915;color:#f3e6cf;border:1px solid #5c4832;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffcf6b;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c9b08a;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffcf6b;color:#1f1915;padding:4px 10px;border-radius:12px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f3e6cf;border:1px solid #5c4832;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffcf6b;color:#1f1915;border-color:#ffcf6b}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.939 / spinning-coin</span>
+<main>
+<h1>旋转硬币：围着它画圈</h1>
+<p class="desc">按住画面，围着中间的硬币一圈一圈地画（手指要在灰色圆环带里，别太靠里也别太靠外）。画得越快，硬币转得越稳；停手不画，它就会越歪。稳住 12 秒过关；转速条掉到 0，硬币倒下；转速条冲到顶，硬币会甩飞出去。</p>
+<div class="hud"><span>稳住 <b id="tm">0.0</b> / 12s</span><span>转速 <b id="sp">0</b>%</span></div>
+<div class="stage"><canvas id="cv" width="300" height="320"></canvas></div>
+<div class="row"><button id="re">重新立币</button></div>
+<div class="msg" id="msg">按住画面，在圆环带里画圈。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 939 · 异常已确认</div>
+<h2>十二秒到了，硬币侧着滚了起来</h2>
+<p>它没有倒，也没有停，就那样立着滚向桌沿，滚过你摊开的掌心，滚过的痕迹是一行字——反着的，你得把脑袋倒过来才读得懂。</p>
+<span class="frag">FRAG-939 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=320,CX=150,CY=160;
+var tmEl=document.getElementById('tm'),spEl=document.getElementById('sp'),msgEl=document.getElementById('msg');
+var GOAL=12,LO=46,HI=122,ADD=1.6,DECAY=4.7;
+var E,t0,state,lastAng,down,last,flash,flashCol,swirlA,trail,shake;
+function reset(){
+  E=62;t0=0;state='play';lastAng=null;down=false;flash=0;swirlA=0;trail=[];shake=0;
+  msgEl.textContent='按住画面，在圆环带里画圈。';upd();
+}
+function upd(){tmEl.textContent=t0.toFixed(1);spEl.textContent=Math.round(Math.max(0,Math.min(100,E)));}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function ang(e){var p=ptr(e),dx=p.x-CX,dy=p.y-CY;return {a:Math.atan2(dy,dx),r:Math.hypot(dx,dy)};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  down=true;var q=ang(e);lastAng=(q.r>=LO-8&&q.r<=HI+8)?q.a:null;
+});
+cv.addEventListener('pointermove',function(e){
+  if(!down||state!=='play')return;e.preventDefault();
+  var q=ang(e);
+  if(q.r<LO-8||q.r>HI+8){lastAng=null;return;}
+  if(lastAng!==null){
+    var d=q.a-lastAng;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+    E+=Math.abs(d)*ADD;swirlA+=Math.abs(d);
+    trail.push({a:q.a,r:q.r,o:1});if(trail.length>24)trail.shift();
+    if(E>=100){E=100;shake=8;flash=1;flashCol='#f87171';state='lose';msgEl.textContent='画得太猛，硬币甩飞出去了！点「重新立币」再来。';}
+  }else{
+    // gentle approach: start tracking once inside
+    if(q.r>=LO&&q.r<=HI)lastAng=q.a;
+  }
+  lastAng=q.a;
+});
+function rel(){down=false;lastAng=null;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);cv.addEventListener('pointerleave',rel);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-939')<0)a.push('FRAG-939');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.4);
+  if(shake>0)shake=Math.max(0,shake-dt*24);
+  if(state==='play'){
+    E-=DECAY*dt;
+    t0+=dt;
+    if(E<=0){E=0;state='lose';msgEl.textContent='硬币倒下了。点「重新立币」再来。';}
+    else if(t0>=GOAL){t0=GOAL;msgEl.textContent='稳住 12 秒！';finish();}
+    upd();
+  }
+  for(var i=trail.length-1;i>=0;i--){trail[i].o-=dt*1.8;if(trail[i].o<=0)trail.splice(i,1);}
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createRadialGradient(CX,CY,20,CX,CY,230);bg.addColorStop(0,'#3c3029');bg.addColorStop(1,'#191310');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // band
+  g.beginPath();g.arc(CX,CY,HI,0,6.3);g.arc(CX,CY,LO,0,6.3,true);
+  g.fillStyle='rgba(255,255,255,.05)';g.fill();
+  g.beginPath();g.arc(CX,CY,HI,0,6.3);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1.5;g.stroke();
+  g.beginPath();g.arc(CX,CY,LO,0,6.3);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1.5;g.stroke();
+  // swirl ticks
+  g.strokeStyle='rgba(255,207,107,.18)';g.lineWidth=2;
+  for(var k=0;k<24;k++){var a=k/24*6.283+now/2600;g.beginPath();g.moveTo(CX+Math.cos(a)*(LO+6),CY+Math.sin(a)*(LO+6));g.lineTo(CX+Math.cos(a)*(LO+12),CY+Math.sin(a)*(LO+12));g.stroke();}
+  // progress ring
+  g.beginPath();g.arc(CX,CY,HI+12,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,t0/GOAL));
+  g.strokeStyle='#ffcf6b';g.lineWidth=4;g.lineCap='round';g.stroke();
+  // coin
+  var p=E/100; // 0 flat .. 1 strong
+  var wob=Math.sin(now/90)*(0.08+ (1-p)*0.3);
+  var ry=8+38*Math.pow(p,0.7);
+  var sx=shake>0?Math.sin(now/18)*shake:0;
+  g.save();g.translate(CX+sx,CY);g.rotate(wob);
+  g.beginPath();g.ellipse(0,4,46,ry*0.86+4,0,0,6.3);g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  g.beginPath();g.ellipse(0,0,46,ry,0,0,6.3);
+  var cg=g.createLinearGradient(-46,-ry,46,ry);cg.addColorStop(0,'#fff3c4');cg.addColorStop(.45,'#e6b43c');cg.addColorStop(1,'#9c6e1c');
+  g.fillStyle=cg;g.fill();g.strokeStyle='#6f4c12';g.lineWidth=2.5;g.stroke();
+  g.beginPath();g.ellipse(0,0,38,ry*0.8,0,0,6.3);g.strokeStyle='rgba(111,76,18,.55)';g.lineWidth=1.5;g.stroke();
+  if(ry>20){
+    g.save();g.scale(1,ry/46);
+    g.fillStyle='rgba(111,76,18,.75)';g.font='bold 26px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('1',0,1);
+    g.restore();
+  }
+  // shine
+  g.beginPath();g.ellipse(-16,-ry*0.42,13,Math.max(2,ry*0.16),-0.4,0,6.3);g.fillStyle='rgba(255,255,255,.55)';g.fill();
+  g.restore();
+  // trail arcs (from swirl)
+  for(var t=0;t<trail.length;t++){var tr=trail[t];g.beginPath();g.arc(CX,CY,tr.r,tr.a-0.08,tr.a+0.08);g.strokeStyle=tr.r>=LO&&tr.r<=HI?'rgba(255,207,107,'+(tr.o*0.5)+')':'rgba(248,113,113,'+(tr.o*0.4)+')';g.lineWidth=3;g.stroke();}
+  // energy gauge
+  var gx=18,gy=60,gh=190;
+  g.fillStyle='rgba(255,255,255,.08)';if(g.roundRect){g.beginPath();g.roundRect(gx,gy,14,gh,7);g.fill();}else g.fillRect(gx,gy,14,gh);
+  g.fillStyle='rgba(63,174,106,.4)';g.fillRect(gx,gy+gh-gh*0.82,14,gh*0.53);
+  var col=E>82?'#f87171':E>30?'#7fe0c4':'#ffcf6b';
+  g.fillStyle=col;g.fillRect(gx,gy+gh-gh*Math.min(1,E)/100,14,gh*Math.min(1,E)/100);
+  g.fillStyle='#c9b08a';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('转',gx+7,gy-8);g.fillText('速',gx+7,gy+gh+14);
+  // hint
+  g.textAlign='left';g.fillStyle='rgba(255,255,255,.4)';g.font='11px ui-monospace,monospace';
+  g.fillText('快甩飞 · 慢倒下',gx+22,gy+gh+2);
+  if(!down&&state==='play'){g.fillStyle='rgba(255,207,107,'+(0.4+0.3*Math.sin(now/200))+')';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';g.fillText('按住 · 在环带里画圈',CX,26);}
+  if(flash>0){g.fillStyle=flashCol==='#f87171'?'rgba(248,113,113,'+(flash*.2)+')':'rgba(255,255,255,'+(flash*.12)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

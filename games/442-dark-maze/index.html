@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关灯后的迷宫 · 档案 442</title>
+<meta name="ga:title" content="关灯后的迷宫">
+<meta name="ga:tagline" content="迷宫只让你看三秒多，灯一灭，你只能靠脑子里的那张图摸到出口。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:#070a10;color:#e4ecf5;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8c9cb2;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#76879c}
+main{width:min(100%,360px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.14em;color:#9fe0ff}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#8c9cb2}
+.hud{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,Menlo,monospace;color:#8c9cb2;margin-bottom:10px}
+#hearts{color:#ff7a8c;letter-spacing:.2em;font-size:15px}
+canvas{display:block;width:100%;max-width:308px;height:auto;aspect-ratio:1/1;margin:0 auto;border-radius:16px;border:1px solid #1f2b3d;background:#0a101b;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+canvas.bump{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(3,62px);gap:7px;justify-content:center;margin:12px auto 0}
+.pad button{height:50px;border-radius:11px;border:1px solid #223349;background:linear-gradient(#16243a,#0d1726);color:#bfe1ff;font:700 22px/1 inherit;cursor:pointer}
+.pad button:active{background:#1c3150}
+.pad .bu{grid-area:1/2}.pad .bl{grid-area:2/1}.pad .bd{grid-area:2/2}.pad .br{grid-area:2/3}
+.say{min-height:40px;margin:8px 0 0;font-size:13px;line-height:1.55;color:#9fe0ff}
+.fail{display:none;margin-top:10px;padding:14px;border:1px dashed #283951;border-radius:12px;font-size:13px;line-height:1.7;color:#b9cbe0}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #283951;background:#142033;color:#9fe0ff;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#101a2a;border:1px solid #283951;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#76879c;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#9fe0ff}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#8c9cb2}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #283951;color:#9fe0ff;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #283951;background:#142033;color:#e4ecf5;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#9fe0ff;color:#07131e;border-color:#9fe0ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.442 / DARK-MAZE</div>
+<main>
+  <h1>关灯后的迷宫</h1>
+  <p class="sub">七乘七的迷宫只亮 3.4 秒，然后整张图熄灭，只剩你自己的位置微微发光。凭记忆从左上角走到右下角出口，撞墙三次就结束。</p>
+  <div class="hud"><span id="stage">开灯中…</span><span id="hearts">♥♥♥</span></div>
+  <canvas id="c" width="308" height="308"></canvas>
+  <div class="pad">
+    <button type="button" class="bu" data-d="u">↑</button>
+    <button type="button" class="bl" data-d="l">←</button>
+    <button type="button" class="bd" data-d="d">↓</button>
+    <button type="button" class="br" data-d="r">→</button>
+  </div>
+  <div class="say" id="say">记住墙和出口的位置。</div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 442 · 异常已确认</div>
+    <h2>你摸黑了整座迷宫</h2>
+    <p>这座迷宫建在老图书馆的地基里，图纸早在几十年前被烧掉了。你走出来时，鞋底沾着粉笔灰——有人在你之前，也在这黑里走过一遍。</p>
+    <span class="frag">FRAG-442 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7, CS=44, VIEW=3400, LIVES=3;
+  var cv=document.getElementById('c'), ctx=cv.getContext('2d'), say=document.getElementById('say'), stage=document.getElementById('stage'),
+      hearts=document.getElementById('hearts'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var cells=[], pos=0, seen={}, lives=LIVES, phase='idle', over=false, token=0, timers=[], flash=0;
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-442')<0){ s.push('FRAG-442'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function genMaze(){
+    var arr=[]; for(var i=0;i<N*N;i++) arr.push({n:true,e:true,s:true,w:true,v:false});
+    var stack=[0]; arr[0].v=true;
+    while(stack.length){
+      var cur=stack[stack.length-1], r=Math.floor(cur/N), c=cur%N, nbrs=[];
+      if(r>0 && !arr[cur-N].v) nbrs.push([cur-N,'n','s']);
+      if(r<N-1 && !arr[cur+N].v) nbrs.push([cur+N,'s','n']);
+      if(c>0 && !arr[cur-1].v) nbrs.push([cur-1,'w','e']);
+      if(c<N-1 && !arr[cur+1].v) nbrs.push([cur+1,'e','w']);
+      if(!nbrs.length){ stack.pop(); continue; }
+      var pick=nbrs[Math.floor(Math.random()*nbrs.length)];
+      arr[cur][pick[1]]=false; arr[pick[0]][pick[2]]=false; arr[pick[0]].v=true; stack.push(pick[0]);
+    }
+    return arr;
+  }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    var i, r, c, x, y;
+    if(phase==='preview'){
+      ctx.fillStyle='#0e1726'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle='#1d5c3f'; ctx.fillRect((N-1)*CS+2,(N-1)*CS+2,CS-4,CS-4);
+      ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(CS/2,CS/2,11,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#42566f'; ctx.lineWidth=3.2; ctx.lineCap='round';
+      for(i=0;i<N*N;i++){
+        r=Math.floor(i/N); c=i%N; x=c*CS; y=r*CS;
+        ctx.beginPath();
+        if(cells[i].n){ ctx.moveTo(x,y); ctx.lineTo(x+CS,y); }
+        if(cells[i].w){ ctx.moveTo(x,y); ctx.lineTo(x,y+CS); }
+        if(r===N-1&&cells[i].s){ ctx.moveTo(x,y+CS); ctx.lineTo(x+CS,y+CS); }
+        if(c===N-1&&cells[i].e){ ctx.moveTo(x+CS,y); ctx.lineTo(x+CS,y+CS); }
+        ctx.stroke();
+      }
+    }else{
+      ctx.fillStyle='#04070d'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle= flash>0 ? '#5c2a2a' : '#26374f';
+      for(var k in seen){ if(seen[k]){ var idx=+k; ctx.beginPath(); ctx.arc((idx%N)*CS+CS/2,Math.floor(idx/N)*CS+CS/2,3.5,0,Math.PI*2); ctx.fill(); } }
+      var px=(pos%N)*CS+CS/2, py=Math.floor(pos/N)*CS+CS/2;
+      var g=ctx.createRadialGradient(px,py,2,px,py,26);
+      g.addColorStop(0,'rgba(255,209,102,.45)'); g.addColorStop(1,'rgba(255,209,102,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,26,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(px,py,9,0,Math.PI*2); ctx.fill();
+    }
+  }
+  function move(dir){
+    if(phase!=='play'||over) return;
+    var cell=cells[pos], next=-1;
+    if(dir==='u'&&!cell.n) next=pos-N;
+    if(dir==='d'&&!cell.s) next=pos+N;
+    if(dir==='l'&&!cell.w) next=pos-1;
+    if(dir==='r'&&!cell.e) next=pos+1;
+    if(next<0){
+      lives--; hearts.textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(LIVES-Math.max(lives,0));
+      flash=1; draw();
+      cv.classList.add('bump'); later(320,function(){ cv.classList.remove('bump'); });
+      later(140,function(){ flash=0; draw(); });
+      if(lives<=0){ phase='done'; failTxt.textContent='撞墙三次，你在黑里站住了。出口还亮在你看不见的右下角。'; fail.classList.add('on'); return; }
+      say.textContent='撞墙了！还剩 '+lives+' 次机会。';
+      return;
+    }
+    pos=next; seen[pos]=true; draw();
+    if(pos===N*N-1){ phase='done'; say.textContent='你摸到出口了。'; finish(); return; }
+    say.textContent='继续。';
+  }
+  function start(){
+    stopAll(); token++; over=false; lives=LIVES; pos=0; seen={0:true}; phase='preview';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    hearts.textContent='♥♥♥'; stage.textContent='开灯中…'; say.textContent='记住墙和出口的位置。';
+    cells=genMaze(); draw();
+    later(VIEW,function(){
+      phase='play'; stage.textContent='灯灭了'; draw();
+      say.textContent='凭记忆走到右下角出口，撞墙三次就结束。';
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pad button'),function(b){
+    b.addEventListener('click',function(){ move(b.getAttribute('data-d')); });
+  });
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
+    if(m[e.key]){ e.preventDefault(); move(m[e.key]); }
+  });
+  document.getElementById('retry').addEventListener('click',start);
+  document.getElementById('again').addEventListener('click',start);
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="翻花绳：谁在另一头">
+<meta name="ga:tagline" content="你每挑开一个结，绳子的另一头就轻轻绷紧一下，像有人也在挑。">
+<meta name="ga:category" content="puzzle">
+<title>翻花绳：谁在另一头 · 档案 891</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f6e7e9;background-image:radial-gradient(#eccfd4 1.2px,transparent 1.2px);background-size:16px 16px;color:#4a2430;font-family:"Kaiti SC","STKaiti","PingFang SC",serif;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#7c3a4c;text-decoration:none;background:#fff7f8;border:1px solid #dcb3bd;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a06474;font-family:ui-monospace,monospace;background:#fff7f8;border:1px solid #dcb3bd;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:.08em;color:#7c3a4c}
+.desc{font-size:13px;line-height:1.7;color:#84505e;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;color:#84505e}
+.hud b{color:#c2185b;font-size:16px}
+.stage{background:#fff7f8;border:1px solid #dcb3bd;border-radius:18px;padding:6px;box-shadow:0 6px 18px rgba(160,80,100,.14)}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto}
+.row{margin-top:12px}
+button{font:inherit;font-size:14px;padding:8px 22px;border-radius:18px;border:1px solid #c2185b;background:#fff7f8;color:#c2185b;cursor:pointer}
+.msg{min-height:22px;font-size:13px;color:#c2185b;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff7f8;color:#4a2430;border:1px solid #dcb3bd;border-radius:18px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#c2185b;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#84505e;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#c2185b;color:#fff;padding:4px 10px;border-radius:16px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#7c3a4c;border:1px solid #dcb3bd;border-radius:18px;padding:8px 14px}
+.acts button{background:#c2185b;color:#fff;border-color:#c2185b}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.891 / cat-cradle</span>
+<main>
+<h1>翻花绳：谁在另一头</h1>
+<p class="desc">八根指头撑着一圈绳。点两根绳交叉的地方，把压在上面的那根挑过去。挑完不绕结才算数，越绕越紧的挑法会被绳子弹回来。把所有交叉全部挑开就赢了。</p>
+<div class="hud"><span>剩余绳结 <b id="kn">0</b></span><span>已挑 <b id="mv">0</b> 次</span></div>
+<div class="stage"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="row"><button id="re">换一张绳图</button></div>
+<div class="msg" id="msg">找发光的交叉点。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 891 · 异常已确认</div>
+<h2>绳子挑开了，却还绷在半空</h2>
+<p>你松开了手。那圈绳没有落下，八根指头的形状还在，一根一根地轻轻颤。另一头，有人在慢慢往里收线。</p>
+<span class="frag">FRAG-891 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340,CX=170,CY=170,RAD=116,N=8;
+var knEl=document.getElementById('kn'),mvEl=document.getElementById('mv'),msgEl=document.getElementById('msg');
+var nails=[],chords=[],state='play',moves=0,bad=0,flash=0,pulse=0;
+for(var i=0;i<N;i++){var a=-Math.PI/2+i*Math.PI*2/N;nails.push({x:CX+Math.cos(a)*RAD,y:CY+Math.sin(a)*RAD});}
+function norm(c){return c[0]<c[1]?[c[0],c[1]]:[c[1],c[0]];}
+function cross(X,Y){
+  X=norm(X);Y=norm(Y);
+  if(X[0]===Y[0]||X[0]===Y[1]||X[1]===Y[0]||X[1]===Y[1])return false;
+  var a=X[0],b=X[1],c=Y[0],d=Y[1];
+  return ((c>a&&c<b)!==(d>a&&d<b));
+}
+function segX(X,Y){
+  var p1=nails[X[0]],p2=nails[X[1]],p3=nails[Y[0]],p4=nails[Y[1]];
+  var d=(p2.x-p1.x)*(p4.y-p3.y)-(p2.y-p1.y)*(p4.x-p3.x);
+  if(Math.abs(d)<1e-6)return null;
+  var t=((p3.x-p1.x)*(p4.y-p3.y)-(p3.y-p1.y)*(p4.x-p3.x))/d;
+  return {x:p1.x+t*(p2.x-p1.x),y:p1.y+t*(p2.y-p1.y)};
+}
+function allCross(list){
+  var out=[];
+  for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){
+    if(cross(list[i],list[j])){var p=segX(list[i],list[j]);if(p)out.push({i:i,j:j,x:p.x,y:p.y});}
+  }
+  return out;
+}
+function between(a,b){
+  var out=[];
+  for(var k=1;k<N;k++){var t=(a+k)%N;if(t===b)break;out.push(t);}
+  return out;
+}
+function gen(){
+  for(var tries=0;tries<200;tries++){
+    var cs=[[0,1],[0,2],[0,3],[0,4]];
+    for(var s=0;s<6;s++){
+      var opts=[];
+      for(var i=0;i<cs.length;i++)for(var j=0;j<cs.length;j++){
+        if(i===j)continue;
+        var X=norm(cs[i]),Y=norm(cs[j]);
+        var shared=-1;
+        for(var e=0;e<2;e++)if(X[e]===Y[0]||X[e]===Y[1])shared=X[e];
+        if(shared<0)continue;
+        var otherX=X[0]===shared?X[1]:X[0],otherY=Y[0]===shared?Y[1]:Y[0];
+        if(otherX===otherY)continue;
+        var cands=between(shared,otherX);
+        for(var c=0;c<cands.length;c++){if(cands[c]!==otherY)opts.push({keep:i,chg:j,c:cands[c],d:otherY});}
+      }
+      if(!opts.length)break;
+      var o=opts[Math.floor(Math.random()*opts.length)];
+      cs[o.chg]=[o.c,o.d];
+    }
+    // dedupe
+    var uniq=[];cs.forEach(function(c){c=norm(c);if(!uniq.some(function(u){return u[0]===c[0]&&u[1]===c[1];}))uniq.push(c);});
+    var cn=allCross(uniq).length;
+    if(cn>=4&&cn<=8){
+      // ensure single click at least can reduce
+      chords=uniq;
+      if(bestMove(null,true))return;
+    }
+  }
+  chords=[[0,2],[1,3],[4,6],[5,7]];
+}
+function reset(){
+  gen();state='play';moves=0;bad=0;msgEl.textContent='找发光的交叉点，点一下把绳子挑过去。';upd();
+}
+function upd(){var c=allCross(chords).length;knEl.textContent=c;mvEl.textContent=moves;}
+function candidates(list,ci,cj){
+  var X=norm(list[ci]),Y=norm(list[cj]),a=X[0],b=X[1],c=Y[0],d=Y[1];
+  var out=[];
+  var cpy=function(){return list.map(function(q){return q.slice();});};
+  var t1=cpy();t1[cj]=[a,d];out.push(t1);
+  var t2=cpy();t2[cj]=[c,b];out.push(t2);
+  var t3=cpy();t3[ci]=[a,d];out.push(t3);
+  var t4=cpy();t4[ci]=[c,b];out.push(t4);
+  return out;
+}
+function bestMove(cr,quiet){
+  var list=chords,cur=allCross(list).length,best=null,bestN=cur;
+  var pairs=cr||allCross(list);
+  for(var p=0;p<pairs.length;p++){
+    var cands=candidates(list,pairs[p].i,pairs[p].j);
+    for(var q=0;q<cands.length;q++){
+      var n=allCross(cands[q]).length;
+      if(n<bestN){bestN=n;best={list:cands[q],n:n};}
+    }
+  }
+  if(quiet)return best&&best.n<cur;
+  return best;
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='play')return;
+  var p=ptr(e),cr=allCross(chords),hit=null,hd=26;
+  for(var i=0;i<cr.length;i++){var d=Math.hypot(cr[i].x-p.x,cr[i].y-p.y);if(d<hd){hd=d;hit=cr[i];}}
+  if(!hit){msgEl.textContent='要点在两根绳交叉的地方。';return;}
+  var bm=bestMove([hit],false);
+  if(!bm){bad++;flash=1;msgEl.textContent='这一挑会越绕越紧，绳子把你弹回来了。换个交叉点。';return;}
+  chords=bm.list;moves++;pulse=1;
+  msgEl.textContent='挑开了，少了 '+(Math.max(0,allCross(chords).length)+1-bm.n)+' 个结？';
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=520+Math.random()*160;gn.gain.value=.05;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.2);o.stop(window._ac.currentTime+.22);}catch(e){}
+  upd();
+  if(allCross(chords).length===0){state='won';msgEl.textContent='全部挑开了！';finish();}
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-891')<0)a.push('FRAG-891');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+var cols=['#c2185b','#e07a5f','#6a4c93','#2a9d8f','#d4a017','#3d5a80','#9d4edd','#b56576'];
+function drawString(c,idx,now){
+  var p1=nails[c[0]],p2=nails[c[1]];
+  var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+  var cx=mx+(CX-mx)*0.14,cy=my+(CY-my)*0.14;
+  g.strokeStyle=cols[idx%cols.length];g.lineWidth=3.2;g.lineCap='round';
+  g.beginPath();g.moveTo(p1.x,p1.y);g.quadraticCurveTo(cx,cy,p2.x,p2.y);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;
+  g.beginPath();g.moveTo(p1.x,p1.y);g.quadraticCurveTo(cx,cy,p2.x,p2.y);g.stroke();
+}
+function loop(now){
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#fff7f8';g.fillRect(0,0,W,H);
+  // palm hint circle
+  g.beginPath();g.arc(CX,CY,RAD+6,0,6.3);g.strokeStyle='rgba(194,24,91,.10)';g.lineWidth=14;g.stroke();
+  g.beginPath();g.arc(CX,CY,RAD+6,0,6.3);g.strokeStyle='rgba(194,24,91,.14)';g.lineWidth=1.5;g.setLineDash([3,6]);g.stroke();g.setLineDash([]);
+  for(var i=0;i<chords.length;i++)drawString(chords[i],i,now);
+  // nails
+  for(var n=0;n<N;n++){
+    g.beginPath();g.arc(nails[n].x,nails[n].y,10,0,6.3);
+    g.fillStyle='#fbe0e6';g.fill();g.strokeStyle='#b56b7e';g.lineWidth=2;g.stroke();
+    g.beginPath();g.arc(nails[n].x,nails[n].y,3.5,0,6.3);g.fillStyle='#7c3a4c';g.fill();
+  }
+  // crossings
+  var cr=allCross(chords);
+  for(var k=0;k<cr.length;k++){
+    var r=8+2.5*Math.sin(now/220+k);
+    g.beginPath();g.arc(cr[k].x,cr[k].y,r,0,6.3);
+    g.fillStyle='rgba(255,214,102,.85)';g.fill();
+    g.strokeStyle='#b8860b';g.lineWidth=1.5;g.stroke();
+  }
+  if(pulse>0){pulse=Math.max(0,pulse-0.05);g.strokeStyle='rgba(194,24,91,'+pulse+')';g.lineWidth=3;g.beginPath();g.arc(CX,CY,RAD*pulse+20,0,6.3);g.stroke();}
+  if(flash>0){flash=Math.max(0,flash-0.06);g.fillStyle='rgba(194,24,91,'+(flash*.15)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

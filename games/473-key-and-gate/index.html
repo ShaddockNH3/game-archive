@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>钥匙与门 · 档案 473</title>
+<meta name="ga:title" content="钥匙与门">
+<meta name="ga:tagline" content="三把钥匙、三扇门，门后那把钥匙属于哪扇门，没人写下来过">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#161318;color:#f0e6ee;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#9d8aa3;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6d5d74;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.08em}
+.sub{font-size:13px;color:#b3a2bb;margin:0 auto 12px;max-width:420px;line-height:1.7}
+.hud{font:13px/1.5 ui-monospace,Menlo,monospace;color:#ffcf6e;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(92vw,350px);margin:0 auto;background:#2a2230;padding:5px;border-radius:10px}
+.c{aspect-ratio:1;border-radius:5px;background:#3a2f42;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#241b2a}
+.c.wall{background:#17121b;box-shadow:inset 0 0 0 1px #2e2436}
+.c.key{background:#ffcf6e}
+.c.door{background:#9b6bd6}
+.c.door.open{background:#4c3d61;color:#9d8aa3}
+.c.exit{background:#7be0a8}
+.c.me{box-shadow:0 0 0 2px #fff inset;background:#ff7fb0}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:10px;border:1px solid #4a3b57;background:#2a2230;color:#f0e6ee;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a48fae}
+.overlay{position:fixed;inset:0;background:rgba(8,5,10,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#211a26;border:1px solid #4a3b57;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffcf6e}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c3b2ca}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7be0a8;border:1px solid #38705a;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2f45;color:#f0e6ee}
+.acts button{background:#ffcf6e;color:#241b2a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.473 / key-and-gate</span>
+<h1>钥匙与门</h1>
+<p class="sub">方向键或按钮移动。走到黄色「钥」上自动拾取，碰到紫色「门」自动消耗一把钥匙打开它。钥匙不够就进不去。收齐三把钥匙打开三扇门，45 步内走到右下角绿色出口。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 473 · 异常已确认</div>
+    <h2>第三扇门后面，还是第三扇门</h2>
+    <p>你数过钥匙，也数过门。现在它们数量对上了，可你记不清哪一把开过哪一扇。</p>
+    <span class="frag">FRAG-473 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,LIMIT=45,KEY='gameArchiveFrag',FRAG='FRAG-473';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var wall=[],keyG=[],doorG=[],keys=0,pr=0,pc=0,mv=0,ended=false,opened=0;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function resetMap(){
+    wall=[];keyG=[];doorG=[];
+    for(var r=0;r<N;r++){wall.push([]);keyG.push([]);doorG.push([]);for(var c=0;c<N;c++){wall[r].push(0);keyG[r].push(0);doorG[r].push(0);}}
+  }
+  // 状态 (位置,已持钥匙数)，钥匙最多 3 把；返回最少步数，不可达返回 999
+  function minSteps(){
+    var dist=[],i;
+    for(i=0;i<N*N*4;i++)dist[i]=999;
+    function id(r,c,k){return (r*N+c)*4+k}
+    var q=[[0,0,0]],head=0;dist[id(0,0,0)]=0;
+    while(head<q.length){
+      var cur=q[head++],r=cur[0],c=cur[1],k=cur[2],base=dist[id(r,c,k)];
+      for(var d=0;d<4;d++){
+        var nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N||wall[nr][nc])continue;
+        var nk=k;
+        if(doorG[nr][nc]){if(nk===0)continue;nk--;}
+        if(keyG[nr][nc]&&nk<3)nk++;
+        if(dist[id(nr,nc,nk)]>base+1){dist[id(nr,nc,nk)]=base+1;q.push([nr,nc,nk]);}
+      }
+    }
+    var best=999;
+    for(i=0;i<4;i++)best=Math.min(best,dist[id(N-1,N-1,i)]);
+    return best;
+  }
+  function layout(){
+    for(var t=0;t<5000;t++){
+      resetMap();
+      var used={'0,0':1,[(N-1)+','+(N-1)]:1},cnt=0;
+      while(cnt<8){
+        var r=rnd(N),c=rnd(N),kk=r+','+c;
+        if(used[kk])continue;used[kk]=1;wall[r][c]=1;cnt++;
+      }
+      cnt=0;
+      while(cnt<3){var r=rnd(N),c=rnd(N),kk=r+','+c;if(used[kk])continue;used[kk]=1;doorG[r][c]=1;cnt++;}
+      cnt=0;
+      while(cnt<3){var r=rnd(N),c=rnd(N),kk=r+','+c;if(used[kk])continue;used[kk]=1;keyG[r][c]=1;cnt++;}
+      if(minSteps()<=LIMIT-6)return;
+    }
+  }
+  function draw(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c';
+      if(wall[r][c])cls+=' wall';
+      else if(keyG[r][c]){cls+=' key';}
+      else if(doorG[r][c])cls+=doorG[r][c]===2?' door open':' door';
+      else if(r===N-1&&c===N-1)cls+=' exit';
+      if(r===pr&&c===pc)cls+=' me';
+      var txt='';
+      if(r===pr&&c===pc)txt='人';
+      else if(!wall[r][c]&&keyG[r][c])txt='钥';
+      else if(!wall[r][c]&&doorG[r][c]===1)txt='门';
+      else if(!wall[r][c]&&doorG[r][c]===2)txt='开';
+      else if(r===N-1&&c===N-1&&!wall[r][c])txt='出';
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　钥匙 '+keys+' / 3　已开门 '+opened+' / 3';
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||wall[nr][nc]){say('石墙。换一边。');return;}
+    if(doorG[nr][nc]===1){
+      if(keys<1){say('门锁着，你手里没有钥匙。');return;}
+      keys--;doorG[nr][nc]=2;opened++;say('钥匙一转，门开了。');
+    }
+    pr=nr;pc=nc;mv++;
+    if(keyG[pr][pc]){keyG[pr][pc]=0;keys++;say('拾到一把钥匙。');}
+    if(pr===N-1&&pc===N-1){ended=true;draw();finish();return;}
+    draw();
+    if(mv>=LIMIT){ended=true;say('步数用尽。三扇门还在身后。点「再来一次」重来。');}
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  layout();draw();
+  say('先找钥匙。没有钥匙，门只是一堵紫色的墙。');
+})();
+</script>
+</body>
+</html>

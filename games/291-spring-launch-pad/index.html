@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹簧跳台">
+<meta name="ga:tagline" content="按住蓄力，松手弹起。压得越深，飞得越高——高度是你压缩量的平方。">
+<meta name="ga:category" content="classic">
+<title>弹簧跳台 · 档案 291</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#1c1410;color:#f3e7d3;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(500px 260px at 50% 0,#3a2a1e,#1c1410 70%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#b79d7c;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#806a52;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.1em;color:#ffd27a}
+.rule{margin:0 0 10px;font-size:12.5px;line-height:1.65;color:#c8b49a}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#d9c6aa;margin-bottom:7px}
+.bar b{color:#ffd27a}
+.msg{min-height:19px;font-size:12.5px;color:#9fe0b4;margin-bottom:8px}
+.msg.warn{color:#ff9a7a}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #4a3626;background:#2a1d15;box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.shelf{display:flex;gap:10px;margin-top:12px;align-items:stretch}
+#hold{flex:1;min-height:62px;border-radius:12px;border:0;background:linear-gradient(#ffcf70,#d68f2c);color:#2c1a02;font:800 17px/1.2 "PingFang SC",sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 5px 0 #8e5b16;touch-action:none;user-select:none}
+#hold:active,#hold.down{transform:translateY(3px);box-shadow:0 2px 0 #8e5b16}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#231a14;border:1px solid #5b4230;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#9a8468}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd27a}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#d5c4ab}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #6f8a5e;border-radius:4px;color:#9fe0b4;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #5b4230;background:#33251b;color:#f0e1ca;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd27a;border-color:#ffd27a;color:#2c1a02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.291 / spring-launch-pad</span>
+<main>
+  <h1>弹簧跳台</h1>
+  <p class="rule">按住「蓄力」压缩弹簧，松手弹起。弹起高度 = 0.065 × 压缩量²，让小人穿过当前圆环（别撞到顶棚尖刺）。</p>
+  <div class="bar"><span>弹力次数 <b id="tries">7</b></span><span>圆环 <b id="rings">0</b>/3</span><span>压缩 <b id="comp">0</b> px</span></div>
+  <div class="msg" id="msg">第 1 个圆环最低点在 100 px 高处。</div>
+  <canvas id="cv" width="340" height="440"></canvas>
+  <div class="shelf"><button id="hold" type="button">按住蓄力</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 291 · 异常已确认</div>
+    <h2>三个环，都穿了。</h2>
+    <p>弹簧从不撒谎：你压进去多少，它就还你多少。只是它把长度还成了高度的平方。</p>
+    <p>后来你量了一下顶棚——尖刺的位置刚好在第三个环上方 26 像素。像是有人提前算好了「再多压一点就会死」。</p>
+    <span class="frag">FRAG-291 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var doc = document;
+  var cv = doc.getElementById('cv'), pen = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var FLOOR = 332, REST = 362, MAXC = 70, K = 0.065, GRAV = 960;
+  var RINGS = [100, 180, 250];
+  var rings = [true, true, true], level = 0, tries = 7, done = false, broken = false;
+  var comp = 0, charging = false, jump = null, clock = 0, last = 0;
+  var triesEl = doc.getElementById('tries'), ringsEl = doc.getElementById('rings'), compEl = doc.getElementById('comp');
+  var msgEl = doc.getElementById('msg'), holdBtn = doc.getElementById('hold');
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'msg warn' : 'msg'; }
+
+  function startCharge(e) {
+    if (done || jump || broken) return;
+    if (e && e.cancelable) e.preventDefault();
+    charging = true; comp = 0;
+    holdBtn.classList.add('down');
+  }
+  function release(e) {
+    if (!charging) return;
+    charging = false; holdBtn.classList.remove('down');
+    if (comp < 6) { comp = 0; say('压得太浅，弹簧没吃上劲。'); return; }
+    if (tries <= 0) return;
+    tries--; triesEl.textContent = tries;
+    var peak = K * comp * comp;
+    var hc = RINGS[level];
+    jump = { peak: peak, h: comp, t: 0, dur: 2 * Math.sqrt(2 * peak / GRAV), hit: false, high: false, judged: false, target: hc };
+  }
+
+  function judge(j) {
+    var hc = RINGS[level];
+    if (j.peak >= hc && j.peak <= hc + 26) {
+      rings[level] = false; level++;
+      ringsEl.textContent = level;
+      if (level >= RINGS.length) { say('第三个环也穿过去了！'); finish(); return; }
+      say('穿过圆环！下一环最低点在 ' + RINGS[level] + ' px。');
+    } else if (j.peak > hc + 26) {
+      say('最高 ' + Math.round(j.peak) + ' px：撞上顶棚尖刺，弹回地面。', true);
+    } else {
+      say('最高 ' + Math.round(j.peak) + ' px：离圆环还差 ' + Math.ceil(hc - j.peak) + ' px。', true);
+    }
+    if (tries <= 0 && level < RINGS.length) {
+      broken = true; holdBtn.textContent = '重新上紧发条';
+      say('七次弹力用完了。点下方按钮，重新来一轮。', true);
+    }
+  }
+
+  function relatch() {
+    broken = false; tries = 7; level = 0; rings = [true, true, true];
+    triesEl.textContent = tries; ringsEl.textContent = 0;
+    holdBtn.textContent = '按住蓄力';
+    say('发条重新上紧：七次弹力，三个圆环。');
+  }
+
+  function easy(t) { var u = t - 0.5; return 0.5 - u * Math.abs(u) * 1.0 * 1.0 ; }
+
+  function drawRing(x, y, alive, idx) {
+    pen.save();
+    pen.lineWidth = 6;
+    pen.strokeStyle = alive ? (idx === level ? '#ffd86b' : 'rgba(255,216,107,.45)') : 'rgba(130,200,160,.28)';
+    pen.beginPath(); pen.ellipse(x, y, 40, 11, 0, 0, 6.3); pen.stroke();
+    if (alive) {
+      pen.fillStyle = idx === level ? '#fff2b8' : 'rgba(255,242,184,.5)';
+      star(x, y - 2, 7, 3.2, 5); pen.fill();
+    }
+    pen.restore();
+  }
+  function star(cx, cy, ro, ri, n) {
+    pen.beginPath();
+    for (var i = 0; i < n * 2; i++) {
+      var r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / n;
+      pen[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a));
+    }
+    pen.closePath();
+  }
+
+  function draw() {
+    pen.clearRect(0, 0, W, H);
+    var bg = pen.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#2b1e16'); bg.addColorStop(.6, '#3d2b1e'); bg.addColorStop(1, '#21160f');
+    pen.fillStyle = bg; pen.fillRect(0, 0, W, H);
+    // ceiling spikes
+    pen.fillStyle = '#5c5046';
+    pen.fillRect(0, 0, W, 14);
+    pen.fillStyle = '#8d7c6a';
+    for (var sx = 6; sx < W; sx += 18) {
+      pen.beginPath(); pen.moveTo(sx, 14); pen.lineTo(sx + 9, 30); pen.lineTo(sx + 18, 14); pen.fill();
+    }
+    // side walls
+    pen.fillStyle = '#231811'; pen.fillRect(0, 0, 10, H); pen.fillRect(W - 10, 0, 10, H);
+    // floor with pit
+    pen.fillStyle = '#19110c';
+    pen.fillRect(0, FLOOR, 126, H - FLOOR); pen.fillRect(214, FLOOR, W - 214, H - FLOOR);
+    pen.fillStyle = '#4a3525';
+    pen.fillRect(0, FLOOR, 126, 7); pen.fillRect(214, FLOOR, W - 214, 7);
+    // ruler for compression
+    pen.strokeStyle = 'rgba(255,210,122,.28)'; pen.lineWidth = 1;
+    pen.font = '9px ui-monospace,Menlo,monospace'; pen.fillStyle = 'rgba(255,210,122,.5)';
+    for (var r = 0; r <= MAXC; r += 10) {
+      var ry = REST + r;
+      pen.beginPath(); pen.moveTo(96, ry); pen.lineTo(104 + (r % 20 ? 0 : 5), ry); pen.stroke();
+      if (r % 20 === 0) pen.fillText(r, 74, ry + 3);
+    }
+    // spring + platform
+    var py = REST + comp;
+    pen.strokeStyle = '#c9a25e'; pen.lineWidth = 3;
+    pen.beginPath();
+    for (var i = 0; i <= 10; i++) {
+      var yy = py + (440 - py) * i / 10, xx = 170 + (i % 2 ? 26 : -26);
+      pen[i ? 'lineTo' : 'moveTo'](xx, yy);
+    }
+    pen.stroke();
+    pen.fillStyle = '#7a5a3c'; pen.fillRect(118, py, 104, 12);
+    pen.fillStyle = '#a87b4f'; pen.fillRect(118, py, 104, 4);
+    // rings
+    for (var k = 0; k < RINGS.length; k++) drawRing(170, REST - 12 - RINGS[k], rings[k], k);
+    // hero
+    var heroY, stretch = 0;
+    if (jump) {
+      var p = jump.t / jump.dur;
+      heroY = REST - 26 - jump.peak * (1 - Math.pow(2 * p - 1, 2));
+      stretch = 1;
+      if (p > 0.42 && !jump.judged) { jump.judged = true; judge(jump); if (level >= RINGS.length) { jump = null; return; } }
+      if (p >= 1) jump = null;
+    } else {
+      heroY = py - 26;
+    }
+    if (!jump && !charging) heroY = py - 26 + Math.sin(clock * 2) * 1.2;
+    pen.save();
+    pen.translate(170, heroY);
+    pen.fillStyle = '#ffcf70';
+    pen.beginPath(); pen.ellipse(0, 0, 17, 15, 0, 0, 6.3); pen.fill();
+    pen.fillStyle = '#3a2408';
+    pen.beginPath(); pen.arc(-6, -3, 2.4, 0, 6.3); pen.arc(6, -3, 2.4, 0, 6.3); pen.fill();
+    pen.strokeStyle = '#3a2408'; pen.lineWidth = 2;
+    pen.beginPath(); pen.arc(0, 2, 6, 0.15, Math.PI - 0.15); pen.stroke();
+    pen.restore();
+    // ground label
+    pen.fillStyle = 'rgba(255,255,255,.25)';
+    pen.font = '10px "PingFang SC",sans-serif';
+    pen.fillText('第 ' + Math.min(level + 1, 3) + ' 环', 22, 60);
+    if (broken) {
+      pen.fillStyle = 'rgba(0,0,0,.5)'; pen.fillRect(40, 180, 260, 46);
+      pen.fillStyle = '#ffb08a'; pen.font = '600 13px "PingFang SC",sans-serif';
+      pen.fillText('弹力用完 · 点下方重新上发条', 52, 208);
+    }
+  }
+
+  function tick(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; clock += dt;
+    if (charging) comp = Math.min(MAXC, comp + 62 * dt);
+    if (jump) { jump.t += dt; if (jump.t > jump.dur) jump = null; }
+    compEl.textContent = charging ? Math.round(comp) : (jump ? Math.round(jump.h) : 0);
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function finish() {
+    done = true; charging = false; jump = null;
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-291') < 0) { arr.push('FRAG-291'); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (err) {}
+    doc.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  holdBtn.addEventListener('pointerdown', startCharge);
+  holdBtn.addEventListener('pointerup', release);
+  holdBtn.addEventListener('pointercancel', release);
+  holdBtn.addEventListener('pointerleave', function () { if (charging) release(); });
+  holdBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  doc.addEventListener('keydown', function (e) { if (e.code === 'Space' && !e.repeat) { if (broken) { relatch(); } else startCharge(e); } });
+  doc.addEventListener('keyup', function (e) { if (e.code === 'Space') release(e); });
+  holdBtn.addEventListener('click', function () { if (broken) relatch(); });
+  doc.getElementById('again').addEventListener('click', function () { location.reload(); });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

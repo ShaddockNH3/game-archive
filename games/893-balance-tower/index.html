@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="平衡塔：歪了就垫回来">
+<meta name="ga:tagline" content="塔往哪边歪，你垫的积木就往哪边偏一点，它却越垫越歪。">
+<meta name="ga:category" content="classic">
+<title>平衡塔：歪了就垫回来 · 档案 893</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#2a1f3d;background-image:radial-gradient(circle at 50% 0,#46336b 0,#1d152c 70%);color:#f1e9ff;font-family:"Verdana","PingFang SC",sans-serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffd166;text-decoration:none;background:rgba(20,12,34,.8);border:1px solid #6d55a3;border-radius:8px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#b9a4e8;font-family:ui-monospace,monospace;background:rgba(20,12,34,.8);border:1px solid #6d55a3;border-radius:8px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.05em;color:#ffd166}
+.desc{font-size:12.5px;line-height:1.7;color:#c9bce6;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 4px 6px;font-family:ui-monospace,monospace;color:#c9bce6}
+.hud b{color:#ffd166}
+.cvbox{background:#160f24;border:1px solid #52407d;border-radius:14px;padding:5px;box-shadow:0 0 26px rgba(110,80,180,.35) inset}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:9px 22px;border-radius:22px;border:1px solid #ffd166;background:#ffd166;color:#2a1f3d;cursor:pointer}
+#re{background:transparent;color:#c9bce6;border-color:#6d55a3;font-weight:normal}
+.msg{min-height:20px;font-size:12.5px;color:#ff9f68;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1d152c;color:#f1e9ff;border:1px solid #6d55a3;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffd166;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c9bce6;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffd166;color:#2a1f3d;padding:4px 10px;border-radius:6px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f1e9ff;border:1px solid #6d55a3;border-radius:22px;padding:8px 14px}
+.acts button{background:#ffd166;color:#2a1f3d;border-color:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.893 / balance-tower</span>
+<main>
+<h1>平衡塔：歪了就垫回来</h1>
+<p class="desc">吊钩带着下一块积木左右摆动。点「放」让积木落下——落点偏离塔顶，塔就会朝那边倒。往倾斜的反方向偏着放，把重心垫回来。叠满 10 层过关，歪超过红线或连续落空 3 次就塌。</p>
+<div class="hud"><span>已叠 <b id="ct">0</b> / 10</span><span>落空 <b id="ms">0</b> / 3</span><span>倾角 <b id="ag">0°</b></span></div>
+<div class="cvbox"><canvas id="cv" width="320" height="420"></canvas></div>
+<div class="row"><button id="drop">放</button><button id="re">重来</button></div>
+<div class="msg" id="msg">塔往哪边歪，就把新积木往哪边偏一点放。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 893 · 异常已确认</div>
+<h2>十层立住了，桌子却在慢慢倾斜</h2>
+<p>你伸手去扶，指尖碰到桌沿——是平的。可塔顶那第十块积木，正朝着你这边，一点一点地滑。</p>
+<span class="frag">FRAG-893 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=420;
+var ctEl=document.getElementById('ct'),msEl=document.getElementById('ms'),agEl=document.getElementById('ag'),msgEl=document.getElementById('msg');
+var BX=160,BY=388,BW=64,BHh=18,NEED=10,MAXMISS=3,TH=0.27;
+var th,thv,blocks,misses,drop,state,last,t0,fallT,shake;
+function reset(){
+  th=(Math.random()*2-1)*0.025;thv=0;blocks=0;misses=0;drop=null;state='play';t0=performance.now();fallT=0;shake=0;
+  msgEl.textContent='等吊钩摆到塔顶附近再放。';upd();
+}
+function upd(){ctEl.textContent=blocks;msEl.textContent=misses;agEl.textContent=Math.round(th*180/Math.PI)+'°';}
+function hx(now){return BX+Math.cos((now-t0)/1000*2.05)*98;}
+function towerTop(){
+  var h=blocks*BHh;
+  return {x:BX+Math.sin(th)*h,y:BY-Math.cos(th)*h};
+}
+function doDrop(now){
+  if(state!=='play'||drop||blocks>=NEED)return;
+  drop={x:hx(now),y:34,vy:120};
+  msgEl.textContent='';
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();doDrop(performance.now());});
+document.getElementById('drop').addEventListener('click',function(){doDrop(performance.now());});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-893')<0)a.push('FRAG-893');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.04,(now-(loop.lt||now))/1000);loop.lt=now;
+  var tt=(now-t0)/1000;
+  if(state==='play'){
+    thv+=(0.95*Math.sin(th)+0.32*Math.sin(tt*1.35)+0.10*Math.sin(tt*3.7))*dt;
+    thv*=0.995;
+    th+=thv*dt;
+    if(Math.abs(th)>TH){state='fall';fallT=now;msgEl.textContent='歪过红线，塔塌了。';}
+    if(drop){
+      drop.vy+=1500*dt;drop.y+=drop.vy*dt;
+      var top=towerTop(),landY=top.y-BHh/2;
+      if(drop.y>=landY){
+        var e=drop.x-top.x;
+        var onTower=blocks>0;
+        if(Math.abs(e)>40){
+          misses++;drop=null;shake=8;
+          msgEl.textContent=misses>=MAXMISS?'连续落空 3 次，积木用完了。':'放空了！积木掉下塔去。';
+          if(misses>=MAXMISS){state='lose';}
+        }else{
+          blocks++;th+=(e/170);thv+=e*0.004;drop=null;shake=3;
+          try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='square';o.frequency.value=220+blocks*18;gn.gain.value=.05;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.1);o.stop(window._ac.currentTime+.12);}catch(err){}
+          if(Math.abs(th)>TH){state='fall';fallT=now;msgEl.textContent='这一块压歪了，塔塌了。';}
+          else if(blocks>=NEED){msgEl.textContent='十层立住了！';finish();}
+        }
+        upd();
+      }
+    }
+  }
+  if(shake>0)shake=Math.max(0,shake-dt*22);
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#241a38');bg.addColorStop(1,'#100b1c');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // stars
+  for(var i=0;i<14;i++){g.fillStyle='rgba(200,180,255,'+(0.12+0.1*Math.sin(i+tt))+')';g.fillRect((i*67+23)%W,(i*41+17)%240,2,2);}
+  // limit lines fan from base
+  g.strokeStyle='rgba(255,90,90,.35)';g.lineWidth=1.5;g.setLineDash([4,5]);
+  for(var s=-1;s<=1;s+=2){
+    g.beginPath();g.moveTo(BX,BY);g.lineTo(BX+Math.sin(s*TH)*330,BY-Math.cos(s*TH)*330);g.stroke();
+  }
+  g.setLineDash([]);
+  // desk
+  g.fillStyle='#3a2c55';g.fillRect(20,BY+2,W-40,10);
+  g.fillStyle='rgba(255,209,102,.25)';g.fillRect(20,BY+2,W-40,2);
+  var sh=shake>0?Math.sin(now/16)*shake:0;
+  // tower
+  g.save();g.translate(BX+sh,BY);g.rotate(th);
+  for(var b=0;b<blocks;b++){
+    var hue=260+b*14;
+    g.fillStyle='hsl('+hue+',55%,'+(56+(b%2)*8)+'%)';
+    g.fillRect(-BW/2+1,-b*BHh-BHh+1,BW-2,BHh-2);
+    g.fillStyle='rgba(255,255,255,.22)';g.fillRect(-BW/2+1,-b*BHh-BHh+1,BW-2,3);
+    g.strokeStyle='rgba(20,10,35,.5)';g.lineWidth=1;g.strokeRect(-BW/2+1,-b*BHh-BHh+1,BW-2,BHh-2);
+  }
+  // COM indicator
+  if(blocks>0){
+    g.strokeStyle='rgba(127,224,196,.55)';g.lineWidth=1.5;g.setLineDash([3,4]);
+    g.beginPath();g.moveTo(0,-blocks*BHh-26);g.lineTo(0,2);g.stroke();g.setLineDash([]);
+    g.beginPath();g.arc(0,-blocks*BHh-30,5,0,6.3);g.fillStyle='#7fe0c4';g.fill();
+  }
+  g.restore();
+  // hook
+  if(state==='play'&&blocks<NEED){
+    var hxx=hx(now);
+    g.strokeStyle='#8a73c4';g.lineWidth=2;
+    g.beginPath();g.moveTo(hxx,0);g.lineTo(hxx,26);g.stroke();
+    g.strokeStyle='#ffd166';g.lineWidth=3;g.beginPath();g.arc(hxx,28,6,0.2,Math.PI-0.2,true);g.stroke();
+    if(!drop){
+      g.fillStyle='#a78bfa';g.fillRect(hxx-BW/2,34,BW,BHh);
+      g.fillStyle='rgba(255,255,255,.25)';g.fillRect(hxx-BW/2,34,BW,3);
+      g.strokeStyle='rgba(20,10,35,.5)';g.lineWidth=1;g.strokeRect(hxx-BW/2,34,BW,BHh);
+    }
+  }
+  if(drop){
+    g.fillStyle='#a78bfa';g.fillRect(drop.x-BW/2,drop.y-BHh/2,BW,BHh);
+    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(drop.x-BW/2,drop.y-BHh/2,BW,3);
+    g.strokeStyle='rgba(20,10,35,.5)';g.strokeRect(drop.x-BW/2,drop.y-BHh/2,BW,BHh);
+    var tp=towerTop();
+    g.strokeStyle='rgba(255,209,102,.5)';g.setLineDash([3,4]);g.beginPath();g.moveTo(drop.x,drop.y+10);g.lineTo(drop.x,tp.y);g.stroke();g.setLineDash([]);
+  }
+  if(state==='fall'){
+    for(var k=0;k<6;k++){
+      var f=(now-fallT)/1000;var x=th>0?BX+40+k*22:BX-40-k*22;var y=BY-(blocks-k)*BHh*0.4+f*f*260+k*10;
+      g.save();g.translate(W/2+(x-W/2)*Math.min(1.4,.5+f*1.4),y);g.rotate((th>0?1:-1)*f*4+k);g.globalAlpha=Math.max(0,1-f*0.8);
+      g.fillStyle='hsl('+(260+k*22)+',55%,60%)';g.fillRect(-28,-8,56,16);g.restore();
+    }
+    if(now-fallT>1000){reset();msgEl.textContent='塔塌了，重新来。';}
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

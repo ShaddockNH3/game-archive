@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="双骰拓地">
+<meta name="ga:tagline" content="掷出两个点数，就在棋盘上圈走一块那么大的地；骰子不听话，可怎么摆是你的事。">
+<meta name="ga:category" content="classic">
+<title>双骰拓地 · 档案 576</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0f1a24;color:#e9f2f6;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#5f7789}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9fb5c4;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#172836;border:1px solid #2b4a61;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px}
+.dicebar{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.die{width:52px;height:52px;border-radius:10px;background:#f7f2e2;color:#10202c;font-family:Georgia,serif;font-weight:700;font-size:28px;display:flex;align-items:center;justify-content:center;border:2px solid #c9bda0}
+.dicebar span{font-family:ui-monospace,monospace;color:#9fb5c4;font-size:13px}
+#roll{font:inherit;font-size:16px;padding:11px 26px;border-radius:9px;border:1px solid #a07a2c;background:#e0a93a;color:#1d1406;font-weight:700;cursor:pointer}
+#roll:disabled{opacity:.35;cursor:default}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#172836;padding:7px;border-radius:10px;border:1px solid #2b4a61}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #243d50;background:#1c3040;padding:0;cursor:default;font-family:ui-monospace,monospace;font-size:12px;color:#5f7d92}
+.cell.p{background:#2f6b8f;border-color:#5a9cc4;color:#eaf6ff}
+.cell.a{background:#a3542a;border-color:#cf7a4a;color:#fff1e4}
+.cell.hl{background:#3f6a50;border-color:#7fd0a0;cursor:pointer;color:#d9ffe9}
+.cell.hl:hover{background:#4d8062}
+.cell.rect{outline:2px solid #ffe08a;outline-offset:-2px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#162836;border:1px solid #2b4a61;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9fb5c4;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #2b4a61;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2b4a61;background:#1d3446;color:#e9f2f6;text-decoration:none;cursor:pointer}
+.acts button{background:#e0a93a;border-color:#f0bf4a;color:#1d1406;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.576 / DICE-CLAIM</span></div>
+  <h1>双骰拓地</h1>
+  <p class="lead">5×5 棋盘。每回合掷两颗骰子，得到一个 <b>a×b</b> 的矩形（可横可竖），你必须在<b>全空的格子里</b>圈走这么一块地；圈不下就只能跳过。随后对手也掷骰、自动圈地。直到棋盘再也圈不下一块，格子多者胜。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hLeft">空格 25</span></div>
+  <div id="status">点「掷骰」开始你的回合</div>
+  <div class="dicebar"><div class="die" id="d1">?</div><div class="die" id="d2">?</div><span id="need"></span><button type="button" id="roll">掷 骰</button></div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 576 · 异常已确认</div>
+    <h2 id="ovTitle">骰尽地分，棋盘归档</h2>
+    <p id="ovText">棋盘上再找不到一块完整的空地，两色地盘犬牙交错地停在最后。</p>
+    <span class="frag">FRAG-576 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,TOT=25;
+  var bd,turn,over,busy,dice,placements,misses;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var i=0;i<TOT;i++)bd.push('');
+    turn='P';over=false;busy=false;dice=null;placements=[];misses=0;
+    $('overlay').classList.remove('on');
+    $('d1').textContent='?';$('d2').textContent='?';$('need').textContent='';
+    $('status').textContent='点「掷骰」开始你的回合';
+    $('roll').disabled=false;
+    render();
+  }
+  function fits(b,r,c,w,h){
+    if(r<0||c<0||r+h>N||c+w>N)return false;
+    for(var y=r;y<r+h;y++)for(var x=c;x<c+w;x++)if(b[y*N+x])return false;
+    return true;
+  }
+  function allPlacements(b,a,d){
+    var out=[];
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      if(fits(b,r,c,a,d))out.push({r:r,c:c,w:a,h:d});
+      if(a!==d&&fits(b,r,c,d,a))out.push({r:r,c:c,w:d,h:a});
+    }
+    return out;
+  }
+  function render(){
+    var p=0,a=0;for(var i=0;i<TOT;i++){if(bd[i]==='P')p++;else if(bd[i]==='A')a++}
+    $('hScore').textContent='你 '+p+' : '+a+' 对手';
+    $('hLeft').textContent='空格 '+(TOT-p-a);
+    var hl={};
+    if(turn==='P'&&!over&&!busy&&placements.length){
+      for(i=0;i<placements.length;i++){var pl=placements[i];hl[pl.r+','+pl.c]=pl}
+    }
+    var b=$('board');b.innerHTML='';
+    for(var k=0;k<TOT;k++){
+      var r=Math.floor(k/N),c=k%N,el=document.createElement('button');el.type='button';
+      var cls='cell'+(bd[k]==='P'?' p':bd[k]==='A'?' a':'')+(hl[r+','+c]?' hl':'');
+      el.className=cls;
+      el.textContent=bd[k]==='P'?'你':bd[k]==='A'?'敌':'·';
+      el.disabled=!hl[r+','+c];
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){place(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function roll(){
+    if(over||busy||turn!=='P'||placements.length)return;
+    var a=1+Math.floor(Math.random()*6),d=1+Math.floor(Math.random()*6);
+    dice=[a,d];
+    $('d1').textContent=a;$('d2').textContent=d;
+    placements=allPlacements(bd,a,d);
+    if(!placements.length){
+      $('need').textContent='没有 '+a+'×'+d+' 的空地，跳过这一手';
+      $('status').textContent='圈不下 '+a+'×'+d+' 的矩形，轮到对手。';
+      render();
+      misses++;
+      if(misses>=2)return settle();
+      turn='A';busy=true;setTimeout(aiTurn,500);
+      return;
+    }
+    misses=0;
+    $('need').textContent='可圈 '+a+'×'+d+(a!==d?'（横竖皆可）':'');
+    $('status').textContent='点任意一个亮起的格子，圈走 '+a+'×'+d+' 的矩形（该格是左上角）';
+    render();
+  }
+  function place(r,c){
+    if(over||turn!=='P'||!placements.length)return;
+    var pl=null;
+    for(var i=0;i<placements.length;i++)if(placements[i].r===r&&placements[i].c===c){pl=placements[i];break}
+    if(!pl)return;
+    for(var y=pl.r;y<pl.r+pl.h;y++)for(var x=pl.c;x<pl.c+pl.w;x++)bd[y*N+x]='P';
+    placements=[];
+    render();
+    if(bd.indexOf('')<0)return settle();
+    turn='A';busy=true;
+    $('status').textContent='对手正在掷骰……';
+    setTimeout(aiTurn,420);
+  }
+  function scoreBoard(b){
+    // 评估：剩下还有多少种「普通骰点组合」能放下去
+    var combos=[[1,1],[1,2],[2,2],[1,3],[1,4],[2,3]],s=0;
+    for(var i=0;i<combos.length;i++)s+=allPlacements(b,combos[i][0],combos[i][1]).length;
+    return s;
+  }
+  function aiTurn(){
+    if(over)return;
+    var a=1+Math.floor(Math.random()*6),d=1+Math.floor(Math.random()*6);
+    $('d1').textContent=a;$('d2').textContent=d;
+    var opts=allPlacements(bd,a,d);
+    if(!opts.length){
+      $('need').textContent='对手也圈不下 '+a+'×'+d+'，跳过';
+      misses++;
+      if(misses>=2)return settle();
+      turn='P';busy=false;placements=[];render();
+      $('status').textContent='对手没圈到地 · 点「掷骰」开始你的回合';
+      return;
+    }
+    misses=0;
+    var best=opts[0],bs=-1e9;
+    for(var i=0;i<opts.length;i++){
+      var pl=opts[i],nb=bd.slice();
+      for(var y=pl.r;y<pl.r+pl.h;y++)for(var x=pl.c;x<pl.c+pl.w;x++)nb[y*N+x]='A';
+      var s=scoreBoard(nb);
+      // 轻微信念：偏好靠边，给中间留空间
+      s+=(pl.r+pl.c)*0.05;
+      if(s>bs){bs=s;best=pl}
+    }
+    for(var yy=best.r;yy<best.r+best.h;yy++)for(var xx=best.c;xx<best.c+best.w;xx++)bd[yy*N+xx]='A';
+    render();
+    if(bd.indexOf('')<0)return settle();
+    turn='P';busy=false;placements=[];render();
+    $('status').textContent='对手圈走了 '+a+'×'+d+' · 点「掷骰」开始你的回合';
+  }
+  function settle(){
+    over=true;busy=false;turn='';
+    var p=0,a=0;for(var i=0;i<TOT;i++){if(bd[i]==='P')p++;else if(bd[i]==='A')a++}
+    render();
+    var win=p>a;
+    $('ovTitle').textContent=win?'骰尽地分，棋盘归档':'对手圈走的地更多';
+    $('ovText').textContent='终局：你 '+p+' 格，对手 '+a+' 格，空着 '+(TOT-p-a)+' 格。'+(win?'你每次都把大矩形贴边放，留给对手的都是些零碎角落。':'你总把矩形摆在中间，剩下的空地越来越小，最后连 1×1 都放不下对手的缺口。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-576')===-1)arr.push('FRAG-576');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('roll').onclick=roll;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

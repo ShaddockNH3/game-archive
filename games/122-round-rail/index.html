@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="四舍五入轨道">
+<meta name="ga:tagline" content="47 该停在 40 还是 50？把滑块推到离它更近的那一站。">
+<meta name="ga:category" content="puzzle">
+<title>四舍五入轨道 · 档案 122</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#20242c,#0c0e13 78%);color:#eef1f7;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#767d8d;text-decoration:none}
+.back:hover{color:#ffcf5c}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5c6373}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.12em;color:#fff6df}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#9aa1b0}
+.sub em{font-style:normal;color:#ffcf5c}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#8a92a2}
+.hud span{flex:1;padding:8px 4px;border:1px solid #333a47;background:#151920;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffcf5c;font-size:13px}
+.panel{width:min(100%,420px);margin:0 auto;padding:18px 14px 16px;border:1px solid #3a4250;border-radius:10px;background:linear-gradient(180deg,#1b2029,#12161c);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.q{font-size:12.5px;color:#9aa1b0;letter-spacing:.05em}
+.q b{font:700 34px/1.2 ui-monospace,Menlo,monospace;color:#ffcf5c;margin:0 6px;vertical-align:-4px}
+.line{position:relative;height:82px;margin:16px 6px 0}
+.rail{position:absolute;left:0;right:0;top:46px;height:4px;border-radius:2px;background:#333a47}
+.tick{position:absolute;top:38px;width:2px;height:12px;margin-left:-1px;background:#5c6373}
+.tick.major{top:34px;height:20px;background:#8a92a2}
+.tlab{position:absolute;top:60px;transform:translateX(-50%);font:10px/1 ui-monospace,Menlo,monospace;color:#8a92a2;white-space:nowrap}
+.marker{position:absolute;top:0;transform:translateX(-50%);padding:4px 7px;border-radius:4px;background:#ffcf5c;color:#1b1406;font:700 13px/1 ui-monospace,Menlo,monospace;white-space:nowrap;z-index:2}
+.marker::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-5px;border:5px solid transparent;border-top-color:#ffcf5c}
+.sliderrow{margin:10px 2px 0}
+input[type=range]{width:100%;height:30px;accent-color:#ffcf5c;cursor:pointer}
+.pick{margin:8px auto 0;font-size:12px;color:#9aa1b0;letter-spacing:.05em}
+.pick b{font:700 26px/1 ui-monospace,Menlo,monospace;color:#fff6df;margin-left:6px}
+.go{display:block;width:min(100%,300px);margin:14px auto 0;padding:14px 10px;border:0;border-radius:8px;background:linear-gradient(180deg,#ffd978,#e0a92e);color:#241805;font:700 16px/1 inherit;letter-spacing:.3em;cursor:pointer;box-shadow:0 4px 0 #8a5c12}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5c12}
+.say{max-width:410px;margin:14px auto 0;min-height:42px;font-size:12.5px;line-height:1.8;color:#9aa1b0}
+.say em{font-style:normal;color:#ffcf5c}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #333a47;border-radius:3px;background:none;color:#767d8d;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffcf5c}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1d222b,#10141a);border:1px solid #3a4250;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffcf5c}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#fff6df}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#9aa1b0}
+.card p em{font-style:normal;color:#ffcf5c}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,207,92,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf5c}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #3a4250;border-radius:3px;background:#1a1f28;color:#eef1f7;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffcf5c;border-color:#ffcf5c;color:#1b1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.122 / ROUND-RAIL</span>
+
+<main class="wrap">
+  <h1>四舍五入轨道</h1>
+  <p class="sub">轨道上亮着一个数。<em>把滑块推到它四舍五入后该停的那一站</em>（整十或整百），再按「进站」。余数满 5 就往前站，不够 5 就退回后站。共 6 站，错 3 次脱轨。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 站</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>进站 <b id="score">0</b></span>
+  </div>
+  <div class="panel">
+    <div class="q" id="q">把<b>47</b>四舍五入到十位</div>
+    <div class="line" id="line">
+      <div class="rail"></div>
+      <div class="tick" id="ticks"></div>
+      <div class="marker" id="marker">47</div>
+    </div>
+    <div class="sliderrow"><input type="range" id="slider" min="0" max="100" step="10" value="0" aria-label="选择四舍五入后的数"></div>
+    <div class="pick">你推到的站：<b id="picked">0</b></div>
+    <button class="go" id="go" type="button">进 站</button>
+  </div>
+  <div class="say" id="say">看它离哪一站更近，一样近就往大数进。</div>
+  <button class="mini" id="againTop" type="button">重 新 发 车</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 122 · 异常已确认</div>
+    <h2 id="h2">六站全进对了，列车准点。</h2>
+    <p id="msg">广播响了：「各位乘客，前方到站——<em>最近的那一站</em>。不是最大的，也不是最小的，是最近的。」</p>
+    <p>你下车回头看，轨道还在往前铺。站牌上写着：「5 是往上走的意思。你们人类管这个叫『入』。」</p>
+    <span class="frag" id="frag">FRAG-122 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再坐一趟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 6, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, n = 0, step = 10, max = 100, lower = 0, upper = 0, correct = 0, lock = false, over = false, t1 = null;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function buildLine() {
+    var line = $('line');
+    var old = line.querySelectorAll('.tick, .tlab');
+    for (var k = 0; k < old.length; k++) old[k].parentNode.removeChild(old[k]);
+    var labStep = max === 100 ? 10 : 200;
+    for (var v = 0; v <= max; v += step) {
+      var t = document.createElement('div');
+      t.className = 'tick' + (v % labStep === 0 ? ' major' : '');
+      t.style.left = (v / max * 100) + '%';
+      line.appendChild(t);
+      if (v % labStep === 0) {
+        var l = document.createElement('div');
+        l.className = 'tlab'; l.style.left = (v / max * 100) + '%'; l.textContent = String(v);
+        line.appendChild(l);
+      }
+    }
+    var mp = Math.max(7, Math.min(93, n / max * 100));
+    $('marker').style.left = mp + '%';
+    $('marker').textContent = String(n);
+  }
+  function nextStation() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var roundTo = round % 2 === 1 ? 10 : 100;
+    if (roundTo === 10) { step = 10; max = 100; do { n = rnd(11, 99); } while (n % 10 === 0); }
+    else { step = 100; max = 1000; do { n = rnd(110, 990); } while (n % 100 === 0); }
+    lower = Math.floor(n / step) * step;
+    upper = lower + step;
+    correct = (n - lower) * 2 >= step ? upper : lower;
+    buildLine();
+    var sl = $('slider');
+    sl.min = 0; sl.max = max; sl.step = step;
+    var startOpts = [];
+    for (var v = 0; v <= max; v += step) if (v !== correct) startOpts.push(v);
+    sl.value = String(startOpts[rnd(0, startOpts.length - 1)]);
+    $('picked').textContent = sl.value;
+    $('q').innerHTML = '把<b>' + n + '</b>四舍五入到' + (step === 10 ? '十位' : '百位');
+    $('say').innerHTML = '它夹在 ' + lower + ' 和 ' + upper + ' 之间。数一数离哪头更近。';
+    lock = false;
+    drawHud();
+  }
+  $('slider').addEventListener('input', function () { $('picked').textContent = this.value; });
+  function submit() {
+    if (lock || over) return;
+    var v = Number($('slider').value);
+    if (v === correct) {
+      lock = true; score++;
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '进站成功。' + n + ' 离 <em>' + correct + '</em> 更近，所以是它。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextStation(); }, 640);
+    } else {
+      hearts--;
+      beep(150, 0.13, 'square', 0.035);
+      var a = Math.abs(n - lower), b = Math.abs(upper - n);
+      $('say').innerHTML = '推错了。' + n + ' 离 ' + lower + ' 有 ' + a + '，离 ' + upper + ' 有 ' + b + (a === b ? '——一样近，按规矩往大的进。' : '——该停在哪头？');
+      drawHud();
+      if (hearts <= 0) lose();
+    }
+  }
+  $('go').addEventListener('click', submit);
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-122') < 0) { arr.push('FRAG-122'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 122 · 脱轨';
+    $('h2').textContent = '推错三次，列车停在了半截轨道上。';
+    $('msg').textContent = '这一站是 ' + n + '，正确答案是 ' + correct + '。广播还在响：「四舍五入，看的是离哪一站近，不是看数字大不大。」';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextStation();
+})();
+</script>
+</body>
+</html>

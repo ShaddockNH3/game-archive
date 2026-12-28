@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抓钩摆荡 · 档案 650</title>
+<meta name="ga:title" content="抓钩摆荡">
+<meta name="ga:tagline" content="藤桥早断了，只剩一排生锈的滑轮；抓住、荡过去，松手时要像从没犹豫过。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#eaf7e6;background:radial-gradient(700px 360px at 80% 0%,#14392f,#0a1c1a 60%,#06100f);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.06em;color:#7fbfa4;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#5b8b78;z-index:9}
+.wrap{width:min(100%,500px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(21px,5.4vw,28px);letter-spacing:.1em;color:#d9ffe9}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#94b8a8}
+.tip b{color:#8ff0c4;font-weight:600}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.hud span{padding:7px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9dd3bb;background:rgba(20,54,44,.7);border:1px solid #245043;border-radius:99px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #245043;background:#081614}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:14px 8px;border:0;border-radius:99px;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:.08em;color:#06201a;background:linear-gradient(#8ff0c4,#37b98a);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 86px;background:#123128;color:#8fc0ac;border:1px solid #2a5b4b;font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#0f2a23;border:1px solid #2a5b4b;border-radius:18px;box-shadow:0 26px 60px rgba(0,0,0,.6)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#4f9d82}
+.card h2{margin:12px 0 8px;font-size:20px;color:#d9ffe9}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#94b8a8}
+.frag{display:inline-block;padding:7px 14px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#8ff0c4;border:1px solid #2a6b56;background:#123128}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 18px;border-radius:99px;font-family:inherit;font-weight:600;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#9dd3bb;background:#123128;border:1px solid #2a5b4b}
+.acts button{color:#06201a;background:#8ff0c4;border-color:#8ff0c4}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.650 / GRAPPLE-SWING</span>
+<main class="wrap">
+  <h1>抓钩摆荡</h1>
+  <p class="tip">脚下只剩断掉的藤桥。离地后<b>按住</b>抓钩键（或空格）钩住头顶的滑轮，荡到最远处会自动脱钩；也可以随时松手。</p>
+  <div class="hud"><span id="a">桥段 1 / 5</span><span id="b">荡 0 次</span><span id="c">坠落 0</span></div>
+  <canvas id="cv" width="420" height="250"></canvas>
+  <div class="pad">
+    <button id="grab" type="button">按住 · 抓钩</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 650 · 异常已确认</div>
+    <h2>第五根滑轮忽然转了半圈</h2>
+    <p>你每次松开手的时间都精确到同一帧，像被谁排练过。绳结上有一行小字：放心荡，我在下面接着你——可下面只有雾。</p>
+    <span class="frag">FRAG-650 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=250,WORLD=980,SPEED=130,GRAV=620;
+  var plats=[
+    {x:0,w:130,y:180},{x:210,w:120,y:190},{x:410,w:120,y:190},{x:610,w:120,y:190},{x:810,w:150,y:190}
+  ];
+  var hooks=[{x:170,y:90},{x:370,y:90},{x:570,y:90},{x:770,y:90}];
+  var P={x:26,y:180,vx:0,vy:0,ground:true};
+  var rope=null,holding=false,falls=0,swings=0,over=false,cam=0,shake=0,fl=0,stage=1,last=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function platAt(x){for(var i=0;i<plats.length;i++){if(x>=plats[i].x-1&&x<=plats[i].x+plats[i].w+1)return plats[i];}return null;}
+  function lastPlat(){var r=plats[0];for(var i=0;i<plats.length;i++){if(plats[i].x<=P.x+4)r=plats[i];}return r;}
+  function fallDown(){falls++;var p=lastPlat();P.x=p.x+18;P.y=p.y;P.vx=SPEED;P.vy=0;P.ground=true;rope=null;fl=.3;shake=8;}
+  function grab(){
+    if(rope||P.ground||over)return;
+    var best=null,bd=140;
+    for(var i=0;i<hooks.length;i++){
+      var h=hooks[i];
+      if(h.y<P.y-14&&h.x>P.x-30&&h.x<P.x+145){
+        var d=Math.hypot(P.x-h.x,P.y-h.y);
+        if(d<bd){bd=d;best=h;}
+      }
+    }
+    if(!best)return;
+    var dx=P.x-best.x,dy=P.y-best.y,len=Math.hypot(dx,dy);
+    rope={ax:best.x,ay:best.y,len:len,rel:Math.abs(Math.atan2(dx,dy))};
+    swings++;
+  }
+  function step(dt){
+    if(over)return;
+    if(P.ground){
+      var pl=platAt(P.x);
+      if(pl){P.y=pl.y;P.vx=SPEED;}
+      P.x+=SPEED*dt;
+      if(!platAt(P.x)){P.ground=false;P.vy=0;}
+      if(P.x>WORLD-60){over=true;finish();return;}
+      return;
+    }
+    P.vy+=GRAV*dt;
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(holding&&!rope)grab();
+    if(!holding)rope=null;
+    if(rope){
+      var dx=P.x-rope.ax,dy=P.y-rope.ay,d=Math.hypot(dx,dy);
+      if(d>rope.len){
+        var nx=dx/d,ny=dy/d;
+        P.x=rope.ax+nx*rope.len;P.y=rope.ay+ny*rope.len;
+        var vr=P.vx*nx+P.vy*ny;
+        if(vr>0){P.vx-=vr*nx;P.vy-=vr*ny;}
+      }
+      var th=Math.atan2(P.x-rope.ax,P.y-rope.ay);
+      if(th>=rope.rel+.04)rope=null;
+    }
+    if(P.vy>0){
+      var lp=platAt(P.x);
+      if(lp&&P.y>=lp.y&&P.y-lp.y<34){
+        P.y=lp.y;P.vy=0;P.ground=true;rope=null;fl=.18;shake=5;
+      }
+    }
+    if(P.y>H+130)fallDown();
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-120));
+    cam+=(tc-cam)*.16;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0a2420');bg.addColorStop(.55,'#0f3a32');bg.addColorStop(1,'#071513');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // fog layers
+    for(var f=0;f<3;f++){
+      gl.fillStyle='rgba(140,240,200,'+(0.05+f*0.02)+')';
+      gl.beginPath();
+      for(var x=-20;x<W+40;x+=20){
+        var wy=200+f*14+Math.sin((x+cam*(.2+f*.15))*0.02+t*.4+f)*10;
+        gl.lineTo(x,wy);
+      }
+      gl.lineTo(W+40,H+20);gl.lineTo(-20,H+20);gl.closePath();gl.fill();
+    }
+    // platforms
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i],sx=p.x-cam;
+      if(sx>W+30||sx+p.w<-30)continue;
+      gl.fillStyle='#123028';gl.fillRect(sx,p.y,p.w,26);
+      gl.fillStyle='#2f6b58';gl.fillRect(sx,p.y,p.w,4);
+      gl.fillStyle='rgba(143,240,196,.25)';
+      for(var v=0;v<p.w;v+=18)gl.fillRect(sx+v+6,p.y+9,2,12);
+    }
+    // hooks
+    for(var h=0;h<hooks.length;h++){
+      var hk=hooks[h],hx=hk.x-cam;
+      if(hx<-20||hx>W+20)continue;
+      gl.strokeStyle='rgba(143,240,196,.35)';gl.lineWidth=1;
+      gl.beginPath();gl.moveTo(hx,hk.y-34);gl.lineTo(hx,hk.y);gl.stroke();
+      gl.fillStyle='#8ff0c4';gl.beginPath();gl.arc(hx,hk.y,5,0,6.3);gl.fill();
+      gl.strokeStyle='#2f6b58';gl.lineWidth=2;gl.beginPath();gl.arc(hx,hk.y,8,0,6.3);gl.stroke();
+    }
+    // rope + player
+    var px=P.x-cam;
+    if(rope){
+      gl.strokeStyle='#d9ffe9';gl.lineWidth=1.6;
+      gl.beginPath();gl.moveTo(rope.ax-cam,rope.ay);gl.lineTo(px,P.y-9);gl.stroke();
+    }
+    if(P.ground){gl.fillStyle='rgba(0,0,0,.35)';gl.beginPath();gl.ellipse(px,P.y+1,8,2.6,0,0,6.3);gl.fill();}
+    gl.fillStyle=fl>0?'#ffffff':'#d9ffe9';
+    gl.beginPath();gl.arc(px,P.y-9,8,0,6.3);gl.fill();
+    gl.fillStyle='#0d2b25';
+    gl.beginPath();gl.arc(px+3,P.y-11,2,0,6.3);gl.fill();
+    gl.strokeStyle='#8ff0c4';gl.lineWidth=2;
+    gl.beginPath();gl.moveTo(px-2,P.y-1);gl.lineTo(px-3,P.y+2);gl.moveTo(px+3,P.y-1);gl.lineTo(px+4,P.y+2);gl.stroke();
+    // goal flag
+    var gx=880-cam;
+    if(gx<W+20&&gx>-20){
+      gl.fillStyle='#8ff0c4';gl.fillRect(gx,140,3,50);
+      gl.beginPath();gl.moveTo(gx+3,142);gl.lineTo(gx+30,150);gl.lineTo(gx+3,160);gl.closePath();gl.fill();
+    }
+    gl.restore();
+    ea.textContent='桥段 '+Math.min(5,stage)+' / 5';
+    eb.textContent='荡 '+swings+' 次';
+    ec.textContent='坠落 '+falls;
+  }
+
+  function press(){holding=true;grab();}
+  function rel(){holding=false;rope=null;}
+  window.addEventListener('keydown',function(e){if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();press();}});
+  window.addEventListener('keyup',function(e){if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){rel();}});
+  var gb=document.getElementById('grab');
+  gb.addEventListener('pointerdown',function(e){e.preventDefault();press();});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){gb.addEventListener(ev,function(e){e.preventDefault();rel();});});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;falls=0;swings=0;holding=false;rope=null;shake=0;fl=0;
+    P.x=26;P.y=180;P.vx=SPEED;P.vy=0;P.ground=true;cam=0;
+  });
+
+  var acc=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.033,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*40);
+    if(fl>0)fl-=dt;
+    acc+=dt;
+    if(acc>.05){acc=0;var p=platAt(P.x)||lastPlat();stage=plats.indexOf(p)+1;}
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-650')<0){a.push('FRAG-650');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

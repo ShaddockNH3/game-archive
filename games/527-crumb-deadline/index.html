@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面包屑 · 档案 527</title>
+<meta name="ga:title" content="面包屑">
+<meta name="ga:tagline" content="乌鸦每五步就叼走最旧的那一粒面包屑，你得在它下嘴之前赶到">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#17130d;color:#f3ead8;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#b09c7d;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#6a5c45;z-index:5}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:25px;margin:0 0 8px;letter-spacing:.3em;color:#ffd166;font-weight:600}
+.sub{font-size:12.5px;color:#bcab8e;margin:0 auto 10px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px;line-height:1.8}
+.hud b{color:#ff8a5c}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(100%,356px);margin:0 auto;background:#2a2216;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:3px;background:#3a3020;display:flex;align-items:center;justify-content:center;font:700 11px/1 ui-monospace,monospace;color:#241a08;min-width:0}
+.c.wall{background:#120e08}
+.c.crumb{background:#ffd166;border-radius:50%;box-shadow:0 0 6px #ffd166}
+.c.eaten{background:#2e271a;border-radius:50%;color:#6b5c40;box-shadow:inset 0 0 0 1px #4a3d28}
+.c.home{background:#3f6b4a;color:#d9ffe8}
+.c.me{background:#7fb6ff;box-shadow:0 0 8px #7fb6ff;color:#0a1626}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #55452c;background:#241c12;color:#f3ead8;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a8946f}
+.overlay{position:fixed;inset:0;background:rgba(8,6,3,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#211a10;border:1px solid #55452c;border-radius:8px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c4b292}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7be08a;border:1px solid #2f6a55;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#33291a;color:#f3ead8}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.527 / crumb-deadline</span>
+<h1>面包屑</h1>
+<p class="sub">森林里有 5 粒面包屑（带编号）和远方的外婆家。方向键或按钮走一格。第 k 粒面包屑会在第 5k 步时被乌鸦叼走（第 5、10、15、20、25 步），所以每 5 步至少要吃掉一粒；30 步内吃完全部面包屑并走到绿色外婆家，否则天黑前到不了。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 527 · 异常已确认</div>
+    <h2>外婆家的门开着，里面是森林</h2>
+    <p>你回头，来路上干干净净，一粒面包屑也没有。炉子上烤着的东西，香气和你口袋里的一模一样。</p>
+    <span class="frag">FRAG-527 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,CN=5,DEADLINE=5,MAXSTEP=DEADLINE*(CN+1),KEY='gameArchiveFrag',FRAG='FRAG-527';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var wall=[],crumbs=[],exitCell=0,pr=0,pc=0,mv=0,picked=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function distMap(sr,sc){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[sr*N+sc]=0;var q=[[sr,sc]],head=0;
+    while(head<q.length){
+      var a=q[head++],r=a[0],c=a[1];
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc]||d[nr*N+nc]>=0)continue;
+        d[nr*N+nc]=d[r*N+c]+1;q.push([nr,nc]);
+      }
+    }
+    return d;
+  }
+  function build(){
+    for(var t=0;t<4000;t++){
+      wall=[];for(var i=0;i<N*N;i++)wall.push(0);
+      var placed=0;
+      while(placed<11){
+        var k=rnd(N*N);
+        if(k===0||wall[k])continue;
+        wall[k]=1;placed++;
+      }
+      crumbs=[];var used={0:1},cr=0,cc=0,ok=true;
+      for(var n=0;n<CN&&ok;n++){
+        var d=distMap(cr,cc),cands=[];
+        for(i=0;i<N*N;i++){
+          if(used[i]||wall[i])continue;
+          if(d[i]>=2&&d[i]<=DEADLINE-1)cands.push(i);
+        }
+        if(!cands.length){ok=false;break;}
+        var pick=cands[rnd(cands.length)];
+        used[pick]=1;crumbs.push({cell:pick,eaten:false});cr=Math.floor(pick/N);cc=pick%N;
+      }
+      if(!ok)continue;
+      var d2=distMap(cr,cc),opts=[];
+      for(i=0;i<N*N;i++){if(used[i]||wall[i])continue;if(d2[i]>=1&&d2[i]<=DEADLINE-1)opts.push(i);}
+      if(!opts.length)continue;
+      exitCell=opts[rnd(opts.length)];
+      pr=0;pc=0;mv=0;picked=0;ended=false;return;
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',cm={};
+    for(var i=0;i<crumbs.length;i++)cm[crumbs[i].cell]=crumbs[i];
+    for(var idx=0;idx<N*N;idx++){
+      var cls='c',txt='';
+      if(wall[idx])cls+=' wall';
+      else{
+        if(idx===exitCell){cls+=' home';txt='家';}
+        if(cm[idx]){cls+=cm[idx].eaten?' eaten':' crumb';txt=cm[idx].eaten?'':String(idx===cm[idx].cell?crumbs.indexOf(cm[idx])+1:'');}
+        if(idx===pr*N+pc){cls+=' me';txt='人';}
+      }
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    var nextDue='';
+    for(var k=0;k<crumbs.length;k++)if(!crumbs[k].eaten){nextDue='第 '+crumbs[k].cell+' 粒须在第 '+(DEADLINE*(k+1))+' 步前吃掉（还剩 '+(DEADLINE*(k+1)-mv)+' 步）';break;}
+    document.getElementById('hud').innerHTML='步数 '+mv+' / '+MAXSTEP+'　已吃 '+picked+' / '+CN+'　'+(nextDue||('外婆家最迟第 '+MAXSTEP+' 步到'));
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc]){say('前面是密林，过不去。');return;}
+    pr=nr;pc=nc;mv++;
+    var note='';
+    for(var i=0;i<crumbs.length;i++){
+      if(!crumbs[i].eaten&&crumbs[i].cell===pr*N+pc){crumbs[i].eaten=true;picked++;note='吃掉第 '+(i+1)+' 粒面包屑。';}
+    }
+    if(picked>=CN&&pr*N+pc===exitCell){ended=true;paint();say('面包屑吃完了，外婆家也到了。');finish();return;}
+    // 到点没吃掉的，被乌鸦叼走
+    for(i=0;i<crumbs.length;i++){
+      if(!crumbs[i].eaten&&mv>=DEADLINE*(i+1)){
+        crumbs[i].eaten=true;crumbs[i].lost=true;ended=true;paint();
+        say('乌鸦叼走了第 '+(i+1)+' 粒面包屑。点「再来一次」重来。');return;
+      }
+    }
+    if(mv>=MAXSTEP){ended=true;paint();say('天黑了，外婆家的灯灭了。点「再来一次」重来。');return;}
+    paint();
+    say(note||(pr*N+pc===exitCell?'到了外婆家，可面包屑还没吃完。':'沙沙，又走了一步。'));
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('1 号最急（第 5 步），2 号第 10 步……越往后越宽松。先吃最旧的那粒。');
+})();
+</script>
+</body>
+</html>

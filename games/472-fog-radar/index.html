@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾中雷达 · 档案 472</title>
+<meta name="ga:title" content="雾中雷达">
+<meta name="ga:tagline" content="雾里只看得见脚边一格，雷达每响一次，雾就多记住一块">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#07110f;color:#cfe9df;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#5f8c80;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#3f645a;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.2em;font-weight:600}
+.sub{font-size:12.5px;color:#7fab9d;margin:0 auto 12px;max-width:420px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#5fe0b0;margin:0 0 10px;letter-spacing:.06em}
+.hud b{color:#ffd479}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(92vw,356px);margin:0 auto;background:#0c1c18;padding:5px;border-radius:10px;box-shadow:0 0 40px rgba(30,120,95,.25) inset}
+.c{aspect-ratio:1;border-radius:3px;background:#0a1613}
+.c.open{background:#1c3a32}
+.c.wall{background:#0f221d}
+.c.fog{background:#081311}
+.c.me{background:#5fe0b0;box-shadow:0 0 10px #5fe0b0}
+.c.exit{background:#ffd479;box-shadow:0 0 10px #ffd479}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:8px;border:1px solid #235246;background:#10261f;color:#cfe9df;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.scan{display:block;margin:10px auto 0;padding:0 18px;height:40px;border-radius:20px;border:1px solid #5fe0b0;background:transparent;color:#5fe0b0;font:12px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;cursor:pointer}
+.scan:disabled{opacity:.35;cursor:default}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#6f9c8e}
+.overlay{position:fixed;inset:0;background:rgba(3,8,7,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#0d1d19;border:1px solid #265a4c;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#5fe0b0}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#9dc2b6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd479;border:1px solid #6b5a28;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1d3a33;color:#cfe9df}
+.acts button{background:#5fe0b0;color:#07110f;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.472 / fog-radar</span>
+<h1>雾中雷达</h1>
+<p class="sub">浓雾里只看得见身边一格。方向键或按钮移动，每走一步算一步；「雷达扫描」只有 3 次，扫过的地方会一直留在图上。60 步内摸到出口（金色格）。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<button class="scan" id="scan" type="button">雷达扫描（3）</button>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 472 · 异常已确认</div>
+    <h2>雾散开时，出口在你起点旁边</h2>
+    <p>整座迷宫只有一条路。它绕了六十格，只为了让你多听几次雷达响。</p>
+    <span class="frag">FRAG-472 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,LIMIT=60,KEY='gameArchiveFrag',FRAG='FRAG-472';
+  var open=[],seen=[],pr=1,pc=1,mv=0,scans=3,ended=false;
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function msg(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var r,c,i,nr,nc,d,opt;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={};vis['1,1']=1;var stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var steps=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+steps[i][0];nc=c+steps[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];
+      vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    seen=[];for(r=0;r<N;r++){seen.push([]);for(c=0;c<N;c++)seen[r].push(false);}
+  }
+  function reveal(radius){
+    for(var r=pr-radius;r<=pr+radius;r++)for(var c=pc-radius;c<=pc+radius;c++){
+      if(r>=0&&c>=0&&r<N&&c<N)seen[r][c]=true;
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c';
+      if(seen[r][c])cls+=open[r][c]?' open':' wall';
+      else cls+=' fog';
+      if(r===pr&&c===pc)cls+=' me';
+      else if(r===N-1&&c===N-1&&seen[r][c]&&open[r][c])cls+=' exit';
+      h+='<div class="'+cls+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').innerHTML='步数 <b>'+mv+'</b> / '+LIMIT+'　雷达 <b>'+scans+'</b> / 3';
+    document.getElementById('scan').textContent='雷达扫描（'+scans+'）';
+    document.getElementById('scan').disabled=scans<=0||ended;
+  }
+  function step(k){
+    if(ended)return;
+    var nr=pr+DR[k],nc=pc+DC[k];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){msg('那边是雾里的石壁，脚感不对，没走成。');return;}
+    pr=nr;pc=nc;mv++;reveal(1);paint();
+    if(pr===N-1&&pc===N-1){ended=true;msg('到了。');finish();return;}
+    if(mv>=LIMIT){ended=true;msg('雾合拢了。点「再来一次」重来。');return;}
+    msg('脚步在雾里传得很远。');
+  }
+  function scan(){
+    if(ended||scans<=0)return;
+    scans--;reveal(4);paint();msg('雷达响过一声，附近的墙浮了出来。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+    paint();
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('scan').addEventListener('click',scan);
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();reveal(1);paint();
+  msg('出口在东南角。先探路，再决定在哪一格用雷达。');
+})();
+</script>
+</body>
+</html>

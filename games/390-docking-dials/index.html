@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对接口 · 档案 390</title>
+<meta name="ga:title" content="对接口">
+<meta name="ga:tagline" content="两个环各转各的，一个快一个慢。只有两个缺口同时转到顶上的绿窗里，对接才算数。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#060b18;color:#e6f0ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8fd6ff;text-decoration:none;font-size:13px;background:rgba(8,14,30,.9);padding:6px 10px;border:1px solid #1b2b4d;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#3f5580;z-index:10}
+.wrap{width:min(100%,450px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#8aa2cc;line-height:1.72;margin:0 0 12px}
+.station{background:#0c1630;border:1px solid #1b2b4d;border-radius:18px;padding:14px 13px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8aa2cc;margin-bottom:8px}
+.hud b{color:#8fd6ff}
+.tbar{height:6px;background:#081022;border-radius:3px;overflow:hidden;margin-bottom:10px}
+.tfill{height:100%;width:100%;background:#8fd6ff}
+.dock{position:relative;height:248px;border-radius:14px;background:radial-gradient(circle at 50% 42%,#12234a,#070d1c 72%);border:1px solid #1b2b4d;overflow:hidden;margin-bottom:12px;transition:box-shadow .12s,border-color .12s}
+.dock.good{border-color:#7dffb0;box-shadow:0 0 0 2px rgba(125,255,176,.3)}
+.dock.bad{border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.3)}
+.gate{position:absolute;left:50%;top:14px;width:72px;height:26px;margin-left:-36px;border-radius:6px;background:rgba(125,255,176,.14);border:1px dashed rgba(125,255,176,.55);font:10px ui-monospace,monospace;color:#7dffb0;display:flex;align-items:center;justify-content:center;letter-spacing:1px;z-index:1}
+.gline{position:absolute;left:50%;top:40px;bottom:20px;width:1px;margin-left:-0.5px;background:linear-gradient(rgba(125,255,176,.4),transparent);z-index:1}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;transform-origin:50% 50%;will-change:transform;z-index:2}
+.r1{width:188px;height:188px;margin:-94px 0 0 -94px;border:2px solid rgba(143,214,255,.55)}
+.r2{width:116px;height:116px;margin:-58px 0 0 -58px;border:2px solid rgba(255,190,92,.65)}
+.notch{position:absolute;left:50%;top:-9px;width:16px;height:22px;margin-left:-8px;border-radius:5px}
+.r1 .notch{background:#8fd6ff;box-shadow:0 0 14px #8fd6ff}
+.r2 .notch{background:#ffbe5c;box-shadow:0 0 14px #ffbe5c}
+.hub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#16264a;border:1px solid #2a4270;z-index:3}
+.hub::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#8fd6ff}
+.readout{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:#5f7aa8;margin-bottom:11px;padding:0 2px}
+.readout b{color:#ffbe5c;font-weight:400}
+.dockbtn{display:block;width:100%;padding:20px;border-radius:13px;border:1px solid #8fd6ff;background:#8fd6ff;color:#04142b;font-size:20px;font-weight:700;letter-spacing:7px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.dockbtn:active{transform:scale(.985);background:#b6e4ff}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8aa2cc;margin-top:11px;line-height:1.5}
+.msg.ok{color:#7dffb0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0c1630;border:1px solid #1b2b4d;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#4b6390;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eef6ff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#93a8cc}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#8fd6ff;border:1px dashed #263b66;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#152344;color:#dbe8ff;border:1px solid #263b66}
+.acts button{background:#8fd6ff;color:#04142b;border:1px solid #8fd6ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.390 / docking-dials</div>
+<div class="wrap">
+<h1>对接口</h1>
+<p class="sub">蓝环（慢）和金环（快）各带一个缺口，在各自绕圈。等两个缺口同时转到顶上的绿色窗口里，按「对接」（或空格）。成功 5 次即完成；错位 3 次或 30 秒内没对接够 5 次都算失败。</p>
+<div class="station">
+<div class="hud"><span>对接成功 <b id="ok">0 / 5</b></span><span>错位 <b id="miss">0 / 3</b></span><span>剩 <b id="tm">30.0</b>s</span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="dock" id="dock">
+<div class="gate">对接窗</div>
+<div class="gline"></div>
+<div class="ring r1" id="r1"><i class="notch"></i></div>
+<div class="ring r2" id="r2"><i class="notch"></i></div>
+<div class="hub"></div>
+</div>
+<div class="readout"><span>蓝环 130°/s</span><span>金环 250°/s</span></div>
+<button class="dockbtn" id="dockBtn" type="button">对 接</button>
+<div class="msg" id="msg">两个缺口一起进绿窗的那一下，按。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 390 · 异常已确认</div>
+<h2 id="oh">对接完成</h2>
+<p id="op"></p>
+<span class="frag">FRAG-390 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-390';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var W1=130, W2=250, P2=204, TOL=17, NEED=5, MAXMISS=3, LIMIT=30;
+var r1=document.getElementById('r1'), r2=document.getElementById('r2'), dockEl=document.getElementById('dock');
+var elOk=document.getElementById('ok'), elMiss=document.getElementById('miss'), elTm=document.getElementById('tm');
+var tfill=document.getElementById('tfill'), dockBtn=document.getElementById('dockBtn'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var t=0, a1=0, a2=P2, oks=0, misses=0, timeLeft=LIMIT, state='run', last=0, raf=0, lock=0, fbT=0;
+function wrap(a){ a=a%360; if(a>180) a-=360; if(a<-180) a+=360; return a; }
+function paintHud(){
+elOk.textContent=oks+' / '+NEED;
+elMiss.textContent=misses+' / '+MAXMISS;
+elTm.textContent=Math.max(0,timeLeft).toFixed(1);
+tfill.style.width=Math.max(0,timeLeft/LIMIT*100)+'%';
+}
+function flash(ok){
+dockEl.classList.remove('good','bad');
+dockEl.classList.add(ok?'good':'bad');
+clearTimeout(fbT);
+fbT=setTimeout(function(){ dockEl.classList.remove('good','bad'); },220);
+}
+function press(){
+if(state!=='run' || lock>0) return;
+lock=0.16;
+var d1=wrap(a1), d2=wrap(a2);
+if(Math.abs(d1)<=TOL && Math.abs(d2)<=TOL){
+oks++;
+lock=0.3;
+flash(true);
+msg.className='msg ok';
+msg.textContent='卡嗒——两个缺口对齐，第 '+oks+' 次对接成功。';
+paintHud();
+if(oks>=NEED){ end(true); }
+}else{
+misses++;
+flash(false);
+msg.className='msg no';
+msg.textContent='错位。蓝环偏 '+Math.round(Math.abs(d1))+'°，金环偏 '+Math.round(Math.abs(d2))+'°。';
+paintHud();
+if(misses>=MAXMISS){ end(false); }
+}
+}
+function end(won){
+if(state==='end') return;
+state='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'对接完成':'对接失败';
+op.textContent=won
+? '五次对接，一次都没错位。舱门打开的时候，对面并没有空间站——只有一间和你这边一模一样的房间，里面也有一个环，也在转，也在等一个缺口转到顶上。'
+: '第三次错位，接口自动锁死了。两个环慢慢停下来，缺口一个朝东、一个朝西——它们明明在同一根轴上，却像隔着一个季节。';
+finish();
+}
+function loop(now){
+if(state!=='run') return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.05,(now-last)/1000);
+last=now;
+t+=dt;
+timeLeft-=dt;
+if(lock>0) lock-=dt;
+a1=(W1*t)%360;
+a2=(W2*t+P2)%360;
+r1.style.transform='translate(0,0) rotate('+a1.toFixed(2)+'deg)';
+r2.style.transform='rotate('+a2.toFixed(2)+'deg)';
+if(timeLeft<=0){ timeLeft=0; paintHud(); end(false); return; }
+paintHud();
+}
+function reset(){
+overlay.classList.remove('on');
+t=0; a1=0; a2=P2; oks=0; misses=0; timeLeft=LIMIT; state='run'; last=0; lock=0;
+dockEl.classList.remove('good','bad');
+msg.className='msg';
+msg.textContent='两个缺口一起进绿窗的那一下，按。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+dockBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) press(); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

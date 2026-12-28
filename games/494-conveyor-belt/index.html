@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传送带走廊 · 档案 494</title>
+<meta name="ga:title" content="传送带走廊">
+<meta name="ga:tagline" content="踩上传送带就会被多送一格，至于送到哪儿，箭头说了算">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#191410;color:#f4e8d6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#a89277;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6b5a47;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.12em;color:#ffb84d}
+.sub{font-size:13px;color:#bda78c;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffb84d;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(100%,356px);margin:0 auto;background:#2b2219;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:4px;background:#3a2f23;display:flex;align-items:center;justify-content:center;font-size:13px;color:#1a1208;font-weight:700}
+.c.wall{background:#120e0a}
+.c.belt{background:#c98b4b;color:#2a1a08}
+.c.exit{background:#7be0a8}
+.c.me{background:#6fb7ff;box-shadow:0 0 10px #6fb7ff}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #5b4630;background:#2b2219;color:#f4e8d6;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a89277}
+.overlay{position:fixed;inset:0;background:rgba(9,6,4,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#241b13;border:1px solid #5b4630;border-radius:10px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffb84d}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c7b196}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7be0a8;border:1px solid #3a7a5a;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2f23;color:#f4e8d6}
+.acts button{background:#ffb84d;color:#2a1a08;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.494 / conveyor-belt</span>
+<h1>传送带走廊</h1>
+<p class="sub">方向键或按钮移动一格。如果你落脚的格子是橙色传送带，它会立刻顺着箭头再把你送一格（只送一次；撞墙就停在带上；被送到出口也算到达）。26 步内走到右下角出口。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 494 · 异常已确认</div>
+    <h2>你踩上最后一条传送带</h2>
+    <p>它没有把你送向出口，而是把你送回了第一格。箭头下面压着一行小字：请勿逆行。</p>
+    <span class="frag">FRAG-494 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,LIMIT=26,KEY='gameArchiveFrag',FRAG='FRAG-494';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1],AR=['↑','→','↓','←'];
+  var wall=[],belt=[],pr=0,pc=0,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  // 按下一次方向后人的落点：先走一格，落在传送带上再被带一格
+  function landing(r,c,d){
+    var nr=r+DR[d],nc=c+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc])return null;
+    var b=belt[nr*N+nc];
+    if(b>=0){
+      var tr=nr+DR[b],tc=nc+DC[b];
+      if(tr>=0&&tc>=0&&tr<N&&tc<N&&!wall[tr*N+tc]){nr=tr;nc=tc;}
+    }
+    return nr*N+nc;
+  }
+  function distToExit(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    var q=[0],head=0;d[0]=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      if(s===N*N-1)return d[s];
+      for(var k=0;k<4;k++){
+        var t=landing(r,c,k);
+        if(t===null||d[t]>=0)continue;
+        d[t]=d[s]+1;q.push(t);
+      }
+    }
+    return -1;
+  }
+  function build(){
+    for(var t=0;t<6000;t++){
+      wall=[];belt=[];
+      for(var i=0;i<N*N;i++){wall.push(0);belt.push(-1);}
+      var placed=0;
+      while(placed<9){
+        var r=rnd(N),c=rnd(N),k=r*N+c;
+        if(k===0||k===N*N-1||wall[k])continue;
+        wall[k]=1;placed++;
+      }
+      placed=0;
+      while(placed<15){
+        var r=rnd(N),c=rnd(N),k=r*N+c;
+        if(k===0||k===N*N-1||wall[k]||belt[k]>=0)continue;
+        belt[k]=rnd(4);placed++;
+      }
+      var dd=distToExit();
+      if(dd>=6&&dd<=LIMIT-5){pr=0;pc=0;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c',txt='';
+      if(wall[i])cls+=' wall';
+      else if(belt[i]>=0){cls+=' belt';txt=AR[belt[i]];}
+      if(i===N*N-1&&!wall[i]){cls+=' exit';txt='出';}
+      if(i===pr*N+pc){cls+=' me';txt='你';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT;
+  }
+  function step(d){
+    if(ended)return;
+    var r=pr,c=pc,t=landing(r,c,d);
+    if(t===null){say('前面是墙，走不过去。');return;}
+    var mid=(r+DR[d])*N+(c+DC[d]);
+    var rode=belt[mid]>=0&&t!==mid;
+    pr=Math.floor(t/N);pc=t%N;mv++;
+    if(pr*N+pc===N*N-1){ended=true;paint();say('到了出口。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，传送带还在空转。点「再来一次」重来。');return;}
+    say(rode?'传送带把你往前带了一格。':'你走了一格。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('带箭头的橙格会多推你一格，落点要想两步。');
+})();
+</script>
+</body>
+</html>

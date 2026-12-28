@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彩虹走廊 · 档案 512</title>
+<meta name="ga:title" content="彩虹走廊">
+<meta name="ga:tagline" content="同一种颜色不能连着踩两格，像走廊在提醒你：别在同一个地方待太久">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#141019;color:#f2ecf7;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#a594b5;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5c4d6c;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;background:linear-gradient(90deg,#ff7b7b,#ffd166,#7be08a,#7fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:13px;color:#b3a3c2;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,360px);margin:0 auto;background:#241c2e;padding:5px;border-radius:12px}
+.c{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(20,16,25,.8);min-width:0}
+.c.c0{background:#ff7b7b}
+.c.c1{background:#ffd166}
+.c.c2{background:#7be08a}
+.c.c3{background:#7fb6ff}
+.c.exit{box-shadow:inset 0 0 0 3px #fff,0 0 10px #fff}
+.c.me{box-shadow:0 0 0 3px #fff,0 0 12px #fff}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:10px;border:1px solid #4a3a5c;background:#241c2e;color:#f2ecf7;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a594b5}
+.overlay{position:fixed;inset:0;background:rgba(7,5,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1e1728;border:1px solid #4a3a5c;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b9a9c8}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7be08a;border:1px solid #2f6a55;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2e2438;color:#f2ecf7}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.512 / rainbow-corridor</span>
+<h1>彩虹走廊</h1>
+<p class="sub">8×8 的地板每格一种颜色（红、黄、绿、蓝）。方向键或按钮上下左右走一格，但「同一种颜色不能连着踩两格」——想去的格子和脚下颜色一样就走不过去。从左上角走到右下角（白框格）。步数上限是「本局最优步数 + 4」。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 512 · 异常已确认</div>
+    <h2>最后两步是同一种颜色</h2>
+    <p>你记得很清楚，自己从没连着踩过两格同色。回头一看，来时的路已经被人重新上过色，每一段都换了颜色，唯独你的脚印没变。</p>
+    <span class="frag">FRAG-512 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,KEY='gameArchiveFrag',FRAG='FRAG-512';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var col=[],pr=0,pc=0,mv=0,limit=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function bfs(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[0]=0;var q=[0],head=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var nk=nr*N+nc;
+        if(d[nk]>=0||col[nk]===col[s])continue;
+        d[nk]=d[s]+1;q.push(nk);
+      }
+    }
+    return d[N*N-1];
+  }
+  function build(){
+    for(var t=0;t<3000;t++){
+      col=[];for(var i=0;i<N*N;i++)col.push(rnd(4));
+      var d=bfs();
+      if(d>=9&&d<=28){limit=d+4;pr=0;pc=0;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c c'+col[i],txt='';
+      if(i===N*N-1){cls+=' exit';txt='出';}
+      if(i===pr*N+pc){cls+=' me';txt='你';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+limit+'　脚下 '+['红','黄','绿','蓝'][col[pr*N+pc]];
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N){say('走廊到头了。');return;}
+    var cur=col[pr*N+pc],nx=col[nr*N+nc];
+    if(cur===nx){say('同色不能连着踩，换一条路。');return;}
+    pr=nr;pc=nc;mv++;
+    if(pr===N-1&&pc===N-1){ended=true;paint();say('到了。');finish();return;}
+    paint();
+    if(mv>=limit){ended=true;say('步数用尽，走廊到头了。点「再来一次」重来。');return;}
+    say('换了一种颜色。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('每走一步颜色必须变。记住哪几条同色块挡路。');
+})();
+</script>
+</body>
+</html>

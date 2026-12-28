@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="刮行消除">
+<meta name="ga:tagline" content="一行像素里刮掉连续三格同色，上面的像素就塌下来补位。">
+<meta name="ga:category" content="ad">
+<title>刮行消除 · 档案 727</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1c1c22;color:#e7e3d8;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8f8a7c;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7d786c;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:2px;color:#8ee6c8}
+.tip{margin:0 0 14px;font-size:12px;line-height:1.8;color:#a6a294}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{border:1px solid #35353f;background:#24242c;border-radius:6px;padding:4px 11px}
+.pill b{color:#8ee6c8}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:9px;background:#202028;border:1px solid #33333d;border-radius:10px;touch-action:none;user-select:none}
+.px{aspect-ratio:1;border-radius:4px;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
+.px.void{background:repeating-linear-gradient(45deg,#1c1c23 0 5px,#22222a 5px 10px);box-shadow:none}
+.px.lit{outline:3px solid #ffffff;outline-offset:-1px;filter:brightness(1.25)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffcf7a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#24242c;border:1px solid #3c3c48;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8f8a7c}
+.card h2{margin:12px 0 8px;font-size:19px;color:#8ee6c8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a6a294}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #4c5c54;color:#a9f0dc}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #3c3c48;background:#2c2c36;color:#e7e3d8;text-decoration:none;cursor:pointer}
+.acts button{background:#8ee6c8;color:#0f2a22;border-color:#8ee6c8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.727 / ROW-RUB</div>
+<main>
+<h1>刮行消除</h1>
+<p class="tip">手指（或鼠标）在任意一行上横着划过去：划过的连续 3 格以上同色像素会被刮掉，上方的像素往下塌。下次再刮之前先看清楚新的排列。10 次刮除内刮掉 15 格即通关。</p>
+<div class="hud">
+  <span class="pill">已刮 <b id="hClear">0</b>/15 格</span>
+  <span class="pill">剩余刮除 <b id="hRub">10</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 727 · 异常已确认</div>
+    <h2>每一行都刮干净了，屏上还剩一条没刮的线</h2>
+    <p>它不在六行里，也不在六列里。你用手指顺着它划了一下，指尖底下传来像素被刮掉的声音。</p>
+    <span class="frag">FRAG-727 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff7b6b','#6bb8ff','#ffd166'];
+  var N=6, GOAL=15, RUBS=10, MINRUN=3;
+  var board, cleared, rubs, drag, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hRub=document.getElementById('hRub');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; rubs=RUBS; drag=null; ended=false;
+    msg.textContent='在任意一行上横着划，圈住 3 格以上同色。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="px void"></div>';
+      else{
+        var on = drag && drag.indexOf(i)>=0;
+        h+='<div class="px'+(on?' lit':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+      }
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hRub.textContent=rubs;
+  }
+  function cellAt(x,y){
+    var el=document.elementFromPoint(x,y);
+    if(!el||!el.closest) return -1;
+    var px=el.closest('.px[data-i]');
+    return px?Number(px.getAttribute('data-i')):-1;
+  }
+  function begin(i){
+    if(ended) return;
+    drag=[i];
+    paint();
+  }
+  function extend(i){
+    if(!drag||i<0) return;
+    var last=drag[drag.length-1];
+    var row=Math.floor(last/N), lc=last%N;
+    var r2=Math.floor(i/N), c2=i%N;
+    if(r2!==row) return;
+    if(c2===lc+1 && board[i]===board[last] && drag.indexOf(i)<0){ drag.push(i); paint(); return; }
+    if(drag.length>=2 && c2===drag[drag.length-2]%N){ drag.pop(); paint(); }
+  }
+  function settle(){
+    for(var c=0;c<N;c++){
+      var keep=[];
+      for(var r=N-1;r>=0;r--){ var v=board[r*N+c]; if(v>=0) keep.push(v); }
+      for(var r2=N-1,ki=0;r2>=0;r2--,ki++) board[r2*N+c]= ki<keep.length ? keep[ki] : -1;
+    }
+  }
+  function finishRub(){
+    if(!drag){ return; }
+    var cells=drag; drag=null;
+    if(cells.length<MINRUN){ paint(); msg.textContent='至少连续刮 3 格同色才算一次。'; return; }
+    cells.forEach(function(i){ board[i]=-1; });
+    settle();
+    cleared+=cells.length; rubs--;
+    msg.textContent='刮掉 '+cells.length+' 格，上面的塌了下来。';
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(rubs<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='刮除次数用尽，像素还堆着';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', got=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-727')===-1){ got.push('FRAG-727'); localStorage.setItem(k,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('pointerdown', function(ev){
+    var i=cellAt(ev.clientX,ev.clientY);
+    if(i>=0 && board[i]>=0){ ev.preventDefault(); begin(i); }
+  }, {passive:false});
+  window.addEventListener('pointermove', function(ev){
+    if(!drag) return;
+    extend(cellAt(ev.clientX,ev.clientY));
+  });
+  window.addEventListener('pointerup', function(){ if(drag) finishRub(); });
+  window.addEventListener('pointercancel', function(){ drag=null; paint(); });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='每一行都刮干净了，屏上还剩一条没刮的线';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

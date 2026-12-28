@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="牛顿摆：拉几颗，还几颗">
+<meta name="ga:tagline" content="你拉三颗，它却还回来四颗；账本上写的是五颗。">
+<meta name="ga:category" content="puzzle">
+<title>牛顿摆：拉几颗，还几颗 · 档案 886</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1d1a17;color:#efe6d2;font-family:Georgia,"Songti SC",serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#e8d9b5;text-decoration:none;border:1px solid #6b5a3c;border-radius:2px;padding:4px 8px;background:#27221c}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#b7a27b;font-family:ui-monospace,monospace;border:1px solid #4a3f2c;border-radius:2px;padding:5px 8px;background:#27221c}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.08em;color:#f4d58a;text-align:center}
+.desc{font-size:13px;line-height:1.7;color:#c8bb9f;margin:0 0 10px}
+.target{font-size:15px;text-align:center;margin:6px 0 8px;color:#f4d58a;letter-spacing:.05em}
+.target b{font-size:26px;font-family:ui-monospace,monospace;color:#fff3d6;padding:0 4px}
+.stage{background:linear-gradient(#2a251f,#14110e);border:1px solid #4a3f2c;border-radius:6px;padding:4px}
+canvas{display:block;width:100%;max-width:360px;height:auto;touch-action:none;margin:0 auto}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+.stat{font-size:12px;color:#b7a27b;font-family:ui-monospace,monospace}
+button{font:inherit;font-size:14px;padding:8px 18px;border-radius:3px;border:1px solid #8a6f3e;background:#3a3024;color:#f4d58a;cursor:pointer}
+#rel{background:#b8892f;color:#1d1a17;border-color:#e0b055;font-weight:bold}
+#rel:disabled{opacity:.4}
+.msg{min-height:22px;font-size:13px;color:#e8b75a;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2e8d2;color:#221c14;border-radius:4px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.14em;color:#8a5a12;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#5a4a34;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#221c14;color:#f2e8d2;padding:4px 9px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#221c14;border:1px solid #8a6f3e;padding:8px 12px;border-radius:3px}
+.acts button{background:#b8892f;color:#1d1a17}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.886 / newton-cradle</span>
+<main>
+<h1>牛顿摆：拉几颗，还几颗</h1>
+<p class="desc">每一轮会指定一个数字。点左边第 1～4 颗球，被点的那颗和它左边的球会一起被拉起，再点「松手」。右边摆出去的球数必须正好等于目标数字。共 5 轮，命中 4 轮过关。</p>
+<div class="target">本轮目标：拉起 <b id="tg">3</b> 颗</div>
+<div class="stage"><canvas id="cv" width="360" height="300"></canvas></div>
+<div class="row"><span class="stat" id="st">第 1 / 5 轮 · 已命中 0</span><button id="rel" disabled>松手</button><button id="re">重来</button></div>
+<div class="msg" id="msg">点左边一颗球，把它和左边的球一起拉起来。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 886 · 异常已确认</div>
+<h2>拉三颗，还四颗，账本却记五颗</h2>
+<p>你反复数过，摆上只有五颗球。可每次它们静下来，最右边都多出一颗——面朝里，像是从没动过。</p>
+<span class="frag">FRAG-886 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=360,H=300;
+var tgEl=document.getElementById('tg'),stEl=document.getElementById('st'),msgEl=document.getElementById('msg'),relBtn=document.getElementById('rel');
+var PY=42,L=112,SP=46,CX=180,R=15,A=0.98;
+var sel=0,target=2,round=1,wins=0,ROUNDS=5,NEED=4,phase='idle',t0=0,swingK=0,lastOK=false,over=false,rot=0;
+function pick(){var t=1+Math.floor(Math.random()*4);if(t===target)t=t%4+1;target=t;tgEl.textContent=target;}
+function reset(){round=1;wins=0;sel=0;phase='idle';over=false;pick();msgEl.textContent='点左边一颗球，把它和左边的球一起拉起来。';upd();}
+function upd(){
+  stEl.textContent='第 '+round+' / '+ROUNDS+' 轮 · 已命中 '+wins;
+  relBtn.disabled=!(phase==='idle'&&sel>0&&!over);
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(phase!=='idle'||over)return;
+  var p=ptr(e);
+  if(p.y<80)return;
+  var i=Math.max(0,Math.min(3,Math.round((p.x-(CX-2*SP))/SP)));
+  if(Math.abs(p.x-(CX+(i-2)*SP))<26){sel=i+1;msgEl.textContent='拉起了 '+sel+' 颗。点「松手」看看右边摆出去几颗。';upd();}
+});
+relBtn.addEventListener('click',function(){
+  if(phase!=='idle'||sel<1||over)return;
+  phase='swing';t0=performance.now();lastOK=(sel===target);swingK=sel;upd();
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-886')<0)a.push('FRAG-886');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();over=true;document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function smooth(x){return x*x*(3-2*x);}
+function drawBall(x,y,hot){
+  var gr=g.createRadialGradient(x-5,y-5,1,x,y,R);
+  gr.addColorStop(0,'#fff');gr.addColorStop(.35,hot?'#ffe9a8':'#d9d2c2');gr.addColorStop(1,hot?'#9a6d1c':'#5c5446');
+  g.beginPath();g.arc(x,y,R,0,6.3);g.fillStyle=gr;g.fill();g.strokeStyle='#2a241a';g.lineWidth=1;g.stroke();
+}
+function loop(now){
+  rot+=0.02;
+  g.clearRect(0,0,W,H);
+  var grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#322b22');grd.addColorStop(1,'#15120e');
+  g.fillStyle=grd;g.fillRect(0,0,W,H);
+  // frame
+  g.strokeStyle='#7a6338';g.lineWidth=3;
+  g.beginPath();g.moveTo(74,PY-8);g.lineTo(286,PY-8);g.stroke();
+  g.fillStyle='#8a6f3e';g.fillRect(70,PY-10,8,14);g.fillRect(282,PY-10,8,14);
+  var p=0;
+  if(phase==='swing')p=Math.min(1,(now-t0)/980);
+  for(var i=0;i<5;i++){
+    var px=CX+(i-2)*SP,a=0;
+    if(phase==='idle'&&!over){ if(i<sel)a=-A; }
+    else if(phase==='swing'){
+      if(i<swingK)a=-A*(1-smooth(Math.min(1,p/0.3)));
+      if(i>=5-swingK){var q=Math.max(0,Math.min(1,(p-0.3)/0.7));a=A*Math.sin(Math.PI*q);}
+    }
+    var bx=px+L*Math.sin(a),by=PY+L*Math.cos(a);
+    g.strokeStyle='#9c8a66';g.lineWidth=1.2;
+    g.beginPath();g.moveTo(px,PY);g.lineTo(bx,by);g.stroke();
+    g.beginPath();g.arc(px,PY,2.5,0,6.3);g.fillStyle='#d9c48b';g.fill();
+    drawBall(bx,by,phase==='idle'&&i<sel);
+    // glint
+    if(phase==='swing'&&i>=5-swingK&&a>A*0.6){g.beginPath();g.arc(bx,by-2,R+7+3*Math.sin(now/60),0,6.3);g.strokeStyle='rgba(244,213,138,.35)';g.lineWidth=2;g.stroke();}
+  }
+  if(phase==='swing'&&p>=1){
+    if(lastOK){wins++;msgEl.textContent='对上了！右边摆出去 '+swingK+' 颗。';}
+    else{msgEl.textContent='不对：目标是 '+target+' 颗，你拉起了 '+swingK+' 颗。';}
+    sel=0;
+    if(round>=ROUNDS){
+      phase='done';
+      if(wins>=NEED){finish();}
+      else{over=true;msgEl.textContent='5 轮只命中 '+wins+' 轮，需要 '+NEED+' 轮。点「重来」再试一次。';}
+      upd();
+    }else{round++;pick();phase='idle';upd();}
+  }
+  // indicator dots for round result
+  for(var d=0;d<ROUNDS;d++){
+    g.beginPath();g.arc(160+(d-2)*16,H-16,4,0,6.3);
+    g.fillStyle=d<wins?'#f4d58a':'#4a3f2c';g.fill();
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

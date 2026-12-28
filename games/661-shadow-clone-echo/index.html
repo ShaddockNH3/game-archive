@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影子分身 · 档案 661</title>
+<meta name="ga:title" content="影子分身">
+<meta name="ga:tagline" content="你不能二段跳，但可以让半空中的自己先站住——影子替你踩着空气，等你回头踩它。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#efe6ff;background:radial-gradient(640px 380px at 70% 0%,#33215a,#1a1030 58%,#0d0819);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#a98fe0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#6a5596;z-index:9}
+.wrap{width:min(100%,440px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.1em;color:#e9dcff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#a898c9}
+.tip b{color:#c9a8ff;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#cbb6f5;background:#1c1235;border:1px solid #382660;border-radius:9px}
+canvas{display:block;width:100%;height:auto;border:1px solid #382660;border-radius:14px;background:#120b24}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:0;border-radius:11px;font-family:inherit;font-weight:800;font-size:13px;color:#150c28;background:linear-gradient(#d9c2ff,#9a76e6);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.cl{flex:1.5;background:linear-gradient(#fff0ff,#c79cff)}
+.pad button.dim{flex:0 0 62px;background:#241640;color:#b6a1e0;border:1px solid #382660;font-weight:600}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1a1030;border:1px solid #382660;border-radius:18px;box-shadow:0 0 70px rgba(150,100,255,.2)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#8f74cf}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e9dcff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#a898c9}
+.frag{display:inline-block;padding:7px 14px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#150c28;background:#c9a8ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:11px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#cbb6f5;background:#241640;border:1px solid #382660}
+.acts button{color:#150c28;background:#c9a8ff;border-color:#c9a8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.661 / SHADOW-CLONE-ECHO</span>
+<main class="wrap">
+  <h1>影子分身</h1>
+  <p class="tip">← → 移动，<b>跳</b> 一次。没有二段跳。按<b>分身</b>键，身体会在原地留下一个站得住的影子（同时只能有 2 个，旧的会散）。踩着影子的头顶往上叠，够到右上角的门。</p>
+  <div class="hud"><span id="a">影子 0 / 2</span><span id="b">高度 0 m</span><span id="c">坠落 0</span></div>
+  <canvas id="cv" width="380" height="320"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="br" type="button">→</button>
+    <button id="bj" type="button">跳</button>
+    <button id="bc" class="cl" type="button">分 身</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 661 · 异常已确认</div>
+    <h2>门里站着第三个你</h2>
+    <p>你留下的影子没有散，它们在你脚下排成两级台阶。最上面那个回过头，对你比了个安静的手势——它比你先到。</p>
+    <span class="frag">FRAG-661 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=380,H=320,FLOOR=300,PLAT={x:262,w:112,y:180},GRAV=700,JUMP=-285,SPD=150,CH=26;
+  var P={x:70,y:FLOOR,vx:0,vy:0,on:true};
+  var clones=[],steps=0,hits=0,over=false,inv=0,shake=0,fl=0,hintT=0,placedT=0,maxY=FLOOR;
+  var L=false,R=false,jq=false,cq=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function surfaces(){
+    var list=[{y:FLOOR,x0:-99,x1:W+99,kind:'floor'},{y:PLAT.y,x0:PLAT.x,x1:PLAT.x+PLAT.w,kind:'plat'}];
+    for(var i=0;i<clones.length;i++)list.push({y:clones[i].y-CH,x0:clones[i].x-9,x1:clones[i].x+9,kind:'clone',idx:i});
+    return list;
+  }
+  function supportAt(x,y){
+    var best=null;
+    var s=surfaces();
+    for(var i=0;i<s.length;i++){
+      if(x>=s[i].x0&&x<=s[i].x1&&Math.abs(s[i].y-y)<2.5){if(!best||s[i].y<best.y)best=s[i];}
+    }
+    return best;
+  }
+  function place(){
+    if(over)return;
+    if(clones.length>=2)clones.shift();
+    clones.push({x:P.x,y:P.y,born:0});
+    placedT=.3;steps++;
+  }
+  function step(dt){
+    if(over)return;
+    if(placedT>0)placedT-=dt;
+    for(var i=0;i<clones.length;i++)clones[i].born+=dt;
+    var dir=(R?1:0)-(L?1:0);
+    if(cq){cq=false;place();}
+    if(jq){
+      jq=false;
+      if(P.on){P.vy=JUMP;P.on=false;}
+    }
+    if(P.on){
+      P.vx=dir*SPD;P.x+=P.vx*dt;
+      if(P.x<14){P.x=14;}
+      if(P.x>W-14){P.x=W-14;}
+      if(!supportAt(P.x,P.y)){P.on=false;P.vy=0;}
+      if(P.on&&Math.abs(P.y-PLAT.y)<2&&P.x>296){over=true;finish();return;}
+    }else{
+      P.vy+=GRAV*dt;
+      P.x+=dir*SPD*dt;
+      if(P.x<14){P.x=14;}
+      if(P.x>W-14){P.x=W-14;}
+      var py=P.y;
+      P.y+=P.vy*dt;
+      if(P.vy>0){
+        var s=surfaces(),best=null;
+        for(var k=0;k<s.length;k++){
+          if(P.x>=s[k].x0-1&&P.x<=s[k].x1+1&&py<=s[k].y+1.5&&P.y>=s[k].y){if(!best||s[k].y<best.y)best=s[k];}
+        }
+        if(best){P.y=best.y;P.vy=0;P.on=true;shake=4;fl=.12;}
+      }
+      if(P.y>H+40){
+        hits++;P.x=70;P.y=FLOOR;P.vy=0;P.on=true;clones=[];shake=10;fl=.26;
+        if(clones.length===0&&hintT<=0)hintT=0;
+      }
+    }
+    if(P.y<maxY)maxY=P.y;
+    if(Math.abs(P.y-PLAT.y)<2&&P.x>200&&hintT<=0)hintT=0;
+  }
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1b1036');bg.addColorStop(.6,'#150d2a');bg.addColorStop(1,'#0d0819');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    gl.fillStyle='rgba(170,140,255,.05)';
+    for(var s=0;s<9;s++)gl.beginPath();gl.arc(30+s*46,50+((s*61)%220),22,0,6.3);gl.fill();
+    gl.fillStyle='#120b24';gl.fillRect(0,FLOOR,W,H-FLOOR);
+    gl.fillStyle='#4a3590';gl.fillRect(0,FLOOR,W,3);
+    gl.fillStyle='rgba(160,130,255,.12)';
+    for(var f=0;f<W;f+=26)gl.fillRect(f+6,FLOOR+10,13,2);
+    // platform
+    gl.fillStyle='#241647';gl.fillRect(PLAT.x,PLAT.y,PLAT.w,12);
+    gl.fillStyle='#8f6ae0';gl.fillRect(PLAT.x,PLAT.y,PLAT.w,3);
+    gl.fillStyle='#e9dcff';gl.fillRect(PLAT.x+PLAT.w-30,PLAT.y-40,22,40);
+    gl.fillStyle='#c9a8ff';gl.fillRect(PLAT.x+PLAT.w-27,PLAT.y-36,16,40);
+    gl.fillStyle='#e9dcff';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('门',PLAT.x+PLAT.w-19,PLAT.y-46);
+    // guide marks on ground
+    gl.strokeStyle='rgba(201,168,255,.18)';gl.setLineDash([3,6]);
+    gl.beginPath();gl.moveTo(PLAT.x,PLAT.y+12);gl.lineTo(PLAT.x,FLOOR);gl.stroke();
+    gl.setLineDash([]);
+    // clones
+    for(var i=0;i<clones.length;i++){
+      var c=clones[i],gy=c.y-CH;
+      gl.globalAlpha=.72;
+      gl.fillStyle='#3f2a7a';
+      rr(c.x-9,gy,18,CH,6);gl.fill();
+      gl.fillStyle='#c9a8ff';
+      rr(c.x-7,gy+1,14,5,2.5);gl.fill();
+      gl.fillStyle='rgba(18,11,36,.85)';
+      gl.beginPath();gl.arc(c.x+2,gy+11,1.7,0,6.3);gl.fill();
+      gl.globalAlpha=1;
+      gl.strokeStyle='rgba(201,168,255,.42)';gl.lineWidth=1;
+      gl.beginPath();gl.moveTo(c.x-11,gy+1);gl.lineTo(c.x+11,gy+1);gl.stroke();
+    }
+    if(placedT>0){
+      gl.strokeStyle='rgba(201,168,255,'+placedT*2+')';gl.lineWidth=2;
+      gl.beginPath();gl.arc(P.x,P.y-8,26*(1.3-placedT*2),0,6.3);gl.stroke();
+    }
+    // player
+    if(inv>0&&Math.floor(t*18)%2===0)gl.globalAlpha=.4;
+    gl.fillStyle='rgba(0,0,0,.3)';gl.beginPath();gl.ellipse(P.x,FLOOR+2,8,2.6,0,0,6.3);gl.fill();
+    gl.fillStyle='#f6efff';rr(P.x-7,P.y-23,14,23,6);gl.fill();
+    gl.fillStyle='#a98fe0';gl.fillRect(P.x-8,P.y-26,16,4);
+    gl.fillStyle='#1a1030';gl.beginPath();gl.arc(P.x+2.6,P.y-16,1.8,0,6.3);gl.fill();
+    gl.globalAlpha=1;
+    // start hint
+    if(steps===0&&!over){
+      gl.fillStyle='rgba(233,220,255,.6)';gl.font='600 11px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText('跳起来，在半空按「分身」',W/2,44);
+      gl.fillText('影子会停在那个高度等你踩',W/2,60);
+    }
+    if(fl>0){gl.fillStyle='rgba(201,168,255,'+fl*1.3+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='影子 '+clones.length+' / 2';
+    eb.textContent='最高 '+(steps===0?0:Math.round((FLOOR-Math.min(maxY,PLAT.y))/10))+' m';
+    ec.textContent='坠落 '+hits;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*46);
+    if(fl>0)fl-=dt*1.5;
+    if(inv>0)inv-=dt;
+    if(hintT>0)hintT-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jq=true;}
+    if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ArrowDown'){e.preventDefault();if(!e.repeat)cq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('bc').addEventListener('pointerdown',function(e){e.preventDefault();cq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;steps=0;hits=0;shake=0;fl=0;inv=0;maxY=FLOOR;L=false;R=false;jq=false;cq=false;placedT=0;
+    P.x=70;P.y=FLOOR;P.vy=0;P.on=true;clones=[];
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-661')<0){a.push('FRAG-661');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

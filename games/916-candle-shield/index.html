@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="蜡烛：捂着怕闷，松手怕风">
+<meta name="ga:tagline" content="这间教室没有窗，风却每隔几秒就从一个方向吹来，很有礼貌地等你先松手。">
+<meta name="ga:category" content="mystery">
+<title>蜡烛：捂着怕闷，松手怕风 · 档案 916</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1b1410;background-image:radial-gradient(circle at 50% 42%,#3b2a1b 0,#120d0a 70%);color:#f6e7c8;font-family:"Georgia","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffcf7a;text-decoration:none;background:#1f1712;border:1px solid #5d4630;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a98c64;font-family:ui-monospace,monospace;background:#1f1712;border:1px solid #5d4630;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.05em;color:#ffcf7a}
+.desc{font-size:12.5px;line-height:1.75;color:#c9b08a;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#c9b08a}
+.hud b{color:#ffcf7a}
+.stage{background:#160f0b;border:1px solid #4a3826;border-radius:8px;padding:5px;box-shadow:0 0 34px rgba(255,160,60,.10) inset}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:4px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;padding:10px 24px;border-radius:4px;border:1px solid #ffcf7a;background:#3a2a18;color:#ffcf7a;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+#shield{background:#ffcf7a;color:#1b1410;font-weight:bold}
+.msg{min-height:20px;font-size:12.5px;color:#ff9f5a;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1f1712;color:#f6e7c8;border:1px solid #5d4630;border-radius:8px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffcf7a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c9b08a;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffcf7a;color:#1b1410;padding:4px 9px;border-radius:3px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f6e7c8;border:1px solid #5d4630;border-radius:4px;padding:8px 12px}
+.acts button{background:#ffcf7a;color:#1b1410;border-color:#ffcf7a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.916 / candle-shield</span>
+<main>
+<h1>蜡烛：捂着怕闷，松手怕风</h1>
+<p class="desc">蜡烛自己烧，烧到 100% 过关。每隔几秒刮来一阵风：看到「风来了」就按住「挡风」或画面，风停就松手透气——氧气清零会闷灭，风里不挡会被吹灭。</p>
+<div class="hud"><span>烧到 <b id="pg">0</b>%</span><span>氧气 <b id="ox">100</b>%</span><span id="warn">安静</span></div>
+<div class="stage"><canvas id="cv" width="300" height="360"></canvas></div>
+<div class="row"><button id="shield">按住挡风</button><button id="re">重来</button></div>
+<div class="msg" id="msg">火很稳。盯着风。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 916 · 异常已确认</div>
+<h2>蜡烛烧完了，火苗还坐在烛芯上</h2>
+<p>烛身只剩一摊温热的蜡。那簇火没有变小，也没有变大，只是慢慢地转过来，正对着你的方向，像终于学会了看人。</p>
+<span class="frag">FRAG-916 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=360;
+var pgEl=document.getElementById('pg'),oxEl=document.getElementById('ox'),warnEl=document.getElementById('warn'),msgEl=document.getElementById('msg'),shBtn=document.getElementById('shield');
+var CYCLE=3.0,T_CALM=1.25,T_WARN=0.55,T_GUST=0.9,RATE=5.4;
+var prog,oxy,blow,lit,shield,state,cycT,dir,t0,last,shake,flash,smoke,init;
+function reset(){
+  prog=0;oxy=100;blow=0;lit=true;shield=false;state='play';cycT=0;dir=Math.random()<0.5?-1:1;
+  t0=performance.now();shake=0;flash=0;smoke=[];init=true;
+  msgEl.textContent='火很稳。盯着风。';upd();
+}
+function upd(){pgEl.textContent=Math.min(100,Math.round(prog));oxEl.textContent=Math.max(0,Math.round(oxy));}
+function setShield(v){if(state!=='play')return;shield=v;}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();setShield(true);});
+cv.addEventListener('pointerup',function(){setShield(false);});cv.addEventListener('pointercancel',function(){setShield(false);});cv.addEventListener('pointerleave',function(){setShield(false);});
+shBtn.addEventListener('pointerdown',function(e){e.preventDefault();setShield(true);});
+shBtn.addEventListener('pointerup',function(){setShield(false);});shBtn.addEventListener('pointercancel',function(){setShield(false);});shBtn.addEventListener('pointerleave',function(){setShield(false);});
+window.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();setShield(true);}});
+window.addEventListener('keyup',function(e){if(e.code==='Space'){e.preventDefault();setShield(false);}});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-916')<0)a.push('FRAG-916');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function fail(t){state='lose';lit=false;msgEl.textContent=t+' 点「重来」再试。';flash=1;}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var phase='calm',gusting=false;
+  if(state==='play'){
+    cycT+=dt;
+    if(cycT>=CYCLE){cycT-=CYCLE;dir=Math.random()<0.5?-1:1;}
+    if(cycT<T_CALM)phase='calm';
+    else if(cycT<T_CALM+T_WARN)phase='warn';
+    else{phase='gust';gusting=true;}
+    if(phase==='calm')warnEl.textContent='安静';
+    else if(phase==='warn')warnEl.textContent=(dir<0?'← 风要来了':'风要来了 →');
+    else warnEl.textContent=(dir<0?'← 风！':'风！→');
+    warnEl.style.color=phase==='gust'?'#ff8a5c':(phase==='warn'?'#ffcf7a':'#c9b08a');
+    if(gusting&&!shield){blow+=dt/0.32;shake=Math.min(6,blow*8);if(blow>=1){fail('火被风吹灭了。');}}
+    else{blow=Math.max(0,blow-dt*1.8);shake=Math.max(0,shake-dt*20);}
+    if(shield)oxy-=dt*33;else oxy=Math.min(100,oxy+31*dt);
+    if(oxy<=0){oxy=0;fail('捂得太久，火闷灭了。');}
+    if(shield&&gusting)msgEl.textContent='挡住了，风很大。';
+    else if(shield&&oxy<35)msgEl.textContent='氧气不多了，风停就松手。';
+    else if(!shield&&phase==='calm')msgEl.textContent='火很稳。盯着风。';
+    if(state==='play'){
+      prog+=dt*RATE;
+      if(prog>=100){prog=100;msgEl.textContent='蜡烛烧到 100%！';finish();}
+    }
+    upd();
+  }else if(state==='lose'&&lit===false){
+    // smoke puffs
+    if(Math.random()<dt*10)smoke.push({x:150+(Math.random()-.5)*10,y:196,r:3,a:1,vx:(Math.random()-.5)*16,vy:-24-Math.random()*18});
+  }
+  for(var i=smoke.length-1;i>=0;i--){var s=smoke[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.a-=dt*0.55;s.r+=dt*7;if(s.a<=0)smoke.splice(i,1);}
+  if(flash>0)flash=Math.max(0,flash-dt*2);
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createRadialGradient(150,210,20,150,200,260);bg.addColorStop(0,'#3c2a1a');bg.addColorStop(1,'#100b08');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk
+  g.fillStyle='#4a3320';g.fillRect(0,300,W,60);
+  g.fillStyle='rgba(255,200,120,.12)';g.fillRect(0,300,W,4);
+  // glow
+  if(lit){
+    var gl=g.createRadialGradient(150,180,4,150,180,110);
+    gl.addColorStop(0,'rgba(255,200,100,'+(0.34+0.05*Math.sin(now/120))+')');gl.addColorStop(1,'rgba(255,160,60,0)');
+    g.fillStyle=gl;g.fillRect(0,0,W,H);
+  }
+  // candle body
+  g.fillStyle='#f3e3c2';g.fillRect(132,214,36,86);
+  g.fillStyle='#d9c29a';g.fillRect(156,214,12,86);
+  g.beginPath();g.ellipse(150,214,18,5,0,0,6.3);g.fillStyle='#fff3da';g.fill();
+  // melted wax drips
+  g.fillStyle='#f7ead0';g.beginPath();g.ellipse(138,224,5,9,0,0,6.3);g.fill();g.beginPath();g.ellipse(160,232,4,12,0,0,6.3);g.fill();
+  g.beginPath();g.ellipse(150,300,30,6,0,0,6.3);g.fillStyle='#3a2616';g.fill();
+  // wick
+  g.strokeStyle='#2a1b10';g.lineWidth=3;g.beginPath();g.moveTo(150,210);g.lineTo(150,196);g.stroke();
+  // progress band on candle (burn line)
+  g.fillStyle='rgba(60,40,20,.35)';g.fillRect(132,214+86*(prog/100),36,0);
+  // flame
+  if(lit){
+    var fl=1-blow*0.55;
+    var fx=150+ (gusting&&!shield? dir*4 : 0) + Math.sin(now/70)*1.8;
+    var fy=196;
+    var w=13*fl*0.9+(shield?3:0),h=34*fl+6;
+    g.save();g.translate(fx,fy);g.rotate(gusting&&!shield?dir*0.55*blow:0);
+    g.beginPath();g.moveTo(0,-h);g.quadraticCurveTo(w,-h*0.35,w*0.6,2);g.quadraticCurveTo(0,14,-w*0.6,2);g.quadraticCurveTo(-w,-h*0.35,0,-h);g.closePath();
+    var fg=g.createRadialGradient(0,-4,2,0,-8,h);fg.addColorStop(0,'#fffbe0');fg.addColorStop(.4,'#ffd166');fg.addColorStop(1,'rgba(255,120,40,.85)');
+    g.fillStyle=fg;g.fill();
+    g.beginPath();g.moveTo(0,-h*0.55);g.quadraticCurveTo(w*0.4,-h*0.2,w*0.25,3);g.quadraticCurveTo(0,9,-w*0.25,3);g.quadraticCurveTo(-w*0.4,-h*0.2,0,-h*0.55);g.closePath();
+    g.fillStyle='rgba(120,170,255,.75)';g.fill();
+    g.restore();
+    // sparks by shield
+    if(shield&&oxy<35&&Math.random()<0.3)smoke.push({x:150+(Math.random()-.5)*30,y:180,r:2,a:0.6,vx:(Math.random()-.5)*10,vy:-20});
+  }else{
+    for(var k=0;k<smoke.length;k++){var q=smoke[k];g.beginPath();g.arc(q.x,q.y,q.r,0,6.3);g.fillStyle='rgba(190,180,170,'+(q.a*0.45)+')';g.fill();}
+  }
+  // shield hand
+  if(shield&&state==='play'){
+    g.save();g.fillStyle='rgba(240,200,160,.92)';g.strokeStyle='#a8734a';g.lineWidth=2;
+    g.beginPath();g.ellipse(150,178,44,26,0,Math.PI,0);g.lineTo(194,196);g.quadraticCurveTo(150,210,106,196);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='rgba(168,115,74,.6)';g.lineWidth=1.5;
+    for(var f=0;f<4;f++){g.beginPath();g.moveTo(122+f*19,182);g.lineTo(124+f*19,198);g.stroke();}
+    g.restore();
+  }
+  // wind streaks
+  if((gusting||phase==='warn')&&state==='play'){
+    var strength=gusting?1:0.35;
+    for(var s2=0;s2<7;s2++){
+      var yy=70+s2*34,ph=((now/1000*(260+ (gusting?140:0))+s2*53)%(W+120));
+      var wx=dir<0? W-ph : ph-60;
+      g.strokeStyle='rgba(180,220,255,'+(0.28*strength)+')';g.lineWidth=2;
+      g.beginPath();g.moveTo(wx,yy);g.lineTo(wx+dir*46,yy+Math.sin(s2)*4);g.stroke();
+    }
+  }
+  // oxygen gauge
+  var bx=150,by=H-16,bw=160;
+  g.fillStyle='rgba(255,255,255,.1)';g.fillRect(bx-bw/2,by,bw,8);
+  g.fillStyle=oxy>50?'#7dd3fc':oxy>25?'#ffcf7a':'#f87171';g.fillRect(bx-bw/2,by,bw*Math.max(0,oxy)/100,8);
+  g.fillStyle='#c9b08a';g.font='10px ui-monospace,monospace';g.textAlign='center';g.fillText('氧气',bx,by-4);
+  // flame indicator
+  if(state==='play'&&phase==='warn'){
+    g.fillStyle='rgba(255,207,122,'+(0.5+0.4*Math.sin(now/90))+')';g.font='bold 13px ui-monospace,monospace';
+    g.fillText(dir<0?'← 风来了，准备挡':'风来了，准备挡 →',dir<0?70:W-70,28);
+  }
+  if(flash>0){g.fillStyle='rgba(255,90,50,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

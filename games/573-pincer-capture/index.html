@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="夹吃棋">
+<meta name="ga:tagline" content="棋子不怕被围，只怕被你夹在中间；八条线上，总有一条会被你两头堵死。">
+<meta name="ga:category" content="classic">
+<title>夹吃棋 · 档案 573</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0d1712;color:#eaf3e8;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#8fe0a0;text-decoration:none}
+.badge{color:#5f7d68}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9db5a3;margin:0 0 10px}
+.lead b{color:#b9f0c4}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#14261c;border:1px solid #264a37;padding:5px 10px;border-radius:6px;color:#b9f0c4}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#b9f0c4;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#173024;padding:8px;border-radius:12px;border:1px solid #2c5440}
+.cell{aspect-ratio:1;border-radius:50%;border:1px solid #2c5440;background:#1d3a2c;padding:0;cursor:pointer;font-size:0;position:relative}
+.cell:disabled{cursor:default}
+.cell:not(:disabled):hover{background:#2a5340}
+.cell.p::after{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6a6a,#111)}
+.cell.a::after{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf4,#cfc8b4);border:1px solid #8a856f}
+.cell.last{box-shadow:0 0 0 3px #ffd166 inset}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#152a1f;border:1px solid #2c5440;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#8fe0a0}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9db5a3;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#b9f0c4;border:1px dashed #2c5440;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #2c5440;background:#1d3a2c;color:#eaf3e8;text-decoration:none;cursor:pointer}
+.acts button{background:#3f8f5c;border-color:#5fb07a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.573 / PINCER-CAPTURE</span></div>
+  <h1>夹吃棋</h1>
+  <p class="lead">5×5 棋盘，双方轮流在空格落子（不能停手）。你执<b>黑</b>先手。落子之后，从新子出发沿<b>横、竖、斜八个方向</b>看：若紧挨着是一串（一颗或多颗）对方的子，而更远端紧接着你自己的子，那一串就被「夹住」吃掉。先吃满对方 <b>3 颗</b>者胜；棋盘落满仍未分胜负，则吃子多者胜。</p>
+  <div class="hud"><span id="hScore">你吃 0 : 0 对手吃</span><span id="hCnt">棋盘上空 25</span></div>
+  <div id="status">轮到你（黑）· 点任意空格落子</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 573 · 异常已确认</div>
+    <h2 id="ovTitle">夹满三子，棋局归档</h2>
+    <p id="ovText">第三颗被夹住的子从棋盘上消失，那一行只剩你的两颗黑子隔着空位相望。</p>
+    <span class="frag">FRAG-573 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,TOT=25,DIRS=[[0,1],[1,0],[1,1],[1,-1]];
+  var bd,capP,capA,turn,over,busy,last;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var i=0;i<TOT;i++)bd.push('');
+    capP=0;capA=0;turn='P';over=false;busy=false;last=-1;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（黑）· 点任意空格落子';
+    render();
+  }
+  function idx(r,c){return r*N+c}
+  function inb(r,c){return r>=0&&r<N&&c>=0&&c<N}
+  function captures(b,pos,who){
+    var opp=who==='P'?'A':'P',r=Math.floor(pos/N),c=pos%N,out=[];
+    // 双向射线：从新子出发两个相反方向都检查
+    for(var d=0;d<4;d++){
+      var dir=DIRS[d];
+      for(var sgn=-1;sgn<=1;sgn+=2){
+        var dr=dir[0]*sgn,dc=dir[1]*sgn,run=[];
+        var y=r+dr,x=c+dc;
+        while(inb(y,x)&&b[idx(y,x)]===opp){run.push(idx(y,x));y+=dr;x+=dc}
+        if(run.length&&inb(y,x)&&b[idx(y,x)]===who){
+          for(var k=0;k<run.length;k++)if(out.indexOf(run[k])<0)out.push(run[k]);
+        }
+      }
+    }
+    return out;
+  }
+  function render(){
+    $('hScore').textContent='你吃 '+capP+' : '+capA+' 对手吃';
+    var empty=0;for(var i=0;i<TOT;i++)if(!bd[i])empty++;
+    $('hCnt').textContent='棋盘上空 '+empty;
+    var b=$('board');b.innerHTML='';
+    for(var k=0;k<TOT;k++){
+      var el=document.createElement('button');el.type='button';
+      el.className='cell'+(bd[k]==='P'?' p':bd[k]==='A'?' a':'')+(k===last?' last':'');
+      el.disabled=!!bd[k]||over||busy||turn!=='P';
+      el.setAttribute('aria-label','第'+(Math.floor(k/N)+1)+'行第'+(k%N+1)+'列');
+      el.onclick=(function(kk){return function(){tap(kk)}})(k);
+      b.appendChild(el);
+    }
+  }
+  function tap(k){
+    if(over||busy||turn!=='P'||bd[k])return;
+    var got=place(k,'P');
+    if(capP>=3)return end(true);
+    if(bd.indexOf('')<0)return settle();
+    turn='A';busy=true;$('status').textContent='对手正在找夹缝……';
+    setTimeout(aiTurn,300);
+  }
+  function place(k,who){
+    bd[k]=who;last=k;
+    var cap=captures(bd,k,who);
+    for(var i=0;i<cap.length;i++)bd[cap[i]]='';
+    if(who==='P')capP+=cap.length;else capA+=cap.length;
+    render();
+    return cap.length;
+  }
+  function aiTurn(){
+    if(over)return;
+    var best=-1,bs=-1e9;
+    for(var k=0;k<TOT;k++){
+      if(bd[k])continue;
+      bd[k]='A';
+      var cap=captures(bd,k,'A').length;
+      var s=cap*200;
+      // 潜力评估：每个方向上「自己 - 对方一串 - 空位」的结构
+      var r=Math.floor(k/N),c=k%N;
+      for(var d=0;d<4;d++){
+        for(var sgn=-1;sgn<=1;sgn+=2){
+          var dr=DIRS[d][0]*sgn,dc=DIRS[d][1]*sgn;
+          var y=r+dr,x=c+dc,cnt=0;
+          while(inb(y,x)&&bd[idx(y,x)]==='P'){cnt++;y+=dr;x+=dc}
+          if(cnt>0&&inb(y,x)&&!bd[idx(y,x)])s+=6+cnt*2;
+          if(cnt>0&&!inb(y,x))s+=3;
+        }
+      }
+      bd[k]='';
+      if(s>bs){bs=s;best=k}
+    }
+    if(best<0)return settle();
+    place(best,'A');
+    if(capA>=3)return end(false);
+    if(bd.indexOf('')<0)return settle();
+    turn='P';busy=false;render();
+    $('status').textContent='轮到你（黑）· 点任意空格落子';
+  }
+  function settle(){
+    over=true;busy=false;render();
+    if(capP!==capA)return end(capP>capA,true);
+    $('ovTitle').textContent='棋盘落满，势均力敌';
+    $('ovText').textContent='25 格全部下满，双方各吃 '+capP+' 颗，谁也没能夹满三颗。和局收场，档案只记半页。';
+    finish();
+  }
+  function end(win,fromSettle){
+    over=true;busy=false;render();
+    $('ovTitle').textContent=win?'夹满三子，棋局归档':'被对手夹满了三子';
+    $('ovText').textContent=win?'你吃掉了对方 '+capP+' 颗子。第三颗被夹住的子消失时，那一行只剩你的黑子隔着空位相望。':'对手吃掉了你 '+capA+' 颗子。它们都是在同一条线上，被两头堵死的。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-573')===-1)arr.push('FRAG-573');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

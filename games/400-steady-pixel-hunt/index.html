@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唯一不闪的 · 档案 400</title>
+<meta name="ga:title" content="唯一不闪的">
+<meta name="ga:tagline" content="满屏噪点都在跳，只有一格是安静的。它不闪，是因为它在看你。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#05070a;color:#e6f0f6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8fd6ff;text-decoration:none;font-size:13px;background:rgba(6,10,14,.9);padding:6px 10px;border:1px solid #1a2836;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#3f5568;z-index:10}
+.wrap{width:min(100%,440px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#8aa2b5;line-height:1.72;margin:0 0 12px}
+.monitor{background:#0c1218;border:1px solid #1a2836;border-radius:16px;padding:12px 12px 14px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8aa2b5;margin-bottom:8px}
+.hud b{color:#8fd6ff}
+.tbar{height:6px;background:#070c11;border-radius:3px;overflow:hidden;margin-bottom:11px}
+.tfill{height:100%;width:100%;background:#8fd6ff}
+.screen{position:relative;border-radius:10px;overflow:hidden;background:#020406;border:1px solid #16222e;padding:6px}
+.grid{display:grid;gap:2px}
+.grid i{display:block;aspect-ratio:1/1;border-radius:1px;background:#8fd6ff;cursor:pointer;transition:background .04s linear;touch-action:manipulation}
+.grid i.wrong{outline:2px solid #ff5d5d;outline-offset:-1px}
+.grid i.found{outline:2px solid #7dffb0;outline-offset:-1px;background:#7dffb0 !important}
+.scan{position:absolute;left:0;right:0;height:36px;background:linear-gradient(rgba(143,214,255,0),rgba(143,214,255,.07),rgba(143,214,255,0));pointer-events:none}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8aa2b5;margin-top:11px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.tip{font-size:12px;color:#46596b;text-align:center;margin-top:9px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101a24;border:1px solid #1e2f40;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#566e83;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f0f7fc}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#97afc2}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#8fd6ff;border:1px dashed #273b4e;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#172534;color:#dcecf7;border:1px solid #273b4e}
+.acts button{background:#8fd6ff;color:#04182a;border:1px solid #8fd6ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.400 / steady-pixel-hunt</div>
+<div class="wrap">
+<h1>唯一不闪的</h1>
+<p class="sub">屏幕里全是跳动的噪点，只有一格亮度始终不变（不参与闪烁）。找出它并点它——点错一格扣 1.5 秒。共 4 轮，格子越铺越密；22 秒内找齐 4 格即通过。</p>
+<div class="monitor">
+<div class="hud"><span>第 <b id="rd">1 / 4</b> 轮</span><span>找到 <b id="got">0 / 4</b></span><span>剩 <b id="tm">22.0</b>s</span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="screen" id="screen"><div class="grid" id="grid"></div><div class="scan" id="scan"></div></div>
+<div class="msg" id="msg">盯住那些跳得最欢的，然后找那个「不动」的。</div>
+</div>
+<p class="tip">格子会闪得很快，但只有一格从头到尾没变过。</p>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 400 · 异常已确认</div>
+<h2 id="oh">四格都找到了</h2>
+<p id="op"></p>
+<span class="frag">FRAG-400 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-400';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var SIZES=[8,10,12,14];
+var TOTAL=22, PENALTY=1.5;
+var grid=document.getElementById('grid'), scan=document.getElementById('scan');
+var elRd=document.getElementById('rd'), elGot=document.getElementById('got'), elTm=document.getElementById('tm'), tfill=document.getElementById('tfill');
+var msg=document.getElementById('msg'), oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var round=0, found=0, timeLeft=TOTAL, state='run', last=0, raf=0, cellEls=[], special=-1, wrongT=0, tickN=0;
+function build(){
+if(round>=SIZES.length){ end(true); return; }
+var n=SIZES[round];
+grid.style.gridTemplateColumns='repeat('+n+',1fr)';
+grid.innerHTML='';
+cellEls=[];
+var total=n*n;
+special=Math.floor(Math.random()*total);
+for(var i=0;i<total;i++){
+var c=document.createElement('i');
+c.setAttribute('data-i',i);
+c.style.background='rgba(143,214,255,.5)';
+c.addEventListener('pointerdown', onCell);
+grid.appendChild(c);
+cellEls.push(c);
+}
+paintHud();
+}
+function paintHud(){
+elRd.textContent=Math.min(round+1,SIZES.length)+' / '+SIZES.length;
+elGot.textContent=found+' / '+SIZES.length;
+elTm.textContent=Math.max(0,timeLeft).toFixed(1);
+tfill.style.width=Math.max(0,timeLeft/TOTAL*100)+'%';
+}
+function flicker(){
+if(state!=='run') return;
+tickN++;
+for(var i=0;i<cellEls.length;i++){
+if(i===special){
+cellEls[i].style.background='rgba(143,214,255,.78)';
+continue;
+}
+var a=0.08+Math.random()*0.88;
+cellEls[i].style.background='rgba(143,214,255,'+a.toFixed(2)+')';
+}
+}
+function onCell(e){
+if(e && e.preventDefault) e.preventDefault();
+if(state!=='run') return;
+var i=parseInt(this.getAttribute('data-i'),10);
+if(i===special){
+this.classList.add('found');
+found++;
+msg.className='msg ok';
+msg.textContent='找到了——就是这一格，从头到尾都没动过。';
+paintHud();
+round++;
+if(round>=SIZES.length){ state='end'; setTimeout(function(){ end(true); },420); return; }
+state='pause';
+setTimeout(function(){ if(state!=='pause') return; state='run'; build(); msg.className='msg'; msg.textContent='下一轮格子更密了。找那个不闪的。'; },520);
+}else{
+timeLeft=Math.max(0,timeLeft-PENALTY);
+var self=this;
+self.classList.add('wrong');
+setTimeout(function(){ self.classList.remove('wrong'); },260);
+msg.className='msg no';
+msg.textContent='那格也在闪。扣 '+PENALTY+' 秒。';
+paintHud();
+}
+}
+function end(won){
+if(state==='end' && won===undefined) return;
+state='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'四格都找到了':'眼睛被噪点吃掉了';
+op.textContent=won
+? '四轮，每轮都有一格被你从噪点里拎出来。它们四个连起来正好是个十字——最中间那一格，是第 0 轮，从来没有在屏幕上出现过。'
+: '时间到了，你还盯着那片跳动的蓝。噪点停下来以后，屏幕上只剩一格是亮的——它一直都在那儿，只是你刚才一直在看别的地方。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; found=0; timeLeft=TOTAL; state='run'; last=0; tickN=0;
+msg.className='msg';
+msg.textContent='盯住那些跳得最欢的，然后找那个「不动」的。';
+build();
+flicker();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+function loop(t){
+raf=requestAnimationFrame(loop);
+if(state!=='run') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+timeLeft-=dt;
+if(timeLeft<=0){ timeLeft=0; paintHud(); end(false); return; }
+scan.style.top=(((t/6)%1)*(grid.clientHeight)+'px');
+paintHud();
+}
+setInterval(flicker, 105);
+grid.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+again.addEventListener('click', reset);
+build();
+flicker();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

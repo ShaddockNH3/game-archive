@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="三堆取石">
+<meta name="ga:tagline" content="三堆石子，谁拿到最后一颗谁赢；可对手每次停手的位置，都像早算好了。">
+<meta name="ga:category" content="classic">
+<title>三堆取石 · 档案 537</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#191c1f;color:#e8e4d8;font-family:"Courier New",ui-monospace,monospace}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.back{color:#f0b35c;text-decoration:none}
+.badge{color:#7a7f85}
+h1{margin:16px 0 4px;font-size:28px;letter-spacing:.1em}
+.lead{font-size:13px;line-height:1.7;color:#9aa0a6;margin:0 0 12px;font-family:"PingFang SC",sans-serif}
+.lead b{color:#ffd28a}
+#status{font-size:13px;color:#ffd28a;min-height:20px;margin-bottom:10px}
+.heaps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.heap{background:#23282d;border:1px solid #3a424a;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;color:#e8e4d8;font-family:inherit;min-height:120px}
+.heap:hover{background:#2c333a}
+.heap .pile{font-size:17px;line-height:1.25;word-break:break-all;min-height:66px;color:#c9c2ae}
+.heap .cnt{font-size:11px;color:#7f868e;margin-top:6px}
+.takebar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:#9aa0a6}
+.takebar button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #3a424a;background:#23282d;color:#e8e4d8;cursor:pointer}
+.takebar button.on{background:#c9862b;border-color:#e0a04a;color:#1a1408}
+#log{font-size:12px;color:#8f969d;line-height:1.7;min-height:40px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1e2226;border:1px solid #3a424a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-size:11px;letter-spacing:.14em;color:#f0b35c}
+.card h2{margin:8px 0 6px;font-size:21px}
+.card p{font-size:14px;line-height:1.7;color:#a7adb3;margin:6px 0 12px;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:12px;color:#ffd28a;border:1px dashed #4a5560;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #3a424a;background:#262b30;color:#e8e4d8;text-decoration:none;cursor:pointer}
+.acts button{background:#c9862b;border-color:#e0a04a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.537 / THREE-HEAP-NIM</span></div>
+  <h1>三堆取石</h1>
+  <p class="lead">三堆石子：3、4、5。你先手，每次从<b>其中一堆</b>拿走 1–3 颗。拿走场上<b>最后一颗</b>石子的人获胜。对手是一台会算异或、但偶尔犯困的机器。</p>
+  <div id="status">轮到你 · 选好要拿几颗，再点一堆石子</div>
+  <div class="takebar"><span>本手拿</span><button type="button" data-k="1" class="on">1 颗</button><button type="button" data-k="2">2 颗</button><button type="button" data-k="3">3 颗</button></div>
+  <div class="heaps" id="heaps"></div>
+  <div id="log"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 537 · 异常已确认</div>
+    <h2 id="ovTitle">最后一颗，已归档</h2>
+    <p id="ovText">你拿走了最后一颗石子。机器的日志里写着：本轮它恰好犯困。</p>
+    <span class="frag">FRAG-537 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var heaps,take,over,turn,aiCount;
+  function $(id){return document.getElementById(id)}
+  function init(){
+    heaps=[3,4,5];take=1;over=false;turn='P';aiCount=0;
+    $('overlay').classList.remove('on');
+    $('log').textContent='';
+    $('status').textContent='轮到你 · 选好要拿几颗，再点一堆石子';
+    var btns=document.querySelectorAll('.takebar button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].className=btns[i].getAttribute('data-k')==='1'?'on':'';
+      btns[i].onclick=(function(b){return function(){
+        if(over||turn!=='P')return;
+        take=+b.getAttribute('data-k');
+        var all=document.querySelectorAll('.takebar button');
+        for(var k=0;k<all.length;k++)all[k].className=all[k]===b?'on':'';
+      }})(btns[i]);
+    }
+    render();
+  }
+  function render(){
+    var h=$('heaps');h.innerHTML='';
+    for(var i=0;i<3;i++){
+      var b=document.createElement('button');b.type='button';b.className='heap';
+      var pile='';for(var k=0;k<heaps[i];k++)pile+='●';
+      b.innerHTML='<div class="pile">'+(pile||'—')+'</div><div class="cnt">第'+(i+1)+'堆 · '+heaps[i]+' 颗</div>';
+      b.setAttribute('aria-label','第'+(i+1)+'堆，共'+heaps[i]+'颗');
+      b.onclick=(function(idx){return function(){takeFrom(idx)}})(i);
+      h.appendChild(b);
+    }
+  }
+  function addLog(s){var l=$('log');l.textContent=(s+'\n'+l.textContent).slice(0,220)}
+  function left(){return heaps[0]+heaps[1]+heaps[2]}
+  function takeFrom(i){
+    if(over||turn!=='P')return;
+    if(heaps[i]<take){$('status').textContent='第'+(i+1)+'堆不够 '+take+' 颗，换一堆或换个数';return}
+    heaps[i]-=take;
+    addLog('你从第'+(i+1)+'堆拿走 '+take+' 颗。');
+    render();
+    if(left()===0)return end(true,'你拿走了最后一颗石子。机器的日志里写着：本轮它恰好犯困。');
+    turn='A';$('status').textContent='对手正在数石子……';
+    setTimeout(aiTurn,280);
+  }
+  function aiTurn(){
+    if(over)return;
+    var x=heaps[0]^heaps[1]^heaps[2],i,k;
+    var drowsy=(aiCount%4===3);
+    var move=null;
+    if(x!==0&&!drowsy){
+      for(i=0;i<3;i++){
+        var target=heaps[i]^x;
+        if(target<heaps[i]){var kk=heaps[i]-target;if(kk<=3){move=[i,kk];break}}
+      }
+    }
+    if(!move&&x!==0&&!drowsy){
+      // 异或解需要一次拿超过 3 颗：改拿 1 颗并让局面拖下去
+      var big=0;for(i=1;i<3;i++)if(heaps[i]>heaps[big])big=i;
+      move=[big,Math.min(3,heaps[big])];
+    }
+    if(!move){
+      var big2=0;for(i=1;i<3;i++)if(heaps[i]>heaps[big2])big2=i;
+      move=[big2,Math.min(drowsy?1:3,heaps[big2])];
+      if(drowsy)move=[big2,1];
+    }
+    heaps[move[0]]-=move[1];
+    aiCount++;
+    addLog('对手从第'+(move[0]+1)+'堆拿走 '+move[1]+' 颗。'+(drowsy?'（它似乎打了个哈欠）':''));
+    render();
+    if(left()===0)return end(false,'对手拿走了最后一颗石子。它抬起头，像是刚睡醒。');
+    turn='P';$('status').textContent='轮到你 · 选好要拿几颗，再点一堆石子';
+  }
+  function end(win,msg){
+    over=true;
+    $('ovTitle').textContent=win?'最后一颗，已归档':'最后一颗被机器拿走';
+    $('ovText').textContent=msg;
+    finish();
+  }
+  function finish(){
+    var a=[];try{a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){a=[]}
+    if(!Array.isArray(a))a=[];
+    if(a.indexOf('FRAG-537')===-1)a.push('FRAG-537');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="共振调频">
+<meta name="ga:tagline" content="每座塔都有自己的脾气。风只要哼对调子，它就越晃越凶；晃过了头，塔自己会倒。">
+<meta name="ga:category" content="mystery">
+<title>共振调频 · 档案 319</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0a0d14;color:#e6ebf2;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#1c2536,#0a0d14 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8c9bb3;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4e5c72;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.16em;color:#9fd0ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6b4c8}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c3cede;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #223044;background:#080b11;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a6b4c8}
+.ctrl output{color:#ffd166;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd166}
+#lock{margin-top:10px;width:100%;min-height:56px;border:0;border-radius:11px;background:linear-gradient(#ffe08a,#d9a12c);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.24em;cursor:pointer;box-shadow:0 5px 0 #85620f}
+#lock:active{transform:translateY(3px);box-shadow:0 2px 0 #85620f}
+#lock:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#131c2a;border:1px solid #2c3f5a;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a809e}
+.card h2{margin:10px 0 8px;font-size:20px;color:#9fd0ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b8c6d8}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a6a86;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2c3f5a;background:#1a2638;color:#e6ebf2;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#9fd0ff;border-color:#9fd0ff;color:#0a1a2a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.319 / resonance-sway-tower</span>
+<main>
+  <h1>共振调频</h1>
+  <p class="rule">风以某个频率 f 吹塔，塔自己也有一个你事先不知道的自振频率 f₀。<b>f 越接近 f₀，塔晃得越厉害</b>（远离 f₀ 时风只会让它慢慢停）。拖动「风频」把塔的摆幅养进<b>金色监测带</b>，立刻点「锁定阻尼」；摆幅一旦超过红线，塔会当场折断。三座塔全锁定即过关；折断三座塔，从头再来。</p>
+  <div class="hud"><span>塔 <b id="rd">1</b>/3</span><span>风频 <b id="ff">0.60</b> Hz</span><span>摆幅 <b id="aa">8</b></span><span>支架 <b id="try">3</b> 座</span></div>
+  <div id="msg">雾里立着第一座塔。慢慢扫风频，看它什么时候开始晃。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="ctrl">
+    <label>风频 f <output id="fOut">0.60 Hz</output><input id="f" type="range" min="0.30" max="2.00" step="0.01" value="0.60"></label>
+    <button id="lock" type="button">锁 定 阻 尼</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 319 · 异常已确认</div>
+    <h2>三座塔，都停在了金色摆幅里。</h2>
+    <p>第一座在 0.82 赫兹时开始点头，第二座 1.24，第三座 1.63。你按下阻尼的那一下，它们都刚好晃到不轻不重的位置——像被人用手扶住过。</p>
+    <p>可这片荒地上，从来没有风。只有一台藏在雾里的老风琴，一直在吹同一个音。</p>
+    <span class="frag">FRAG-319 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, GY = 388;
+  var F0 = [0.82, 1.24, 1.63];
+  var BAND_LO = 26, BAND_HI = 40, BREAK = 49, A0 = 8, KCUBE = 0.75 / (55 * 55);
+  var rd = 0, f = 0.60, a = A0, scaffolds = 3, phase = 'wind', revealed = false, done = false, flashBad = 0, flashGood = 0, phaseT = 0, fallen = 0, known = false;
+  var msgEl = $('msg'), fEl = $('f'), fOut = $('fOut'), lockBtn = $('lock');
+  var last = 0, tt = 0, sway = 0, swayV = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function f0() { return F0[rd]; }
+  function growth() { var d = (f - f0()) / 0.17; return 1.25 * Math.exp(-d * d) - 0.5; }
+
+  function refresh() {
+    $('rd').textContent = rd + 1; $('ff').textContent = f.toFixed(2); $('aa').textContent = Math.round(a); $('try').textContent = scaffolds;
+    fOut.textContent = f.toFixed(2) + ' Hz';
+  }
+
+  function tryLock() {
+    if (phase !== 'wind' || done) return;
+    if (a >= BAND_LO && a <= BAND_HI) {
+      flashGood = 1; lockBtn.disabled = true;
+      if (rd >= F0.length - 1) { phase = 'done'; say('第三座塔也锁住了！它的自振频率是 ' + f0().toFixed(2) + ' Hz。'); finish(); return; }
+      phase = 'wait'; phaseT = 0;
+      say('锁住了！塔的自振频率是 ' + f0().toFixed(2) + ' Hz，摆幅 ' + Math.round(a) + ' 稳在监测带里。下一座塔。');
+    } else if (a < BAND_LO) {
+      say('锁早了：摆幅只有 ' + Math.round(a) + '，还没进监测带（' + BAND_LO + ' ~ ' + BAND_HI + '）。让风再吹一会儿。', true);
+    } else {
+      say('锁晚了：摆幅 ' + Math.round(a) + ' 已经冲过监测带，快到红线了。把风频拉远一点，等它晃回来。', true);
+    }
+  }
+
+  function collapse() {
+    scaffolds--; flashBad = 1; phase = 'broken'; phaseT = 0; a = 0;
+    say('摆幅冲过红线 ' + BREAK + '——塔折了！它的自振频率大约是 ' + f0().toFixed(2) + ' Hz。支架还剩 ' + scaffolds + ' 座。', true);
+    refresh();
+  }
+
+  function step(dt) {
+    if (phase === 'wind' && !done) {
+      var g = growth();
+      a += dt * (a * g - KCUBE * a * a * a);
+      if (a < 0.5) a = 0.5;
+      if (a > BREAK) { collapse(); return; }
+      if (Math.random() < 0.4) refresh();
+      swayV += (-(a * 0.028) * 6 * sway - 0.9 * swayV) * dt * 6 + (Math.random() - .5) * a * 0.004;
+      sway += swayV * dt;
+    } else if (phase === 'wait') {
+      phaseT += dt; sway *= 0.94; swayV *= 0.9;
+      if (phaseT > 1.3) {
+        rd++; a = A0; phase = 'wind'; lockBtn.disabled = false; known = false; refresh();
+        say('第 ' + (rd + 1) + ' 座塔。风频回到 ' + f.toFixed(2) + ' Hz，重新扫一遍，找它的脾气。');
+      }
+    } else if (phase === 'broken') {
+      phaseT += dt;
+      if (phaseT > 1.6) {
+        if (scaffolds <= 0) {
+          rd = 0; scaffolds = 3; a = A0; phase = 'wind'; lockBtn.disabled = false; refresh();
+          say('三座支架都折了。工地重新立起三座塔，从第一座再来。', true);
+        } else { phase = 'wind'; a = A0; refresh(); say('换了一座新支架，重新把摆幅养进 ' + BAND_LO + ' ~ ' + BAND_HI + '。别让它再冲过 ' + BREAK + '。'); }
+      }
+    }
+  }
+
+  function drawTower(cx, topY, baseY, ampPx, broken) {
+    var steps = 9, pts = [];
+    for (var i = 0; i <= steps; i++) {
+      var u = i / steps;
+      var off = Math.sin(u * Math.PI * 0.5) * ampPx + sway * 14 * u * u;
+      pts.push({ x: cx + off, y: baseY + (topY - baseY) * u, w: 26 - 16 * u });
+    }
+    c.strokeStyle = broken ? '#5a3a3a' : '#6f8aa8'; c.lineWidth = 3; c.lineCap = 'round';
+    for (var j = 0; j < steps; j++) {
+      var p = pts[j], q = pts[j + 1];
+      c.beginPath(); c.moveTo(p.x - p.w, p.y); c.lineTo(q.x - q.w, q.y); c.moveTo(p.x + p.w, p.y); c.lineTo(q.x + q.w, q.y); c.stroke();
+      if (!broken) {
+        c.strokeStyle = 'rgba(120,150,185,.45)'; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(p.x - p.w, p.y); c.lineTo(q.x + q.w, q.y); c.moveTo(p.x + p.w, p.y); c.lineTo(q.x - q.w, q.y); c.stroke();
+        c.strokeStyle = '#6f8aa8'; c.lineWidth = 3;
+      }
+    }
+    if (!broken) {
+      var top = pts[steps];
+      c.strokeStyle = '#9fd0ff'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(top.x, top.y); c.lineTo(top.x, top.y - 26); c.stroke();
+      c.fillStyle = (Math.sin(tt * 6) > 0) ? '#ff6b57' : '#5a2a2a';
+      c.beginPath(); c.arc(top.x, top.y - 30, 4, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(159,208,255,.5)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(top.x, top.y - 38, 8, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+      c.beginPath(); c.arc(top.x, top.y - 38, 13, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    } else {
+      // fallen top
+      c.strokeStyle = '#5a3a3a'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(pts[5].x, pts[5].y); c.lineTo(pts[5].x + 74, GY - 6); c.stroke();
+    }
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0e1624'); bg.addColorStop(.65, '#141d2c'); bg.addColorStop(1, '#070a10');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // fog
+    for (var k = 0; k < 4; k++) {
+      c.fillStyle = 'rgba(150,180,210,' + (0.03 + 0.01 * k) + ')';
+      c.beginPath(); c.ellipse((k * 90 + tt * (8 + k * 3)) % (W + 120) - 60, 120 + k * 52, 120, 22, 0, 0, 6.3); c.fill();
+    }
+    // wind streaks
+    c.strokeStyle = 'rgba(159,208,255,.18)'; c.lineWidth = 1.4;
+    for (var w = 0; w < 9; w++) {
+      var wy = 40 + w * 38 + Math.sin(tt * 2 + w) * 6;
+      var wx = ((tt * (30 + f * 60) + w * 77) % (W + 80)) - 40;
+      c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + 24 + f * 16, wy + Math.sin(tt * 3 + w) * 3); c.stroke();
+    }
+    // ground
+    c.fillStyle = '#0e141e'; c.fillRect(0, GY, W, H - GY);
+    c.fillStyle = '#1d2a3a'; c.fillRect(0, GY, W, 3);
+    // tower
+    var ampPx = Math.min(a, 60) * 0.9 + 2;
+    drawTower(170, 86, GY, ampPx, phase === 'broken');
+    // amplitude bar on the right
+    var bx = 300, by0 = 330, by1 = 84;
+    c.fillStyle = 'rgba(8,12,20,.78)'; c.fillRect(bx - 16, by1 - 22, 46, by0 - by1 + 44);
+    c.strokeStyle = 'rgba(110,140,180,.4)'; c.strokeRect(bx - 16, by1 - 22, 46, by0 - by1 + 44);
+    var ay = function (v) { return by0 - (by0 - by1) * Math.max(0, Math.min(1, v / 62)); };
+    c.fillStyle = 'rgba(255,209,102,.28)'; c.fillRect(bx, ay(BAND_HI), 12, ay(BAND_LO) - ay(BAND_HI));
+    c.strokeStyle = '#ffd166'; c.lineWidth = 1.2; c.strokeRect(bx, ay(BAND_HI), 12, ay(BAND_LO) - ay(BAND_HI));
+    c.strokeStyle = '#ff6b57'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(bx - 4, ay(BREAK)); c.lineTo(bx + 16, ay(BREAK)); c.stroke();
+    c.fillStyle = 'rgba(190,208,228,.75)'; c.font = '9px ui-monospace,Menlo,monospace';
+    c.fillText('红线', bx - 12, ay(BREAK) - 5);
+    c.fillStyle = a >= BAND_LO && a <= BAND_HI ? '#8fe6b0' : (a > BREAK - 8 ? '#ff9a80' : '#9fd0ff');
+    c.fillRect(bx + 2, ay(a), 8, by0 - ay(a));
+    c.fillStyle = 'rgba(190,208,228,.8)'; c.fillText('摆幅 ' + Math.round(a), bx - 14, by1 - 8);
+    // readouts
+    c.fillStyle = 'rgba(8,12,20,.72)'; c.fillRect(10, 10, 176, 44);
+    c.strokeStyle = 'rgba(110,140,180,.4)'; c.strokeRect(10, 10, 176, 44);
+    c.fillStyle = '#9fd0ff'; c.font = '700 13px ui-monospace,Menlo,monospace';
+    c.fillText('风频 f = ' + f.toFixed(2) + ' Hz', 18, 28);
+    var band = (f - f0()) / 0.17;
+    c.fillStyle = Math.abs(band) < 1 ? '#8fe6b0' : 'rgba(190,208,228,.55)';
+    c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText(Math.abs(band) < 1 ? '塔在跟着风点头…' : '塔没什么反应', 18, 45);
+    c.fillStyle = 'rgba(190,208,228,.5)';
+    c.fillText('第 ' + (rd + 1) + ' 座塔' + (phase === 'wait' ? ' · 已锁定' : ''), 18, GY + 22);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,90,70,' + flashBad * 0.35 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.4);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.4);
+    $('aa').textContent = Math.round(a);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done'; lockBtn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-319') < 0) { arr.push('FRAG-319'); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  fEl.addEventListener('input', function () {
+    if (phase !== 'wind') { fEl.value = f.toFixed(2); return; }
+    f = Number(fEl.value); refresh();
+  });
+  lockBtn.addEventListener('click', tryLock);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

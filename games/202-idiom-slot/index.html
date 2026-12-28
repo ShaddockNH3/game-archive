@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成语填字格 · 四条成语各缺一字，字库还多给了四个假的 · 档案 202</title>
+<meta name="ga:title" content="成语填字格">
+<meta name="ga:tagline" content="八块字牌，只有四块能补上成语的缺口，另外四块专等着让你写错。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#eef3ee,#dfe9df 60%,#cddccc);color:#1f3327;font-family:"Songti SC","STSong","SimSun",serif;padding:52px 14px 42px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#4d6a57;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#7c9885;z-index:40}
+.wrap{width:min(100%,540px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.2em;text-align:center;color:#1f3327}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#4d6a57;text-align:center}
+.hud{display:flex;justify-content:center;gap:18px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#4d6a57}
+.hud b{color:#1f6b45}
+.sheet{position:relative;padding:20px 14px 18px;background:#fffdf5;border:1px solid #c9d6c1;border-radius:6px;box-shadow:0 16px 32px -24px rgba(40,70,45,.7);margin-bottom:14px;background-image:linear-gradient(90deg,transparent 47px,#e7efe4 47px,#e7efe4 48px,transparent 48px)}
+.sheet::before{content:"作 业 本";position:absolute;right:12px;top:-9px;padding:3px 8px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#fffdf5;background:#3f7a58;border-radius:2px}
+.rows{display:flex;flex-direction:column;gap:11px}
+.idiom{display:flex;align-items:center;justify-content:center;gap:6px}
+.cell{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;color:#1f3327;background:#fffef8;border:1px solid #b9cdb6;border-radius:3px}
+.cell.blank{color:#7c9885;background:#f1f6ee;border:1.5px dashed #7fae8c;cursor:pointer;transition:background .15s,border-color .15s}
+.cell.blank.ready{border-color:#1f6b45;box-shadow:0 0 0 2px rgba(31,107,69,.18)}
+.cell.blank.odd{color:#1f6b45;background:#e8f4e6}
+.cell.blank.bad{background:#f8d8cf;border-color:#b3503a;animation:nudge .3s}
+.cell.blank.ok{background:#d6f0d4;border:1px solid #3f8a4a;color:#0e3f1e}
+@keyframes nudge{30%{transform:translateX(-3px)}65%{transform:translateX(3px)}100%{transform:none}}
+.bankwrap{margin-top:6px;padding:14px 10px 12px;background:#f1f6ee;border:1px solid #c9d6c1;border-radius:6px;text-align:center}
+.bankwrap p{margin:0 0 10px;font-size:11.5px;letter-spacing:.22em;color:#5a7a63}
+.bank{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.tile{width:52px;height:52px;padding:0;font-family:inherit;font-size:30px;line-height:1;color:#1f3327;background:linear-gradient(180deg,#ffffff,#e9f1e4);border:1.5px solid #a9c2a4;border-radius:5px;cursor:pointer;box-shadow:0 3px 0 #8ba888;transition:transform .1s,box-shadow .1s,background .15s,opacity .25s}
+.tile:hover{background:#fff}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 #8ba888}
+.tile.sel{transform:translateY(-5px);box-shadow:0 7px 0 #6f8f6c,0 0 0 2px #1f6b45;background:#fff}
+.tile.spent{opacity:.18;pointer-events:none;box-shadow:none;transform:none}
+.msg{min-height:44px;margin:12px 0 0;text-align:center;font-size:12.5px;color:#4d6a57;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#fffdf5;border:1px solid #dcb8ab;border-radius:6px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#8a2c1f;letter-spacing:.08em}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#4d6a57;line-height:1.8}
+.fail button{padding:11px 26px;border:0;border-radius:4px;background:#1f6b45;color:#fffdf5;font-family:inherit;font-size:14px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(12,22,16,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,430px);max-height:90vh;overflow:auto;background:#fffdf5;border:1px solid #c9d6c1;border-radius:6px;padding:24px 22px 20px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#1f6b45}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#47604f}
+.card em{font-style:normal;color:#1f6b45;font-weight:600}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#1f6b45;border:1px solid #a9c2a4;border-radius:2px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font-family:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:4px;cursor:pointer}
+.acts a{background:#1f6b45;color:#fffdf5;border:0}
+.acts button{background:transparent;color:#1f3327;border:1px solid #c9d6c1}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.202 / IDIOM-SLOT</div>
+<div class="wrap">
+  <h1>成语填字格</h1>
+  <p class="sub">每条成语缺了一个字。字库里一共八块字牌，只有四块是对的，另四块是形近的冒牌货。先点字牌，再点它该补进去的缺口。三轮，补错三次这本作业就撕了。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 轮</span><span>补错 <b id="miss">0</b>/3</span><span>补上 <b id="ok">0</b></span></div>
+  <div class="sheet"><div class="rows" id="rows"></div></div>
+  <div class="bankwrap">
+    <p>字 库 · 多 了 四 个</p>
+    <div class="bank" id="bank"></div>
+  </div>
+  <p class="msg" id="msg">先看缺的是哪个字，再在字库里找。</p>
+  <div class="fail" id="fail">
+    <h2>作业撕了</h2>
+    <p>老师说：「形近字最会骗人。补进去以后，把整条成语默念一遍，念得通才算数。」</p>
+    <button id="retry" type="button">换一本新的</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 202 · 异常已确认</div>
+    <h2>三轮填字，全部补上</h2>
+    <p>剩下的四块假字牌还摊在桌上，它们拼起来是：<em>晴、免、劳、洼……</em></p>
+    <p>你把它们翻过来，背面也印着字，而且和正面一模一样。它们本来就不需要正反面。</p>
+    <span class="frag">FRAG-202 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ROUNDS=[
+    {rows:['画龙点_','守株待_','亡羊补_','井底之_'],ans:['睛','兔','牢','蛙'],fake:['晴','免','劳','洼']},
+    {rows:['一鸣惊_','自相矛_','掩耳盗_','叶公好_'],ans:['人','盾','铃','龙'],fake:['仁','顿','玲','笼']},
+    {rows:['刻舟求_','狐假虎_','对牛弹_','杯弓蛇_'],ans:['剑','威','琴','影'],fake:['箭','微','勤','映']}
+  ];
+  var s={r:0,lives:3,ok:0,sel:'',filled:[],bank:[],lock:false,end:0};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function load(){
+    if(s.r>=ROUNDS.length){win();return}
+    var q=ROUNDS[s.r];
+    s.sel='';s.filled=[false,false,false,false];
+    s.bank=shuffle(q.ans.concat(q.fake));
+    s.lock=false;
+    $('rd').textContent=s.r+1;
+    $('miss').textContent=3-s.lives;
+    $('ok').textContent=s.ok;
+    $('msg').textContent='先看缺的是哪个字，再在字库里找。';
+    paint();
+  }
+  function paint(){
+    var q=ROUNDS[s.r],h='';
+    q.rows.forEach(function(row,ri){
+      var ih='';
+      for(var i=0;i<row.length;i++){
+        if(row.charAt(i)==='_'){
+          if(s.filled[ri])ih+='<span class="cell blank ok">'+q.ans[ri]+'</span>';
+          else ih+='<button type="button" class="cell blank'+(s.sel?' ready':'')+'" data-b="'+ri+'">'+(s.sel||'？')+'</button>';
+        }else{
+          ih+='<span class="cell">'+row.charAt(i)+'</span>';
+        }
+      }
+      h+='<div class="idiom">'+ih+'</div>';
+    });
+    $('rows').innerHTML=h;
+    var bh='';
+    s.bank.forEach(function(ch,n){
+      var spent=s.bank.indexOf(ch)>=0&&q.ans.indexOf(ch)>=0&&s.filled[q.ans.indexOf(ch)]===true;
+      bh+='<button type="button" class="tile'+(s.sel===ch?' sel':'')+(spent?' spent':'')+'" data-k="'+n+'">'+ch+'</button>';
+    });
+    $('bank').innerHTML=bh;
+  }
+  function pickTile(n,btn){
+    if(s.lock||s.end)return;
+    if(btn.classList.contains('spent'))return;
+    var ch=s.bank[n];
+    s.sel=(s.sel===ch?'':ch);
+    paint();
+    $('msg').textContent=s.sel?'拿着「'+s.sel+'」，点它该补进去的缺口。':'字牌放回去了。';
+  }
+  function pickBlank(ri,btn){
+    if(s.lock||s.end)return;
+    var q=ROUNDS[s.r];
+    if(!s.sel){$('msg').textContent='还没拿字牌呢，先点下面字库。';return}
+    if(s.sel===q.ans[ri]){
+      s.filled[ri]=true;
+      s.ok++;
+      s.sel='';
+      $('ok').textContent=s.ok;
+      paint();
+      $('msg').textContent='补对了：'+q.rows[ri].replace('_',q.ans[ri])+'。';
+      if(s.filled.join('')==='truetruetruetrue'){
+        s.lock=true;
+        s.r++;
+        $('msg').textContent='四条都补上了。翻到下一页。';
+        setTimeout(load,900);
+      }
+    }else{
+      s.lives--;
+      $('miss').textContent=3-s.lives;
+      var cell=$('rows').querySelector('[data-b="'+ri+'"]');
+      if(cell)cell.classList.add('bad');
+      $('msg').textContent=s.lives>0?'「'+s.sel+'」补进去念不通。注意偏旁！':'三次补错，作业撕了。';
+      s.sel='';
+      setTimeout(function(){
+        if(s.lives<=0){s.end=1;s.lock=true;$('fail').classList.add('on');return}
+        paint();
+        $('msg').textContent='重新拿一块字牌。';
+      },460);
+    }
+  }
+  function win(){s.end=1;finish()}
+  function reset(){
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    s={r:0,lives:3,ok:0,sel:'',filled:[],bank:[],lock:false,end:0};
+    load();
+  }
+  function finish(){
+    s.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-202')<0){a.push('FRAG-202');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('bank').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.tile'):null;
+    if(b)pickTile(Number(b.getAttribute('data-k')),b);
+  });
+  $('rows').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-b]'):null;
+    if(b)pickBlank(Number(b.getAttribute('data-b')),b);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  load();
+})();
+</script>
+</body>
+</html>

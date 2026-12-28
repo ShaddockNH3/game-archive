@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="四向绿波">
+<meta name="ga:tagline" content="每个方向都觉得自己该多绿两秒，路口只有十六秒可等。">
+<meta name="ga:category" content="puzzle">
+<title>四向绿波 · 档案 620</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef1f5;color:#1a2836;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d5dde6;border-bottom:2px solid #8798ab}
+.back{color:#0f4a6b;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#587187;text-align:right;word-break:break-all}
+.wrap{width:min(100%,580px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#0f4a6b}
+.lead{font-size:13px;line-height:1.75;color:#44607a;margin:0 0 10px}
+.cycles{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.cy{background:#fff;border:1px solid #bccbd9;border-radius:8px;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cy .nm{font-size:15px;font-weight:700;width:86px}
+.cy .arr{font-size:11px;color:#587187;font-family:ui-monospace,Menlo,monospace}
+.cy .stp{margin-left:auto;display:flex;align-items:center;gap:6px}
+.cy .stp button{width:32px;height:32px;font-size:18px;border:1px solid #8798ab;background:#f4f7fa;border-radius:4px;cursor:pointer;font-family:inherit}
+.cy .stp button:disabled{opacity:.3}
+.cy .stp b{min-width:34px;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#0f4a6b}
+.cy .bar{flex:1 1 90px;height:12px;background:#e3e9ef;border-radius:6px;overflow:hidden;min-width:70px}
+.cy .bar i{display:block;height:100%;background:#3f8a5a}
+.result{background:#fff;border:1px solid #bccbd9;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.8;color:#44607a;min-height:80px;margin-bottom:8px}
+.result b{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#0f4a6b}
+.result .good{color:#1f7a3d;font-weight:700}
+.result .bad{color:#c4241c;font-weight:700}
+.btn{display:block;width:100%;padding:13px;font-size:16px;letter-spacing:3px;background:#0f4a6b;color:#f2f6fa;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:700}
+.btn:disabled{background:#9fb2c4}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2f6fa;color:#132a3d;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #3f8a5a}
+.cno{font-size:10px;letter-spacing:2px;color:#1f5d8a;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#456078;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #1f5d8a;color:#1f5d8a;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#132a3d;color:#f2f6fa}
+.acts button{background:transparent;border:1px solid #132a3d;color:#132a3d}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.620 / SIGNAL-CYCLE</span>
+</header>
+<main class="wrap">
+  <h1>四向绿波</h1>
+  <p class="lead">给四个相位各定一个绿灯秒数（2–7 秒），绿灯每秒最多放行 2 辆。60 秒内共有 70 辆车按固定节奏到达：南北直行 30、东西直行 20、南北左转 10、东西左转 10。点「试运行」看平均等待，平均等待压到 5.0 秒以内即过关。</p>
+  <div id="cycles" class="cycles"></div>
+  <button id="run" class="btn" type="button">试运行</button>
+  <div id="result" class="result"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 620 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-620 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PH=[
+    {n:'南北直行',arr:'每 2 秒 1 辆',g:4},
+    {n:'东西直行',arr:'每 3 秒 1 辆',g:4},
+    {n:'南北左转',arr:'每 6 秒 1 辆',g:4},
+    {n:'东西左转',arr:'每 6 秒 1 辆',g:4}
+  ];
+  var MIN=2,MAX=7,ARRIVE=60,RATE=2,TARGET=5.0,TOTAL=70;
+  function $(id){return document.getElementById(id);}
+  function sim(){
+    var arr=[[],[],[],[]],t;
+    for(t=0;t<ARRIVE;t++){
+      if(t%2===0)arr[0].push(t);
+      if(t%3===1)arr[1].push(t);
+      if(t%6===2)arr[2].push(t);
+      if(t%6===5)arr[3].push(t);
+    }
+    var g=PH.map(function(p){return p.g;});
+    var sumG=g[0]+g[1]+g[2]+g[3];
+    var q=[[],[],[],[]],wait=0,served=0,cleared=0,lastT=0;
+    for(t=0;t<ARRIVE+200;t++){
+      if(t<ARRIVE){
+        for(var a=0;a<4;a++)while(arr[a].length&&arr[a][0]===t)q[a].push(arr[a].shift());
+      }
+      var cyc=t%sumG,acc=0,p=3;
+      for(var k=0;k<4;k++){ acc+=g[k]; if(cyc<acc){ p=k; break; } }
+      for(var s=0;s<RATE;s++){
+        if(q[p].length){ wait+=t-q[p].shift(); served++; lastT=t; }
+      }
+      var left=0;
+      for(k=0;k<4;k++)left+=q[k].length;
+      if(t>=ARRIVE&&left===0&&arr[0].length+arr[1].length+arr[2].length+arr[3].length===0){ cleared=t; break; }
+    }
+    return {avg:served?wait/served:999,served:served,cleared:cleared,sumG:sumG};
+  }
+  function draw(){
+    var h='';
+    for(var i=0;i<PH.length;i++){
+      h+='<div class="cy"><span class="nm">'+PH[i].n+'</span><span class="arr">'+PH[i].arr+'</span><div class="bar"><i style="width:'+(PH[i].g/MAX*100)+'%"></i></div><span class="stp"><button type="button" data-i="'+i+'" data-d="-1"'+(PH[i].g<=MIN?' disabled':'')+'>−</button><b>'+PH[i].g+'</b><button type="button" data-i="'+i+'" data-d="1"'+(PH[i].g>=MAX?' disabled':'')+'>+</button></span></div>';
+    }
+    $('cycles').innerHTML=h;
+  }
+  function run(){
+    var r=sim();
+    var okMark=(r.avg<=TARGET&&r.served===TOTAL)?'good':'bad';
+    $('result').innerHTML='周期 16 秒 → <b>'+r.sumG+'</b> 秒；放行 <b>'+r.served+'</b>/'+TOTAL+' 辆；平均等待 <b class="'+okMark+'">'+r.avg.toFixed(2)+'</b> 秒（目标 ≤ '+TARGET.toFixed(1)+'）；最后一辆清空于第 <b>'+r.cleared+'</b> 秒。'+(r.avg<=TARGET&&r.served===TOTAL?' <span class="good">达标，可以交方案。</span>':' <span class="bad">还没达标，再调调各相位的绿灯比例。</span>');
+    if(r.avg<=TARGET&&r.served===TOTAL){
+      $('run').disabled=true;
+      finish('平均等待 '+r.avg.toFixed(2)+' 秒，路口通了。','监控里七十辆车都走了，可计数牌上显示的是七十一——多出来的那辆，从四个方向同时驶过路口。');
+    }
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-620')<0){ a.push('FRAG-620'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('cycles').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled)return;
+    var i=+b.getAttribute('data-i'),d=+b.getAttribute('data-d');
+    PH[i].g=Math.max(MIN,Math.min(MAX,PH[i].g+d));
+    draw();
+  });
+  $('run').addEventListener('click',run);
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+})();
+</script>
+</body>
+</html>

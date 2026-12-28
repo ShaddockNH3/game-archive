@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盲探迷宫 · 档案 514</title>
+<meta name="ga:title" content="盲探迷宫">
+<meta name="ga:tagline" content="灯是坏的，你只记得自己撞过哪几面墙，和走过哪几格地砖">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0c0d10;color:#dfe3ea;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#858b96;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#454a54;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.18em;color:#cfd5e0}
+.sub{font-size:12.5px;color:#8e95a2;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(100%,352px);margin:0 auto;background:#171a20;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:2px;background:#1e222a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#4e5563}
+.c.see{background:#33465c;color:#cfe1f5}
+.c.hit{background:#4a2a2c;color:#e8a0a0}
+.c.exit{background:#1d3a2e;color:#8be3b0;box-shadow:inset 0 0 0 1px #3f7a5a}
+.c.me{background:#ffd166;color:#1a1406;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #343a46;background:#1a1e26;color:#dfe3ea;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#858b96}
+.overlay{position:fixed;inset:0;background:rgba(4,5,7,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161920;border:1px solid #343a46;border-radius:8px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a4abb8}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#242a35;color:#dfe3ea}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.514 / blind-maze</span>
+<h1>盲探迷宫</h1>
+<p class="sub">9×9 的走廊几乎全黑：你走通过的格子会亮（浅蓝），撞到的墙会记住（暗红），其余一直标着「?」。出口在右下角。方向键或按钮移动，撞墙不前进但算一次碰撞——撞满 8 次或走满 46 步还没出去就失败。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 514 · 异常已确认</div>
+    <h2>你撞过的墙，比迷宫里的墙多一面</h2>
+    <p>那面墙不在图上，可你的额头记得它的温度。每次走到那儿，你都会下意识地低头——然后穿过去。</p>
+    <span class="frag">FRAG-514 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,LIMIT=46,MAXHIT=8,KEY='gameArchiveFrag',FRAG='FRAG-514';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var open=[],known=[],pr=1,pc=1,mv=0,hits=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var r,c,i,opt,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    known=[];for(r=0;r<N;r++){known.push([]);for(c=0;c<N;c++)known[r].push(0);}
+    known[1][1]=1;pr=1;pc=1;mv=0;hits=0;ended=false;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',txt='?';
+      if(known[r][c]===1){cls+=' see';txt='';}
+      else if(known[r][c]===2){cls+=' hit';txt='×';}
+      if(r===N-2&&c===N-2){cls+=' exit';txt='出';}
+      if(r===pr&&c===pc){cls+=' me';txt='人';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　碰撞 '+hits+' / '+MAXHIT;
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){
+      if(nr>=0&&nc>=0&&nr<N&&nc<N)known[nr][nc]=2;
+      hits++;paint();
+      if(hits>=MAXHIT){ended=true;say('撞了八次墙，方向彻底丢了。点「再来一次」重来。');return;}
+      say('「咚」——是墙。（还剩 '+(MAXHIT-hits)+' 次碰撞机会）');return;
+    }
+    pr=nr;pc=nc;mv++;known[pr][pc]=1;
+    if(pr===N-2&&pc===N-2){ended=true;paint();say('摸到出口了。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，眼前还是黑的。点「再来一次」重来。');return;}
+    say('脚下是实地。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('只有奇数行奇数列的格子才是走廊。凭撞出来的墙，把整张图在脑子里拼出来。');
+})();
+</script>
+</body>
+</html>

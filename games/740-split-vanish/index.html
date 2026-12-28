@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="裂变清空">
+<meta name="ga:tagline" content="点一下数字，它裂成两半住进旁边的空格，小到分不动的就自己没了。">
+<meta name="ga:category" content="mystery">
+<title>裂变清空 · 档案 740</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#101a1f;color:#d9f0ee;font-family:"Bahnschrift","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 78% 10%,rgba(70,200,190,.2),transparent 52%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7faeaa;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6f9e9a;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#7fe6d8}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#95c2be}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#14262b;border:1px solid #23454c;border-radius:6px;padding:4px 11px;color:#b7d6d3}
+.pill b{color:#7fe6d8}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#0f2025;border:1px solid #1f3d44;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;transition:transform .1s;color:#06201e}
+.tile:active{transform:scale(.92)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #1f3d44}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#14262b;border:1px solid #2a5058;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7faeaa}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7fe6d8}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#95c2be}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #2f6a72;color:#bff2e9}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #2a5058;background:#1c363d;color:#d9f0ee;text-decoration:none;cursor:pointer}
+.acts button{background:#7fe6d8;color:#0a2623;border-color:#7fe6d8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.740 / SPLIT-VANISH</div>
+<main>
+<h1>裂变清空</h1>
+<p class="tip">5×5 的盘上只有几颗数字。点一颗 2 或 1，它就没了；点 3 或更大的数，它会裂成两半（3 裂成 1 和 2，1 直接散去；4 裂成 2 和 2……），两半要住进它上下左右紧邻的空格里，旁边没有空位就裂不开。把整盘清空即通关，15 步内清不空就失败。</p>
+<div class="hud">
+  <span class="pill">已清 <b id="hClear">0</b> 个</span>
+  <span class="pill">剩余步数 <b id="hMove">15</b> 步</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 740 · 异常已确认</div>
+    <h2>盘面清空了，角落里剩着一个 0.5</h2>
+    <p>你只裂到 1，没再往下分。那个 0.5 蜷在格线交叉的地方，像哪一次分裂时漏掉的一半，没人愿意认领它。</p>
+    <span class="frag">FRAG-740 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TINT=['#7fe6d8','#8fd3ff','#ffd98a','#ffa8b8','#b8a8ff','#a8f0a0','#ffc48a','#8af0e0'];
+  var N=5, MOVES=15, START=[2,2,3,3,4,4];
+  var board, cleared, moves, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=new Array(N*N).fill(0);
+    var cells=[2,2,3,3,4,4];
+    for(var i=cells.length-1;i>0;i--){ var j=irand(i+1); var t=cells[i]; cells[i]=cells[j]; cells[j]=t; }
+    var used={};
+    for(var k=0;k<cells.length;k++){
+      var pos=irand(N*N);
+      while(used[pos]) pos=irand(N*N);
+      used[pos]=1; board[pos]=cells[k];
+    }
+    cleared=0; moves=MOVES; ended=false;
+    msg.textContent='先把小数字点掉，腾出空位给大数字裂开。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TINT[(v-1)%TINT.length]+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function emptiesNear(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0 && board[i-N]<=0) out.push(i-N);
+    if(r<N-1 && board[i+N]<=0) out.push(i+N);
+    if(c>0 && board[i-1]<=0) out.push(i-1);
+    if(c<N-1 && board[i+1]<=0) out.push(i+1);
+    return out;
+  }
+  function anyLeft(){
+    for(var i=0;i<N*N;i++) if(board[i]>0) return true;
+    return false;
+  }
+  function anyAction(){
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0) continue;
+      if(v<=2) return true;
+      var half=Math.floor(v/2), rest=v-half;
+      var need=(half>1?1:0)+(rest>1?1:0);
+      if(emptiesNear(i).length>=need) return true;
+    }
+    return false;
+  }
+  function tap(i){
+    if(ended||board[i]<=0) return;
+    var v=board[i];
+    if(v<=2){
+      board[i]=0; cleared++; moves--;
+      msg.textContent=v+' 太小了，一碰就散。';
+    } else {
+      var half=Math.floor(v/2), rest=v-half;
+      var need=(half>1?1:0)+(rest>1?1:0);
+      var slots=emptiesNear(i);
+      if(slots.length<need){ msg.textContent='它旁边没有足够的空格，裂不开。'; return; }
+      board[i]=0;
+      var at=0;
+      if(half>1){ board[slots[at]]=half; at++; } else { cleared++; }
+      if(rest>1){ board[slots[at]]=rest; } else { cleared++; }
+      moves--;
+      msg.textContent=v+' 裂成了 '+half+' 和 '+rest+(half===1||rest===1?'（那份 1 直接散了）':'')+'。';
+    }
+    paint();
+    if(!anyLeft()){ finish(); return; }
+    if(moves<=0){ fail('步数用完，盘上还留着数字。'); return; }
+    if(!anyAction()) fail('剩下的数字旁边都没有空位，裂不开了。');
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-740')===-1){ arr.push('FRAG-740'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='盘面清空了，角落里剩着一个 0.5';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>停电那两小时的曲线 · 档案 778</title>
+<meta name="ga:title" content="停电那两小时的曲线">
+<meta name="ga:tagline" content="气象站自动记录仪画了一整天的温度曲线，可值班簿写着：凌晨两点到四点，全镇停电。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#0e1622,#080c13 72%);color:#dce8f5;font-family:"PingFang SC",sans-serif;min-height:100vh;padding:52px 14px 36px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,monospace;color:#6c86a8;text-decoration:none;z-index:60}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,monospace;color:#4a5e7a;letter-spacing:.12em;z-index:60}
+.wrap{width:min(100%,620px);margin:0 auto}
+h1{margin:0 0 5px;font-size:21px;letter-spacing:.03em}
+.sub{margin:0 0 12px;font-size:13px;line-height:1.8;color:#8ea7c4}
+.logbook{margin-bottom:12px;padding:11px 13px;border:1px solid #24374f;border-left:3px solid #c98f4a;border-radius:4px;background:#101a27;font-size:12px;line-height:1.8;color:#b9cde2}
+.logbook b{display:block;font:10px/1 ui-monospace,monospace;letter-spacing:.1em;color:#c98f4a;margin-bottom:5px}
+.chart{position:relative;border:1px solid #24374f;border-radius:6px;background:#0c1420;padding:14px 10px 26px}
+.bars{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #2a3f5a;padding:0 2px}
+.bar{position:relative;flex:1;border:0;padding:0;background:linear-gradient(180deg,#5aa8e0,#2c6c9c);border-radius:3px 3px 0 0;cursor:pointer;min-height:2px;transition:filter .12s}
+.bar:hover{filter:brightness(1.25)}
+.bar.dim{background:linear-gradient(180deg,#3d5c78,#243b50)}
+.bar.bad{background:linear-gradient(180deg,#e2855a,#a4452c)}
+.bar.ok{background:linear-gradient(180deg,#7fe0a8,#2f8d5e)}
+.hours{display:flex;gap:2px;padding:6px 2px 0}
+.hours span{flex:1;text-align:center;font:9px/1 ui-monospace,monospace;color:#5d7692}
+.readout{display:flex;justify-content:space-between;margin-top:8px;font:12px/1 ui-monospace,monospace;color:#8ea7c4}
+.readout b{color:#e8c07a}
+.msg{margin-top:12px;padding:11px 13px;border-left:2px solid #2f4a68;background:#0b121c;font-size:13px;line-height:1.8;color:#9cb4cd;min-height:56px}
+.msg.bad{border-left-color:#c0664a;color:#e6a48c}
+.msg.good{border-left-color:#4fa87c;color:#a2dfbf}
+.foot{margin-top:12px}
+.foot button{width:100%;min-height:42px;border:1px solid #24374f;background:#101a27;color:#b5c9df;border-radius:5px;font-family:inherit;font-size:13px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e1826;border:1px solid #2b4160;border-radius:8px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#7b95b3}
+.card h2{margin:12px 0 10px;font-size:20px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#a3b9d0}
+.frag{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#e8c07a;border:1px solid #3a5070;padding:7px 10px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts a,.acts button{flex:1;text-align:center;padding:11px 6px;font-size:13px;font-family:inherit;border:1px solid #2b4160;background:#132133;color:#bccfe4;text-decoration:none;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.778 / blackout-curve</div>
+<div class="wrap">
+  <h1>停电那两小时的曲线</h1>
+  <p class="sub">对照值班簿，在柱状图上点出「本不该有记录」的那个小时。点错三次，纸带就自动卷走。</p>
+  <div class="logbook"><b>值班簿 · 昨夜</b>23:00 交接班，仪器正常。02:00 全镇停电，02:00–04:00 自动记录仪未工作。04:20 来电，纸带自行走纸。</div>
+  <div class="chart">
+    <div class="bars" id="bars"></div>
+    <div class="hours" id="hours"></div>
+  </div>
+  <div class="readout"><span>已读：<b id="pick">—</b></span><span>剩余机会 <b id="life">3</b>/3</span></div>
+  <div class="msg" id="msg">纸带从 23 点开始，走到第 24 格。温度单位：摄氏度。</div>
+  <div class="foot"><button id="reset" type="button">重新展纸</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 778 · 异常已确认</div>
+    <h2>那一格的墨迹是新的</h2>
+    <p>你指着 03 点那一格。纸带凑近看，别的小时都是同一种浅灰的墨，只有 03 点那一格发黑、发亮，墨还没干。你自己伸手去度了一下纸带的宽度——03 点那一格比别的多出一段，像是本该被跳过去，却有人补了回来。而值班簿上，02:00–04:00 那片空白底下，压着一行铅笔字：此地无电，勿补。</p>
+    <span class="frag">FRAG-778 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var HOURS=24;
+  var vals=[],anomaly=3;
+  var bars=document.getElementById('bars'),hoursEl=document.getElementById('hours');
+  var msg=document.getElementById('msg'),pickEl=document.getElementById('pick'),lifeEl=document.getElementById('life');
+  var life=3,ended=false,won=false;
+
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+
+  function makeVals(){
+    vals=[];
+    for(var h=0;h<HOURS;h++){
+      var base=17+Math.sin((h-14)/24*Math.PI*2)*5;
+      var noise=Math.sin(h*7.13)*1.3+Math.cos(h*3.7)*0.9;
+      var v=+(base+noise).toFixed(1);
+      if(h>=2&&h<=4) v=null;
+      vals.push(v);
+    }
+    vals[anomaly]=+(35+Math.random()*3).toFixed(1);
+  }
+
+  function build(){
+    bars.innerHTML='';hoursEl.innerHTML='';
+    makeVals();
+    var max=40;
+    vals.forEach(function(v,h){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='bar'+(v===null?' dim':'');
+      b.setAttribute('data-h',h);
+      b.style.height=((v===null?4:Math.max(6,v/max*100)))+'%';
+      bars.appendChild(b);
+      var s=document.createElement('span');
+      s.textContent=(h%3===0)?h:'';
+      hoursEl.appendChild(s);
+    });
+    pickEl.textContent='—';lifeEl.textContent='3';life=3;ended=false;won=false;
+  }
+
+  bars.addEventListener('click',function(e){
+    var b=e.target.closest('.bar');
+    if(!b||ended||won) return;
+    var h=+b.getAttribute('data-h');
+    if(vals[h]===null){
+      say(h+' 点那一格是空的，停电期间确实没有记录。没找到问题。','bad');
+      life--;lifeEl.textContent=life;
+    }else if(h===anomaly){
+      b.classList.add('ok');
+      pickEl.textContent=h+' 点 · '+vals[h]+'℃';
+      say('03 点：'+vals[h]+'℃。断电的两小时里，它偏偏画出了这一天最高的温度。','good');
+      won=true;ended=true;
+      setTimeout(finish,420);
+      return;
+    }else{
+      b.classList.add('bad');
+      pickEl.textContent=h+' 点 · '+vals[h]+'℃';
+      say(h+' 点这一格有记录，也在供电时段里。它对得上。','bad');
+      life--;lifeEl.textContent=life;
+    }
+    if(life<=0&&!won){
+      ended=true;
+      say('纸带自己卷了回去，温度一格一格倒着退，退到 03 点时停住了。','bad');
+      setTimeout(function(){reset();},1500);
+    }
+  });
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('on');
+    build();
+    say('纸带从 23 点开始，走到第 24 格。温度单位：摄氏度。',null);
+  }
+  function finish(){
+    won=true;ended=true;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-778')<0){a.push('FRAG-778');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  build();
+})();
+</script>
+</body>
+</html>

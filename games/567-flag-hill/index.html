@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="抢旗五点">
+<meta name="ga:tagline" content="五面旗插在棋盘正中，双方各两枚卒；谁先踩到三面旗，谁就把这块地记进名下。">
+<meta name="ga:category" content="classic">
+<title>抢旗五点 · 档案 567</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0f1d18;color:#edf3e6;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#5f7d70}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9fb8aa;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#173029;border:1px solid #2c5446;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#173029;padding:7px;border-radius:12px;border:1px solid #2c5446}
+.cell{aspect-ratio:1;border-radius:7px;background:#21453a;border:1px solid #2f5c4d;display:flex;align-items:center;justify-content:center;padding:0;cursor:default;position:relative;font-size:clamp(15px,5vw,22px);color:#fff;font-family:"PingFang SC",sans-serif;font-weight:700}
+.cell.flag::before{content:"⚑";color:#ffd166;font-size:clamp(15px,5vw,22px)}
+.cell.p{background:#8a3b2a;border-color:#c05a42;cursor:pointer}
+.cell.a{background:#234a7a;border-color:#3a6db0}
+.cell.sel{box-shadow:0 0 0 3px #ffd166 inset}
+.cell.can{background:#3f6b2a;border-color:#6aa348;cursor:pointer}
+.cell.flag.p::before,.cell.flag.a::before{display:none}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#16302a;border:1px solid #2c5446;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9fb8aa;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #2c5446;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2c5446;background:#1d3b32;color:#edf3e6;text-decoration:none;cursor:pointer}
+.acts button{background:#d9a52f;border-color:#f0bf4a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.567 / FLAG-HILL</span></div>
+  <h1>抢旗五点</h1>
+  <p class="lead">5×5 棋盘中央插着<b>五面旗</b>（呈十字）。你执红，两枚卒从底角出发；对手执蓝，两枚卒从顶角出发。轮到你时，点一枚己方卒，再点相邻的空格（上下左右）移动一格。谁踩上一面旗，那面旗就归谁。先抢到 <b>3 面</b>者胜；五面旗都被踩完后，多者胜。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hFlags">剩余旗 5</span></div>
+  <div id="status">轮到你 · 点一枚己方卒（红）</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 567 · 异常已确认</div>
+    <h2 id="ovTitle">三旗在手，棋盘归档</h2>
+    <p id="ovText">你的卒站上了第三面旗，剩下两面旗还在风里，却已经不归对方了。</p>
+    <span class="frag">FRAG-567 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var FLAGS=[2,10,12,14,22]; // (0,2),(2,0),(2,2),(2,4),(4,2)
+  var pawns,flags,pScore,aScore,turn,over,sel,busy;
+  function $(i){return document.getElementById(i)}
+  function key(r,c){return r+','+c}
+  function init(){
+    pawns=[{r:4,c:0,s:'P'},{r:4,c:4,s:'P'},{r:0,c:0,s:'A'},{r:0,c:4,s:'A'}];
+    flags={};for(var i=0;i<FLAGS.length;i++)flags[FLAGS[i]]=true;
+    pScore=0;aScore=0;turn='P';over=false;sel=-1;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你 · 点一枚己方卒（红）';
+    render();
+  }
+  function pawnAt(r,c){for(var i=0;i<pawns.length;i++)if(pawns[i].r===r&&pawns[i].c===c)return i;return -1}
+  function movesOf(i){
+    var p=pawns[i],out=[];
+    for(var d=0;d<4;d++){
+      var y=p.r+D[d][0],x=p.c+D[d][1];
+      if(y<0||y>=N||x<0||x>=N)continue;
+      if(pawnAt(y,x)<0)out.push([y,x]);
+    }
+    return out;
+  }
+  function flagLeft(){var n=0;for(var k in flags)if(flags[k])n++;return n}
+  function render(){
+    $('hScore').textContent='你 '+pScore+' : '+aScore+' 对手';
+    $('hFlags').textContent='剩余旗 '+flagLeft();
+    var can={};
+    if(sel>=0&&turn==='P'&&!over){var ms=movesOf(sel);for(var i=0;i<ms.length;i++)can[ms[i][0]+','+ms[i][1]]=1}
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var pi=pawnAt(r,c),el=document.createElement('button');el.type='button';
+      var cls='cell';
+      if(flags[r*N+c])cls+=' flag';
+      if(pi>=0)cls+=pawns[pi].s==='P'?' p':' a';
+      if(pi===sel)cls+=' sel';
+      if(can[key(r,c)])cls+=' can';
+      el.className=cls;
+      el.textContent=pi>=0?(pawns[pi].s==='P'?'卒':'敌'):'';
+      if(pi>=0&&pawns[pi].s==='P'){el.style.color='#ffe3d8'}
+      if(pi>=0&&pawns[pi].s==='A'){el.style.color='#d9e9ff'}
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over||turn!=='P'||busy)return;
+    var pi=pawnAt(r,c);
+    if(pi>=0&&pawns[pi].s==='P'){sel=(sel===pi)?-1:pi;render();return}
+    if(sel<0)return;
+    var ms=movesOf(sel),ok=false;
+    for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c)ok=true;
+    if(!ok)return;
+    var p=pawns[sel];sel=-1;
+    p.r=r;p.c=c;
+    claimMaybe(p);
+    render();
+    if(checkEnd())return;
+    turn='A';busy=true;$('status').textContent='对手正在挪卒……';
+    setTimeout(aiTurn,300);
+  }
+  function claimMaybe(p){
+    var k=p.r*N+p.c;
+    if(flags[k]){
+      flags[k]=false;
+      if(p.s==='P')pScore++;else aScore++;
+    }
+  }
+  function checkEnd(){
+    if(pScore>=3)return end(true),true;
+    if(aScore>=3)return end(false),true;
+    if(flagLeft()===0)return end(pScore>aScore),true;
+    return false;
+  }
+  function nearestFlagDist(r,c){
+    var best=99;
+    for(var k in flags){
+      if(!flags[k])continue;
+      var kr=Math.floor(+k/N),kc=(+k)%N;
+      var d=Math.abs(kr-r)+Math.abs(kc-c);
+      if(d<best)best=d;
+    }
+    return best;
+  }
+  function aiTurn(){
+    if(over)return;
+    var best=null,bs=-1e9;
+    for(var i=0;i<pawns.length;i++){
+      if(pawns[i].s!=='A')continue;
+      var ms=movesOf(i),p=pawns[i];
+      for(var k=0;k<ms.length;k++){
+        var y=ms[k][0],x=ms[k][1],s=0,fk=y*N+x;
+        if(flags[fk])s+=100;
+        s+=(12-nearestFlagDist(y,x))*3;
+        s+=(nearestFlagDist(p.r,p.c)-nearestFlagDist(y,x))*1.5;
+        // 若玩家下一手能踩到某面旗，尽量抢先去占
+        if(flags[fk])s+=0;
+        // 别停在离未占旗太远的位置
+        if(s>bs){bs=s;best={i:i,y:y,x:x}}
+      }
+    }
+    if(!best){
+      var pl=false;for(var m=0;m<pawns.length;m++)if(pawns[m].s==='P'){if(movesOf(m).length)pl=true}
+      if(!pl){busy=false;return end(pScore>aScore)}
+      turn='P';busy=false;render();$('status').textContent='对手无子可动，仍轮到你';return;
+    }
+    var pp=pawns[best.i];pp.r=best.y;pp.c=best.x;
+    claimMaybe(pp);
+    render();
+    if(checkEnd())return;
+    turn='P';busy=false;$('status').textContent='轮到你 · 点一枚己方卒（红）';
+    render();
+  }
+  function end(win){
+    over=true;busy=false;sel=-1;render();
+    $('ovTitle').textContent=win?'三旗在手，棋盘归档':'旗子先被对手踩完了';
+    $('ovText').textContent='终局 你 '+pScore+' : '+aScore+' 对手。'+(win?'你的卒站上了第三面旗，剩下两面旗还在风里，却已经不归对方了。':'对手的卒先一步踩到了第三面旗。你的卒离那里只差一格。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-567')===-1)arr.push('FRAG-567');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

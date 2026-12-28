@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>捕蝶 · 档案 394</title>
+<meta name="ga:title" content="捕蝶">
+<meta name="ga:tagline" content="蝶不等人。按住网，罩住它别动——它会在你网里待够一会儿，才肯认输。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0e2119;color:#f2fbf4;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffe08a;text-decoration:none;font-size:13px;background:rgba(14,33,25,.9);padding:6px 10px;border:1px solid #1f4636;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#3f7a5f;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:6px}
+.sub{font-size:13px;color:#8fbfa6;line-height:1.72;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8fbfa6;margin-bottom:8px}
+.hud b{color:#ffe08a}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #1f4636;background:#0a1a13}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:none}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8fbfa6;margin-top:11px;line-height:1.5}
+.msg.ok{color:#ffe08a}
+.msg.no{color:#ff9a9a}
+.tip{font-size:12px;color:#557f68;text-align:center;margin-top:9px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#143024;border:1px solid #1f4636;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#55806a;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f2fbf4}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#a3c9b3}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffe08a;border:1px dashed #2b5a45;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1d4433;color:#dcf5e6;border:1px solid #2b5a45}
+.acts button{background:#ffe08a;color:#2a1f05;border:1px solid #ffe08a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.394 / butterfly-net</div>
+<div class="wrap">
+<h1>捕蝶</h1>
+<p class="sub">按住鼠标（或手指）在花丛里张开网，把网停在蝴蝶身上别动——罩住它 0.65 秒，它才算是你的。一松手或者让它飞出去，进度就退了。28 秒内捕到 4 只即通过。</p>
+<div class="hud"><span>捕到 <b id="got">0 / 4</b></span><span>剩 <b id="tm">28.0</b>s</span></div>
+<div class="frame"><canvas id="cv" width="340" height="320"></canvas></div>
+<div class="msg" id="msg">六只蝶。按住不放，网住一只别动。</div>
+<div class="tip">按住 = 张开网 · 松开 = 收网</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 394 · 异常已确认</div>
+<h2 id="oh">捕到四只</h2>
+<p id="op"></p>
+<span class="frag">FRAG-394 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-394';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, NEED=4, LIMIT=28, NETER=32, HOLD=0.65, FLYCOUNT=6;
+var elGot=document.getElementById('got'), elTm=document.getElementById('tm'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var HUES=['#ffd166','#ff8fb1','#8fd6ff','#c9a7ff','#9dffc0','#ffb36b'];
+var flies=[], nx=W/2, ny=H*0.62, down=false, caught=0, timeLeft=LIMIT, t=0, over=false, last=0, raf=0, sparkles=[];
+function resetVars(){
+flies=[]; nx=W/2; ny=H*0.62; down=false; caught=0; timeLeft=LIMIT; t=0; over=false; last=0; sparkles=[];
+for(var i=0;i<FLYCOUNT;i++){
+flies.push({
+x:50+Math.random()*(W-100), y:50+Math.random()*(H-140),
+ang:Math.random()*6.283, spd:44+Math.random()*26,
+phase:Math.random()*6.283, hue:HUES[i%HUES.length], hold:0, dead:false, deadT:0
+});
+}
+}
+function paintHud(){
+elGot.textContent=Math.min(NEED,caught)+' / '+NEED;
+elTm.textContent=Math.max(0,timeLeft).toFixed(1);
+}
+function aim(e){
+var r=cv.getBoundingClientRect();
+if(!r.width) return;
+nx=(e.clientX-r.left)/r.width*W;
+ny=(e.clientY-r.top)/r.height*H;
+nx=Math.max(20,Math.min(W-20,nx)); ny=Math.max(20,Math.min(H-20,ny));
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'捕到四只':'一只都没留住';
+op.textContent=won
+? '四只蝶，一只比一只难罩。你把它们放进玻璃罐时才发现——罐子里没有蝶，只有四团还没散开的光，贴着罐壁，像四颗不肯落地的心跳。'
+: '时间到了，网里空空的。最后一只蝶停在你的网沿上，翅膀一开一合，像在数你刚才每一次松手的瞬间。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+timeLeft-=dt;
+for(var i=0;i<flies.length;i++){
+var f=flies[i];
+if(f.dead){ f.deadT+=dt; continue; }
+f.ang+=(Math.random()-0.5)*2.6*dt + Math.sin(t*1.7+f.phase)*0.55*dt;
+var sp=f.spd*(1+0.12*Math.sin(t*2.3+f.phase));
+f.x+=Math.cos(f.ang)*sp*dt;
+f.y+=Math.sin(f.ang)*sp*dt + Math.sin(t*3.1+f.phase)*14*dt;
+var m=26;
+if(f.x<m){ f.x=m; f.ang=Math.PI-f.ang; }
+if(f.x>W-m){ f.x=W-m; f.ang=Math.PI-f.ang; }
+if(f.y<36){ f.y=36; f.ang=-f.ang; }
+if(f.y>H-46){ f.y=H-46; f.ang=-f.ang; }
+var dx=f.x-nx, dy=f.y-ny;
+var inside=down && (dx*dx+dy*dy)<(NETER*0.92)*(NETER*0.92);
+if(inside){
+f.hold+=dt;
+if(f.hold>=HOLD){
+f.dead=true; f.hold=HOLD;
+caught++;
+msg.className='msg ok';
+msg.textContent='罩住了！第 '+caught+' 只。';
+for(var s=0;s<10;s++){
+var a=Math.random()*6.283, sp2=30+Math.random()*90;
+sparkles.push({x:f.x,y:f.y,vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,life:0.5,c:f.hue});
+}
+paintHud();
+if(caught>=NEED){ end(true); return; }
+}
+}else{
+f.hold=Math.max(0,f.hold-dt*2.2);
+}
+}
+for(var k=sparkles.length-1;k>=0;k--){
+var p=sparkles[k];
+p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
+if(p.life<=0) sparkles.splice(k,1);
+}
+if(timeLeft<=0){ timeLeft=0; paintHud(); end(false); return; }
+paintHud();
+draw(now);
+}
+function drawFly(f,now){
+if(f.dead) return;
+var flap=0.35+0.65*Math.abs(Math.sin(t*13+f.phase));
+ctx.save();
+ctx.translate(f.x,f.y);
+ctx.rotate(f.ang*0.25);
+ctx.fillStyle=f.hue;
+ctx.globalAlpha=0.92;
+ctx.beginPath(); ctx.ellipse(-9*flap-3,-4,11*flap+2,8, -0.5, 0, 6.283); ctx.fill();
+ctx.beginPath(); ctx.ellipse(9*flap+3,-4,11*flap+2,8, 0.5, 0, 6.283); ctx.fill();
+ctx.globalAlpha=0.6;
+ctx.beginPath(); ctx.ellipse(-6*flap-2,5,7*flap+2,5, 0.4, 0, 6.283); ctx.fill();
+ctx.beginPath(); ctx.ellipse(6*flap+2,5,7*flap+2,5, -0.4, 0, 6.283); ctx.fill();
+ctx.globalAlpha=1;
+ctx.fillStyle='#2a2030';
+ctx.beginPath(); ctx.ellipse(0,0,2.4,8,0,0,6.283); ctx.fill();
+ctx.strokeStyle='#2a2030'; ctx.lineWidth=1.2;
+ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(-4,-14); ctx.moveTo(0,-8); ctx.lineTo(4,-14); ctx.stroke();
+ctx.restore();
+if(f.hold>0.02){
+var frac=Math.min(1,f.hold/HOLD);
+ctx.beginPath(); ctx.arc(f.x,f.y,19,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);
+ctx.strokeStyle=frac>=1?'#ffe08a':'#ffffff'; ctx.lineWidth=3; ctx.lineCap='round'; ctx.stroke();
+}
+}
+function draw(now){
+// meadow
+var g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#173b2c'); g.addColorStop(0.7,'#1f4d37'); g.addColorStop(1,'#143024');
+ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+// light shafts
+ctx.fillStyle='rgba(255,240,170,.05)';
+for(var i=0;i<4;i++){
+ctx.beginPath();
+var ox=40+i*84+Math.sin(now/2400+i)*14;
+ctx.moveTo(ox,0); ctx.lineTo(ox+26,0); ctx.lineTo(ox-30,H); ctx.lineTo(ox-76,H); ctx.closePath(); ctx.fill();
+}
+// grass
+ctx.fillStyle='#0f2a1e'; ctx.fillRect(0,H-34,W,34);
+ctx.strokeStyle='rgba(120,200,150,.35)'; ctx.lineWidth=1.4;
+for(var gx=6;gx<W;gx+=13){
+var hh=8+((gx*37)%12);
+ctx.beginPath(); ctx.moveTo(gx,H-30); ctx.quadraticCurveTo(gx+3,H-30-hh*0.6,gx+((gx%3)-1)*5,H-30-hh); ctx.stroke();
+}
+// flowers
+for(var fx=20;fx<W;fx+=58){
+ctx.fillStyle='rgba(255,224,138,.75)';
+ctx.beginPath(); ctx.arc(fx+((fx*7)%17),H-42,3,0,6.283); ctx.fill();
+}
+for(var f=0;f<flies.length;f++) drawFly(flies[f],now);
+for(var s=0;s<sparkles.length;s++){
+var p=sparkles[s];
+ctx.globalAlpha=Math.max(0,p.life*2);
+ctx.fillStyle=p.c;
+ctx.beginPath(); ctx.arc(p.x,p.y,2.2,0,6.283); ctx.fill();
+}
+ctx.globalAlpha=1;
+// net
+ctx.save();
+ctx.globalAlpha=down?1:0.4;
+ctx.strokeStyle='#ffe08a'; ctx.lineWidth=3;
+ctx.beginPath(); ctx.arc(nx,ny,NETER,0,6.283); ctx.stroke();
+ctx.strokeStyle='rgba(255,224,138,.55)'; ctx.lineWidth=1;
+for(var a=0;a<6;a++){
+var ang=a*Math.PI/6;
+ctx.beginPath();
+ctx.moveTo(nx+Math.cos(ang)*NETER,ny+Math.sin(ang)*NETER);
+ctx.lineTo(nx-Math.cos(ang)*NETER,ny-Math.sin(ang)*NETER);
+ctx.stroke();
+}
+for(var rr=NETER*0.5;rr<NETER;rr+=NETER*0.25){
+ctx.beginPath(); ctx.arc(nx,ny,rr,0,6.283); ctx.stroke();
+}
+// handle
+ctx.strokeStyle='#b07840'; ctx.lineWidth=5; ctx.lineCap='round';
+ctx.beginPath(); ctx.moveTo(nx+NETER*0.72,ny+NETER*0.72); ctx.lineTo(nx+NETER*0.72+26,ny+NETER*0.72+26); ctx.stroke();
+ctx.restore();
+if(!down){
+ctx.fillStyle='rgba(255,224,138,.75)'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+ctx.fillText('按住 张开网', nx, ny-NETER-10);
+}
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='六只蝶。按住不放，网住一只别动。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); aim(e); down=true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+cv.addEventListener('pointermove', function(e){ e.preventDefault(); aim(e); });
+function up(e){ if(e && e.preventDefault) e.preventDefault(); down=false; }
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', up);
+again.addEventListener('click', reset);
+resetVars();
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

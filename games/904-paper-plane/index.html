@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="纸飞机：穿过三个圈">
+<meta name="ga:tagline" content="三个圈挂得一个比一个怪，像有人算准了纸飞机一定会往下掉。">
+<meta name="ga:category" content="classic">
+<title>纸飞机：穿过三个圈 · 档案 904</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e8f1f8;background-image:linear-gradient(#d7e6f2 1px,transparent 1px);background-size:100% 26px;color:#1f3448;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#28527a;text-decoration:none;background:#f7fbff;border:2px solid #9fbfdb;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#5b7d9c;font-family:ui-monospace,monospace;background:#f7fbff;border:2px solid #9fbfdb;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#415e78;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f7fbff;border:2px solid #9fbfdb;border-radius:14px;padding:2px 10px}
+.sky{background:#f7fbff;border:3px solid #28527a;border-radius:14px;padding:4px;box-shadow:0 6px 0 #9fbfdb}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;font-weight:bold;padding:8px 20px;border-radius:20px;border:2px solid #28527a;background:#fff;color:#28527a;cursor:pointer;box-shadow:0 3px 0 #28527a}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f7fbff;color:#1f3448;border:2px solid #9fbfdb;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#415e78;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#28527a;color:#e8f1f8;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#28527a;border:2px solid #9fbfdb;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.904 / paper-plane</span>
+<main>
+<h1>纸飞机：穿过三个圈</h1>
+<p class="desc">从飞机上按住往后拉，松手把它扔出去。飞机乘着风往前滑，往下掉之前尽量穿过挂着的小圈。一共 3 架纸飞机，穿完 3 个圈过关，穿过的圈会一直算数。</p>
+<div class="hud"><span>穿过 <b id="rg">0</b> / 3 圈</span><span>剩余纸飞机 <b id="pl">3</b></span></div>
+<div class="sky"><canvas id="cv" width="340" height="380"></canvas></div>
+<div class="row"><button id="re">重新折三架</button></div>
+<div class="msg" id="msg">按住飞机往后拉，松手扔出去。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 904 · 异常已确认</div>
+<h2>三个圈都穿过了，第四架纸飞机自己飞了出去</h2>
+<p>你只折了三架，桌上却只剩两张废纸。第四架正沿着你刚才的轨迹滑翔，机头稳稳对准窗外——和那三个圈连成的一条直线。</p>
+<span class="frag">FRAG-904 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=380;
+var rgEl=document.getElementById('rg'),plEl=document.getElementById('pl'),msgEl=document.getElementById('msg');
+var START={x:42,y:250},RINGS=[{x:146,y:178},{x:228,y:236},{x:302,y:172}];
+var R=24,PLANES=3;
+var plane,planes,got,state,drag,trail,last,ringsGlow;
+function reset(){
+  got=[false,false,false];planes=PLANES;plane=null;state='aim';drag=null;trail=[];ringsGlow=[0,0,0];
+  msgEl.textContent='按住飞机往后拉，松手扔出去。';upd();
+}
+function upd(){rgEl.textContent=got.filter(Boolean).length;plEl.textContent=planes;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim'||planes<=0)return;
+  var p=ptr(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function launch(){
+  if(!drag)return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y;drag=null;
+  var len=Math.hypot(dx,dy);
+  if(len<14){msgEl.textContent='再往后拉一点。';return;}
+  len=Math.min(len,130);
+  var sp=140+len/130*290;
+  plane={x:START.x,y:START.y,vx:dx/Math.hypot(dx,dy+0.001||1)*sp,vy:dy/Math.hypot(dx,dy||1)*sp,rot:0,dead:false};
+  // normalize: direction from pull
+  var ux=dx/(Math.hypot(dx,dy)||1),uy=dy/(Math.hypot(dx,dy)||1);
+  plane.vx=ux*sp;plane.vy=uy*sp;
+  state='fly';trail=[{x:plane.x,y:plane.y}];planes--;upd();msgEl.textContent='';
+}
+cv.addEventListener('pointerup',launch);
+cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-904')<0)a.push('FRAG-904');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function endFlight(now){
+  plane=null;state='aim';
+  var n=got.filter(Boolean).length;
+  if(n>=3){finish();return;}
+  if(planes<=0){state='lose';msgEl.textContent='三架都飞完了，只穿过 '+n+' 个圈。点「重新折三架」再来。';}
+  else msgEl.textContent='这架落地了，还剩 '+planes+' 架。穿过 '+n+' / 3 个圈。';
+}
+function drawPlane(x,y,rot,sc){
+  g.save();g.translate(x,y);g.rotate(rot);g.scale(sc||1,sc||1);
+  g.beginPath();g.moveTo(22,0);g.lineTo(-18,-13);g.lineTo(-8,0);g.lineTo(-18,13);g.closePath();
+  g.fillStyle='#fff';g.fill();g.strokeStyle='#28527a';g.lineWidth=2;g.stroke();
+  g.beginPath();g.moveTo(-8,0);g.lineTo(22,0);g.strokeStyle='rgba(40,82,122,.4)';g.lineWidth=1.2;g.stroke();
+  g.beginPath();g.moveTo(-8,0);g.lineTo(-18,13);g.stroke();
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='fly'&&plane){
+    var p=plane;
+    p.vx-=p.vx*0.22*dt - -8*0; // slow air drag
+    p.vx-=10*dt;
+    p.vy+=(72-p.vx*0.11)*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.rot=Math.atan2(p.vy,p.vx);
+    if(trail.length===0||Math.hypot(p.x-trail[trail.length-1].x,p.y-trail[trail.length-1].y)>6){trail.push({x:p.x,y:p.y});if(trail.length>140)trail.shift();}
+    for(var i=0;i<3;i++){
+      if(got[i])continue;
+      var rg=RINGS[i];
+      if(Math.hypot(p.x-rg.x,p.y-rg.y)<R-4){got[i]=true;ringsGlow[i]=1;upd();
+        try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=520+i*140;gn.gain.value=.07;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.2);o.stop(window._ac.currentTime+.22);}catch(e){}
+        if(got.every(Boolean)){msgEl.textContent='三个圈全穿过了！';finish();}
+      }
+    }
+    if(p.x>W+40||p.y>H+30||p.y<-40||p.x<-40){endFlight(now);}
+  }
+  for(var k=0;k<3;k++)if(ringsGlow[k]>0)ringsGlow[k]=Math.max(0,ringsGlow[k]-dt*1.6);
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#cfe8fb');bg.addColorStop(.7,'#eef7fd');bg.addColorStop(1,'#d9e9d2');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // clouds
+  g.fillStyle='rgba(255,255,255,.8)';
+  g.beginPath();g.arc(80,60,20,0,6.3);g.arc(104,66,15,0,6.3);g.arc(58,68,13,0,6.3);g.fill();
+  g.beginPath();g.arc(250,46,18,0,6.3);g.arc(272,52,13,0,6.3);g.arc(232,54,12,0,6.3);g.fill();
+  // ground
+  g.fillStyle='#b7d4a8';g.beginPath();g.moveTo(0,H);g.lineTo(0,H-34);g.quadraticCurveTo(120,H-52,340,H-30);g.lineTo(W,H);g.closePath();g.fill();
+  // wind streaks
+  for(var w=0;w<4;w++){var wx=((now/12+w*90)%420)-40;g.strokeStyle='rgba(80,140,190,.22)';g.lineWidth=2;g.beginPath();g.moveTo(wx,90+w*40);g.lineTo(wx+34,90+w*40);g.stroke();}
+  // rings
+  for(var r=0;r<3;r++){
+    var rg=RINGS[r],done=got[r];
+    g.save();g.translate(rg.x,rg.y);
+    g.beginPath();g.arc(0,0,R,0,6.3);
+    g.strokeStyle=done?'rgba(60,160,90,.35)':'#ff8c42';g.lineWidth=done?5:7;g.stroke();
+    if(!done){g.beginPath();g.arc(0,0,R,0,6.3);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([4,7]);g.stroke();g.setLineDash([]);}
+    if(ringsGlow[r]>0){g.beginPath();g.arc(0,0,R+10+(1-ringsGlow[r])*26,0,6.3);g.strokeStyle='rgba(60,160,90,'+ringsGlow[r]+')';g.lineWidth=4;g.stroke();}
+    if(done){g.fillStyle='#3ca05a';g.font='bold 14px ui-monospace,monospace';g.textAlign='center';g.fillText('✓',0,5);}
+    g.restore();
+  }
+  // trail
+  if(trail.length>1){
+    g.beginPath();g.moveTo(trail[0].x,trail[0].y);
+    for(var t=1;t<trail.length;t++)g.lineTo(trail[t].x,trail[t].y);
+    g.strokeStyle='rgba(40,82,122,.28)';g.lineWidth=2;g.setLineDash([5,6]);g.stroke();g.setLineDash([]);
+  }
+  // ground shadow / launcher
+  g.fillStyle='rgba(40,82,122,.15)';g.beginPath();g.ellipse(START.x,START.y+16,20,5,0,0,6.3);g.fill();
+  if(state==='aim'||state==='lose'){
+    if(planes>0){
+      drawPlane(START.x,START.y,0,1);
+      g.fillStyle='rgba(40,82,122,.6)';g.font='11px ui-monospace,monospace';g.textAlign='left';
+      g.fillText('按住飞机往后拉',START.x-16,START.y+44);
+      if(drag){
+        var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+        if(len>2){
+          var pl=Math.min(len,130),pln=Math.max(len,1e-6);
+          g.strokeStyle='#b45309';g.lineWidth=3;g.setLineDash([6,5]);
+          g.beginPath();g.moveTo(START.x,START.y);g.lineTo(START.x+dx/pln*pl*0.9,START.y+dy/pln*pl*0.9);g.stroke();g.setLineDash([]);
+          g.beginPath();g.arc(START.x+dx/pln*pl*0.9,START.y+dy/pln*pl*0.9,5,0,6.3);g.fillStyle='#b45309';g.fill();
+        }
+      }
+    }
+  }
+  if(plane){drawPlane(plane.x,plane.y,plane.rot,1);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

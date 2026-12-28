@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="迷雾布阵">
+<meta name="ga:tagline" content="你把三支部队藏进雾里，对手也在同一片雾里藏了三支；先找全对方的人赢。">
+<meta name="ga:category" content="classic">
+<title>迷雾布阵 · 档案 542</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#101418;color:#e3ecf2;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#7fd6c2;text-decoration:none}
+.badge{color:#64737f}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.14em}
+.lead{font-size:13px;line-height:1.75;color:#93a6b4;margin:0 0 10px}
+.lead b{color:#9fe8d8}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#9fe8d8;min-height:20px;margin-bottom:10px}
+.boards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.panel{flex:1 1 150px;max-width:230px;min-width:140px}
+.panel h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;color:#a9bccb;font-weight:600;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#1b252e;padding:5px;border-radius:8px;border:1px solid #2d3d4a}
+.cell{aspect-ratio:1;border-radius:4px;border:0;background:#22303c;color:#93a6b4;font-size:14px;padding:0;cursor:default;display:flex;align-items:center;justify-content:center}
+.cell.pick{cursor:pointer}
+.cell.pick:hover{background:#2e4354}
+.cell.unit{background:#2d6b5f;color:#eafff9;cursor:pointer}
+.cell.shot{background:#3a2a2a;color:#c98a8a}
+.cell.hit{background:#b2452f;color:#fff}
+.cell.miss{background:#1a2229;color:#526270}
+.cell.last{box-shadow:0 0 0 2px #ffd166 inset}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#16212a;border:1px solid #2d3d4a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#7fd6c2}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#93a6b4;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#9fe8d8;border:1px dashed #2d3d4a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #2d3d4a;background:#1d2a34;color:#e3ecf2;text-decoration:none;cursor:pointer}
+.acts button{background:#2d6b5f;border-color:#3f8f80;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.542 / FOG-FORMATION</span></div>
+  <h1>迷雾布阵</h1>
+  <p class="lead">两个阶段：先在己方 5×5 棋盘上<b>藏好 3 支部队</b>（点格子）；然后双方轮流朝对方棋盘开火，打中即标记。你先开火。谁先找全对方 3 支部队，谁赢。</p>
+  <div id="status">布阵阶段 · 在左边藏好 3 支部队（0 / 3）</div>
+  <div class="boards">
+    <div class="panel"><h3 id="ownTitle">你的阵地</h3><div class="grid" id="own"></div></div>
+    <div class="panel"><h3 id="foeTitle">敌方阵地</h3><div class="grid" id="foe"></div></div>
+  </div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 542 · 异常已确认</div>
+    <h2 id="ovTitle">雾散之后，布阵归档</h2>
+    <p id="ovText">三支部队全被找了出来，阵地图被折好收进了档案袋。</p>
+    <span class="frag">FRAG-542 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,SIZE=N*N;
+  var pUnits,aUnits,pHits,aHits,phase,over,pShotsOnMe,aShotsOnFoe,lastFoe,queue,seed;
+  function $(i){return document.getElementById(i)}
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+  function init(){
+    pUnits=[];aUnits=[];pHits={};aHits={};pShotsOnMe=[];aShotsOnFoe=[];phase='place';over=false;lastFoe=-1;
+    seed=(Date.now()%100000)+7;
+    queue=[];for(var i=0;i<SIZE;i++)queue.push(i);
+    for(i=queue.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=queue[i];queue[i]=queue[j];queue[j]=t}
+    // 敌方预先把三支部队藏在随机格
+    for(i=0;i<3;i++)aUnits.push(queue[i]);
+    aShotsOnFoe=[];
+    $('overlay').classList.remove('on');
+    $('status').textContent='布阵阶段 · 在左边藏好 3 支部队（0 / 3）';
+    render();
+  }
+  function placeTap(idx){
+    if(over||phase!=='place')return;
+    var k=pUnits.indexOf(idx);
+    if(k>=0){pUnits.splice(k,1)}
+    else if(pUnits.length<3)pUnits.push(idx);
+    render();
+    if(pUnits.length===3){
+      phase='battle';
+      $('status').textContent='开火阶段 · 在右边点一个格子开火（你先）';
+    }else{
+      $('status').textContent='布阵阶段 · 在左边藏好 3 支部队（'+pUnits.length+' / 3）';
+    }
+  }
+  function fire(idx){
+    if(over||phase!=='battle'||aShotsOnFoe.indexOf(idx)>=0)return;
+    aShotsOnFoe.push(idx);
+    if(aUnits.indexOf(idx)>=0)aHits[idx]=1;
+    render();
+    var aLeft=aUnits.filter(function(u){return !aHits[u]}).length;
+    if(!aLeft)return end(true);
+    $('status').textContent='对手正在雾中搜寻……';
+    setTimeout(aiFire,360);
+  }
+  function neighbors(idx){
+    var r=Math.floor(idx/N),c=idx%N,out=[];
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var y=r+d[0],x=c+d[1];
+      if(y>=0&&y<N&&x>=0&&x<N){var q=y*N+x;if(pShotsOnMe.indexOf(q)<0)out.push(q)}
+    });
+    return out;
+  }
+  function aiFire(){
+    if(over)return;
+    // 优先搜索已有命中点的四邻
+    var cand=[];
+    for(var k in pHits)if(pHits[k])cand=cand.concat(neighbors(+k));
+    var pick=-1;
+    if(cand.length){pick=cand[Math.floor(rnd()*cand.length)]}
+    else{
+      for(var i=0;i<queue.length;i++){var q=queue[i];if(pShotsOnMe.indexOf(q)<0){pick=q;break}}
+    }
+    if(pick<0)return end(true);
+    pShotsOnMe.push(pick);lastFoe=pick;
+    if(pUnits.indexOf(pick)>=0)pHits[pick]=1;
+    render();
+    var pLeft=pUnits.filter(function(u){return !pHits[u]}).length;
+    if(!pLeft)return end(false);
+    $('status').textContent='开火阶段 · 在右边点一个格子开火（轮到你）';
+  }
+  function render(){
+    var own=$('own');own.innerHTML='';
+    $('ownTitle').textContent='你的阵地'+(phase==='place'?'（剩 '+(3-pUnits.length)+' 支待藏）':'');
+    for(var i=0;i<SIZE;i++){
+      var b=document.createElement('button');b.type='button';
+      var cls='cell';
+      var isUnit=pUnits.indexOf(i)>=0,isShot=pShotsOnMe.indexOf(i)>=0,isHit=!!pHits[i];
+      if(phase==='place'){cls+=' pick'}
+      if(isUnit)cls+=isHit?' hit':' unit';
+      else if(isShot)cls+=isHit?' hit':' shot';
+      if(i===lastFoe)cls+=' last';
+      b.className=cls;
+      b.textContent=isUnit?(isHit?'✕':'▲'):(isShot?(isHit?'✕':'·'):'');
+      b.setAttribute('aria-label','你的第'+(i+1)+'格');
+      b.onclick=(function(idx){return function(){placeTap(idx)}})(i);
+      own.appendChild(b);
+    }
+    var foe=$('foe');foe.innerHTML='';
+    $('foeTitle').textContent='敌方阵地'+(phase==='battle'?'（命中 '+Object.keys(aHits).length+' / 3）':'');
+    for(i=0;i<SIZE;i++){
+      var f=document.createElement('button');f.type='button';
+      var fc='cell';
+      var shot=aShotsOnFoe.indexOf(i)>=0,hit=!!aHits[i];
+      if(phase==='battle'&&!shot)fc+=' pick';
+      if(shot)fc+=hit?' hit':' miss';
+      f.className=fc;
+      f.textContent=shot?(hit?'✕':'·'):'';
+      f.setAttribute('aria-label','敌方第'+(i+1)+'格');
+      f.onclick=(function(idx){return function(){fire(idx)}})(i);
+      foe.appendChild(f);
+    }
+  }
+  function end(win){
+    over=true;render();
+    $('ovTitle').textContent=win?'雾散之后，布阵归档':'阵地先被摸清';
+    $('ovText').textContent=win?'你先找全了对方三支部队。雾退下去时，对方的阵图还摊在桌上。':'对手先找全了你的三支部队。雾还没散，阵地图已经被收走了。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-542')===-1)arr.push('FRAG-542');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

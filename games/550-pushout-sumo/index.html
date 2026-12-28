@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="推子出界">
+<meta name="ga:tagline" content="棋盘边缘没有围栏，把对面的人推出格子，就算你赢下一分。">
+<meta name="ga:category" content="classic">
+<title>推子出界 · 档案 550</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1a1613;color:#f4e9d8;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ff9f6b;text-decoration:none}
+.badge{color:#86705f}
+h1{margin:18px 0 4px;font-size:30px;letter-spacing:.14em}
+.lead{font-size:13px;line-height:1.75;color:#bca792;margin:0 0 10px}
+.lead b{color:#ffc79a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2a221c;border:1px solid #46382d;padding:5px 10px;border-radius:6px;color:#ffc79a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffc79a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#2a221c;padding:8px;border-radius:12px;border:2px solid #4a3a2d}
+.cell{aspect-ratio:1;border-radius:8px;background:#3a2e24;border:1px solid #4d3d2f;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6.5vw,28px);padding:0;cursor:default;color:#fff}
+.cell.p{background:#6d2a1f;border-color:#a34836;cursor:pointer;color:#ffd2c2}
+.cell.a{background:#20405e;border-color:#356691;color:#cfe6ff}
+.cell.sel{box-shadow:0 0 0 3px #ffd166 inset}
+.cell.can{outline:2px dashed #ffd166;outline-offset:-5px;cursor:pointer}
+.cell.edge{background:#33281f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#26201a;border:1px solid #4a3a2d;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ff9f6b}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#bca792;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffc79a;border:1px dashed #4a3a2d;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #4a3a2d;background:#30261e;color:#f4e9d8;text-decoration:none;cursor:pointer}
+.acts button{background:#b0522a;border-color:#d97a4a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.550 / PUSHOUT-SUMO</span></div>
+  <h1>推子出界</h1>
+  <p class="lead">5×5 无栏棋盘，双方各三枚棋子。轮到你时，点自己的棋子，再点相邻的一格（上下左右）推过去：邻格是敌人就把它往后顶一格，顶出棋盘即<b>得 1 分</b>；若它身后被堵住，这一步走不了。先推出对方 <b>2</b> 枚者胜。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hTurn">轮到你</span></div>
+  <div id="status">点一枚己方棋子（红），再点相邻格推它</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 550 · 异常已确认</div>
+    <h2 id="ovTitle">推出两子，棋局归档</h2>
+    <p id="ovText">两枚对手的棋子被顶出了棋盘边缘，剩下的那一枚贴着边站着，不敢再动。</p>
+    <span class="frag">FRAG-550 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var bd,scoreP,scoreA,turn,over,sel,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push(null);bd.push(row)}
+    bd[0][0]='A';bd[0][2]='A';bd[0][4]='A';
+    bd[4][0]='P';bd[4][2]='P';bd[4][4]='P';
+    scoreP=0;scoreA=0;turn='P';over=false;sel=null;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='点一枚己方棋子（红），再点相邻格推它';
+    render();
+  }
+  function clone(b){return b.map(function(row){return row.slice()})}
+  function tryPush(b,from,dir,side){
+    var r=from[0],c=from[1],tr=r+dir[0],tc=c+dir[1];
+    if(tr<0||tr>=N||tc<0||tc>=N)return null;
+    var tgt=b[tr][tc];
+    if(tgt===side)return null;
+    if(!tgt){
+      var nb=clone(b);nb[tr][tc]=side;nb[r][c]=null;
+      return {bd:nb,ring:null,pushed:null};
+    }
+    var br=tr+dir[0],bc=tc+dir[1];
+    var nb2=clone(b);
+    if(br<0||br>=N||bc<0||bc>=N){
+      nb2[tr][tc]=side;nb2[r][c]=null;
+      return {bd:nb2,ring:tgt,pushed:null};
+    }
+    if(b[br][bc])return null;
+    nb2[br][bc]=tgt;nb2[tr][tc]=side;nb2[r][c]=null;
+    return {bd:nb2,ring:null,pushed:[br,bc]};
+  }
+  function legalMoves(b,side){
+    var out=[];
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(b[r][c]===side){
+      for(var d=0;d<4;d++){var res=tryPush(b,[r,c],D[d],side);if(res)out.push({from:[r,c],dir:D[d],res:res})}
+    }
+    return out;
+  }
+  function render(){
+    var can={};
+    if(sel&&turn==='P'&&!over){
+      for(var d=0;d<4;d++){
+        var res=tryPush(bd,sel,D[d],'P');
+        if(res){var tr=sel[0]+D[d][0],tc=sel[1]+D[d][1];can[tr+','+tc]=1}
+      }
+    }
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var p=bd[r][c],el=document.createElement('button');el.type='button';
+      el.className='cell'+(p==='P'?' p':p==='A'?' a':'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'')+(can[r+','+c]?' can':'');
+      el.textContent=p==='P'?'◆':p==='A'?'▲':'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over||turn!=='P'||busy)return;
+    var p=bd[r][c];
+    if(p==='P'){
+      sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return;
+    }
+    if(!sel)return;
+    var dr=r-sel[0],dc=c-sel[1];
+    if(Math.abs(dr)+Math.abs(dc)!==1)return;
+    var res=tryPush(bd,sel,[dr,dc],'P');
+    if(!res){$('status').textContent='那格后面被堵住了，推不动。';return}
+    var from=sel;sel=null;apply(res,'P',from,[dr,dc]);
+  }
+  function apply(res,side,from,dir){
+    bd=res.bd;
+    if(res.ring){
+      if(side==='P'){scoreP++;$('status').textContent='你把对手的棋子顶出了棋盘！+1 分';}
+      else{scoreA++;$('status').textContent='对手把你的棋子顶出了棋盘。';}
+    }else if(res.pushed){
+      $('status').textContent=side==='P'?'你推了对手一把。':'对手推了你一把。';
+    }else{
+      $('status').textContent=side==='P'?'棋子挪了一格。':'对手挪了一格。';
+    }
+    $('hScore').textContent='你 '+scoreP+' : '+scoreA+' 对手';
+    render();
+    if(scoreP>=2)return end(true);
+    if(scoreA>=2)return end(false);
+    turn=side==='P'?'A':'P';
+    if(turn==='A'){
+      $('hTurn').textContent='对手正在推演';busy=true;
+      setTimeout(aiTurn,300);
+    }else{
+      $('hTurn').textContent='轮到你';busy=false;
+      $('status').textContent='点一枚己方棋子（红），再点相邻格推它';
+    }
+  }
+  function edgeDist(r,c){return Math.min(r,c,N-1-r,N-1-c)}
+  function nearestEnemy(b,r,c,side){
+    var best=99;
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(b[y][x]&&b[y][x]!==side)best=Math.min(best,Math.abs(y-r)+Math.abs(x-c));
+    return best;
+  }
+  function playerCanRing(b){
+    var ms=legalMoves(b,'P');
+    for(var i=0;i<ms.length;i++)if(ms[i].res.ring==='A')return true;
+    return false;
+  }
+  function aiTurn(){
+    if(over)return;
+    var ms=legalMoves(bd,'A');
+    if(!ms.length){busy=false;turn='P';$('hTurn').textContent='轮到你';$('status').textContent='对手无路可走，跳过一手';render();return}
+    var best=ms[0],bs=-1e9;
+    for(var i=0;i<ms.length;i++){
+      var mv=ms[i],res=mv.res,s=0,nb=res.bd;
+      if(res.ring==='P')s+=1000;
+      if(res.pushed){
+        var p=res.pushed;
+        s+=60+(4-edgeDist(p[0],p[1]))*8;
+      }
+      if(!res.ring){
+        s-=edgeDist(mv.from[0],mv.from[1])===0?6:0;
+        s+= (6-nearestEnemy(nb,mv.from[0],mv.from[1],'A'))*2;
+        if(playerCanRing(nb))s-=420;
+      }
+      s+=mv.from[1]===2?1:0;
+      if(s>bs){bs=s;best=mv}
+    }
+    apply(best.res,'A',best.from,best.dir);
+  }
+  function end(win){
+    over=true;busy=false;sel=null;render();
+    $('hTurn').textContent=win?'你赢了':'对手赢了';
+    $('ovTitle').textContent=win?'推出两子，棋局归档':'两子出界，棋盘清场';
+    $('ovText').textContent=win?'两枚对手的棋子被顶出了棋盘边缘，剩下的那一枚贴着边站着，不敢再动。':'你的两枚棋子先后被顶出了棋盘。对手的棋子还稳稳站在中间。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-550')===-1)arr.push('FRAG-550');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

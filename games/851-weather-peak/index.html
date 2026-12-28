@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天最高几度 · 档案 851</title>
+<meta name="ga:title" content="今天最高几度">
+<meta name="ga:tagline" content="预报图上有个峰，可曲线比你的判断更会说谎。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#e8f2ff,#cfe3fa 60%,#eef6ff);color:#13233a;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#3f5a7c;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#6f89ab;z-index:70}
+.wrap{width:min(100%,500px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#3f5672;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#fff;border:1px solid #c7dbf2;text-align:center;font-size:11px;color:#4a6484}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#13233a}
+.wx{background:#fff;border:1px solid #c7dbf2;border-radius:16px;padding:14px;box-shadow:0 14px 30px rgba(50,90,150,.14)}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.head b{font-size:15px}
+.head small{font-size:11.5px;color:#6f89ab}
+.ask{font-size:13px;line-height:1.7;color:#2f4864;background:#f1f8ff;border:1px solid #d4e6fa;border-radius:10px;padding:9px 11px;margin-bottom:10px}
+canvas{display:block;width:100%;max-width:100%;height:auto;border-radius:10px;background:#fbfdff;border:1px solid #d9e8f8;touch-action:none;cursor:ew-resize}
+.read{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.read span{font-size:13px;color:#2f4864}
+.read b{font:700 18px/1 ui-monospace,Menlo,monospace;color:#1a4f9c}
+.okbtn{margin-top:12px;width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(180deg,#3b8cff,#1f66de);color:#fff;font:700 15px/1 inherit;cursor:pointer}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #c7dbf2;font-size:12.5px;line-height:1.7;color:#3f5672;min-height:44px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#1a4f9c;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(8,16,28,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 22px;color:#13233a;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#2f62c4}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:#3f5672}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #b9cdf0;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#2f62c4;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #c7dbf2;background:#eef5ff;color:#13233a;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.851 / WEATHER-PEAK</span>
+
+<main class="wrap">
+  <h1>今天最高几度</h1>
+  <p class="sub">这是今天的 24 小时气温曲线。拖动图上的竖线游标（或在图上按住拖），把它停到题目问的那个时刻，然后按「就这个时刻」。两题都在 ±1 小时以内算对；错 3 次预报作废，重新来。</p>
+  <div class="hud">
+    <span>第几题<b id="rd">1 / 2</b></span>
+    <span>预报作废<b id="err">0 / 3</b></span>
+    <span>预报员<b>小王</b></span>
+  </div>
+  <div class="wx">
+    <div class="head"><b>幸福小区 · 今日气温</b><small>数据来源：小区门口那支温度计</small></div>
+    <div class="ask" id="ask">—</div>
+    <canvas id="cv" width="340" height="180"></canvas>
+    <div class="read"><span>游标指向</span><b id="sel">12:00</b></div>
+    <button class="okbtn" id="ok" type="button">就这个时刻</button>
+  </div>
+  <div class="msg" id="msg">拖着竖线走一遍曲线，看看哪儿最高。</div>
+  <button class="retry" id="retry" type="button">让小王重新预报，再来一次</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 851 · 异常已确认</div>
+    <h2>最高点在 15:00。你点确认之后，它去了 15:01。</h2>
+    <p>你把游标停在峰顶，±1 小时以内，一次就对。预报员小王在图上画了个圈，圈住那个点，然后圈自己往右挪了一格。</p>
+    <p>他解释：「气温的峰值不是一个时刻，是一段时刻。您刚才量到的是 15:00，可它现在已经 15:01 了——按实时数据，最高温还在往后走。」</p>
+    <p>曲线在你面前慢慢拉长，峰顶一直没等到。屏幕右下角写着：<em>「今日最高：待定。」</em></p>
+    <span class="frag">FRAG-851 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-851';
+  var ROUNDS = [
+    { ask: '今天气温<b>最高</b>的那个时刻是几点？（允许 ±1 小时）', ans: 15 },
+    { ask: '今天气温<b>最低</b>的那个时刻是几点？（允许 ±1 小时）', ans: 3 }
+  ];
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var rd = 0, marker = 12, strikes = 0, ended = false, dead = false, dragging = false;
+  var PADL = 34, PADR = 10, PADT = 14, PADB = 24;
+  function $(id) { return document.getElementById(id); }
+  function temp(h) { return 15 + 7 * Math.sin((h - 9) / 24 * 2 * Math.PI); }
+  function storeFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(FRAG) < 0) { a.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function tx(h) { return PADL + (h / 24) * (340 - PADL - PADR); }
+  function ty(t) { return 180 - PADB - ((t - 5) / 22) * (180 - PADT - PADB); }
+  function draw() {
+    ctx.clearRect(0, 0, 340, 180);
+    // grid
+    ctx.strokeStyle = '#e1eefb'; ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var y = PADT + g * (180 - PADT - PADB) / 4;
+      ctx.beginPath(); ctx.moveTo(PADL, y); ctx.lineTo(334, y); ctx.stroke();
+    }
+    // axis labels
+    ctx.fillStyle = '#7b93b0'; ctx.font = '9px Menlo, monospace'; ctx.textAlign = 'center';
+    [0, 6, 12, 18, 24].forEach(function (h) {
+      ctx.fillText((h < 10 ? '0' : '') + h, tx(h), 172);
+    });
+    ctx.textAlign = 'right';
+    ctx.fillText('25°', PADL - 4, ty(25) + 3);
+    ctx.fillText('15°', PADL - 4, ty(15) + 3);
+    ctx.fillText('5°', PADL - 4, ty(5) + 3);
+    // curve
+    ctx.beginPath();
+    for (var h = 0; h <= 24; h += 0.25) {
+      var x = tx(h), yy = ty(temp(h));
+      if (h === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.strokeStyle = '#2f7de0'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+    // fill under curve
+    ctx.lineTo(tx(24), 180 - PADB); ctx.lineTo(tx(0), 180 - PADB); ctx.closePath();
+    ctx.fillStyle = 'rgba(47,125,224,.08)'; ctx.fill();
+    // marker
+    var mx = tx(marker);
+    ctx.beginPath(); ctx.moveTo(mx, PADT - 4); ctx.lineTo(mx, 180 - PADB); ctx.strokeStyle = '#e0453a'; ctx.lineWidth = 2; ctx.stroke();
+    var my = ty(temp(marker));
+    ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#e0453a'; ctx.fill();
+    ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    // readout
+    var hh = Math.floor(marker), mm = Math.round((marker - hh) * 60);
+    $('sel').textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function fromEvent(e) {
+    var r = cv.getBoundingClientRect();
+    var scale = 340 / r.width;
+    var x = (e.clientX - r.left) * scale;
+    var h = (x - PADL) / (340 - PADL - PADR) * 24;
+    h = Math.max(0, Math.min(24, Math.round(h * 2) / 2));
+    marker = h;
+    draw();
+  }
+  function ok() {
+    if (ended || dead) return;
+    var r = ROUNDS[rd];
+    if (Math.abs(marker - r.ans) <= 1.0001) {
+      if (rd >= ROUNDS.length - 1) { $('msg').textContent = '两题都答对了。预报发布。'; finish(); return; }
+      rd++;
+      $('msg').textContent = '对了：' + (marker < 10 ? '0' : '') + marker.toFixed(1) + ' 点前后确实就是。下一题。';
+      $('ask').innerHTML = ROUNDS[rd].ask;
+      $('rd').textContent = (rd + 1) + ' / 2';
+      marker = 12;
+      draw();
+    } else {
+      strikes++;
+      $('err').textContent = strikes + ' / 3';
+      $('msg').textContent = '游标停在 ' + marker.toFixed(1) + ' 点。小王说这个点不对，他把图收起来了。';
+      if (strikes >= 3) {
+        dead = true;
+        $('msg').textContent = '错 3 次，预报作废，小王下班了。点下方按钮重来。';
+        $('retry').classList.add('on');
+      }
+    }
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (ended || dead) return;
+    e.preventDefault(); dragging = true; fromEvent(e);
+  });
+  cv.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
+  document.addEventListener('pointerup', function () { dragging = false; });
+  document.addEventListener('pointercancel', function () { dragging = false; });
+  $('ok').addEventListener('click', ok);
+  $('retry').addEventListener('click', function () {
+    dead = false; strikes = 0; rd = 0; marker = 12;
+    $('err').textContent = '0 / 3'; $('rd').textContent = '1 / 2';
+    $('ask').innerHTML = ROUNDS[0].ask;
+    $('retry').classList.remove('on');
+    $('msg').textContent = '小王把图重新铺开了。这次看准峰顶再点。';
+    draw();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  $('ask').innerHTML = ROUNDS[0].ask;
+  draw();
+})();
+</script>
+</body>
+</html>

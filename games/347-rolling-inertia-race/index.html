@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="滚体竞速">
+<meta name="ga:tagline" content="同样的坡、同样的半径，圆环最慢，圆盘居中，实心球最快——差别全在肚子里那点转动惯量。">
+<meta name="ga:category" content="puzzle">
+<title>滚体竞速 · 档案 347</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#101720;color:#e9f1f8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#1f3144,#101720 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8ea7be;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#546c85;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffd166;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a9bfd4}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c3d5e6;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #243a50;background:#0c131b;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
+.pick button{min-height:58px;border-radius:11px;border:1px solid #2c445c;background:#192636;color:#dbe7f3;font:800 15px/1.3 "PingFang SC",sans-serif;cursor:pointer}
+.pick button:active{transform:translateY(2px)}
+.pick button:disabled{opacity:.55}
+.pick button small{display:block;font-weight:500;font-size:10px;opacity:.65}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#141f2c;border:1px solid #2b445e;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6b86a2}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9cadc}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a7a8a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2b445e;background:#1a2b3d;color:#e9f1f8;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd166;border-color:#ffd166;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.347 / rolling-inertia-race</span>
+<main>
+  <h1>滚体竞速</h1>
+  <p class="rule">三个物体质量、半径相同，从同一条坡道同一高度由静止<b>纯滚动</b>滚下（不滑）。能量分给平动和转动：<b>v = √(2gh ÷ (1 + I/mr²))</b>，到达时间 <b>t = 2L ÷ v</b>（匀加速）。圆环 I = mr²，圆盘 I = ½mr²，实心球 I = ⅖mr²。坡长 L = 1.00 m，落差 h = 0.75 m，g = 9.8。看计时门的绿色时间窗，选一个滚下来刚好落在窗里的物体。三轮全中即过关；同一轮三次没中，重新装计时门。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 轮</span><span>时间窗 <b id="win">0.62 – 0.66</b> s</span><span>上次用时 <b id="last">—</b></span><span>机会 <b id="tr">3</b></span></div>
+  <div id="msg">先算三种物体的到达时间：v = √(2×9.8×0.75 ÷ (1 + I/mr²))，t = 2 ÷ v。哪个落在 0.62–0.66 秒里？</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <div class="pick" id="pick">
+    <button type="button" data-k="hoop">圆环<small>I = m r²</small></button>
+    <button type="button" data-k="disk">圆盘<small>I = ½ m r²</small></button>
+    <button type="button" data-k="sphere">实心球<small>I = ⅖ m r²</small></button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 347 · 异常已确认</div>
+    <h2>三轮，三个物体，都在窗里。</h2>
+    <p>0.64 秒、0.62 秒、0.74 秒。圆环最慢，实心球最快，圆盘夹在中间。你连秒表都没按，只是把 1 + I/mr² 代进去。</p>
+    <p>第三轮圆环滚到底的时候，计时门上跳了一下——它显示的不只是时间，还有一行小字：「转得越多，走得越慢。」</p>
+    <span class="frag">FRAG-347 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, G = 9.8, LL = 1.0, HH = 0.75, R = 15;
+  var AX = 62, AY = 62, BX = 292, BY = 322;            // 坡道起点 / 终点
+  var LENPX = Math.sqrt(Math.pow(BX - AX, 2) + Math.pow(BY - AY, 2));
+  var ANG = Math.atan2(BY - AY, BX - AX);
+  var SHAPES = {
+    hoop: { name: '圆环', beta: 1, col: '#8fd8ff' },
+    disk: { name: '圆盘', beta: 0.5, col: '#ffd166' },
+    sphere: { name: '实心球', beta: 0.4, col: '#ff9ecb' }
+  };
+  var ROUNDS = [{ lo: 0.625, hi: 0.668, ans: 'disk' }, { lo: 0.598, hi: 0.629, ans: 'sphere' }, { lo: 0.700, hi: 0.760, ans: 'hoop' }];
+  var rd = 0, tries = 3, phase = 'aim', run = null, attempt = 0, done = false, locked = false, results = [], flashBad = 0, flashGood = 0, rollRot = 0;
+  var msgEl = $('msg'), pickEl = $('pick'), last = 0, tt = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return ROUNDS[rd]; }
+  function timeOf(key) {
+    var b = SHAPES[key].beta;
+    var v = Math.sqrt(2 * G * HH / (1 + b));
+    return 2 * LL / v;
+  }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('win').textContent = cur().lo.toFixed(3) + ' – ' + cur().hi.toFixed(3);
+    $('tr').textContent = tries; $('last').textContent = results.length ? results[results.length - 1].toFixed(3) + ' s' : '—';
+  }
+  function loadRound(msg) {
+    phase = 'aim'; run = null; results = []; tries = 3; locked = false;
+    Array.prototype.forEach.call(pickEl.children, function (b) { b.disabled = false; });
+    refresh(); if (msg) say(msg);
+  }
+
+  function pick(key) {
+    if (phase !== 'aim' || locked || done) return;
+    var sh = SHAPES[key], t = timeOf(key), a = G * HH / (LL * (1 + sh.beta)) * 1.0;
+    phase = 'roll'; attempt = 0; rollRot = 0;
+    run = { key: key, beta: sh.beta, a: G * Math.sin(ANG) / (1 + sh.beta), t: 0, s: 0, mx: t };
+    Array.prototype.forEach.call(pickEl.children, function (b) { b.disabled = true; });
+    say('松手！' + sh.name + '（1 + I/mr² = ' + (1 + sh.beta).toFixed(1) + '）沿着坡滚下去了……');
+  }
+
+  function finishRoll() {
+    var key = run.key, t = timeOf(key);
+    results.push(t);
+    if (results.length > 3) results.shift();
+    var ok = t >= cur().lo && t <= cur().hi;
+    phase = 'aim'; run = null; refresh();
+    Array.prototype.forEach.call(pickEl.children, function (b) { b.disabled = false; });
+    if (ok) {
+      flashGood = 1;
+      say('进窗！' + SHAPES[key].name + '用时 ' + t.toFixed(3) + ' s（窗 ' + cur().lo.toFixed(3) + ' – ' + cur().hi.toFixed(3) + '）。');
+      if (rd >= ROUNDS.length - 1) { phase = 'done'; locked = true; done = true; finish(); return; }
+      locked = true;
+      setTimeout(function () { rd++; loadRound('第 ' + (rd + 1) + ' 轮：时间窗换成 ' + cur().lo.toFixed(3) + ' – ' + cur().hi.toFixed(3) + ' 秒。重新算 t = 2 ÷ √(14.7 ÷ (1 + I/mr²))。'); }, 1100);
+    } else {
+      tries--; refresh(); flashBad = 1;
+      var why = t < cur().lo ? '太快了' : '太慢了';
+      if (tries <= 0) {
+        locked = true;
+        say('没进窗：' + SHAPES[key].name + '用时 ' + t.toFixed(3) + ' s，' + why + '。三次机会用完了，计时门重新装，这一轮重来。', true);
+        setTimeout(function () { tries = 3; locked = false; refresh(); say('计时门装好了。窗 ' + cur().lo.toFixed(3) + ' – ' + cur().hi.toFixed(3) + ' s，慢慢算。'); }, 1300);
+      } else {
+        say('没进窗：' + SHAPES[key].name + '用时 ' + t.toFixed(3) + ' s，' + why + '（窗 ' + cur().lo.toFixed(3) + ' – ' + cur().hi.toFixed(3) + '）。还有 ' + tries + ' 次。', true);
+      }
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'roll' && run) {
+      run.t += dt;
+      run.s = Math.min(1, 0.5 * run.a * run.t * run.t / LL);
+      if (run.s >= 1) finishRoll();
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function drawShape(key, x, y, rot) {
+    var sh = SHAPES[key];
+    c.save(); c.translate(x, y); c.rotate(rot);
+    if (key === 'hoop') {
+      c.strokeStyle = sh.col; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R - 2.5, 0, 6.3); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(R - 3, 0); c.stroke();
+    } else if (key === 'disk') {
+      c.fillStyle = sh.col; c.beginPath(); c.arc(0, 0, R, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(120,80,10,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(R - 2, 0); c.stroke();
+      c.fillStyle = '#7a5a10'; c.beginPath(); c.arc(0, 0, 3, 0, 6.3); c.fill();
+    } else {
+      var g = c.createRadialGradient(-5, -5, 1, 0, 0, R);
+      g.addColorStop(0, '#ffe6f2'); g.addColorStop(.5, sh.col); g.addColorStop(1, '#a04a78');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(120,40,90,.6)'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, R * 0.5, 0, 1.4); c.stroke();
+      c.beginPath(); c.arc(0, 0, R * 0.5, Math.PI, Math.PI + 1.4); c.stroke();
+    }
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1a2a3c'); bg.addColorStop(1, '#0a1017');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // height marker
+    c.strokeStyle = 'rgba(255,209,102,.4)'; c.setLineDash([5, 4]); c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(34, AY); c.lineTo(34, BY); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,209,102,.8)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('h = 0.75 m', 8, (AY + BY) / 2);
+    // ramp
+    c.strokeStyle = '#3e5873'; c.lineWidth = 11; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(AX, AY); c.lineTo(BX, BY); c.stroke();
+    c.strokeStyle = '#7fa3c4'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(AX, AY); c.lineTo(BX, BY); c.stroke();
+    // ramp ticks
+    c.fillStyle = 'rgba(200,220,240,.5)'; c.font = '9px ui-monospace,Menlo,monospace';
+    for (var k = 0; k <= 4; k++) { var u = k / 4, px = AX + (BX - AX) * u, py = AY + (BY - AY) * u; c.beginPath(); c.arc(px, py, 2, 0, 6.3); c.fill(); }
+    // floor
+    c.fillStyle = '#131e2b'; c.fillRect(0, BY + 18, W, H - BY - 18);
+    c.fillStyle = '#2c445c'; c.fillRect(0, BY + 18, W, 3);
+    c.fillStyle = 'rgba(200,220,240,.6)'; c.fillText('L = 1.00 m', BX - 54, BY - 16);
+    // timer gate at the finish
+    var gl = cur();
+    c.strokeStyle = 'rgba(140,230,176,.5)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(BX, BY - 70); c.lineTo(BX, BY + 18); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#8fe6b0'; c.font = '700 11px ui-monospace,Menlo,monospace';
+    c.fillText('时间窗', BX - 46, BY - 76);
+    c.fillText(gl.lo.toFixed(3) + '–' + gl.hi.toFixed(3) + ' s', BX - 66, BY - 62);
+    // rolling shape
+    var s = run ? run.s : 0;
+    var cx = AX + (BX - AX) * s, cy = AY + (BY - AY) * s;
+    if (!run) {
+      cx = AX; cy = AY;
+    }
+    // normal offset so the shape sits on the ramp
+    var nx = Math.sin(ANG), ny = -Math.cos(ANG);
+    var px = cx + nx * (R + 4), py = cy + ny * (R + 4);
+    rollRot = run ? (run.s * LL / (R / 120)) : 0;
+    var key = run ? run.key : 'hoop';
+    if (run) {
+      // motion trail
+      for (var tr = 0; tr < 6; tr++) {
+        var ss = Math.max(0, run.s - tr * 0.035);
+        c.fillStyle = 'rgba(255,255,255,' + (0.14 - tr * 0.02) + ')';
+        c.beginPath(); c.arc(AX + (BX - AX) * ss + nx * (R + 4), AY + (BY - AY) * ss + ny * (R + 4), 3, 0, 6.3); c.fill();
+      }
+      drawShape(key, px, py, rollRot);
+    } else {
+      drawShape('hoop', px, py, 0);
+      c.globalAlpha = 0.35; drawShape('disk', px, py, 0); c.globalAlpha = 1;
+    }
+    // formula card
+    c.fillStyle = 'rgba(8,16,26,.76)'; c.fillRect(10, 10, 250, 46);
+    c.strokeStyle = 'rgba(110,150,190,.4)'; c.strokeRect(10, 10, 250, 46);
+    c.fillStyle = '#ffd166'; c.font = '11px ui-monospace,Menlo,monospace';
+    c.fillText('v = √(2gh ÷ (1 + I/mr²))   t = 2L ÷ v', 18, 28);
+    c.fillStyle = 'rgba(195,213,230,.75)';
+    c.fillText('2gh = 14.7   L = 1.00   v = √(14.7/(1+β))', 18, 45);
+    // live time
+    if (run) {
+      c.fillStyle = 'rgba(8,16,26,.8)'; c.fillRect(262, 10, 68, 34);
+      c.fillStyle = '#8fd8ff'; c.font = '700 13px ui-monospace,Menlo,monospace';
+      c.fillText(run.t.toFixed(3) + ' s', 270, 32);
+    }
+    if (results.length) {
+      c.fillStyle = 'rgba(195,213,230,.6)'; c.font = '10px ui-monospace,Menlo,monospace';
+      c.fillText('本轮记录：' + results.map(function (v) { return v.toFixed(3); }).join(' · ') + ' s', 14, H - 14);
+    }
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.24 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true;
+    Array.prototype.forEach.call(pickEl.children, function (b) { b.disabled = true; });
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-347') < 0) { a.push('FRAG-347'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  pickEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && !b.disabled) pick(b.getAttribute('data-k'));
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+  loadRound();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

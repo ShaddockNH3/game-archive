@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="大吃小链">
+<meta name="ga:tagline" content="只能吃挨着的、比自己小的数；吃一口，自己的数就翻一倍。">
+<meta name="ga:category" content="puzzle">
+<title>大吃小链 · 档案 736</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0f1f16;color:#e6f7ea;font-family:"Courier New",Courier,monospace;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(120,230,150,.2),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#86b896;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#76a886;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,420px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px;color:#7df0a8}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9cc7a8}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#16301f;border:1px solid #2a5537;border-radius:4px;padding:4px 11px;color:#b6dcc1}
+.tag b{color:#7df0a8}
+#row{display:flex;gap:6px;margin-bottom:8px}
+.dot{flex:1 1 0;aspect-ratio:0.78;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#0c2415;background:linear-gradient(165deg,#b8f7c9,#6fd393);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dot:active{transform:scale(.93)}
+.dot.me{background:linear-gradient(165deg,#ffe58a,#ffb020);color:#2b1c00;box-shadow:0 0 0 3px #fff6c9,inset 0 -3px 0 rgba(0,0,0,.2)}
+.dot.me::after{content:"我";position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;font-weight:400;letter-spacing:2px}
+.dot.gone{background:transparent!important;box-shadow:none;border:1px dashed #2a5537;cursor:default}
+.dot.gone:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#16301f;border:1px solid #2f6240;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#86b896;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:19px;color:#7df0a8}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#9cc7a8}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #3a7a4e;color:#c4f5d2;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #2f6240;background:#1d3f29;color:#e6f7ea;text-decoration:none;cursor:pointer}
+.acts button{background:#7df0a8;color:#0c2415;border-color:#7df0a8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.736 / BIG-EATS-SMALL</div>
+<main>
+<h1>大吃小链</h1>
+<p class="tip">九个数字排成一行，金色那颗是你。只能吃左右两边离你最近（空位不算）且数字比你小的那颗：吃一口，你的数字翻倍，并挪进它的位置。把其余八颗全吃光即通关；11 次出手内没吃光，或两边都比不过，就失败。</p>
+<div class="hud">
+  <span class="tag">已吃 <b id="hEat">0</b>/8</span>
+  <span class="tag">剩余出手 <b id="hTry">11</b></span>
+</div>
+<div id="row"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 736 · 异常已确认</div>
+    <h2>八颗都吃完了，排头还剩一颗比它大的</h2>
+    <p>你数着吃，出手十一次，一颗不多一颗不少。可最后那颗站在原地，数字比你的还大——它一直没动过，也没人吃过它。</p>
+    <span class="frag">FRAG-736 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var LEN=9, GOAL=8, TRIES=11;
+  var cells, me, eaten, tries, ended;
+  var rowEl=document.getElementById('row');
+  var hEat=document.getElementById('hEat');
+  var hTry=document.getElementById('hTry');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    cells=new Array(LEN).fill(0);
+    me=4;
+    var val=2;
+    cells[me]=val;
+    var li=me-1, ri=me+1, v=val, guard=0;
+    while((li>=0||ri<LEN) && guard++<20){
+      var pickLeft = (li>=0) && (ri>=LEN || Math.random()<0.5);
+      var next = 1+irand(Math.max(1,v-1));
+      if(pickLeft){ cells[li]=next; li--; }
+      else { cells[ri]=next; ri++; }
+      v*=2;
+    }
+    while(li>=0){ cells[li]=1; li--; }
+    while(ri<LEN){ cells[ri]=1; ri++; }
+    eaten=0; tries=TRIES; ended=false;
+    msg.textContent='先看左右两边，谁比你的数字小就吃谁。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<LEN;i++){
+      if(cells[i]<=0) h+='<div class="dot gone"></div>';
+      else h+='<div class="dot'+(i===me?' me':'')+'" data-i="'+i+'">'+cells[i]+'</div>';
+    }
+    rowEl.innerHTML=h;
+    hEat.textContent=eaten;
+    hTry.textContent=tries;
+  }
+  function take(i){
+    if(ended) return;
+    if(cells[i]<=0) return;
+    if(i!==near(-1) && i!==near(1)){ msg.textContent='只能吃左右两边离你最近的那颗。'; return; }
+    if(cells[i]>=cells[me]){
+      tries--;
+      msg.textContent='它（'+cells[i]+'）不比你小，吃不动，白费一次出手。';
+      paint();
+      if(tries<=0) fail('出手次数用完，还有数字没吃下。');
+      return;
+    }
+    var gain=cells[i];
+    cells[me]=cells[me]*2;
+    cells[i]=0;
+    me=i; eaten++; tries--;
+    msg.textContent='吃掉 '+gain+'，你变成 '+cells[me]+' 了。';
+    paint();
+    if(eaten>=GOAL){ finish(); return; }
+    if(tries<=0){ fail('出手次数用完，还有数字没吃下。'); return; }
+    checkStuck();
+  }
+  function near(dir){
+    for(var k=me+dir;k>=0&&k<LEN;k+=dir) if(cells[k]>0) return k;
+    return -1;
+  }
+  function checkStuck(){
+    var l=near(-1), r=near(1);
+    var lp = l<0 || cells[l]>=cells[me];
+    var rp = r<0 || cells[r]>=cells[me];
+    if(lp && rp) fail('两边都比你大，你被堵在中间了。');
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-736')=== -1){ arr.push('FRAG-736'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  rowEl.addEventListener('click', function(ev){
+    var d=ev.target.closest('.dot[data-i]');
+    if(d) take(Number(d.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='八颗都吃完了，排头还剩一颗比它大的';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

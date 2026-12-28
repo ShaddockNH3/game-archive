@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回声迷宫 · 档案 983</title>
+<meta name="ga:title" content="回声迷宫">
+<meta name="ga:tagline" content="石室里没有灯，你只能敲一下手杖听回音，数清楚四个方向各有几步才撞到墙。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:radial-gradient(520px 360px at 50% 0,#1b1a28,#08080e 74%);color:#dcd8ee;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c7597;text-decoration:none;z-index:30}
+.back:hover{color:#c7b8ff}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4c4763;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#f0ecff}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#9a94b8}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #2e2a45;border-radius:6px;background:#161426;font:10px/1.4 ui-monospace,Menlo,monospace;color:#847da6}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#c7b8ff}
+canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 8px;border:1px solid #2e2a45;border-radius:12px;background:#0b0a14}
+.echo{min-height:20px;font-size:12.5px;color:#c7b8ff;margin:0 0 8px;font-family:ui-monospace,Menlo,monospace}
+.msg{min-height:20px;font-size:12.5px;color:#9a94b8;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:0 auto 8px}
+.pad button{min-height:46px;border-radius:9px;border:1px solid #3a3560;background:#1c1930;color:#e8e3ff;font:700 16px/1 "PingFang SC",sans-serif;cursor:pointer}
+.pad button:disabled{opacity:.4;cursor:default}
+.pad .echoBtn{grid-column:1 / 4;background:#c7b8ff;border-color:#8a78c8;color:#150f28;font-size:14px;letter-spacing:.1em}
+.row button{width:100%;min-height:42px;border-radius:8px;border:1px dashed #3a3560;background:transparent;color:#9a94b8;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#161426;border:1px solid #3a3560;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7c7597}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f0ecff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9a94b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #6b54a0;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#c7b8ff;background:#1e1733}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f0ecff;background:#211c3a;border:1px solid #3a3560;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.983 / echo-maze</div>
+<main class="wrap">
+  <h1>回声迷宫</h1>
+  <p class="rule">6×6 的石室迷宫，你从左下角出发，★ 是左上角的出口。看不见的墙要靠走路或回声探明：按「回声」会告诉你上下左右各走几步会撞到墙。走法用方向键或下方按钮，最多 48 步、14 次回声。走进出口就出去了。</p>
+  <div class="hud"><span>步数<b id="hMove">0 / 36</b></span><span>回声<b id="hPing">14</b></span><span>位置<b id="hPos">5,0</b></span></div>
+  <canvas id="maze" width="336" height="336"></canvas>
+  <div class="echo" id="echo">回声：还没敲过手杖</div>
+  <p class="msg" id="msg">先按一下「回声」，听听四面各有几步。</p>
+  <div class="pad">
+    <button type="button" data-d="n" aria-label="向上">↑</button>
+    <button type="button" class="echoBtn" id="ping">敲手杖 · 回声</button>
+    <button type="button" data-d="w" aria-label="向左">←</button>
+    <button type="button" data-d="s" aria-label="向下">↓</button>
+    <button type="button" data-d="e" aria-label="向右">→</button>
+  </div>
+  <div class="row"><button id="again2" type="button">重走这座迷宫</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 983 · 异常已确认</div>
+    <h2 id="ctitle">走出去了</h2>
+    <p id="ctext">你数着回声摸到了出口。门后面不是外面，是另一间一模一样的石室，只是这一次，回声比你的脚步早到了半秒。</p>
+    <span class="frag" id="cfrag">FRAG-983 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var N=6, MAXMOVE=48, MAXPING=14, CS=56, DIRS={n:[-1,0],e:[0,1],s:[1,0],w:[0,-1]};
+  var wall, seen, pr=5, pc=0, moves=0, pings=MAXPING, dead=false, ac=null, trail=[];
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('maze'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function knock(at,f,vol,len){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.6,t+len);
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.006); gn.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+len+0.03);
+  }
+  function gen(){
+    wall={}; seen={};
+    for(var r=0;r<N;r++) for(var c=0;c<N;c++){ wall[r+','+c]={n:1,e:1,s:1,w:1}; seen[r+','+c]=false; }
+    var vis={}, stack=[[5,0]]; vis['5,0']=true;
+    while(stack.length){
+      var cur=stack[stack.length-1], r=cur[0], c=cur[1];
+      var nb=[];
+      for(var d in DIRS){
+        var nr=r+DIRS[d][0], nc=c+DIRS[d][1];
+        if(nr>=0&&nr<N&&nc>=0&&nc<N&&!vis[nr+','+nc]) nb.push([d,nr,nc]);
+      }
+      if(!nb.length){ stack.pop(); continue; }
+      var pick=nb[Math.floor(Math.random()*nb.length)];
+      var opp={n:'s',s:'n',e:'w',w:'e'}[pick[0]];
+      wall[r+','+c][pick[0]]=0; wall[pick[1]+','+pick[2]][opp]=0;
+      vis[pick[1]+','+pick[2]]=true; stack.push([pick[1],pick[2]]);
+    }
+    pr=5; pc=0; moves=0; pings=MAXPING; trail=[]; dead=false;
+    seen['5,0']=true;
+    paint(); hud();
+    $('echo').textContent='回声：还没敲过手杖';
+    $('msg').textContent='先按一下「回声」，听听四面各有几步。'; $('msg').className='msg';
+  }
+  function hud(){
+    $('hMove').textContent=moves+' / '+MAXMOVE;
+    $('hPing').textContent=String(pings);
+    $('hPos').textContent=pr+','+pc;
+  }
+  function X(c){ return 14+c*CS; }
+  function Y(r){ return 14+r*CS; }
+  function paint(){
+    g.fillStyle='#0b0a14'; g.fillRect(0,0,cv.width,cv.height);
+    for(var r=0;r<N;r++) for(var c=0;c<N;c++){
+      var k=r+','+c;
+      g.fillStyle=seen[k]?'#181530':'#0e0d1a';
+      g.fillRect(X(c),Y(r),CS,CS);
+    }
+    // 出口
+    g.fillStyle='rgba(199,184,255,.25)'; g.fillRect(X(0),Y(0),CS,CS);
+    g.fillStyle='#c7b8ff'; g.font='700 20px ui-monospace,Menlo,monospace'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText('★',X(0)+CS/2,Y(0)+CS/2+1);
+    // 走过的位置脚印
+    g.fillStyle='rgba(199,184,255,.28)'; g.font='10px ui-monospace,Menlo,monospace';
+    trail.forEach(function(t){ g.fillText('·',X(t[1])+CS/2,Y(t[0])+CS/2); });
+    // 已探明格子的墙
+    g.strokeStyle='#8f84c9'; g.lineWidth=2.4; g.lineCap='round';
+    for(var rr=0;rr<N;rr++) for(var cc=0;cc<N;cc++){
+      var key=rr+','+cc;
+      if(!seen[key]) continue;
+      var w=wall[key], x=X(cc), y=Y(rr);
+      g.beginPath();
+      if(w.n){ g.moveTo(x,y); g.lineTo(x+CS,y); }
+      if(w.s){ g.moveTo(x,y+CS); g.lineTo(x+CS,y+CS); }
+      if(w.w){ g.moveTo(x,y); g.lineTo(x,y+CS); }
+      if(w.e){ g.moveTo(x+CS,y); g.lineTo(x+CS,y+CS); }
+      g.stroke();
+    }
+    // 玩家
+    g.fillStyle='#ffd166'; g.beginPath(); g.arc(X(pc)+CS/2,Y(pr)+CS/2,9,0,Math.PI*2); g.fill();
+    g.strokeStyle='#fff3d6'; g.lineWidth=1.5; g.beginPath(); g.arc(X(pc)+CS/2,Y(pr)+CS/2,13,0,Math.PI*2); g.stroke();
+    g.textAlign='left'; g.textBaseline='alphabetic';
+  }
+  function ping(){
+    if(dead) return;
+    if(pings<=0){ $('msg').textContent='手杖敲不出回声了，剩下的路只能摸黑走。'; $('msg').className='msg bad'; return; }
+    pings--;
+    var out={};
+    for(var d in DIRS){
+      var r=pr, c=pc, cnt=0;
+      while(true){
+        if(wall[r+','+c][d]) break;
+        r+=DIRS[d][0]; c+=DIRS[d][1];
+        if(r<0||r>=N||c<0||c>=N) break;
+        cnt++;
+      }
+      out[d]=cnt;
+    }
+    $('echo').textContent='回声：上 '+out.n+' 步 · 右 '+out.e+' 步 · 下 '+out.s+' 步 · 左 '+out.w+' 步';
+    knock(0,300,0.16,0.35); knock(0.18+out.n*0.05,180,0.05,0.2);
+    hud();
+    $('msg').textContent='回声记下了。数清楚再迈步。'; $('msg').className='msg';
+  }
+  function move(d){
+    if(dead) return;
+    var key=pr+','+pc;
+    if(wall[key][d]){
+      knock(0,110,0.14,0.16);
+      $('msg').textContent='咚——撞墙了。这一步也记进了步数。'; $('msg').className='msg bad';
+    }else{
+      var nr=pr+DIRS[d][0], nc=pc+DIRS[d][1];
+      pr=nr; pc=nc; seen[nr+','+nc]=true;
+      trail.push([nr,nc]);
+      knock(0,240,0.07,0.08);
+      $('msg').textContent='走了一格。'; $('msg').className='msg';
+    }
+    moves++;
+    hud(); paint();
+    if(pr===0&&pc===0){
+      dead=true; knock(0,660,0.16,0.6); knock(0.18,880,0.16,0.6);
+      $('msg').textContent='找到出口了！'; $('msg').className='msg ok';
+      setTimeout(finish,700); return;
+    }
+    if(moves>=MAXMOVE){
+      dead=true; $('msg').textContent='步数用完了，石室的门在身后合上了。'; $('msg').className='msg bad';
+      setTimeout(fail,700);
+    }
+  }
+  function resetAll(){
+    ov.classList.remove('on');
+    setCard('ARCHIVE 983 · 异常已确认','走出去了','你数着回声摸到了出口。门后面不是外面，是另一间一模一样的石室，只是这一次，回声比你的脚步早到了半秒。','FRAG-983 · 已收入');
+    gen();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 983 · 迷失','石室合上了','48 步走完，出口还在某个角落。手杖敲在最后一面墙上，回声隔了很久才回来，像从更深的地方传上来。','FRAG-983 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-983')<0){ arr.push('FRAG-983'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 983 · 异常已确认','走出去了','你数着回声摸到了出口。门后面不是外面，是另一间一模一样的石室，只是这一次，回声比你的脚步早到了半秒。','FRAG-983 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.querySelectorAll('.pad button[data-d]').forEach(function(b){
+    b.addEventListener('click',function(){ move(b.dataset.d); });
+  });
+  window.addEventListener('keydown',function(e){
+    var map={ArrowUp:'n',ArrowRight:'e',ArrowDown:'s',ArrowLeft:'w'};
+    if(map[e.key]){ e.preventDefault(); move(map[e.key]); }
+  });
+  $('ping').addEventListener('click',ping);
+  $('again2').addEventListener('click',function(){ if(!dead) gen(); });
+  $('again').addEventListener('click',resetAll);
+
+  gen();
+})();
+</script>
+</body>
+</html>

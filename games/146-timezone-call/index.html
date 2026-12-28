@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="跨时区会议">
+<meta name="ga:tagline" content="北京 15:00 开会，纽约的同事得几点上线？">
+<meta name="ga:category" content="puzzle">
+<title>跨时区会议 · 档案 146</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(165deg,#0d2b33,#061216 78%);color:#e6f7fa;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5a8e99;text-decoration:none}
+.back:hover{color:#7fe0f0}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#3c6872}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.14em;color:#f0fcff}
+.sub{margin:0 auto 14px;max-width:412px;font-size:12.5px;line-height:1.85;color:#82b3bd}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#7eafb9}
+.hud span{flex:1;padding:8px 4px;border:1px solid #1f4a54;background:#0a2026;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:min(100%,404px);margin:0 auto;padding:16px 12px;border:1px solid #2b5f6b;border-radius:12px;background:linear-gradient(180deg,#0f3038,#081b20);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.city{text-align:center}
+.city .nm{font-size:14px;font-weight:700;letter-spacing:.1em;color:#f0fcff}
+.city .off{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;background:#123c46;color:#9fd8e4;font:11px/1 ui-monospace,Menlo,monospace}
+.city .tm{margin-top:10px;font:700 clamp(28px,8.4vw,40px)/1 ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.city.here .tm{color:#9fe4f0}
+.city.ask .tm{color:#ffd166}
+.city .cap{margin-top:6px;font-size:10px;letter-spacing:.18em;color:#7eafb9}
+.mid{font-size:12px;color:#7eafb9;letter-spacing:.08em;line-height:1.6;text-align:center}
+.mid b{display:block;font-size:20px;color:#ffd166}
+.ansrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;font-size:12px;color:#82b3bd}
+#typed{min-width:140px;padding:8px 12px;border:1px solid #2b5f6b;border-radius:6px;background:#081a1f;font:700 26px/1 ui-monospace,Menlo,monospace;color:#ffd166;text-align:center;min-height:46px}
+#typed.empty{font:400 12px/30px "PingFang SC",sans-serif;color:#5a8e99}
+#typed.bad{border-color:#c0504a;color:#ff9a86;animation:shake .3s linear}
+#typed.good{border-color:#6fbf8a;color:#a7f0cc}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,300px);margin:14px auto 0}
+.k{padding:12px 0;border:1px solid #1f4a54;border-radius:6px;background:linear-gradient(180deg,#12363f,#0a2026);color:#e6f7fa;font:600 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.k:active{transform:translateY(2px)}
+.k.ok{background:linear-gradient(180deg,#ffd777,#d9a12e);border-color:#d9a12e;color:#241703;font:700 14px/1 inherit;letter-spacing:.08em}
+.k.del{font-size:14px}
+.say{max-width:412px;margin:14px auto 0;min-height:46px;font-size:12.5px;line-height:1.8;color:#82b3bd}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #1f4a54;border-radius:3px;background:none;color:#5a8e99;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#0f2f37,#071a1f);border:1px solid #2b5f6b;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f0fcff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#93c0c9}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2b5f6b;border-radius:3px;background:#0c262d;color:#e6f7fa;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.146 / TIMEZONE-CALL</span>
+
+<main class="wrap">
+  <h1>跨时区会议</h1>
+  <p class="sub">已知 A 城市的当地时间，<em>换算出 B 城市此刻的当地时间</em>，用键盘输入四位 HHMM（如 02:30 按 0230）。城市后面的数字是它比 UTC 快几小时（负数是慢）。共 5 场会，错 3 次错过会议。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 5</b> 场</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>换算对 <b id="score">0</b></span>
+  </div>
+  <div class="route">
+    <div class="city here"><div class="nm" id="cityA">北京 <span class="off">UTC+8</span></div><div class="tm" id="tmA">15:00</div><div class="cap">当地此刻</div></div>
+    <div class="mid"><b>→</b>时差<b id="diffh">13 小时</b></div>
+    <div class="city ask"><div class="nm" id="cityB">纽约 <span class="off">UTC−5</span></div><div class="tm">? : ?</div><div class="cap">当地此刻</div></div>
+  </div>
+  <div class="ansrow"><span>B 城市当地时间是</span><div id="typed" class="empty">输入 HHMM</div></div>
+  <div class="pad" id="pad"></div>
+  <div class="say" id="say">先换成 UTC：A 当地时间 − A 的时区；再加 B 的时区。</div>
+  <button class="mini" id="againTop" type="button">换 一 场 会</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 146 · 异常已确认</div>
+    <h2 id="h2">五场跨时区会议，时间全换算对了。</h2>
+    <p id="msg">最后一场会接通时，对面的窗口里是白天，你这边是深夜。你们的摄像头同时亮着，照出两个不一样的时间。</p>
+    <p><em>「同一个时刻，」</em>对方说，「在你们那儿叫今天，在我们这儿叫昨天。时区只是给同一个瞬间，起了不同的名字。」</p>
+    <span class="frag" id="frag">FRAG-146 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再开一场</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CITIES = [['北京', 8], ['东京', 9], ['悉尼', 10], ['迪拜', 4], ['莫斯科', 3], ['巴黎', 1], ['伦敦', 0], ['纽约', -5], ['洛杉矶', -8], ['圣保罗', -3], ['开罗', 2], ['首尔', 9]];
+  var TOTAL = 5, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, cityA = null, cityB = null, aMin = 0, bMin = 0, expect = '', typed = '', lock = false, over = false, t1 = null, used = {};
+  var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(mins) { return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60); }
+  function offText(o) { return 'UTC' + (o >= 0 ? '+' : '−') + Math.abs(o); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawTyped() {
+    var el = $('typed');
+    if (typed === '') { el.className = 'empty'; el.textContent = '输入 HHMM'; }
+    else if (typed.length <= 2) { el.className = ''; el.textContent = typed + ' : '; }
+    else { el.className = ''; el.textContent = typed.slice(0, 2) + ':' + typed.slice(2); }
+  }
+  function nextCall() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var ia, ib, tries = 0, key;
+    do {
+      ia = rnd(0, CITIES.length - 1); ib = rnd(0, CITIES.length - 1);
+      key = ia + '-' + ib; tries++;
+    } while ((ia === ib || used[key] || (CITIES[ia][1] === CITIES[ib][1])) && tries < 80);
+    used[key] = 1;
+    cityA = CITIES[ia]; cityB = CITIES[ib];
+    var h = rnd(8, 20), m = rnd(0, 3) * 15;
+    aMin = h * 60 + m;
+    var utc = aMin - cityA[1] * 60;
+    bMin = ((utc + cityB[1] * 60) % 1440 + 1440) % 1440;
+    expect = pad2(Math.floor(bMin / 60)) + pad2(bMin % 60);
+    $('cityA').innerHTML = cityA[0] + ' <span class="off">' + offText(cityA[1]) + '</span>';
+    $('cityB').innerHTML = cityB[0] + ' <span class="off">' + offText(cityB[1]) + '</span>';
+    $('tmA').textContent = hm(aMin);
+    var dh = cityA[1] - cityB[1];
+    $('diffh').textContent = Math.abs(dh) + ' 小时' + (dh > 0 ? '（B 比 A 晚）' : dh < 0 ? '（B 比 A 早）' : '（同时）');
+    typed = ''; lock = false;
+    drawTyped(); drawHud();
+    $('say').innerHTML = cityA[0] + '是 <em>' + hm(aMin) + '</em>，' + cityB[0] + '的钟该指到哪儿？';
+  }
+  function press(k) {
+    if (lock || over) return;
+    if (k === 'del') { typed = typed.slice(0, -1); drawTyped(); return; }
+    if (k === 'ok') { submit(); return; }
+    if (typed.length >= 4) return;
+    typed += k;
+    drawTyped();
+  }
+  function submit() {
+    if (typed.length !== 4) { $('say').innerHTML = '要输满四位：两位数的小时 + 两位数的分钟。'; return; }
+    if (typed === expect) {
+      lock = true; score++;
+      $('typed').className = 'good';
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      var dh = cityA[1] - cityB[1];
+      $('say').innerHTML = '对：' + cityB[0] + '当地是 <em>' + hm(bMin) + '</em>。' + cityB[0] + '比' + cityA[0] + (dh > 0 ? '晚 ' : dh < 0 ? '早 ' : '不早不晚，差 ') + (dh !== 0 ? Math.abs(dh) + ' 小时' : '0 小时') + '。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextCall(); }, 900);
+    } else {
+      hearts--;
+      $('typed').classList.remove('empty'); $('typed').className = 'bad';
+      beep(150, 0.13, 'square', 0.035);
+      var dh2 = cityA[1] - cityB[1];
+      $('say').innerHTML = '不对。' + cityB[0] + (dh2 > 0 ? '比' + cityA[0] + '晚 ' + dh2 + ' 小时，要从 A 的时间往回减 ' + dh2 + ' 小时。' : dh2 < 0 ? '比' + cityA[0] + '早 ' + (-dh2) + ' 小时，要在 A 的时间上加 ' + (-dh2) + ' 小时。' : '和 ' + cityA[0] + '同一时区，时间一样。') + '跨过 0 点记得绕回 24 小时。';
+      typed = ''; drawHud();
+      setTimeout(function () { if (!lock && !over) drawTyped(); }, 360);
+      if (hearts <= 0) lose();
+    }
+  }
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'k' + (k === 'ok' ? ' ok' : '') + (k === 'del' ? ' del' : '');
+    b.textContent = k === 'del' ? '← 退格' : k === 'ok' ? '确 定' : k;
+    b.addEventListener('click', function () { press(k); });
+    $('pad').appendChild(b);
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-146') < 0) { arr.push('FRAG-146'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 146 · 错过会议';
+    $('h2').textContent = '换算错三次，对面已经下线了。';
+    $('msg').textContent = '这一场：' + cityA[0] + ' ' + hm(aMin) + ' 时，' + cityB[0] + '（' + offText(cityB[1]) + '）当地是 ' + hm(bMin) + '。两地的时区差是 ' + Math.abs(cityA[1] - cityB[1]) + ' 小时。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextCall();
+})();
+</script>
+</body>
+</html>

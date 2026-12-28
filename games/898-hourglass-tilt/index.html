@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="沙漏：把沙分平">
+<meta name="ga:tagline" content="两只玻璃球里的沙永远差那么一点，像在等你先眨眼。">
+<meta name="ga:category" content="puzzle">
+<title>沙漏：把沙分平 · 档案 898</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0f1b1c;background-image:radial-gradient(circle at 50% 30%,#1d3634 0,#091112 75%);color:#d9efe6;font-family:"Georgia","PingFang SC",serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffd98a;text-decoration:none;background:rgba(8,18,18,.75);border:1px solid #3d6a5e;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7fb8a6;font-family:ui-monospace,monospace;background:rgba(8,18,18,.75);border:1px solid #3d6a5e;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:58px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.1em;color:#ffd98a}
+.desc{font-size:12.5px;line-height:1.75;color:#9dc4b7;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#9dc4b7}
+.hud b{color:#ffd98a}
+.stage{background:#0b1616;border:1px solid #2f544b;border-radius:16px;padding:6px;box-shadow:0 0 30px rgba(80,160,130,.12) inset}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;cursor:ew-resize;border-radius:12px}
+.row{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:4px;border:1px solid #ffd98a;background:transparent;color:#ffd98a;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffb86b;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#122322;color:#d9efe6;border:1px solid #3d6a5e;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffd98a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#9dc4b7;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffd98a;color:#122322;padding:4px 10px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#d9efe6;border:1px solid #3d6a5e;border-radius:4px;padding:8px 12px}
+.acts button{background:#ffd98a;color:#122322;border-color:#ffd98a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.898 / hourglass-tilt</span>
+<main>
+<h1>沙漏：把沙分平</h1>
+<p class="desc">按住画面左半边，沙就往左流；按住右半边，沙就往右流；松手就停。把左右两边的沙量差控制在 ±3 以内并保持 2.5 秒就过关。沙全流光到一边会卡死。限时 35 秒。</p>
+<div class="hud"><span>左 <b id="lf">50</b> : <b id="rt">50</b> 右</span><span>差 <b id="df">0.0</b></span><span>保持 <b id="hd">0.0</b>/2.5s</span></div>
+<div class="stage"><canvas id="cv" width="340" height="330"></canvas></div>
+<div class="row"><button id="re">重新装沙</button></div>
+<div class="msg" id="msg">按住左边或右边来倾斜沙漏。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 898 · 异常已确认</div>
+<h2>沙分平了，却还在流</h2>
+<p>两边一样高，沙面一动不动。可你盯着看久了，会发现它们正一起往下沉——像整只沙漏，正被谁慢慢倒过来。</p>
+<span class="frag">FRAG-898 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=330;
+var lfEl=document.getElementById('lf'),rtEl=document.getElementById('rt'),dfEl=document.getElementById('df'),hdEl=document.getElementById('hd'),msgEl=document.getElementById('msg');
+var TOTAL=100,GOAL=35,HOLD=2.5,TOL=3,FLOW=30;
+var L,tilt,targetTilt,hold,left,state,started,down,gustT,gust,last,flowAnim;
+function reset(){
+  L=50;tilt=0;targetTilt=0;hold=0;left=GOAL;state='play';started=false;down=false;gustT=0;gust=0;flowAnim=0;
+  msgEl.textContent='按住左边或右边来倾斜沙漏。';upd();
+}
+function upd(){
+  lfEl.textContent=L.toFixed(1);rtEl.textContent=(TOTAL-L).toFixed(1);
+  dfEl.textContent=Math.abs(L-50).toFixed(1);hdEl.textContent=hold.toFixed(1);
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setT(e){
+  var p=ptr(e);
+  targetTilt=Math.max(-1,Math.min(1,(p.x-170)/110));
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  down=true;started=true;setT(e);
+});
+cv.addEventListener('pointermove',function(e){
+  if(!down||state!=='play')return;e.preventDefault();setT(e);
+});
+function off(){down=false;targetTilt=0;}
+cv.addEventListener('pointerup',off);cv.addEventListener('pointercancel',off);
+cv.addEventListener('pointerleave',function(){if(down){down=false;targetTilt=0;}});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-898')<0)a.push('FRAG-898');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function bulb(cx,fill,col,flip){
+  var cy=160,rx=92,ry=104;
+  g.save();
+  g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,6.3);
+  g.fillStyle='rgba(160,220,200,.06)';g.fill();
+  g.save();g.clip();
+  // sand fills bottom portion
+  var top=cy+ry-fill*2*ry;
+  var sg=g.createLinearGradient(0,top,0,cy+ry);
+  sg.addColorStop(0,'#ffd98a');sg.addColorStop(1,'#c98a35');
+  g.fillStyle=sg;
+  g.beginPath();
+  g.moveTo(cx-rx,cy+ry);g.lineTo(cx-rx,top);
+  for(var x=-rx;x<=rx;x+=8){
+    var wav=Math.sin((x+flowAnim*40)*0.05)*flowAnim*2.5;
+    g.lineTo(cx+x,top+wav);
+  }
+  g.lineTo(cx+rx,cy+ry);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.14)';g.fillRect(cx-rx,top,rx*2,4);
+  g.restore();
+  g.strokeStyle='rgba(180,235,215,.55)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,6.3);g.stroke();
+  // glass highlight
+  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=5;g.lineCap='round';
+  g.beginPath();g.ellipse(cx,cy,rx-14,ry-16,0,Math.PI*1.08,Math.PI*1.35);g.stroke();
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='play'){
+    tilt+=(targetTilt-tilt)*Math.min(1,dt*10);
+    // periodic gust
+    gustT-=dt;
+    if(gustT<=0){gustT=3.2+Math.random()*1.6;gust=(Math.random()*2-1)*0.45;}
+    var tt=tilt+(started?gust:0);
+    var flow=(tt>0.06?-1:tt<-0.06?1:0)*Math.min(1,Math.abs(tt))*FLOW;
+    L+=flow*dt;
+    flowAnim=Math.min(1,Math.abs(flow)/20);
+    if(L<0)L=0;if(L>TOTAL)L=TOTAL;
+    if(L<=0.01||L>=TOTAL-0.01){state='lose';msgEl.textContent=L<=0?'沙全流光到右边，玻璃颈堵死了。点「重新装沙」再来。':'沙全流光到左边，玻璃颈堵死了。点「重新装沙」再来。';}
+    var diff=Math.abs(L-50);
+    if(diff<=TOL){hold+=dt;if(hold>=HOLD){msgEl.textContent='分平了！';finish();}}
+    else hold=Math.max(0,hold-dt*1.5);
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，沙还没分平。点「重新装沙」再来。';}}
+    upd();
+  }
+  g.clearRect(0,0,W,H);
+  var bg=g.createRadialGradient(170,150,10,170,150,260);bg.addColorStop(0,'#1d3634');bg.addColorStop(1,'#081112');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // frame
+  g.save();g.translate(170,160);g.rotate(tilt*0.09+gust*0.04);g.translate(-170,-160);
+  // connector
+  g.fillStyle='rgba(180,235,215,.25)';
+  g.beginPath();g.moveTo(170-22,160);g.lineTo(170+22,160);g.lineTo(170+5,160);g.lineTo(170-5,160);g.closePath();
+  g.fillRect(162,150,16,22);
+  g.strokeStyle='rgba(180,235,215,.45)';g.lineWidth=2;g.strokeRect(162,150,16,22);
+  bulb(74, L/TOTAL, '#ffd98a', false);
+  bulb(266, (TOTAL-L)/TOTAL, '#ffd98a', true);
+  // flowing grains at neck
+  if(flowAnim>0.02&&state==='play'){
+    for(var i=0;i<5;i++){
+      var u=((now/260+i*0.2)%1);
+      var dir=L<50?1:-1;
+      var gx=170+dir*(6+u*26),gy=160+(i-2)*2.4+Math.sin(u*6+i)*4;
+      g.beginPath();g.arc(gx,gy,2,0,6.3);g.fillStyle='rgba(255,217,138,'+(1-u)+')';g.fill();
+    }
+  }
+  // center target brackets
+  g.strokeStyle='rgba(255,217,138,.4)';g.lineWidth=1.5;g.setLineDash([5,6]);
+  g.beginPath();g.moveTo(170,34);g.lineTo(170,290);g.stroke();g.setLineDash([]);
+  g.restore();
+  // numbers on bulbs
+  g.fillStyle='rgba(255,217,138,.85)';g.font='13px ui-monospace,monospace';g.textAlign='center';
+  g.fillText(L.toFixed(1),74,318);g.fillText((TOTAL-L).toFixed(1),266,318);
+  if(state==='play'&&started&&left<8){g.fillStyle='rgba(255,120,80,'+(0.05+0.05*Math.sin(now/130))+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

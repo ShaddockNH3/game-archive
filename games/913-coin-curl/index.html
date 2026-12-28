@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹硬币：四枚进框">
+<meta name="ga:tagline" content="计分框是你用粉笔画的，可每次硬币停下，框线都比刚才更靠边。">
+<meta name="ga:category" content="classic">
+<title>弹硬币：四枚进框 · 档案 913</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#2f4a3a;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 40px);color:#f3ead2;font-family:"Georgia","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#e8d9a8;text-decoration:none;background:#243a2d;border:1px solid #55735f;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#9bb5a2;font-family:ui-monospace,monospace;background:#243a2d;border:1px solid #55735f;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.06em;color:#f5d98a}
+.desc{font-size:12.5px;line-height:1.75;color:#c3d2c2;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#c3d2c2}
+.hud b{color:#f5d98a}
+.desk{background:#243a2d;border:1px solid #55735f;border-radius:8px;padding:5px;box-shadow:0 6px 0 #16261c}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:4px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:4px;border:1px solid #f5d98a;background:transparent;color:#f5d98a;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#f5d98a;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#243a2d;color:#f3ead2;border:1px solid #55735f;border-radius:8px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#f5d98a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c3d2c2;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#f5d98a;color:#243a2d;padding:4px 9px;border-radius:3px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f3ead2;border:1px solid #55735f;border-radius:4px;padding:8px 12px}
+.acts button{background:#f5d98a;color:#243a2d;border-color:#f5d98a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.913 / coin-curl</span>
+<main>
+<h1>弹硬币：四枚进框</h1>
+<p class="desc">按住硬币往后拉，松手在桌面上弹出去。硬币会滑行、撞到橡皮会反弹。滑进远处的计分框：内圈 10 分，外圈 5 分。一共 4 枚硬币，累计满 20 分过关。</p>
+<div class="hud"><span>得分 <b id="sc">0</b> / 20</span><span>第 <b id="cn">1</b> / 4 枚</span></div>
+<div class="desk"><canvas id="cv" width="340" height="320"></canvas></div>
+<div class="row"><button id="re">重新摆币</button></div>
+<div class="msg" id="msg">按住硬币往后拉，松手弹出。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 913 · 异常已确认</div>
+<h2>四枚都停进框，粉笔框却只框住了三枚</h2>
+<p>你把第四枚拨回框里。手一松，它又慢慢滑了出去，停在框线外一毫米——框线也跟着挪了一毫米。</p>
+<span class="frag">FRAG-913 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=320;
+var scEl=document.getElementById('sc'),cnEl=document.getElementById('cn'),msgEl=document.getElementById('msg');
+var COINS=4,NEED=20,SX=64,SY=160,CR=12;
+var BOX={x:232,y:78,w:88,h:164},INNER={x:250,y:106,w:52,h:108};
+var coin,used,score,state,drag,last,floats,flash;
+function reset(){
+  used=0;score=0;state='aim';drag=null;floats=[];flash=0;
+  coin={x:SX,y:SY,vx:0,vy:0,rot:0};
+  msgEl.textContent='按住硬币往后拉，松手弹出。';upd();
+}
+function upd(){scEl.textContent=score;cnEl.textContent=Math.min(COINS,used+1);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function release(){
+  if(!drag||state!=='aim')return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y;drag=null;
+  var raw=Math.hypot(dx,dy);
+  if(raw<10){msgEl.textContent='再往后拉一点。';return;}
+  var len=Math.min(raw,130);
+  coin.vx=dx/raw*len*14.5;coin.vy=dy/raw*len*14.5;
+  state='slide';msgEl.textContent='';used++;upd();
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-913')<0)a.push('FRAG-913');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function settle(){
+  var c=coin,pts=0;
+  if(c.x>=BOX.x&&c.x<=BOX.x+BOX.w&&c.y>=BOX.y&&c.y<=BOX.y+BOX.h){
+    pts=(c.x>=INNER.x&&c.x<=INNER.x+INNER.w&&c.y>=INNER.y&&c.y<=INNER.y+INNER.h)?10:5;
+  }
+  score+=pts;floats.push({x:c.x,y:c.y,t:0,txt:pts>0?'+'+pts:'0',col:pts===10?'#f5d98a':pts===5?'#a8d5ba':'#e07a5f'});
+  if(pts===10)flash=1;
+  if(score>=NEED){upd();msgEl.textContent='得分够了！';setTimeout(finish,400);state='done';return;}
+  if(used>=COINS){state='lose';msgEl.textContent='4 枚硬币只拿到 '+score+' 分，需要 '+NEED+' 分。点「重新摆币」再来。';upd();return;}
+  coin={x:SX,y:SY,vx:0,vy:0,rot:0};state='aim';upd();
+  msgEl.textContent=pts>0?('得 '+pts+' 分，下一枚。'):'没进框，下一枚。';
+}
+function loop(now){
+  var dt=Math.min(.032,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='slide'){
+    var steps=4,sdt=dt/steps;
+    for(var s=0;s<steps&&state==='slide';s++){
+      var c=coin;
+      var sp=Math.hypot(c.vx,c.vy);
+      var fr=Math.pow(.32,sdt);
+      c.vx*=fr;c.vy*=fr;
+      c.x+=c.vx*sdt;c.y+=c.vy*sdt;c.rot+=sp*sdt*0.12;
+      // walls
+      if(c.x<CR+8){c.x=CR+8;c.vx=Math.abs(c.vx)*.55;}
+      if(c.x>W-CR-8){c.x=W-CR-8;c.vx=-Math.abs(c.vx)*.55;}
+      if(c.y<CR+8){c.y=CR+8;c.vy=Math.abs(c.vy)*.55;}
+      if(c.y>H-CR-8){c.y=H-CR-8;c.vy=-Math.abs(c.vy)*.55;}
+      // eraser obstacles
+      var obs=[{x:150,y:74,w:44,h:20},{x:150,y:226,w:44,h:20},{x:112,y:150,w:26,h:26}];
+      for(var o=0;o<obs.length;o++){
+        var b=obs[o];
+        var nx=Math.max(b.x,Math.min(c.x,b.x+b.w)),ny=Math.max(b.y,Math.min(c.y,b.y+b.h));
+        var ddx=c.x-nx,ddy=c.y-ny,dd=Math.hypot(ddx,ddy);
+        if(dd<CR&&dd>0.001){
+          var ux=ddx/dd,uy=ddy/dd;c.x=nx+ux*CR;c.y=ny+uy*CR;
+          var vn=c.vx*ux+c.vy*uy;if(vn<0){c.vx-=1.6*vn*ux;c.vy-=1.6*vn*uy;c.vx*=.72;c.vy*=.72;}
+        }else if(dd<=0.001){
+          // inside box: push out to nearest side
+          var l=c.x-b.x,r=b.x+b.w-c.x,t=c.y-b.y,bo=b.y+b.h-c.y;
+          var m=Math.min(l,r,t,bo);
+          if(m===l){c.x=b.x-CR;c.vx=-Math.abs(c.vx)*.6;}else if(m===r){c.x=b.x+b.w+CR;c.vx=Math.abs(c.vx)*.6;}
+          else if(m===t){c.y=b.y-CR;c.vy=-Math.abs(c.vy)*.6;}else{c.y=b.y+b.h+CR;c.vy=Math.abs(c.vy)*.6;}
+        }
+      }
+      if(Math.hypot(c.vx,c.vy)<7){settle();break;}
+    }
+    if(state==='slide'&&Math.hypot(coin.vx,coin.vy)<7){settle();}
+  }
+  if(flash>0)flash=Math.max(0,flash-dt*2);
+  for(var f=floats.length-1;f>=0;f--){floats[f].t+=dt;if(floats[f].t>1)floats.splice(f,1);}
+  // draw
+  g.clearRect(0,0,W,H);
+  // felt desk
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3f6a52');bg.addColorStop(1,'#2a4a39');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
+  for(var y=0;y<H;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  // chalk scoring box
+  g.strokeStyle='rgba(255,248,225,.85)';g.lineWidth=3;g.setLineDash([9,5]);
+  g.strokeRect(BOX.x,BOX.y,BOX.w,BOX.h);g.setLineDash([]);
+  g.strokeStyle='rgba(245,217,138,.95)';g.lineWidth=2.5;
+  g.strokeRect(INNER.x,INNER.y,INNER.w,INNER.h);
+  g.fillStyle='rgba(245,217,138,.10)';g.fillRect(INNER.x,INNER.y,INNER.w,INNER.h);
+  g.fillStyle='rgba(255,248,225,.75)';g.font='bold 13px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('5分',BOX.x+BOX.w/2,BOX.y-10);
+  g.fillStyle='rgba(245,217,138,.95)';g.fillText('10分',INNER.x+INNER.w/2,INNER.y-8);
+  // erasers
+  function eraser(x,y,w,h,col,col2){
+    g.fillStyle='#1d2a22';g.fillRect(x+3,y+4,w,h);
+    g.fillStyle=col;g.fillRect(x,y,w,h);
+    g.fillStyle=col2;g.fillRect(x,y,w,h*0.38);
+    g.strokeStyle='#1d2a22';g.lineWidth=1.5;g.strokeRect(x,y,w,h);
+  }
+  eraser(150,74,44,22,'#4f7fb0','#7aa7d6');
+  eraser(150,226,44,22,'#c45a5a','#e08a8a');
+  eraser(112,150,28,28,'#e0b04f','#f5d98a');
+  g.fillStyle='rgba(255,255,255,.4)';g.font='10px ui-monospace,monospace';g.fillText('橡皮',126,168);
+  // start zone
+  g.beginPath();g.arc(SX,SY,24,0,6.3);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.setLineDash([4,5]);g.stroke();g.setLineDash([]);
+  // coin
+  if(state==='aim'||state==='slide'||state==='done'){
+    var c2=coin;
+    g.save();g.translate(c2.x,c2.y);g.rotate(c2.rot);
+    g.beginPath();g.arc(0,0,CR,0,6.3);
+    var cg=g.createRadialGradient(-4,-4,1,0,0,CR);cg.addColorStop(0,'#fff3c4');cg.addColorStop(.6,'#e0b04f');cg.addColorStop(1,'#9a6d1c');
+    g.fillStyle=cg;g.fill();g.strokeStyle='#6b4a12';g.lineWidth=2;g.stroke();
+    g.strokeStyle='rgba(107,74,18,.55)';g.lineWidth=1.2;g.beginPath();g.arc(0,0,CR-4,0,6.3);g.stroke();
+    g.fillStyle='rgba(107,74,18,.75)';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';g.fillText('1',0,4);
+    g.restore();
+  }
+  if(state==='aim'&&drag){
+    var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+    if(len>2){
+      var pl=Math.min(len,130);
+      g.strokeStyle='rgba(245,217,138,.9)';g.lineWidth=3;g.setLineDash([6,5]);
+      g.beginPath();g.moveTo(coin.x,coin.y);g.lineTo(coin.x+dx/len*pl,coin.y+dy/len*pl);g.stroke();g.setLineDash([]);
+      g.beginPath();g.arc(coin.x+dx/len*pl,coin.y+dy/len*pl,5,0,6.3);g.fillStyle='#f5d98a';g.fill();
+    }
+  }
+  for(var f2=0;f2<floats.length;f2++){var fl=floats[f2];g.globalAlpha=1-fl.t;g.fillStyle=fl.col;g.font='bold 18px ui-monospace,monospace';g.textAlign='center';g.fillText(fl.txt,fl.x,fl.y-20-fl.t*26);g.globalAlpha=1;}
+  if(flash>0){g.fillStyle='rgba(245,217,138,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  // remaining coin icons
+  for(var k=0;k<COINS;k++){g.beginPath();g.arc(W-16-k*16,16,5,0,6.3);g.fillStyle=k<COINS-Math.min(used,COINS)?'#e0b04f':'rgba(255,255,255,.14)';g.fill();}
+  g.fillStyle='rgba(255,255,255,.5)';g.font='11px ui-monospace,monospace';g.textAlign='left';g.fillText('← 往后拉再松手',10,20);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

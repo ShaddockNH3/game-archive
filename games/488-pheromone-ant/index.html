@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蚂蚁信息素 · 档案 488</title>
+<meta name="ga:title" content="蚂蚁信息素">
+<meta name="ga:tagline" content="看不见路，只能用触角闻出四个方向的数字，数字越小越接近糖">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#18130c;color:#f5e9d2;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#b39a72;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#6c5c42;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.16em;color:#ffcf6e}
+.sub{font-size:12.5px;color:#b9a585;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffcf6e;margin:0 0 12px}
+.cross{display:grid;grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,70px);gap:6px;justify-content:center;margin:0 auto;width:min(100%,300px)}
+.nb{border-radius:10px;border:1px solid #4a3a24;background:#2a1f12;color:#f5e9d2;font:700 20px/1 ui-monospace,Menlo,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:3px}
+.nb small{font-size:10px;font-weight:400;color:#a58d69}
+.nb.wall{background:#1a140c;color:#6e5c44;border-color:#2c2113}
+.nb.best{border-color:#ffcf6e;box-shadow:0 0 10px rgba(255,207,110,.35)}
+.me{border-radius:10px;background:#ffcf6e;color:#2a1c08;display:flex;align-items:center;justify-content:center;font:700 15px/1 system-ui,sans-serif}
+.blank{visibility:hidden}
+.msg{min-height:22px;margin-top:14px;font-size:12px;color:#a8906c}
+.overlay{position:fixed;inset:0;background:rgba(10,8,4,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#241a0e;border:1px solid #4a3a24;border-radius:12px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffcf6e}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c4b091}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#a8e08a;border:1px solid #476b38;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2c18;color:#f5e9d2}
+.acts button{background:#ffcf6e;color:#241a0e;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.488 / pheromone-ant</span>
+<h1>蚂蚁信息素</h1>
+<p class="sub">你在一个看不见的迷宫里，糖在东南角。每走一格，触角只能闻出上下左右四个方向那一格的信息素数字：数字越小，离糖越近；写着「墙」的走不过去。点方向或按方向键移动，26 步内找到糖。</p>
+<div class="hud" id="hud"></div>
+<div class="cross">
+  <div class="blank"></div><div class="nb" id="n0"></div><div class="blank"></div>
+  <div class="nb" id="n3"></div><div class="me">蚁</div><div class="nb" id="n1"></div>
+  <div class="blank"></div><div class="nb" id="n2"></div><div class="blank"></div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 488 · 异常已确认</div>
+    <h2>糖纸里包着一只更小的蚂蚁</h2>
+    <p>它抬起头，用触角碰了碰你的触角。那一瞬间你闻到的数字，和你自己的一模一样。</p>
+    <span class="frag">FRAG-488 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,LIMIT=26,KEY='gameArchiveFrag',FRAG='FRAG-488';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1],AR=['↑','→','↓','←'];
+  var open=[],dist=[],pr=1,pc=1,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var r,c,i,opt,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    dist=[];for(r=0;r<N;r++){dist.push([]);for(c=0;c<N;c++)dist[r].push(-1);}
+    var q=[[N-2,N-2]],head=0;dist[N-2][N-2]=0;
+    while(head<q.length){
+      var a=q[head++];
+      for(i=0;i<4;i++){
+        var br=a[0]+DR[i],bc=a[1]+DC[i];
+        if(br<0||bc<0||br>=N||bc>=N||!open[br][bc]||dist[br][bc]>=0)continue;
+        dist[br][bc]=dist[a[0]][a[1]]+1;q.push([br,bc]);
+      }
+    }
+    pr=1;pc=1;mv=0;ended=false;
+  }
+  function paint(){
+    var minv=1e9,d,vals=[];
+    for(d=0;d<4;d++){
+      var nr=pr+DR[d],nc=pc+DC[d],el=document.getElementById('n'+d);
+      if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){el.className='nb wall';el.innerHTML='<span>墙</span><small>'+AR[d]+'</small>';vals.push(null);}
+      else{vals.push(dist[nr][nc]);if(dist[nr][nc]<minv)minv=dist[nr][nc];}
+    }
+    for(d=0;d<4;d++){
+      var e2=document.getElementById('n'+d);
+      if(vals[d]!==null&&e2.className.indexOf('wall')<0){
+        e2.className='nb'+(vals[d]===minv?' best':'');
+        e2.innerHTML='<span>'+vals[d]+'</span><small>'+AR[d]+'</small>';
+      }
+    }
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　数字 = 离糖还有几步';
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){say('触角碰到一面冷的墙。这一步不算。');return;}
+    pr=nr;pc=nc;mv++;
+    if(pr===N-2&&pc===N-2){ended=true;paint();say('闻到糖了。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('信息素被风吹散了，你迷了路。点「再来一次」重来。');return;}
+    say('信息素的味道变了。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  for(var d=0;d<4;d++)document.getElementById('n'+d).addEventListener('click',function(){step(+this.id.slice(1))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('优先走数字最小的那一格。走错会白白浪费步数。');
+})();
+</script>
+</body>
+</html>

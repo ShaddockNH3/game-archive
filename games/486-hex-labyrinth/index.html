@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蜂巢迷宫 · 档案 486</title>
+<meta name="ga:title" content="蜂巢迷宫">
+<meta name="ga:tagline" content="三十七间六边形的巢室，蜂蜡墙每一面都刚好挡在你伸手的方向">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0d0a1f;color:#f1e8ff;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#9b8fd6;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5a4f9a;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.16em;color:#ffd166}
+.sub{font-size:13px;color:#a79cde;margin:0 auto 10px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 8px}
+canvas{width:100%;max-width:350px;display:block;margin:0 auto;background:#0d0a1f;border-radius:16px;touch-action:manipulation}
+.msg{min-height:22px;margin-top:8px;font-size:12px;color:#9b8fd6}
+.overlay{position:fixed;inset:0;background:rgba(4,3,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#181335;border:1px solid #3f3480;border-radius:16px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b3a8e6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8cf0c4;border:1px solid #2f6a5a;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:12px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a2258;color:#f1e8ff}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.486 / hex-labyrinth</span>
+<h1>蜂巢迷宫</h1>
+<p class="sub">37 间六边形巢室拼成一个大蜂巢，相邻两间之间才有通道。点你身边有通道的巢室移动，从最左边的巢室出发，48 步内走到最右边的金色巢室。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="320"></canvas>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 486 · 异常已确认</div>
+    <h2>蜂蜡封住了你进来的那一格</h2>
+    <p>每一间巢室都是六面。你数到第七面的时候，它已经在原来的位置，等了你很久。</p>
+    <span class="frag">FRAG-486 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-486',RAD=3,S=32,LIM=48,W=340,H=320;
+  var DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+  var hexes=[],byKey={},adj=[],carved={},me=0,goal=0,mv=0,ended=false;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function kk(a,b){return a<b?a+'-'+b:b+'-'+a}
+  function build(){
+    hexes=[];byKey={};adj=[];carved={};
+    for(var r=-RAD;r<=RAD;r++)for(var q=-RAD;q<=RAD;q++){
+      if(Math.abs(q+r)>RAD)continue;
+      byKey[q+','+r]=hexes.length;
+      hexes.push({q:q,r:r,x:W/2+S*Math.sqrt(3)*(q+r/2),y:H/2+S*1.5*r});
+    }
+    for(var i=0;i<hexes.length;i++){
+      adj.push([]);
+      for(var d=0;d<6;d++){
+        var k=(hexes[i].q+DIRS[d][0])+','+(hexes[i].r+DIRS[d][1]);
+        if(byKey[k]!==undefined)adj[i].push(byKey[k]);
+      }
+    }
+    me=byKey['-3,0'];goal=byKey['3,0'];mv=0;ended=false;
+    var seen=[],st=[me];for(i=0;i<hexes.length;i++)seen.push(false);
+    seen[me]=true;
+    while(st.length){
+      var cur=st[st.length-1],opts=[];
+      for(i=0;i<adj[cur].length;i++)if(!seen[adj[cur][i]])opts.push(adj[cur][i]);
+      if(!opts.length){st.pop();continue;}
+      var nx=opts[rnd(opts.length)];seen[nx]=true;carved[kk(cur,nx)]=true;st.push(nx);
+    }
+  }
+  function hexPath(h){
+    ctx.beginPath();
+    for(var k=0;k<6;k++){
+      var a=Math.PI/180*(60*k+30),x=h.x+S*Math.cos(a),y=h.y+S*Math.sin(a);
+      if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var i,d;
+    for(i=0;i<hexes.length;i++){
+      hexPath(hexes[i]);
+      ctx.fillStyle=i===goal?'#ffd166':(i===me?'#3a6ea8':'#282157');
+      ctx.fill();
+    }
+    ctx.strokeStyle='#0a0718';ctx.lineWidth=5;ctx.lineCap='round';
+    for(i=0;i<hexes.length;i++)for(d=0;d<adj[i].length;d++){
+      var j=adj[i][d];if(j<i)continue;
+      if(carved[kk(i,j)])continue;
+      var a=hexes[i],b=hexes[j],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy);
+      var px=-dy/len*S/2,py=dx/len*S/2;
+      ctx.beginPath();ctx.moveTo(mx-px,my-py);ctx.lineTo(mx+px,my+py);ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(hexes[me].x,hexes[me].y,10,0,Math.PI*2);
+    ctx.fillStyle='#8cf0ff';ctx.fill();ctx.strokeStyle='#06101f';ctx.lineWidth=3;ctx.stroke();
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIM+'　金色巢室在最右边';
+  }
+  function tap(x,y){
+    if(ended)return;
+    var hit=-1,best=S*0.95;
+    for(var i=0;i<hexes.length;i++){
+      var dd=Math.sqrt((hexes[i].x-x)*(hexes[i].x-x)+(hexes[i].y-y)*(hexes[i].y-y));
+      if(dd<best){best=dd;hit=i;}
+    }
+    if(hit<0||hit===me)return;
+    if(adj[me].indexOf(hit)<0){say('这不是相邻的巢室，隔着一层蜂蜡。');return;}
+    if(!carved[kk(me,hit)]){say('这一面被蜂蜡封死了。');return;}
+    me=hit;mv++;
+    if(me===goal){ended=true;draw();say('到了。');finish();return;}
+    draw();
+    if(mv>=LIM){ended=true;say('步数用尽，蜂蜡把你封在了半路。点「再来一次」重来。');return;}
+    say('你钻进相邻的巢室。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  cv.addEventListener('click',function(e){
+    var b=cv.getBoundingClientRect();
+    tap((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height);
+  });
+  build();draw();
+  say('浅蓝的圆是你。点相邻且没有粗黑墙的巢室就能过去。');
+})();
+</script>
+</body>
+</html>

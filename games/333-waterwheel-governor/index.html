@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="水车调速">
+<meta name="ga:tagline" content="闸门开大一点，水车转快，可池塘的水也跟着往下掉。要让磨盘不紧不慢转够四秒，你得一边开闸，一边看水。">
+<meta name="ga:category" content="classic">
+<title>水车调速 · 档案 333</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0b1416;color:#e9f2ee;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#1a333a,#0b1416 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8fb0aa;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#52746f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffd67a;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6c2ba}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c2d8d1;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #234046;background:#0a1416;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a6c2ba}
+.ctrl output{color:#ffd67a;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd67a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#122326;border:1px solid #2a4c50;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a8d8a}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd67a}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9d0ca}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a7f7a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2a4c50;background:#1b3539;color:#e9f2ee;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd67a;border-color:#ffd67a;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.333 / waterwheel-governor</span>
+<main>
+  <h1>水车调速</h1>
+  <p class="rule">拖「闸门开度」放水冲水车。池塘水位 h 会随放水下降、随来水回升；水车角速度按 <b>dω/dt = 1.6·g·√h − 1.25·ω</b> 变化（g 为闸门开度 0–1）。只有 ω 落在 <b>0.48–0.68</b> 这条带里，磨盘才好好磨面；把磨粉进度条攒满 4 秒磨完一袋，三袋磨完即过关。转太慢磨不动，转太快麦粒会飞出去，进度会往回掉。</p>
+  <div class="hud"><span>麦袋 <b id="rd">0</b>/3</span><span>水车 ω <b id="om">0.00</b></span><span>池塘 h <b id="hh">0.90</b></span><span>这一袋 <b id="pg">0</b>%</span></div>
+  <div id="msg">先把闸门开到三成左右，等水车转起来，再慢慢找 0.48–0.68 的带子。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="ctrl"><label>闸门开度 g <output id="gOut">30%</output><input id="gate" type="range" min="0" max="100" step="1" value="30"></label></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 333 · 异常已确认</div>
+    <h2>三袋麦子，都磨成了粉。</h2>
+    <p>你慢慢摸清了水车的脾气：闸门开得太大，池塘先干，水车跟着慢下来；闸门留一点，池塘能回水，水车就稳稳地转在那条带里。</p>
+    <p>收工清点的时候，你发现磨坊的账本上，三袋麦子的出粉量一模一样。每一袋都写着同一行批注：「水多不自流，闸半才是满。」</p>
+    <span class="frag">FRAG-333 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, LO = 0.48, HI = 0.68, NEED = 4.0, SACKS = 3;
+  var g = 0.30, h = 0.90, om = 0, progress = 0, sacks = 0, angle = 0, phase = 'run', done = false, flashBad = 0, flashGood = 0, wheelX = 196, wheelY = 248, WR = 78;
+  var msgEl = $('msg'), gEl = $('gate'), gOut = $('gOut'), last = 0, tt = 0, splash = [];
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function refresh() {
+    $('rd').textContent = sacks; $('om').textContent = om.toFixed(2); $('hh').textContent = h.toFixed(2);
+    $('pg').textContent = Math.round(progress * 100) + '%'; gOut.textContent = Math.round(g * 100) + '%';
+  }
+
+  function step(dt) {
+    if (phase !== 'run' || done) return;
+    h += dt * (0.05 * (1 - h) - 0.05 * g * Math.sqrt(Math.max(0, h)));
+    h = Math.max(0.03, Math.min(1, h));
+    om += dt * (1.6 * g * Math.sqrt(h) - 1.25 * om);
+    om = Math.max(0, om);
+    angle += om * 2.4 * dt;
+    if (om >= LO && om <= HI) {
+      progress += dt / NEED;
+      if (progress >= 1) {
+        sacks++; progress = 0; flashGood = 1;
+        if (sacks >= SACKS) { phase = 'done'; done = true; refresh(); say('第三袋也磨好了！'); finish(); return; }
+        say('磨好一袋！还差 ' + (SACKS - sacks) + ' 袋。别停，保持在这个转速。');
+      }
+    } else {
+      progress = Math.max(0, progress - dt * 0.22);
+    }
+    // water particles from the flume
+    if (g > 0.02 && Math.random() < g * 0.9) splash.push({ x: 108 + Math.random() * 16, y: 150 + Math.random() * 12, vx: 30 + Math.random() * 40, vy: 20 + Math.random() * 40, life: 1 });
+    for (var i = splash.length - 1; i >= 0; i--) {
+      var s = splash[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 260 * dt; s.life -= dt * 1.6;
+      if (s.life <= 0 || s.y > 330) splash.splice(i, 1);
+    }
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#142a30'); bg.addColorStop(.7, '#0d1c20'); bg.addColorStop(1, '#070f11');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // windows / stars
+    for (var i = 0; i < 18; i++) { c.fillStyle = 'rgba(220,240,230,.18)'; c.fillRect((i * 67) % W, 12 + (i * 39) % 80, 2, 2); }
+    // hills
+    c.fillStyle = 'rgba(20,44,50,.7)'; c.beginPath(); c.moveTo(0, 150); c.quadraticCurveTo(90, 96, 190, 142); c.quadraticCurveTo(270, 110, 340, 148); c.lineTo(340, 190); c.lineTo(0, 190); c.fill();
+    // pond
+    var surfY = 400 - h * 250;
+    c.fillStyle = '#0e2c38'; c.fillRect(0, 176, 112, H - 176);
+    var wg = c.createLinearGradient(0, surfY, 0, H);
+    wg.addColorStop(0, '#2a7f96'); wg.addColorStop(1, '#0b2a36');
+    c.fillStyle = wg;
+    c.beginPath(); c.moveTo(0, surfY);
+    for (var x = 0; x <= 108; x += 6) c.lineTo(x, surfY + Math.sin(x * 0.09 + tt * 2.4) * 2.2);
+    c.lineTo(108, H); c.lineTo(0, H); c.fill();
+    // dam wall
+    c.fillStyle = '#2e4046'; c.fillRect(104, 150, 18, H - 150);
+    c.fillStyle = '#3f565d'; c.fillRect(104, 150, 18, 5);
+    // gate opening
+    var gateTop = 330 - g * 90;
+    c.fillStyle = '#0a1a1f'; c.fillRect(108, gateTop, 10, H - gateTop);
+    c.fillStyle = '#ffd67a'; c.fillRect(108, gateTop - 3, 10, 3);
+    // flume
+    c.fillStyle = '#3a4f55'; c.beginPath(); c.moveTo(122, 330); c.lineTo(140, 330); c.lineTo(132, 172); c.lineTo(112, 172); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(80,190,225,' + (0.25 + 0.6 * g) + ')'; c.beginPath(); c.moveTo(122, 330); c.lineTo(132, 330); c.lineTo(126, 178); c.lineTo(118, 178); c.closePath(); c.fill();
+    // water particles
+    for (var s = 0; s < splash.length; s++) { c.fillStyle = 'rgba(150,225,245,' + Math.max(0, splash[s].life) + ')'; c.beginPath(); c.arc(splash[s].x, splash[s].y, 2, 0, 6.3); c.fill(); }
+    // wheel frame
+    c.strokeStyle = '#4a5f66'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(wheelX, wheelY); c.lineTo(wheelX - 46, 398); c.moveTo(wheelX, wheelY); c.lineTo(wheelX + 46, 398); c.stroke();
+    // wheel
+    c.save(); c.translate(wheelX, wheelY); c.rotate(angle);
+    c.strokeStyle = '#9a7a4a'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, WR, 0, 6.3); c.stroke();
+    c.strokeStyle = '#c49a60'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, WR - 9, 0, 6.3); c.stroke();
+    for (var k = 0; k < 8; k++) {
+      c.save(); c.rotate(k * Math.PI / 4);
+      c.strokeStyle = '#8a6a3e'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(WR, 0); c.stroke();
+      c.fillStyle = '#b9884a'; c.fillRect(WR - 4, -16, 16, 32);
+      c.strokeStyle = '#6b4a22'; c.lineWidth = 1.5; c.strokeRect(WR - 4, -16, 16, 32);
+      c.restore();
+    }
+    c.fillStyle = '#5a4426'; c.beginPath(); c.arc(0, 0, 9, 0, 6.3); c.fill();
+    c.restore();
+    // mill house
+    c.fillStyle = '#22343a'; c.fillRect(264, 300, 68, 96);
+    c.fillStyle = '#2f474e'; c.fillRect(260, 292, 76, 10);
+    c.fillStyle = 'rgba(255,214,122,' + (om >= LO && om <= HI ? 0.85 : 0.3) + ')'; c.fillRect(276, 318, 20, 16);
+    c.fillStyle = '#16262a'; c.fillRect(280, 350, 24, 46);
+    c.fillStyle = '#d9c08a'; c.font = '10px "PingFang SC",sans-serif'; c.fillText('磨坊', 286, 386);
+    // sacks
+    for (var sk = 0; sk < SACKS; sk++) {
+      c.fillStyle = sk < sacks ? '#e8d5a8' : 'rgba(232,213,168,.2)';
+      c.beginPath(); c.ellipse(266 + sk * 18, 282, 8, 10, 0, 0, 6.3); c.fill();
+    }
+    // omega gauge
+    var gx = 14, gy = 26, gw = 150, gh = 58;
+    c.fillStyle = 'rgba(6,14,16,.74)'; c.fillRect(gx, gy, 186, gh);
+    c.strokeStyle = 'rgba(120,160,160,.4)'; c.strokeRect(gx, gy, 186, gh);
+    c.fillStyle = '#c2d8d1'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('水车角速度 ω', gx + 8, gy + 15);
+    var bx = gx + 8, by = gy + 26, bw = 168, bh = 14;
+    c.fillStyle = '#16303a'; c.fillRect(bx, by, bw, bh);
+    var mx = function (v) { return bx + bw * Math.max(0, Math.min(1, v / 1.0)); };
+    c.fillStyle = 'rgba(255,214,122,.32)'; c.fillRect(mx(LO), by, mx(HI) - mx(LO), bh);
+    c.strokeStyle = '#ffd67a'; c.lineWidth = 1; c.strokeRect(mx(LO), by, mx(HI) - mx(LO), bh);
+    c.fillStyle = om >= LO && om <= HI ? '#8fe6b0' : (om > HI ? '#ff8f76' : '#5fb8d6');
+    c.fillRect(bx, by, mx(om) - bx, bh);
+    c.fillStyle = '#ffd67a'; c.font = '700 11px ui-monospace,Menlo,monospace';
+    c.fillText('ω = ' + om.toFixed(2) + (om < LO ? ' 太慢' : (om > HI ? ' 太快' : ' 正好')), gx + 8, gy + 54);
+    // progress bar
+    c.fillStyle = 'rgba(6,14,16,.7)'; c.fillRect(196, 26, 132, 16);
+    c.fillStyle = '#8fe6b0'; c.fillRect(196, 26, 132 * progress, 16);
+    c.strokeStyle = 'rgba(120,160,160,.4)'; c.strokeRect(196, 26, 132, 16);
+    c.fillStyle = '#e9f2ee'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('磨粉 ' + Math.round(progress * 100) + '% · 第 ' + Math.min(sacks + 1, SACKS) + ' 袋', 200, 56);
+    // pond level text
+    c.fillStyle = 'rgba(194,216,209,.75)'; c.fillText('池塘 h = ' + h.toFixed(2), 10, H - 12);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.25 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.2);
+    refresh();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-333') < 0) { a.push('FRAG-333'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  gEl.addEventListener('input', function () { g = Number(gEl.value) / 100; refresh(); });
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

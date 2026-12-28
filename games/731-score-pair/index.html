@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="乐谱配对">
+<meta name="ga:tagline" content="十四张谱面摊在桌上，只有一个音符的笔画和别的不一样。">
+<meta name="ga:category" content="mystery">
+<title>乐谱配对 · 档案 731</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#20180f;color:#f7ead2;font-family:"Baskerville","Songti SC",Georgia,serif;min-height:100vh;
+  background-image:linear-gradient(rgba(255,220,160,.045) 1px,transparent 1px);background-size:100% 26px}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#b0976c;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a0855c;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,420px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#e8c07a}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#bfa77e}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#2c2114;border:1px solid #4e3b22;border-radius:4px;padding:4px 11px;color:#e0cba3}
+.tag b{color:#e8c07a}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;background:#2a1f13;border:1px solid #4a3820;border-radius:8px}
+.note{aspect-ratio:0.86;border-radius:5px;background:linear-gradient(165deg,#fdf3dc,#e8d3aa);color:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .1s}
+.note:active{transform:scale(.94)}
+.note.sel{outline:3px solid #e8c07a;outline-offset:2px;transform:translateY(-3px)}
+.note.gone{visibility:hidden}
+.note.bad{animation:shake .26s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#e8c07a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#2c2114;border:1px solid #52401f;border-radius:8px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#b0976c;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e8c07a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#bfa77e}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #6b5228;color:#f0d9a6;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:6px;border:1px solid #52401f;background:#382917;color:#f7ead2;text-decoration:none;cursor:pointer}
+.acts button{background:#e8c07a;color:#2a1c06;border-color:#e8c07a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.731 / SCORE-PAIR</div>
+<main>
+<h1>乐谱配对</h1>
+<p class="tip">十四张谱面全部摊开，七种音符各两张。点两张一样的，它们一起被收走。配错 3 次就作废。60 秒内收完 7 对即通关，不考听音，只考眼神。</p>
+<div class="hud">
+  <span class="tag">已配 <b id="hPair">0</b>/7 对</span>
+  <span class="tag">配错 <b id="hWrong">0</b>/3</span>
+  <span class="tag">剩余 <b id="hTime">60</b> 秒</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 731 · 异常已确认</div>
+    <h2>七对都收走了，谱架上还立着一张</h2>
+    <p>它的符号和所有被收走的都对不上。你凑近了看，那张谱面在轻轻打拍子，拍号写的是 0/0。</p>
+    <span class="frag">FRAG-731 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SYMBOLS=['♪','♫','♩','♬','♭','♯','♮'];
+  var PAIRS=7, MAXWRONG=3, SECONDS=60;
+  var cards, pairs, wrongs, sel, ended, ticks, timer, gen=0;
+  var grid=document.getElementById('grid');
+  var hPair=document.getElementById('hPair');
+  var hWrong=document.getElementById('hWrong');
+  var hTime=document.getElementById('hTime');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function build(){
+    cards=[];
+    for(var i=0;i<PAIRS;i++){ cards.push({s:i,gone:false}); cards.push({s:i,gone:false}); }
+    for(var k=cards.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=cards[k]; cards[k]=cards[j]; cards[j]=t; }
+    pairs=0; wrongs=0; sel=-1; ended=false; ticks=0;
+    msg.textContent='点两张相同的音符。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      h+='<div class="note'+(c.gone?' gone':'')+(i===sel?' sel':'')+'" data-i="'+i+'">'+SYMBOLS[c.s]+'</div>';
+    }
+    grid.innerHTML=h;
+    hPair.textContent=pairs;
+    hWrong.textContent=wrongs;
+  }
+  function tap(i){
+    if(ended||cards[i].gone) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    if(cards[sel].s===cards[i].s){
+      cards[sel].gone=true; cards[i].gone=true; pairs++; sel=-1;
+      msg.textContent='一对收走，还差 '+(PAIRS-pairs)+' 对。';
+      paint();
+      if(pairs>=PAIRS){ finish(); return; }
+    } else {
+      wrongs++; sel=-1;
+      msg.textContent='两个音符不一样，再看仔细些。';
+      paint();
+      [i].forEach(function(idx){
+        var el=grid.querySelector('[data-i="'+idx+'"]');
+        if(el){ el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); }, 280); }
+      });
+      if(wrongs>=MAXWRONG) lose('配错三次，谱面被收走了。');
+    }
+  }
+  function lose(note){
+    ended=true; clearInterval(timer);
+    headline.textContent=note||'六十秒到，还有音符没配上对';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true; clearInterval(timer);
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-731')<0){ arr.push('FRAG-731'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var n=ev.target.closest('.note[data-i]');
+    if(n) tap(Number(n.getAttribute('data-i')));
+  });
+  function start(){
+    gen++; clearInterval(timer);
+    build();
+    hTime.textContent=SECONDS;
+    var mine=gen;
+    timer=setInterval(function(){
+      if(mine!==gen||ended) return;
+      ticks++;
+      var left=Math.max(0, SECONDS-Math.round(ticks/4));
+      hTime.textContent=left;
+      if(left<=0) lose();
+    }, 250);
+  }
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='七对都收走了，谱架上还立着一张';
+    start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>

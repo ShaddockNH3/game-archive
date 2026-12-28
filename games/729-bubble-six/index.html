@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="气泡凑六">
+<meta name="ga:tagline" content="两颗气泡的数字加起来不超过六才能合体，正好等于六的那颗会自己破。">
+<meta name="ga:category" content="puzzle">
+<title>气泡凑六 · 档案 729</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#e4f7fb;color:#0f3b46;font-family:"Nunito","PingFang SC","Trebuchet MS",sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 90% 6%,rgba(120,210,235,.5),transparent 46%),radial-gradient(circle at 6% 90%,rgba(255,190,120,.32),transparent 42%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#5d8b95;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6b97a0;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#0b6d7d}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#3f6f79}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#ffffffb0;border:1px solid #a8d8e0;border-radius:20px;padding:4px 12px}
+.pill b{color:#0b6d7d}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;padding:12px;background:rgba(255,255,255,.55);border:1px solid #abd9e1;border-radius:20px}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bub{width:86%;height:86%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#083c47;background:radial-gradient(circle at 32% 28%,#ffffff 0%,#a8e8f2 34%,#5cc4d8 78%);box-shadow:inset 0 -4px 0 rgba(0,60,80,.18),0 3px 6px rgba(20,90,110,.18);transition:transform .12s}
+.cell:active .bub{transform:scale(.88)}
+.cell.six .bub{background:radial-gradient(circle at 32% 28%,#fff 0%,#ffd7a0 34%,#ff9f5c 78%)}
+.bub.sel{outline:3px solid #0b6d7d;outline-offset:2px;transform:scale(.94)}
+.cell.empty{cursor:default}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#0b6d7d}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#ffffff;border:1px solid #a8d8e0;border-radius:20px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#6b97a0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#0b6d7d}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#3f6f79}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #7fbcc8;color:#0b6d7d}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:14px;border:1px solid #a8d8e0;background:#e4f7fb;color:#0f3b46;text-decoration:none;cursor:pointer}
+.acts button{background:#0b6d7d;color:#eafcff;border-color:#0b6d7d}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.729 / BUBBLE-SIX</div>
+<main>
+<h1>气泡凑六</h1>
+<p class="tip">点一颗气泡，再点它上下左右相邻的另一颗：两颗数字相加不超过 6 就合成一颗（留在后点的那格，数字相加）；正好等于 6 的那颗会直接破掉记 1 分；超过 6 合不了。12 次合并内破掉 4 颗即通关。</p>
+<div class="hud">
+  <span class="pill">已破 <b id="hPop">0</b>/4</span>
+  <span class="pill">剩余合并 <b id="hMove">12</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 729 · 异常已确认</div>
+    <h2>破掉的四颗气泡，在杯底又凑成了一个六</h2>
+    <p>杯壁上的水痕排成 2、2、2，明明是三次分开的破泡。你伸手去碰，它们合成了一颗，正好是六。</p>
+    <span class="frag">FRAG-729 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=4, MOVES=12, CAP=6;
+  var board, pops, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hPop=document.getElementById('hPop');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(1+irand(5));
+    pops=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='先凑到 6，再让它破。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0){ h+='<div class="cell empty"></div>'; continue; }
+      h+='<div class="cell'+(v===CAP?' six':'')+'"><div class="bub'+(i===sel?' sel':'')+'" data-i="'+i+'">'+v+'</div></div>';
+    }
+    grid.innerHTML=h;
+    hPop.textContent=pops;
+    hMove.textContent=moves;
+  }
+  function merge(a,b){
+    var va=board[a], vb=board[b], sum=va+vb;
+    if(sum>CAP){
+      sel=-1; paint();
+      msg.textContent=va+' + '+vb+' 会超过 6，两颗一起炸就不好玩了，合不了。';
+      return;
+    }
+    board[a]=0; moves--; sel=-1;
+    if(sum===CAP){
+      board[b]=0; pops++;
+      msg.textContent=va+' + '+vb+' = 6，正好破掉一颗！';
+    } else {
+      board[b]=sum;
+      msg.textContent=va+' + '+vb+' = '+sum+'，还差 '+(CAP-sum)+' 才到六。';
+    }
+    paint();
+    if(pops>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function tap(i){
+    if(ended||board[i]<=0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d===1){ var from=sel; sel=-1; merge(from,i); }
+    else { sel=i; paint(); }
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='合并次数用尽，还有气泡离六差一点';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-729')===-1){ arr.push('FRAG-729'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var b=ev.target.closest('.bub[data-i]');
+    if(b) tap(Number(b.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='破掉的四颗气泡，在杯底又凑成了一个六';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把陶罐上的土刷下去 · 档案 795</title>
+<meta name="ga:title" content="把陶罐上的土刷下去">
+<meta name="ga:tagline" content="库房送来一只出土陶罐，土锈厚得看不见纹样，修复室只给你四十秒。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#1c1a15,#100f0b 74%);color:#eee3cd;font-family:"Songti SC","SimSun",serif;min-height:100vh;padding:52px 15px 36px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,monospace;color:#8f8264;text-decoration:none;z-index:60}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,monospace;color:#6b6049;letter-spacing:.12em;z-index:60}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:0 0 5px;font-size:20px;letter-spacing:.03em}
+.sub{margin:0 0 12px;font-size:13px;line-height:1.8;color:#a89a7d;font-family:"PingFang SC",sans-serif}
+.stage{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:1/1;border:1px solid #3d3524;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2b261b,#14110c 74%);touch-action:none;cursor:crosshair}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.stage .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:10px/1 ui-monospace,monospace;letter-spacing:.12em;color:#9c8d6e;pointer-events:none}
+.bar{height:8px;border-radius:4px;background:#241f15;overflow:hidden;border:1px solid #3d3524;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a25a,#f0d79a)}
+.hud{display:flex;gap:8px;margin-top:10px;font:12px/1 ui-monospace,monospace}
+.hud span{flex:1;padding:9px 10px;border:1px solid #3d3524;border-radius:4px;background:#15120c;color:#a89a7d}
+.hud b{color:#f0d79a}
+.msg{margin-top:11px;padding:11px 13px;border-left:2px solid #5b4e33;background:#120f0a;font-size:13px;line-height:1.8;color:#b3a488;min-height:56px;font-family:"PingFang SC",sans-serif}
+.msg.bad{border-left-color:#b3603f;color:#e6a887}
+.msg.good{border-left-color:#d3a55b;color:#f0d29a}
+.foot{margin-top:11px}
+.foot button{width:100%;min-height:40px;border:1px solid #3d3524;background:#15120c;color:#a89a7d;border-radius:4px;font-family:"PingFang SC",sans-serif;font-size:13px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#191510;border:1px solid #4a4029;border-radius:6px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#9c8d6e}
+.card h2{margin:12px 0 10px;font-size:19px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#b3a488;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#f0d79a;border:1px solid #5b4e33;padding:7px 10px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts a,.acts button{flex:1;text-align:center;padding:11px 6px;font-size:13px;font-family:"PingFang SC",sans-serif;border:1px solid #4a4029;background:#221c12;color:#e2d1ab;text-decoration:none;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.795 / pottery-brush</div>
+<div class="wrap">
+  <h1>把陶罐上的土刷下去</h1>
+  <p class="sub">在陶罐上按住并来回拖动，把土锈刷掉。刷净 85% 就能看见完整的铭文；四十秒刷不完，库房就来收东西。</p>
+  <div class="stage" id="stage">
+    <canvas id="base" width="360" height="360"></canvas>
+    <canvas id="dirt" width="360" height="360"></canvas>
+    <div class="hint">按住拖动 · 刷掉土锈</div>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="hud"><span>已清理 <b id="pct">0</b>%</span><span>剩余 <b id="left">40</b> 秒</span></div>
+  <div class="msg" id="msg">库房登记写的是：汉代灰陶，罐身有刻字，字迹未辨。</div>
+  <div class="foot"><button id="reset" type="button">换一只罐</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 795 · 异常已确认</div>
+    <h2>铭文是一份名单，最后一行还没刻完</h2>
+    <p>土锈刷尽，罐肩上的刻字露出来：一行行的姓名，字口很浅，越往下越新。最后一行只刻了两个字，笔画的末梢还带着新泥的潮气；那两个字，正是你的名字，缺的最后一笔，就在你手里这把竹刷的刷毛间。库房登记册翻到背面，写着：本罐出土于本楼地基，尚未入土。</p>
+    <span class="frag">FRAG-795 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var base=document.getElementById('base'),dirt=document.getElementById('dirt');
+  var pbar=document.getElementById('pbar'),pctEl=document.getElementById('pct'),leftEl=document.getElementById('left');
+  var msg=document.getElementById('msg'),stage=document.getElementById('stage');
+  var bx=base.getContext('2d'),dx=dirt.getContext('2d');
+  var W=360,H=360,dragging=false,ended=false,won=false,pct=0,left=40,timer=null,sampler=null;
+
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+
+  function drawBase(){
+    bx.clearRect(0,0,W,H);
+    bx.save();
+    /* 罐身轮廓 */
+    bx.beginPath();
+    bx.moveTo(150,60);
+    bx.bezierCurveTo(66,86,60,196,104,286);
+    bx.lineTo(256,286);
+    bx.bezierCurveTo(300,196,294,86,210,60);
+    bx.closePath();
+    bx.clip();
+    bx.fillStyle='#8b7b63';
+    bx.fillRect(0,0,W,H);
+    for(var i=0;i<26;i++){
+      bx.fillStyle='rgba(255,240,210,'+(0.03+(i%5)*0.012)+')';
+      bx.fillRect(0,i*14,W,5);
+    }
+    /* 铭文 */
+    bx.fillStyle='#3a2f22';
+    bx.font='bold 19px "Songti SC",serif';
+    bx.textAlign='center';
+    var lines=['一 李 陈 王','周 吴 郑 冯','褚 卫 蒋 沈','韩 杨 朱 秦','尤 许 何 吕','施 张 孔 曹','严 华 金 魏'];
+    lines.forEach(function(t,i){ bx.fillText(t,180,116+i*24); });
+    bx.fillStyle='#8a3a24';
+    bx.font='bold 18px "Songti SC",serif';
+    bx.fillText('·  ·  你',180,116+lines.length*24);
+    bx.restore();
+  }
+
+  function drawDirt(){
+    dx.clearRect(0,0,W,H);
+    dx.save();
+    dx.beginPath();
+    dx.moveTo(150,60);
+    dx.bezierCurveTo(66,86,60,196,104,286);
+    dx.lineTo(256,286);
+    dx.bezierCurveTo(300,196,294,86,210,60);
+    dx.closePath();
+    dx.clip();
+    dx.fillStyle='#5c4d38';
+    dx.fillRect(0,0,W,H);
+    for(var i=0;i<900;i++){
+      var x=Math.random()*W,y=Math.random()*H,r=1+Math.random()*5;
+      dx.fillStyle='rgba('+(70+Math.random()*40|0)+','+(56+Math.random()*36|0)+','+(36+Math.random()*26|0)+',0.6)';
+      dx.beginPath();dx.arc(x,y,r,0,6.3);dx.fill();
+    }
+    dx.restore();
+    /* 罐外部分也盖一层暗色，免得刷到外面被计入 */
+    dx.fillStyle='rgba(20,17,12,.96)';
+    dx.beginPath();dx.rect(0,0,W,H);
+    dx.moveTo(150,60);
+    dx.bezierCurveTo(66,86,60,196,104,286);
+    dx.lineTo(256,286);
+    dx.bezierCurveTo(300,196,294,86,210,60);
+    dx.closePath();
+    dx.fill('evenodd');
+  }
+
+  function sample(){
+    if(ended||won) return;
+    var data=dx.getImageData(80,70,200,210).data;
+    var clear=0,total=data.length/4;
+    for(var i=3;i<data.length;i+=4*7){
+      if(data[i]<40) clear++;
+    }
+    pct=Math.min(100,Math.round(clear/(total/7)*100));
+    pctEl.textContent=pct;pbar.style.width=pct+'%';
+    if(pct>=85){
+      won=true;ended=true;stopAll();
+      say('土锈刷尽了。刻字一排排浮出来，最下面那行还没收笔。','good');
+      setTimeout(finish,420);
+    }
+  }
+
+  function stopAll(){
+    if(sampler){clearInterval(sampler);sampler=null;}
+    if(timer){clearInterval(timer);timer=null;}
+  }
+
+  function pos(e){
+    var r=stage.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+  }
+  function brush(p){
+    dx.save();
+    dx.globalCompositeOperation='destination-out';
+    dx.beginPath();
+    dx.arc(p.x,p.y,26,0,6.3);
+    dx.fill();
+    dx.restore();
+  }
+
+  stage.addEventListener('pointerdown',function(e){
+    if(ended||won) return;
+    dragging=true;stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);
+    brush(pos(e));
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!dragging||ended||won) return;
+    brush(pos(e));
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    stage.addEventListener(ev,function(){dragging=false;});
+  });
+
+  function startTimer(){
+    if(timer)clearInterval(timer);
+    left=40;leftEl.textContent='40';
+    timer=setInterval(function(){
+      if(ended||won) return;
+      left--;leftEl.textContent=Math.max(0,left);
+      if(left<=0){
+        ended=true;stopAll();
+        say('时间到。罐子被盖回绒布，土锈又厚了一层。','bad');
+        setTimeout(function(){reset();},1400);
+      }
+    },1000);
+  }
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('on');
+    stopAll();
+    dragging=false;ended=false;won=false;pct=0;
+    pbar.style.width='0%';pctEl.textContent='0';
+    drawBase();drawDirt();
+    say('库房登记写的是：汉代灰陶，罐身有刻字，字迹未辨。',null);
+    sampler=setInterval(sample,320);
+    startTimer();
+  }
+  function finish(){
+    won=true;ended=true;stopAll();
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-795')<0){a.push('FRAG-795');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

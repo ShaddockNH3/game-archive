@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传送门 · 档案 654</title>
+<meta name="ga:title" content="传送门">
+<meta name="ga:tagline" content="三个房间互不相通，只有地上的三对圆环承认彼此是同一条走廊。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#efe2ff;background:radial-gradient(700px 400px at 50% 0%,#2c1a4d,#150c26 60%,#0b0714);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#b58cff;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#7c5bb8;z-index:9}
+.wrap{width:min(100%,460px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.14em;color:#e6d4ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.78;color:#a892c9}
+.tip b{color:#c9a6ff;font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#c9a6ff;background:#1b1030;border:1px solid #3a2560;border-radius:8px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #3a2560;background:#0d0818}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;max-width:240px;margin-left:auto;margin-right:auto}
+.pad button{padding:13px 4px;border:1px solid #3a2560;border-radius:9px;font-family:inherit;font-weight:700;font-size:14px;color:#e6d4ff;background:#1b1030;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active{background:#3a2266}
+.pad .sp{visibility:hidden}
+.pad .up{grid-column:2}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#160d28;border:1px solid #3a2560;border-radius:14px;box-shadow:0 0 70px rgba(140,90,255,.22)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#8d6ad6}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e6d4ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#a892c9}
+.frag{display:inline-block;padding:7px 14px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#e6d4ff;border:1px solid #6b48b0;background:#241640}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:9px;font-family:inherit;font-weight:600;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#c9a6ff;background:#1b1030;border:1px solid #3a2560}
+.acts button{color:#150c26;background:#c9a6ff;border-color:#c9a6ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.654 / PORTAL-PAIR</span>
+<main class="wrap">
+  <h1>传送门</h1>
+  <p class="tip">方向键 / 下方按钮移动。三个房间被墙隔死，只能踩在地上的<b>同色圆环</b>之间传送（踩中即传，走开后可再用）。集齐<b>三枚钥匙</b>，再去右下房间的门。</p>
+  <div class="hud"><span id="a">钥匙 0 / 3</span><span id="b">护盾 3</span><span id="c">传送 0</span></div>
+  <canvas id="cv" width="400" height="320"></canvas>
+  <div class="pad">
+    <button class="sp" type="button">·</button>
+    <button class="up" id="bu" type="button">↑</button>
+    <button class="sp" type="button">·</button>
+    <button id="bl" type="button">←</button>
+    <button id="bd" type="button">↓</button>
+    <button id="br" type="button">→</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 654 · 异常已确认</div>
+    <h2>门后面是起点，钥匙还在原地</h2>
+    <p>你带出来的三枚钥匙，在手里慢慢变成了三张进出记录。最后一栏的签名是你，入场时间比你还早十一分钟。</p>
+    <span class="frag">FRAG-654 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=400,H=320;
+  var solids=[{x:0,y:0,w:400,h:14},{x:0,y:306,w:400,h:14},{x:0,y:0,w:14,h:320},{x:386,y:0,w:14,h:320},{x:126,y:14,w:16,h:292},{x:258,y:14,w:16,h:292}];
+  var portals=[
+    {x:70,y:272,p:1,c:'#ff7a5c'},{x:200,y:272,p:1,c:'#ff7a5c'},
+    {x:200,y:48,p:2,c:'#5cd8ff'},{x:330,y:272,p:2,c:'#5cd8ff'},
+    {x:40,y:272,p:3,c:'#c58bff'},{x:330,y:48,p:3,c:'#c58bff'}
+  ];
+  var keys=[{x:70,y:170,got:false},{x:200,y:170,got:false},{x:330,y:120,got:false}];
+  var exit={x:330,y:212};
+  var foes=[{x:104,y0:112,y1:232,sp:64,ph:0},{x:166,y0:70,y1:236,sp:78,ph:1.1},{x:296,y0:110,y1:240,sp:86,ph:.4}];
+  var P={x:70,y:36},hearts=3,inv=0,cd=0,over=false,tp=0,flash=0,shake=0,hint='',hintT=0;
+  var dirs={u:false,d:false,l:false,r:false};
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function hitSolid(x,y){
+    for(var i=0;i<solids.length;i++){
+      var s=solids[i];
+      if(x+5>s.x&&x-5<s.x+s.w&&y+5>s.y&&y-5<s.y+s.h)return true;
+    }
+    return false;
+  }
+  function move(dx,dy){
+    if(!hitSolid(P.x+dx,P.y))P.x+=dx;
+    if(!hitSolid(P.x,P.y+dy))P.y+=dy;
+  }
+  function step(dt,t){
+    if(over)return;
+    var sp=108*dt;
+    if(dirs.l)move(-sp,0);
+    if(dirs.r)move(sp,0);
+    if(dirs.u)move(0,-sp);
+    if(dirs.d)move(0,sp);
+    if(cd>0)cd-=dt;
+    if(hintT>0)hintT-=dt;
+    if(cd<=0){
+      for(var i=0;i<portals.length;i++){
+        var a=portals[i];
+        if(Math.abs(P.x-a.x)<13&&Math.abs(P.y-a.y)<13){
+          var j=i^1; // pairs are adjacent
+          if(portals[j].p===a.p){
+            P.x=portals[j].x;P.y=portals[j].y;cd=.85;tp++;flash=.35;shake=7;
+          }
+          break;
+        }
+      }
+    }
+    for(var k=0;k<keys.length;k++){
+      var ky=keys[k];
+      if(!ky.got&&Math.abs(P.x-ky.x)<14&&Math.abs(P.y-ky.y)<14){ky.got=true;flash=.2;}
+    }
+    if(inv<=0){
+      for(var f=0;f<foes.length;f++){
+        var fo=foes[f],fy=fo.y0+(fo.y1-fo.y0)*(.5+.5*Math.sin(t*fo.sp/60*.9+fo.ph));
+        if(Math.abs(P.x-fo.x)<13&&Math.abs(P.y-fy)<13){
+          hearts--;inv=1.1;shake=11;
+          P.x=70;P.y=36;cd=.4;
+          if(hearts<=0){hearts=3;for(var q=0;q<keys.length;q++)keys[q].got=false;hint='钥匙散落回原处';hintT=2;}
+          break;
+        }
+      }
+    }
+    var have=keys[0].got&&keys[1].got&&keys[2].got;
+    if(have&&Math.abs(P.x-exit.x)<16&&Math.abs(P.y-exit.y)<20){over=true;finish();}
+    if(!have&&Math.abs(P.x-exit.x)<16&&Math.abs(P.y-exit.y)<20&&hintT<=0){hint='门锁着：还差 '+(3-keys.filter(function(k2){return k2.got;}).length)+' 枚钥匙';hintT=1.6;}
+  }
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#150d27');bg.addColorStop(1,'#090513');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // floor tiles per room
+    gl.fillStyle='rgba(120,90,200,.08)';
+    for(var gx=16;gx<390;gx+=16){for(var gy=16;gy<306;gy+=16){gl.fillRect(gx,gy,1,1);gl.fillRect(gx,gy,14,1);}}
+    for(var i=0;i<solids.length;i++){
+      var s=solids[i];
+      gl.fillStyle='#2a1c4a';gl.fillRect(s.x,s.y,s.w,s.h);
+      gl.fillStyle='#4a3380';gl.fillRect(s.x,s.y,s.w,2);
+      gl.fillStyle='rgba(160,120,255,.14)';
+      for(var rx=s.x+6;rx<s.x+s.w;rx+=18)gl.fillRect(rx,s.y+8,1,s.h-8);
+    }
+    // room labels
+    gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';gl.fillStyle='rgba(190,160,255,.35)';
+    gl.fillText('A',70,24);gl.fillText('B',200,24);gl.fillText('C',330,24);
+    // portals
+    for(var p=0;p<portals.length;p++){
+      var po=portals[p];
+      var pulse=1+.12*Math.sin(t*4+p);
+      gl.save();gl.translate(po.x,po.y);
+      gl.strokeStyle=po.c;gl.globalAlpha=.28;gl.lineWidth=6;
+      gl.beginPath();gl.arc(0,0,12*pulse,0,6.3);gl.stroke();
+      gl.globalAlpha=.95;gl.lineWidth=2.2;
+      gl.beginPath();gl.arc(0,0,10,0,6.3);gl.stroke();
+      gl.rotate(t*1.4+p);
+      gl.fillStyle=po.c;
+      for(var a2=0;a2<3;a2++){var an=a2*2.094;gl.beginPath();gl.arc(Math.cos(an)*10,Math.sin(an)*10,1.9,0,6.3);gl.fill();}
+      gl.restore();
+    }
+    // keys
+    for(var k=0;k<keys.length;k++){
+      var ky=keys[k];
+      if(ky.got)continue;
+      gl.save();gl.translate(ky.x,ky.y+Math.sin(t*3+k)*2);gl.rotate(Math.PI/4);
+      gl.fillStyle='#ffe27a';gl.fillRect(-5,-5,10,10);
+      gl.fillStyle='#fff6c9';gl.fillRect(-2,-2,4,4);
+      gl.restore();
+    }
+    // exit
+    gl.fillStyle=keys.every(function(k3){return k3.got;})?'#8dffb0':'#4a4060';
+    gl.fillRect(exit.x-13,exit.y-15,26,30);
+    gl.fillStyle='#0d0818';gl.fillRect(exit.x-9,exit.y-11,18,22);
+    gl.fillStyle=keys.every(function(k4){return k4.got;})?'#8dffb0':'#4a4060';
+    gl.beginPath();gl.arc(exit.x+4,exit.y,1.8,0,6.3);gl.fill();
+    // foes
+    for(var f=0;f<foes.length;f++){
+      var fo=foes[f],fy=fo.y0+(fo.y1-fo.y0)*(.5+.5*Math.sin(t*fo.sp/60*.9+fo.ph));
+      gl.save();gl.translate(fo.x,fy);gl.rotate(t*5);
+      gl.fillStyle='#ff4f6e';
+      for(var sp=0;sp<4;sp++){gl.beginPath();gl.moveTo(Math.cos(sp*1.57)*12,Math.sin(sp*1.57)*12);gl.lineTo(Math.cos(sp*1.57+1.1)*4,Math.sin(sp*1.57+1.1)*4);gl.lineTo(Math.cos(sp*1.57-1.1)*4,Math.sin(sp*1.57-1.1)*4);gl.closePath();gl.fill();}
+      gl.restore();
+      gl.fillStyle='#ffe0e6';gl.beginPath();gl.arc(fo.x,fy,3,0,6.3);gl.fill();
+    }
+    // player
+    if(inv>0&&Math.floor(t*18)%2===0)gl.globalAlpha=.35;
+    gl.fillStyle='#f3e9ff';gl.beginPath();gl.arc(P.x,P.y-3,5.6,0,6.3);gl.fill();
+    gl.fillStyle='#c9a6ff';gl.fillRect(P.x-4,P.y+1,8,6);
+    gl.fillStyle='#241640';gl.beginPath();gl.arc(P.x+1.6,P.y-4,1.2,0,6.3);gl.fill();
+    gl.globalAlpha=1;
+    if(flash>0){gl.fillStyle='rgba(200,160,255,'+flash+')';gl.fillRect(0,0,W,H);}
+    if(hintT>0){
+      gl.fillStyle='rgba(15,9,28,.88)';gl.fillRect(60,H-52,280,26);
+      gl.fillStyle='#ffd27a';gl.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText(hint,W/2,H-34);
+    }
+    gl.restore();
+    ea.textContent='钥匙 '+keys.filter(function(k5){return k5.got;}).length+' / 3';
+    eb.textContent='护盾 '+Math.max(0,hearts);
+    ec.textContent='传送 '+tp;
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt,ts/1000);
+    if(inv>0)inv-=dt;
+    if(shake>0)shake=Math.max(0,shake-dt*46);
+    if(flash>0)flash-=dt*2;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  var KMAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+  window.addEventListener('keydown',function(e){if(KMAP[e.code]){dirs[KMAP[e.code]]=true;e.preventDefault();}});
+  window.addEventListener('keyup',function(e){if(KMAP[e.code])dirs[KMAP[e.code]]=false;});
+  [['bu','u'],['bd','d'],['bl','l'],['br','r']].forEach(function(pair){
+    var el=document.getElementById(pair[0]),k=pair[1];
+    el.addEventListener('pointerdown',function(e){e.preventDefault();dirs[k]=true;});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();dirs[k]=false;});});
+  });
+  window.addEventListener('blur',function(){dirs.u=dirs.d=dirs.l=dirs.r=false;});
+
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-654')<0){a.push('FRAG-654');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

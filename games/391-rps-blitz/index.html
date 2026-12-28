@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜拳快出 · 档案 391</title>
+<meta name="ga:title" content="猜拳快出">
+<meta name="ga:tagline" content="对方出什么，你只有不到一秒看清楚。赢它，不是跟它出一样的。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1a0f2e;color:#fdf1e0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffd166;text-decoration:none;font-size:13px;background:rgba(26,15,46,.9);padding:6px 10px;border:1px solid #3d2a66;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#6b5596;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#b3a0d8;line-height:1.72;margin:0 0 12px}
+.arena{background:#24163f;border:1px solid #3d2a66;border-radius:18px;padding:14px 13px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#b3a0d8;margin-bottom:9px}
+.hud b{color:#ffd166}
+.tbar{height:6px;background:#170d2b;border-radius:3px;overflow:hidden;margin-bottom:12px}
+.tfill{height:100%;width:100%;background:#ffd166}
+.versus{display:flex;gap:10px;margin-bottom:13px}
+.side{flex:1;border-radius:14px;border:1px solid #3d2a66;background:#1b1035;padding:12px 6px 10px;text-align:center}
+.side .lbl{font-size:11px;color:#8f7ab8;letter-spacing:2px;margin-bottom:4px}
+.side .hand{font-size:54px;line-height:1.1;font-weight:800;color:#fdf1e0}
+.side.oppo .hand{color:#ff9de2}
+.side.you .hand{color:#8fe3ff}
+.side.you.win{border-color:#7dffb0;box-shadow:0 0 0 2px rgba(125,255,176,.2)}
+.side.you.lose{border-color:#ff6b6b}
+.side.oppo.win{border-color:#7dffb0}
+.side.oppo.lose{border-color:#ff6b6b}
+.you .hand.blank{color:#4a3a70}
+.pickrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.pickrow button{padding:16px 4px;border-radius:13px;border:2px solid #3d2a66;background:#1b1035;color:#fdf1e0;font-size:22px;font-weight:700;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;line-height:1.25}
+.pickrow button small{display:block;font-size:10px;color:#8f7ab8;font-weight:400;letter-spacing:1px;margin-top:3px}
+.pickrow button:active{background:#33205c}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#b3a0d8;margin-top:12px;line-height:1.5}
+.msg.ok{color:#7dffb0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#24163f;border:1px solid #3d2a66;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#7a66a6;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#fff5e8}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#c2b0e2}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffd166;border:1px dashed #4a3578;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#2e1d52;color:#f1e5ff;border:1px solid #4a3578}
+.acts button{background:#ffd166;color:#2a1c03;border:1px solid #ffd166;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.391 / rps-blitz</div>
+<div class="wrap">
+<h1>猜拳快出</h1>
+<p class="sub">对手亮出手势的一瞬间，你要在限时内出「能赢它的」那一个：石头赢剪刀、剪刀赢布、布赢石头。出平或出输都记失误。共 12 局，每局限时越来越短；失误满 3 次结束。</p>
+<div class="arena">
+<div class="hud"><span>第 <b id="rd">1 / 12</b> 局</span><span>赢 <b id="ok">0</b></span><span>失误 <b id="miss">0 / 3</b></span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="versus">
+<div class="side oppo" id="sideO"><div class="lbl">对手</div><div class="hand" id="handO">？</div></div>
+<div class="side you" id="sideY"><div class="lbl">你</div><div class="hand blank" id="handY">—</div></div>
+</div>
+<div class="pickrow">
+<button type="button" data-g="0">石<small>1</small></button>
+<button type="button" data-g="1">剪<small>2</small></button>
+<button type="button" data-g="2">布<small>3</small></button>
+</div>
+<div class="msg" id="msg">对手出石头，你就出布。看清再按。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 391 · 异常已确认</div>
+<h2 id="oh">十二局全胜</h2>
+<p id="op"></p>
+<span class="frag">FRAG-391 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-391';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var NAME=['石','剪','布'];
+var BEATS=[1,2,0]; // 0石 beats 1剪; 1剪 beats 2布; 2布 beats 0石
+var TOTAL=12, MAXMISS=3;
+var handO=document.getElementById('handO'), handY=document.getElementById('handY'), sideY=document.getElementById('sideY'), sideO=document.getElementById('sideO');
+var elRd=document.getElementById('rd'), elOk=document.getElementById('ok'), elMiss=document.getElementById('miss');
+var tfill=document.getElementById('tfill'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var btns=document.querySelectorAll('.pickrow button');
+var round=0, wins=0, misses=0, opp=0, limit=0.95, timeLeft=0, phase='show', waitT=0, last=0, raf=0;
+function paintHud(){
+elRd.textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+elOk.textContent=wins;
+elMiss.textContent=misses+' / '+MAXMISS;
+}
+function nextRound(){
+if(round>=TOTAL){ end(true); return; }
+opp=Math.floor(Math.random()*3);
+handO.textContent=NAME[opp];
+handY.textContent='—';
+handY.className='hand blank';
+sideY.className='side you';
+sideO.className='side oppo';
+limit=Math.max(0.46,0.98-round*0.046);
+timeLeft=limit;
+phase='show';
+msg.className='msg';
+msg.textContent='对手出了「'+NAME[opp]+'」。出什么赢它？';
+paintHud();
+last=0;
+}
+function answer(g){
+if(phase!=='show') return;
+phase='pause';
+handY.textContent=NAME[g];
+handY.className='hand';
+if(BEATS[g]===opp){
+wins++;
+sideY.classList.add('win'); sideO.classList.add('lose');
+msg.className='msg ok';
+msg.textContent='赢！'+NAME[g]+' 赢 '+NAME[opp]+'。';
+}else if(g===opp){
+misses++;
+sideY.classList.add('lose'); sideO.classList.add('win');
+msg.className='msg no';
+msg.textContent='平了——要出「'+NAME[BEATS.indexOf(opp)]+'」才赢。';
+}else{
+misses++;
+sideY.classList.add('lose'); sideO.classList.add('win');
+msg.className='msg no';
+msg.textContent='输了。'+NAME[opp]+' 被「'+NAME[BEATS.indexOf(opp)]+'」克。';
+}
+round++;
+paintHud();
+if(misses>=MAXMISS){ phase='end'; setTimeout(function(){ end(false); },720); return; }
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },720); return; }
+waitT=480;
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(phase==='end') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+if(phase==='show'){
+timeLeft-=dt;
+if(timeLeft<=0){
+timeLeft=0;
+tfill.style.width='0%';
+misses++;
+handY.textContent='慢';
+handY.className='hand';
+sideO.classList.add('win');
+msg.className='msg no';
+msg.textContent='超时。该出「'+NAME[BEATS.indexOf(opp)]+'」。';
+round++;
+paintHud();
+if(misses>=MAXMISS){ phase='end'; setTimeout(function(){ end(false); },720); return; }
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },720); return; }
+phase='pause'; waitT=520;
+return;
+}
+tfill.style.width=(timeLeft/limit*100)+'%';
+}else if(phase==='pause' && waitT>0){
+waitT-=dt*1000;
+if(waitT<=0){ waitT=0; nextRound(); }
+}
+}
+function end(won){
+phase='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'十二局全胜':'被看穿了';
+op.textContent=won
+? '十二局，每一局都正好克住它，一局都没平。收手的时候对手把手翻了过来——掌心写着一行字，笔画很细：『你出的，正是我下一局想出的。』'
+: '有一局你慢了半拍，还有一局出成了平手。对手把手收回去，慢慢攥成拳头——下一局它出什么，你已经不想知道了。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; wins=0; misses=0; waitT=0; last=0;
+nextRound();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+for(var i=0;i<btns.length;i++){
+btns[i].addEventListener('pointerdown', function(e){ e.preventDefault(); answer(parseInt(this.getAttribute('data-g'),10)); });
+}
+window.addEventListener('keydown', function(e){
+if(e.repeat) return;
+if(e.key==='1') answer(0);
+if(e.key==='2') answer(1);
+if(e.key==='3') answer(2);
+});
+again.addEventListener('click', reset);
+nextRound();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

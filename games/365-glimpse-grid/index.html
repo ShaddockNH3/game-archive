@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一闪而过 · 档案 365</title>
+<meta name="ga:title" content="一闪而过">
+<meta name="ga:tagline" content="整面墙只亮一下。你要记住的，是那个和所有同类长得不一样的东西。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0c0d12;color:#e9e6df;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffd166;text-decoration:none;font-size:13px;background:rgba(12,13,18,.9);padding:6px 10px;border:1px solid #2a2d3a;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#525a70;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#8b92a6;line-height:1.7;margin:0 0 13px}
+.box{background:#12141c;border:1px solid #2a2d3a;border-radius:14px;padding:14px 12px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8b92a6;margin-bottom:9px}
+.hud b{color:#ffd166}
+.flashbar{height:5px;background:#0a0b10;border-radius:3px;overflow:hidden;margin-bottom:11px}
+.flashbar i{display:block;height:100%;width:100%;background:#ffd166}
+.grid{display:grid;gap:5px;background:#0a0b10;padding:7px;border-radius:10px;border:1px solid #20232e}
+.grid button{aspect-ratio:1/1;border-radius:7px;border:1px solid #1c1f29;background:#141722;color:#5c6478;font-size:17px;line-height:1;padding:0;cursor:pointer;font-family:inherit;touch-action:manipulation;transition:background .06s}
+.grid button.odd{color:#ff5d6c;background:#241820;border-color:#4a2630}
+.grid button.you{outline:2px solid #ffd166;outline-offset:-2px}
+.grid button.reveal{background:#173226;border-color:#2f8f62;color:#7dffb0}
+.grid button.reveal.odd{background:#3a1a22;border-color:#ff5d6c;color:#ff8f9a}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8b92a6;margin-top:12px;line-height:1.5}
+.msg.ok{color:#7dffb0}
+.msg.no{color:#ff8f9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#12141c;border:1px solid #2a2d3a;border-radius:14px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5d6580;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f3f0e8}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#9aa1b5}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffd166;border:1px dashed #3a3e4f;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c1f2b;color:#e4e1d8;border:1px solid #343848}
+.acts button{background:#ffd166;color:#1e1603;border:1px solid #ffd166;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.365 / glimpse-grid</div>
+<div class="wrap">
+<h1>一闪而过</h1>
+<p class="sub">整面方格会亮一下：大多数格子里都是一样的暗点，只有一个格子的符号不一样。光灭之后，点出刚才那个「不一样」的位置。共 6 轮，格子越来越大、亮的时间越来越短；错两次（点错或超时）就结束。</p>
+<div class="box">
+<div class="hud"><span>第 <b id="rd">1 / 6</b> 轮</span><span>命中 <b id="hit">0</b></span><span>失误 <b id="miss">0 / 2</b></span></div>
+<div class="flashbar"><i id="fbar"></i></div>
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg">盯住——马上亮。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 365 · 异常已确认</div>
+<h2 id="oh">都看见了</h2>
+<p id="op"></p>
+<span class="frag">FRAG-365 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-365';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var SIZES=[4,4,5,5,6,6];
+var FLASH=[640,500,390,310,240,180];
+var PICKTIME=2.6, TOTAL=6, MAXMISS=2;
+var grid=document.getElementById('grid'), fbar=document.getElementById('fbar'), msg=document.getElementById('msg');
+var elRd=document.getElementById('rd'), elHit=document.getElementById('hit'), elMiss=document.getElementById('miss');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var round=0, hits=0, misses=0, odd=-1, cells=[], n=4;
+var phase='idle', showLeft=0, showTotal=1, pickLeft=0, nextT=0, last=0, raf=0;
+function paintHud(){
+elRd.textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+elHit.textContent=hits;
+elMiss.textContent=misses+' / '+MAXMISS;
+}
+function buildRound(){
+if(round>=TOTAL){ end(true); return; }
+n=SIZES[round];
+grid.style.gridTemplateColumns='repeat('+n+',1fr)';
+grid.innerHTML='';
+cells=[];
+var total=n*n;
+odd=Math.floor(Math.random()*total);
+for(var i=0;i<total;i++){
+var b=document.createElement('button');
+b.type='button';
+b.textContent=(i===odd?'✦':'·');
+if(i===odd) b.className='odd';
+b.setAttribute('data-i',i);
+b.addEventListener('click', onCell);
+grid.appendChild(b);
+cells.push(b);
+}
+showTotal=FLASH[round]/1000;
+showLeft=showTotal;
+phase='show';
+msg.className='msg';
+msg.textContent='第 '+(round+1)+' 轮：'+n+'×'+n+'，只亮 '+(FLASH[round])+' 毫秒。盯住那个不一样的。';
+paintHud();
+last=0;
+}
+function hideAll(){
+for(var i=0;i<cells.length;i++){ cells[i].textContent=''; }
+phase='pick';
+pickLeft=PICKTIME;
+msg.textContent='光灭了。点出刚才那个不一样的位置。';
+}
+function onCell(){
+if(phase!=='pick') return;
+var i=parseInt(this.getAttribute('data-i'),10);
+phase='pause';
+var right=(i===odd);
+for(var k=0;k<cells.length;k++){ cells[k].textContent=(k===odd?'✦':'·'); if(k===odd) cells[k].classList.add('reveal'); }
+if(right){
+hits++;
+this.classList.add('reveal');
+msg.className='msg ok';
+msg.textContent='对。就是这一格。';
+}else{
+misses++;
+this.classList.add('you');
+msg.className='msg no';
+msg.textContent='不对。亮的是被标出来的那一格。';
+}
+paintHud();
+if(misses>=MAXMISS){ phase='end'; setTimeout(function(){ end(false); },780); return; }
+round++;
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },780); return; }
+nextT=820;
+}
+function timeoutPick(){
+misses++;
+phase='pause';
+for(var k=0;k<cells.length;k++){ cells[k].textContent=(k===odd?'✦':'·'); if(k===odd) cells[k].classList.add('reveal'); }
+msg.className='msg no';
+msg.textContent='超时。亮的是被标出来的那一格。';
+paintHud();
+if(misses>=MAXMISS){ phase='end'; setTimeout(function(){ end(false); },780); return; }
+round++;
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },780); return; }
+nextT=820;
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+if(phase==='show'){
+showLeft-=dt;
+if(showLeft<=0){ showLeft=0; fbar.style.width='0%'; hideAll(); return; }
+fbar.style.width=(showLeft/showTotal*100)+'%';
+}else if(phase==='pick'){
+pickLeft-=dt;
+if(pickLeft<=0){ pickLeft=0; timeoutPick(); }
+else { fbar.style.width=(pickLeft/PICKTIME*100)+'%'; }
+}else if(phase==='pause' && nextT>0){
+nextT-=dt*1000;
+if(nextT<=0){ nextT=0; buildRound(); }
+}
+}
+function end(won){
+phase='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'都看见了':'漏掉了';
+op.textContent=won
+? '六次闪光，你一次都没看漏。最后一轮只亮了 0.18 秒——可你回想起来，那一格里其实不是星号，是一个正回头看你的人。'
+: '有两次，光灭了你才反应过来。监控回放里，那两格的符号确实和别人不一样——只是它只肯停留那么一下。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; hits=0; misses=0; nextT=0; last=0;
+buildRound();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+again.addEventListener('click', reset);
+buildRound();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

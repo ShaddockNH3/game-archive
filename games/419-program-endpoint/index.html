@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指令单的终点 · 档案 419</title>
+<meta name="ga:title" content="指令单的终点">
+<meta name="ga:tagline" content="机器人只认单子不认路。在它冲出去之前，你得先说出它会停在哪一格。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:#e9eef2;color:#1d2a33;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#54697a;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#768b9c}
+main{width:min(100%,400px);margin:0 auto;padding:54px 16px 34px}
+h1{margin:0 0 6px;font-size:25px;text-align:center;letter-spacing:.1em;color:#12374f}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#54697a;text-align:center}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#54697a;margin-bottom:8px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px;min-height:38px}
+.chip{width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid #c3d0da;display:flex;align-items:center;justify-content:center;font:700 19px/1 ui-monospace,Menlo,monospace;color:#1b6a8f;box-shadow:0 2px 0 #c3d0da}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;background:#d7e1e8;border-radius:14px;border:1px solid #b6c5d1}
+.cell{aspect-ratio:1/1;border-radius:9px;background:#f8fbfd;border:1px solid #cfdbe4;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;cursor:pointer;padding:0;transition:background .12s,box-shadow .12s}
+.cell.wall{background:#8798a6;border-color:#71828f;cursor:not-allowed}
+.cell.start{background:#d6ecf8}
+.cell.guess{background:#ffe9a8;box-shadow:0 0 0 3px #e0a11f;cursor:default}
+.cell.goal{background:#c9efd2;box-shadow:0 0 0 3px #3f9e5a}
+.cell.wrong{box-shadow:0 0 0 3px #d2553f}
+.cell small{font:600 10px/1 ui-monospace,Menlo,monospace;color:#8ea1b1;position:absolute;left:5px;top:4px}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow button{flex:1;height:48px;border-radius:10px;border:1px solid #9db4c4;background:#fff;color:#12374f;font:700 15px/1 inherit;cursor:pointer}
+.btnrow button#run{background:#1b6a8f;color:#fff;border-color:#1b6a8f}
+.btnrow button:disabled{opacity:.45;cursor:default}
+.say{min-height:20px;margin-top:10px;text-align:center;font-size:13.5px;color:#12374f}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #9db4c4;border-radius:12px;text-align:center;font-size:13px;line-height:1.7;color:#37505f;background:#fff}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #9db4c4;background:#1b6a8f;color:#fff;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#768b9c;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#12374f}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#54697a}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #b6c5d1;color:#1b6a8f;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;background:#eef5f9}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #b6c5d1;background:#eef5f9;color:#12374f;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#1b6a8f;color:#fff;border-color:#1b6a8f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.419 / PROGRAM-ENDPOINT</div>
+<main>
+  <h1>指令单的终点</h1>
+  <p class="sub">机器人会严格按指令单一步步走，撞到货箱就原地不动。先点出你预测它会停在哪一格，再按“执行指令”验证。四轮猜对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 单</span><span id="score">猜对 0</span></div>
+  <div class="strip" id="strip"></div>
+  <div class="grid" id="grid"></div>
+  <div class="btnrow"><button id="clear" type="button">重选</button><button id="run" type="button" disabled>▶ 执行指令</button></div>
+  <div class="say" id="say">先点一个格子，作为你预测的终点。</div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 419 · 异常已确认</div>
+    <h2>它每次都停在同一格</h2>
+    <p>你猜对了四次。可这四张指令单不是同一张——它们只是都让机器人最后停在 17 号格。仓库管理员说，那里从来没放过货。</p>
+    <span class="frag">FRAG-419 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROUNDS=4, NEED=3, DIRS={'↑':[-1,0],'↓':[1,0],'←':[0,-1],'→':[0,1]}, AR=['↑','↓','←','→'];
+  var grid=document.getElementById('grid'), strip=document.getElementById('strip'), say=document.getElementById('say'),
+      stage=document.getElementById('stage'), scoreEl=document.getElementById('score'), runBtn=document.getElementById('run'),
+      clearBtn=document.getElementById('clear'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, start=0, walls=[], moves=[], path=[], final=0, guess=-1, phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-419')<0){ s.push('FRAG-419'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function simulate(){
+    var pos=start, p=[pos], bumps=0;
+    moves.forEach(function(m){
+      var r=Math.floor(pos/5)+DIRS[m][0], c=(pos%5)+DIRS[m][1];
+      if(r>=0&&r<5&&c>=0&&c<5&&walls.indexOf(r*5+c)<0){ pos=r*5+c; }
+      else{ bumps++; }
+      p.push(pos);
+    });
+    return {path:p,final:pos,bumps:bumps};
+  }
+  function buildRound(){
+    var tries=0, res;
+    do{
+      var pool=shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]);
+      start=pool.pop(); walls=pool.slice(0,3);
+      moves=[]; for(var i=0;i<6;i++) moves.push(AR[Math.floor(Math.random()*4)]);
+      res=simulate(); tries++;
+    }while(tries<80 && (res.final===start || res.bumps<1));
+    path=res.path; final=res.final;
+  }
+  function renderRobot(pos){
+    var cells=grid.children;
+    for(var i=0;i<25;i++){
+      var old=cells[i].querySelector('.rob'); if(old) old.remove();
+      if(i===start) cells[i].classList.add('start');
+    }
+    cells[pos].insertAdjacentHTML('beforeend','<span class="rob">🤖</span>');
+  }
+  function renderGrid(){
+    grid.innerHTML='';
+    for(var i=0;i<25;i++){
+      (function(i){
+        var b=document.createElement('button'); b.type='button';
+        b.className='cell'+(walls.indexOf(i)>=0?' wall':'');
+        if(walls.indexOf(i)>=0) b.textContent='📦';
+        b.addEventListener('click',function(){ chooseCell(i); });
+        grid.appendChild(b);
+      })(i);
+    }
+    if(start>=0) grid.children[start].innerHTML='<span class="rob">🤖</span>';
+  }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; guess=-1; phase='guess'; fail.classList.remove('on');
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 单'; scoreEl.textContent='猜对 '+score;
+    buildRound(); renderGrid();
+    strip.innerHTML='';
+    moves.forEach(function(m){ var c=document.createElement('span'); c.className='chip'; c.textContent=m; strip.appendChild(c); });
+    runBtn.disabled=true; runBtn.textContent='▶ 执行指令';
+    say.textContent='按指令单在脑子里走一遍，先点出终点格。';
+  }
+  function chooseCell(i){
+    if(phase!=='guess'||over) return;
+    if(walls.indexOf(i)>=0) return;
+    guess=i;
+    Array.prototype.forEach.call(grid.children,function(c){ c.classList.remove('guess'); });
+    if(i!==start) grid.children[i].classList.add('guess'); else grid.children[i].classList.add('guess');
+    runBtn.disabled=false;
+    say.textContent='已预测第 '+(i+1)+' 格。按“执行指令”看它走到哪。';
+  }
+  function runProgram(){
+    if(phase!=='guess'||over||guess<0) return;
+    phase='run'; runBtn.disabled=true; clearBtn.disabled=true;
+    say.textContent='机器人出发……';
+    Array.prototype.forEach.call(grid.children,function(c){ c.classList.remove('guess'); });
+    var step=0;
+    later(60,function stepNext(){
+      renderRobot(path[step]);
+      if(step>=path.length-1){ later(380,judge); return; }
+      step++;
+      later(420,stepNext);
+    });
+  }
+  function judge(){
+    var cells=grid.children;
+    cells[final].classList.add('goal');
+    if(guess===final){ score++; say.textContent='猜对了，它就停在第 '+(final+1)+' 格。'; }
+    else{ cells[guess].classList.add('wrong'); say.textContent='它停在第 '+(final+1)+' 格，不是你点的第 '+(guess+1)+' 格。'; }
+    scoreEl.textContent='猜对 '+score;
+    later(1600,function(){ clearBtn.disabled=false; roundStart(); });
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四张指令单只猜对 '+score+' 张（至少 '+NEED+' 张）。机器人歪着头，像是在等下一张单子。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; guess=-1; phase='idle'; start=-1; walls=[]; moves=[];
+    clearBtn.disabled=false; runBtn.disabled=true;
+    document.getElementById('overlay').classList.remove('on');
+    roundStart();
+  }
+  runBtn.addEventListener('click',runProgram);
+  clearBtn.addEventListener('click',function(){
+    if(phase!=='guess') return;
+    guess=-1; runBtn.disabled=true;
+    Array.prototype.forEach.call(grid.children,function(c){ c.classList.remove('guess'); });
+    say.textContent='重新点一个格子。';
+  });
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

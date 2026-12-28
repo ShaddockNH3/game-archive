@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="传送带分拣">
+<meta name="ga:tagline" content="三条溜槽，三种货。箱子在皮带上不等人，推早一格是空，推晚一格就出库了。">
+<meta name="ga:category" content="ad">
+<title>传送带分拣 · 档案 342</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:50px 12px 28px;background:#12161c;color:#eaf0f6;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:linear-gradient(#1d2632,#12161c 60%)}
+.back{position:fixed;left:12px;top:14px;z-index:20;color:#9fb0c4;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:12px;top:15px;z-index:20;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b6c80;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em}
+main{width:min(100%,392px);margin:0 auto}
+.banner{background:#ffd166;color:#332400;border-radius:9px;padding:6px 10px;font-weight:900;font-size:13px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 3px 0 #a07f00}
+.banner span:last-child{font-size:10px;font-weight:600;opacity:.6}
+h1{margin:9px 0 3px;font-size:22px;letter-spacing:.08em;color:#fff4d6}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a9bacd}
+.rule b{color:#ffd166}
+.hud{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.chip{flex:1 1 88px;background:#18212c;border:1px solid #2c3a4c;border-radius:8px;padding:5px 8px;font-size:11px;color:#a9bacd}
+.chip b{display:block;font-size:16px;color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2a3848;background:#0e141c;box-shadow:0 12px 28px rgba(0,0,0,.5);touch-action:none}
+#push{margin-top:11px;width:100%;min-height:62px;border:0;border-radius:12px;background:linear-gradient(#ffe08a,#d9a12c);color:#2a1c02;font:800 20px/1 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;box-shadow:0 5px 0 #85620f;touch-action:none;user-select:none}
+#push:active,#push.held{transform:translateY(3px);box-shadow:0 2px 0 #85620f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1a222c;border:1px solid #33455a;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#74889e}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#bccbdc}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a7a8a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #33455a;background:#222e3c;color:#eaf0f6;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd166;border-color:#ffd166;color:#332400}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.342 / conveyor-push-sorter</span>
+<main>
+  <div class="banner"><span>📦 云仓分拣中心 · 时薪日结 · 手快有</span><span>广告</span></div>
+  <h1>传送带分拣</h1>
+  <p class="rule">皮带以 <b>72 px/s</b> 把货箱送过来，一共有 <b>12 箱</b>。三条溜槽悬在皮带上方：<b>易碎品 → 左槽</b>、<b>生鲜 → 中槽</b>、<b>文件 → 右槽</b>。当货箱正好走到它该去的那条溜槽正下方时，按「推」把它顶进槽里。推错槽、推空都会把货弄坏；走出皮带的也算丢。分对 <b>9 箱</b>过关，弄坏 <b>4 箱</b>卷铺盖走人。</p>
+  <div class="hud">
+    <div class="chip">已出箱<b id="no">0 / 12</b></div>
+    <div class="chip">分对<b id="ok">0</b></div>
+    <div class="chip">弄坏/漏掉<b id="bad">0 / 4</b></div>
+  </div>
+  <div id="msg">第一箱在路上了。看箱子的标签，等它走到对应溜槽的正下方再按。</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <button id="push" type="button">推 ！</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 342 · 异常已确认</div>
+    <h2>十二箱货，分对了十箱。</h2>
+    <p>后来你不再看标签了：皮带每一格走多久，你心里有一张表。箱子一露头，你的手就已经在按钮上方等着了。</p>
+    <p>下班时，传送带忽然空转了一圈，上面什么也没有。监控里却显示：那一格，走过一只箱子。你按了一下「推」——按钮「咔」地响了一声。</p>
+    <span class="frag">FRAG-342 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, BELT = 268, SPEED = 72, TOTAL = 12, NEED_OK = 9, MAX_BAD = 4, WIN = 19;
+  var TYPES = [
+    { name: '易碎', x: 110, col: '#ff8f6b', dark: '#8a3a22' },
+    { name: '生鲜', x: 190, col: '#8fe6b0', dark: '#225c3d' },
+    { name: '文件', x: 270, col: '#ffd166', dark: '#7a5a10' }
+  ];
+  var queue = [], spawned = 0, items = [], okN = 0, badN = 0, spawnT = 0.9, done = false, locked = false, flashBad = 0, flashGood = 0;
+  var msgEl = $('msg'), pushBtn = $('push'), last = 0, tt = 0, beltOff = 0, flying = [];
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function refresh() { $('no').textContent = Math.min(spawned, TOTAL) + ' / ' + TOTAL; $('ok').textContent = okN; $('bad').textContent = badN + ' / ' + MAX_BAD; }
+  function makeQueue() {
+    queue = [];
+    for (var i = 0; i < TOTAL; i++) queue.push(Math.floor(Math.random() * 3));
+    // 保证每种至少 3 箱
+    for (var t = 0; t < 3; t++) { for (var k = 0; k < 3; k++) queue[t * 4 + k] = t; }
+    for (var j = queue.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), tmp = queue[j]; queue[j] = queue[r]; queue[r] = tmp; }
+  }
+  function resetAll(msg, warn) {
+    makeQueue(); items = []; flying = []; spawned = 0; okN = 0; badN = 0; spawnT = 0.8; locked = false; flashBad = 0; flashGood = 0;
+    refresh(); if (msg) say(msg, warn);
+  }
+
+  function spawn() {
+    var type = queue[spawned]; spawned++;
+    items.push({ type: type, x: -30, pushed: 0, vy: 0, y: BELT - 34, dead: false });
+    refresh();
+  }
+
+  function push() {
+    if (done || locked) return;
+    pushBtn.classList.add('held'); setTimeout(function () { pushBtn.classList.remove('held'); }, 70);
+    var best = null, bd = 1e9, chute = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; if (it.dead || it.pushed) continue;
+      for (var k = 0; k < TYPES.length; k++) {
+        var d = Math.abs(it.x - TYPES[k].x);
+        if (d <= WIN && d < bd) { bd = d; best = it; chute = k; }
+      }
+    }
+    if (!best) { say('推空了：没有货箱正对着溜槽，这一下白按。'); return; }
+    if (chute === best.type) {
+      best.pushed = 1; best.target = TYPES[chute]; okN++; flashGood = 1;
+      say('分对了：' + TYPES[best.type].name + '箱进了「' + TYPES[chute].name + '」溜槽。');
+    } else {
+      best.pushed = 2; best.dead = true; best.vy = -150; best.vx = 30; badN++; flashBad = 1;
+      say('推错槽了：' + TYPES[best.type].name + '箱被顶进了「' + TYPES[chute].name + '」槽，压坏了。', true);
+    }
+    refresh();
+    checkEnd();
+  }
+
+  function loseItem(it, why) {
+    if (it.dead) return;
+    it.dead = true; badN++; flashBad = 1; refresh();
+    say(why, true);
+    checkEnd();
+  }
+
+  function checkEnd() {
+    if (done) return;
+    if (badN >= MAX_BAD) {
+      locked = true;
+      say('弄坏了 ' + badN + ' 箱货，主管让你把工牌交出来。换一车货，从头再来。', true);
+      setTimeout(function () { if (!done) resetAll('新的一车货来了：12 箱，易碎去左、生鲜去中、文件去右。'); }, 1500);
+      return;
+    }
+    var allDone = spawned >= TOTAL && items.every(function (it) { return it.dead || it.pushed === 1; });
+    if (allDone) {
+      locked = true;
+      if (okN >= NEED_OK) { say('12 箱分完，分对了 ' + okN + ' 箱 ✓'); done = true; finish(); }
+      else { say('12 箱分完了，只分对 ' + okN + ' 箱（要 ' + NEED_OK + ' 箱）。这一车不算，重新来一车。', true); setTimeout(function () { if (!done) resetAll('新的一车货：别急，看准溜槽再按。'); }, 1600); }
+    }
+  }
+
+  function step(dt) {
+    tt += dt;
+    if (!done && !locked) {
+      beltOff = (beltOff + SPEED * dt) % 24;
+      spawnT -= dt;
+      if (spawnT <= 0 && spawned < TOTAL && items.filter(function (it) { return !it.dead && !it.pushed; }).length < 2) {
+        spawn(); spawnT = 1.12;
+      }
+      for (var i = items.length - 1; i >= 0; i--) {
+        var it = items[i];
+        if (it.dead) { it.x += (it.vx || 0) * dt; it.y += (it.vy || 0) * dt; it.vy = (it.vy || 0) + 400 * dt; if (it.y > H + 40) items.splice(i, 1); continue; }
+        if (it.pushed === 1) {
+          it.y -= 330 * dt;
+          var cx = TYPES[it.type].x;
+          it.x += (cx - it.x) * Math.min(1, dt * 10);
+          if (it.y < 96) { items.splice(i, 1); checkEnd(); }
+          continue;
+        }
+        it.x += SPEED * dt;
+        if (it.x > W + 26) { items.splice(i, 1); loseItem(it, '一箱' + TYPES[it.type].name + '货走出皮带了，没接住。'); if (locked) return; }
+      }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function drawChute(t, idx) {
+    var x = t.x, top = 78, bot = BELT - 46;
+    // chute body
+    c.fillStyle = '#1a2836'; c.fillRect(x - 24, top, 48, bot - top);
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x - 24, top, 6, bot - top);
+    c.strokeStyle = t.col; c.lineWidth = 2; c.strokeRect(x - 24, top, 48, bot - top);
+    // bottom opening arrow
+    c.fillStyle = t.col; c.beginPath(); c.moveTo(x - 12, bot - 8); c.lineTo(x + 12, bot - 8); c.lineTo(x, bot + 6); c.closePath(); c.fill();
+    // label
+    c.fillStyle = t.col; c.font = '700 13px "PingFang SC",sans-serif'; c.textAlign = 'center';
+    c.fillText(t.name, x, top - 10);
+    // drop zone highlight
+    c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(x - WIN, BELT - 44, WIN * 2, 44);
+    c.strokeStyle = 'rgba(255,255,255,.14)'; c.setLineDash([3, 4]); c.lineWidth = 1;
+    c.strokeRect(x - WIN, BELT - 44, WIN * 2, 44); c.setLineDash([]);
+    c.textAlign = 'left';
+  }
+
+  function drawItem(it) {
+    var t = TYPES[it.type], w = 46, h = 32, x = it.x - w / 2, y = it.y;
+    c.save();
+    if (it.pushed === 2) c.globalAlpha = 0.7;
+    c.fillStyle = t.col; c.fillRect(x, y, w, h);
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x, y, w, 5);
+    c.strokeStyle = t.dark; c.lineWidth = 2; c.strokeRect(x, y, w, h);
+    c.fillStyle = '#1a130a'; c.font = '700 12px "PingFang SC",sans-serif'; c.textAlign = 'center';
+    c.fillText(t.name, it.x, y + 21);
+    c.textAlign = 'left';
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1c2836'); bg.addColorStop(.7, '#121a24'); bg.addColorStop(1, '#0a0f15');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // back wall lines
+    c.strokeStyle = 'rgba(120,150,180,.07)'; c.lineWidth = 1;
+    for (var y = 30; y < BELT; y += 34) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    // chutes
+    for (var k = 0; k < TYPES.length; k++) drawChute(TYPES[k], k);
+    // conveyor belt
+    c.fillStyle = '#2b3846'; c.fillRect(0, BELT, W, 24);
+    c.fillStyle = '#3f5166'; c.fillRect(0, BELT, W, 4);
+    for (var x = -beltOff; x < W; x += 24) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x, BELT + 8, 10, 4); }
+    // rollers
+    for (var r = 14; r < W; r += 34) { c.fillStyle = '#1a242f'; c.beginPath(); c.arc(r, BELT + 12, 8, 0, 6.3); c.fill(); c.fillStyle = '#4a5f76'; c.beginPath(); c.arc(r, BELT + 12, 3, 0, 6.3); c.fill(); }
+    // under-belt supports
+    c.fillStyle = '#141d26'; c.fillRect(0, BELT + 24, W, H - BELT - 24);
+    // items
+    for (var i = 0; i < items.length; i++) drawItem(items[i]);
+    // stats
+    c.fillStyle = 'rgba(8,14,20,.72)'; c.fillRect(10, 10, 176, 30);
+    c.strokeStyle = 'rgba(120,150,180,.4)'; c.strokeRect(10, 10, 176, 30);
+    c.fillStyle = '#ffd166'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('分对 ' + okN + ' · 坏/漏 ' + badN + ' / ' + MAX_BAD, 18, 29);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.24 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.18 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-342') < 0) { a.push('FRAG-342'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  pushBtn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); push(); });
+  cv.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); push(); });
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); push(); } });
+  $('again').addEventListener('click', function () { location.reload(); });
+  resetAll();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>躲坑 · 档案 409</title>
+<meta name="ga:title" content="躲坑">
+<meta name="ga:tagline" content="夜里路黑，坑会自己挪。你只有两条车道，和越来越短的判断时间。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a0d12;color:#eaf0f8;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffcf6b;text-decoration:none;font-size:13px;background:rgba(10,13,18,.9);padding:6px 10px;border:1px solid #222a35;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#46556a;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:6px}
+.sub{font-size:13px;color:#8ea0b8;line-height:1.72;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8ea0b8;margin-bottom:8px}
+.hud b{color:#ffcf6b}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #222a35;background:#070a0f}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.keys{display:flex;gap:10px;margin-top:11px}
+.keys button{flex:1;padding:18px 6px;border-radius:13px;border:2px solid #222a35;background:#141b24;color:#dfe9f6;font-size:17px;letter-spacing:2px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;font-weight:700}
+.keys button:active{background:#22303f}
+.keys button small{display:block;font-size:10px;font-weight:400;color:#7b8da3;letter-spacing:1px;margin-top:3px}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8ea0b8;margin-top:11px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#141b24;border:1px solid #222a35;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5b6c82;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f2f7fc}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#98abc2}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffcf6b;border:1px dashed #2f3c4d;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c2632;color:#e2ecf8;border:1px solid #2f3c4d}
+.acts button{background:#ffcf6b;color:#241a03;border:1px solid #ffcf6b;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.409 / swerve-potholes</div>
+<div class="wrap">
+<h1>躲坑</h1>
+<p class="sub">两车道夜路，坑从远处迎面过来。按「并线」按钮、← / → 键，或点画面左右半边换道。后段的坑还会边滚边换车道——看清它最后停在哪条道上。压中一个坑掉一格胎（共 3 格），撑满 20 秒即通过。</p>
+<div class="hud"><span>撑住 <b id="tm">0.0</b> / 20s</span><span>胎 <b id="life">3</b></span><span>时速 <b id="spd">150</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="320"></canvas></div>
+<div class="keys">
+<button id="lBtn" type="button">← 并线<small>A / ←</small></button>
+<button id="rBtn" type="button">并线 →<small>D / →</small></button>
+</div>
+<div class="msg" id="msg">看远处的坑。先换好道，别等它到眼前。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 409 · 异常已确认</div>
+<h2 id="oh">二十秒没压坑</h2>
+<p id="op"></p>
+<span class="frag">FRAG-409 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-409';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, LX=[96,244], CAR_Y=H-84, DUR=20, HP=3, ROAD_L=18, ROAD_R=W-18;
+var elTm=document.getElementById('tm'), elLife=document.getElementById('life'), elSpd=document.getElementById('spd'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var lane=0, carX=LX[0], holes=[], lives=HP, t=0, speed=150, spawnT=0.7, inv=0, shake=0, flash=0, over=false, last=0, raf=0, scroll=0;
+function resetVars(){
+lane=0; carX=LX[0]; holes=[]; lives=HP; t=0; speed=150; spawnT=0.75; inv=0; shake=0; flash=0; over=false; last=0; scroll=0;
+}
+function paintHud(){
+elTm.textContent=Math.min(DUR,t).toFixed(1);
+elLife.textContent=lives;
+elSpd.textContent=Math.round(speed);
+}
+function switchLane(l){
+if(over) return;
+if(l<0||l>1||l===lane) return;
+lane=l;
+msg.className='msg';
+msg.textContent=l===0?'并到左道。':'并到右道。';
+}
+function spawned(){
+var move=(t>5 && Math.random()<0.32);
+var from=Math.random()<0.5?0:1;
+holes.push({from:from, to:move?1-from:from, moving:move, y:-30, hit:false, done:false});
+var iv=Math.max(0.56,0.96-t*0.016)*(0.86+Math.random()*0.3);
+spawnT=iv;
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'二十秒没压坑':'压坑了';
+op.textContent=won
+? '二十秒，一个坑都没压着。你把车停进服务区，下车回头看那段路——路面平平整整，一个坑也没有。后视镜里，只有两道刚碾出来的新痕，跟着你一路到了这里。'
+: '最后一个坑躲晚了，车头一沉，胎压低得报警。你靠边停下，回头望，那段路上空空荡荡，什么坑都没有——只有两道车辙，一直延伸到你车轮底下。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+if(inv>0) inv-=dt;
+if(shake>0) shake-=dt;
+if(flash>0) flash-=dt;
+speed=150+t*5.2;
+scroll+=speed*dt;
+carX+=(LX[lane]-carX)*Math.min(1,dt*16);
+spawnT-=dt;
+if(spawnT<=0 && t<DUR-1.0) spawned();
+for(var i=holes.length-1;i>=0;i--){
+var h=holes[i];
+h.y+=speed*dt;
+if(h.y>H+40){ holes.splice(i,1); continue; }
+if(h.hit) continue;
+if(h.moving && h.y>=40 && h.y<=150){
+// interpolate lane as the hole rolls across
+if(h.y>=130) h.from=h.to;
+}
+var hx=holeX(h);
+if(inv<=0 && Math.abs(h.y-CAR_Y)<34 && Math.abs(hx-carX)<30){
+h.hit=true;
+lives--;
+inv=0.95;
+shake=0.34;
+flash=0.24;
+msg.className='msg no';
+msg.textContent='压坑了！胎压掉了一格。';
+paintHud();
+if(lives<=0){ end(false); return; }
+}
+}
+if(t>=DUR){ t=DUR; paintHud(); end(true); return; }
+paintHud();
+draw(now);
+}
+function holeX(h){
+var a=LX[h.from], b=LX[h.to];
+var k=0;
+if(h.moving){ k=Math.max(0,Math.min(1,(h.y-40)/90)); }
+return a+(b-a)*k;
+}
+function drawHole(h,now){
+var x=holeX(h);
+ctx.save();
+ctx.globalAlpha=h.hit?0.35:1;
+ctx.fillStyle='#04060a';
+ctx.beginPath(); ctx.ellipse(x,h.y,20,13,0,0,6.283); ctx.fill();
+ctx.strokeStyle='#ff8f3d'; ctx.lineWidth=2.2; ctx.setLineDash([5,5]);
+ctx.lineDashOffset=-(now/40);
+ctx.beginPath(); ctx.ellipse(x,h.y,20,13,0,0,6.283); ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle='rgba(255,143,61,.25)';
+ctx.beginPath(); ctx.ellipse(x,h.y+2,11,6,0,0,6.283); ctx.fill();
+if(h.moving && h.y<140){
+ctx.fillStyle='rgba(255,207,107,.7)';
+ctx.font='10px ui-monospace,monospace'; ctx.textAlign='center';
+ctx.fillText('←→', x, h.y-20);
+}
+ctx.restore();
+}
+function draw(now){
+ctx.save();
+if(shake>0) ctx.translate((Math.random()-0.5)*8,(Math.random()-0.5)*8);
+// grass
+ctx.fillStyle='#0a1410'; ctx.fillRect(-10,-10,W+20,H+20);
+// road
+ctx.fillStyle='#141a22'; ctx.fillRect(ROAD_L,-10,ROAD_R-ROAD_L,H+20);
+// edges
+ctx.fillStyle='#2b3644'; ctx.fillRect(ROAD_L,-10,4,H+20); ctx.fillRect(ROAD_R-4,-10,4,H+20);
+// center dashes (scroll)
+var off=scroll%56;
+ctx.fillStyle='#3d4c60';
+for(var y=-56+off;y<H+56;y+=56){ ctx.fillRect(W/2-2,y,4,28); }
+// lane edge glow
+ctx.fillStyle='rgba(255,207,107,.10)';
+ctx.fillRect(ROAD_L+6,0,2,H); ctx.fillRect(ROAD_R-8,0,2,H);
+for(var i=0;i<holes.length;i++) drawHole(holes[i],now);
+// car headlights cone
+var hg=ctx.createLinearGradient(0,CAR_Y-70,0,CAR_Y-150);
+hg.addColorStop(0,'rgba(255,240,190,.16)'); hg.addColorStop(1,'rgba(255,240,190,0)');
+ctx.fillStyle=hg;
+ctx.beginPath(); ctx.moveTo(carX-20,CAR_Y-40); ctx.lineTo(carX-54,CAR_Y-170); ctx.lineTo(carX+54,CAR_Y-170); ctx.lineTo(carX+20,CAR_Y-40); ctx.closePath(); ctx.fill();
+// car (top-down)
+if(!(inv>0 && Math.floor(inv*18)%2===0)){
+ctx.save();
+ctx.translate(carX,CAR_Y);
+ctx.fillStyle='rgba(0,0,0,.45)';
+ctx.beginPath(); ctx.roundRect(-22,-36,44,76,10); ctx.fill();
+ctx.fillStyle='#ffcf6b';
+ctx.beginPath(); ctx.roundRect(-21,-38,42,74,10); ctx.fill();
+ctx.fillStyle='#1a222e';
+ctx.beginPath(); ctx.roundRect(-15,-28,30,18,6); ctx.fill(); // windshield
+ctx.beginPath(); ctx.roundRect(-14,12,28,16,5); ctx.fill();   // rear window
+ctx.fillStyle='rgba(255,255,255,.25)';
+ctx.beginPath(); ctx.roundRect(-14,-4,28,12,4); ctx.fill();   // roof
+ctx.fillStyle='#fff6d0';
+ctx.beginPath(); ctx.roundRect(-18,-40,9,6,2); ctx.fill();
+ctx.beginPath(); ctx.roundRect(9,-40,9,6,2); ctx.fill();
+ctx.fillStyle='#ff6b6b';
+ctx.beginPath(); ctx.roundRect(-18,32,9,4,2); ctx.fill();
+ctx.beginPath(); ctx.roundRect(9,32,9,4,2); ctx.fill();
+ctx.restore();
+}
+if(flash>0){
+ctx.fillStyle='rgba(255,80,80,'+(flash*1.1).toFixed(2)+')';
+ctx.fillRect(-10,-10,W+20,H+20);
+}
+ctx.restore();
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='看远处的坑。先换好道，别等它到眼前。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+document.getElementById('lBtn').addEventListener('pointerdown', function(e){ e.preventDefault(); switchLane(0); });
+document.getElementById('rBtn').addEventListener('pointerdown', function(e){ e.preventDefault(); switchLane(1); });
+cv.addEventListener('pointerdown', function(e){
+e.preventDefault();
+var r=cv.getBoundingClientRect();
+if(!r.width) return;
+switchLane((e.clientX-r.left)/r.width<0.5?0:1);
+});
+window.addEventListener('keydown', function(e){
+if(e.repeat) return;
+if(e.code==='ArrowLeft'||e.code==='KeyA'){ e.preventDefault(); switchLane(0); }
+if(e.code==='ArrowRight'||e.code==='KeyD'){ e.preventDefault(); switchLane(1); }
+});
+again.addEventListener('click', reset);
+resetVars();
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

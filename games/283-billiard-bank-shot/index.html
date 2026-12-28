@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一杆进洞 · 档案 283</title>
+<meta name="ga:title" content="一杆进洞">
+<meta name="ga:tagline" content="桌子只有一张，洞只有一个，它每次都在你不瞄的地方。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#1b1410;color:#f3e7d2;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 24%,#3a2a1c 0,transparent 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#f3e7d2;text-decoration:none;font-size:12px;
+  background:#2a1f16;border:1px solid #4b3927;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#ad9272;
+  border:1px solid #3d2e20;border-radius:4px;padding:5px 7px;background:#221912;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.14em;color:#fbf1de;font-weight:800}
+h1 em{font-style:normal;color:#ffcf5c}
+.rule{font-size:13px;line-height:1.85;color:#c3ad8d;margin:0 0 10px;text-align:left}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#2a1f16;border:1px solid #4b3927;color:#c3ad8d;font-variant-numeric:tabular-nums}
+.hud b{color:#ffcf5c}
+.stage{background:#2a1f16;border:1px solid #4b3927;border-radius:14px;padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;max-width:370px;height:auto;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#ffcf5c}
+.msg.ok{color:#8fe3a8}
+.msg.err{color:#ff9d8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:8px 16px;border-radius:16px;border:1px solid #4b3927;background:#2a1f16;color:#c3ad8d;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf3e3;color:#2b1f13;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #2f8a5b;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#8a7455;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5a4832}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2b1f13;color:#fbf3e3;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:6px;text-decoration:none;cursor:pointer}
+.acts a{background:#2b1f13;color:#fbf3e3;border:1px solid #2b1f13}
+.acts button{background:transparent;color:#2b1f13;border:1px solid #d2be9c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.283 / BILLIARD-BANK-SHOT</div>
+<main>
+  <h1>一杆<em>进洞</em></h1>
+  <p class="rule">台面上有一颗白球、一个圆形的挡柱和一个黑色的洞。在台面任意位置点一下，白球就朝那个方向撞出去，碰到桌边和挡柱会反弹。把球送进洞里就算进一球：共两局，每局三杆机会——三杆都没进，球杆就被收走了。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 2 局</span>
+    <span>本局剩余 <b id="hShot">3</b> 杆</span>
+  </div>
+  <div class="stage"><canvas id="cv" width="370" height="330"></canvas></div>
+  <div class="msg" id="msg">点在台面上，白球就朝那儿撞。</div>
+  <div class="row"><button id="reset" type="button">重新开球</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 283 · 异常已确认</div>
+    <h2>两局都一杆进洞，可洞里滚出第三颗球</h2>
+    <p>你瞄准、出杆、球弹了两下稳稳落袋，动作干净得不像第一次打。可当你俯身去捡球，袋口滚出一颗花色球——这张桌上从来只有白球，它却带着你刚才那一杆的角度。</p>
+    <span class="frag">FRAG-283 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var SIG = 'FRAG-283';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 370, H = 330, X0 = 18, Y0 = 18, X1 = 352, Y1 = 312;
+  var BR = 9, PR = 15, BUMP = 24, SPEED = 5.2, MAXDIST = 1250, ROUNDS = 2, SHOTS = 3;
+  var msgEl = document.getElementById('msg');
+  var ball = { x: 0, y: 0, vx: 0, vy: 0 }, startPos = { x: 0, y: 0 };
+  var pocket = { x: 0, y: 0 }, bumper = { x: 0, y: 0 };
+  var moving = false, trail = [], travelled = 0, shotsLeft = SHOTS, round = 0, ended = false, lastDir = null, flash = 0, flashGood = true;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function dist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+
+  function newRound() {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      startPos = { x: ri(X0 + 60, X0 + 170), y: ri(Y0 + 150, Y1 - 40) };
+      pocket = { x: ri(X0 + 50, X1 - 50), y: ri(Y0 + 45, Y0 + 170) };
+      bumper = { x: ri(X0 + 70, X1 - 70), y: ri(Y0 + 80, Y1 - 80) };
+      if (dist(startPos, pocket) < 110) continue;
+      if (dist(bumper, pocket) < BUMP + PR + 34) continue;
+      if (dist(bumper, startPos) < BUMP + BR + 40) continue;
+      break;
+    }
+    ball.x = startPos.x; ball.y = startPos.y; ball.vx = 0; ball.vy = 0;
+    moving = false; trail = []; travelled = 0; lastDir = null; flash = 0;
+    shotsLeft = SHOTS;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hShot').textContent = shotsLeft;
+    say('点在台面上，白球就朝那儿撞。', '');
+    draw();
+  }
+
+  function start() {
+    round = 0; ended = false;
+    newRound();
+  }
+
+  function resetBall() {
+    ball.x = startPos.x; ball.y = startPos.y; ball.vx = 0; ball.vy = 0;
+    moving = false; trail = []; travelled = 0;
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    // 桌框
+    g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#2f6b46'; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+    // 台呢纹
+    g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1;
+    for (var gy = Y0 + 20; gy < Y1; gy += 20) { g.beginPath(); g.moveTo(X0, gy); g.lineTo(X1, gy); g.stroke(); }
+    g.strokeStyle = '#153c26'; g.lineWidth = 3;
+    g.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+
+    // 轨迹
+    if (trail.length > 1) {
+      g.strokeStyle = 'rgba(255,240,180,.35)'; g.lineWidth = 3; g.lineJoin = 'round';
+      g.beginPath();
+      trail.forEach(function (p, i) { if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+      g.stroke();
+    }
+    // 瞄准虚线（上一杆方向）
+    if (lastDir && !moving) {
+      g.strokeStyle = 'rgba(255,207,92,.35)'; g.lineWidth = 1.5; g.setLineDash([5, 6]);
+      g.beginPath(); g.moveTo(ball.x, ball.y);
+      g.lineTo(ball.x + lastDir.x * 500, ball.y + lastDir.y * 500);
+      g.stroke(); g.setLineDash([]);
+    }
+
+    // 洞
+    g.fillStyle = '#0c0a08';
+    g.beginPath(); g.arc(pocket.x, pocket.y, PR, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#d9b25c'; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(pocket.x, pocket.y, PR, 0, Math.PI * 2); g.stroke();
+
+    // 挡柱
+    var bg = g.createRadialGradient(bumper.x - 8, bumper.y - 8, 2, bumper.x, bumper.y, BUMP);
+    bg.addColorStop(0, '#c9b089'); bg.addColorStop(1, '#6d5536');
+    g.fillStyle = bg;
+    g.beginPath(); g.arc(bumper.x, bumper.y, BUMP, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3c2c18'; g.lineWidth = 2;
+    g.beginPath(); g.arc(bumper.x, bumper.y, BUMP, 0, Math.PI * 2); g.stroke();
+
+    // 白球
+    g.fillStyle = 'rgba(0,0,0,.35)';
+    g.beginPath(); g.ellipse(ball.x + 2, ball.y + 4, BR, BR * 0.7, 0, 0, Math.PI * 2); g.fill();
+    var bgr = g.createRadialGradient(ball.x - 3, ball.y - 3, 1, ball.x, ball.y, BR);
+    bgr.addColorStop(0, '#ffffff'); bgr.addColorStop(1, '#d9d2c2');
+    g.fillStyle = bgr;
+    g.beginPath(); g.arc(ball.x, ball.y, BR, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#8a8172'; g.lineWidth = 1.5; g.stroke();
+
+    if (flash > 0) {
+      g.strokeStyle = flashGood ? 'rgba(143,227,168,' + flash + ')' : 'rgba(255,157,138,' + flash + ')';
+      g.lineWidth = 6;
+      g.beginPath(); g.arc(pocket.x, pocket.y, PR + 8, 0, Math.PI * 2); g.stroke();
+    }
+  }
+
+  function shoot(mx, my) {
+    if (moving || ended) return;
+    var dx = mx - ball.x, dy = my - ball.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 16) return;
+    ball.vx = dx / len * SPEED; ball.vy = dy / len * SPEED;
+    lastDir = { x: dx / len, y: dy / len };
+    moving = true; travelled = 0; trail = [{ x: ball.x, y: ball.y }];
+    say('出杆！', '');
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (moving || ended) return;
+    var rect = cv.getBoundingClientRect();
+    var mx = (ev.clientX - rect.left) * (W / rect.width);
+    var my = (ev.clientY - rect.top) * (H / rect.height);
+    shoot(mx, my);
+  });
+
+  function shotMiss() {
+    moving = false;
+    shotsLeft--;
+    document.getElementById('hShot').textContent = shotsLeft;
+    if (shotsLeft <= 0) {
+      ended = true;
+      say('三杆都没进，球停在台面中间不肯动了。点「重新开球」。', 'err');
+      return;
+    }
+    say('没进。还剩 ' + shotsLeft + ' 杆，球放回原位。', 'err');
+    setTimeout(function () { if (!ended && !moving) { resetBall(); draw(); } }, 480);
+  }
+
+  function step() {
+    // 分小步走，避免穿模
+    var steps = 2;
+    for (var s = 0; s < steps; s++) {
+      ball.x += ball.vx / steps;
+      ball.y += ball.vy / steps;
+      travelled += SPEED / steps;
+      // 壁反弹
+      if (ball.x < X0 + BR) { ball.x = X0 + BR; ball.vx = Math.abs(ball.vx); }
+      if (ball.x > X1 - BR) { ball.x = X1 - BR; ball.vx = -Math.abs(ball.vx); }
+      if (ball.y < Y0 + BR) { ball.y = Y0 + BR; ball.vy = Math.abs(ball.vy); }
+      if (ball.y > Y1 - BR) { ball.y = Y1 - BR; ball.vy = -Math.abs(ball.vy); }
+      // 挡柱反弹
+      var dx = ball.x - bumper.x, dy = ball.y - bumper.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < BUMP + BR) {
+        var nx = dx / (d || 1), ny = dy / (d || 1);
+        var dot = ball.vx * nx + ball.vy * ny;
+        if (dot < 0) { ball.vx -= 2 * dot * nx; ball.vy -= 2 * dot * ny; }
+        ball.x = bumper.x + nx * (BUMP + BR + 0.6);
+        ball.y = bumper.y + ny * (BUMP + BR + 0.6);
+      }
+      // 进洞
+      if (dist(ball, pocket) < PR - 2) {
+        moving = false;
+        flash = 0.95; flashGood = true;
+        ball.vx = 0; ball.vy = 0;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('进了！两局都收在袋里，球桌安静了。', 'ok');
+          finish();
+          return;
+        }
+        say('进了！换下一局。', 'ok');
+        setTimeout(function () { if (!ended) newRound(); }, 900);
+        return;
+      }
+    }
+    trail.push({ x: ball.x, y: ball.y });
+    if (trail.length > 90) trail.shift();
+    if (travelled > MAXDIST) shotMiss();
+  }
+
+  function loop() {
+    if (moving) step();
+    if (flash > 0) flash = Math.max(0, flash - 0.025);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(SIG) < 0) { arr.push(SIG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="冰面推箱">
+<meta name="ga:tagline" content="冰面上没有摩擦，推一下它就一路滑到撞墙为止。想让它停在哪儿，得先算好它在哪儿撞。">
+<meta name="ga:category" content="puzzle">
+<title>冰面推箱 · 档案 349</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0a1622;color:#eaf5fb;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#163650,#0a1622 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8ab0c8;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f7288;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#8fe0ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a8c6d6}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c4dbe8;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #1f4a60;background:#08141f;box-shadow:0 12px 28px rgba(0,0,0,.5);touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px;justify-items:center}
+.pad button{width:100%;min-height:52px;border-radius:11px;border:0;background:linear-gradient(#9fe0ff,#2f8ec4);color:#04202e;font:800 20px/1 "PingFang SC",sans-serif;cursor:pointer;box-shadow:0 4px 0 #14506e;touch-action:none}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #14506e}
+.pad button:disabled{filter:grayscale(.6);opacity:.55}
+.pad .sp{visibility:hidden}
+#redo{margin-top:9px;width:100%;min-height:44px;border-radius:10px;border:1px solid #2a5a75;background:#12303f;color:#cfe6f3;font:700 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e2635;border:1px solid #245468;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a91a5}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fe0ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9d5e2}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f7686;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #245468;background:#143646;color:#eaf5fb;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fe0ff;border-color:#8fe0ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.349 / ice-slide-inertia</span>
+<main>
+  <h1>冰面推箱</h1>
+  <p class="rule">冰块在冰面上没有摩擦：按方向键（或点下方按钮、在画面上滑动），冰块就会<b>一直滑到撞上墙或石柱</b>才停下，中间不会自己停。把冰晶全部吃光（经过就算），最后停在出口上即过关。出口在冰晶没吃完时是锁着的。四关全过即通关；可随时「重来本关」。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/4 关</span><span>冰晶 <b id="gm">0</b>/1</span><span>滑动 <b id="mv">0</b> 次</span><span>参考最少步 <b id="par">2</b></span></div>
+  <div id="msg">第一关：冰晶在左下，出口在右下。往哪边推，才能一路滑过去？</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="pad">
+    <span class="sp"></span>
+    <button id="up" type="button">▲</button>
+    <span class="sp"></span>
+    <button id="left" type="button">◀</button>
+    <button id="down" type="button">▼</button>
+    <button id="right" type="button">▶</button>
+  </div>
+  <button id="redo" type="button">重来本关</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 349 · 异常已确认</div>
+    <h2>四块冰面，冰块都停在了出口上。</h2>
+    <p>第一关两步，第二关五步，第三关四步，第四关五步。你慢慢知道了：在冰上，重要的不是你想让它停在哪，而是它会撞上什么。</p>
+    <p>最后一关的出口旁边，冰面裂着一行小字：「停下来的地方，都是别人替你选的。」</p>
+    <span class="frag">FRAG-349 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, CELL = 52, OX = 14, OY = 58;
+  var LEVELS = [
+    ['#####', '#S..#', '#.#.#', '#G..#', '#..E#'],
+    ['######', '#S...#', '#.##.#', '#.#G.#', '#.#.##', '#E...#'],
+    ['######', '#S..G#', '#.##.#', '#.#..#', '#G..E#', '######'],
+    ['######', '#S.#.#', '#..#G#', '#G.#.#', '#E...#', '######']
+  ];
+  var PAR = [2, 5, 4, 5];
+  var rd = 0, grid = [], puck = null, gems = [], moves = 0, phase = 'idle', anim = null, done = false, locked = false, flashBad = 0, flashGood = 0, face = 0;
+  var msgEl = $('msg'), last = 0, tt = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function rows() { return grid.length; }
+  function cols() { return grid[0].length; }
+  function cellX(cx) { return OX + (cx + 0.5) * CELL; }
+  function cellY(cy) { return OY + (cy + 0.5) * CELL; }
+  function gemsLeft() { var s = 0; for (var i = 0; i < gems.length; i++) if (!gems[i].got) s++; return s; }
+
+  function loadLevel(msg) {
+    var L = LEVELS[rd];
+    grid = L.map(function (row) { return row.split(''); });
+    puck = { c: 0, r: 0 }; gems = []; moves = 0; anim = null; phase = 'idle'; locked = false;
+    for (var r = 0; r < grid.length; r++) for (var cc = 0; cc < grid[r].length; cc++) {
+      var ch = grid[r][cc];
+      if (ch === 'S') { puck.c = cc; puck.r = r; grid[r][cc] = '.'; }
+      if (ch === 'G') { gems.push({ c: cc, r: r, got: false }); grid[r][cc] = '.'; }
+    }
+    refresh();
+    if (msg) say(msg);
+  }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('gm').textContent = (gems.length - gemsLeft()) + '/' + gems.length;
+    $('mv').textContent = moves; $('par').textContent = PAR[rd];
+  }
+
+  function slide(dc, dr) {
+    if (phase !== 'idle' || locked || done || !puck) return;
+    var path = [], c0 = puck.c, r0 = puck.r, cx = c0, cy = r0;
+    while (true) {
+      var nx = cx + dc, ny = cy + dr;
+      if (ny < 0 || ny >= rows() || nx < 0 || nx >= cols() || grid[ny][nx] === '#') break;
+      cx = nx; cy = ny; path.push({ c: cx, r: cy });
+    }
+    if (!path.length) { say('撞墙了，这个方向推不动。', true); flashBad = 0.6; return; }
+    anim = { path: path, i: 0, t: 0, fromC: c0, fromR: r0, dc: dc, dr: dr };
+    phase = 'slide'; face = Math.atan2(dr, dc);
+    moves++; refresh();
+  }
+
+  function finishSlide() {
+    var path = anim.path;
+    for (var i = 0; i < gems.length; i++) {
+      if (gems[i].got) continue;
+      for (var k = 0; k < path.length; k++) if (path[k].c === gems[i].c && path[k].r === gems[i].r) { gems[i].got = true; flashGood = 0.6; break; }
+    }
+    puck.c = path[path.length - 1].c; puck.r = path[path.length - 1].r;
+    anim = null; phase = 'idle'; refresh();
+    var ch = grid[puck.r][puck.c];
+    if (ch === 'E' || isExit(puck.c, puck.r)) {
+      if (gemsLeft() === 0) {
+        flashGood = 1; locked = true; phase = 'win';
+        say('冰块稳稳停在了出口上，冰晶也全吃光了！用了 ' + moves + ' 次滑动' + (moves <= PAR[rd] ? '（达到参考步数）' : '（参考 ' + PAR[rd] + ' 步）') + '。');
+        if (rd >= LEVELS.length - 1) { phase = 'done'; done = true; finish(); return; }
+        setTimeout(function () {
+          rd++; loadLevel('第 ' + (rd + 1) + ' 关：冰晶 ' + LEVELS[rd].join('').split('G').length - 1 + ' 颗，出口在别处。想清楚滑到哪儿会撞墙。');
+        }, 1100);
+      } else {
+        say('滑到了出口上，可出口还锁着：还有 ' + gemsLeft() + ' 颗冰晶没吃。换个方向，先绕去撞冰晶。', true);
+      }
+    }
+  }
+  function isExit(cc, rr) { return grid[rr][cc] === 'E'; }
+
+  function step(dt) {
+    if (phase === 'slide' && anim) {
+      anim.t += dt;
+      var per = 0.075;
+      if (anim.t >= per) {
+        anim.t -= per;
+        puck.c = anim.path[anim.i].c; puck.r = anim.path[anim.i].r;
+        anim.i++;
+        if (anim.i >= anim.path.length) { finishSlide(); }
+      }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.6);
+  }
+
+  function puckPixel() {
+    if (phase === 'slide' && anim) {
+      var t = anim.i < anim.path.length ? anim.path[anim.i] : anim.path[anim.path.length - 1];
+      var u = Math.min(1, anim.t / 0.075);
+      var fromX, fromY, toX, toY;
+      if (anim.i === 0) { fromX = cellX(anim.fromC); fromY = cellY(anim.fromR); }
+      else { fromX = cellX(anim.path[anim.i - 1].c); fromY = cellY(anim.path[anim.i - 1].r); }
+      toX = cellX(t.c); toY = cellY(t.r);
+      return { x: fromX + (toX - fromX) * u, y: fromY + (toY - fromY) * u };
+    }
+    return { x: cellX(puck.c), y: cellY(puck.r) };
+  }
+
+  function drawGem(x, y, got) {
+    c.save(); c.translate(x, y);
+    c.beginPath(); c.moveTo(0, -12); c.lineTo(10, 0); c.lineTo(0, 12); c.lineTo(-10, 0); c.closePath();
+    if (got) { c.strokeStyle = 'rgba(143,224,255,.3)'; c.lineWidth = 1.5; c.stroke(); }
+    else {
+      var g = c.createLinearGradient(-10, -12, 10, 12);
+      g.addColorStop(0, '#e8fbff'); g.addColorStop(.5, '#6fd8ff'); g.addColorStop(1, '#2a86c4');
+      c.fillStyle = g; c.fill();
+      c.strokeStyle = '#bfefff'; c.lineWidth = 1.6; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-4, -2); c.lineTo(0, -8); c.lineTo(4, -2); c.stroke();
+    }
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#122c42'); bg.addColorStop(1, '#07121c');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var R = rows(), C = cols();
+    var bx = OX, by = OY, bw = C * CELL, bh = R * CELL;
+    // board base
+    c.fillStyle = 'rgba(150,220,250,.07)'; c.fillRect(bx - 4, by - 4, bw + 8, bh + 8);
+    for (var r = 0; r < R; r++) for (var cc = 0; cc < C; cc++) {
+      var ch = grid[r][cc], x = bx + cc * CELL, y = by + r * CELL;
+      if (ch === '#') {
+        c.fillStyle = '#253a55'; c.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+        c.fillStyle = '#3d5b80'; c.fillRect(x + 1, y + 1, CELL - 2, 5);
+        c.strokeStyle = 'rgba(10,20,32,.7)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, CELL - 2, CELL - 2);
+        c.strokeStyle = 'rgba(160,200,240,.14)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(x + 8, y + 14); c.lineTo(x + CELL - 12, y + CELL - 10); c.stroke();
+      } else {
+        var g = c.createLinearGradient(x, y, x + CELL, y + CELL);
+        g.addColorStop(0, '#bfe9fa'); g.addColorStop(.5, '#8ccbe6'); g.addColorStop(1, '#5da3c4');
+        c.fillStyle = g; c.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+        c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1; c.strokeRect(x + 2, y + 2, CELL - 4, CELL - 4);
+        c.strokeStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.moveTo(x + 7, y + 11); c.lineTo(x + 19, y + 7); c.stroke();
+        if (ch === 'E') {
+          var open = gemsLeft() === 0;
+          c.fillStyle = open ? 'rgba(255,209,102,.85)' : 'rgba(60,70,95,.55)';
+          c.fillRect(x + 6, y + 6, CELL - 12, CELL - 12);
+          c.strokeStyle = open ? '#fff0b8' : '#9fb2c8'; c.lineWidth = 2.4;
+          c.strokeRect(x + 6, y + 6, CELL - 12, CELL - 12);
+          c.fillStyle = open ? '#3a2600' : '#dfeaf5'; c.font = '700 11px "PingFang SC",sans-serif'; c.textAlign = 'center';
+          c.fillText(open ? '出口' : '锁', x + CELL / 2, y + CELL / 2 + 4); c.textAlign = 'left';
+        }
+      }
+    }
+    for (var k = 0; k < gems.length; k++) drawGem(cellX(gems[k].c), cellY(gems[k].r), gems[k].got);
+    // puck
+    if (puck) {
+      var pp = puckPixel();
+      // slip trail
+      for (var tr = 1; tr <= 3; tr++) {
+        c.fillStyle = 'rgba(255,255,255,' + (0.14 - tr * 0.04) + ')';
+        c.beginPath(); c.arc(pp.x - Math.cos(face) * tr * 9, pp.y - Math.sin(face) * tr * 9, 10 - tr * 2, 0, 6.3); c.fill();
+      }
+      var pg = c.createRadialGradient(pp.x - 5, pp.y - 5, 2, pp.x, pp.y, 16);
+      pg.addColorStop(0, '#fff3d6'); pg.addColorStop(.5, '#ffb35c'); pg.addColorStop(1, '#a35a1c');
+      c.fillStyle = pg; c.beginPath(); c.arc(pp.x, pp.y, 15, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(80,40,8,.6)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(pp.x - 4, pp.y - 5, 3, 0, 6.3); c.fill();
+      // direction hints at the four sides
+      if (phase === 'idle') {
+        c.fillStyle = 'rgba(8,22,32,.55)'; c.font = '10px "PingFang SC",sans-serif'; c.textAlign = 'center';
+        c.fillText('冰块会一直滑到撞墙', W / 2, H - 12); c.textAlign = 'left';
+      }
+    }
+    // header strip
+    c.fillStyle = 'rgba(8,20,30,.72)'; c.fillRect(10, 10, 196, 34);
+    c.strokeStyle = 'rgba(120,170,190,.4)'; c.strokeRect(10, 10, 196, 34);
+    c.fillStyle = '#8fe0ff'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('第 ' + (rd + 1) + ' 关 · 滑动 ' + moves + ' 次 · 参考 ' + PAR[rd] + ' 步', 20, 31);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.25 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-349') < 0) { a.push('FRAG-349'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  $('up').addEventListener('click', function () { slide(0, -1); });
+  $('down').addEventListener('click', function () { slide(0, 1); });
+  $('left').addEventListener('click', function () { slide(-1, 0); });
+  $('right').addEventListener('click', function () { slide(1, 0); });
+  $('redo').addEventListener('click', function () { if (!done) loadLevel('重新摆好冰块。第 ' + (rd + 1) + ' 关，参考 ' + PAR[rd] + ' 步。'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'ArrowUp') { e.preventDefault(); slide(0, -1); }
+    if (e.code === 'ArrowDown') { e.preventDefault(); slide(0, 1); }
+    if (e.code === 'ArrowLeft') { e.preventDefault(); slide(-1, 0); }
+    if (e.code === 'ArrowRight') { e.preventDefault(); slide(1, 0); }
+  });
+  // swipe on the canvas
+  var sw = null;
+  cv.addEventListener('pointerdown', function (e) { sw = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointerup', function (e) {
+    if (!sw) return;
+    var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+    if (Math.abs(dx) > Math.abs(dy)) slide(dx > 0 ? 1 : -1, 0); else slide(0, dy > 0 ? 1 : -1);
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+  loadLevel();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

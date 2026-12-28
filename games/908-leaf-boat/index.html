@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="树叶船：三道水门">
+<meta name="ga:tagline" content="水沟里只有三道闸，可你的树叶船每过一道，就多载回一片不属于这棵树的叶子。">
+<meta name="ga:category" content="classic">
+<title>树叶船：三道水门 · 档案 908</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#d6eef2;background-image:radial-gradient(#bfe2e9 1.5px,transparent 1.5px);background-size:22px 22px;color:#123f4a;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#0f5d6e;text-decoration:none;background:#f2fbfd;border:1px solid #8ec6d3;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4a8291;font-family:ui-monospace,monospace;background:#f2fbfd;border:1px solid #8ec6d3;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.04em}
+.desc{font-size:12.5px;line-height:1.7;color:#2f6373;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#2f6373}
+.hud b{color:#0e7490}
+.stream{background:#f2fbfd;border:1px solid #8ec6d3;border-radius:16px;padding:5px;box-shadow:0 8px 0 #b5dbe3}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:11px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #0e7490;background:#0e7490;color:#f2fbfd;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2fbfd;color:#123f4a;border:1px solid #8ec6d3;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#0e7490;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#2f6373;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#0e7490;color:#f2fbfd;padding:4px 10px;border-radius:14px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#0f5d6e;border:1px solid #8ec6d3;border-radius:16px;padding:8px 14px}
+.acts button{background:#0e7490;color:#f2fbfd;border-color:#0e7490}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.908 / leaf-boat</span>
+<main>
+<h1>树叶船：三道水门</h1>
+<p class="desc">树叶船顺着水沟往前漂。点画面上半部分让船往上换一道水，点下半部分往下换一道水。每道水门只有一格是通的，撞上木栅栏会掉一片叶子。穿过 4 道水门并靠岸过关，撞 3 次就沉。</p>
+<div class="hud"><span>水门 <b id="gt">0</b> / 4</span><span>叶子 <b id="lf">3</b> / 3</span></div>
+<div class="stream"><canvas id="cv" width="340" height="320"></canvas></div>
+<div class="row"><button id="re">重新放船</button></div>
+<div class="msg" id="msg">点上半屏往上，点下半屏往下。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 908 · 异常已确认</div>
+<h2>靠岸了，船里坐着第四片叶子</h2>
+<p>你数过，一路上只撞掉过两片。船头的叶脉却排得整整齐齐，多出来的那一片，叶尖正指着水沟上游——那里根本没有树。</p>
+<span class="frag">FRAG-908 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=320;
+var gtEl=document.getElementById('gt'),lfEl=document.getElementById('lf'),msgEl=document.getElementById('msg');
+var LANES=[118,168,218],LANE_H=42,BX=84,GATES=4,SPEED=118,GATE_GAP=245;
+var lane,gateIdx,gates,life,state,last,scroll,flash,flashCol,shake,bumpCD,startX,off;
+function reset(){
+  lane=1;gateIdx=0;gates=[];life=3;state='play';scroll=0;flash=0;shake=0;bumpCD=0;startX=0;
+  for(var i=0;i<GATES;i++){
+    var gap=Math.floor(Math.random()*3);
+    if(i>0&&gap===gates[i-1].gap)gap=(gap+1+Math.floor(Math.random()*2))%3;
+    gates.push({gap:gap,hit:false});
+  }
+  msgEl.textContent='点上半屏往上，点下半屏往下。';upd();
+}
+function upd(){gtEl.textContent=gateIdx;lfEl.textContent=life;}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;
+  var nl=y<H/2?Math.max(0,lane-1):Math.min(2,lane+1);
+  if(nl!==lane){lane=nl;msgEl.textContent='';}
+  else if(y<H/2&&lane===0){msgEl.textContent='已经是最上面一道水了。';}
+  else if(y>=H/2&&lane===2){msgEl.textContent='已经是最下面一道水了。';}
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-908')<0)a.push('FRAG-908');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='play'){
+    scroll+=SPEED*dt;
+    if(bumpCD>0)bumpCD-=dt;
+    for(var i=0;i<gates.length;i++){
+      var gx=W+20+(i-gateIdx)*GATE_GAP-(scroll%GATE_GAP);
+      // compute gate x consistent: simplest: gate i x = W + 40 + (i)*GATE_GAP - scroll? use base
+    }
+    // gates positions based on absolute scroll distance
+    for(var j=0;j<gates.length;j++){
+      var gt=gates[j];
+      gt.x=W+60+j*GATE_GAP-scroll;
+      if(!gt.hit&&gt.x<=BX+14&&gt.x>BX-30){
+        gt.hit=true;
+        if(lane!==gt.gap){life--;shake=8;flash=1;flashCol='#f97316';upd();msgEl.textContent=life>0?'撞上木栅栏，掉了一片叶子！':'叶子掉光了，船沉了。点「重新放船」再来。';
+          if(life<=0){state='lose';}
+        }else{gateIdx++;upd();msgEl.textContent='穿过第 '+gateIdx+' 道水门！';
+          try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=480+gateIdx*70;gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.15);o.stop(window._ac.currentTime+.17);}catch(e){}
+          if(gateIdx>=GATES){state='won';msgEl.textContent='四道水门全过了，靠岸！';finish();}
+        }
+      }
+    }
+    if(state==='play'&&gates.length&&gates[gates.length-1].x<BX-200){msgEl.textContent='水流变慢了……船靠岸了。';state='lose';}
+    if(state==='play'&&scroll>GATES*GATE_GAP+400){msgEl.textContent='船靠岸了，还差 '+(GATES-gateIdx)+' 道水门。点「重新放船」。';state='lose';}
+  }
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(shake>0)shake=Math.max(0,shake-dt*22);
+  // draw
+  g.clearRect(0,0,W,H);
+  // banks
+  g.fillStyle='#8fbf6a';g.fillRect(0,0,W,58);g.fillRect(0,H-40,W,40);
+  g.fillStyle='#6fa34f';g.fillRect(0,54,W,6);g.fillRect(0,H-46,W,6);
+  // water
+  var wg=g.createLinearGradient(0,60,0,H-46);wg.addColorStop(0,'#8fd3e8');wg.addColorStop(1,'#4aa8c4');
+  g.fillStyle=wg;g.fillRect(0,60,W,H-106);
+  // moving wave lines
+  for(var w=0;w<9;w++){
+    var wy=72+w*12,ph=((now/1000*SPEED+w*37)%80);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;
+    for(var seg=0;seg<5;seg++){
+      var sx=W-((seg*90+ph)%(W+90));
+      g.beginPath();g.moveTo(sx,wy);g.quadraticCurveTo(sx+10,wy-3,sx+20,wy);g.stroke();
+    }
+  }
+  // lane separators
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.setLineDash([6,8]);
+  for(var s=0;s<2;s++){g.beginPath();g.moveTo(0,LANES[s]+25);g.lineTo(W,LANES[s]+25);g.stroke();}
+  g.setLineDash([]);
+  // gates
+  for(var k=0;k<gates.length;k++){
+    var g2=gates[k];if(g2.x<-40||g2.x>W+40)continue;
+    for(var l=0;l<3;l++){
+      var ly=LANES[l];
+      if(l===g2.gap){
+        // opening glow
+        g.fillStyle='rgba(255,250,180,.35)';g.fillRect(g2.x-4,ly-22,14,44);
+        g.strokeStyle='#facc15';g.lineWidth=2;g.setLineDash([4,4]);
+        g.beginPath();g.moveTo(g2.x+3,ly-22);g.lineTo(g2.x+3,ly+22);g.stroke();g.setLineDash([]);
+      }else{
+        // wooden fence
+        for(var b=0;b<4;b++){
+          var by=ly-22+b*12;
+          g.fillStyle='#a16207';g.fillRect(g2.x,by,10,9);
+          g.strokeStyle='#713f12';g.lineWidth=1;g.strokeRect(g2.x,by,10,9);
+        }
+        g.fillStyle='#713f12';g.fillRect(g2.x-2,ly-26,14,5);g.fillRect(g2.x-2,ly+22,14,5);
+      }
+    }
+  }
+  // dock at end
+  // boat
+  var bxx=BX+shake*Math.sin(now/20),byy=LANES[lane]+6;
+  g.save();g.translate(bxx,byy);g.rotate(0.08*Math.sin(now/380));
+  // leaf boat: pointed oval
+  g.beginPath();g.moveTo(-30,0);g.quadraticCurveTo(0,-16,32,-2);g.quadraticCurveTo(8,14,-30,0);g.closePath();
+  var lg=g.createLinearGradient(-30,-10,30,10);lg.addColorStop(0,'#4d9a3f');lg.addColorStop(.6,'#7bc25e');lg.addColorStop(1,'#3d7d33');
+  g.fillStyle=lg;g.fill();g.strokeStyle='#2f6428';g.lineWidth=2;g.stroke();
+  g.strokeStyle='rgba(225,255,205,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(-26,0);g.lineTo(28,-1);g.stroke();
+  for(var v=0;v<5;v++){var vx=-14+v*9;g.beginPath();g.moveTo(vx,0);g.lineTo(vx+5,-6);g.moveTo(vx,0);g.lineTo(vx+5,5);g.stroke();}
+  // mast + sail (small)
+  g.strokeStyle='#5b3a1a';g.lineWidth=2;g.beginPath();g.moveTo(2,-4);g.lineTo(2,-28);g.stroke();
+  g.beginPath();g.moveTo(3,-27);g.lineTo(20,-10);g.lineTo(3,-8);g.closePath();g.fillStyle='#fff7d6';g.fill();g.strokeStyle='#b89b4a';g.lineWidth=1;g.stroke();
+  g.restore();
+  // left leaves bank decor
+  g.fillStyle='#3d7d33';for(var d=0;d<4;d++){g.beginPath();g.ellipse(20+d*38,30+(d%2)*14,13,6,d*0.5,0,6.3);g.fill();}
+  // HUD inside canvas: leaves
+  g.font='16px sans-serif';g.textAlign='left';
+  for(var lf=0;lf<3;lf++){g.globalAlpha=lf<life?1:0.2;g.fillText('🍃',W-70+lf*20,26);}
+  g.globalAlpha=1;
+  // progress dots
+  for(var p=0;p<GATES;p++){g.beginPath();g.arc(14+p*14,26,4.5,0,6.3);g.fillStyle=p<gateIdx?'#0e7490':'rgba(14,116,144,.25)';g.fill();}
+  g.fillStyle='#123f4a';g.font='bold 11px ui-monospace,monospace';g.fillText('点上方↑ 点下方↓',10,H-14);
+  if(flash>0){g.fillStyle=flashCol==='#f97316'?'rgba(249,115,22,'+(flash*.3)+')':'rgba(255,255,255,'+(flash*.3)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

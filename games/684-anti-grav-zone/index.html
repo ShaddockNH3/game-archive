@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反重力区 · 档案 684</title>
+<meta name="ga:title" content="反重力区">
+<meta name="ga:tagline" content="紫色的地板不往下拉人；踩进去，你会被自己刚刚的重量托起来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#f0e6ff;background:linear-gradient(180deg,#241a3d,#150f26 60%,#0b0814);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#b58cff;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#6b4fa8;z-index:9}
+.wrap{width:min(100%,470px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.16em;color:#e2d0ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#a795cc}
+.tip b{color:#c9a6ff;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#d9c6ff;background:#1a1230;border:1px solid #382660;border-radius:5px}
+canvas{display:block;width:100%;height:auto;border:1px solid #382660;border-radius:10px;background:#0b0814}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:0;border-radius:7px;font-family:inherit;font-weight:800;font-size:14px;color:#120a22;background:linear-gradient(#e0ccff,#a97cf0);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.jmp{flex:1.3;background:linear-gradient(#fbf0ff,#c9a6ff)}
+.pad button.dim{flex:0 0 58px;background:#1c1433;color:#a795cc;border:1px solid #382660;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1a1230;border:1px solid #382660;border-radius:12px;box-shadow:0 0 80px rgba(160,110,255,.2)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#8a6ad0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e2d0ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#a795cc}
+.frag{display:inline-block;padding:7px 14px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#120a22;background:#c9a6ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:7px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#d9c6ff;background:#1c1433;border:1px solid #382660}
+.acts button{color:#120a22;background:#c9a6ff;border-color:#c9a6ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.684 / ANTI-GRAV-ZONE</span>
+<main class="wrap">
+  <h1>反重力区</h1>
+  <p class="tip">← → 走，<b>跳</b>。踩进<b>紫色方块</b>就会被吸着往上飘，飘出方块上沿后会继续往上滑一段再落下。借着三段紫色区爬到顶部的终点平台，捡齐 3 颗星，再走到右边的门。</p>
+  <div class="hud"><span id="a">星 0 / 3</span><span id="b">区域 3</span><span id="c">坠落 0</span></div>
+  <canvas id="cv" width="420" height="340"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="br" type="button">→</button>
+    <button id="bj" class="jmp" type="button">跳</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 684 · 异常已确认</div>
+    <h2>紫色区域的高度，刚好是你的身高</h2>
+    <p>你借了三次风力才上去。三块紫区的边缘都被磨圆了，磨痕恰好在腰的位置——像是有很多人戴着一模一样的腰带，从里面飘过。</p>
+    <span class="frag">FRAG-684 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=340,GRAV=800,JUMP=-336,SPD=136,PH=22;
+  var plats=[
+    {x:0,w:130,y:312,start:true},
+    {x:6,w:124,y:140},
+    {x:300,w:112,y:212},
+    {x:190,w:116,y:78,goal:true}
+  ];
+  var zones=[
+    {x:40,y:150,w:76,h:186},
+    {x:152,y:120,w:118,h:130},
+    {x:300,y:58,w:92,h:120}
+  ];
+  var stars=[{x:64,y:120,got:false},{x:210,y:186,got:false},{x:346,y:118,got:false}];
+  var P={x:60,y:312,vx:0,vy:0,on:true},got=0,falls=0,over=false,shk=0,fl=0,inZ=0;
+  var L=false,R=false,jq=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function zoneAt(px,py){for(var i=0;i<zones.length;i++){var z=zones[i];if(px>=z.x&&px<=z.x+z.w&&py>=z.y&&py<=z.y+z.h)return i;}return -1;}
+  function step(dt){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    if(jq){jq=false;if(P.on){P.vy=JUMP;P.on=false;}}
+    inZ=zoneAt(P.x,P.y-10);
+    if(P.on){
+      var pl=null;
+      for(var i=0;i<plats.length;i++){var p=plats[i];if(P.x>=p.x&&P.x<=p.x+p.w&&Math.abs(P.y-p.y)<2)pl=p;}
+      if(inZ>=0){P.on=false;P.vy=-50;pl=null;}
+      else{
+        P.vx=dir*SPD;P.x+=P.vx*dt;
+        if(P.x<12)P.x=12;if(P.x>W-12)P.x=W-12;
+        if(!pl){P.on=false;P.vy=0;}
+        else if(pl.goal&&P.x>=272&&got>=3){over=true;finish();return;}
+      }
+    }else{
+      if(inZ>=0){P.vy-=1600*dt;if(P.vy<-330)P.vy=-330;}
+      else P.vy+=GRAV*dt;
+      if(P.vy>420)P.vy=420;
+      P.x+=dir*SPD*dt;P.y+=P.vy*dt;
+      if(P.x<12)P.x=12;if(P.x>W-12)P.x=W-12;
+      if(P.y<PH+2){P.y=PH+2;if(P.vy<0)P.vy=0;}
+      var py=P.y;
+      if(P.vy>0){
+        for(var k=0;k<plats.length;k++){
+          var p2=plats[k];
+          if(P.x>=p2.x&&P.x<=p2.x+p2.w&&py<=p2.y+1.5&&P.y>=p2.y){P.y=p2.y;P.vy=0;P.on=true;shk=4;break;}
+        }
+      }
+      if(P.y>H+50){falls++;P.x=60;P.y=312;P.vy=0;P.on=true;shk=10;fl=.24;}
+    }
+    for(var s=0;s<stars.length;s++){
+      var st=stars[s];
+      if(!st.got&&Math.abs(P.x-st.x)<18&&Math.abs(P.y-11-st.y)<20){st.got=true;got++;fl=.16;}
+    }
+  }
+  function draw(t){
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#2a1e4a');bg.addColorStop(.6,'#170f2c');bg.addColorStop(1,'#0a0714');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // stars bg
+    for(var s=0;s<30;s++){
+      gl.fillStyle='rgba(200,170,255,'+(.1+((s*13)%7)*.04)+')';
+      gl.beginPath();gl.arc((s*71)%W,(s*47)%H,1.2+(s%2)*.6,0,6.3);gl.fill();
+    }
+    // zones
+    for(var z=0;z<zones.length;z++){
+      var zn=zones[z];
+      var zg=gl.createLinearGradient(0,zn.y+zn.h,0,zn.y);
+      zg.addColorStop(0,'rgba(170,110,255,.34)');zg.addColorStop(1,'rgba(170,110,255,.06)');
+      gl.fillStyle=zg;gl.fillRect(zn.x,zn.y,zn.w,zn.h);
+      gl.strokeStyle='rgba(200,160,255,.5)';gl.lineWidth=1.4;gl.setLineDash([6,5]);
+      gl.strokeRect(zn.x+.5,zn.y+.5,zn.w-1,zn.h-1);gl.setLineDash([]);
+      gl.fillStyle='rgba(200,160,255,.55)';
+      for(var q=0;q<4;q++){
+        var ux=zn.x+zn.w*(.25+q*.17), uy=zn.y+zn.h-((t*36+q*40)%zn.h);
+        gl.beginPath();gl.moveTo(ux,uy);gl.lineTo(ux-4,uy+8);gl.lineTo(ux+4,uy+8);gl.closePath();gl.fill();
+      }
+      gl.fillStyle='rgba(230,210,255,.5)';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='left';
+      gl.fillText('反重力',zn.x+5,zn.y+13);
+    }
+    // platforms
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i];
+      gl.fillStyle=p.goal?'#2f6a55':'#2a2244';gl.fillRect(p.x,p.y,p.w,14);
+      gl.fillStyle=p.goal?'#7ef0c0':'#8f7ad0';gl.fillRect(p.x,p.y,p.w,3);
+      gl.fillStyle='rgba(10,8,20,.45)';
+      for(var d=0;d<p.w-14;d+=18)gl.fillRect(p.x+6+d,p.y+8,10,2);
+      if(p.goal){
+        gl.fillStyle='#7ef0c0';gl.fillRect(p.x+p.w-30,p.y-46,24,46);
+        gl.fillStyle='#0b0814';gl.fillRect(p.x+p.w-25,p.y-40,14,40);
+        gl.fillStyle='#7ef0c0';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+        gl.fillText('门',p.x+p.w-18,p.y-52);
+      }
+    }
+    // stars
+    for(var k=0;k<stars.length;k++){
+      var st=stars[k];
+      if(st.got)continue;
+      gl.save();gl.translate(st.x,st.y+Math.sin(t*3+k)*3);gl.rotate(t*.9+k);
+      gl.fillStyle='#ffe27a';
+      gl.beginPath();
+      for(var n=0;n<10;n++){var rr2=n%2?3.4:8.4,an=n*Math.PI/5-1.57;gl.lineTo(Math.cos(an)*rr2,Math.sin(an)*rr2);}
+      gl.closePath();gl.fill();gl.restore();
+    }
+    // player
+    var px=P.x,py=P.y;
+    gl.fillStyle='rgba(0,0,0,.3)';gl.beginPath();gl.ellipse(px,py+2,7,2.4,0,0,6.3);gl.fill();
+    if(inZ>=0){
+      gl.strokeStyle='rgba(200,160,255,.55)';gl.lineWidth=2;
+      for(var w=0;w<3;w++){gl.beginPath();gl.moveTo(px-8+w*7,py-8);gl.lineTo(px-8+w*7,py-16-Math.sin(t*6+w)*3);gl.stroke();}
+    }
+    gl.fillStyle='#f4ecff';rr(px-7,py-22,14,22,5);gl.fill();
+    gl.fillStyle='#a97cf0';gl.fillRect(px-8,py-25,16,4);
+    gl.fillStyle='#1a1230';gl.beginPath();gl.arc(px+2.4,py-15,1.7,0,6.3);gl.fill();
+    if(fl>0){gl.fillStyle='rgba(200,170,255,'+fl*1.4+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='星 '+got+' / 3';
+    eb.textContent='区域 '+zones.length;
+    ec.textContent='坠落 '+falls;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.5;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;got=0;falls=0;shk=0;fl=0;L=false;R=false;jq=false;
+    P.x=60;P.y=312;P.vx=0;P.vy=0;P.on=true;
+    for(var i=0;i<stars.length;i++)stars[i].got=false;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-684')<0){a.push('FRAG-684');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="字母合并">
+<meta name="ga:tagline" content="两个 A 挨着合成 B，两个 B 合成 C，两个 C 合出来的是个 D，然后它就不见了。">
+<meta name="ga:category" content="puzzle">
+<title>字母合并 · 档案 744</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f6f1e2;color:#2a2118;font-family:"American Typewriter","Songti SC",Georgia,serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#91825f;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a1926e;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#7a4a12}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#6d5c3c}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#fffaee;border:1px solid #d9c9a4;border-radius:4px;padding:4px 11px}
+.tag b{color:#7a4a12}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#e8dcc0;border:1px solid #cdbb92;border-radius:4px}
+.tile{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:700;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent;transition:transform .1s;color:#fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tile:active{transform:scale(.92)}
+.tile.sel{outline:3px solid #2a2118;outline-offset:2px}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #cdbb92}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#7a4a12;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fffaee;border:1px solid #d9c9a4;border-radius:6px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#a1926e;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7a4a12}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#6d5c3c}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #c9b58a;color:#8a5a20;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:5px;border:1px solid #d9c9a4;background:#f6f1e2;color:#2a2118;text-decoration:none;cursor:pointer}
+.acts button{background:#7a4a12;color:#fff8ea;border-color:#7a4a12}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.744 / ALPHABET-MERGE</div>
+<main>
+<h1>字母合并</h1>
+<p class="tip">5×5 的格子里是 A、B、C 三种字母。点一个字母，再点它上下左右相邻的同一个字母：两个 A 合成一个 B，两个 B 合成一个 C，两个 C 合成之后变成 D 并立刻消失，记一次「成词」。11 步内消失 4 个 D 即通关。</p>
+<div class="hud">
+  <span class="tag">已消失 <b id="hClear">0</b>/4</span>
+  <span class="tag">剩余步数 <b id="hMove">11</b> 步</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 744 · 异常已确认</div>
+    <h2>四个 D 都消失了，字典里却查到了第五个词</h2>
+    <p>你只合了四次 C。可书页边上多出一行新词条，拼法是你刚才的走法，释义只有两个字：待续。</p>
+    <span class="frag">FRAG-744 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var GLYPH=['A','B','C'];
+  var TONE=['#c8783c','#3f8f7a','#5a6fb0'];
+  var N=5, GOAL=4, MOVES=11;
+  var board, cleared, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(3));
+    cleared=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='先找挨着的两个 A。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'">'+GLYPH[v]+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function fuse(a,b){
+    var v=board[a];
+    if(board[b]!==v){ sel=b; paint(); msg.textContent='两个字母不一样，合不成。'; return; }
+    board[a]=-1;
+    moves--;
+    if(v===2){
+      board[b]=-1; cleared++;
+      msg.textContent='C + C 冒出个 D，随即消失。';
+    } else {
+      board[b]=v+1;
+      msg.textContent=GLYPH[v]+' + '+GLYPH[v]+' 合成了 '+GLYPH[v+1]+'。';
+    }
+    sel=-1;
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='步数用完，D 还没凑齐';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', list=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-744')<0){ list.push('FRAG-744'); localStorage.setItem(k,JSON.stringify(list)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    if(ended) return;
+    var t=ev.target.closest('.tile[data-i]');
+    if(!t) return;
+    var i=Number(t.getAttribute('data-i'));
+    if(board[i]<0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d===1){ var from=sel; sel=-1; fuse(from,i); }
+    else { sel=i; paint(); }
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='四个 D 都消失了，字典里却查到了第五个词';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

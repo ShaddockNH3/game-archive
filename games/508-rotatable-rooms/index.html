@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转房间 · 档案 508</title>
+<meta name="ga:title" content="旋转房间">
+<meta name="ga:tagline" content="九间房每间都开着两扇门，转错九十度，路就断在墙缝里">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#10141f;color:#e8edf8;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8a97b5;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#48546e;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#ffd166}
+.sub{font-size:13px;color:#9aa8c6;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 12px}
+.stage{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,360px);margin:0 auto}
+.side{font:11px/1.4 ui-monospace,Menlo,monospace;color:#7fe3ff;writing-mode:vertical-rl;letter-spacing:.15em}
+.side.out{color:#8be3b0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#1a2236;padding:8px;border-radius:14px;width:min(100%,280px)}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;background:#26324e;cursor:pointer;overflow:hidden;box-shadow:inset 0 0 0 1px #33425f}
+.tile.spin{background:#2c3a5a}
+.tile .rot{position:absolute;inset:0;transition:transform .14s ease-out}
+.tile .bar{position:absolute;background:#ffd166}
+.tile .bar.u{left:50%;top:0;width:10px;height:50%;margin-left:-5px}
+.tile .bar.d{left:50%;bottom:0;width:10px;height:50%;margin-left:-5px}
+.tile .bar.l{top:50%;left:0;height:10px;width:50%;margin-top:-5px}
+.tile .bar.r{top:50%;right:0;height:10px;width:50%;margin-top:-5px}
+.tile .hub{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffd166}
+.tile.s{border-radius:10px 10px 10px 0}
+.tile.e{border-radius:10px 0 10px 10px}
+.tile.s .hub{background:#7fe3ff}
+.tile.e .hub{background:#8be3b0}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fa0bd}
+.overlay{position:fixed;inset:0;background:rgba(4,6,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161d30;border:1px solid #33425f;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9b6d2}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7fe3ff;border:1px solid #2f5a80;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#26324e;color:#e8edf8}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.508 / rotatable-rooms</span>
+<h1>旋转房间</h1>
+<p class="sub">3×3 共九间房，每间房两面开门，黄色是门里的走道。蓝边从左上角那间房的左边进入，绿边从右下角那间房的右边出去。点任意一间房，它就顺时针转九十度；两间相邻的房必须门对门才算连通。把入口到出口接成一条通的路就赢。</p>
+<div class="hud" id="hud"></div>
+<div class="stage">
+  <div class="side">入口</div>
+  <div class="board" id="board"></div>
+  <div class="side out">出口</div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 508 · 异常已确认</div>
+    <h2>路通了，走到一半发现房间换了边</h2>
+    <p>你退回来重新数门：九间房，每间两面。可你进来时那扇门，现在开在出口那一侧。</p>
+    <span class="frag">FRAG-508 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=3,KEY='gameArchiveFrag',FRAG='FRAG-508';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var tiles=[],ended=false,turns=0;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function findPath(){
+    var used=[0],path=[[0,0]];
+    used=[1,0,0,0,0,0,0,0,0];
+    function go(r,c){
+      if(path.length===9)return r===2&&c===2;
+      var opts=[];
+      for(var d=0;d<4;d++){
+        var nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        if(used[nr*N+nc])continue;
+        opts.push([nr,nc]);
+      }
+      for(var i=opts.length-1;i>0;i--){var j=rnd(i+1),t=opts[i];opts[i]=opts[j];opts[j]=t;}
+      for(i=0;i<opts.length;i++){
+        var nr2=opts[i][0],nc2=opts[i][1];
+        used[nr2*N+nc2]=1;path.push([nr2,nc2]);
+        if(go(nr2,nc2))return true;
+        used[nr2*N+nc2]=0;path.pop();
+      }
+      return false;
+    }
+    return go(0,0)?path:null;
+  }
+  function between(ar,ac,br,bc){
+    if(br===ar-1)return 0;
+    if(bc===ac+1)return 1;
+    if(br===ar+1)return 2;
+    return 3;
+  }
+  function openDirs(i){
+    var t=tiles[i],out=[];
+    for(var k=0;k<t.base.length;k++)out.push((t.base[k]+t.rot)%4);
+    return out;
+  }
+  function solved(){
+    var od0=openDirs(0);
+    if(od0.indexOf(3)<0)return false;
+    var seen=[],q=[0],head=0;seen[0]=1;
+    while(head<q.length){
+      var cur=q[head++],r=Math.floor(cur/N),c=cur%N,od=openDirs(cur);
+      for(var k=0;k<od.length;k++){
+        var d=od[k],nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var nb=nr*N+nc;
+        if(seen[nb])continue;
+        if(openDirs(nb).indexOf((d+2)%4)<0)continue;
+        seen[nb]=1;q.push(nb);
+      }
+    }
+    return !!seen[8]&&openDirs(8).indexOf(1)>=0;
+  }
+  function build(){
+    var path=null;
+    for(var t=0;t<200&&!path;t++)path=findPath();
+    var des=[];
+    for(var i=0;i<9;i++)des.push([]);
+    for(i=0;i<9;i++){
+      var r=path[i][0],c=path[i][1],idx=r*N+c;
+      if(i>0)des[idx].push(between(r,c,path[i-1][0],path[i-1][1]));
+      if(i<8)des[idx].push(between(r,c,path[i+1][0],path[i+1][1]));
+      if(i===0)des[idx].push(3);
+      if(i===8)des[idx].push(1);
+    }
+    for(var tryN=0;tryN<200;tryN++){
+      tiles=[];
+      for(i=0;i<9;i++){
+        var rot=rnd(4),base=[];
+        for(var k=0;k<des[i].length;k++)base.push((des[i][k]-rot+4)%4);
+        tiles.push({base:base,rot:rot});
+      }
+      if(!solved()){ended=false;turns=0;return;}
+    }
+    ended=false;turns=0;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<9;i++){
+      var t=tiles[i],cls='tile'+(i===0?' s':'')+(i===8?' e':'');
+      h+='<div class="'+cls+'" data-i="'+i+'"><div class="rot" style="transform:rotate('+(t.rot*90)+'deg)">';
+      for(var k=0;k<t.base.length;k++){
+        var dn=['u','r','d','l'][t.base[k]];
+        h+='<div class="bar '+dn+'"></div>';
+      }
+      h+='<div class="hub"></div></div></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已转动 '+turns+' 次　蓝边入口 → 绿边出口 要连通';
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    if(ended)return;
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(!el||el===this)return;
+    var i=+el.getAttribute('data-i');
+    tiles[i].rot=(tiles[i].rot+1)%4;turns++;
+    paint();
+    if(solved()){ended=true;say('九间房全部接通，入口的光一直照到了出口。');finish();}
+    else say('房间顺时针转了九十度。');
+  });
+  build();paint();
+  say('蓝色标记那间是入口房，它的门必须有一面朝左；绿色那间要有一面朝右。');
+})();
+</script>
+</body>
+</html>

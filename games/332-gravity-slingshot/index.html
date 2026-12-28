@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="引力弹弓">
+<meta name="ga:tagline" content="从行星旁边滑过去，速度会说话。你只需要在松手的那一瞬，把方向挑对。">
+<meta name="ga:category" content="mystery">
+<title>引力弹弓 · 档案 332</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#05070f;color:#e6ebff;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#131d3f,#05070f 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8b9bd0;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a5a92;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#9fb8ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6b3d8}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c3cdea;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #1e2b52;background:#03040a;box-shadow:0 12px 28px rgba(0,0,0,.6);touch-action:none}
+.hint{margin-top:9px;font-size:11.5px;line-height:1.6;color:#7f8fc0}
+.hint b{color:#c3cdea}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0f1630;border:1px solid #28396c;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6276ac}
+.card h2{margin:10px 0 8px;font-size:20px;color:#9fb8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9c5e6}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f5690;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #28396c;background:#162247;color:#e6ebff;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#9fb8ff;border-color:#9fb8ff;color:#0a1230}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.332 / gravity-slingshot</span>
+<main>
+  <h1>引力弹弓</h1>
+  <p class="rule">探针从行星正下方出发，只在松手那一刻获得初速度，此后只受行星引力（a = GM ÷ r² 指向行星中心）。在画面上<b>按住并拖动</b>：拖得越长、方向越顺，初速度越大（上限 140 px/s）；松手即发射。让探针依次穿过三颗金色星标（不必按顺序），三颗全收即过关。每局 3 次发射，撞到行星或飞出画面都算一次失败。虚线是上一次的轨迹，照着它改。</p>
+  <div class="hud"><span>星标 <b id="got">0</b>/3</span><span>发射机会 <b id="fuel">3</b></span><span>初速度 <b id="vNow">0</b></span></div>
+  <div id="msg">按住画面、往右上或左上拖，绕行星半圈，顺手把三颗星都吃了。</div>
+  <canvas id="cv" width="340" height="440"></canvas>
+  <p class="hint"><b>提示：</b>圆轨道速度 v = √(GM ÷ r)。出发点到行星中心 141 px，试算一下要多大速度才是圆轨道。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 332 · 异常已确认</div>
+    <h2>三颗星标，一颗不落。</h2>
+    <p>你试了两次：第一次掉进了行星，第二次飞得太高。第三次你把速度调到刚刚好，探针贴着行星的弧面滑过去，像被一只手托着，绕了一整圈。</p>
+    <p>绕回起点时，探针已经不认得你了——它的计时器上，比你多走了 0.4 秒。</p>
+    <span class="frag">FRAG-332 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, PX = 170, PY = 214, PR = 30, GM = 700000;
+  var SX = 170, SY = 356, VMAX = 140, SC = 0.9;
+  var STARS = [{ x: 270, y: 314 }, { x: 170, y: 74 }, { x: 70, y: 314 }];
+  var probe = null, ghosts = [], trail = [], dragging = false, dragFrom = null, dragNow = null, wantV = 0;
+  var shots = 3, got = 0, phase = 'aim', settleT = 0, done = false, flashBad = 0, flashGood = 0, stars = [];
+  var msgEl = $('msg'), last = 0, tt = 0, bgStars = [];
+
+  for (var i = 0; i < 70; i++) bgStars.push({ x: (i * 73 + 11) % W, y: (i * 47 + 23) % H, r: 0.5 + (i % 3) * 0.5, a: 0.15 + ((i * 7) % 5) * 0.1 });
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function refresh() { $('got').textContent = got; $('fuel').textContent = shots; $('vNow').textContent = Math.round(wantV); }
+  function resetStars() { stars = STARS.map(function (s) { return { x: s.x, y: s.y, on: true }; }); }
+  function resetShot() { probe = null; trail = []; phase = 'aim'; dragging = false; dragFrom = null; dragNow = null; wantV = 0; refresh(); }
+
+  function pointerPos(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  function down(e) {
+    if (e.cancelable) e.preventDefault();
+    if (phase !== 'aim' || shots <= 0 || done) return;
+    var p = pointerPos(e);
+    dragging = true; dragFrom = p; dragNow = p;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function move(e) {
+    if (!dragging) return;
+    var p = pointerPos(e);
+    dragNow = p;
+    var dx = p.x - dragFrom.x, dy = p.y - dragFrom.y;
+    wantV = Math.min(VMAX, Math.sqrt(dx * dx + dy * dy) * SC);
+    refresh();
+  }
+  function up(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (wantV < 8) { wantV = 0; dragFrom = dragNow = null; refresh(); return; }
+    var dx = dragNow.x - dragFrom.x, dy = dragNow.y - dragFrom.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var v = Math.min(VMAX, L * SC);
+    launch(dx / L * v, dy / L * v);
+  }
+  function launch(vx, vy) {
+    shots--; phase = 'fly'; refresh();
+    probe = { x: SX, y: SY, vx: vx, vy: vy };
+    trail = [{ x: SX, y: SY }];
+    say('发射！初速度 (' + vx.toFixed(0) + ', ' + vy.toFixed(0) + ') px/s。');
+  }
+
+  function endShot(reason) {
+    ghosts.push(trail.slice()); if (ghosts.length > 3) ghosts.shift();
+    if (got >= STARS.length) return;
+    if (shots <= 0) {
+      phase = 'reset'; settleT = 0;
+      say(reason + ' 三次发射机会都用完了，探针换新的，三颗星标重新点亮。', true);
+    } else {
+      phase = 'aim'; probe = null; trail = [];
+      say(reason + ' 还剩 ' + shots + ' 次发射。', true);
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'fly' && probe) {
+      var sub = 5, h = Math.min(dt, 0.033) / sub;
+      for (var s = 0; s < sub; s++) {
+        var dx = PX - probe.x, dy = PY - probe.y;
+        var r2 = dx * dx + dy * dy, r = Math.sqrt(r2);
+        var a = GM / Math.max(r2, 100);
+        probe.vx += dx / r * a * h; probe.vy += dy / r * a * h;
+        probe.x += probe.vx * h; probe.y += probe.vy * h;
+        if (r < PR + 5) { probe = null; flashBad = 1; endShot('探针一头撞进了行星！'); return; }
+        for (var k = 0; k < stars.length; k++) {
+          if (!stars[k].on) continue;
+          var ddx = probe.x - stars[k].x, ddy = probe.y - stars[k].y;
+          if (ddx * ddx + ddy * ddy < 19 * 19) {
+            stars[k].on = false; got++; flashGood = 1; refresh();
+            if (got >= STARS.length) { phase = 'done'; done = true; probe = null; say('最后一颗星标也收了！'); finish(); return; }
+          }
+        }
+        if (probe.x < -50 || probe.x > W + 50 || probe.y < -80 || probe.y > H + 60) { probe = null; endShot('探针飞出了探测范围。'); return; }
+      }
+      trail.push({ x: probe.x, y: probe.y }); if (trail.length > 520) trail.shift();
+    } else if (phase === 'reset') {
+      settleT += dt;
+      if (settleT > 1.3) { shots = 3; got = 0; resetStars(); ghosts = []; resetShot(); say('新探针就位。按住画面拖动，来一次漂亮的弹弓。'); }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function drawStar(x, y, r, on) {
+    c.save(); c.translate(x, y);
+    c.beginPath();
+    for (var i = 0; i < 10; i++) { var rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath();
+    c.fillStyle = on ? 'rgba(255,214,122,.9)' : 'rgba(255,214,122,.18)'; c.fill();
+    c.strokeStyle = on ? '#fff0b8' : 'rgba(255,214,122,.4)'; c.lineWidth = on ? 2 : 1; c.stroke();
+    if (on) { c.strokeStyle = 'rgba(255,214,122,.35)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r + 6 + Math.sin(tt * 4 + x) * 2, 0, 6.3); c.stroke(); }
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createRadialGradient(PX, PY, 40, PX, PY, 330);
+    bg.addColorStop(0, '#101b3e'); bg.addColorStop(.55, '#080c1e'); bg.addColorStop(1, '#02030a');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < bgStars.length; i++) {
+      var s = bgStars[i];
+      c.fillStyle = 'rgba(220,230,255,' + (s.a + 0.12 * Math.sin(tt * 1.7 + i)) + ')';
+      c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.3); c.fill();
+    }
+    // planet
+    var pg = c.createRadialGradient(PX - 10, PY - 12, 4, PX, PY, PR + 14);
+    pg.addColorStop(0, '#9fc0ff'); pg.addColorStop(.4, '#4a6fd0'); pg.addColorStop(.8, '#1e3272'); pg.addColorStop(1, 'rgba(20,40,100,0)');
+    c.fillStyle = pg; c.beginPath(); c.arc(PX, PY, PR + 14, 0, 6.3); c.fill();
+    c.fillStyle = '#3a5fc4'; c.beginPath(); c.arc(PX, PY, PR, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(160,190,255,.55)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = 'rgba(160,190,255,.25)'; c.beginPath(); c.ellipse(PX, PY, PR * 0.55, PR * 0.3, -0.4, 0, 6.3); c.fill();
+    // capture radius hint
+    c.strokeStyle = 'rgba(255,120,100,.28)'; c.setLineDash([3, 5]); c.lineWidth = 1;
+    c.beginPath(); c.arc(PX, PY, PR + 5, 0, 6.3); c.stroke(); c.setLineDash([]);
+    // ghosts
+    for (var g = 0; g < ghosts.length; g++) {
+      c.strokeStyle = 'rgba(159,184,255,' + (0.07 + 0.06 * g) + ')'; c.lineWidth = 1.2;
+      c.beginPath();
+      for (var q = 0; q < ghosts[g].length; q += 3) { var p = ghosts[g][q]; if (q === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); }
+      c.stroke();
+    }
+    // stars
+    for (var k = 0; k < stars.length; k++) drawStar(stars[k].x, stars[k].y, 13, stars[k].on);
+    // trail
+    if (trail.length > 1) {
+      c.strokeStyle = 'rgba(143,230,208,.65)'; c.lineWidth = 1.8;
+      c.beginPath();
+      for (var t = 0; t < trail.length; t++) { if (t === 0) c.moveTo(trail[t].x, trail[t].y); else c.lineTo(trail[t].x, trail[t].y); }
+      c.stroke();
+    }
+    // probe at launch pad
+    if (!probe && phase !== 'reset') {
+      c.fillStyle = '#e8f0ff'; c.beginPath(); c.arc(SX, SY, 5, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(232,240,255,.4)'; c.lineWidth = 1.2; c.beginPath(); c.arc(SX, SY, 9 + Math.sin(tt * 5) * 2, 0, 6.3); c.stroke();
+      c.fillStyle = 'rgba(195,205,234,.6)'; c.font = '10px "PingFang SC",sans-serif';
+      c.fillText('发射点', SX - 18, SY + 24);
+    }
+    if (probe) {
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(probe.x, probe.y, 4.5, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(probe.x, probe.y, 8, 0, 6.3); c.stroke();
+    }
+    // drag preview
+    if (dragging && dragFrom) {
+      c.strokeStyle = 'rgba(255,214,122,.9)'; c.lineWidth = 2.5; c.setLineDash([7, 5]);
+      c.beginPath(); c.moveTo(dragFrom.x, dragFrom.y); c.lineTo(dragNow.x, dragNow.y); c.stroke(); c.setLineDash([]);
+      // velocity preview at the launch point
+      var dx = dragNow.x - dragFrom.x, dy = dragNow.y - dragFrom.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ex = SX + dx / L * wantV * 0.9, ey = SY + dy / L * wantV * 0.9;
+      c.strokeStyle = '#8fe6d0'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(SX, SY); c.lineTo(ex, ey); c.stroke();
+      c.fillStyle = '#8fe6d0'; c.beginPath(); c.arc(ex, ey, 4, 0, 6.3); c.fill();
+      c.fillStyle = '#ffd67a'; c.font = '700 12px ui-monospace,Menlo,monospace';
+      c.fillText('v = ' + Math.round(wantV) + ' px/s', 12, 22);
+    }
+    // legend
+    c.fillStyle = 'rgba(195,205,234,.5)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('GM = 700000　a = GM ÷ r²', 12, H - 14);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.28 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.033); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-332') < 0) { a.push('FRAG-332'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  cv.addEventListener('pointerdown', down);
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', function () { dragging = false; wantV = 0; dragFrom = dragNow = null; refresh(); });
+  $('again').addEventListener('click', function () { location.reload(); });
+  resetStars(); resetShot();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

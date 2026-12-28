@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="抽错三根线，布就散了">
+<meta name="ga:tagline" content="每一根线头都在等你伸手，可总有一根压在别人身上，假装自己也是受害者。">
+<meta name="ga:category" content="puzzle">
+<title>抽错三根线，布就散了 · 档案 713</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0d141b;color:#ded6c3;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8ea0ad;text-decoration:none;font-size:12px;letter-spacing:1px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6d7f8c;font-size:11px;letter-spacing:1px;font-family:monospace}
+main{width:min(100%,470px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 8px;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:21px;line-height:1.35;letter-spacing:1px;color:#e9c27c}
+.tip{margin:12px 0;font-size:12.5px;line-height:1.85;color:#9fb0bb}
+.tip b{color:#e6d9bd;font-weight:600}
+.hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:12px}
+.chip{background:#15222c;border:1px solid #26394a;border-radius:4px;padding:4px 9px;color:#93a7b4}
+.chip b{color:#f0d9a8;font-weight:600;font-family:monospace}
+#reset{margin-left:auto;background:transparent;border:1px solid #3a4f5f;color:#a9bcc8;border-radius:4px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.stage{background:#0d171e;border:1px solid #1f3241;border-radius:8px;padding:6px}
+canvas{display:block;width:100%;max-width:430px;aspect-ratio:1/1;margin:0 auto;border-radius:4px;touch-action:none;user-select:none}
+.say{min-height:2.9em;margin:10px 2px 0;font-size:12.5px;line-height:1.6;color:#c9b78f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#111c25;border:1px solid #2c4354;border-radius:10px;padding:22px 20px}
+.cno{font-size:11px;letter-spacing:2px;color:#d8a24a;font-family:monospace;margin-bottom:10px}
+.card h2{margin:0 0 10px;font-family:"Songti SC","STSong",serif;font-size:19px;line-height:1.4;color:#efe2c4}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#a3b4bf}
+.frag{display:inline-block;padding:5px 12px;border:1px dashed #8a6c36;border-radius:4px;color:#e9c27c;font-size:12px;font-family:monospace;letter-spacing:1px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:13px;padding:9px 14px;border-radius:5px;text-decoration:none;cursor:pointer}
+.acts a{background:#e9c27c;color:#1b1408;border:1px solid #e9c27c}
+.acts button{background:transparent;color:#d6c7a3;border:1px solid #3a4f5f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.713 / LOOSE-THREAD-UNWEAVE</div>
+<main>
+<h1>抽错三根线，布就散了</h1>
+<p class="tip">一匹旧的织物，横线竖线层层相压。<b>点一根线把它整根抽出来</b>：只有压在每一处交叉上面的线才抽得动，被压着的硬抽会断。每抽错一次断一根线头，<b>断满三根布就散了</b>；把所有线抽空即算完。</p>
+<div class="hud">
+  <span class="chip">剩余线 <b id="left">9</b></span>
+  <span class="chip">抽断 <b id="miss">0</b> / 3</span>
+  <span class="chip">已抽 <b id="done">0</b></span>
+  <button id="reset" type="button">重新起一匹</button>
+</div>
+<div class="stage"><canvas id="cv" width="420" height="420"></canvas></div>
+<p class="say" id="say">先找那根压在最上面的线。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="ovc">ARCHIVE 713 · 异常已确认</div>
+    <h2 id="ovh">整匹布被你抽空了。</h2>
+    <p id="ovp">一根不剩。织机空转了很久，像在等下一匹肯让人抽的布。</p>
+    <span class="frag" id="ovf">FRAG-713 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=420, CELL=60, OX=60, OY=60, LIMIT=3;
+var COLORS=[['#e3b64f','姜黄'],['#d9604c','朱砂'],['#5fb98a','苔绿'],['#5f9fd6','湖蓝'],['#c589c2','藕紫'],['#dd8a4b','赭橙'],['#79cfc9','青瓷'],['#ded8c6','月白'],['#a9c95c','柳芽'],['#d76b93','胭脂']];
+var threads=[], misses=0, pulled=0, over=false, flash=null, hover=-1;
+function $(id){ return document.getElementById(id); }
+var say=$('say');
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=rnd(i+1), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+function X(c){ return OX+c*CELL; }
+function Y(r){ return OY+r*CELL; }
+
+function mk(dir,a,p){
+  var L=3+rnd(3), s=rnd(6-L+1);
+  return {dir:dir,a:a,s:s,e:s+L-1,tail:rnd(2)?'s':'e',color:p[0],name:p[1],depth:0,removed:false,anim:0,cross:[]};
+}
+function build(){
+  for(var tr=0;tr<40;tr++){
+    threads=[];
+    var rs=shuffle([0,1,2,3,4,5]).slice(0,4+rnd(2)), cs=shuffle([0,1,2,3,4,5]).slice(0,4+rnd(2));
+    var pal=shuffle(COLORS.slice()), k=0, i, j;
+    for(i=0;i<rs.length;i++) threads.push(mk('h',rs[i],pal[k++]));
+    for(i=0;i<cs.length;i++) threads.push(mk('v',cs[i],pal[k++]));
+    var ds=shuffle(threads.map(function(_,n){ return n; }));
+    for(i=0;i<threads.length;i++) threads[i].depth=ds[i];
+    var cn=0, wc=0;
+    for(i=0;i<threads.length;i++) for(j=0;j<threads.length;j++){
+      var h=threads[i], v=threads[j];
+      if(h.dir==='h'&&v.dir==='v'&&v.a>=h.s&&v.a<=h.e&&h.a>=v.s&&h.a<=v.e){ h.cross.push(v); v.cross.push(h); cn++; }
+    }
+    for(i=0;i<threads.length;i++) if(threads[i].cross.length) wc++;
+    if(cn>=4 && wc>=threads.length-1) return;
+  }
+}
+
+function ends(t){
+  var a=(t.tail==='s'?24:10), b=(t.tail==='e'?24:10);
+  if(t.dir==='h') return [X(t.s)-a, Y(t.a), X(t.e)+b, Y(t.a)];
+  return [X(t.a), Y(t.s)-a, X(t.a), Y(t.e)+b];
+}
+function distSeg(px,py,x1,y1,x2,y2){
+  var dx=x2-x1, dy=y2-y1, l=dx*dx+dy*dy||1, u=((px-x1)*dx+(py-y1)*dy)/l;
+  u=u<0?0:u>1?1:u;
+  var qx=x1+u*dx-px, qy=y1+u*dy-py;
+  return Math.sqrt(qx*qx+qy*qy);
+}
+function pick(px,py){
+  var best=null;
+  for(var i=0;i<threads.length;i++){
+    var t=threads[i];
+    if(t.removed) continue;
+    var e=ends(t);
+    if(distSeg(px,py,e[0],e[1],e[2],e[3])<=16 && (!best||t.depth>best.depth)) best=t;
+  }
+  return best;
+}
+function pins(t){ return t.cross.filter(function(u){ return !u.removed && u.depth>t.depth; }); }
+function left(){ return threads.filter(function(t){ return !t.removed; }).length; }
+function hud(){ $('left').textContent=left(); $('miss').textContent=misses; $('done').textContent=pulled; }
+
+function attempt(t){
+  if(over) return;
+  var ps=pins(t);
+  if(ps.length){
+    misses++;
+    var pts=[];
+    for(var i=0;i<ps.length;i++) pts.push(t.dir==='h'?[X(ps[i].a),Y(t.a)]:[X(t.a),Y(ps[i].a)]);
+    flash={pts:pts,until:performance.now()+720};
+    say.textContent='「'+t.name+'」还压在「'+ps.map(function(u){ return u.name; }).join('、')+'」下面，硬抽就断了。';
+    hud();
+    if(misses>=LIMIT){ over=true; say.textContent='三根线头都断在了你手里，布自己散开了。'; setTimeout(function(){ finish(true); },620); }
+    return;
+  }
+  t.removed=true; t.anim=performance.now(); pulled++;
+  var n=left();
+  say.textContent=n? '「'+t.name+'」被整根抽了出来，还剩 '+n+' 根。' : '最后一根也滑了出来。';
+  hud();
+  if(!n){ over=true; setTimeout(function(){ finish(false); },420); }
+}
+
+function finish(fail){
+  if(!fail){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-713')<0) a.push('FRAG-713');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(a));
+    }catch(e){}
+  }
+  $('ovc').textContent = fail? 'ARCHIVE 713 · 织物已散' : 'ARCHIVE 713 · 异常已确认';
+  $('ovh').textContent = fail? '三根线头全断在了你手里。' : '整匹布被你抽空了。';
+  $('ovp').textContent = fail? '线头一断，剩下的线就自己绞紧，谁也不肯先松开。这匹布记住了你。' : '一根不剩。织机空转了很久，像在等下一匹肯让人抽的布。';
+  $('ovf').textContent = fail? 'FRAG-713 · 未收入' : 'FRAG-713 · 已收入';
+  $('overlay').classList.add('on');
+}
+window.__GA_FINISH=function(){ finish(false); };
+
+function newRound(){
+  misses=0; pulled=0; over=false; flash=null; hover=-1;
+  $('overlay').classList.remove('on');
+  build();
+  say.textContent='先找那根压在最上面的线。';
+  hud();
+}
+
+function drawThread(t, frac, hl){
+  var e=ends(t), x1=e[0], y1=e[1], x2=e[2], y2=e[3];
+  var f=(t.tail==='s'), lx=f?x1:x2, ly=f?y1:y2, fx=f?x2:x1, fy=f?y2:y1;
+  var px=fx+(lx-fx)*frac, py=fy+(ly-fy)*frac;
+  ctx.lineCap='round';
+  if(hl){ ctx.strokeStyle='rgba(255,236,190,.20)'; ctx.lineWidth=24; ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(px,py); ctx.stroke(); }
+  ctx.strokeStyle='rgba(0,0,0,.42)'; ctx.lineWidth=17; ctx.beginPath(); ctx.moveTo(fx,fy+3); ctx.lineTo(px,py+3); ctx.stroke();
+  ctx.strokeStyle='rgba(5,9,13,.92)'; ctx.lineWidth=15; ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(px,py); ctx.stroke();
+  ctx.strokeStyle=t.color; ctx.lineWidth=10.5; ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(px,py); ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.15)'; ctx.setLineDash([3,7]); ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(px,py); ctx.stroke(); ctx.setLineDash([]);
+  var dx=px-fx, dy=py-fy, d=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/d*2.4, ny=dx/d*2.4;
+  ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(fx+nx,fy+ny); ctx.lineTo(px+nx,py+ny); ctx.stroke();
+  ctx.beginPath(); ctx.arc(fx,fy,6,0,7); ctx.fillStyle=t.color; ctx.fill();
+  ctx.beginPath(); ctx.arc(px,py,7.5,0,7); ctx.fillStyle='#0b141a'; ctx.fill();
+  ctx.lineWidth=4; ctx.strokeStyle=hl?'#fff1c9':t.color; ctx.stroke();
+}
+
+function paint(now){
+  ctx.fillStyle='#122029'; ctx.fillRect(0,0,W,W);
+  ctx.strokeStyle='rgba(200,215,225,.05)'; ctx.lineWidth=1;
+  ctx.beginPath();
+  for(var i=0;i<=12;i++){
+    var p=30+i*30;
+    ctx.moveTo(p,30); ctx.lineTo(p,390); ctx.moveTo(30,p); ctx.lineTo(390,p);
+  }
+  ctx.stroke();
+  ctx.strokeStyle='rgba(216,162,74,.15)'; ctx.lineWidth=2; ctx.strokeRect(18,18,384,384);
+  var list=threads.slice().sort(function(a,b){ return a.depth-b.depth; });
+  for(var k=0;k<list.length;k++){
+    var t=list[k], frac=1;
+    if(t.removed){ frac=1-(now-t.anim)/190; if(frac<=0) continue; }
+    drawThread(t,frac,hover===t.depth);
+  }
+  if(flash && now<flash.until){
+    var q=(flash.until-now)/720;
+    ctx.lineWidth=3;
+    for(var m=0;m<flash.pts.length;m++){
+      ctx.strokeStyle='rgba(255,107,88,'+(.25+.7*q).toFixed(2)+')';
+      ctx.beginPath(); ctx.arc(flash.pts[m][0],flash.pts[m][1],10+24*(1-q),0,7); ctx.stroke();
+    }
+  } else if(flash){ flash=null; }
+}
+function loop(){ paint(performance.now()); requestAnimationFrame(loop); }
+
+function pos(e){
+  var r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*W/r.width, (e.clientY-r.top)*W/r.height];
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(over) return;
+  var p=pos(e), t=pick(p[0],p[1]);
+  if(t) attempt(t);
+});
+cv.addEventListener('pointermove',function(e){
+  if(over){ cv.style.cursor='default'; return; }
+  var p=pos(e), t=pick(p[0],p[1]);
+  hover=t?t.depth:-1;
+  cv.style.cursor=t?(pins(t).length?'not-allowed':'pointer'):'default';
+});
+cv.addEventListener('pointerleave',function(){ hover=-1; });
+$('again').addEventListener('click',newRound);
+$('reset').addEventListener('click',newRound);
+
+newRound();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

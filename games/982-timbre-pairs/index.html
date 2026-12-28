@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声纹配对 · 档案 982</title>
+<meta name="ga:title" content="声纹配对">
+<meta name="ga:tagline" content="四张声纹照片和四段录音混在一起，照片没写名字，录音只肯在示波器上露一秒脸。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:#14121a;color:#e8e2f2;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#867b9e;text-decoration:none;z-index:30}
+.back:hover{color:#ffb86b}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#574e6b;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#f7f2ff}
+.rule{margin:0 auto 12px;max-width:430px;font-size:12.5px;line-height:1.85;color:#a196b8}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #322b44;border-radius:6px;background:#1b1727;font:10px/1.4 ui-monospace,Menlo,monospace;color:#9186a8}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffb86b}
+.scope{border:1px solid #322b44;border-radius:10px;background:#0d0b14;padding:10px 8px 6px;margin-bottom:10px}
+.scope .cap{display:flex;justify-content:space-between;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7d7394;margin-bottom:6px}
+canvas{display:block;width:100%;height:auto;margin:0 auto}
+#scope{max-width:420px;background:#0d0b14}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.wcard{border:1.5px solid #3a3252;border-radius:9px;background:#17131f;padding:6px 4px 4px;cursor:pointer;color:#9186a8}
+.wcard canvas{max-width:92px;border-radius:4px;background:#0d0b14}
+.wcard .nm{display:block;font:600 10px/1.5 "PingFang SC",sans-serif;margin-top:3px;min-height:15px;color:#7d7394}
+.wcard.sel{border-color:#ffb86b;box-shadow:0 0 0 1px #ffb86b inset}
+.wcard.lock{border-color:#4fbf8a;opacity:.75;cursor:default}
+.wcard.lock .nm{color:#8fe0b0}
+.wcard.bad{border-color:#ff6b5a}
+.sounds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.snd{min-height:52px;border-radius:9px;border:1px solid #3a3252;background:#1d1830;color:#e8e2f2;font:800 16px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0}
+.snd.sel{background:#ffb86b;border-color:#c2822f;color:#1b1206}
+.snd.lock{border-color:#4fbf8a;color:#8fe0b0;background:#12261d;cursor:default}
+.msg{min-height:20px;font-size:12.5px;color:#a196b8;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.row button{width:100%;min-height:46px;border-radius:8px;border:1px solid #3a3252;background:#211b35;color:#e8e2f2;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#1b1727;border:1px solid #3a3252;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#867b9e}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f7f2ff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a196b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #8a6a2c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffb86b;background:#241a0e}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f7f2ff;background:#251e3d;border:1px solid #3a3252;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.982 / timbre-pairs</div>
+<main class="wrap">
+  <h1>声纹配对</h1>
+  <p class="rule">上面四张声纹卡是四段录音的波形照片，但顺序打乱了，也不写名字。依次点「录音 ①–④」播放（示波器会露 1 秒波形），再点你认为对应的声纹卡。配错 3 次，整批档案退回。两批，每批四对。</p>
+  <div class="hud"><span>第几批<b id="hNo">1 / 2</b></span><span>已配对<b id="hFit">0 / 4</b></span><span>配错<b id="hBad">0 / 3</b></span></div>
+  <div class="scope">
+    <div class="cap"><span>示波器 · 正在放的那段</span><span id="sCap">未播放</span></div>
+    <canvas id="scope" width="420" height="110"></canvas>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="sounds" id="sounds"></div>
+  <p class="msg" id="msg">点一个录音，再点一张声纹卡。</p>
+  <div class="row"><button id="reset" type="button">重新洗牌这一批</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 982 · 异常已确认</div>
+    <h2 id="ctitle">两批声纹，全部对上</h2>
+    <p id="ctext">录音、照片、波形，一一对上了号。最后一批归档时你才发现，四张照片的边角都印着同一个日期，而录音的文件名里，写的都是同一天。</p>
+    <span class="frag" id="cfrag">FRAG-982 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BANK={
+    sine:{nm:'正弦',draw:function(p){ return Math.sin(2*Math.PI*p); }},
+    square:{nm:'方波',draw:function(p){ return Math.sin(2*Math.PI*p)>=0?0.8:-0.8; }},
+    tri:{nm:'三角',draw:function(p){ return (2/Math.PI)*Math.asin(Math.sin(2*Math.PI*p)); }},
+    saw:{nm:'锯齿',draw:function(p){ var x=p-Math.floor(p); return (x*2-1)*0.82; }},
+    fm:{nm:'FM 钟',draw:function(p){ return Math.sin(2*Math.PI*p+2.6*Math.sin(2*Math.PI*3*p))*0.88; }}
+  };
+  var KEYS=Object.keys(BANK), SETS=2, MAXBAD=3, PER=4;
+  var round=0, bad=0, cards=[], sounds=[], lockedCards={}, lockedSounds={}, selSound=-1, dead=false, ac=null, noiseBuf=null, playingTimer=0, tstart=performance.now(), nowKind=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), sc=$('scope'), sg=sc.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function drawWave(ctx,W,H,kind,phase){
+    ctx.fillStyle='#0d0b14'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#241d38'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    if(!kind) return;
+    ctx.strokeStyle='#ffb86b'; ctx.lineWidth=1.8; ctx.beginPath();
+    var fn=BANK[kind].draw;
+    for(var x=0;x<=W;x++){
+      var p=(x/W)*2+(phase||0);
+      var y=H/2-fn(p)*(H/2-7);
+      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  function play(kind){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime, gn=c.createGain();
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(0.13,t+0.02);
+    gn.gain.setValueAtTime(0.13,t+0.82); gn.gain.exponentialRampToValueAtTime(0.0001,t+1);
+    gn.connect(c.destination);
+    if(kind==='sine'||kind==='square'||kind==='tri'||kind==='saw'){
+      var o=c.createOscillator();
+      o.type=kind==='tri'?'triangle':(kind==='saw'?'sawtooth':kind);
+      o.frequency.value=220;
+      o.connect(gn); o.start(t); o.stop(t+1.02);
+    }else{
+      var car=c.createOscillator(), mod=c.createOscillator(), mg=c.createGain();
+      car.frequency.value=220; mod.frequency.value=220*3; mg.gain.value=220*2.8;
+      mod.connect(mg); mg.connect(car.frequency); car.connect(gn);
+      car.start(t); mod.start(t); car.stop(t+1.02); mod.stop(t+1.02);
+    }
+  }
+  function shuffled(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function setup(){
+    var pick=shuffled(KEYS).slice(0,PER);
+    cards=shuffled(pick);
+    sounds=shuffled(pick);
+    lockedCards={}; lockedSounds={}; selSound=-1;
+    $('hNo').textContent=(round+1)+' / '+SETS;
+    $('hFit').textContent='0 / '+PER;
+    $('hNo').textContent=(round+1)+' / '+SETS;
+    nowKind=null; drawWave(sg,sc.width,sc.height,null,0); $('sCap').textContent='未播放';
+    renderCards(); renderSounds();
+    $('msg').textContent='点一个录音，再点一张声纹卡。'; $('msg').className='msg';
+  }
+  function renderCards(){
+    var box=$('cards'); box.innerHTML='';
+    cards.forEach(function(kind,i){
+      if(lockedCards[kind]) return;
+      var b=document.createElement('button'); b.type='button'; b.className='wcard'; b.dataset.i=i;
+      var cv=document.createElement('canvas'); cv.width=96; cv.height=56;
+      drawWave(cv.getContext('2d'),96,56,kind,0);
+      b.appendChild(cv);
+      var nm=document.createElement('span'); nm.className='nm'; nm.textContent='声纹 '+(i+1);
+      b.appendChild(nm);
+      b.addEventListener('click',function(){ pickCard(i); });
+      box.appendChild(b);
+    });
+    var done=Object.keys(lockedCards).length;
+    $('hFit').textContent=done+' / '+PER;
+  }
+  function renderSounds(){
+    var box=$('sounds'); box.innerHTML='';
+    var marks=['①','②','③','④'];
+    sounds.forEach(function(kind,i){
+      if(lockedSounds[kind]) return;
+      var b=document.createElement('button'); b.type='button'; b.className='snd'+(i===selSound?' sel':'');
+      b.textContent='录音'+marks[i]; b.dataset.i=i;
+      b.addEventListener('click',function(){
+        if(dead) return;
+        selSound=i;
+        nowKind=sounds[i];
+        play(sounds[i]);
+        $('sCap').textContent='录音'+marks[i];
+        clearTimeout(playingTimer);
+        playingTimer=setTimeout(function(){ nowKind=null; },1000);
+        renderSounds();
+        $('msg').textContent='录音'+marks[i]+' 在示波器上显示了 1 秒。它对应哪张声纹卡？'; $('msg').className='msg';
+      });
+      box.appendChild(b);
+    });
+  }
+  function pickCard(i){
+    if(dead) return;
+    var kind=cards[i];
+    if(lockedCards[kind]) return;
+    if(selSound<0){ $('msg').textContent='先点一段录音听（看）波形，再选声纹卡。'; $('msg').className='msg bad'; return; }
+    if(sounds[selSound]===kind){
+      lockedCards[kind]=true; lockedSounds[kind]=true;
+      var done=Object.keys(lockedCards).length;
+      $('hFit').textContent=done+' / '+PER;
+      $('msg').textContent='配对成功：'+BANK[kind].nm+'。'; $('msg').className='msg ok';
+      selSound=-1; nowKind=null;
+      renderCards(); renderSounds();
+      if(done>=PER){
+        if(round>=SETS-1){ dead=true; setTimeout(finish,650); return; }
+        round++;
+        setTimeout(function(){ if(!dead) setup(); },800);
+      }
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='配错了：录音里是'+BANK[sounds[selSound]].nm+'的样子，和这张对不上。'; $('msg').className='msg bad';
+      var el=document.querySelector('#cards .wcard[data-i="'+i+'"]');
+      if(el){ el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); },450); }
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,700); }
+    }
+  }
+  function frame(now){
+    var phase=((now-tstart)/1000)*0.6;
+    drawWave(sg,sc.width,sc.height,nowKind,phase);
+    requestAnimationFrame(frame);
+  }
+  function resetAll(){
+    round=0; bad=0; dead=false; selSound=-1;
+    $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 982 · 异常已确认','两批声纹，全部对上','录音、照片、波形，一一对上了号。最后一批归档时你才发现，四张照片的边角都印着同一个日期，而录音的文件名里，写的都是同一天。','FRAG-982 · 已收入');
+    setup();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 982 · 档案退回','三副声纹对错了号','三次配错，整批档案被退了回来。四张照片散在桌上，波形还在示波器里一小段一小段地亮。','FRAG-982 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-982')<0){ arr.push('FRAG-982'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 982 · 异常已确认','两批声纹，全部对上','录音、照片、波形，一一对上了号。最后一批归档时你才发现，四张照片的边角都印着同一个日期，而录音的文件名里，写的都是同一天。','FRAG-982 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('reset').addEventListener('click',function(){
+    if(dead) return;
+    var pick=shuffled(KEYS).slice(0,PER);
+    cards=shuffled(pick); sounds=shuffled(pick);
+    lockedCards={}; lockedSounds={}; selSound=-1; nowKind=null;
+    renderCards(); renderSounds();
+    $('msg').textContent='重新洗牌了一批（录音和声纹的位置都换了）。'; $('msg').className='msg';
+  });
+  $('again').addEventListener('click',resetAll);
+
+  setup();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

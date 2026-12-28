@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部首查检 · 查字典要两步：先找部首，再数剩下几画 · 档案 214</title>
+<meta name="ga:title" content="部首查检">
+<meta name="ga:tagline" content="字典里查一个字，先拎出它的部首，再数余下几画。两步错一步，卡片就翻不回来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#eef1e6,#dfe5d2 60%,#cbd4b8);color:#26301c;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 42px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#56663f;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#87966f;z-index:40}
+.wrap{width:min(100%,520px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.16em;text-align:center;color:#26301c}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#56663f;text-align:center}
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#56663f}
+.hud b{color:#8a5a12}
+.track{flex:1;height:6px;background:#cdd8bb;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7f9a3f,#c2d86a);transition:width .2s linear}
+.card{position:relative;background:#fffdf3;border:1px solid #c9d1b2;border-radius:10px;padding:18px 14px 16px;box-shadow:0 16px 34px -24px rgba(50,70,20,.7);margin-bottom:12px}
+.card::before{content:"";position:absolute;left:14px;top:-8px;width:42px;height:16px;background:rgba(160,130,60,.35);border-left:1px dashed rgba(120,100,40,.6);border-right:1px dashed rgba(120,100,40,.6)}
+.qhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px}
+.big{width:92px;height:92px;display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;font-size:56px;line-height:1;color:#26301c;background:#f6f2e2;border:1px solid #cfc9ad;border-radius:8px}
+.steps{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12.5px;color:#87966f}
+.steps b{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:16px;background:#eef1e6;color:#56663f;font-weight:400}
+.steps b.now{background:#2f4a1c;color:#f4f7ea}
+.steps b.done{background:#c9e6b0;color:#26450f}
+.stepbox{display:none}
+.stepbox.on{display:block}
+.ask{margin:0 0 8px;text-align:center;font-size:12.5px;color:#56663f}
+.opts{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.opt{min-width:78px;min-height:56px;padding:8px 12px;font-family:"Songti SC","STSong",serif;font-size:26px;line-height:1;color:#26301c;background:linear-gradient(180deg,#fffdf3,#eef2e0);border:1.5px solid #b9c49c;border-radius:8px;cursor:pointer;box-shadow:0 3px 0 #a3ae87;transition:transform .1s,box-shadow .1s,background .15s}
+.opt.num{font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:24px}
+.opt:hover{background:#fff;border-color:#6f8a3f}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 #a3ae87}
+.opt.good{background:#c9efcf;border-color:#2f8a4a;box-shadow:0 3px 0 #2f8a4a;color:#0c3a1c}
+.opt.bad{background:#f8d8cf;border-color:#b3503a;color:#6a1f12;animation:jolt .3s}
+.opt.dim{opacity:.35}
+@keyframes jolt{30%{transform:translateX(-4px)}65%{transform:translateX(3px)}100%{transform:none}}
+.msg{min-height:44px;margin:12px 0 0;text-align:center;font-size:12.5px;color:#56663f;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#fffdf3;border:1px solid #dcb8ab;border-radius:10px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#8a2c1f}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#56663f;line-height:1.8}
+.fail button{padding:11px 26px;border:0;border-radius:6px;background:#2f4a1c;color:#f4f7ea;font:inherit;font-size:14px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(18,24,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card.end{display:block;max-height:90vh;overflow:auto;width:min(100%,430px);background:#fbf9ef;border:1px solid #c9d1b2;border-radius:10px;padding:24px 22px 20px;box-shadow:0 30px 60px rgba(0,0,0,.55);margin:0}
+.card.end::before{display:none}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8a5a12}
+.card.end h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#26301c}
+.card.end p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#4f5c3d}
+.card.end em{font-style:normal;color:#8a5a12;font-weight:600}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8a5a12;border:1px solid #cbb68a;border-radius:2px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:6px;cursor:pointer}
+.acts a{background:#8a5a12;color:#fbf9ef;border:0}
+.acts button{background:transparent;color:#26301c;border:1px solid #c9d1b2}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.214 / RADICAL-LOOKUP</div>
+<div class="wrap">
+  <h1>部首查检</h1>
+  <p class="sub">查字典得走两步：第一步拎出这个字的部首；第二步，部首拿走以后，数数还剩几画。八张卡片，六十秒，两步错一步记一次。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/8 张</span><span class="track"><i id="bar"></i></span><span><b id="sec">60</b>s</span><span>记过 <b id="miss">0</b>/3</span></div>
+  <div class="card">
+    <div class="qhead">
+      <div class="big" id="big">桥</div>
+      <div class="steps">
+        <b id="st1" class="now">① 找部首</b>
+        <b id="st2">② 数余下的笔画</b>
+      </div>
+    </div>
+    <div class="stepbox on" id="step1">
+      <p class="ask">这个字的部首是——</p>
+      <div class="opts" id="opts1"></div>
+    </div>
+    <div class="stepbox" id="step2">
+      <p class="ask">去掉「<b id="radpick"></b>」以后，还剩几画？</p>
+      <div class="opts" id="opts2"></div>
+    </div>
+  </div>
+  <p class="msg" id="msg">先想它的部首在哪里。</p>
+  <div class="fail" id="fail">
+    <h2>卡片翻不回来了</h2>
+    <p>字典老师按住书页：「先看哪一部分能当偏旁，再一笔一笔数剩下的。别整个字一起数。再来。」</p>
+    <button id="retry" type="button">重新取卡</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card end">
+    <div class="cno">ARCHIVE 214 · 异常已确认</div>
+    <h2>八张卡片，全部查准</h2>
+    <p>合上字典时，最后一页飘出一张借书卡，上面的名字一栏写着：<em>「部首：按笔画查。余画：按部首之外数。」</em></p>
+    <p>借阅日期是空的，归还日期却已经填好了。</p>
+    <span class="frag">FRAG-214 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CARDS=[
+    {c:'桥',rad:'木',rest:6,rads:['木','乔','丿','一'],counts:[6,5,7,8]},
+    {c:'河',rad:'氵',rest:5,rads:['氵','可','口','一'],counts:[5,4,6,3]},
+    {c:'想',rad:'心',rest:9,rads:['心','相','木','目'],counts:[9,8,10,5]},
+    {c:'花',rad:'艹',rest:4,rads:['艹','化','亻','匕'],counts:[4,5,3,2]},
+    {c:'钟',rad:'钅',rest:4,rads:['钅','中','口','丨'],counts:[4,2,3,1]},
+    {c:'袋',rad:'衣',rest:5,rads:['衣','代','亻','戈'],counts:[5,6,4,3]},
+    {c:'闷',rad:'门',rest:4,rads:['门','心','目','日'],counts:[4,3,5,7]},
+    {c:'梨',rad:'木',rest:7,rads:['木','利','禾','刂'],counts:[7,6,8,2]}
+  ];
+  var LIMIT=60;
+  var g={i:0,lives:3,stage:1,lock:false,end:0,deadline:0,timer:0};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function beat(){
+    if(g.end)return;
+    var ms=g.deadline-Date.now();
+    if(ms<=0){$('sec').textContent='0';$('bar').style.width='0%';over('时间到，卡片收了。');return}
+    $('sec').textContent=Math.ceil(ms/1000);
+    $('bar').style.width=(ms/(LIMIT*10))+'%';
+  }
+  function load(){
+    if(g.i>=CARDS.length){win();return}
+    var cd=CARDS[g.i];g.stage=1;g.lock=false;
+    $('rd').textContent=g.i+1;
+    $('miss').textContent=3-g.lives;
+    $('big').textContent=cd.c;
+    $('st1').className='now';$('st2').className='';
+    $('step1').classList.add('on');$('step2').classList.remove('on');
+    $('msg').textContent='先想它的部首在哪里。';
+    var h='';
+    shuffle(cd.rads.slice()).forEach(function(r){h+='<button type="button" class="opt" data-r="'+r+'">'+r+'</button>'});
+    $('opts1').innerHTML=h;
+  }
+  function pickRad(r,btn){
+    if(g.lock||g.end||g.stage!==1)return;
+    var cd=CARDS[g.i];
+    if(r===cd.rad){
+      g.stage=2;
+      btn.classList.add('good');
+      var all=$('opts1').querySelectorAll('.opt');
+      for(var i=0;i<all.length;i++){all[i].disabled=true;if(all[i]!==btn)all[i].classList.add('dim')}
+      $('st1').className='done';$('st2').className='now';
+      $('radpick').textContent=cd.rad;
+      $('step1').classList.remove('on');$('step2').classList.add('on');
+      $('msg').textContent='部首找对了。再数余下几画。';
+      var h='';
+      shuffle(cd.counts.slice()).forEach(function(n){h+='<button type="button" class="opt num" data-n="'+n+'">'+n+' 画</button>'});
+      $('opts2').innerHTML=h;
+    }else{
+      g.lives--;
+      $('miss').textContent=3-g.lives;
+      btn.classList.add('bad');
+      btn.disabled=true;
+      $('msg').textContent=g.lives>0?'「'+r+'」不是它的部首。部首一般在左边、上边或下边。':'三次记过，卡片翻不回。';
+      if(g.lives<=0)over('三次记过。');
+    }
+  }
+  function pickCount(n,btn){
+    if(g.lock||g.end||g.stage!==2)return;
+    var cd=CARDS[g.i];
+    if(n===cd.rest){
+      g.lock=true;
+      btn.classList.add('good');
+      $('msg').textContent='查到了：部首「'+cd.rad+'」，余 '+cd.rest+' 画。下一张。';
+      g.i++;
+      setTimeout(load,760);
+    }else{
+      g.lives--;
+      $('miss').textContent=3-g.lives;
+      btn.classList.add('bad');
+      btn.disabled=true;
+      $('msg').textContent=g.lives>0?'不对，不是 '+n+' 画。把部首拿开，再一笔一笔数。':'三次记过，卡片翻不回。';
+      if(g.lives<=0)over('三次记过。');
+    }
+  }
+  function over(text){
+    if(g.end)return;
+    g.end=1;clearInterval(g.timer);
+    $('msg').textContent=text;
+    $('opts1').innerHTML='';$('opts2').innerHTML='';
+    $('fail').classList.add('on');
+  }
+  function win(){
+    g.end=1;clearInterval(g.timer);
+    finish();
+  }
+  function reset(){
+    clearInterval(g.timer);
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    g={i:0,lives:3,stage:1,lock:false,end:0,deadline:Date.now()+LIMIT*1000,timer:0};
+    $('sec').textContent=LIMIT;
+    $('miss').textContent='0';
+    $('bar').style.width='100%';
+    load();
+    g.timer=setInterval(beat,200);
+  }
+  function finish(){
+    if(g.timer)clearInterval(g.timer);
+    g.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-214')<0){a.push('FRAG-214');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('opts1').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.opt'):null;
+    if(b&&!b.disabled)pickRad(b.getAttribute('data-r'),b);
+  });
+  $('opts2').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.opt'):null;
+    if(b&&!b.disabled)pickCount(Number(b.getAttribute('data-n')),b);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

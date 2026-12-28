@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="惯性公交">
+<meta name="ga:tagline" content="车一踩油门，人往后倒；车一刹车，人往前扑。要让他站稳，就得让加速度温柔一点。">
+<meta name="ga:category" content="classic">
+<title>惯性公交 · 档案 335</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#141019;color:#f2ecf6;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#2c2140,#141019 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#a99cc0;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b5d82;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffd166;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#b7a9cc}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#cfc2e2;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6b8;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #3c2f55;background:#120e1b;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.pad button{min-height:62px;border-radius:12px;border:0;font:800 18px/1.2 "PingFang SC",sans-serif;letter-spacing:.1em;cursor:pointer;touch-action:none;user-select:none;color:#04202e}
+#gas{background:linear-gradient(#9be6a0,#2f9a5a);box-shadow:0 5px 0 #145a34}
+#brake{background:linear-gradient(#ffb0a0,#d1482f);box-shadow:0 5px 0 #7c2415}
+.pad button:active,.pad button.held{transform:translateY(3px);box-shadow:0 2px 0 #333}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1d1729;border:1px solid #40335a;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7d6f96}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#c9bcdc}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #7a5f86;border-radius:4px;color:#9fe6b8;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #40335a;background:#281f38;color:#f2ecf6;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd166;border-color:#ffd166;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.335 / bus-inertia-pendulum</span>
+<main>
+  <h1>惯性公交</h1>
+  <p class="rule">公交车上站着一位乘客，他的身体像一只摆（摆长 0.8 m）。踩油门（a = +2.2 m/s²）、踩刹车（a = −2.6 m/s²），他会因为惯性往后或往前甩：<b>摆角 θ 满足 θ″ = −(g/L)·sinθ − (a/L)·cosθ</b>。让摆角始终不超过 ±27°，并把车<b>停进站台黄线区</b>（车头在站牌 ±3 m 内且车速为 0）。三站全停准即过关；乘客摔三次，回驾校重考。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 站</span><span>车速 <b id="vv">0.0</b> m/s</span><span>车头位置 <b id="xx">0.0</b> m（站 <b id="ss">40</b>）</span><span>摆角 <b id="th">0°</b></span><span>摔 <b id="fl">0</b>/3</span></div>
+  <div id="msg">第一站 40 m 外。松手就是滑行（缓慢减速）。起步轻一点，乘客的摆会告诉你什么叫惯性。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="pad">
+    <button id="gas" type="button">油 门 ▲</button>
+    <button id="brake" type="button">刹 车 ▼</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 335 · 异常已确认</div>
+    <h2>三站，三次稳稳停进黄线。</h2>
+    <p>第一站你刹得急，乘客往前一扑，差点亲到玻璃；第二站你学会了提前松油门，让车滑过去。</p>
+    <p>第三站到站时，整个车厢安静得出奇——连吊环都没晃。你回头看，乘客正站得笔直，像从来没动过一样。他冲你点了点头：「开车的人，自己也在惯性里。」</p>
+    <span class="frag">FRAG-335 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, G = 9.8, L = 0.8, AGAS = 2.2, ABRAKE = 2.6, THETA_FAIL = 27 * Math.PI / 180, TOL = 3.0, SC = 4.2, BUS_SCREEN = 132;
+  var STOPS = [40, 60, 76];
+  var rd = 0, X = 0, v = 0, th = 0, om = 0, gas = false, brake = false, phase = 'run', fails = 0, done = false, flashBad = 0, flashGood = 0, coastMsg = 0, last = 0, tt = 0;
+  var msgEl = $('msg'), lastGas = -9;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function curStop() { return STOPS[rd]; }
+
+  function restartStation(msg, warn) {
+    X = 0; v = 0; th = 0; om = 0; phase = 'run'; gas = false; brake = false;
+    if (msg) say(msg, warn);
+  }
+
+  function fail(reason) {
+    fails++; flashBad = 1; phase = 'wait';
+    var r = reason;
+    if (fails >= 3) {
+      say(r + ' 乘客摔了三次，驾校教练让你从第一站重新来。', true);
+      setTimeout(function () { rd = 0; fails = 0; $('rd').textContent = 1; $('fl').textContent = 0; $('ss').textContent = curStop(); restartStation('第一站 ' + curStop() + ' m。先轻踩油门，别急。'); }, 1500);
+    } else {
+      say(r + ' 这一站重来（摔 ' + fails + '/3）。', true);
+      setTimeout(function () { if (!done) restartStation('回到起点。这一站 ' + curStop() + ' m，让摆角别超过 27°。'); }, 1400);
+    }
+  }
+
+  function arrive() {
+    flashGood = 1; phase = 'wait';
+    if (rd >= STOPS.length - 1) { say('第三站也停进了黄线！'); phase = 'done'; done = true; finish(); return; }
+    say('进站！车头 ' + X.toFixed(1) + ' m，站牌 ' + curStop() + ' m，稳稳停住。');
+    setTimeout(function () {
+      rd++; $('rd').textContent = rd + 1; $('ss').textContent = curStop();
+      restartStation('第 ' + (rd + 1) + ' 站：' + curStop() + ' m 外的站台。');
+    }, 1200);
+  }
+
+  function step(dt) {
+    if (phase !== 'run' || done) return;
+    var a;
+    if (brake) a = -ABRAKE; else if (gas) a = AGAS; else a = -0.45 - 0.03 * v;
+    if (v <= 0.0001 && a < 0) { v = 0; a = 0; }
+    v = Math.max(0, v + a * dt);
+    X += v * dt;
+    // 让 a 在停住后归零再积分摆
+    var sub = 4, h = dt / sub;
+    for (var i = 0; i < sub; i++) {
+      var alpha = -(G / L) * Math.sin(th) - (a / L) * Math.cos(th) - 1.1 * om;
+      om += alpha * h; th += om * h;
+    }
+    if (Math.abs(th) > THETA_FAIL) {
+      fail('乘客的摆角冲到了 ' + Math.abs(th * 180 / Math.PI).toFixed(0) + '°（超过 27°），一把没抓住扶手，摔了！');
+      return;
+    }
+    // stop conditions
+    if (v === 0) {
+      if (Math.abs(X - curStop()) <= TOL) { arrive(); return; }
+      if (X > curStop() + TOL) { fail('车头停在了 ' + X.toFixed(1) + ' m，过站了（站牌 ' + curStop() + ' m，黄线区 ±' + TOL + ' m）。'); return; }
+    }
+    if (X > curStop() + TOL + 2.5) {
+      fail('已经冲过 ' + curStop() + ' m 的站台 ' + (X - curStop()).toFixed(1) + ' m，司机只好一脚急刹……乘客没站稳。');
+      return;
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.2);
+  }
+
+  function drawPassenger(x, y, ang, floorY) {
+    var len = 44;
+    var ex = x + Math.sin(ang) * len, ey = y + Math.cos(ang) * len;
+    c.strokeStyle = '#ffd166'; c.lineWidth = 2.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke();
+    // body
+    c.save(); c.translate(ex, ey); c.rotate(-ang * 0.8);
+    c.fillStyle = '#f2ecf6'; c.beginPath(); c.arc(0, 0, 8, 0, 6.3); c.fill();
+    c.fillStyle = '#c9bcdc'; c.fillRect(-7, 8, 14, 24);
+    c.fillStyle = '#5a4a72'; c.fillRect(-7, 32, 6, 14); c.fillRect(1, 32, 6, 14);
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#231a36'); bg.addColorStop(.55, '#3a2c55'); bg.addColorStop(.56, '#1b1626'); bg.addColorStop(1, '#0d0a14');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var ROAD = 318;
+    c.fillStyle = '#221c30'; c.fillRect(0, ROAD, W, H - ROAD);
+    c.fillStyle = '#3c3350'; c.fillRect(0, ROAD, W, 4);
+    // scrolling road dashes
+    var off = (X * SC) % 44;
+    c.fillStyle = 'rgba(255,209,102,.35)';
+    for (var xd = -off; xd < W; xd += 44) c.fillRect(xd, ROAD + 44, 22, 4);
+    // background buildings
+    for (var b = 0; b < 9; b++) {
+      var bw = 30 + (b * 17) % 26, bxw = ((b * 64 - X * SC * 0.25) % (W + 80) + W + 80) % (W + 80) - 40;
+      c.fillStyle = 'rgba(70,56,104,.5)'; c.fillRect(bxw, ROAD - 40 - (b % 3) * 22, bw, 40 + (b % 3) * 22);
+      c.fillStyle = 'rgba(255,214,122,.18)';
+      for (var ww = 0; ww < 3; ww++) c.fillRect(bxw + 5 + (ww % 2) * 12, ROAD - 30 - (b % 3) * 22 + ww * 12, 5, 6);
+    }
+    // platform
+    var px = BUS_SCREEN + (curStop() - X) * SC;
+    if (px > -120 && px < W + 120) {
+      c.fillStyle = 'rgba(255,209,102,.2)'; c.fillRect(px - TOL * SC, ROAD - 2, TOL * 2 * SC, 8);
+      c.strokeStyle = '#ffd166'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(px - TOL * SC, ROAD - 4); c.lineTo(px - TOL * SC, ROAD + 4); c.moveTo(px + TOL * SC, ROAD - 4); c.lineTo(px + TOL * SC, ROAD + 4); c.stroke();
+      c.fillStyle = '#ffd166'; c.fillRect(px - 1.5, ROAD - 58, 3, 58);
+      c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(px + 2, ROAD - 58); c.lineTo(px + 30, ROAD - 50); c.lineTo(px + 2, ROAD - 42); c.closePath(); c.fill();
+      c.font = '10px ui-monospace,Menlo,monospace'; c.fillStyle = 'rgba(255,209,102,.85)'; c.fillText(curStop() + 'm', px - 10, ROAD - 64);
+    }
+    // bus
+    var bx = BUS_SCREEN, top = ROAD - 96;
+    c.save();
+    var tilt = Math.max(-0.04, Math.min(0.04, -v * 0.002 + om * 0.004));
+    c.translate(bx - 90, ROAD - 26); c.rotate(tilt); c.translate(-(bx - 90), -(ROAD - 26));
+    c.fillStyle = '#3f7fb0'; c.beginPath();
+    if (c.roundRect) c.roundRect(bx - 186, top, 190, 78, 12); else c.rect(bx - 186, top, 190, 78);
+    c.fill();
+    c.fillStyle = '#5fa3d4'; c.fillRect(bx - 184, top + 4, 186, 10);
+    // windows
+    c.fillStyle = '#bfe8ff';
+    for (var w = 0; w < 5; w++) c.fillRect(bx - 176 + w * 34, top + 18, 26, 26);
+    c.fillStyle = '#bfe8ff'; c.beginPath(); c.moveTo(bx + 2, top + 18); c.lineTo(bx + 12, top + 26); c.lineTo(bx + 12, top + 44); c.lineTo(bx + 2, top + 44); c.closePath(); c.fill();
+    // headlight
+    c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(bx + 10, top + 64, 4, 0, 6.3); c.fill();
+    // door
+    c.fillStyle = '#2c5d84'; c.fillRect(bx - 60, top + 16, 22, 60);
+    // wheels
+    c.fillStyle = '#15111f'; c.beginPath(); c.arc(bx - 140, ROAD - 12, 15, 0, 6.3); c.fill(); c.beginPath(); c.arc(bx - 34, ROAD - 12, 15, 0, 6.3); c.fill();
+    c.fillStyle = '#6d6486'; c.beginPath(); c.arc(bx - 140, ROAD - 12, 6, 0, 6.3); c.fill(); c.beginPath(); c.arc(bx - 34, ROAD - 12, 6, 0, 6.3); c.fill();
+    // passenger hanging from a strap at (bx-110, top+10)
+    drawPassenger(bx - 104, top + 12, th, ROAD);
+    // vertical reference
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.setLineDash([3, 4]); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(bx - 104, top + 12); c.lineTo(bx - 104, top + 12 + 60); c.stroke(); c.setLineDash([]);
+    c.restore();
+    // passenger angle gauge
+    c.fillStyle = 'rgba(10,8,18,.72)'; c.fillRect(12, 12, 174, 58);
+    c.strokeStyle = 'rgba(140,120,180,.4)'; c.strokeRect(12, 12, 174, 58);
+    c.fillStyle = '#ffd166'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    var deg = th * 180 / Math.PI;
+    c.fillText('摆角 θ = ' + (deg >= 0 ? '+' : '') + deg.toFixed(1) + '°', 20, 30);
+    c.fillStyle = 'rgba(207,194,226,.65)'; c.font = '10px "PingFang SC",sans-serif';
+    c.fillText(Math.abs(deg) > 27 ? '摔了' : (Math.abs(deg) > 18 ? '要抓不住了！' : (Math.abs(deg) > 8 ? '晃了一下' : '站得很稳')), 20, 46);
+    // gauge bar -30..30
+    var gx = 20, gy = 54, gw = 158;
+    c.fillStyle = '#2a2140'; c.fillRect(gx, gy, gw, 8);
+    c.fillStyle = 'rgba(159,230,184,.35)'; c.fillRect(gx + gw * (1 - 27 / 30) / 2, gy, gw * 27 / 30, 8);
+    var mx = gx + gw / 2 + gw / 2 * Math.max(-1, Math.min(1, deg / 30));
+    c.fillStyle = Math.abs(deg) > 27 ? '#ff6b57' : (Math.abs(deg) > 15 ? '#ffd166' : '#8fe6b0');
+    c.fillRect(mx - 2, gy - 3, 4, 14);
+    // speed & distance
+    c.fillStyle = 'rgba(10,8,18,.72)'; c.fillRect(196, 12, 132, 58);
+    c.strokeStyle = 'rgba(140,120,180,.4)'; c.strokeRect(196, 12, 132, 58);
+    c.fillStyle = '#ffd166'; c.font = '700 13px ui-monospace,Menlo,monospace';
+    c.fillText('v = ' + v.toFixed(1) + ' m/s', 204, 30);
+    c.fillStyle = 'rgba(207,194,226,.8)';
+    c.fillText('x = ' + X.toFixed(1) + ' / ' + curStop() + ' m', 204, 48);
+    c.fillStyle = 'rgba(207,194,226,.5)'; c.font = '10px "PingFang SC",sans-serif';
+    c.fillText(gas ? '油门 +2.2' : (brake ? '刹车 −2.6' : '滑行'), 204, 64);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,90,70,' + flashBad * 0.35 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    $('vv').textContent = v.toFixed(1); $('xx').textContent = X.toFixed(1);
+    $('th').textContent = (th * 180 / Math.PI).toFixed(0) + '°';
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-335') < 0) { a.push('FRAG-335'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function bind(btn, set) {
+    btn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); set(true); btn.classList.add('held'); });
+    function off() { set(false); btn.classList.remove('held'); }
+    btn.addEventListener('pointerup', off); btn.addEventListener('pointercancel', off); btn.addEventListener('pointerleave', off);
+  }
+  bind($('gas'), function (b) { gas = b; if (b) brake = false; });
+  bind($('brake'), function (b) { brake = b; if (b) gas = false; });
+  document.addEventListener('keydown', function (e) { if (e.code === 'ArrowUp') { gas = true; brake = false; } if (e.code === 'ArrowDown') { brake = true; gas = false; } });
+  document.addEventListener('keyup', function (e) { if (e.code === 'ArrowUp') gas = false; if (e.code === 'ArrowDown') brake = false; });
+  $('again').addEventListener('click', function () { location.reload(); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

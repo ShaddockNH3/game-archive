@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地铁铺轨 · 档案 507</title>
+<meta name="ga:title" content="地铁铺轨">
+<meta name="ga:tagline" content="四座站按 甲乙丙丁 的顺序串起来，轨道只能贴着上一段往前铺">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0d1117;color:#e6edf3;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8b949e;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#48525e;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.14em;color:#ffcf5c}
+.sub{font-size:12.5px;color:#9aa7b4;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffcf5c;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(100%,350px);margin:0 auto;background:#1b2430;padding:5px;border-radius:8px;cursor:pointer}
+.c{aspect-ratio:1;border-radius:4px;background:#232f3d;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0d1117;min-width:0}
+.c.wall{background:#10161d}
+.c.track{background:#c9a227;box-shadow:inset 0 0 0 2px #ffcf5c}
+.c.head{background:#ffcf5c;box-shadow:0 0 10px #ffcf5c}
+.c.st{background:#2f6f4d;color:#d7ffe8}
+.c.st.done{background:#ffcf5c;color:#1a1406}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:40px;border-radius:20px;border:1px solid #3a4655;background:#1b2430;color:#e6edf3;font-size:13px;cursor:pointer}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fa0b2}
+.overlay{position:fixed;inset:0;background:rgba(4,7,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161d27;border:1px solid #3a4655;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffcf5c}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9b7c6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7be0a8;border:1px solid #2f6a55;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#232f3d;color:#e6edf3}
+.acts button{background:#ffcf5c;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.507 / subway-rails</span>
+<h1>地铁铺轨</h1>
+<p class="sub">四座地铁站（甲、乙、丙、丁）要按顺序连起来。从甲站出发，点与当前轨道末端上下左右相邻的空格，就把轨道往前铺一格。必须先到乙、再到丙、最后到丁；轨道不能重复经过同一格，也不能压在墙上。铺轨预算是「最优总长度 + 4 格」，超了就修不通。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools"><button type="button" id="undo">撤回一格</button></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 507 · 异常已确认</div>
+    <h2>线路图上的甲站，多了一行小字</h2>
+    <p>「本站为终点站」。你数了数站名，还是甲乙丙丁；只是下一班车的报站，报的是反方向。</p>
+    <span class="frag">FRAG-507 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,KEY='gameArchiveFrag',FRAG='FRAG-507';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1],LABEL=['甲','乙','丙','丁'];
+  var wall=[],st=[],track=[],stepN=0,budget=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function bfs(sr,sc,tr,tc){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[sr*N+sc]=0;var q=[sr*N+sc],head=0;
+    while(head<q.length){
+      var s=q[head++];
+      if(s===tr*N+tc)return d[s];
+      var r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc]||d[nr*N+nc]>=0)continue;
+        d[nr*N+nc]=d[s]+1;q.push(nr*N+nc);
+      }
+    }
+    return -1;
+  }
+  function build(){
+    for(var t=0;t<4000;t++){
+      wall=[];for(var i=0;i<N*N;i++)wall.push(0);
+      var placed=0;
+      while(placed<16){
+        var r=rnd(N),c=rnd(N);
+        if(wall[r*N+c])continue;
+        wall[r*N+c]=1;placed++;
+      }
+      var pool=[];
+      for(i=0;i<N*N;i++)if(!wall[i])pool.push(i);
+      if(pool.length<6)continue;
+      var pick=[];
+      for(i=0;i<4;i++){
+        var j=rnd(pool.length);
+        pick.push(pool[j]);pool.splice(j,1);
+      }
+      pick.sort(function(a,b){return (Math.floor(a/N)+a%N)-(Math.floor(b/N)+b%N);});
+      var total=0,ok=true;
+      for(i=1;i<4;i++){
+        var d=bfs(Math.floor(pick[i-1]/N),pick[i-1]%N,Math.floor(pick[i]/N),pick[i]%N);
+        if(d<0){ok=false;break;}
+        total+=d;
+      }
+      if(!ok||total<8)continue;
+      st=pick;budget=total+4;track=[st[0]];stepN=0;ended=false;return;
+    }
+  }
+  function progress(){
+    var p=1;
+    while(p<4&&track.indexOf(st[p])>=0)p++;
+    return p;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',head=track[track.length-1],p=progress();
+    for(var i=0;i<N*N;i++){
+      var cls='c',txt='';
+      if(wall[i])cls+=' wall';
+      else{
+        var si=st.indexOf(i);
+        if(si>=0){cls+=' st'+(si<p?' done':'');txt=LABEL[si];}
+        if(track.indexOf(i)>=0)cls+=' track';
+        if(i===head)cls+=' head';
+        if(i===head&&si>=0)txt=LABEL[si];
+      }
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已铺 '+stepN+' / 预算 '+budget+' 格　下一站：'+(p<4?LABEL[p]:'—');
+  }
+  function tap(i){
+    if(ended)return;
+    if(wall[i]){say('那里是墙，轨道铺不过去。');return;}
+    var head=track[track.length-1];
+    var hr=Math.floor(head/N),hc=head%N,r=Math.floor(i/N),c=i%N;
+    if(Math.abs(hr-r)+Math.abs(hc-c)!==1){say('只能在轨道末端上下左右相邻的空格上接着铺。');return;}
+    if(track.indexOf(i)>=0){say('这一段已经铺过了，线路不能打结。');return;}
+    var p=progress(),si=st.indexOf(i);
+    if(si>p){say('要按 '+LABEL.join('→')+' 的顺序经过各站，先到 '+LABEL[p]+' 站。');return;}
+    track.push(i);stepN++;
+    if(si===p)p++;
+    if(p===4){ended=true;paint();say('甲乙丙丁全部连通。');finish();return;}
+    paint();
+    if(stepN>=budget){ended=true;say('铺轨预算用尽，丁站还没接上。点「再来一次」重来。');return;}
+    say(si>=0?'到'+LABEL[si]+'站了，下一站 '+LABEL[p]+'。':'轨道往前铺了一格。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('undo').addEventListener('click',function(){
+    if(ended)return;
+    if(track.length>1){track.pop();stepN--;paint();say('撤回一格轨道。');}
+  });
+  document.getElementById('board').addEventListener('click',function(e){
+    var idx=Array.prototype.indexOf.call(this.children,e.target);
+    if(idx>=0)tap(idx);
+  });
+  build();paint();
+  say('先看乙、丙、丁在哪，再从甲站倒着把整条线想一遍再点。');
+})();
+</script>
+</body>
+</html>

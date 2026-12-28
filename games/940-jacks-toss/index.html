@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="抓子儿：球在天上，手别停">
+<meta name="ga:tagline" content="沙包抛上去的那两秒，桌上的子儿会自己挪半寸——刚好挪到你下一颗要抓的地方。">
+<meta name="ga:category" content="classic">
+<title>抓子儿：球在天上，手别停 · 档案 940</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f6ead6;color:#4a3218;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8a4a12;text-decoration:none;background:#fff8ea;border:2px solid #e0bd85;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a17a45;font-family:ui-monospace,monospace;background:#fff8ea;border:2px solid #e0bd85;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#6b4a22;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fff8ea;border:2px solid #e0bd85;border-radius:14px;padding:2px 10px}
+.stage{background:#fff8ea;border:3px solid #8a4a12;border-radius:14px;padding:4px}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:10px 24px;border-radius:22px;border:2px solid #4a3218;background:#ffd166;color:#4a3218;cursor:pointer;box-shadow:0 3px 0 #4a3218}
+button:disabled{opacity:.45}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff8ea;color:#4a3218;border:2px solid #e0bd85;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b4a22;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#4a3218;color:#ffd166;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#8a4a12;border:2px solid #e0bd85;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.940 / jacks-toss</span>
+<main>
+<h1>抓子儿：球在天上，手别停</h1>
+<p class="desc">点「抛沙包」把沙包抛上天，趁它在空中时把桌上的子儿逐颗点起来；全抓完后，等沙包落回手边（降到手掌附近）再点一下「接住」。三关分别抓 4、5、6 颗，沙包在空中的时间会越来越短。抓漏、接早、接晚都算失败，这一关重来。</p>
+<div class="hud"><span>第 <b id="rd">1</b> / 3 关</span><span>已抓 <b id="ct">0</b> / 4 颗</span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="toss">抛沙包</button><button id="catch">接住</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">点「抛沙包」开始，然后快点子儿。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 940 · 异常已确认</div>
+<h2>三关都过了，桌上还剩一颗子儿</h2>
+<p>你的沙包、你的五颗子儿，一颗不少都在手里。可桌上那颗也是你的——上面刻的记号、磨掉的漆，分毫不差。它一直没动过，也没被你抓过。</p>
+<span class="frag">FRAG-940 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button type="button" id="again">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var rdEl=document.getElementById('rd'),ctEl=document.getElementById('ct'),msgEl=document.getElementById('msg'),tossBtn=document.getElementById('toss'),catchBtn=document.getElementById('catch');
+var ROUNDS=[{n:4,dur:2150},{n:5,dur:1900},{n:6,dur:1700}];
+var round,jacks,total,picked,state,t0,ballU,last,flash,flashCol,handX,handY,ball;
+function setupRound(){
+  var cfg=ROUNDS[round];
+  jacks=[];total=cfg.n;picked=0;state='idle';ballU=0;
+  var tries=0;
+  while(jacks.length<total&&tries<400){
+    tries++;
+    var j={x:48+Math.random()*(W-96),y:170+Math.random()*86,a:Math.random()*6.28,got:false};
+    if(tries<50){ /* bias toward lower half */ j.y=176+Math.random()*86; }
+    if(jacks.some(function(q){return Math.hypot(q.x-j.x,q.y-j.y)<34;}))continue;
+    jacks.push(j);
+  }
+  ball=null;
+  upd();btns();
+}
+function reset(){
+  round=0;flash=0;setupRound();msgEl.textContent='点「抛沙包」开始，然后快点子儿。';
+}
+function upd(){rdEl.textContent=Math.min(3,round+1);ctEl.textContent=picked+' / '+(ROUNDS[Math.min(2,round)].n);}
+function btns(){tossBtn.disabled=!(state==='idle');catchBtn.disabled=!(state==='air');}
+function toss(){
+  if(state!=='idle')return;
+  state='air';t0=performance.now();picked=0;
+  for(var i=0;i<jacks.length;i++)jacks[i].got=false;
+  msgEl.textContent='快！点桌上的子儿，全抓完再等沙包落下来。';upd();btns();
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=560;gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.frequency.exponentialRampToValueAtTime(880,_ac.currentTime+.2);gn.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+.25);o.stop(_ac.currentTime+.27);}catch(e){}
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='idle'&&state!=='air')return;
+  var p=ptr(e);
+  if(state==='idle'){toss();return;}
+  // in air: try catch if hand clicked and all picked
+  var cfg=ROUNDS[round];
+  if(picked>=total&&Math.hypot(p.x-handX,p.y-handY)<52){
+    if(ballU>=0.82){doCatch(true);return;}
+    else{fail('接太早了，沙包还在半空。');return;}
+  }
+  // else pick a jack
+  var hit=null,bd=24;
+  for(var i=0;i<jacks.length;i++){var j=jacks[i];if(j.got)continue;var d=Math.hypot(j.x-p.x,j.y-p.y);if(d<bd){bd=d;hit=j;}}
+  if(hit){hit.got=true;picked++;upd();
+    if(picked>=total)msgEl.textContent='全抓完了！等沙包落回手边再点「接住」。';
+  }
+});
+function doCatch(manual){
+  if(state!=='air')return;
+  picked=picked;
+  if(picked<total){fail('子儿还没抓完，沙包先落地了。');return;}
+  if(ballU>1.06&&!manual){fail('接晚了，沙包落到桌上。');return;}
+  // success
+  flash=1;flashCol='#2f9a52';state='caught';t0=performance.now();
+  msgEl.textContent='接住了！这一关过了。';
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='triangle';o.frequency.value=660;gn.gain.value=.07;o.connect(gn);gn.connect(_ac.destination);o.start();gn.frequency.exponentialRampToValueAtTime(990,_ac.currentTime+.18);gn.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+.3);o.stop(_ac.currentTime+.32);}catch(e){}
+}
+function fail(t){
+  state='fail';flash=1;flashCol='#f87171';t0=performance.now();
+  msgEl.textContent=t+' 这一关重来一次。';
+  upd();btns();
+}
+catchBtn.addEventListener('click',function(){
+  if(state!=='air')return;
+  if(picked<total){msgEl.textContent='子儿还没抓完呢，先把桌上的点完。';return;}
+  if(ballU<0.82){fail('接太早了，沙包还在半空。');return;}
+  doCatch(true);
+});
+tossBtn.addEventListener('click',toss);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-940')<0)a.push('FRAG-940');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+handX=150;handY=312;
+function jack(x,y,a,got,col){
+  g.save();g.translate(x,y);g.rotate(a);
+  g.strokeStyle=col||'#c8553d';g.lineWidth=4.5;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();g.moveTo(-14,0);g.lineTo(14,0);g.moveTo(0,-14);g.lineTo(0,14);g.moveTo(-10,-10);g.lineTo(10,10);g.moveTo(10,-10);g.lineTo(-10,10);g.stroke();
+  g.beginPath();g.arc(-14,0,3.6,0,6.3);g.arc(14,0,3.6,0,6.3);g.arc(0,-14,3.6,0,6.3);g.arc(0,14,3.6,0,6.3);g.fillStyle='#ffd166';g.fill();
+  g.strokeStyle='rgba(74,50,24,.7)';g.lineWidth=1.2;g.stroke();
+  g.restore();
+  if(got){g.beginPath();g.arc(x,y,15,0,6.3);g.fillStyle='rgba(47,154,82,.25)';g.fill();}
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.2);
+  var cfg=ROUNDS[round];
+  if(state==='air'){
+    ballU=(now-t0)/cfg.dur;
+    if(ballU>1.08){fail(picked<total?'沙包落地了，子儿还没抓完。':'接晚了，沙包已经落地。');}
+  }
+  if(state==='caught'&&now-t0>850){
+    round++;
+    if(round>=ROUNDS.length){finish();return;}
+    setupRound();msgEl.textContent='第 '+(round+1)+' 关：'+ROUNDS[round].n+' 颗子儿，抛沙包！';
+  }
+  if(state==='fail'&&now-t0>1000){
+    state='idle';msgEl.textContent='再来一次：点「抛沙包」。';btns();
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fff8ea');bg.addColorStop(1,'#f0dcb8');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk
+  g.fillStyle='#c9a26a';g.fillRect(0,300,W,40);
+  g.fillStyle='#a47c48';g.fillRect(0,300,W,3);
+  // jacks
+  for(var i=0;i<jacks.length;i++){var j=jacks[i];if(j.got)continue;jack(j.x,j.y,j.a,false,'#c8553d');}
+  // hand
+  g.fillStyle='#f0c090';g.strokeStyle='#a8642e';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(handX,handY,52,16,0,0,6.3);g.fill();g.stroke();
+  // beanbag ball
+  if(state==='air'||state==='caught'&&now-t0<300){
+    var u=Math.min(1,ballU);
+    var by=handY-8-Math.sin(Math.PI*u)*224;
+    var bx=handX+Math.sin(u*3.2)*10*(1-u);
+    g.beginPath();g.ellipse(bx,by,15,13,u*4,0,6.3);
+    var bg2=g.createRadialGradient(bx-4,by-4,2,bx,by,16);bg2.addColorStop(0,'#ffd9a8');bg2.addColorStop(1,'#c8553d');
+    g.fillStyle=bg2;g.fill();g.strokeStyle='#7a2a14';g.lineWidth=2;g.stroke();
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(bx-8,by-2);g.lineTo(bx+8,by+3);g.moveTo(bx-6,by+5);g.lineTo(bx+6,by-6);g.stroke();
+    // catch window indicator near hand
+    if(ballU>=0.8&&picked>=total){
+      g.beginPath();g.arc(handX,handY,56+2*Math.sin(now/70),0,6.3);g.strokeStyle='rgba(47,154,82,.85)';g.lineWidth=4;g.stroke();
+      g.fillStyle='#1f7a44';g.font='bold 13px ui-monospace,monospace';g.textAlign='center';g.fillText('点这里接住！',handX,handY-64);
+    }
+  }
+  if(flash>0){g.fillStyle=flashCol==='#2f9a52'?'rgba(63,174,106,'+(flash*.18)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

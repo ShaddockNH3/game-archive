@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="竹蜻蜓：搓到枝头那么高">
+<meta name="ga:tagline" content="它飞得起来，也落得下来，唯独在枝头那条线上，总是多停一瞬。">
+<meta name="ga:category" content="classic">
+<title>竹蜻蜓：搓到枝头那么高 · 档案 921</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e3f4e6;color:#163b22;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1f6b3a;text-decoration:none;background:#f4fbf5;border:2px solid #8fca9c;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4f8761;font-family:ui-monospace,monospace;background:#f4fbf5;border:2px solid #8fca9c;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#35603f;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f4fbf5;border:2px solid #8fca9c;border-radius:14px;padding:2px 10px}
+.stage{background:#f4fbf5;border:3px solid #1f6b3a;border-radius:14px;padding:4px;box-shadow:0 6px 0 #8fca9c}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:ew-resize}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:9px 24px;border-radius:22px;border:2px solid #1f6b3a;background:#ffd166;color:#163b22;cursor:pointer;box-shadow:0 3px 0 #1f6b3a}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4fbf5;color:#163b22;border:2px solid #8fca9c;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#35603f;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1f6b3a;color:#e3f4e6;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1f6b3a;border:2px solid #8fca9c;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.921 / bamboo-copter</span>
+<main>
+<h1>竹蜻蜓：搓到枝头那么高</h1>
+<p class="desc">在下面「掌心」区域里左右快速搓动，给竹蜻蜓上劲；劲越足飞得越高。点「放飞」，让它正好停在两条橙色虚线之间的枝头高度。太低、飞过树梢或撞到顶上的吊扇都不算。共 5 次机会，成功 3 次过关。</p>
+<div class="hud"><span>成功 <b id="ok">0</b> / 3</span><span>剩余机会 <b id="lf">5</b></span><span>上劲 <b id="ch">0</b>%</span></div>
+<div class="stage"><canvas id="cv" width="300" height="380"></canvas></div>
+<div class="row"><button id="fly">放飞</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">在掌心区域左右搓动上劲。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 921 · 异常已确认</div>
+<h2>它停在枝头高度，怎么也不肯落</h2>
+<p>你仰头看了很久。竹蜻蜓的叶片慢慢停了，它却还悬在那里，像被一根看不见的线提着——线的另一头，拴在你影子的手心里。</p>
+<span class="frag">FRAG-921 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=380;
+var okEl=document.getElementById('ok'),lfEl=document.getElementById('lf'),chEl=document.getElementById('ch'),msgEl=document.getElementById('msg'),flyBtn=document.getElementById('fly');
+var BAND_T=72,BAND_B=124,FAN=30,LAND=300,MAXA=5,NEED=3;
+var charge,attempts,ok,state,blade,last,fly,dropMsg,px,pxY,flash,flashCol,rub,bandFlash;
+function reset(){
+  charge=0;attempts=0;ok=0;state='aim';blade=0;fly=null;px=null;pxY=null;flash=0;rub=0;bandFlash=0;
+  msgEl.textContent='在掌心区域左右搓动上劲。';upd();
+}
+function upd(){okEl.textContent=ok;lfEl.textContent=Math.max(0,MAXA-attempts);chEl.textContent=Math.round(charge);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function inPalms(p){return p.y>292&&p.y<352&&p.x>30&&p.x<270;}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state!=='aim')return;var p=ptr(e);pxY=p.y;px=p.x;if(inPalms(p))rub=1;});
+cv.addEventListener('pointermove',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);
+  if(inPalms(p)&&px!==null&&pxY!==null&&inPalms({x:px,y:pxY})){
+    var d=Math.abs(p.x-px);
+    if(d>0.5){charge=Math.min(100,charge+d*0.105);rub=1;msgEl.textContent='';}
+  }
+  px=p.x;pxY=p.y;
+});
+cv.addEventListener('pointerup',function(){px=null;pxY=null;});
+cv.addEventListener('pointercancel',function(){px=null;pxY=null;});
+flyBtn.addEventListener('click',function(){
+  if(state!=='aim')return;
+  if(charge<8){msgEl.textContent='劲还不够，先在掌心区域搓几下。';return;}
+  var c=charge;charge=0;attempts++;state='fly';rub=0;
+  var apex=c*2.6;
+  fly={c:c,apex:apex,t0:performance.now(),tApex:0.42+c*0.0058,resolved:false,fanHit:false,fallT:0};
+  upd();msgEl.textContent='';
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-921')<0)a.push('FRAG-921');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function resolveFly(){
+  var f=fly,r=f.result;
+  if(r==='band'){ok++;flash=1;flashCol='#3fae6a';bandFlash=1;msgEl.textContent='正好停在枝头高度！';}
+  else if(r==='low'){flash=1;flashCol='#f87171';msgEl.textContent='飞得太低，没到枝头。';}
+  else if(r==='high'){flash=1;flashCol='#f87171';msgEl.textContent='飞过了枝头，冲上树梢以上。';}
+  else{flash=1;flashCol='#f87171';msgEl.textContent='撞到吊扇了！劲上得太满。';}
+  upd();
+  if(ok>=NEED){state='won2';msgEl.textContent='成功 '+ok+' 次！';setTimeout(finish,420);return;}
+  if(attempts>=MAXA){state='lose';msgEl.textContent+=' 5 次机会用完了，成功 '+ok+' 次。点「重新开始」再来。';return;}
+  state='aim';msgEl.textContent+=' 再来一次。';
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='aim'){
+    charge=Math.max(0,charge-dt*3.2);
+    if(rub>0){blade+=dt*4;}
+    else blade+=dt*0.4;
+    upd();
+  }
+  if(flash>0)flash=Math.max(0,flash-dt*2.4);
+  if(bandFlash>0)bandFlash=Math.max(0,bandFlash-dt*1.6);
+  rub=Math.max(0,rub-dt*3);
+  // flight calc
+  var ky=LAND,krot=blade,krotSpeed=0,airborne=false;
+  if(state==='fly'&&fly){
+    var f=fly,t=(now-f.t0)/1000;
+    if(f.fanHit){
+      if(!f.resolved){f.result='fan';f.resolved=true;}
+      var ff=(now-f.fallT)/1000;
+      ky=FAN+16+0.5*700*ff*ff;
+      krot+=ff*4;airborne=true;
+      if(ky>=LAND){ky=LAND;resolveFly();fly=null;airborne=false;}
+    }else if(t<f.tApex){
+      ky=LAND-f.apex*Math.sin(Math.PI/2*t/f.tApex);
+      f.y=ky;airborne=true;krot+=t*40;
+      if(ky<FAN+16){f.fanHit=true;f.fallT=now;f.y=FAN+16;}
+    }else{
+      var ft=t-f.tApex;
+      ky=(LAND-f.apex)+0.5*640*ft*ft;
+      krot+=f.tApex*40+ft*(6*Math.exp(-ft*5));
+      airborne=true;
+      if(!f.resolved){
+        var apexY=LAND-f.apex;
+        f.result=apexY<FAN+16?'fan':(apexY>=BAND_T&&apexY<=BAND_B)?'band':(apexY>BAND_B?'low':'high');
+        f.resolved=true;
+      }
+      if(ky>=LAND){ky=LAND;resolveFly();fly=null;airborne=false;}
+    }
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#bfe4f5');bg.addColorStop(.6,'#e8f6fb');bg.addColorStop(1,'#cfe8cf');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // tree trunk & branches on left
+  g.fillStyle='#8a5a2b';g.fillRect(6,0,22,H);
+  g.fillStyle='#7a4c22';g.fillRect(28,BAND_T-8,42,10);g.fillRect(60,BAND_T-8,8,10);
+  g.fillStyle='#4f9a54';g.beginPath();g.arc(20,60,26,0,6.3);g.arc(44,84,22,0,6.3);g.fill();
+  // ceiling fan
+  g.strokeStyle='#4a5560';g.lineWidth=3;g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,16);g.stroke();
+  g.save();g.translate(W/2,18);g.rotate(state==='fly'?now/60:now/900);
+  g.fillStyle='#8894a0';for(var b=0;b<3;b++){g.rotate(Math.PI*2/3);g.beginPath();g.ellipse(26,0,26,5,0,0,6.3);g.fill();}
+  g.beginPath();g.arc(0,0,6,0,6.3);g.fillStyle='#4a5560';g.fill();g.restore();
+  g.fillStyle='rgba(180,40,40,.75)';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';g.fillText('吊扇',W/2+30,26);
+  // target band
+  g.fillStyle='rgba(255,180,60,'+(0.20+bandFlash*0.3)+')';g.fillRect(40,BAND_T,W-52,BAND_B-BAND_T);
+  g.strokeStyle='#e07a2f';g.lineWidth=2;g.setLineDash([8,6]);
+  g.beginPath();g.moveTo(48,BAND_T);g.lineTo(W-8,BAND_T);g.moveTo(48,BAND_B);g.lineTo(W-8,BAND_B);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(160,80,10,.8)';g.font='bold 11px ui-monospace,monospace';g.textAlign='right';
+  g.fillText('枝头高度（停这里）',W-10,BAND_T-6);
+  // ground
+  g.fillStyle='#8fbf6a';g.fillRect(0,346,W,34);
+  // palms rubber zone
+  g.fillStyle='rgba(31,107,58,.10)';if(g.roundRect){g.beginPath();g.roundRect(32,294,236,56,16);g.fill();}else g.fillRect(32,294,236,56);
+  g.strokeStyle='rgba(31,107,58,.45)';g.lineWidth=2;g.setLineDash([6,5]);
+  if(g.roundRect){g.beginPath();g.roundRect(32,294,236,56,16);g.stroke();}else g.strokeRect(32,294,236,56);
+  g.setLineDash([]);
+  g.fillStyle='#1f6b3a';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('← 在这块区域里左右搓动上劲 →',W/2,286);
+  // charge bar
+  g.fillStyle='rgba(20,50,30,.15)';g.fillRect(40,364,220,8);
+  g.fillStyle=charge>88?'#e05a3a':charge>66?'#f0a020':'#3fae6a';g.fillRect(40,364,220*charge/100,8);
+  // bamboo-copter
+  function copter(x,y,rot,sc){
+    g.save();g.translate(x,y);g.scale(sc,sc);
+    // stick
+    g.fillStyle='#c9a25e';g.fillRect(-3,0,6,40);
+    g.strokeStyle='#8a6a2c';g.lineWidth=1.2;g.strokeRect(-3,0,6,40);
+    // blades
+    g.save();g.rotate(0);g.translate(0,0);g.scale(Math.cos(rot),1);
+    g.fillStyle='#e07a2f';g.beginPath();g.ellipse(-22,-2,22,5,0,0,6.3);g.fill();
+    g.fillStyle='#f0a050';g.beginPath();g.ellipse(22,-2,22,5,0,0,6.3);g.fill();
+    g.restore();
+    g.fillStyle='#8a6a2c';g.beginPath();g.arc(0,0,4,0,6.3);g.fill();
+    g.restore();
+  }
+  if(state==='fly'&&fly){
+    var sc=0.85+0.15*Math.max(0,Math.min(1,fly.apex/200));
+    copter(W/2,ky-4,krot,sc);
+    // altitude trail
+    g.strokeStyle='rgba(224,122,47,.3)';g.setLineDash([4,6]);
+    g.beginPath();g.moveTo(W/2,LAND);g.lineTo(W/2,ky);g.stroke();g.setLineDash([]);
+  }else{
+    copter(W/2+Math.sin(now/180)*(rub>0.1?4:0),LAND-4,krot,1);
+    // hands hint
+    g.fillStyle='#f0c090';g.beginPath();g.ellipse(W/2-34,322,18,10,0,0,6.3);g.fill();g.beginPath();g.ellipse(W/2+34,322,18,10,0,0,6.3);g.fill();
+  }
+  if(flash>0){g.fillStyle=flashCol==='#3fae6a'?'rgba(63,174,106,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="橡皮泥：捏出五个尖角">
+<meta name="ga:tagline" content="泥团只有这么大，可你每拉出一个角，它就轻一点，像被谁从另一头吸走了。">
+<meta name="ga:category" content="classic">
+<title>橡皮泥：捏出五个尖角 · 档案 930</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#fce9ef;background-image:radial-gradient(#f7d2de 1.5px,transparent 1.5px);background-size:22px 22px;color:#5a1d33;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#9d2c52;text-decoration:none;background:#fff7fa;border:2px solid #efa8bf;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#b06580;font-family:ui-monospace,monospace;background:#fff7fa;border:2px solid #efa8bf;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#7a3350;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fff7fa;border:2px solid #efa8bf;border-radius:14px;padding:2px 10px}
+.stage{background:#fff7fa;border:3px solid #9d2c52;border-radius:14px;padding:4px;box-shadow:0 6px 0 #efa8bf}
+canvas{display:block;width:100%;max-width:300px;height:340px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:2px solid #9d2c52;background:#fff;color:#9d2c52;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b0244d;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff7fa;color:#5a1d33;border:2px solid #efa8bf;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b0244d;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#7a3350;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#9d2c52;color:#ffe3ec;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#9d2c52;border:2px solid #efa8bf;border-radius:20px;padding:7px 13px}
+.acts button{background:#ff8fab;border-color:#9d2c52}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.930 / clay-pinch</span>
+<main>
+<h1>橡皮泥：捏出五个尖角</h1>
+<p class="desc">中间的泥团周围有五个虚线画的小圆点。按住泥团或某个已有的泥角，往一个圆点方向拉出去，在圆点附近松手，那个角就会定型（变实心）。拉得太长会缩回来，松手位置不准也会弹回。25 秒内定满 5 个角过关。</p>
+<div class="hud"><span>捏好 <b id="ok">0</b> / 5 个角</span><span>余时 <b id="tm">25</b>s</span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="re">重新揉泥</button></div>
+<div class="msg" id="msg">按住泥团，往虚线圆点方向拉，在圆点附近松手。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 930 · 异常已确认</div>
+<h2>五个角都捏好了，泥团却少了差不多一半</h2>
+<p>你把五个角按回中间，泥团没能变回原来的大小。桌上多出来的那一小团，正慢慢自己滚向桌沿。</p>
+<span class="frag">FRAG-930 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button type="button" id="again">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var okEl=document.getElementById('ok'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var CX=150,CY=176,GOAL=5,TIME=25,SNAP=13,MAXOVER=20;
+var notches,arms,okCnt,left,state,drag,last,flash,flashCol,wob,started,doneT;
+function reset(){
+  notches=[];arms=[];okCnt=0;left=TIME;state='play';drag=null;flash=0;wob=0;started=false;doneT=0;
+  for(var i=0;i<GOAL;i++){
+    var a=-Math.PI/2+i*(Math.PI*2/GOAL)+(Math.random()-0.5)*0.34;
+    var r=84+Math.random()*26;
+    notches.push({a:a,r:r,x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,done:false});
+  }
+  arms=[{x:CX+16,y:CY-4,dx:CX+16,dy:CY-4}];
+  msgEl.textContent='按住泥团，往虚线圆点方向拉，在圆点附近松手。';upd();
+}
+function upd(){okEl.textContent=okCnt;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function grab(p){
+  var best=-1,bd=34;
+  for(var i=0;i<arms.length;i++){var d=Math.hypot(arms[i].x-p.x,arms[i].y-p.y);if(d<bd){bd=d;best=i;}}
+  if(best<0&&Math.hypot(p.x-CX,p.y-CY)<58){arms.push({x:p.x,y:p.y});best=arms.length-1;}
+  return best;
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e),i=grab(p);
+  if(i<0){msgEl.textContent='要按住泥团或泥角。';return;}
+  started=true;drag={i:i};msgEl.textContent='';
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag||state!=='play')return;e.preventDefault();
+  var p=ptr(e),a=arms[drag.i];
+  a.x=Math.max(18,Math.min(W-18,p.x));a.y=Math.max(18,Math.min(H-18,p.y));
+});
+function release(){
+  if(!drag||state!=='play')return;
+  var a=arms[drag.i];drag=null;
+  var d=Math.hypot(a.x-CX,a.y-CY);
+  // find nearest undone notch
+  var best=-1,bd=1e9;
+  for(var i=0;i<notches.length;i++){if(notches[i].done)continue;var dd=Math.hypot(a.x-notches[i].x,a.y-notches[i].y);if(dd<bd){bd=dd;best=i;}}
+  if(best>=0&&bd<=SNAP){
+    var n=notches[best];n.done=true;a.x=n.x;a.y=n.y;a.snapped=true;okCnt++;flash=1;flashCol='#3f9a6a';upd();
+    if(okCnt>=GOAL){state='won2';msgEl.textContent='五个角全捏好了！';doneT=performance.now();return;}
+    msgEl.textContent='一个角定住了！还剩 '+(GOAL-okCnt)+' 个。';
+    return;
+  }
+  // if too long, shrink back
+  if(d>124){a.x=CX+(a.x-CX)*0.6;a.y=CY+(a.y-CY)*0.6;wob=1;msgEl.textContent='拉得太长了，泥缩回来一截。';}
+  else if(best>=0&&bd<=MAXOVER){a.x=CX+(a.x-CX)*0.72;a.y=CY+(a.y-CY)*0.72;wob=1;msgEl.textContent='差一点，松手的位置离圆点还偏了一点。';}
+  else{a.x=CX+(a.x-CX)*0.5;a.y=CY+(a.y-CY)*0.5;wob=1;msgEl.textContent='没对准，泥弹回来了。';}
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-930')<0)a.push('FRAG-930');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function blob(x,y,r,squash){
+  g.beginPath();
+  for(var i=0;i<=24;i++){
+    var a=i/24*Math.PI*2;
+    var rr=r*(1+0.05*Math.sin(a*3+x*0.05+y*0.03)+ (squash?0.06*Math.sin(a*2+1):0));
+    var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
+  }
+  g.closePath();
+  var gr=g.createRadialGradient(x-r*0.35,y-r*0.35,r*0.15,x,y,r*1.1);
+  gr.addColorStop(0,'#ffd1dc');gr.addColorStop(.55,'#ff8fab');gr.addColorStop(1,'#d6456e');
+  g.fillStyle=gr;g.fill();g.strokeStyle='#a02a4e';g.lineWidth=2;g.stroke();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.4);
+  if(wob>0)wob=Math.max(0,wob-dt*2.2);
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只捏好了 '+okCnt+' 个角。点「重新揉泥」再来。';}}
+    upd();
+  }
+  if(state==='won2'&&now-doneT>420)finish();
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fff7fa');bg.addColorStop(1,'#f7dbe4');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // mat
+  g.strokeStyle='rgba(157,44,82,.12)';g.lineWidth=2;g.beginPath();g.arc(CX,CY,132,0,6.3);g.stroke();
+  // target notches
+  for(var i=0;i<notches.length;i++){
+    var n=notches[i];
+    if(n.done){
+      g.beginPath();g.arc(n.x,n.y,6,0,6.3);g.fillStyle='#3f9a6a';g.fill();
+    }else{
+      g.beginPath();g.arc(n.x,n.y,9+2*Math.sin(now/240+i),0,6.3);
+      g.strokeStyle='rgba(157,44,82,.6)';g.lineWidth=2;g.setLineDash([4,4]);g.stroke();g.setLineDash([]);
+      g.beginPath();g.arc(n.x,n.y,2.5,0,6.3);g.fillStyle='rgba(157,44,82,.6)';g.fill();
+      // guide line
+      g.strokeStyle='rgba(157,44,82,.12)';g.lineWidth=1.5;g.setLineDash([3,6]);
+      g.beginPath();g.moveTo(CX,CY);g.lineTo(n.x,n.y);g.stroke();g.setLineDash([]);
+    }
+  }
+  // arms (clay tentacles)
+  var shake=wob>0?Math.sin(now/30)*2*wob:0;
+  for(var k=0;k<arms.length;k++){
+    var a=arms[k];if(k===0)continue;
+    var dx=a.x-CX,dy=a.y-CY,len=Math.hypot(dx,dy)||1;
+    var nx=-dy/len,ny=dx/len;
+    var th0=22,th1=12+ (a.snapped?0:Math.min(8,len*0.05));
+    g.beginPath();
+    g.moveTo(CX+nx*th0,CY+ny*th0);
+    g.quadraticCurveTo((CX+a.x)/2+nx*(th0*0.4)+shake,(CY+a.y)/2+ny*(th0*0.4),a.x+nx*th1,a.y+ny*th1);
+    g.arc(a.x,a.y,th1,Math.atan2(ny,nx)+Math.PI/2,Math.atan2(ny,nx)-Math.PI/2,true);
+    g.quadraticCurveTo((CX+a.x)/2-nx*(th0*0.4)+shake,(CY+a.y)/2-ny*(th0*0.4),CX-nx*th0,CY-ny*th0);
+    g.closePath();
+    var ag=g.createLinearGradient(CX,CY,a.x,a.y);ag.addColorStop(0,'#ff8fab');ag.addColorStop(1,'#e2537c');
+    g.fillStyle=ag;g.fill();g.strokeStyle='#a02a4e';g.lineWidth=2;g.stroke();
+    blob(a.x,a.y,th1+3,!!a.snapped);
+  }
+  // main clay body
+  blob(CX,CY,52+ (wob>0?Math.sin(now/40)*2*wob:0),true);
+  // face on clay
+  g.fillStyle='#7a1f3d';g.beginPath();g.arc(CX-14,CY-6,3.5,0,6.3);g.fill();g.beginPath();g.arc(CX+14,CY-6,3.5,0,6.3);g.fill();
+  g.strokeStyle='#7a1f3d';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.arc(CX,CY+4,9,0.2,Math.PI-0.2);g.stroke();
+  // thumb hint
+  g.fillStyle='rgba(157,44,82,.55)';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('按住泥，拉到虚线圆点再松手',CX,H-12);
+  if(flash>0){g.fillStyle=flashCol==='#3f9a6a'?'rgba(63,154,106,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

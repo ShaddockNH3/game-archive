@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共振桥 · 档案 985</title>
+<meta name="ga:title" content="共振桥">
+<meta name="ga:tagline" content="桥有自己的脾气频率，队伍齐步走的速度一旦撞上它，整座桥就开始不听话。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:linear-gradient(180deg,#1d1c22,#0d0d11 72%);color:#ece8df;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#86837a;text-decoration:none;z-index:30}
+.back:hover{color:#ffb45c}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#55534c;z-index:30}
+.wrap{width:100%;max-width:450px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:800;color:#f8f4ea}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#9c988d}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #33322d;border-radius:6px;background:#18171a;font:10px/1.4 ui-monospace,Menlo,monospace;color:#86837a}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffb45c}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 8px;border:1px solid #33322d;border-radius:10px;background:#0c0c0f}
+.march{border:1px solid #33322d;border-radius:10px;background:#18171a;padding:10px 12px 6px;margin-bottom:10px;text-align:left}
+.march .top{display:flex;justify-content:space-between;align-items:baseline;font:10px/1.2 ui-monospace,Menlo,monospace;color:#86837a}
+.march .top b{font-size:15px;color:#ffb45c}
+input[type=range]{width:100%;accent-color:#ffb45c;height:28px;margin:2px 0 0}
+.msg{min-height:20px;font-size:12.5px;color:#9c988d;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #3e3c35;background:#1e1d1f;color:#ece8df;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer;padding:8px 4px}
+.row button.primary{background:#ffb45c;border-color:#c08334;color:#1c1204}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#18171a;border:1px solid #3e3c35;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#86837a}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f8f4ea}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9c988d}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #8a6c2c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffb45c;background:#221c10}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f8f4ea;background:#222127;border:1px solid #3e3c35;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.985 / resonance-bridge</div>
+<main class="wrap">
+  <h1>共振桥</h1>
+  <p class="rule">队伍齐步过桥，速度用滑杆调（50–160 步/分）。桥的自振频率一直在慢慢漂移，画面上会实时移动；队伍步频离自振频率越近，桥就越震。坚持 16 秒过桥，震动满格桥就塌，塌三次今晚就别过了。</p>
+  <div class="hud"><span>剩余<b id="hTime">16.0</b></span><span>震动<b id="hVib">0</b></span><span>事故<b id="hLife">0 / 3</b></span></div>
+  <canvas id="bridge" width="420" height="176"></canvas>
+  <div class="march">
+    <div class="top"><span>队伍步频</span><b id="mVal">120 步/分</b></div>
+    <input type="range" id="march" min="50" max="160" step="1" value="120" aria-label="队伍步频">
+  </div>
+  <p class="msg" id="msg">先把步频调到离自振频率远一点，再按「开始过桥」。</p>
+  <div class="row"><button id="go" class="primary" type="button">开始过桥（16 秒）</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 985 · 异常已确认</div>
+    <h2 id="ctitle">过桥了，桥还在</h2>
+    <p id="ctext">十六秒里，你一直让队伍的脚步避开桥的脾气。最后一个人落地时，桥身轻轻晃了一下——那种晃法，像是终于松了口气。</p>
+    <span class="frag" id="cfrag">FRAG-985 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CROSS=16, MAXLIFE=3, BAND=13, SLIDER_MIN=50, SLIDER_MAX=160;
+  var march=120, vib=0, left=CROSS, life=0, crossing=false, dead=false, ac=null, raf=0, last=0, elapsed=0, stepAcc=0;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('bridge'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function thud(vol,low){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime, o=c.createOscillator(), gn=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(low?70:110,t); o.frequency.exponentialRampToValueAtTime(low?38:60,t+0.1);
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.005); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+0.15);
+  }
+  function bridgeFreq(t){
+    return 108+28*Math.sin(t*0.55+0.3)+9*Math.sin(t*1.63);
+  }
+  function paint(){
+    g.fillStyle='#0c0c0f'; g.fillRect(0,0,cv.width,cv.height);
+    var bf=bridgeFreq(elapsed);
+    // 河面
+    g.strokeStyle='#1a1d24'; g.lineWidth=1;
+    for(var y=128;y<cv.height;y+=9){
+      g.beginPath();
+      for(var x=0;x<=cv.width;x+=8){ g.lineTo(x,y+Math.sin((x+elapsed*40)/18)*2); }
+      g.stroke();
+    }
+    // 桥面，随震动抖动
+    var amp=vib/100*11, t=elapsed*14;
+    g.strokeStyle=vib>70?'#ff7a5c':(vib>35?'#ffb45c':'#8fb7a8'); g.lineWidth=5; g.lineCap='round';
+    g.beginPath();
+    for(var xx=20;xx<=cv.width-20;xx+=6){
+      var yy=104+Math.sin(xx/34+t)*amp+Math.sin(xx/13+t*1.7)*amp*0.4;
+      if(xx===20) g.moveTo(xx,yy); else g.lineTo(xx,yy);
+    }
+    g.stroke();
+    // 桥墩
+    g.strokeStyle='#2c2c33'; g.lineWidth=4;
+    [110,210,310].forEach(function(px){ g.beginPath(); g.moveTo(px,108+Math.sin(px/34+t)*amp); g.lineTo(px,140); g.stroke(); });
+    // 频率尺
+    var gy=18, gx0=20, gx1=cv.width-20;
+    function gx(f){ return gx0+(f-SLIDER_MIN)/(SLIDER_MAX-SLIDER_MIN)*(gx1-gx0); }
+    g.strokeStyle='#2a2a30'; g.lineWidth=6; g.beginPath(); g.moveTo(gx0,gy); g.lineTo(gx1,gy); g.stroke();
+    // 危险带
+    g.strokeStyle='rgba(255,122,92,.5)'; g.lineWidth=6;
+    g.beginPath(); g.moveTo(gx(bf-BAND),gy); g.lineTo(gx(bf+BAND),gy); g.stroke();
+    // 自振频率标记
+    g.fillStyle='#ff7a5c'; g.beginPath(); g.moveTo(gx(bf),gy-9); g.lineTo(gx(bf)-6,gy-18); g.lineTo(gx(bf)+6,gy-18); g.closePath(); g.fill();
+    // 步频标记
+    g.fillStyle='#ffb45c'; g.beginPath(); g.arc(gx(march),gy,6,0,Math.PI*2); g.fill();
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#6c6a62';
+    g.fillText('桥自振',gx(bf)-14,gy-22); g.fillStyle='#5b5952'; g.fillText('步频',gx(march)-10,gy+18);
+    // 震动条
+    g.fillStyle='#1a191c'; g.fillRect(20,cv.height-15,cv.width-40,8);
+    g.fillStyle=vib>70?'#ff7a5c':(vib>35?'#ffb45c':'#8fb7a8');
+    g.fillRect(20,cv.height-15,(cv.width-40)*Math.min(1,vib/100),8);
+    requestAnimationFrame(paint);
+  }
+  function start(){
+    if(crossing||dead) return;
+    crossing=true; vib=0; left=CROSS; elapsed=0; stepAcc=0; last=performance.now();
+    $('go').disabled=true;
+    $('msg').textContent='过桥中！盯着红色三角，别让橙色圆点靠近它。'; $('msg').className='msg';
+    raf=requestAnimationFrame(tick);
+  }
+  function tick(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    elapsed+=dt; left-=dt;
+    var bf=bridgeFreq(elapsed);
+    var d=Math.abs(march-bf);
+    var near=Math.max(0,1-d/BAND);
+    vib+=(near*near*34-10)*dt;
+    vib=Math.max(0,Math.min(100,vib));
+    // 脚步
+    stepAcc+=dt*(march/60);
+    while(stepAcc>=1){ stepAcc-=1; thud(0.03+0.1*near, near>0.5); }
+    $('hTime').textContent=Math.max(0,left).toFixed(1);
+    $('hVib').textContent=String(Math.round(vib));
+    if(vib>=100){ endCross(false); return; }
+    if(left<=0){ endCross(true); return; }
+    raf=requestAnimationFrame(tick);
+  }
+  function endCross(won){
+    crossing=false; cancelAnimationFrame(raf); $('go').disabled=false;
+    if(won){
+      dead=true; $('hVib').textContent=String(Math.round(vib));
+      $('msg').textContent='过桥成功，桥身完好。'; $('msg').className='msg ok';
+      setTimeout(finish,600);
+    }else{
+      life++; $('hLife').textContent=life+' / '+MAXLIFE;
+      $('msg').textContent='桥塌了！步频撞上了自振频率。'; $('msg').className='msg bad';
+      vib=0; left=CROSS; elapsed=0;
+      if(life>=MAXLIFE){ dead=true; setTimeout(fail,700); }
+    }
+  }
+  function resetAll(){
+    march=120; vib=0; left=CROSS; life=0; crossing=false; dead=false;
+    $('march').value=120; $('mVal').textContent='120 步/分';
+    $('hTime').textContent=CROSS.toFixed(1); $('hVib').textContent='0'; $('hLife').textContent='0 / '+MAXLIFE;
+    $('go').disabled=false;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 985 · 异常已确认','过桥了，桥还在','十六秒里，你一直让队伍的脚步避开桥的脾气。最后一个人落地时，桥身轻轻晃了一下——那种晃法，像是终于松了口气。','FRAG-985 · 已收入');
+    $('msg').textContent='先把步频调到离自振频率远一点，再按「开始过桥」。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 985 · 桥塌了','今晚别过了','三次都撞上了共振，桥断成两截垂进河里。河对岸的灯还亮着，只是再也没有队伍走过去。','FRAG-985 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-985')<0){ arr.push('FRAG-985'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 985 · 异常已确认','过桥了，桥还在','十六秒里，你一直让队伍的脚步避开桥的脾气。最后一个人落地时，桥身轻轻晃了一下——那种晃法，像是终于松了口气。','FRAG-985 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('march').addEventListener('input',function(){ march=+this.value; $('mVal').textContent=march+' 步/分'; });
+  $('go').addEventListener('click',start);
+  $('again').addEventListener('click',resetAll);
+
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>只能右转 · 档案 471</title>
+<meta name="ga:title" content="只能右转">
+<meta name="ga:tagline" content="这里的走廊没有左手边，想拐弯只有一种方向">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#15130f;color:#efe7d2;font-family:"Songti SC","SimSun",Georgia,serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font:12px/1 system-ui,sans-serif;color:#9a8f76;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f644d;z-index:5}
+h1{font-size:25px;margin:0 0 8px;letter-spacing:.14em;font-weight:600}
+.sub{font-size:13px;color:#a89c82;margin:0 auto 12px;max-width:420px;line-height:1.8;font-family:system-ui,sans-serif}
+.hud{font:13px/1.5 ui-monospace,Menlo,monospace;color:#e0b25a;margin:0 0 10px;letter-spacing:.04em}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:min(90vw,350px);margin:0 auto;background:#3b3325;padding:4px;border-radius:3px}
+.c{aspect-ratio:1;background:#f1e6c8;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2a2419}
+.c.wall{background:#4a3b26;box-shadow:inset 0 0 0 2px #2c2114}
+.c.goal{background:#cfe3b0}
+.c.me{background:#e0b25a}
+.c.me span{display:inline-block;transition:transform .12s}
+.pad{display:flex;gap:12px;justify-content:center;margin:16px auto 0}
+.pad button{min-width:132px;height:50px;border-radius:3px;border:1px solid #7a6842;background:#2a2419;color:#efe7d2;font-size:15px;letter-spacing:.1em;cursor:pointer;font-family:system-ui,sans-serif}
+.pad button:active{background:#3d3320}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a89c82;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(8,7,5,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1f1a12;border:1px solid #6a5a3a;border-radius:6px;padding:22px;text-align:left;font-family:system-ui,sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#e0b25a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#bdb197}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#a8d98a;border:1px solid #4d6f3d;border-radius:3px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:3px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2f20;color:#efe7d2}
+.acts button{background:#e0b25a;color:#1f1a12;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.471 / right-turn-only</span>
+<h1>只能右转</h1>
+<p class="sub">你只有两个动作：「前进」一格，或「右转」九十度。撞墙的前进不算数，右转永远算一步。24 步内走到右下角出口；每局地形随机，但保证存在走法。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <button type="button" id="fwd">↑ 前进</button>
+  <button type="button" id="turn">⟳ 右转</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 471 · 异常已确认</div>
+    <h2>你从出口拐了出去</h2>
+    <p>门外的人问你为什么不走左边那条近路。你想了想，发现左手根本不听使唤。</p>
+    <span class="frag">FRAG-471 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,LIMIT=24,KEY='gameArchiveFrag',FRAG='FRAG-471';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1],ARROW=['↑','→','↓','←'];
+  var blocked=[],pr=0,pc=0,dir=1,mv=0,state='play';
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  // 在状态 (r,c,dir) 上做 BFS，返回最少行动数；不可达返回 999
+  function solve(){
+    var dist=[],i;
+    for(i=0;i<N*N*4;i++)dist[i]=999;
+    function id(r,c,d){return (r*N+c)*4+d}
+    var q=[[0,0,1]],head=0;dist[id(0,0,1)]=0;
+    while(head<q.length){
+      var cur=q[head++],r=cur[0],c=cur[1],d=cur[2],base=dist[id(r,c,d)];
+      var nd=(d+1)%4;if(dist[id(r,c,nd)]>base+1){dist[id(r,c,nd)]=base+1;q.push([r,c,nd]);}
+      var nr=r+DR[d],nc=c+DC[d];
+      if(nr>=0&&nc>=0&&nr<N&&nc<N&&!blocked[nr][nc]&&dist[id(nr,nc,d)]>base+1){dist[id(nr,nc,d)]=base+1;q.push([nr,nc,d]);}
+    }
+    var best=999;
+    for(i=0;i<4;i++)best=Math.min(best,dist[id(N-1,N-1,i)]);
+    return best;
+  }
+  function makeMaze(){
+    for(var t=0;t<4000;t++){
+      blocked=[];
+      for(var r=0;r<N;r++){blocked.push([]);for(var c=0;c<N;c++)blocked[r].push(0);}
+      var placed=0;
+      while(placed<10){
+        var r=rnd(N),c=rnd(N);
+        if((r===0&&c===0)||(r===N-1&&c===N-1)||blocked[r][c])continue;
+        blocked[r][c]=1;placed++;
+      }
+      blocked[0][0]=0;blocked[N-1][N-1]=0;
+      if(solve()<=LIMIT-2)return true;
+    }
+    return false;
+  }
+  function render(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c';
+      if(blocked[r][c])cls+=' wall';
+      if(r===N-1&&c===N-1)cls+=' goal';
+      if(r===pr&&c===pc){cls+=' me';h+='<div class="'+cls+'"><span style="transform:rotate('+(dir*90)+'deg)">▲</span></div>';}
+      else h+='<div class="'+cls+'">'+(r===N-1&&c===N-1?'出':'')+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='行动 '+mv+' / '+LIMIT+'　朝向 '+ARROW[dir];
+  }
+  function forward(){
+    if(state!=='play')return;
+    var nr=pr+DR[dir],nc=pc+DC[dir];
+    if(nr<0||nc<0||nr>=N||nc>=N||blocked[nr][nc]){say('前面是墙，这一步迈不出去。只有右转。');return;}
+    pr=nr;pc=nc;mv++;
+    if(pr===N-1&&pc===N-1){state='win';render();say('到了。');finish();return;}
+    render();
+    if(mv>=LIMIT){state='lose';say('行动点用完，你停在半路。点「再来一次」换一局。');}
+    else say('前进一格。');
+  }
+  function turn(){
+    if(state!=='play')return;
+    dir=(dir+1)%4;mv++;render();
+    if(mv>=LIMIT&&!(pr===N-1&&pc===N-1)){state='lose';say('行动点用完，你还在原地打转。点「再来一次」换一局。');return;}
+    say('右转，现在面向'+ARROW[dir]+'。');
+  }
+  function finish(){
+    state='win';
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('fwd').addEventListener('click',forward);
+  document.getElementById('turn').addEventListener('click',turn);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();turn();}
+    else if(e.key==='ArrowUp'){e.preventDefault();forward();}
+  });
+  makeMaze();
+  render();
+  say('先想想每一步都要用行动点。');
+})();
+</script>
+</body>
+</html>

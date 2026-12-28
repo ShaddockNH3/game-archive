@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="旋转盘消">
+<meta name="ga:tagline" content="外圈不动，内圈转一格；转到两圈颜色隔着半径对上，那一对就被收走。">
+<meta name="ga:category" content="puzzle">
+<title>旋转盘消 · 档案 742</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#171026;color:#efe6ff;font-family:"Futura","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 42%,rgba(150,90,255,.3),transparent 58%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9a86c0;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8a76b0;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#d9b8ff;text-align:center}
+.tip{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#b3a0d6;text-align:center}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+.tag{background:#241a3c;border:1px solid #3d2e66;border-radius:20px;padding:4px 12px;color:#c9b6ec}
+.tag b{color:#d9b8ff}
+.dial{position:relative;width:min(100%,306px);aspect-ratio:1;margin:4px auto 0}
+.rim{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(200,170,255,.25)}
+.rim.inner{inset:27%;border-style:solid;border-color:rgba(200,170,255,.14)}
+.node{position:absolute;width:40px;height:40px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 0 10px -2px currentColor;autofocus:none}
+.node.hole{background:rgba(255,255,255,.04)!important;box-shadow:none;border:1px dashed #3d2e66;color:transparent}
+.node.hit{animation:hit .32s ease-out}
+@keyframes hit{50%{transform:translate(-50%,-50%) scale(1.35);filter:brightness(1.6)}}
+.controls{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.controls button{font:inherit;font-size:14px;letter-spacing:2px;padding:10px 26px;border-radius:24px;border:1px solid #4b3a7a;background:#2a1f47;color:#efe6ff;cursor:pointer}
+.controls button:active{background:#3a2c63}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#241a3c;border:1px solid #45346f;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#9a86c0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#d9b8ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#b3a0d6}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #5d4890;color:#e6d6ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #45346f;background:#2f2252;color:#efe6ff;text-decoration:none;cursor:pointer}
+.acts button{background:#d9b8ff;color:#22153c;border-color:#d9b8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.742 / DIAL-TURN</div>
+<main>
+<h1>旋转盘消</h1>
+<p class="tip">双层圆盘，内外各 8 格。按「左转」或「右转」把内圈整体转一格：转完后，凡是沿半径对齐且颜色相同的内外两格，一起被收走（格子空了也继续跟着转）。10 次旋转内收走 6 对即通关。</p>
+<div class="hud">
+  <span class="tag">已收 <b id="hPair">0</b>/6 对</span>
+  <span class="tag">剩余旋转 <b id="hTurn">10</b> 次</span>
+</div>
+<div class="dial" id="dial"><div class="rim"></div><div class="rim inner"></div></div>
+<div class="controls">
+  <button type="button" id="ccw">◀ 左转</button>
+  <button type="button" id="cw">右转 ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 742 · 异常已确认</div>
+    <h2>盘停了，内外圈却还在慢慢错位</h2>
+    <p>你数过六对，收走的格子也空着。可空位并没有停，它们正一个接一个地，往内圈的中心掉。</p>
+    <span class="frag">FRAG-742 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8fa3','#7ad1ff','#ffd166','#a6f07a'];
+  var SLOTS=8, GOAL=6, TURNS=10;
+  var outer, inner, pairs, turns, ended, lastHits;
+  var dial=document.getElementById('dial');
+  var hPair=document.getElementById('hPair');
+  var hTurn=document.getElementById('hTurn');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    outer=[]; inner=[];
+    for(var i=0;i<SLOTS;i++){ outer.push(irand(TONE.length)); inner.push(irand(TONE.length)); }
+    pairs=0; turns=TURNS; ended=false; lastHits={};
+    msg.textContent='转一下，看看能对上几对。';
+    paint();
+  }
+  function place(kind, idx){
+    var ang=(-90 + idx*(360/SLOTS))*Math.PI/180;
+    var R = kind==='out' ? 41 : 21.5;
+    return {x:50+R*Math.cos(ang), y:50+R*Math.sin(ang)};
+  }
+  function paint(){
+    var h='<div class="rim"></div><div class="rim inner"></div>';
+    for(var i=0;i<SLOTS;i++){
+      var po=place('out', i);
+      var v=outer[i];
+      h+='<div class="node'+(v<0?' hole':'')+(lastHits['o'+i]?' hit':'')+'" style="left:'+po.x.toFixed(2)+'%;top:'+po.y.toFixed(2)+'%;background:'+(v<0?'transparent':TONE[v])+';color:'+(v<0?'transparent':TONE[v])+'"></div>';
+    }
+    for(var k=0;k<SLOTS;k++){
+      var pi=place('in', k);
+      var w=inner[k];
+      h+='<div class="node'+(w<0?' hole':'')+(lastHits['i'+k]?' hit':'')+'" style="left:'+pi.x.toFixed(2)+'%;top:'+pi.y.toFixed(2)+'%;background:'+(w<0?'transparent':TONE[w])+';color:'+(w<0?'transparent':TONE[w])+'"></div>';
+    }
+    dial.innerHTML=h;
+    hPair.textContent=pairs;
+    hTurn.textContent=turns;
+  }
+  function turn(dir){
+    if(ended||turns<=0) return;
+    turns--;
+    if(dir>0) inner.unshift(inner.pop());
+    else inner.push(inner.shift());
+    lastHits={};
+    var got=0;
+    for(var i=0;i<SLOTS;i++){
+      if(outer[i]>=0 && inner[i]>=0 && outer[i]===inner[i]){
+        outer[i]=-1; inner[i]=-1; got++; pairs++;
+        lastHits['o'+i]=1; lastHits['i'+i]=1;
+      }
+    }
+    msg.textContent= got ? ('这一转对上了 '+got+' 对！') : '这一转一对也没对上。';
+    paint();
+    if(pairs>=GOAL){ finish(); return; }
+    if(turns<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='十次转完，内外圈还差几对没对上';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-742')===-1){ got.push('FRAG-742'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('ccw').addEventListener('click', function(){ turn(-1); });
+  document.getElementById('cw').addEventListener('click', function(){ turn(1); });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='盘停了，内外圈却还在慢慢错位';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

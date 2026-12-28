@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="调色间">
+<meta name="ga:tagline" content="客人递来一块色卡，说「就差一点点」，可那一点点总在三个滑杆之间。">
+<meta name="ga:category" content="ad">
+<title>调色间 · 档案 646</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1e1c22;color:#ece8f0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#141317;border-bottom:1px solid #2e2b34}
+.back{color:#e8c46a;text-decoration:none}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#807a8c;text-align:right;word-break:break-all}
+.wrap{width:min(100%,500px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:6px;color:#f0e2b8}
+.lead{font-size:13px;line-height:1.8;color:#a9a3b6;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#26232d;border:1px solid #3a3642;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#ffd166;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.hud .bad b{color:#ff7a6b}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sw{border-radius:12px;border:2px solid #4a4552;overflow:hidden;text-align:center}
+.sw .box{height:110px;display:block}
+.sw .lb{display:block;font-size:12px;color:#a9a3b6;padding:5px 0;background:#26232d;font-family:ui-monospace,Menlo,monospace}
+.sliders{background:#26232d;border:1px solid #3a3642;border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.srow .ch{width:18px;font-weight:700;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.srow input[type=range]{flex:1;accent-color:currentColor;height:26px;margin:0}
+.srow .val{width:34px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#ece8f0}
+.r0{color:#ff6b6b}.r1{color:#7fe08a}.r2{color:#7fb6ff}
+#sim{font-size:14px;color:#a9a3b6;font-family:ui-monospace,Menlo,monospace}
+#sim b{font-size:18px}
+.btn{display:block;width:100%;padding:14px;font-size:17px;letter-spacing:4px;background:#e8c46a;color:#1e1a0c;border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:700}
+.btn:disabled{background:#5d5846;color:#2a271c}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#ffd166;text-align:center;margin-top:8px}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#c4453a;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(5,4,7,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f1ecfa;color:#1f1b2a;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #a98a2a}
+.cno{font-size:10px;letter-spacing:2px;color:#7a6414;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#5a5370;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #7a6414;color:#7a6414;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1f1b2a;color:#f1ecfa}
+.acts button{background:transparent;border:1px solid #1f1b2a;color:#1f1b2a}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.646 / PAINT-MIXER</span>
+</header>
+<main class="wrap">
+  <h1>调色间</h1>
+  <p class="lead">五块色卡，每块限时 12 秒。拖 R、G、B 三根滑杆，把右边「你的颜色」调到和左边色卡几乎一样（三通道平均误差不超过 15），再按「交色」。五块里对上四块即过关。</p>
+  <div class="hud">
+    <span>色卡 <b id="round">1</b>/5</span>
+    <span>对上 <b id="ok">0</b></span>
+    <span class="bad">失败 <b id="fail">0</b></span>
+    <span>本块 <b id="left">12.0</b> 秒</span>
+  </div>
+  <div class="swatches">
+    <div class="sw"><span class="box" id="tbox"></span><span class="lb" id="tlab"></span></div>
+    <div class="sw"><span class="box" id="ybox"></span><span class="lb" id="ylab"></span></div>
+  </div>
+  <div class="sliders">
+    <div class="srow"><span class="ch r0">R</span><input type="range" class="r0" id="sr" min="0" max="255" step="1"><span class="val" id="vr">0</span></div>
+    <div class="srow"><span class="ch r1">G</span><input type="range" class="r1" id="sg" min="0" max="255" step="1"><span class="val" id="vg">0</span></div>
+    <div class="srow"><span class="ch r2">B</span><input type="range" class="r2" id="sb" min="0" max="255" step="1"><span class="val" id="vb">0</span></div>
+    <div id="sim"></div>
+  </div>
+  <button id="give" class="btn" type="button">交色</button>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新开灯</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 646 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-646 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TOTAL=5,NEED=4,TOL=15,TIME=12.0;
+  function $(id){return document.getElementById(id);}
+  function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+  function makeTarget(prev){
+    var t;
+    do{ t=[ri(20,240),ri(20,240),ri(20,240)]; }
+    while(prev&&Math.abs(t[0]-prev[0])+Math.abs(t[1]-prev[1])+Math.abs(t[2]-prev[2])<90);
+    return t;
+  }
+  var st={round:0,ok:0,fail:0,target:[0,0,0],cur:[0,0,0],left:TIME,lock:false,over:false};
+  function diff(){ return (Math.abs(st.cur[0]-st.target[0])+Math.abs(st.cur[1]-st.target[1])+Math.abs(st.cur[2]-st.target[2]))/3; }
+  function rgb(a){return 'rgb('+a[0]+','+a[1]+','+a[2]+')';}
+  function draw(){
+    $('tbox').style.background=rgb(st.target);
+    $('ybox').style.background=rgb(st.cur);
+    $('tlab').textContent='色卡';
+    $('ylab').textContent='你的颜色';
+    $('sr').value=st.cur[0]; $('sg').value=st.cur[1]; $('sb').value=st.cur[2];
+    $('vr').textContent=st.cur[0]; $('vg').textContent=st.cur[1]; $('vb').textContent=st.cur[2];
+    var d=diff(),sim=Math.max(0,100-d/2.55);
+    $('sim').innerHTML='相似度 <b style="color:'+(d<=TOL?'#8ef0a4':'#ffd166')+'">'+sim.toFixed(1)+'%</b>　平均误差 <b>'+d.toFixed(1)+'</b>（≤ '+TOL+' 可交）';
+    $('round').textContent=Math.min(st.round+1,TOTAL);
+    $('ok').textContent=st.ok;
+    $('fail').textContent=st.fail;
+    $('left').textContent=Math.max(0,st.left).toFixed(1);
+    $('give').disabled=st.over||st.lock;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-646')<0){ a.push('FRAG-646'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function newTarget(){
+    st.target=makeTarget(st.target);
+    st.cur=[Math.max(0,Math.min(255,st.target[0]+(Math.random()<0.5?-1:1)*ri(50,110))),
+            Math.max(0,Math.min(255,st.target[1]+(Math.random()<0.5?-1:1)*ri(50,110))),
+            Math.max(0,Math.min(255,st.target[2]+(Math.random()<0.5?-1:1)*ri(50,110)))];
+    st.left=TIME; st.lock=false;
+  }
+  function conclude(success,note){
+    st.lock=true;
+    if(success)st.ok++; else st.fail++;
+    draw();
+    setTimeout(function(){
+      if(st.over)return;
+      st.round++;
+      if(st.round>=TOTAL){
+        st.over=true;draw();
+        if(st.ok>=NEED) finish('五块色卡对上 '+st.ok+' 块。','交完最后一块，调色台上多出一管没有标签的颜料。你把它抹在色卡上，整面墙都变成了你的颜色。');
+        else { $('msg').textContent='五块只对上 '+st.ok+' 块，没到 4 块。'; $('restart').classList.add('on'); }
+        return;
+      }
+      newTarget();
+      $('msg').textContent=note+' 第 '+(st.round+1)+' 块色卡递进来了。';
+      draw();
+    },320);
+  }
+  function give(){
+    if(st.over||st.lock)return;
+    var d=diff();
+    if(d<=TOL){ $('msg').textContent='交色：误差 '+d.toFixed(1)+'，客人点头了。'; conclude(true,''); }
+    else { $('msg').textContent='交色：误差 '+d.toFixed(1)+'，客人摇头，这块算废。'; conclude(false,''); }
+  }
+  ['sr','sg','sb'].forEach(function(id,k){
+    $(id).addEventListener('input',function(){
+      if(st.over||st.lock)return;
+      st.cur[k]=+this.value;
+      draw();
+    });
+  });
+  $('give').addEventListener('click',give);
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  setInterval(function(){
+    if(st.over||st.lock)return;
+    st.left-=0.1;
+    if(st.left<=0){ st.left=0; draw(); $('msg').textContent='时间到，这块色卡没交出去。'; conclude(false,''); return; }
+    $('left').textContent=st.left.toFixed(1);
+  },100);
+  newTarget();
+  draw();
+  $('msg').textContent='三根滑杆都别客气，先拉到大致方向再微调。';
+})();
+</script>
+</body>
+</html>

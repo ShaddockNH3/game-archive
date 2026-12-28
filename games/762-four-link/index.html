@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="落子成四">
+<meta name="ga:tagline" content="三色棋子轮流落，留着谁的颜色也由不得你，连成四个就整条消失。">
+<meta name="ga:category" content="ad">
+<title>落子成四 · 档案 762</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1a1d19;color:#eef3e8;font-family:"Georgia","Songti SC",serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(200,190,120,.16),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9aa38f;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8a9380;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#e8dc9a}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#b4bda6}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#24281f;border:1px solid #3c4334;border-radius:4px;padding:4px 11px;color:#cdd6c0}
+.tag b{color:#e8dc9a}
+#nextBox{display:inline-flex;align-items:center;gap:6px;background:#24281f;border:1px dashed #e8dc9a;border-radius:4px;padding:3px 11px;margin-left:auto;color:#cdd6c0}
+#nextDot{display:inline-block;width:14px;height:14px;border-radius:50%}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:9px;background:#20241b;border:1px solid #363c2e;border-radius:8px}
+.cell{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.045);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.cell:active{filter:brightness(1.3)}
+.stone{position:absolute;inset:8%;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.32),inset 0 2px 2px rgba(255,255,255,.35)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#e8dc9a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#24281f;border:1px solid #3f4637;border-radius:8px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#9aa38f;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e8dc9a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#b4bda6}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #5d664c;color:#f0e6b8;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:5px;border:1px solid #3f4637;background:#2c3226;color:#eef3e8;text-decoration:none;cursor:pointer}
+.acts button{background:#e8dc9a;color:#26210a;border-color:#e8dc9a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.762 / FOUR-LINK</div>
+<main>
+<h1>落子成四</h1>
+<p class="tip">空棋盘 6×6，棋子按 金→青→朱 的顺序轮流落，你决定落哪一格。落下之后，盘上任何横、竖、斜方向上连成 4 个或更多的同色棋子都会整条消失。16 次落子内消掉 12 枚棋子即通关。</p>
+<div class="hud">
+  <span class="tag">已消 <b id="hClear">0</b>/12 枚</span>
+  <span class="tag">剩余落子 <b id="hDrop">16</b> 次</span>
+  <span id="nextBox">下一手 <i id="nextDot"></i></span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 762 · 异常已确认</div>
+    <h2>十二条连子都消了，棋盘上多出一条没有颜色的四连</h2>
+    <p>它们不在任何一行、一列或斜线上，可你一眼就看出那是四枚。落子的顺序里，也找不到它们是谁下的。</p>
+    <span class="frag">FRAG-762 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#e8c85a','#5fc8b8','#e8735a'];
+  var N=6, GOAL=12, DROPS=16, RUN=4;
+  var board, cleared, drops, turn, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hDrop=document.getElementById('hDrop');
+  var nextDot=document.getElementById('nextDot');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(-1);
+    cleared=0; drops=DROPS; turn=0; ended=false;
+    msg.textContent='先摆出长长的一串，等轮到同色时再收。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      h+='<div class="cell" data-i="'+i+'">'+(v>=0?'<div class="stone" style="background:'+TONE[v]+'"></div>':'')+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hDrop.textContent=drops;
+    nextDot.style.background=TONE[turn];
+  }
+  function scan(){
+    var hits={};
+    var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+    for(var r=0;r<N;r++){
+      for(var c=0;c<N;c++){
+        var v=board[r*N+c];
+        if(v<0) continue;
+        for(var d=0;d<4;d++){
+          var dr=dirs[d][0], dc=dirs[d][1];
+          var pr=r-dr, pc=c-dc;
+          if(pr>=0&&pr<N&&pc>=0&&pc<N && board[pr*N+pc]===v) continue;
+          var run=0, rr=r, cc=c;
+          while(rr>=0&&rr<N&&cc>=0&&cc<N && board[rr*N+cc]===v){ run++; rr+=dr; cc+=dc; }
+          if(run>=RUN){
+            for(var k=0;k<run;k++) hits[(r+dr*k)*N+(c+dc*k)]=1;
+          }
+        }
+      }
+    }
+    return Object.keys(hits).map(Number);
+  }
+  function drop(i){
+    if(ended||board[i]>=0||drops<=0) return;
+    board[i]=turn; drops--;
+    var hits=scan(), loops=0;
+    while(hits.length && loops++<10){
+      hits.forEach(function(j){ board[j]=-1; });
+      cleared+=hits.length;
+      hits=scan();
+    }
+    msg.textContent= (turn===0?'金':'青')+'子落下，'+(cleared? '盘面变化了。':'看看能连成什么。');
+    turn=(turn+1)%3;
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(drops<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='落子用完，连成的还不够';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-762')===-1){ arr.push('FRAG-762'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) drop(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十二条连子都消了，棋盘上多出一条没有颜色的四连';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

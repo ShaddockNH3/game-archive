@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="橡皮章：转正了再盖">
+<meta name="ga:tagline" content="每个虚线框都歪着等你，可章子上的箭头永远只认一个方向。">
+<meta name="ga:category" content="puzzle">
+<title>橡皮章：转正了再盖 · 档案 938</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f0e8dc;color:#3a2a1a;font-family:"Georgia","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#7a3b1e;text-decoration:none;background:#fbf6ee;border:1px solid #d3b99a;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#96755a;font-family:ui-monospace,monospace;background:#fbf6ee;border:1px solid #d3b99a;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.06em}
+.desc{font-size:12.5px;line-height:1.75;color:#6b4d36;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#6b4d36}
+.hud b{color:#b45309}
+.stage{background:#fbf6ee;border:1px solid #d3b99a;border-radius:16px;padding:5px}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:10px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:9px 22px;border-radius:4px;border:1px solid #7a3b1e;background:#c8553d;color:#fbf6ee;cursor:pointer;font-weight:bold}
+#re{background:#fbf6ee;color:#7a3b1e;font-weight:normal;font-size:13px}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf6ee;color:#3a2a1a;border:1px solid #d3b99a;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b4d36;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#7a3b1e;color:#fbf6ee;padding:4px 9px;border-radius:3px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#7a3b1e;border:1px solid #d3b99a;border-radius:16px;padding:8px 14px}
+.acts button{background:#c8553d;border-color:#c8553d}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.938 / stamp-align</span>
+<main>
+<h1>橡皮章：转正了再盖</h1>
+<p class="desc">纸上有四个浅蓝虚线印子，各自歪着不同角度。拖章子身体移动，拖章子顶端的小圆球旋转。章子与某个印子重合（位置和角度都对上，会变绿）时点「盖下去」。盖歪浪费一次印泥。共 4 个印子、6 次印泥，45 秒内盖完过关。</p>
+<div class="hud"><span>盖好 <b id="ok">0</b> / 4</span><span>印泥 <b id="ink">6</b></span><span>余时 <b id="tm">45</b>s</span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="stampBtn">盖下去</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">拖章子对准虚线印子，再转正角度。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 938 · 异常已确认</div>
+<h2>四个印子都盖正了，纸角却多出一枚红印</h2>
+<p>那枚印子没有对准任何虚线——它对准的是你。印面朝上，印文倒着，你把它念了出来，是明天值日生的名字。</p>
+<span class="frag">FRAG-938 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var okEl=document.getElementById('ok'),inkEl=document.getElementById('ink'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var NEED=4,TIME=45,POS_TOL=13,ROT_TOL=0.15;
+var targets,stamp,stamped,ink,left,state,drag,last,flash,flashCol,alignedIdx,smudges;
+function angDiff(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return Math.abs(d);}
+function reset(){
+  targets=[];stamped=0;ink=6;left=TIME;state='play';drag=null;flash=0;smudges=[];
+  var pts=[[92,112],[208,112],[92,236],[208,236]];
+  var rots=[0.5,2.2,-1.0,1.4];
+  for(var i=0;i<4;i++)targets.push({x:pts[i][0],y:pts[i][1],rot:rots[i]+(Math.random()-0.5)*0.5,done:false});
+  stamp={x:150,y:172,rot:0};
+  msgEl.textContent='拖章子对准虚线印子，再转正角度。';upd();
+}
+function upd(){okEl.textContent=stamped;inkEl.textContent=ink;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function knobPos(){return {x:stamp.x+Math.sin(stamp.rot)*64,y:stamp.y-Math.cos(stamp.rot)*64};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e),k=knobPos();
+  if(Math.hypot(p.x-k.x,p.y-k.y)<26){drag={mode:'rot',a0:Math.atan2(p.y-stamp.y,p.x-stamp.x),r0:stamp.rot};}
+  else if(Math.hypot(p.x-stamp.x,p.y-stamp.y)<52){
+    if(ink<=0||state!=='play')return;
+    drag={mode:'move',ox:stamp.x-p.x,oy:stamp.y-p.y};
+  }
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;e.preventDefault();
+  var p=ptr(e);
+  if(drag.mode==='move'){
+    stamp.x=Math.max(36,Math.min(W-36,p.x+drag.ox));
+    stamp.y=Math.max(54,Math.min(H-36,p.y+drag.oy));
+  }else{
+    var a=Math.atan2(p.y-stamp.y,p.x-stamp.x);
+    stamp.rot=drag.r0+(a-drag.a0);
+  }
+});
+function rel(){drag=null;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+document.getElementById('stampBtn').addEventListener('click',function(){
+  if(state!=='play'||ink<=0)return;
+  // find aligned undone target
+  var best=-1,bd=1e9;
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i];if(t.done)continue;
+    var d=Math.hypot(t.x-stamp.x,t.y-stamp.y);
+    if(d<=POS_TOL&&angDiff(t.rot,stamp.rot)<=ROT_TOL){if(d<bd){bd=d;best=i;}}
+  }
+  if(best>=0){
+    targets[best].done=true;stamped++;flash=1;flashCol='#2f9a52';
+    msgEl.textContent='盖正了！还差 '+(NEED-stamped)+' 个。';upd();
+    if(stamped>=NEED){state='won2';msgEl.textContent='四个印子全盖好了！';setTimeout(finish,420);}
+  }else{
+    ink--;flash=1;flashCol='#f87171';
+    smudges.push({x:stamp.x,y:stamp.y,rot:stamp.rot,t:0});
+    msgEl.textContent=ink>0?'没对上，盖歪了，浪费一次印泥。':'印泥用完了，只盖好 '+stamped+' 个。';
+    upd();
+    if(ink<=0&&stamped<NEED){state='lose';msgEl.textContent='印泥用完了，只盖好 '+stamped+' 个。点「重新开始」再来。';}
+  }
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-938')<0)a.push('FRAG-938');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function stampShape(col,fill,ghost,now,pulse){
+  // draws stamp block at current transform (center origin)
+  g.save();
+  g.strokeStyle=col;g.fillStyle=fill;g.lineWidth=3;
+  if(ghost)g.setLineDash([6,5]);
+  if(g.roundRect){g.beginPath();g.roundRect(-27,-27,54,54,8);}else{g.beginPath();g.rect(-27,-27,54,54);}
+  g.stroke();if(!ghost)g.fill();
+  // arrow glyph pointing UP (so rotation is readable)
+  g.beginPath();g.moveTo(0,-17);g.lineTo(11,-2);g.lineTo(4,-2);g.lineTo(4,15);g.lineTo(-4,15);g.lineTo(-4,-2);g.lineTo(-11,-2);g.closePath();
+  if(ghost){g.stroke();}else{g.fillStyle=col;g.fill();}
+  // corner dot mark
+  if(ghost){g.beginPath();g.arc(18,18,3.2,0,6.3);g.fillStyle=col;g.fill();}
+  g.setLineDash([]);
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.4);
+  if(state==='play'){
+    left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只盖好 '+stamped+' 个。点「重新开始」再来。';}
+    upd();
+  }
+  alignedIdx=-1;
+  for(var i=0;i<targets.length;i++){var t=targets[i];if(!t.done&&Math.hypot(t.x-stamp.x,t.y-stamp.y)<=POS_TOL&&angDiff(t.rot,stamp.rot)<=ROT_TOL){alignedIdx=i;}}
+  // draw
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#e8dcc8';g.fillRect(0,0,W,H);
+  // paper
+  g.fillStyle='#fffdf6';g.fillRect(22,36,W-44,H-50);
+  g.strokeStyle='#d6c9b0';g.lineWidth=2;g.strokeRect(22,36,W-44,H-50);
+  // targets
+  for(var k=0;k<targets.length;k++){
+    var tg=targets[k];
+    if(tg.done){continue;}
+    g.save();g.translate(tg.x,tg.y);g.rotate(tg.rot);
+    var isAl=k===alignedIdx;
+    stampShape(isAl?'rgba(47,154,82,'+(0.7+0.25*Math.sin(now/150))+')':'rgba(90,140,200,.55)','rgba(90,140,200,.08)',true,now);
+    g.restore();
+    // rotation marker arc
+    g.beginPath();g.arc(tg.x,tg.y,38,tg.rot-Math.PI/2-0.25,tg.rot-Math.PI/2+0.25);
+    g.strokeStyle=isAl?'#2f8a52':'rgba(90,140,200,.6)';g.lineWidth=3;g.stroke();
+  }
+  // stamped marks
+  for(var m=0;m<targets.length;m++){
+    var tm=targets[m];if(!tm.done)continue;
+    g.save();g.translate(tm.x,tm.y);g.rotate(tm.rot);
+    g.globalAlpha=0.88;stampShape('#c0392b','#c0392b',false,now);g.globalAlpha=1;
+    g.restore();
+  }
+  // smudges
+  for(var s=0;s<smudges.length;s++){
+    var sm=smudges[s];g.save();g.translate(sm.x,sm.y);g.rotate(sm.rot);g.globalAlpha=0.28;
+    stampShape('#c0392b','#c0392b',false,now);g.restore();g.globalAlpha=1;
+  }
+  // stamp body (only while ink remains or always)
+  if(state!=='won'){
+    // handle
+    g.save();g.translate(stamp.x,stamp.y);g.rotate(stamp.rot);
+    // neck + knob
+    g.fillStyle='#b98a54';g.fillRect(-9,-60,18,34);g.strokeStyle='#7a5226';g.lineWidth=2;g.strokeRect(-9,-60,18,34);
+    g.beginPath();g.arc(0,-66,16,0,6.3);
+    var hg=g.createRadialGradient(-5,-71,2,0,-66,17);hg.addColorStop(0,'#f7dfb8');hg.addColorStop(1,'#b07a3c');
+    g.fillStyle=hg;g.fill();g.strokeStyle='#7a5226';g.lineWidth=2.5;g.stroke();
+    // wooden block
+    g.fillStyle=alignedIdx>=0?'#2f9a52':'#c8553d';
+    if(g.roundRect){g.beginPath();g.roundRect(-30,-30,60,60,9);}else{g.beginPath();g.rect(-30,-30,60,60);}
+    g.fill();g.strokeStyle='#5a2a14';g.lineWidth=3;g.stroke();
+    // arrow on block handle top (same orientation as glyph)
+    g.beginPath();g.moveTo(0,-17);g.lineTo(11,-2);g.lineTo(4,-2);g.lineTo(4,15);g.lineTo(-4,15);g.lineTo(-4,-2);g.lineTo(-11,-2);g.closePath();
+    g.fillStyle='#fff3e0';g.fill();
+    g.restore();
+  }
+  // aligned hint
+  if(alignedIdx>=0&&state==='play'){
+    g.fillStyle='#1f7a44';g.font='bold 12px "PingFang SC",sans-serif';g.textAlign='center';
+    g.fillText('对上了！点「盖下去」',W/2,26);
+  }
+  // ink pads indicator
+  for(var i2=0;i2<6;i2++){g.beginPath();g.arc(24+i2*12,H-18,4,0,6.3);g.fillStyle=i2<ink?'#c0392b':'rgba(122,59,30,.2)';g.fill();}
+  g.fillStyle='rgba(122,59,30,.6)';g.font='11px ui-monospace,monospace';g.textAlign='right';g.fillText('印泥',W-14,H-14);
+  if(flash>0){g.fillStyle=flashCol==='#2f9a52'?'rgba(63,174,106,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.22)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

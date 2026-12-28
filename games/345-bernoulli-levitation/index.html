@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="伯努利悬浮">
+<meta name="ga:tagline" content="气流越快的地方压强越小。球不在风口正上方也能被吸住——它只是被周围更凶的空气按在了中间。">
+<meta name="ga:category" content="mystery">
+<title>伯努利悬浮 · 档案 345</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0a1118;color:#e9f2fa;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#17304a,#0a1118 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8fa8c2;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f6a86;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#8fd8ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a8c0d6}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c3d5e8;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #223b56;background:#08111c;box-shadow:0 12px 28px rgba(0,0,0,.55);touch-action:none}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.pad button{min-height:58px;border-radius:12px;border:0;background:linear-gradient(#8fd0ff,#2f86c4);color:#04202e;font:800 18px/1 "PingFang SC",sans-serif;cursor:pointer;box-shadow:0 5px 0 #14506e;touch-action:none;user-select:none}
+.pad button:active,.pad button.held{transform:translateY(3px);box-shadow:0 2px 0 #333}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#102133;border:1px solid #294766;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a88a8}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fd8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9cbdd}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f6e8a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #294766;background:#172c42;color:#e9f2fa;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fd8ff;border-color:#8fd8ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.345 / bernoulli-levitation</span>
+<main>
+  <h1>伯努利悬浮</h1>
+  <p class="rule">底部出风口往上吹气，气流把小球托在半空；气流的中心线附近<b>流速最大、压强最小</b>，小球只要偏离一点，就会被两侧的压强差推回来（横向回复力 ∝ 偏移量）。<b>拖动画面或按按钮</b>左右移动出风口，带着小球按顺序穿过四个圆环（黄圈是下一个）。房间里有阵风把球往旁边推。三组圆环全部穿完即过关；小球掉出气流三次，这间实验室关门。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 组</span><span>圆环 <b id="got">0</b>/4</span><span>偏移 <b id="dx">0</b> px</span><span>掉落 <b id="fl">0</b>/3</span></div>
+  <div id="msg">第一组：圆环从左到右排开。先别急着拖，让球稳住，再慢慢带过去。</div>
+  <canvas id="cv" width="340" height="440"></canvas>
+  <div class="pad">
+    <button id="left" type="button">◀ 左移风口</button>
+    <button id="right" type="button">右移风口 ▶</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 345 · 异常已确认</div>
+    <h2>三组圆环，一颗球，一次没掉。</h2>
+    <p>你发现根本不用追着风跑：球其实一直想回到风口正上方，只要你不把它甩出去太远，它自己会回来。</p>
+    <p>关掉鼓风机以后，球还在半空停了半秒才落下。你凑近看，球面上印着一行小字：「别怪风把你推歪。是两边的风，一起把你按住的。」</p>
+    <span class="frag">FRAG-345 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, NY = 406, G = 520, LIFT = 660, SIG = 36, REACH = 112, GY = 380, R = 10;
+  var LEVELS = [
+    { hoops: [80, 140, 200, 260], gust: 30, order: 0 },
+    { hoops: [262, 200, 140, 82], gust: 46, order: 0 },
+    { hoops: [100, 170, 236, 126], gust: 62, order: 0 }
+  ];
+  var rd = 0, nx = 170, tx = 170, ball = { x: 170, y: 220, vx: 0, vy: 0 }, hoops = [], gi = 0, drops = 0, phase = 'play', locked = false, done = false, flashBad = 0, flashGood = 0, dirL = false, dirR = false, dragX = null, trail = [];
+  var msgEl = $('msg'), last = 0, tt = 0, tRun = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return LEVELS[rd]; }
+  function refresh() { $('rd').textContent = rd + 1; $('got').textContent = gi; $('fl').textContent = drops; $('dx').textContent = Math.round(ball.x - nx); }
+
+  function loadLevel(msg) {
+    hoops = cur().hoops.map(function (x, i) { return { x: x, y: 240 + (i % 2 ? 11 : -10), on: true }; });
+    gi = 0; nx = 170; tx = 170; ball.x = 170; ball.y = 250; ball.vx = 0; ball.vy = 0; trail = []; phase = 'play'; tRun = 0; locked = false;
+    refresh(); if (msg) say(msg);
+  }
+  function resetRun(msg, warn) {
+    ball.x = nx; ball.y = 250; ball.vx = 0; ball.vy = 0; trail = []; tRun = 0; phase = 'play';
+    if (msg) say(msg, warn);
+  }
+
+  function liftAt(x, y) {
+    var dx = x - nx;
+    // 离风口越远（越高），气流越散，升力越小：这样球才有一个稳定的悬浮高度
+    var s = Math.max(0.1, Math.min(1.05, 0.788 + (y - 240) / 700));
+    return LIFT * Math.exp(-Math.pow(dx / SIG, 2)) * s;
+  }
+
+  function step(dt) {
+    tt += dt;
+    // nozzle moves toward the target x
+    if (dirL) tx = Math.max(36, tx - 150 * dt);
+    if (dirR) tx = Math.min(W - 36, tx + 150 * dt);
+    var want = (tx - nx) * Math.min(1, dt * 9), cap = 165 * dt;
+    nx += Math.max(-cap, Math.min(cap, want));
+    if (phase !== 'play' || locked || done) { if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5); if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5); return; }
+    tRun += dt;
+    var dx = ball.x - nx;
+    var inJet = Math.abs(dx) < REACH;
+    var pull = inJet ? -5.2 * dx * (1 - Math.pow(Math.abs(dx) / REACH, 1.6)) : 0;
+    var gust = cur().gust * (Math.sin(tt * 2.1) + 0.6 * Math.sin(tt * 3.7 + 1.3));
+    var lift = inJet ? liftAt(ball.x, ball.y) : 0;
+    ball.vx += (pull + gust) * dt; ball.vx *= Math.exp(-0.9 * dt);
+    ball.vy += (G - lift) * dt; ball.vy *= Math.exp(-1.6 * dt);
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    if (ball.x < 14) { ball.x = 14; ball.vx = Math.abs(ball.vx) * 0.4; }
+    if (ball.x > W - 14) { ball.x = W - 14; ball.vx = -Math.abs(ball.vx) * 0.4; }
+    trail.push({ x: ball.x, y: ball.y }); if (trail.length > 26) trail.shift();
+    if (ball.y < 40) { ball.y = 40; if (ball.vy < 0) ball.vy = 0; }
+    if (ball.y > GY) {
+      drops++; refresh(); flashBad = 1; locked = true;
+      if (drops >= 3) { phase = 'wait'; say('球掉出气流三次，鼓风机关了。三组圆环重新摆，从第一组来。', true); setTimeout(function () { drops = 0; rd = 0; loadLevel('重新开机。第一组：圆环从左到右，慢慢把球带过去。'); }, 1500); }
+      else { phase = 'reset'; say('球掉出气流了！往回调一点，别把风口甩得太快。', true); setTimeout(function () { resetRun('球重新放回气流中心。这次慢一点。'); }, 1000); }
+      return;
+    }
+    // hoops in order
+    if (gi < hoops.length) {
+      var h = hoops[gi], ddx = ball.x - h.x, ddy = ball.y - h.y;
+      if (ddx * ddx + ddy * ddy < 21 * 21) {
+        h.on = false; gi++; flashGood = 1; refresh();
+        if (gi >= hoops.length) {
+          if (rd >= LEVELS.length - 1) { phase = 'done'; locked = true; done = true; say('三组圆环全部穿完！'); finish(); return; }
+          locked = true; phase = 'wait';
+          say('这一组穿完了！下一组圆环换了顺序。');
+          setTimeout(function () { rd++; loadLevel('第 ' + (rd + 1) + ' 组：阵风更强了，先把球稳住再横移。'); }, 1100);
+        } else say('穿过第 ' + gi + ' 个圆环。下一个在 ' + (hoops[gi].x < ball.x ? '左边' : '右边') + '。');
+      }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#12233a'); bg.addColorStop(.7, '#0d1a2a'); bg.addColorStop(1, '#070e17');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // grid floor
+    c.strokeStyle = 'rgba(120,160,210,.08)'; c.lineWidth = 1;
+    for (var gx = 0; gx < W; gx += 34) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
+    for (var gy = 0; gy < H; gy += 34) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
+    // floor
+    c.fillStyle = '#0e1a28'; c.fillRect(0, GY + 8, W, H - GY - 8);
+    c.fillStyle = '#243a54'; c.fillRect(0, GY + 8, W, 3);
+    // jet cone from the nozzle
+    var grd = c.createLinearGradient(0, NY, 0, 100);
+    grd.addColorStop(0, 'rgba(143,216,255,.32)'); grd.addColorStop(1, 'rgba(143,216,255,0)');
+    c.fillStyle = grd;
+    c.beginPath(); c.moveTo(nx - 24, NY); c.lineTo(nx - REACH, 120); c.lineTo(nx + REACH, 120); c.lineTo(nx + 24, NY); c.closePath(); c.fill();
+    // flow lines
+    c.strokeStyle = 'rgba(190,235,255,.28)'; c.lineWidth = 1.4;
+    for (var f = 0; f < 9; f++) {
+      var fy = ((NY - f * 38 - tt * 150) % (NY - 90) + (NY - 90)) % (NY - 90) + 90;
+      var halfW = 24 + (NY - fy) / (NY - 120) * (REACH - 24);
+      for (var sgn = -1; sgn <= 1; sgn += 2) {
+        var fx = nx + sgn * halfW * 0.55;
+        c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - 16); c.stroke();
+      }
+    }
+    // nozzle
+    c.fillStyle = '#2e4c6c'; c.beginPath(); c.moveTo(nx - 22, NY - 6); c.lineTo(nx + 22, NY - 6); c.lineTo(nx + 30, NY + 22); c.lineTo(nx - 30, NY + 22); c.closePath(); c.fill();
+    c.fillStyle = '#8fd8ff'; c.fillRect(nx - 20, NY - 10, 40, 6);
+    c.fillStyle = 'rgba(195,213,232,.6)'; c.font = '10px ui-monospace,Menlo,monospace'; c.textAlign = 'center';
+    c.fillText('出风口', nx, NY + 36);
+    c.textAlign = 'left';
+    // hoops
+    for (var i = 0; i < hoops.length; i++) {
+      var h = hoops[i], isNext = i === gi;
+      c.strokeStyle = h.on ? (isNext ? '#ffd67a' : 'rgba(255,214,122,.28)') : 'rgba(140,240,180,.4)';
+      c.lineWidth = isNext ? 5 : 3;
+      c.beginPath(); c.arc(h.x, h.y, 20, 0, 6.3); c.stroke();
+      if (isNext) { c.fillStyle = 'rgba(255,214,122,.14)'; c.beginPath(); c.arc(h.x, h.y, 20, 0, 6.3); c.fill(); }
+      c.fillStyle = h.on ? (isNext ? '#ffd67a' : 'rgba(255,214,122,.45)') : '#8fe6b0';
+      c.font = '10px ui-monospace,Menlo,monospace';
+      c.fillText(String(i + 1), h.x - 3, h.y - 26);
+    }
+    // trail
+    for (var t = 0; t < trail.length; t++) {
+      c.fillStyle = 'rgba(143,216,255,' + (0.04 + 0.2 * t / trail.length) + ')';
+      c.beginPath(); c.arc(trail[t].x, trail[t].y, 2.5, 0, 6.3); c.fill();
+    }
+    // ball
+    var bg2 = c.createRadialGradient(ball.x - 3, ball.y - 3, 1, ball.x, ball.y, R + 1);
+    bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(.6, '#ffd67a'); bg2.addColorStop(1, '#b8862a');
+    c.fillStyle = bg2; c.beginPath(); c.arc(ball.x, ball.y, R, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(90,60,20,.5)'; c.lineWidth = 1.4; c.stroke();
+    // jet axis & offset
+    c.strokeStyle = 'rgba(143,216,255,.35)'; c.setLineDash([4, 5]); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(nx, NY - 10); c.lineTo(nx, 100); c.stroke(); c.setLineDash([]);
+    // HUD
+    c.fillStyle = 'rgba(8,14,24,.74)'; c.fillRect(10, 10, 200, 46);
+    c.strokeStyle = 'rgba(110,150,190,.4)'; c.strokeRect(10, 10, 200, 46);
+    c.fillStyle = '#8fd8ff'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('偏移 ' + Math.round(ball.x - nx) + ' px（回复力 ∝ −偏移）', 18, 28);
+    c.fillStyle = '#ffd67a'; c.fillText('升力 ' + Math.round(liftAt(ball.x, ball.y)) + ' / 重力 ' + G, 18, 45);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.24 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts;
+    step(dt);
+    if (phase === 'play') refresh();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-345') < 0) { a.push('FRAG-345'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function bind(btn, set) {
+    btn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); set(true); btn.classList.add('held'); });
+    function off() { set(false); btn.classList.remove('held'); }
+    btn.addEventListener('pointerup', off); btn.addEventListener('pointercancel', off); btn.addEventListener('pointerleave', off);
+  }
+  bind($('left'), function (v) { dirL = v; });
+  bind($('right'), function (v) { dirR = v; });
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.cancelable) e.preventDefault();
+    follow(e); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', function (e) { if (e.buttons) follow(e); });
+  function follow(e) {
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * W / r.width;
+    tx = Math.max(36, Math.min(W - 36, x));
+  }
+  document.addEventListener('keydown', function (e) { if (e.code === 'ArrowLeft') dirL = true; if (e.code === 'ArrowRight') dirR = true; });
+  document.addEventListener('keyup', function (e) { if (e.code === 'ArrowLeft') dirL = false; if (e.code === 'ArrowRight') dirR = false; });
+  $('again').addEventListener('click', function () { location.reload(); });
+  loadLevel();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

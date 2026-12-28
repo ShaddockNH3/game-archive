@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="皮影：把关节拖到位">
+<meta name="ga:tagline" content="幕布后面只有你一只手，可影子的姿势总比你先摆好半步。">
+<meta name="ga:category" content="puzzle">
+<title>皮影：把关节拖到位 · 档案 918</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#2b1a12;background-image:radial-gradient(circle at 50% 35%,#4a2c1c 0,#1a0f0a 72%);color:#f7e6c4;font-family:"Kaiti SC","STKaiti","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffd98a;text-decoration:none;background:#24140d;border:1px solid #6b4630;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#b89068;font-family:ui-monospace,monospace;background:#24140d;border:1px solid #6b4630;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:.1em;color:#ffd98a}
+.desc{font-size:13px;line-height:1.75;color:#d3b48c;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#d3b48c}
+.hud b{color:#ffd98a}
+.screen{background:#140b07;border:6px solid #6b4630;border-radius:6px;padding:0;box-shadow:0 0 30px rgba(255,180,90,.15),0 6px 0 #3a2317}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;padding:8px 20px;border-radius:4px;border:1px solid #ffd98a;background:transparent;color:#ffd98a;cursor:pointer}
+.msg{min-height:22px;font-size:13px;color:#ffb86b;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#24140d;color:#f7e6c4;border:1px solid #6b4630;border-radius:6px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffd98a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#d3b48c;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffd98a;color:#24140d;padding:4px 9px;border-radius:3px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f7e6c4;border:1px solid #6b4630;border-radius:4px;padding:8px 12px}
+.acts button{background:#ffd98a;color:#24140d;border-color:#ffd98a}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.918 / shadow-puppet</span>
+<main>
+<h1>皮影：把关节拖到位</h1>
+<p class="desc">幕布上有个淡绿色的虚线影子，那是你要摆出的姿势。拖动皮影身上三个发光的关节（头、胳膊肘、手腕），让它和虚线影子重合 0.45 秒就定住一个姿势。摆对 3 个姿势过关，45 秒内没摆完算失败。</p>
+<div class="hud"><span>摆对 <b id="ps">0</b> / 3 个姿势</span><span>余时 <b id="tm">45</b>s</span></div>
+<div class="screen"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="row"><button id="re">重新开场</button></div>
+<div class="msg" id="msg">拖动发光的关节，去够虚线影子。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 918 · 异常已确认</div>
+<h2>三个姿势摆完，幕布上的影子没有跟着你动</h2>
+<p>你松开了手里的竹签。它却还在动，把刚才三个姿势从头到尾又做了一遍，然后朝幕布外，慢慢鞠了个躬。</p>
+<span class="frag">FRAG-918 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340;
+var psEl=document.getElementById('ps'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var BASE={x:170,y:300},SH={x:170,y:238};
+var POSE=3,TIME=45,HOLD=0.45,TOL=15;
+var E,Wr,Hd,tE,tWr,tHd,pose,left,state,hold,drag,flash,flashCol,last,t0;
+function randPose(){
+  tE={x:100+Math.random()*140,y:170+Math.random()*70};
+  tWr={x:60+Math.random()*220,y:120+Math.random()*90};
+  tHd={x:120+Math.random()*100,y:96+Math.random()*64};
+}
+function reset(){
+  E={x:118,y:200};Wr={x:76,y:150};Hd={x:170,y:150};
+  pose=0;left=TIME;state='play';hold=0;drag=null;flash=0;t0=performance.now();
+  randPose();msgEl.textContent='拖动发光的关节，去够虚线影子。';upd();
+}
+function upd(){psEl.textContent=pose;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e),cands=[{k:'E',o:E},{k:'W',o:Wr},{k:'H',o:Hd}],best=null,bd=30;
+  for(var i=0;i<3;i++){var d=Math.hypot(cands[i].o.x-p.x,cands[i].o.y-p.y);if(d<bd){bd=d;best=cands[i].k;}}
+  if(best)drag=best;
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag||state!=='play')return;e.preventDefault();
+  var p=ptr(e),o=drag==='E'?E:drag==='W'?Wr:Hd;
+  o.x=Math.max(24,Math.min(W-24,p.x));o.y=Math.max(24,Math.min(BASE.y-40,p.y));
+});
+function rel(){drag=null;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-918')<0)a.push('FRAG-918');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function shadow(x,y,alpha,ghost,now){
+  // draw puppet silhouette using current joints
+  g.save();
+  g.lineCap='round';g.lineJoin='round';
+  var col=ghost?'rgba(140,230,170,0.55)':'rgba(18,10,6,'+alpha+')';
+  g.strokeStyle=col;g.fillStyle=col;
+  if(ghost)g.setLineDash([6,6]);
+  // torso
+  g.lineWidth=ghost?5:22;
+  g.beginPath();g.moveTo(BASE.x,BASE.y);g.lineTo(SH.x,SH.y);g.stroke();
+  // arm
+  g.lineWidth=ghost?5:13;
+  g.beginPath();g.moveTo(SH.x,SH.y);g.lineTo(x.E,y.E);g.lineTo(x.Wr,y.Wr);g.stroke();
+  // head
+  g.beginPath();g.arc(x.Hd.x,x.Hd.y,20,0,6.3);g.fill();
+  // ears
+  g.lineWidth=ghost?4:8;
+  g.beginPath();g.moveTo(x.Hd.x-9,x.Hd.y-14);g.lineTo(x.Hd.x-20,x.Hd.y-56);g.stroke();
+  g.beginPath();g.moveTo(x.Hd.x+9,x.Hd.y-14);g.lineTo(x.Hd.x+20,x.Hd.y-56);g.stroke();
+  g.setLineDash([]);
+  // hand blob
+  g.beginPath();g.arc(x.Wr.x,x.Wr.y,ghost?6:11,0,6.3);g.fill();
+  g.restore();
+  if(!ghost){
+    // joint handles
+    var js=[{o:x.E,t:tE,n:'肘'},{o:x.Wr,t:tWr,n:'腕'},{o:x.Hd,t:tHd,n:'头'}];
+    for(var i=0;i<3;i++){
+      var j=js[i],ok=Math.hypot(j.o.x-j.t.x,j.o.y-j.t.y)<TOL;
+      var r=(drag===j.n.charAt(0)|| (j.n==='肘'&&drag==='E')||(j.n==='腕'&&drag==='W')||(j.n==='头'&&drag==='H'))?14:11;
+      g.beginPath();g.arc(j.o.x,j.o.y,r+5,0,6.3);
+      g.fillStyle=ok?'rgba(90,220,130,'+(0.35+0.2*Math.sin(now/180))+')':'rgba(255,217,138,'+(0.28+0.18*Math.sin(now/200+i))+')';g.fill();
+      g.beginPath();g.arc(j.o.x,j.o.y,r,0,6.3);
+      g.fillStyle=ok?'#5adc82':(drag===(j.n==='肘'?'E':j.n==='腕'?'W':'H')?'#fff3c4':'#ffd98a');g.fill();
+      g.strokeStyle='#24140d';g.lineWidth=2;g.stroke();
+    }
+  }
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.6);
+  if(state==='play'){
+    left-=dt;
+    var dE=Math.hypot(E.x-tE.x,E.y-tE.y),dW=Math.hypot(Wr.x-tWr.x,Wr.y-tWr.y),dH=Math.hypot(Hd.x-tHd.x,Hd.y-tHd.y);
+    if(dE<TOL&&dW<TOL&&dH<TOL){
+      hold+=dt;
+      if(hold>=HOLD){
+        pose++;hold=0;flash=1;flashCol='#5adc82';
+        if(pose>=POSE){msgEl.textContent='三个姿势全摆对了！';finish();return;}
+        msgEl.textContent='定住了！下一个影子出来了。';randPose();upd();
+      }
+    }else hold=0;
+    if(left<=0){left=0;state='lose';msgEl.textContent='时间到，摆对了 '+pose+' 个姿势。点「重新开场」再来。';}
+    upd();
+  }
+  g.clearRect(0,0,W,H);
+  // lit screen
+  var bg=g.createRadialGradient(170,170,20,170,170,260);bg.addColorStop(0,'#fff2d2');bg.addColorStop(.6,'#f0d09a');bg.addColorStop(1,'#b98a52');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // cloth texture
+  g.strokeStyle='rgba(120,80,40,.08)';g.lineWidth=1;
+  for(var y=8;y<H;y+=12){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  // target ghost
+  shadow({E:tE,Wr:tWr,Hd:tHd},0.5,true,now);
+  // target joint dots
+  g.fillStyle='rgba(60,170,100,.55)';
+  [tE,tWr,tHd].forEach(function(q){g.beginPath();g.arc(q.x,q.y,4,0,6.3);g.fill();});
+  // wood frame border
+  g.strokeStyle='#6b4630';g.lineWidth=10;g.strokeRect(0,0,W,H);
+  // current puppet
+  shadow({E:E,Wr:Wr,Hd:Hd},0.82,false,now);
+  // hold ring
+  if(hold>0){
+    g.beginPath();g.arc(170,170,60,0,Math.PI*2*Math.min(1,hold/HOLD));
+    g.strokeStyle='rgba(90,220,130,.8)';g.lineWidth=5;g.stroke();
+  }
+  // top hint
+  g.fillStyle='rgba(40,24,14,.7)';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('虚线 = 目标影子',170,26);
+  if(flash>0){g.fillStyle=flashCol==='#5adc82'?'rgba(90,220,130,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

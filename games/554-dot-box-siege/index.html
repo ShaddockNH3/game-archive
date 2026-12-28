@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="围点圈地">
+<meta name="ga:tagline" content="十六个点，二十四处边；你每画一笔，都在替某个方格数它还差几条边。">
+<meta name="ga:category" content="puzzle">
+<title>围点圈地 · 档案 554</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#f3efe4;color:#2a2a24;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#b23a2a;text-decoration:none}
+.badge{color:#8f8875}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#6f6a5a;margin:0 0 10px}
+.lead b{color:#b23a2a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#fffdf6;border:1px solid #ddd4bd;padding:5px 10px;border-radius:6px;color:#2a2a24}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#b23a2a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:block;background:#fffdf6;border:1px solid #ddd4bd;border-radius:12px;touch-action:manipulation}
+#board line{pointer-events:none}
+#board line.hit{pointer-events:stroke;cursor:pointer}
+#board text,#board circle{pointer-events:none}
+#board text{font-family:"PingFang SC",sans-serif;font-size:15px;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffdf6;border:1px solid #d6ccb4;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#b23a2a}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#6f6a5a;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#b23a2a;border:1px dashed #d6ccb4;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #d6ccb4;background:#f6f0e0;color:#2a2a24;text-decoration:none;cursor:pointer}
+.acts button{background:#b23a2a;border-color:#b23a2a;color:#fff8ef;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.554 / DOT-BOX-SIEGE</span></div>
+  <h1>围点圈地</h1>
+  <p class="lead">4×4 个点围出 3×3 个方格。双方轮流在相邻两点之间画一条边；谁画出某个方格的<b>第四条边</b>，那个方格就归谁，并且<b>可以接着再画一笔</b>。九个方格分完，多者获胜。别把第三边送到对手手里。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hLeft">剩余边 24</span></div>
+  <div id="status">轮到你（红）· 点任意一条还没画的边</div>
+  <svg id="board" viewBox="0 0 320 320" role="img" aria-label="点格棋棋盘"></svg>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 554 · 异常已确认</div>
+    <h2 id="ovTitle">九格圈完，棋盘归档</h2>
+    <p id="ovText">九个方格都写上了归属，最后一条边落在了一个早就注定的位置上。</p>
+    <span class="frag">FRAG-554 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var h,v,boxes,turn,scoreP,scoreA,over,busy;
+  var P0=20,GAP=90;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    h=[];for(var r=0;r<4;r++){h.push([]);for(var c=0;c<3;c++)h[r].push('')}
+    v=[];for(r=0;r<3;r++){v.push([]);for(var c2=0;c2<4;c2++)v[r].push('')}
+    boxes=[];for(r=0;r<3;r++){boxes.push([]);for(c2=0;c2<3;c2++)boxes[r].push('')}
+    turn='P';scoreP=0;scoreA=0;over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（红）· 点任意一条还没画的边';
+    render();
+  }
+  function drawnCount(){
+    var n=0,r,c;
+    for(r=0;r<4;r++)for(c=0;c<3;c++)if(h[r][c])n++;
+    for(r=0;r<3;r++)for(c=0;c<4;c++)if(v[r][c])n++;
+    return n;
+  }
+  function boxEdgesDone(r,c){
+    var n=0;
+    if(h[r][c])n++;if(h[r+1][c])n++;if(v[r][c])n++;if(v[r][c+1])n++;
+    return n;
+  }
+  function render(){
+    $('hScore').textContent='你 '+scoreP+' : '+scoreA+' 对手';
+    $('hLeft').textContent='剩余边 '+(24-drawnCount());
+    var s='<rect x="0" y="0" width="320" height="320" fill="#fffdf6"/>';
+    for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+      if(boxes[r][c]){
+        var col=boxes[r][c]==='P'?'#f6c9be':'#c3d8ef';
+        var tx=boxes[r][c]==='P'?'#a02e1f':'#2c5e96';
+        s+='<rect x="'+(P0+c*GAP+4)+'" y="'+(P0+r*GAP+4)+'" width="'+(GAP-8)+'" height="'+(GAP-8)+'" rx="6" fill="'+col+'"/>';
+        s+='<text x="'+(P0+c*GAP+GAP/2)+'" y="'+(P0+r*GAP+GAP/2+5)+'" text-anchor="middle" fill="'+tx+'">'+(boxes[r][c]==='P'?'你':'对手')+'</text>';
+      }
+    }
+    var r2,c2;
+    for(r2=0;r2<4;r2++)for(c2=0;c2<3;c2++){
+      var x1=P0+c2*GAP,y1=P0+r2*GAP,x2=x1+GAP;
+      if(h[r2][c2]){
+        s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y1+'" stroke="'+(h[r2][c2]==='P'?'#c0392b':'#2f6ba8')+'" stroke-width="6" stroke-linecap="round"/>';
+      }else if(!over){
+        s+='<line class="hit" data-t="h" data-r="'+r2+'" data-c="'+c2+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y1+'" stroke="rgba(0,0,0,0.001)" stroke-width="20" stroke-linecap="round"/>';
+        s+='<line x1="'+(x1+14)+'" y1="'+y1+'" x2="'+(x2-14)+'" y2="'+y1+'" stroke="#e3dac5" stroke-width="2" stroke-dasharray="3 6"/>';
+      }
+    }
+    for(r2=0;r2<3;r2++)for(c2=0;c2<4;c2++){
+      var x3=P0+c2*GAP,y3=P0+r2*GAP,y4=y3+GAP;
+      if(v[r2][c2]){
+        s+='<line x1="'+x3+'" y1="'+y3+'" x2="'+x3+'" y2="'+y4+'" stroke="'+(v[r2][c2]==='P'?'#c0392b':'#2f6ba8')+'" stroke-width="6" stroke-linecap="round"/>';
+      }else if(!over){
+        s+='<line class="hit" data-t="v" data-r="'+r2+'" data-c="'+c2+'" x1="'+x3+'" y1="'+y3+'" x2="'+x3+'" y2="'+y4+'" stroke="rgba(0,0,0,0.001)" stroke-width="20" stroke-linecap="round"/>';
+        s+='<line x1="'+x3+'" y1="'+(y3+14)+'" x2="'+x3+'" y2="'+(y4-14)+'" stroke="#e3dac5" stroke-width="2" stroke-dasharray="3 6"/>';
+      }
+    }
+    for(r2=0;r2<4;r2++)for(c2=0;c2<4;c2++){
+      s+='<circle cx="'+(P0+c2*GAP)+'" cy="'+(P0+r2*GAP)+'" r="4.5" fill="#3a3528"/>';
+    }
+    var svg=$('board');svg.innerHTML=s;
+    var hits=svg.querySelectorAll('line.hit');
+    for(var i=0;i<hits.length;i++)hits[i].onclick=(function(el){return function(){
+      if(turn!=='P'||over||busy)return;
+      var got=takeEdge(el.getAttribute('data-t'),+el.getAttribute('data-r'),+el.getAttribute('data-c'),'P');
+      if(allDone()||drawnCount()>=24)return settle();
+      if(got===0)afterPlayer();
+    }})(hits[i]);
+  }
+  function completeBoxes(type,r,c,who){
+    var done=[];
+    if(type==='h'){
+      if(r>0&&!boxes[r-1][c]&&boxEdgesDone(r-1,c)===4)done.push([r-1,c]);
+      if(r<3&&!boxes[r][c]&&boxEdgesDone(r,c)===4)done.push([r,c]);
+    }else{
+      if(c>0&&!boxes[r][c-1]&&boxEdgesDone(r,c-1)===4)done.push([r,c-1]);
+      if(c<3&&!boxes[r][c]&&boxEdgesDone(r,c)===4)done.push([r,c]);
+    }
+    for(var i=0;i<done.length;i++)boxes[done[i][0]][done[i][1]]=who;
+    return done.length;
+  }
+  function takeEdge(type,r,c,who){
+    if(type==='h'){if(h[r][c])return 0;h[r][c]=who}
+    else{if(v[r][c])return 0;v[r][c]=who}
+    var got=completeBoxes(type,r,c,who);
+    if(who==='P'){scoreP+=got}else{scoreA+=got}
+    if(got>0){
+      $('status').textContent=who==='P'?('你围住了 '+got+' 格，可以再画一笔！'):('对手围住了 '+got+' 格，继续落笔。');
+    }else{
+      $('status').textContent=who==='P'?'没围成，换对手。':'对手没围成，轮到你。';
+    }
+    render();
+    return got;
+  }
+  function allDone(){
+    for(var r=0;r<3;r++)for(var c=0;c<3;c++)if(!boxes[r][c])return false;
+    return true;
+  }
+  function afterPlayer(){
+    if(allDone()||drawnCount()>=24)return settle();
+    turn='A';busy=true;render();$('status').textContent='对手正在数每条边的缺口……';
+    setTimeout(aiTurn,320);
+  }
+  function candidates(){
+    var out=[],r,c;
+    for(r=0;r<4;r++)for(c=0;c<3;c++)if(!h[r][c])out.push({t:'h',r:r,c:c});
+    for(r=0;r<3;r++)for(c=0;c<4;c++)if(!v[r][c])out.push({t:'v',r:r,c:c});
+    return out;
+  }
+  function boxesTouching(e){
+    var out=[];
+    if(e.t==='h'){
+      if(e.r>0)out.push([e.r-1,e.c]);
+      if(e.r<3)out.push([e.r,e.c]);
+    }else{
+      if(e.c>0)out.push([e.r,e.c-1]);
+      if(e.c<3)out.push([e.r,e.c]);
+    }
+    return out;
+  }
+  function aiTurn(){
+    if(over)return;
+    var chain=0;
+    while(turn==='A'&&!over){
+      var cands=candidates();
+      if(!cands.length)break;
+      var best=null,bs=-1e9,i;
+      for(i=0;i<cands.length;i++){
+        var e=cands[i],bs2=boxesTouching(e),got=0,three=0;
+        for(var k=0;k<bs2.length;k++){
+          var b=bs2[k];
+          if(boxes[b[0]][b[1]])continue;
+          var before=boxEdgesDone(b[0],b[1]);
+          if(before===3)got++;
+          else if(before===2)three++;
+        }
+        var s=got*100-three*20+((e.r*7+e.c*3+chain)%5)*0.01;
+        if(s>bs){bs=s;best=e}
+      }
+      var g=takeEdge(best.t,best.r,best.c,'A');
+      if(allDone()||drawnCount()>=24)return settle();
+      if(g===0)break;
+      chain++;
+      if(chain>10)break;
+    }
+    if(over)return;
+    turn='P';busy=false;render();
+    $('status').textContent='轮到你（红）· 点任意一条还没画的边';
+  }
+  function settle(){
+    over=true;busy=false;turn='';
+    // 剩余边归对手处理完？直接结算已围成的格
+    render();
+    var win=scoreP>scoreA;
+    $('hScore').textContent='你 '+scoreP+' : '+scoreA+' 对手';
+    $('ovTitle').textContent=win?'九格圈完，棋盘归档':'方格多归了对手';
+    $('ovText').textContent='终局：你 '+scoreP+' 格，对手 '+scoreA+' 格。'+(win?'你送出去的第三边比对手少，方格自然多归了你。':'你把太多第三条边递到了对手手里，他一口气圈走了一片。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-554')===-1)arr.push('FRAG-554');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

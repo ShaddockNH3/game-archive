@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光暗平台 · 档案 699</title>
+<meta name="ga:title" content="光暗平台">
+<meta name="ga:tagline" content="有些砖只在亮的时候存在，有些只在暗的时候存在；你按下的那一下，等于把脚下这一块删掉。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#1a1c22;background:#d6dae2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#3a4050;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#5f6675;z-index:9}
+.wrap{width:min(100%,470px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.16em;color:#14161c}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#3f4654}
+.tip b{color:#0b6ec4;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#14161c;background:#eef1f6;border:1px solid #b3bac6;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:2px solid #14161c;border-radius:4px;background:#eef1f6}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:2px solid #14161c;border-radius:4px;font-family:inherit;font-weight:800;font-size:14px;color:#14161c;background:#eef1f6;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.jmp{flex:1.2;background:#ffd24a}
+.pad button.sw{flex:1.6;background:#14161c;color:#eef1f6}
+.pad button.dim{flex:0 0 56px;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#eef1f6;border:2px solid #14161c;border-radius:6px;box-shadow:6px 6px 0 #14161c}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#0b6ec4}
+.card h2{margin:12px 0 8px;font-size:20px;color:#14161c}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#3f4654}
+.frag{display:inline-block;padding:7px 14px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#eef1f6;background:#14161c}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border:2px solid #14161c;border-radius:4px;font-family:inherit;font-weight:800;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#14161c;background:#eef1f6}
+.acts button{background:#ffd24a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.699 / LIGHT-DARK-TILES</span>
+<main class="wrap">
+  <h1>光暗平台</h1>
+  <p class="tip">平台分<b>亮砖</b>（浅色）和<b>暗砖</b>（深色）：只有当前「光/暗」一致的那一批才是实的，另一批只是描边。<b>光暗</b>键（或 E）切换。跳起来的<b>半空中</b>切，才不会把脚下的砖一起切没。捡 3 颗星，到最右边的门。</p>
+  <div class="hud"><span id="a">模式 亮</span><span id="b">星 0 / 3</span><span id="c">坠落 0</span></div>
+  <canvas id="cv" width="420" height="250"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="br" type="button">→</button>
+    <button id="bj" class="jmp" type="button">跳</button>
+    <button id="bx" class="sw" type="button">光 暗 切 换</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 699 · 异常已确认</div>
+    <h2>门在你到达的前一秒，从暗变亮</h2>
+    <p>你在这条廊里切换了十四次光暗。监控记录的亮度曲线却只有一条平滑的波形——没有一次是你在切。</p>
+    <span class="frag">FRAG-699 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=250,WORLD=980,GRAV=800,JUMP=-336,SPD=142,GOAL=894;
+  var plats=[
+    {x:0,w:90,y:200,c:0},
+    {x:110,w:82,y:176,c:1},
+    {x:220,w:72,y:150,c:0},
+    {x:320,w:72,y:176,c:1},
+    {x:420,w:72,y:150,c:0},
+    {x:520,w:72,y:176,c:1},
+    {x:620,w:72,y:150,c:0},
+    {x:720,w:72,y:176,c:1},
+    {x:820,w:126,y:150,c:0,goal:true}
+  ];
+  var stars=[{x:66,y:180,got:false},{x:256,y:130,got:false},{x:456,y:130,got:false}];
+  var P={x:40,y:200,vx:0,vy:0,on:true,idx:0},mode=0,lastIdx=0,got=0,falls=0,over=false,cam=0,shk=0,fl=0,xq=false,sw=0;
+  var L=false,R=false,jq=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function toggleMode(){
+    if(over)return;
+    mode=1-mode;sw++;
+    if(P.on&&plats[P.idx]&&plats[P.idx].c!==mode){P.on=false;P.vy=0;}
+    fl=.1;
+  }
+  function step(dt){
+    if(over)return;
+    if(xq){xq=false;toggleMode();}
+    var dir=(R?1:0)-(L?1:0);
+    if(jq){jq=false;if(P.on){P.vy=JUMP;P.on=false;}}
+    if(P.on){
+      P.vx=dir*SPD;P.x+=P.vx*dt;P.y=plats[P.idx].y;
+      var pl=plats[P.idx];
+      if(P.x<pl.x-2||P.x>pl.x+pl.w+2){P.on=false;P.vy=0;}
+      if(pl.goal&&P.x>=GOAL){over=true;finish();return;}
+    }else{
+      P.vy+=GRAV*dt;
+      P.x+=dir*SPD*dt;P.y+=P.vy*dt;
+      if(P.x<12)P.x=12;if(P.x>WORLD-12)P.x=WORLD-12;
+      var py=P.y;
+      if(P.vy>0){
+        for(var i=0;i<plats.length;i++){
+          var p=plats[i];
+          if(p.c!==mode)continue;
+          if(P.x>=p.x-1&&P.x<=p.x+p.w+1&&py<=p.y+1.5&&P.y>=p.y){
+            P.y=p.y;P.vy=0;P.on=true;P.idx=i;if(i>lastIdx)lastIdx=i;shk=3;break;
+          }
+        }
+      }
+      if(P.y>H+50){
+        falls++;shk=9;fl=.24;
+        P.idx=lastIdx;mode=plats[lastIdx].c;
+        P.x=plats[lastIdx].x+plats[lastIdx].w/2;P.y=plats[lastIdx].y;P.vy=0;P.on=true;
+      }
+    }
+    for(var s=0;s<stars.length;s++){
+      var st=stars[s];
+      if(!st.got&&Math.abs(P.x-st.x)<17&&Math.abs(P.y-11-st.y)<19){st.got=true;got++;fl=.16;}
+    }
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-180));
+    cam+=(tc-cam)*.2;
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var dark=(mode===1);
+    if(dark){
+      var bg=gl.createLinearGradient(0,0,0,H);
+      bg.addColorStop(0,'#161a26');bg.addColorStop(1,'#080a12');
+      gl.fillStyle=bg;
+    }else{
+      var bg2=gl.createLinearGradient(0,0,0,H);
+      bg2.addColorStop(0,'#f2f5fa');bg2.addColorStop(1,'#d5dbe6');
+      gl.fillStyle=bg2;
+    }
+    gl.fillRect(-10,-10,W+20,H+20);
+    // background grid
+    gl.strokeStyle=dark?'rgba(160,190,255,.07)':'rgba(30,40,60,.07)';gl.lineWidth=1;
+    for(var gx=-(cam%40);gx<W;gx+=40){gl.beginPath();gl.moveTo(gx,0);gl.lineTo(gx,H);gl.stroke();}
+    for(var gy=0;gy<H;gy+=40){gl.beginPath();gl.moveTo(0,gy);gl.lineTo(W,gy);gl.stroke();}
+    // platforms
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i],sx=p.x-cam;
+      if(sx>W+40||sx+p.w<-40)continue;
+      var solid=(p.c===mode);
+      if(solid){
+        if(p.c===1){gl.fillStyle='#243a6a';gl.fillRect(sx,p.y,p.w,13);gl.fillStyle='#5fe4ff';gl.fillRect(sx,p.y,p.w,3);}
+        else{gl.fillStyle='#1f2733';gl.fillRect(sx,p.y,p.w,13);gl.fillStyle='#ffd24a';gl.fillRect(sx,p.y,p.w,3);}
+        gl.fillStyle='rgba(255,255,255,.14)';
+        for(var d=0;d<p.w-12;d+=16)gl.fillRect(sx+6+d,p.y+7,9,2);
+        if(p.goal){
+          gl.fillStyle='#8dffa8';gl.fillRect(sx+p.w-34,p.y-44,26,44);
+          gl.fillStyle=dark?'#0b1020':'#f2f5fa';gl.fillRect(sx+p.w-29,p.y-38,16,38);
+          gl.fillStyle='#8dffa8';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+          gl.fillText('门',sx+p.w-21,p.y-50);
+        }
+      }else{
+        gl.strokeStyle=p.c===1?'rgba(95,228,255,.4)':'rgba(255,210,74,.45)';
+        gl.setLineDash([5,5]);gl.lineWidth=1.6;
+        gl.strokeRect(sx+.5,p.y+.5,p.w-1,12);
+        gl.setLineDash([]);
+        gl.fillStyle='rgba(128,140,160,.12)';gl.fillRect(sx,p.y,p.w,13);
+      }
+    }
+    // stars
+    for(var s=0;s<stars.length;s++){
+      var st=stars[s];
+      if(st.got)continue;
+      var stx=st.x-cam;
+      if(stx<-20||stx>W+20)continue;
+      gl.save();gl.translate(stx,st.y+Math.sin(t*3+s)*3);gl.rotate(t*.9+s);
+      gl.fillStyle='#ffc93d';
+      gl.beginPath();
+      for(var q=0;q<10;q++){var rr2=q%2?3.4:8.4,an=q*Math.PI/5-1.57;gl.lineTo(Math.cos(an)*rr2,Math.sin(an)*rr2);}
+      gl.closePath();gl.fill();gl.restore();
+    }
+    // player
+    var px=P.x-cam;
+    gl.fillStyle='rgba(0,0,0,.25)';gl.beginPath();gl.ellipse(px,P.y+2,8,2.4,0,0,6.3);gl.fill();
+    gl.fillStyle=dark?'#dbe6ff':'#fffdf4';rr(px-7,P.y-22,14,22,5);gl.fill();
+    gl.fillStyle=dark?'#5fe4ff':'#ffd24a';gl.fillRect(px-8,P.y-25,16,4);
+    gl.fillStyle='#14161c';gl.beginPath();gl.arc(px+2.4,P.y-15,1.7,0,6.3);gl.fill();
+    if(fl>0){gl.fillStyle=dark?'rgba(160,200,255,'+fl*1.4+')':'rgba(255,230,150,'+fl*1.4+')';gl.fillRect(0,0,W,H);}
+    // mode chip
+    gl.fillStyle=dark?'rgba(95,228,255,.9)':'rgba(20,22,28,.8)';
+    gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='left';
+    gl.fillText(dark?'暗 · 深色平台为实':'亮 · 浅色平台为实',12,18);
+    if(sw===0&&!over){
+      gl.fillStyle=dark?'rgba(219,230,255,.7)':'rgba(20,22,28,.6)';gl.textAlign='center';
+      gl.font='600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      gl.fillText('跳起来，在半空按「光暗切换」',W/2,H-16);
+    }
+    gl.restore();
+    ea.textContent='模式 '+(dark?'暗':'亮');
+    eb.textContent='星 '+got+' / 3';
+    ec.textContent='坠落 '+falls;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='Space'){e.preventDefault();if(!e.repeat)jq=true;}
+    if(e.code==='KeyE'||e.code==='ArrowDown'||e.code==='KeyS'||e.code==='ShiftLeft'){e.preventDefault();if(!e.repeat)xq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('bx').addEventListener('pointerdown',function(e){e.preventDefault();xq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;mode=0;lastIdx=0;got=0;falls=0;shk=0;fl=0;xq=false;sw=0;L=false;R=false;jq=false;
+    P.x=40;P.y=200;P.vx=0;P.vy=0;P.on=true;P.idx=0;cam=0;
+    for(var i=0;i<stars.length;i++)stars[i].got=false;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-699')<0){a.push('FRAG-699');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

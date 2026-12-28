@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="拉线陀螺：顺着槽一口气拉到底">
+<meta name="ga:tagline" content="线槽是老师画的，可每次拉到底，槽的尽头都多出一小截没画完的弯。">
+<meta name="ga:category" content="classic">
+<title>拉线陀螺：顺着槽一口气拉到底 · 档案 929</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1c2a24;background-image:radial-gradient(#264036 1.5px,transparent 1.5px);background-size:22px 22px;color:#e9f5ee;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8fe3c0;text-decoration:none;background:#14211c;border:1px solid #3d6b5a;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7fa896;font-family:ui-monospace,monospace;background:#14211c;border:1px solid #3d6b5a;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#a9c9bb;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#14211c;border:1px solid #3d6b5a;border-radius:14px;padding:2px 10px}
+.stage{background:#14211c;border:2px solid #3d6b5a;border-radius:14px;padding:4px;box-shadow:0 6px 0 #0c1512}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #8fe3c0;background:transparent;color:#8fe3c0;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffcf6b;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#14211c;color:#e9f5ee;border:1px solid #3d6b5a;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.11em;color:#8fe3c0;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#a9c9bb;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#8fe3c0;color:#14211c;padding:4px 10px;border-radius:12px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#e9f5ee;border:1px solid #3d6b5a;border-radius:20px;padding:7px 13px}
+.acts button{background:#8fe3c0;color:#14211c;border-color:#8fe3c0}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.929 / ripcord-top</span>
+<main>
+<h1>拉线陀螺：顺着槽一口气拉到底</h1>
+<p class="desc">用鼠标或手指按住线头的圆环，顺着 S 形线槽从顶上一路拖到底部。手指要一直压在线槽上（不能偏太远），离槽 0.25 秒线就会从槽里弹出来、进度往后退。拉到底的瞬间自动脱线，用的时间越短陀螺转得越久：转速 ≥ 62 算成功。共 3 次机会，成功 2 次过关。</p>
+<div class="hud"><span>转速 <b id="sp">--</b></span><span>进度 <b id="pg">0</b>%</span><span>剩余机会 <b id="lf">3</b></span></div>
+<div class="stage"><canvas id="cv" width="320" height="360"></canvas></div>
+<div class="row"><button id="re">重新绕线</button></div>
+<div class="msg" id="msg">按住顶上的圆环，顺槽往下拉。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 929 · 异常已确认</div>
+<h2>线拉到底，陀螺转起来了，线却还在往外抽</h2>
+<p>槽早就到头了。你低头看自己的手，圆环还在往前滑，线轴上的线一圈一圈地少——像槽的另一头，有人在替你拉。</p>
+<span class="frag">FRAG-929 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=360;
+var spEl=document.getElementById('sp'),pgEl=document.getElementById('pg'),lfEl=document.getElementById('lf'),msgEl=document.getElementById('msg');
+var Y0=50,Y1=318,AMP=74,CX=160,TOL=24,NEEDSPIN=62,TRIES=3,HOLD=0.25;
+var tries,wins,prog,t,pressing,offT,state,last,top,spin,spinAng,flash,flashCol,ringObj,startP;
+function reset(){
+  tries=0;wins=0;prog=0;t=0;pressing=false;offT=0;state='pull';top=null;spin=0;flash=0;ringObj=null;startP=0;
+  msgEl.textContent='按住顶上的圆环，顺槽往下拉。';upd();
+}
+function upd(){spEl.textContent=spin>0?Math.round(spin):'--';pgEl.textContent=Math.round(prog*100);lfEl.textContent=Math.max(0,TRIES-tries);}
+function pathX(y){
+  var u=(y-Y0)/(Y1-Y0);
+  return CX+Math.sin(u*Math.PI*2.2-0.3)*AMP*(0.35+0.65*Math.sin(Math.min(1,u*1.15)*Math.PI*0.9));
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function nearStart(p){return Math.hypot(p.x-pathX(Y0),p.y-Y0)<34;}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='pull')return;
+  var p=ptr(e);
+  if(prog<0.02&&!nearStart(p)){msgEl.textContent='先按住顶上那个圆环。';return;}
+  pressing=true;offT=0;if(prog<0.02)t=0;
+});
+cv.addEventListener('pointermove',function(e){
+  if(!pressing||state!=='pull')return;e.preventDefault();
+  var p=ptr(e);
+  var u=Math.max(0,Math.min(1,(p.y-Y0)/(Y1-Y0)));
+  var px=pathX(Y0+u*(Y1-Y0));
+  var dist=Math.hypot(p.x-px,p.y-(Y0+u*(Y1-Y0)));
+  if(Math.abs(dist)<=TOL){
+    offT=0;
+    var np=Math.max(prog,Math.min(1,u*0.97+0.03));
+    var dp=np-prog;
+    if(dp>0){prog=np;t+=dp/0.55;}
+    if(prog>=0.999){finishPull();}
+  }
+});
+function release(){pressing=false;}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);cv.addEventListener('pointerleave',release);
+function finishPull(){
+  pressing=false;tries++;
+  spin=Math.max(12,Math.min(100,104-t*30));
+  state='spin';top={ang:Math.random()*6.28,r:0};
+  var ok=spin>=NEEDSPIN;
+  spinAng=0;flash=1;flashCol=ok?'#3fae6a':'#f87171';
+  if(ok){wins++;msgEl.textContent='脱线！陀螺转了 '+Math.round(spin)+'，够久！';}
+  else msgEl.textContent='拉得太慢了，陀螺只转了 '+Math.round(spin)+'，不够久。';
+  upd();
+  if(ok&&wins>=2){state='won2';msgEl.textContent='成功！陀螺稳稳转着。';setTimeout(finish,700);}
+  else if(!ok&&tries>=TRIES){state='lose';msgEl.textContent='3 次机会用完了。点「重新绕线」再来。';}
+  else{
+    state='result';
+    setTimeout(function(){
+      if(state!=='result')return;
+      if(ok&&wins>=2)return;
+      prog=0;t=0;state='pull';spin=0;top=null;msgEl.textContent='再拉一次，这次快一点。';upd();
+    },900);
+  }
+}
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-929')<0)a.push('FRAG-929');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*1.8);
+  if(state==='pull'&&pressing){
+    var p=null;
+    // off-groove timeout handled via last move position tracking
+    if(loop.px!==undefined){
+      var u=Math.max(0,Math.min(1,(loop.py-Y0)/(Y1-Y0)));
+      var d=Math.hypot(loop.px-pathX(Y0+u*(Y1-Y0)),loop.py-(Y0+u*(Y1-Y0)));
+      if(d>TOL+6){offT+=dt;if(offT>HOLD){offT=0;prog=Math.max(0,prog-0.18);msgEl.textContent='线从槽里弹出来了，退了一截。';}}
+      else offT=0;
+    }
+  }
+  if(state==='spin'||state==='result'||state==='won2'){
+    spinAng+=dt*(6+spin*0.2);
+    spin=Math.max(0,spin-dt*12);
+  }
+  upd();
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1f3229');bg.addColorStop(1,'#12201a');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // groove
+  g.lineCap='round';
+  g.strokeStyle='rgba(143,227,192,.18)';g.lineWidth=TOL*2;
+  g.beginPath();
+  for(var y=Y0;y<=Y1;y+=4){var x=pathX(y);if(y===Y0)g.moveTo(x,y);else g.lineTo(x,y);}
+  g.stroke();
+  g.strokeStyle='#3d6b5a';g.lineWidth=3;
+  g.beginPath();
+  for(var y2=Y0;y2<=Y1;y2+=4){var x2=pathX(y2);if(y2===Y0)g.moveTo(x2,y2);else g.lineTo(x2,y2);}
+  g.stroke();
+  // groove ticks
+  g.strokeStyle='rgba(143,227,192,.4)';g.lineWidth=2;
+  for(var k=0;k<=10;k++){var yy=Y0+(Y1-Y0)*k/10,xx=pathX(yy);g.beginPath();g.moveTo(xx-8,yy);g.lineTo(xx+8,yy);g.stroke();}
+  // progress fill
+  if(prog>0){
+    g.strokeStyle='#8fe3c0';g.lineWidth=5;
+    g.beginPath();
+    var ye=Y0+prog*(Y1-Y0);
+    for(var y3=Y0;y3<=ye;y3+=4){var x3=pathX(y3);if(y3===Y0)g.moveTo(x3,y3);else g.lineTo(x3,y3);}
+    g.stroke();
+  }
+  // start ring
+  g.beginPath();g.arc(pathX(Y0),Y0,15,0,6.3);g.strokeStyle='#ffcf6b';g.lineWidth=4;g.stroke();
+  g.fillStyle='rgba(255,207,107,.25)';g.fill();
+  if(prog<=0.001&&!pressing){g.fillStyle='#ffcf6b';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';g.fillText('按住这里',pathX(Y0),Y0-24);}
+  // pull head
+  if(state==='pull'){
+    var hy=Y0+prog*(Y1-Y0),hx=pathX(hy);
+    if(pressing){hx=loop.mx!==undefined?Math.max(hx-30,Math.min(hx+30,loop.mx)):hx;hy=loop.my!==undefined?Math.max(Y0,Math.min(Y1,loop.my)):hy;}
+    g.beginPath();g.arc(hx,hy,14,0,6.3);g.fillStyle='#ffcf6b';g.fill();g.strokeStyle='#8a6a10';g.lineWidth=2.5;g.stroke();
+    g.beginPath();g.arc(hx,hy,6,0,6.3);g.fillStyle='#1f3229';g.fill();
+  }
+  // spun top
+  if(top){
+    var cx=160,cy=170;
+    // spin glow
+    g.save();g.translate(cx,cy);g.rotate(spinAng);
+    for(var r0=70;r0>10;r0-=12){g.beginPath();g.arc(0,0,r0,0,6.3);g.strokeStyle='rgba(143,227,192,'+(0.06+ (spin/100)*0.12)+')';g.lineWidth=3;g.stroke();}
+    for(var b=0;b<3;b++){
+      g.save();g.rotate(b*Math.PI*2/3);
+      g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(46,-38,30,0);g.quadraticCurveTo(20,18,0,12);g.closePath();
+      g.fillStyle='#ffcf6b';g.fill();g.strokeStyle='#7a5a10';g.lineWidth=2;g.stroke();
+      g.restore();
+    }
+    g.beginPath();g.arc(0,0,15,0,6.3);g.fillStyle='#e9f5ee';g.fill();g.strokeStyle='#3d6b5a';g.lineWidth=2;g.stroke();
+    g.restore();
+    g.fillStyle='#e9f5ee';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+    g.fillText('转速 '+Math.round(spin)+(spin>=NEEDSPIN?' ✓':'（要 ≥'+NEEDSPIN+'）'),cx,cy+96);
+  }
+  // hud text on canvas
+  g.textAlign='left';g.fillStyle='#7fa896';g.font='11px ui-monospace,monospace';
+  g.fillText('越顺越快 · 别离开线槽',12,22);
+  g.textAlign='right';g.fillText('进度 '+Math.round(prog*100)+'%',W-12,22);
+  if(flash>0){g.fillStyle=flashCol==='#3fae6a'?'rgba(63,174,106,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect();loop.mx=(e.clientX-r.left)*W/r.width;loop.my=(e.clientY-r.top)*H/r.height;
+  loop.px=loop.mx;loop.py=loop.my;
+});
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

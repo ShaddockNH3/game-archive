@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平衡叠石 · 档案 237</title>
+<meta name="ga:title" content="平衡叠石">
+<meta name="ga:tagline" content="石头不关心你叠得多高，它只关心重心落在哪一条线上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#efe0c6;color:#2e2a22;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(180deg,#f6ead4 0,#e7d2af 72%,#d8bf95 100%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#3d362a;text-decoration:none;font-size:12px;
+  background:#fbf4e6;border:1px solid #c9b490;border-radius:3px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.09em;color:#7c6a4d;
+  border-bottom:1px solid #9c8763;padding:4px 2px;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,540px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.12em;font-weight:600}
+h1 i{font-style:normal;color:#9a5a2b}
+.rule{font-size:13px;line-height:1.85;color:#55493a;margin:0 0 12px}
+.stage{background:#f8efdd;border:1px solid #c9b490;border-radius:8px;padding:8px;box-shadow:0 10px 26px rgba(90,70,40,.18)}
+canvas{display:block;width:100%;max-width:480px;height:auto;margin:0 auto}
+.controls{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.controls button{font:inherit;border:1px solid #8d7a58;background:#fbf4e6;color:#3d362a;border-radius:6px;cursor:pointer}
+.shift{font-size:20px;width:52px;padding:8px 0;font-weight:700}
+.drop{flex:1 1 120px;min-width:110px;padding:11px 12px;font-size:14px;background:#3d362a !important;color:#f8efdd !important;border-color:#3d362a !important;letter-spacing:.08em}
+.reset{font-size:12px;padding:9px 12px;color:#6d5c42 !important}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hud span{font-size:12px;padding:4px 10px;border-radius:14px;background:#fbf4e6;border:1px solid #d6c3a0;color:#6d5c42;font-variant-numeric:tabular-nums}
+.hud b{color:#9a5a2b}
+.msg{font-size:13px;line-height:1.65;min-height:24px;margin-top:10px;color:#8a4a1f}
+.msg.ok{color:#2c6e45}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf4e6;color:#2e2a22;border-radius:10px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:5px solid #9a5a2b;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#9c8763;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.5;letter-spacing:.02em}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#55493a}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#3d362a;color:#fbf4e6;border-radius:3px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:4px;text-decoration:none;cursor:pointer}
+.acts a{background:#3d362a;color:#fbf4e6;border:1px solid #3d362a}
+.acts button{background:transparent;color:#3d362a;border:1px solid #c9b490}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.237 / STONE-BALANCE</div>
+<main>
+  <h1>平衡<i>叠石</i></h1>
+  <p class="rule">把六块石头一块块叠上去。用 ◀ ▶ 左右微调，再按「放下」。规则只有两条：新石块和下面那块至少要有 0.35 的重叠；整摞石头的重心必须落在底座中央的绿色安全区里。违反任意一条，整摞就塌。</p>
+  <div class="stage"><canvas id="cv" width="480" height="300"></canvas></div>
+  <div class="controls">
+    <button class="shift" id="left" type="button">◀</button>
+    <button class="drop" id="drop" type="button">放 下</button>
+    <button class="shift" id="right" type="button">▶</button>
+    <button class="reset" id="reset" type="button">重新叠</button>
+  </div>
+  <div class="hud">
+    <span>第 <b id="hStep">1</b> / 6 块</span>
+    <span>预计重心 <b id="hCom">0.00</b></span>
+    <span>已叠好 <b id="hDone">0</b> 块</span>
+  </div>
+  <div class="msg" id="msg">先看准绿色区域，再决定往哪边挪。</div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 237 · 异常已确认</div>
+    <h2>石头全叠上去了，重心却不在任何一块石头里</h2>
+    <p>你叠到第六块时，整摞石头稳得像钉在空气里。你伸手去摸，发现最底下那块石头并没有碰到桌面——它悬在底座上方两根手指的地方，一直在等第七块。</p>
+    <span class="frag">FRAG-237 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var FRAG = 'FRAG-237';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 480, SCALE = 43, CX = 240, GROUND = 262, SH = 21, BASE_HALF = 86;
+  var TARGET = 6, STEP = 0.2;
+  var TONES = ['#5b6470', '#6f6455', '#4f5d57', '#7a6552', '#586178', '#6a5a4c'];
+  var stones = [], cur = null, over = false, won = false, shiftSum = 0;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clampX(x) { return Math.max(-3.2, Math.min(3.2, x)); }
+
+  function massCom(list) {
+    var m = 0, mx = 0;
+    list.forEach(function (s) { m += s.w; mx += s.w * s.x; });
+    return m ? mx / m : 0;
+  }
+
+  function spawn() {
+    var widths = [1.3, 1.6, 1.9, 2.2, 2.5];
+    var w = widths[Math.floor(Math.random() * widths.length)];
+    var anchor = stones.length ? stones[stones.length - 1].x : 0;
+    var off = rnd(-1.1, 1.1);
+    if (Math.abs(off) < 0.35) off = off >= 0 ? 0.55 : -0.55;
+    cur = { w: w, x: anchor + off, color: TONES[stones.length % TONES.length] };
+  }
+
+  function begin() {
+    stones = []; over = false; won = false; shiftSum = 0;
+    spawn();
+    say('先看准绿色区域，再决定往哪边挪。', '');
+    paint();
+  }
+
+  function say(t, c) {
+    var m = document.getElementById('msg');
+    m.textContent = t; m.className = 'msg' + (c ? ' ' + c : '');
+  }
+
+  function px(x) { return CX + x * SCALE; }
+
+  function block(x, w, y, color, ghost) {
+    var left = px(x - w / 2), right = px(x + w / 2);
+    g.beginPath();
+    g.moveTo(left + 6, y); g.lineTo(right - 4, y); g.lineTo(right, y + 4);
+    g.lineTo(right - 2, y + SH); g.lineTo(left + 3, y + SH); g.lineTo(left, y + 5);
+    g.closePath();
+    g.fillStyle = ghost ? 'rgba(80,90,100,.35)' : color;
+    g.fill();
+    g.strokeStyle = ghost ? 'rgba(60,60,60,.5)' : '#2c2a26';
+    g.lineWidth = 1.5;
+    if (ghost) g.setLineDash([5, 4]);
+    g.stroke();
+    g.setLineDash([]);
+    if (!ghost) {
+      g.fillStyle = 'rgba(255,255,255,.14)';
+      g.fillRect(left + 7, y + 4, Math.max(0, right - left - 16), 3);
+    }
+  }
+
+  function paint() {
+    g.clearRect(0, 0, W, 300);
+    // 背景
+    var sky = g.createLinearGradient(0, 0, 0, 300);
+    sky.addColorStop(0, '#fbf3e2'); sky.addColorStop(1, '#efdfc4');
+    g.fillStyle = sky; g.fillRect(0, 0, W, 300);
+
+    // 底座
+    g.fillStyle = '#c9b18b';
+    g.beginPath();
+    g.moveTo(CX - BASE_HALF - 14, GROUND); g.lineTo(CX + BASE_HALF + 14, GROUND);
+    g.lineTo(CX + BASE_HALF + 4, GROUND + 28); g.lineTo(CX - BASE_HALF - 4, GROUND + 28);
+    g.closePath(); g.fill();
+    g.strokeStyle = '#8d7a58'; g.lineWidth = 1.5; g.stroke();
+
+    // 安全区
+    var safe = 1.85 * SCALE;
+    g.fillStyle = 'rgba(70,150,95,.28)';
+    g.fillRect(CX - safe, GROUND - 5, safe * 2, 6);
+    g.strokeStyle = 'rgba(45,120,75,.8)';
+    g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(CX - safe, GROUND - 34); g.lineTo(CX - safe, GROUND + 22); g.stroke();
+    g.beginPath(); g.moveTo(CX + safe, GROUND - 34); g.lineTo(CX + safe, GROUND + 22); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(45,120,75,.75)';
+    g.font = '11px "PingFang SC",sans-serif';
+    g.textAlign = 'center';
+    g.fillText('安全区', CX, GROUND + 22);
+
+    // 已放石块
+    stones.forEach(function (s, i) {
+      block(s.x, s.w, GROUND - (i + 1) * SH, s.color, false);
+    });
+
+    if (over) {
+      // 塌了：把最后一块画歪
+      if (cur) {
+        g.save();
+        g.translate(px(cur.x) + 26, GROUND - (stones.length + 1) * SH + 6);
+        g.rotate(0.55);
+        block(0, cur.w, 0, cur.color, false);
+        g.restore();
+      }
+      document.getElementById('hCom').textContent = '—';
+      document.getElementById('hStep').textContent = Math.min(TARGET, stones.length + 1);
+      return;
+    }
+
+    // 预览石块
+    var len = stones.length;
+    block(cur.x, cur.w, GROUND - (len + 1) * SH, cur.color, true);
+    var withCur = stones.concat([cur]);
+    var projected = massCom(withCur);
+    // 重心标线
+    var gy = GROUND - (len + 1) * SH - 12;
+    g.setLineDash([3, 4]);
+    g.strokeStyle = 'rgba(150,70,30,.85)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(px(projected), GROUND - 4); g.lineTo(px(projected), gy - 14); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#9a5a2b';
+    g.beginPath();
+    g.moveTo(px(projected), gy - 8); g.lineTo(px(projected) - 6, gy - 18); g.lineTo(px(projected) + 6, gy - 18);
+    g.closePath(); g.fill();
+    g.font = '11px "PingFang SC",sans-serif'; g.textAlign = 'center';
+    g.fillStyle = Math.abs(projected) <= 1.85 ? '#2c6e45' : '#b23a2c';
+    g.fillText(projected.toFixed(2), px(projected), gy - 23);
+
+    document.getElementById('hCom').textContent = (projected >= 0 ? '+' : '') + projected.toFixed(2);
+    document.getElementById('hStep').textContent = len + 1;
+    document.getElementById('hDone').textContent = len;
+  }
+
+  document.getElementById('left').addEventListener('click', function () {
+    if (over) return; cur.x = clampX(cur.x - STEP); paint();
+  });
+  document.getElementById('right').addEventListener('click', function () {
+    if (over) return; cur.x = clampX(cur.x + STEP); paint();
+  });
+
+  document.getElementById('drop').addEventListener('click', function () {
+    if (over) return;
+    var len = stones.length, ok = true, why = '';
+    if (len === 0) {
+      if (Math.abs(cur.x) + cur.w / 2 > 2.3) { ok = false; why = '第一块石头没坐稳底座。'; }
+    } else {
+      var under = stones[len - 1];
+      var overlap = (cur.w + under.w) / 2 - Math.abs(cur.x - under.x);
+      if (overlap < 0.35) { ok = false; why = '和下面那块几乎没有重叠，石头滑下去了。'; }
+    }
+    var com = massCom(stones.concat([cur]));
+    if (ok && Math.abs(com) > 1.85) { ok = false; why = '整摞重心偏出了安全区（' + com.toFixed(2) + '）。'; }
+    if (!ok) {
+      over = true;
+      say(why + ' 点「重新叠」再来。', '');
+      paint();
+      return;
+    }
+    stones.push(cur);
+    if (stones.length >= TARGET) {
+      over = true; won = true;
+      say('六块全叠稳了，最上面那块连晃都没晃一下。', 'ok');
+      paint();
+      finish();
+      return;
+    }
+    say('放稳了。下一块。', '');
+    spawn();
+    paint();
+  });
+
+  document.getElementById('reset').addEventListener('click', begin);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var v = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(v)) v = [];
+      if (v.indexOf(FRAG) < 0) { v.push(FRAG); localStorage.setItem(k, JSON.stringify(v)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    begin();
+  });
+
+  begin();
+})();
+</script>
+</body>
+</html>

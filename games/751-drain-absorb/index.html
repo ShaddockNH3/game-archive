@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="吸干溢出">
+<meta name="ga:tagline" content="点一个数，它就从比自己大的邻居身上各吸走 1 点；吸到 8 就当场涨破。">
+<meta name="ga:category" content="puzzle">
+<title>吸干溢出 · 档案 751</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1c1420;color:#f7e8f1;font-family:"Franklin Gothic Medium","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 78% 8%,rgba(255,120,160,.24),transparent 52%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#bb95ab;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#ab859b;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#ff9dbb}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#d0b0c1}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.chip{background:#35203a;border:1px solid #563561;border-radius:6px;padding:4px 11px;color:#e2c7d8}
+.chip b{color:#ff9dbb}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#2a1830;border:1px solid #48285a;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff3fa;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;transition:transform .1s;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tile:active{transform:scale(.92)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #48285a}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#35203a;border:1px solid #5e3a70;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#bb95ab}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ff9dbb}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#d0b0c1}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #7c4b8c;color:#ffd3e2}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #5e3a70;background:#462a58;color:#f7e8f1;text-decoration:none;cursor:pointer}
+.acts button{background:#ff9dbb;color:#3a1020;border-color:#ff9dbb}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.751 / DRAIN-ABSORB</div>
+<main>
+<h1>吸干溢出</h1>
+<p class="tip">点一个数字：它从上下左右每个「比自己大」的邻居身上各吸走 1，自己加上吸来的点数。一旦涨到 8 或以上，它当场爆掉并记 1 次溢出。被吸过的邻居会变弱，所以顺序很要紧。10 次点击内爆掉 5 个即通关。</p>
+<div class="hud">
+  <span class="chip">已爆 <b id="hBurst">0</b>/5</span>
+  <span class="chip">剩余点击 <b id="hTap">10</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 751 · 异常已确认</div>
+    <h2>爆掉六个，盘上的总数却比原来多了六点</h2>
+    <p>你吸走的每一点都记在账上，加起来刚好。多出来的那些不在盘里，也不在手里，像被谁提前收进了口袋。</p>
+    <span class="frag">FRAG-751 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#5d4a7a','#5a6fa8','#3f8f8a','#5a8f4f','#a38a3a','#b06a3a','#b04a6a','#a03a4a'];
+  var N=5, GOAL=5, TAPS=10;
+  var board, bursts, taps, ended;
+  var grid=document.getElementById('grid');
+  var hBurst=document.getElementById('hBurst');
+  var hTap=document.getElementById('hTap');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(1+irand(8));
+    bursts=0; taps=TAPS; ended=false;
+    msg.textContent='先找 7 和 8，它们最容易涨破。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TONE[Math.min(7,v-1)]+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hBurst.textContent=bursts;
+    hTap.textContent=taps;
+  }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function drain(i){
+    if(ended||taps<=0||board[i]<0) return;
+    var v=board[i], gain=0;
+    near(i).forEach(function(j){
+      if(board[j]>v){ board[j]--; gain++; }
+    });
+    taps--;
+    board[i]=v+gain;
+    if(board[i]>=8){
+      board[i]=-1; bursts++;
+      msg.textContent='吸来 '+gain+' 点后涨到 '+(v+gain)+'，直接爆掉！';
+    } else {
+      msg.textContent='吸来 '+gain+' 点，变成 '+board[i]+'，还差 '+(8-board[i])+' 点。';
+    }
+    paint();
+    if(bursts>=GOAL){ finish(); return; }
+    if(taps<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='点击用完，涨破的还不够六个';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-751')===-1){ arr.push('FRAG-751'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) drain(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='爆掉六个，盘上的总数却比原来多了六点';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

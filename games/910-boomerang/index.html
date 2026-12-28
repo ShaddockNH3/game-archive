@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="回旋镖：绕一圈再回来">
+<meta name="ga:tagline" content="它每次都飞回你脚边，只是落点一次比一次靠后半步。">
+<meta name="ga:category" content="puzzle">
+<title>回旋镖：绕一圈再回来 · 档案 910</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f6e7c8;background-image:radial-gradient(#ecd6a8 1.5px,transparent 1.5px);background-size:24px 24px;color:#3a2a10;font-family:"Georgia","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#7a4a12;text-decoration:none;background:#fff8e8;border:1px solid #d6b06a;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#9a7436;font-family:ui-monospace,monospace;background:#fff8e8;border:1px solid #d6b06a;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.07em}
+.desc{font-size:12.5px;line-height:1.75;color:#6b5230;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#6b5230}
+.hud b{color:#b45309}
+.ground{background:#fff8e8;border:1px solid #d6b06a;border-radius:16px;padding:5px;box-shadow:0 8px 0 #e2c68f}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:11px;cursor:crosshair}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #b45309;background:#b45309;color:#fff8e8;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff8e8;color:#3a2a10;border:1px solid #d6b06a;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b5230;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#b45309;color:#fff8e8;padding:4px 10px;border-radius:14px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#7a4a12;border:1px solid #d6b06a;border-radius:16px;padding:8px 14px}
+.acts button{background:#b45309;color:#fff8e8;border-color:#b45309}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.910 / boomerang</span>
+<main>
+<h1>回旋镖：绕一圈再回来</h1>
+<p class="desc">在草地上按住拖动，决定回旋镖的出手方向（虚线是它会绕出的弧线）。松手扔出去，让它的弧线穿过三个圆环并飞回脚边。一共 3 次机会，三个环都穿中过关；每个环是它回来路上必须经过的位置。</p>
+<div class="hud"><span>穿环 <b id="rg">0</b> / 3</span><span>剩余机会 <b id="lf">3</b></span></div>
+<div class="ground"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="row"><button id="re">重新站好</button></div>
+<div class="msg" id="msg">按住草地拖动，让虚线弧穿过三个环。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 910 · 异常已确认</div>
+<h2>三个环都穿中了，回旋镖却多转了一圈</h2>
+<p>第三次它回到你脚边时，晚了整整半秒。你低头去捡，草地上并排躺着两只——都是你的，木头纹路一模一样，方向却正好相反。</p>
+<span class="frag">FRAG-910 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340;
+var rgEl=document.getElementById('rg'),lfEl=document.getElementById('lf'),msgEl=document.getElementById('msg');
+var TX=70,TY=232,RAD=110,RINGR=23,TRIES=3;
+var aim,rings,got,ball,throws,state,drag,dragStart,last,flightT0,flash,ringPulse;
+function reset(){
+  aim=-0.72;throws=TRIES;ball=null;state='aim';drag=null;flash=0;ringPulse=[0,0,0];
+  placeRings();got=[false,false,false];upd();
+  msgEl.textContent='按住草地拖动，让虚线弧穿过三个环。';
+}
+function upd(){rgEl.textContent=got.filter(Boolean).length;lfEl.textContent=throws;}
+function pathAt(d,u){
+  var dx=Math.cos(d),dy=Math.sin(d),px=-dy,py=dx;
+  var sx=Math.sin(u),c=1-Math.cos(u);
+  return {x:TX+dx*RAD*sx+px*RAD*c,y:TY+dy*RAD*sx+py*RAD*c};
+}
+function placeRings(){
+  for(var tries=0;tries<400;tries++){
+    var d=-0.95+Math.random()*0.5;
+    var us=[0.75,1.35,1.7];
+    var rs=[],ok=true;
+    for(var i=0;i<3;i++){
+      var p=pathAt(d,us[i]);
+      if(p.x<30||p.x>W-30||p.y<30||p.y>H-30){ok=false;break;}
+      rs.push(p);
+    }
+    if(ok){rings=rs;return;}
+  }
+  rings=[pathAt(-0.7,0.75),pathAt(-0.7,1.35),pathAt(-0.7,1.7)];
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setAim(p){
+  var d=Math.atan2(p.y-TY,p.x-TX);
+  if(p.x<TX+16)return;
+  aim=Math.max(-1.35,Math.min(-0.05,d));
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  drag=true;setAim(ptr(e));
+});
+cv.addEventListener('pointermove',function(e){
+  if(state!=='aim')return;e.preventDefault();
+  if(drag||e.pointerType==='mouse')setAim(ptr(e));
+});
+cv.addEventListener('pointerup',function(e){
+  if(state!=='aim'||!drag)return;drag=false;throwIt();
+});
+cv.addEventListener('pointercancel',function(){drag=false;});
+function throwIt(){
+  throws--;state='fly';flightT0=performance.now();
+  got=[false,false,false];ringPulse=[0,0,0];upd();
+  msgEl.textContent='';
+}
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-910')<0)a.push('FRAG-910');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.5);
+  for(var q=0;q<3;q++)if(ringPulse[q]>0)ringPulse[q]=Math.max(0,ringPulse[q]-dt*2);
+  var u=0;
+  if(state==='fly'){
+    var el=(now-flightT0)/1000/1.55;
+    u=Math.min(1,el)*Math.PI*2;
+    var p=pathAt(aim,u);
+    ball={x:p.x,y:p.y,a:u*3.5};
+    for(var i=0;i<3;i++){
+      if(!got[i]&&Math.hypot(p.x-rings[i].x,p.y-rings[i].y)<RINGR-3){got[i]=true;ringPulse[i]=1;upd();
+        try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=420+i*150;gn.gain.value=.07;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.2);o.stop(window._ac.currentTime+.22);}catch(e){}
+      }
+    }
+    if(el>=1){
+      var n=got.filter(Boolean).length;ball=null;
+      if(n>=3){msgEl.textContent='三个环全穿中，稳稳回到手里！';finish();}
+      else if(throws<=0){state='lose';msgEl.textContent='三次机会用完了，只穿中 '+n+' 个环。点「重新站好」再来。';}
+      else{state='aim';msgEl.textContent='穿中 '+n+' 个环，飞回来了。再调调角度，还剩 '+throws+' 次。';}
+    }
+  }
+  g.clearRect(0,0,W,H);
+  // lawn
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#cfe6b0');bg.addColorStop(1,'#a9cf86');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(80,130,60,.18)';g.lineWidth=1;
+  for(var y=0;y<H;y+=26){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  // flowers
+  for(var f=0;f<10;f++){var fx=(f*83+31)%W,fy=(f*57+17)%H;g.fillStyle=f%2?'rgba(255,255,255,.5)':'rgba(255,220,120,.6)';g.beginPath();g.arc(fx,fy,2,0,6.3);g.fill();}
+  // rings
+  for(var r=0;r<3;r++){
+    var rg=rings[r],done=got[r];
+    g.beginPath();g.arc(rg.x,rg.y,RINGR,done?0:0,6.3);
+    g.strokeStyle=done?'rgba(60,140,80,.3)':'#e07a2f';g.lineWidth=done?4:6;g.stroke();
+    if(!done){g.beginPath();g.arc(rg.x,rg.y,RINGR,0,6.3);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.setLineDash([4,6]);g.stroke();g.setLineDash([]);}
+    if(ringPulse[r]>0){g.beginPath();g.arc(rg.x,rg.y,RINGR+8+(1-ringPulse[r])*26,0,6.3);g.strokeStyle='rgba(60,160,90,'+ringPulse[r]+')';g.lineWidth=4;g.stroke();}
+    if(done){g.fillStyle='#3ca05a';g.beginPath();g.arc(rg.x,rg.y,8,0,6.3);g.fill();}
+  }
+  // preview loop
+  if(state==='aim'){
+    g.beginPath();
+    for(var s=0;s<=64;s++){var pp=pathAt(aim,s/64*Math.PI*2);if(s===0)g.moveTo(pp.x,pp.y);else g.lineTo(pp.x,pp.y);}
+    g.strokeStyle='rgba(120,70,20,.4)';g.lineWidth=2;g.setLineDash([5,7]);g.stroke();g.setLineDash([]);
+    // arrow head at u=0.35
+    var ah=pathAt(aim,0.35);
+    g.fillStyle='#7a4a12';g.beginPath();g.arc(ah.x,ah.y,4,0,6.3);g.fill();
+  }
+  // thrower feet
+  g.fillStyle='rgba(60,50,30,.25)';g.beginPath();g.ellipse(TX,TY+14,22,8,0,0,6.3);g.fill();
+  g.fillStyle='#5b3a1a';g.beginPath();g.ellipse(TX-9,TY+6,8,14,0.2,0,6.3);g.fill();g.beginPath();g.ellipse(TX+9,TY+6,8,14,-0.2,0,6.3);g.fill();
+  g.fillStyle='#7a5230';g.beginPath();g.ellipse(TX,TY+12,17,5,0,0,6.3);g.fill();
+  // boomerang
+  function drawBoom(x,y,rot,sc){
+    g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);
+    g.beginPath();g.moveTo(-20,10);g.quadraticCurveTo(-14,-14,10,-16);g.quadraticCurveTo(2,-2,20,-10);g.quadraticCurveTo(16,10,4,6);g.quadraticCurveTo(-2,-4,-12,14);g.closePath();
+    var bg2=g.createLinearGradient(-20,-16,20,14);bg2.addColorStop(0,'#ffd166');bg2.addColorStop(.5,'#e07a2f');bg2.addColorStop(1,'#a1441a');
+    g.fillStyle=bg2;g.fill();g.strokeStyle='#5b2a0a';g.lineWidth=2;g.stroke();
+    g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(-8,-8,3,0,6.3);g.fill();
+    g.restore();
+  }
+  if(ball){drawBoom(ball.x,ball.y,ball.a,1);}
+  else if(state==='aim'){drawBoom(TX,TY-16,aim-0.4,0.9);}
+  // aim text
+  g.fillStyle='#3a2a10';g.font='bold 11px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('出手方向 '+(state==='aim'?Math.round(-aim*180/Math.PI)+'°':'--'),10,20);
+  // lose flash
+  if(flash>0){g.fillStyle='rgba(200,60,30,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

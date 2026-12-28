@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最短路线 · 档案 497</title>
+<meta name="ga:title" content="最短路线">
+<meta name="ga:tagline" content="地图上每个岔口都多走一步，它只肯给你最短的那一串步数">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0b1220;color:#deebff;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#84a0cb;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#44597c;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.14em;color:#7fd0ff}
+.sub{font-size:12.5px;color:#93aaca;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#7fd0ff;margin:0 0 10px}
+.hud b{color:#ffd166}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;width:min(100%,362px);margin:0 auto;background:#152238;padding:4px;border-radius:8px}
+.c{aspect-ratio:1;background:#0c1626;border-radius:1px;cursor:pointer}
+.c.open{background:#1f3454}
+.c.trail{background:#2f5f96}
+.c.head{background:#7fd0ff;box-shadow:0 0 8px #7fd0ff}
+.c.exit{background:#2a5a3f;box-shadow:inset 0 0 0 2px #8be3b0}
+.c.exit.trail{background:#3f8a5c}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:40px;border-radius:20px;border:1px solid #2f4a72;background:#152238;color:#cfe2ff;font-size:13px;cursor:pointer}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8aa2c2}
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#111d33;border:1px solid #2f4a72;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fd0ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a5b9d6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1d3050;color:#deebff}
+.acts button{background:#7fd0ff;color:#081626;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.497 / shortest-path</span>
+<h1>最短路线</h1>
+<p class="sub">整张地图都摊开给你看。点相邻的深蓝通道格一步步走，从左上角走到绿色出口；你只有「最优步数」这么多次机会，多走一步没到出口就算失败。「撤销」可以退回上一格。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools">
+  <button type="button" id="undo">撤销一步</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 497 · 异常已确认</div>
+    <h2>你走的是最短的，地图上却多出两条一样短的路</h2>
+    <p>再仔细看，它们用的是同一串格子，只是顺序被谁提前排好了。你照着走，正好一步不差。</p>
+    <span class="frag">FRAG-497 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=11,KEY='gameArchiveFrag',FRAG='FRAG-497';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var open=[],opt=0,trail=[],steps=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function bfs(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[1*N+1]=0;var q=[1*N+1],head=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]||d[nr*N+nc]>=0)continue;
+        d[nr*N+nc]=d[s]+1;q.push(nr*N+nc);
+      }
+    }
+    return d[(N-2)*N+(N-2)];
+  }
+  function build(){
+    var r,c,i,opt2,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt2=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt2.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt2.length){stack.pop();continue;}
+      d=opt2[rnd(opt2.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    opt=bfs();trail=[1*N+1];steps=0;ended=false;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c';
+      if(open[Math.floor(i/N)][i%N]){
+        cls+=' open';
+        if(i===(N-2)*N+(N-2))cls+=' exit';
+        if(trail.indexOf(i)>=0)cls+=' trail';
+        if(i===trail[trail.length-1])cls+=' head';
+      }
+      h+='<div class="'+cls+'" data-i="'+i+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').innerHTML='已走 <b>'+steps+'</b> / 最优 <b>'+opt+'</b> 步';
+  }
+  function clickCell(i){
+    if(ended)return;
+    if(!open[Math.floor(i/N)][i%N]){say('那是墙，不是通道。');return;}
+    var last=trail[trail.length-1],lr=Math.floor(last/N),lc=last%N,nr=Math.floor(i/N),nc=i%N;
+    if(Math.abs(lr-nr)+Math.abs(lc-nc)!==1){say('只能走到上下左右相邻的通道格。');return;}
+    if(i===last)return;
+    trail.push(i);steps++;
+    if(i===(N-2)*N+(N-2)){
+      if(steps===opt){ended=true;paint();say('一步不多，到了。');finish();}
+      else{ended=true;paint();say('到了出口，但用了 '+steps+' 步，比最优多。点「再来一次」重来。');}
+      return;
+    }
+    paint();
+    if(steps>=opt){ended=true;say('最优步数用完了，你还没到出口。点「再来一次」重来。');return;}
+    say('已走 '+steps+' 步，还剩 '+(opt-steps)+' 步。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)clickCell(+el.getAttribute('data-i'));
+  });
+  document.getElementById('undo').addEventListener('click',function(){
+    if(ended)return;
+    if(trail.length>1){trail.pop();steps--;paint();say('退回一格。');}
+  });
+  build();paint();
+  say('别急着点：先在图上找出整条最短的路，再一口气走完。');
+})();
+</script>
+</body>
+</html>

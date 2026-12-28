@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="水珠：斜着托盘走直线">
+<meta name="ga:tagline" content="水珠总往低处走，可这块托盘的低处，每次都换一个方向。">
+<meta name="ga:category" content="puzzle">
+<title>水珠：斜着托盘走直线 · 档案 902</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e3f2f7;background-image:radial-gradient(#c7e2ec 1.5px,transparent 1.5px);background-size:20px 20px;color:#153a4a;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#155e75;text-decoration:none;background:#f5fbfd;border:1px solid #9bc9d8;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4a7f91;font-family:ui-monospace,monospace;background:#f5fbfd;border:1px solid #9bc9d8;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.04em;color:#0e4f63}
+.desc{font-size:12.5px;line-height:1.7;color:#35677a;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#35677a}
+.hud b{color:#0e7490}
+.tray{background:#f5fbfd;border:1px solid #9bc9d8;border-radius:16px;padding:5px;box-shadow:0 8px 0 #b7d9e4}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:11px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #0e7490;background:#0e7490;color:#f5fbfd;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f5fbfd;color:#153a4a;border:1px solid #9bc9d8;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#0e7490;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#35677a;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#0e7490;color:#f5fbfd;padding:4px 10px;border-radius:14px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#155e75;border:1px solid #9bc9d8;border-radius:16px;padding:8px 14px}
+.acts button{background:#0e7490;color:#f5fbfd;border-color:#0e7490}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.902 / tilt-tray-drop</span>
+<main>
+<h1>水珠：斜着托盘走直线</h1>
+<p class="desc">按住盘子任意位置拖动，盘面就朝你按的方向倾斜，水珠会顺着坡滚下去。把水珠引到右下角的排水槽里，别让它碰到墨点（碰到就吸脏重来）。一共 3 滴，40 秒内送完过关。</p>
+<div class="hud"><span>已送入 <b id="dn">0</b> / 3</span><span>余时 <b id="tm">40</b>s</span></div>
+<div class="tray"><canvas id="cv" width="340" height="360"></canvas></div>
+<div class="row"><button id="re">重新滴水</button></div>
+<div class="msg" id="msg">按住并拖动，让盘子朝水珠要去的方向倾斜。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 902 · 异常已确认</div>
+<h2>三滴水都进了槽，槽里却浮着一颗墨珠</h2>
+<p>你滴下去的都是清水。排水槽只连着下水道，可那颗墨珠正沿着槽边慢慢往上爬，朝盘子里还没滴下的水珠爬去。</p>
+<span class="frag">FRAG-902 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=360;
+var dnEl=document.getElementById('dn'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var NEED=3,TIME=40,R=11;
+var PAD={x:0,y:0,w:312,h:318};
+var drain={x:292,y:318,r:22};
+var drop,blots,delivered,left,state,started,tiltX,tiltY,ptrDown,startT,last;
+function reset(){
+  PAD.x=(W-PAD.w)/2;PAD.y=14;
+  drop={x:70,y:80,vx:0,vy:0};delivered=0;left=TIME;state='play';started=false;tiltX=0;tiltY=0;ptrDown=false;
+  blots=[];
+  var tries=0;
+  while(blots.length<5&&tries<200){
+    tries++;
+    var b={x:PAD.x+40+Math.random()*(PAD.w-110),y:PAD.y+50+Math.random()*(PAD.h-130),r:15+Math.random()*6};
+    if(Math.hypot(b.x-70,b.y-80)<62)continue;
+    if(Math.hypot(b.x-drain.x,b.y-drain.y)<64)continue;
+    var ok=true;for(var i=0;i<blots.length;i++)if(Math.hypot(blots[i].x-b.x,blots[i].y-b.y)<56)ok=false;
+    if(ok)blots.push(b);
+  }
+  msgEl.textContent='按住并拖动，让盘子朝水珠要去的方向倾斜。';upd();
+}
+function upd(){dnEl.textContent=delivered;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  ptrDown=true;started=true;setTilt(ptr(e));
+});
+cv.addEventListener('pointermove',function(e){
+  if(!ptrDown||state!=='play')return;e.preventDefault();setTilt(ptr(e));
+});
+function setTilt(p){
+  var cx=PAD.x+PAD.w/2,cy=PAD.y+PAD.h/2;
+  tiltX=Math.max(-1,Math.min(1,(p.x-cx)/140));
+  tiltY=Math.max(-1,Math.min(1,(p.y-cy)/140));
+}
+function rel(){ptrDown=false;tiltX=0;tiltY=0;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-902')<0)a.push('FRAG-902');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function newDrop(){
+  drop={x:PAD.x+56+Math.random()*70,y:PAD.y+60+Math.random()*90,vx:0,vy:0};
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只送进 '+delivered+' 滴。点「重新滴水」再来。';}}
+    if(drop){
+      var inPad=drop.x>PAD.x+R&&drop.x<PAD.x+PAD.w-R&&drop.y>PAD.y+R&&drop.y<PAD.y+PAD.h-R;
+      var fx=tiltX*300,fy=tiltY*300;
+      drop.vx+=fx*dt;drop.vy+=fy*dt;
+      var fr=inPad?Math.pow(.965,dt*60):Math.pow(.9,dt*60);
+      drop.vx*=fr;drop.vy*=fr;
+      drop.x+=drop.vx*dt;drop.y+=drop.vy*dt;
+      // walls: rim
+      var L=PAD.x+R,Rt=PAD.x+PAD.w-R,T=PAD.y+R,B=PAD.y+PAD.h-R;
+      if(drop.x<L){drop.x=L;drop.vx=Math.abs(drop.vx)*.35;}
+      if(drop.x>Rt){
+        // near drain opening -> enter
+        if(drop.y>B-52&&tiltY>0.05||(Math.hypot(drop.x-drain.x,drop.y-drain.y)<drain.r&&tiltX>0.35)){}
+        drop.x=Rt;drop.vx=-Math.abs(drop.vx)*.35;
+      }
+      if(drop.y<T){drop.y=T;drop.vy=Math.abs(drop.vy)*.35;}
+      if(drop.y>B){
+        var nearDrain=Math.abs(drop.x-(PAD.x+PAD.w-34))<44;
+        if(nearDrain&&tiltX>0.25&&tiltY>0.1){drop.x+=(drain.x-drop.x)*Math.min(1,dt*6);drop.y+=(drain.y-drop.y)*Math.min(1,dt*6);
+          if(Math.hypot(drop.x-drain.x,drop.y-drain.y)<10){delivered++;upd();if(delivered>=NEED){msgEl.textContent='三滴水全部送入水槽！';drop=null;finish();}else{msgEl.textContent='一滴入槽！下一滴。';newDrop();}}
+        }else{drop.y=B;drop.vy=-Math.abs(drop.vy)*.35;}
+      }
+      // blots
+      for(var i=0;i<blots.length;i++){
+        var b=blots[i];
+        if(Math.hypot(drop.x-b.x,drop.y-b.y)<b.r+R-3){
+          msgEl.textContent='水珠碰到了墨点，吸脏了。重来这一滴。';
+          newDrop();break;
+        }
+      }
+    }
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#e3f2f7';g.fillRect(0,0,W,H);
+  // tray plate
+  g.save();
+  g.beginPath();g.rect(PAD.x,PAD.y,PAD.w,PAD.h);
+  var pg=g.createLinearGradient(PAD.x,PAD.y,PAD.x+PAD.w,PAD.y+PAD.h);pg.addColorStop(0,'#f7fcfd');pg.addColorStop(1,'#d5e9f0');
+  g.fillStyle=pg;g.fill();
+  g.strokeStyle='#7fb3c4';g.lineWidth=4;g.stroke();
+  g.clip();
+  // tilt sheen
+  g.fillStyle='rgba(120,190,220,.18)';
+  g.beginPath();g.moveTo(PAD.x+tiltX*40,PAD.y);g.lineTo(PAD.x+PAD.w,PAD.y+tiltY*40);g.lineTo(PAD.x+PAD.w,PAD.y);g.closePath();g.fill();
+  // blots
+  for(var k=0;k<blots.length;k++){
+    var bl=blots[k];
+    g.beginPath();g.ellipse(bl.x,bl.y,bl.r,bl.r*0.86,0.4,0,6.3);g.fillStyle='#2a2f4a';g.fill();
+    g.beginPath();g.ellipse(bl.x-bl.r*0.3,bl.y-bl.r*0.3,bl.r*0.28,bl.r*0.18,0.4,0,6.3);g.fillStyle='rgba(120,150,220,.5)';g.fill();
+  }
+  // drain
+  g.beginPath();g.arc(drain.x,drain.y,drain.r,0,6.3);
+  g.fillStyle='#0e7490';g.fill();g.strokeStyle='#084c61';g.lineWidth=3;g.stroke();
+  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.5;
+  for(var r=6;r<20;r+=6){g.beginPath();g.arc(drain.x,drain.y,r,0.3,5.5);g.stroke();}
+  g.restore();
+  // drain label
+  g.fillStyle='#0e7490';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';g.fillText('排水槽',drain.x,drain.y+36);
+  // arrow hints
+  if(drop&&state==='play'){
+    var tx=drain.x,ty=drain.y,dx=tx-drop.x,dy=ty-drop.y,d=Math.hypot(dx,dy);
+    // water drop
+    g.save();g.translate(drop.x,drop.y);
+    g.beginPath();g.moveTo(0,-R*1.5);g.quadraticCurveTo(R*1.15,0,0,R);g.quadraticCurveTo(-R*1.15,0,0,-R*1.5);g.closePath();
+    var dg=g.createRadialGradient(-3,-3,1,0,0,R+4);dg.addColorStop(0,'#ffffff');dg.addColorStop(.45,'#7fd4f0');dg.addColorStop(1,'#0e7490');
+    g.fillStyle=dg;g.fill();g.strokeStyle='#0b5d75';g.lineWidth=1.5;g.stroke();
+    g.beginPath();g.ellipse(-3,-1,2.4,3.6,0.3,0,6.3);g.fillStyle='rgba(255,255,255,.8)';g.fill();
+    g.restore();
+  }
+  // tilt indicator
+  if(ptrDown){
+    g.save();g.translate(W/2,H-18);
+    g.strokeStyle='rgba(14,116,144,.35)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,20,0,6.3);g.stroke();
+    g.fillStyle='#0e7490';g.beginPath();g.arc(tiltX*18,tiltY*10,6,0,6.3);g.fill();
+    g.restore();
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

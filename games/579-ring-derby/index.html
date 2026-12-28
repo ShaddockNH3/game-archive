@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="环形赛马">
+<meta name="ga:tagline" content="四匹马绕着小圈跑两圈，赔率写在牌子上；你只有二十枚筹码和三场机会。">
+<meta name="ga:category" content="ad">
+<title>环形赛马 · 档案 579</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#12200f;color:#f2f4e4;font-family:"Georgia","Songti SC","PingFang SC",serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#6f8a5f}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.18em}
+.lead{font-size:13px;line-height:1.75;color:#a9bf97;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#1b2e17;border:1px solid #33502b;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:10px}
+.horses{display:grid;gap:8px;margin-bottom:10px}
+.horse{display:grid;grid-template-columns:74px 1fr 54px;gap:8px;align-items:center;background:#1a2a16;border:2px solid #2f4a28;border-radius:10px;padding:8px 10px;cursor:pointer;color:#f2f4e4;font:inherit;text-align:left}
+.horse.sel{border-color:#ffd166;background:#2c3a1a}
+.horse.off{opacity:.5;cursor:default}
+.horse .hn{font-size:15px;letter-spacing:.06em}
+.horse .hn small{display:block;font-size:10px;color:#8fa680;font-family:ui-monospace,monospace;margin-top:2px}
+.track{height:12px;border-radius:6px;background:#243a1e;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#3f7a3a,#8fd17a);transition:width .12s linear}
+.horse .odd{font-family:ui-monospace,monospace;font-size:15px;color:#ffe08a;text-align:right}
+.betrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px;color:#a9bf97}
+.betrow button{font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;border:1px solid #33502b;background:#1b2e17;color:#e9f0dc;cursor:pointer}
+.betrow button.on{background:#c98a2b;border-color:#e8ad50;color:#1a1206}
+.racebtn{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:9px;border:1px solid #a07a2c;background:#d9a52f;color:#1a1206;font-weight:700;cursor:pointer}
+.racebtn:disabled{opacity:.35;cursor:default}
+#log{font-size:12px;line-height:1.9;color:#9db58c;font-family:ui-monospace,monospace;margin-top:10px;min-height:50px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1a2a16;border:1px solid #33502b;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a9bf97;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #33502b;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #33502b;background:#213a1c;color:#f2f4e4;text-decoration:none;cursor:pointer}
+.acts button{background:#d9a52f;border-color:#f0bf4a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.579 / RING-DERBY</span></div>
+  <h1>环形赛马</h1>
+  <p class="lead">四匹马绕环形跑道跑两圈（48 步），每步前进速度略有随机。你有 <b>20 枚筹码</b>，共 <b>3 场</b>：每场选一匹马、押一份注，猜中头马按赔率赔付。三场跑完，筹码达到 <b>24 枚</b>以上即胜；筹码不足 2 枚则提前出局。</p>
+  <div class="hud"><span id="hCoins">筹码 20</span><span id="hRace">第 1 / 3 场</span><span id="hStake">注 2</span></div>
+  <div id="status">选一匹马，再选注码，然后鸣枪</div>
+  <div class="horses" id="horses"></div>
+  <div class="betrow"><span>注码</span><button type="button" data-s="2" class="on">2</button><button type="button" data-s="5">5</button><button type="button" data-s="10">10</button></div>
+  <button type="button" id="go" class="racebtn">鸣 枪 开 跑</button>
+  <div id="log"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 579 · 异常已确认</div>
+    <h2 id="ovTitle">三场跑完，赛马归档</h2>
+    <p id="ovText">环形跑道上的尘土落定，筹码数刚好够格。</p>
+    <span class="frag">FRAG-579 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var HORSES=[
+    {n:'青鬃',sp:0.98,odd:2.0,tip:'近三场：2 - 1 - 1'},
+    {n:'赤电',sp:0.9,odd:2.8,tip:'近三场：1 - 3 - 2'},
+    {n:'夜露',sp:0.84,odd:3.6,tip:'近三场：3 - 2 - 4'},
+    {n:'跛风',sp:0.76,odd:5.0,tip:'近三场：4 - 4 - 3'}
+  ];
+  var LEN=48;
+  var coins,race,pick,stake,over,busy,pos,animTimer,nextPos;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    coins=20;race=0;pick=0;stake=2;over=false;busy=false;pos=[0,0,0,0];
+    $('overlay').classList.remove('on');$('log').textContent='';
+    $('status').textContent='选一匹马，再选注码，然后鸣枪';
+    render();
+  }
+  function render(){
+    $('hCoins').textContent='筹码 '+coins;
+    $('hRace').textContent='第 '+(race+1)+' / 3 场';
+    $('hStake').textContent='注 '+stake;
+    var h=$('horses');h.innerHTML='';
+    for(var i=0;i<4;i++){
+      (function(k){
+        var ho=HORSES[k];
+        var b=document.createElement('button');b.type='button';
+        b.className='horse'+(k===pick?' sel':'')+(over||busy?' off':'');
+        b.disabled=over||busy;
+        b.innerHTML='<div class="hn">'+ho.n+'<small>'+ho.tip+'</small></div><div class="track"><i style="width:'+Math.min(100,Math.round(pos[k]/LEN*100))+'%"></i></div><div class="odd">×'+ho.odd.toFixed(1)+'</div>';
+        b.onclick=function(){if(over||busy)return;pick=k;render()};
+        h.appendChild(b);
+      })(i);
+    }
+    var sb=document.querySelectorAll('.betrow button');
+    for(var j=0;j<sb.length;j++){
+      sb[j].className=(+sb[j].getAttribute('data-s')===stake)?'on':'';
+      sb[j].disabled=over||busy;
+      sb[j].onclick=(function(bb){return function(){if(over||busy)return;stake=+bb.getAttribute('data-s');render()}})(sb[j]);
+    }
+    $('go').disabled=over||busy||coins<stake;
+  }
+  function simulate(){
+    var p=[0,0,0,0],frames=[];
+    var last=-1;
+    while(true){
+      for(var i=0;i<4;i++)p[i]+=HORSES[i].sp+Math.random()*1.15;
+      frames.push(p.slice());
+      var lead=-1;
+      for(i=0;i<4;i++)if(p[i]>=LEN){if(lead<0||p[i]>p[lead])lead=i}
+      if(lead>=0){last=lead;frames.push(p.slice());break}
+    }
+    return {frames:frames,winner:last};
+  }
+  function go(){
+    if(over||busy)return;
+    if(coins<stake){$('status').textContent='筹码不够押这个注码了。';return}
+    busy=true;coins-=stake;
+    $('status').textContent='马匹出闸……';
+    render();
+    var sim=simulate();
+    var f=0;
+    if(animTimer)clearInterval(animTimer);
+    animTimer=setInterval(function(){
+      if(f>=sim.frames.length){
+        clearInterval(animTimer);animTimer=null;
+        pos=sim.frames[sim.frames.length-1].slice(0,4);
+        finishRace(sim);
+        return;
+      }
+      pos=sim.frames[f].slice(0,4);f++;
+      render();
+    },110);
+  }
+  function finishRace(sim){
+    var w=sim.winner,payout=0;
+    if(pick===w)payout=Math.round(stake*HORSES[w].odd);
+    coins+=payout;
+    var msg='第 '+(race+1)+' 场：'+HORSES[w].n+' 夺魁（×'+HORSES[w].odd.toFixed(1)+'），你押 '+HORSES[pick].n+(payout>0?'，收回 '+payout+' 枚。':'，押空了。');
+    $('log').innerHTML=(msg+'<br>'+$('log').innerHTML).slice(0,900);
+    $('status').textContent=msg;
+    race++;busy=false;
+    pos=[0,0,0,0];render();
+    if(race>=3)return settle();
+    if(coins<2){over=true;return settle()}
+  }
+  function settle(){
+    over=true;busy=false;
+    if(animTimer){clearInterval(animTimer);animTimer=null}
+    render();
+    var win=coins>=24;
+    $('ovTitle').textContent=win?'三场跑完，赛马归档':'筹码见底，赛马散场';
+    $('ovText').textContent='三场之后你手里有 '+coins+' 枚筹码（目标 24 枚）。'+(win?'你押中的那两场，赔率刚好把输掉的一场补了回来。':'环形跑道上冷门没有出现，你的筹码被赔率一点点吃了回去。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-579')===-1)arr.push('FRAG-579');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('go').onclick=go;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

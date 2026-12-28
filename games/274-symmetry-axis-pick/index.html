@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对称轴在哪 · 档案 274</title>
+<meta name="ga:title" content="对称轴在哪">
+<meta name="ga:tagline" content="一个图案只肯沿一条线照镜子，其余三条线它都装作没看见。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#fbf4fb;color:#2e1f34;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 85% 10%,#f3ddf3 0,transparent 44%),radial-gradient(circle at 8% 90%,#dfe6fb 0,transparent 42%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#4a2b55;text-decoration:none;font-size:12px;
+  background:#fff;border:1px solid #e3c7e8;border-radius:20px;padding:5px 11px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.06em;color:#9b7fa6;
+  border:1px solid #e3c7e8;border-radius:20px;padding:5px 8px;background:#fff;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:8px 0 6px;letter-spacing:.1em;color:#3a2242;font-weight:800}
+h1 em{font-style:normal;color:#c04fa8}
+.rule{font-size:13px;line-height:1.85;color:#5c4566;margin:0 0 10px;text-align:left}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#fff;border:1px solid #e3c7e8;color:#7a5f88;font-variant-numeric:tabular-nums}
+.hud b{color:#c04fa8}
+.boardbox{position:relative;width:min(100%,300px);margin:0 auto;background:#fff;border:1px solid #e3c7e8;border-radius:16px;padding:12px;box-shadow:0 14px 30px rgba(120,60,140,.14)}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;aspect-ratio:1}
+#grid i{aspect-ratio:1;border-radius:5px;background:#f6eef8;border:1px solid #ecd9f0}
+#grid i.f{background:#8b3f96;border-color:#6f2d79;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.axisline{position:absolute;background:#c04fa8;opacity:0;pointer-events:none;border-radius:2px;transition:opacity .25s}
+.axisline.v{left:50%;top:6px;bottom:6px;width:3px;margin-left:-1.5px}
+.axisline.h{top:50%;left:6px;right:6px;height:3px;margin-top:-1.5px}
+.axisline.d1{left:50%;top:50%;width:130%;height:3px;transform:translate(-50%,-50%) rotate(45deg);margin:0}
+.axisline.d2{left:50%;top:50%;width:130%;height:3px;transform:translate(-50%,-50%) rotate(-45deg)}
+.axisline.on{opacity:.9}
+.axislabel{font-size:12px;color:#c04fa8;margin-top:10px;min-height:18px}
+.axes{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;max-width:340px;margin:14px auto 0}
+.axe{font:inherit;font-size:13.5px;padding:11px 8px;border-radius:10px;border:2px solid #e3c7e8;background:#fff;color:#4a2b55;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.axe:hover{border-color:#c04fa8}
+.axe i{font-style:normal;font-size:16px;color:#c04fa8}
+.axe.right{background:#1f8a5a;border-color:#1f8a5a;color:#fff}
+.axe.right i{color:#fff}
+.axe.wrong{background:#b03a2a;border-color:#b03a2a;color:#fff;animation:no .24s linear}
+.axe.wrong i{color:#fff}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;color:#c04fa8}
+.msg.ok{color:#1f8a5a}
+.msg.err{color:#b03a2a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 15px;border-radius:14px;border:1px solid #e3c7e8;background:#fff;color:#7a5f88;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;color:#2e1f34;border-radius:18px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #c04fa8;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#9b7fa6;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5c4566}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#3a2242;color:#fff;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:14px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2242;color:#fff;border:1px solid #3a2242}
+.acts button{background:transparent;color:#3a2242;border:1px solid #e3c7e8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.274 / SYMMETRY-AXIS-PICK</div>
+<main>
+  <h1>对称轴<em>在哪</em></h1>
+  <p class="rule">紫色格子拼出一个图案。它只沿一条线左右对称：可能是竖中线、横中线，也可能是两条对角线中的一条。从下面四个里选出那条轴。四张图案，选错三次，轴就藏起来了。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 张</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="boardbox">
+    <div id="grid"></div>
+    <div class="axisline v" id="line"></div>
+  </div>
+  <div class="axislabel" id="axislabel"></div>
+  <div class="axes" id="axes"></div>
+  <div class="msg" id="msg">沿着哪条线对折，两边能完全重合？</div>
+  <div class="row"><button class="plain" id="reset" type="button">换一张图案</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 274 · 异常已确认</div>
+    <h2>四张图案都折对了，可图案多出第五条对称轴</h2>
+    <p>你按格子一格一格对折，两半严丝合缝。可当你把纸斜着再折一次，图案还是重合的——那条轴不横不竖也不在角上，它穿过你的折痕，谁也没画过它。</p>
+    <span class="frag">FRAG-274 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-274';
+  var N = 5, ROUNDS = 4, MAXLIFE = 3;
+  var AXES = [
+    { key: 'v', label: '竖中线', icon: '┃', cls: 'v' },
+    { key: 'h', label: '横中线', icon: '━', cls: 'h' },
+    { key: 'd1', label: '主对角线', icon: '╲', cls: 'd1' },
+    { key: 'd2', label: '副对角线', icon: '╱', cls: 'd2' }
+  ];
+  var gridEl = document.getElementById('grid'), axesEl = document.getElementById('axes'), msgEl = document.getElementById('msg');
+  var lineEl = document.getElementById('line'), labelEl = document.getElementById('axislabel');
+  var round = 0, lives = MAXLIFE, ended = false, locked = false, grid = [], correctKey = '';
+  var order = [0, 1, 2, 3];
+
+  function ri(n) { return Math.floor(Math.random() * n); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function blank() { var g = []; for (var r = 0; r < N; r++) { g.push([]); for (var c = 0; c < N; c++) g[r].push(0); } return g; }
+  function copy(g) { return g.map(function (row) { return row.slice(); }); }
+
+  function mirrorCell(axis, r, c) {
+    if (axis === 'v') return [r, N - 1 - c];
+    if (axis === 'h') return [N - 1 - r, c];
+    if (axis === 'd1') return [c, r];
+    return [N - 1 - c, N - 1 - r];
+  }
+  function isSym(g, axis) {
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var m = mirrorCell(axis, r, c);
+      if (g[r][c] !== g[m[0]][m[1]]) return false;
+    }
+    return true;
+  }
+
+  function genPattern(axis) {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      var base = blank();
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) base[r][c] = Math.random() < 0.42 ? 1 : 0;
+      var g = copy(base);
+      for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+        var m = mirrorCell(axis, r2, c2);
+        var v = (base[r2][c2] || base[m[0]][m[1]]) ? 1 : 0;
+        g[r2][c2] = v; g[m[0]][m[1]] = v;
+      }
+      var count = 0;
+      g.forEach(function (row) { row.forEach(function (x) { count += x; }); });
+      if (count < 6 || count > 18) continue;
+      var syms = AXES.filter(function (a) { return isSym(g, a.key); });
+      if (syms.length !== 1 || syms[0].key !== axis) continue;
+      return g;
+    }
+    // 兜底：一个只关于竖轴对称的「T」形
+    var fb = blank();
+    [[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,2],[3,2],[4,2]].forEach(function (p) { fb[p[0]][p[1]] = 1; });
+    if (!isSym(fb, 'v') || AXES.filter(function (a) { return isSym(fb, a.key); }).length !== 1) {
+      // 更简单的只用竖轴对称：上下不同
+      fb = blank();
+      [[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,1],[2,3],[3,0],[3,1],[3,3],[3,4]].forEach(function (p) { fb[p[0]][p[1]] = 1; });
+    }
+    return fb;
+  }
+
+  function start() {
+    round = 0; lives = MAXLIFE; ended = false;
+    newRound();
+  }
+
+  function newRound() {
+    locked = false;
+    correctKey = AXES[ri(4)].key;
+    grid = genPattern(correctKey);
+    var keys = ['v', 'h', 'd1', 'd2'];
+    for (var i = keys.length - 1; i > 0; i--) { var j = ri(i + 1); var t = keys[i]; keys[i] = keys[j]; keys[j] = t; }
+    var html = '';
+    keys.forEach(function (k) {
+      var a = AXES.filter(function (x) { return x.key === k; })[0];
+      html += '<button type="button" class="axe" data-k="' + k + '"><i>' + a.icon + '</i>' + a.label + '</button>';
+    });
+    axesEl.innerHTML = html;
+    lineEl.className = 'axisline ' + AXES.filter(function (x) { return x.key === correctKey; })[0].cls;
+    labelEl.textContent = '';
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('沿着哪条线对折，两边能完全重合？', '');
+    paint();
+  }
+
+  function paint() {
+    var html = '';
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) html += '<i class="' + (grid[r][c] ? 'f' : '') + '"></i>';
+    gridEl.innerHTML = html;
+  }
+
+  axesEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.axe');
+    if (!btn || ended || locked) return;
+    var k = btn.getAttribute('data-k');
+    if (k === correctKey) {
+      locked = true;
+      btn.classList.add('right');
+      lineEl.classList.add('on');
+      var a = AXES.filter(function (x) { return x.key === k; })[0];
+      labelEl.textContent = '对称轴：' + a.label;
+      say('对，' + a.label + ' 就是它唯一的对称轴。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四张全对，每条轴都被你找出来了。', 'ok');
+          finish();
+        } else {
+          newRound();
+        }
+      }, 950);
+      return;
+    }
+    lives--;
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 480);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      var b = AXES.filter(function (x) { return x.key === correctKey; })[0];
+      lineEl.classList.add('on');
+      labelEl.textContent = '对称轴：' + b.label;
+      say('三次都选错了。这张图的对称轴是「' + b.label + '」。点「换一张图案」。', 'err');
+    } else {
+      say('不是这条。对折一下试试：折过去以后，每个紫格都得压着另一个紫格。还剩 ' + lives + ' 次。', 'err');
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(TAG) < 0) { arr.push(TAG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

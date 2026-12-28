@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盲按键盘 · 档案 436</title>
+<meta name="ga:title" content="盲按键盘">
+<meta name="ga:tagline" content="数字只在键帽上停留两秒，之后你得凭手指的记忆从一按到九。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(#2a2622,#191613 70%,#100e0c);color:#f1e8d8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#a89a86;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b7f6d}
+main{width:min(100%,360px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.2em;color:#ffc861}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#a89a86}
+.hud{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,Menlo,monospace;color:#a89a86;margin-bottom:10px}
+#hearts{color:#ff7a6b;letter-spacing:.2em;font-size:15px}
+.ask{min-height:24px;margin-bottom:8px;font-size:15px;color:#ffc861;letter-spacing:.04em}
+.ask b{font:700 24px/1 ui-monospace,Menlo,monospace;color:#fff3d6}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border-radius:18px;background:#15120f;border:1px solid #332b22;box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.key{aspect-ratio:1.35/1;border-radius:12px;border:1px solid #5a4b38;background:linear-gradient(#3c3327,#2a2319);color:#ffe6b0;font:700 30px/1 ui-monospace,Menlo,Consolas,monospace;cursor:pointer;padding:0;box-shadow:0 5px 0 #17130e;transition:transform .07s,box-shadow .07s,background .15s}
+.key:active{transform:translateY(3px);box-shadow:0 2px 0 #17130e}
+.key.hidden{color:#4d4234;font-size:20px}
+.key.locked{background:linear-gradient(#264a34,#1b3324);border-color:#4f9e6a;color:#9ff0bd;box-shadow:0 5px 0 #12241a;cursor:default}
+.key.bad{background:#5a2a24;border-color:#d9695a;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.say{min-height:20px;margin-top:12px;font-size:13px;color:#d9cdb8}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #4d4133;border-radius:12px;font-size:13px;line-height:1.7;color:#d9c7aa}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #4d4133;background:#2a2319;color:#ffc861;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#1d1915;border:1px solid #4d4133;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8b7f6d;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffc861;letter-spacing:.06em}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#a89a86}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #4d4133;color:#ffc861;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #4d4133;background:#2a2319;color:#f1e8d8;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffc861;color:#2a1c05;border-color:#ffc861}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.436 / BLIND-KEYPAD</div>
+<main>
+  <h1>盲按键盘</h1>
+  <p class="sub">九个键上各有一个数字，只显示 2.2 秒就会暗掉。之后从 1 开始，按顺序把它们一个个按出来。数字会重新打乱两轮，按错三次就结束。</p>
+  <div class="hud"><span id="stage">第 1 / 2 轮</span><span id="hearts">♥♥♥</span></div>
+  <div class="ask" id="ask">记住每个数字的位置</div>
+  <div class="pad" id="pad"></div>
+  <div class="say" id="say">别靠看，靠记。</div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 436 · 异常已确认</div>
+    <h2>键帽上的数字都回来了</h2>
+    <p>这套键盘是从一间锁了十年的机房里拆下来的。你按完 1 到 9 之后，十个键帽上同时浮现出同一个数字——第 10 个，没人知道它属于哪一格。</p>
+    <span class="frag">FRAG-436 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROUNDS=2, LIVES=3, SHOW=2200;
+  var pad=document.getElementById('pad'), ask=document.getElementById('ask'), say=document.getElementById('say'), stage=document.getElementById('stage'),
+      hearts=document.getElementById('hearts'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, lives=LIVES, layout=[], next=1, keys=[], phase='show', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-436')<0){ s.push('FRAG-436'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function drawHearts(){ hearts.textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(LIVES-Math.max(lives,0)); }
+  function buildPad(){
+    pad.innerHTML=''; keys=[];
+    for(var i=0;i<9;i++){
+      (function(i){
+        var b=document.createElement('button'); b.type='button'; b.className='key';
+        b.addEventListener('click',function(){ press(i); });
+        pad.appendChild(b); keys.push(b);
+      })(i);
+    }
+  }
+  function startRound(){
+    next=1; phase='show';
+    stage.textContent='第 '+(rnd+1)+' / '+ROUNDS+' 轮'; drawHearts();
+    layout=shuffle([1,2,3,4,5,6,7,8,9]);
+    keys.forEach(function(b,i){ b.className='key'; b.textContent=layout[i]; });
+    ask.textContent='记住每个数字的位置';
+    say.textContent='数字很快会暗下去。';
+    later(SHOW,function(){
+      keys.forEach(function(b){ b.className='key hidden'; b.textContent='·'; });
+      phase='play';
+      ask.innerHTML='下一个：<b>1</b>';
+      say.textContent='从 1 开始按，顺序别乱。';
+    });
+  }
+  function press(i){
+    if(phase!=='play'||over) return;
+    var b=keys[i];
+    if(b.classList.contains('locked')) return;
+    if(layout[i]===next){
+      b.className='key locked'; b.textContent=layout[i];
+      next++;
+      if(next>9){
+        phase='done'; rnd++;
+        ask.textContent='全部按对！'; say.textContent='九个键一个没差。';
+        later(900,function(){
+          if(rnd>=ROUNDS){ finish(); return; }
+          startRound();
+        });
+      }else{
+        ask.innerHTML='下一个：<b>'+next+'</b>';
+      }
+    }else{
+      lives--; drawHearts();
+      b.classList.add('bad');
+      var b2=b;
+      later(330,function(){ if(b2.classList.contains('hidden')) b2.classList.remove('bad'); });
+      say.textContent='按错了，'+next+' 还在别的键帽底下。';
+      if(lives<=0){ phase='done'; failTxt.textContent='三次按错，键盘彻底暗了。你停在第 '+(rnd+1)+' 轮。'; fail.classList.add('on'); }
+    }
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; lives=LIVES; next=1; phase='show';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    drawHearts(); buildPad(); startRound();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

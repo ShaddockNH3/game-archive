@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="夹心翻转">
+<meta name="ga:tagline" content="落下一颗白子，被它和另一颗白子夹住的黑子会整排翻成白色。">
+<meta name="ga:category" content="classic">
+<title>夹心翻转 · 档案 743</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#ece6d6;color:#1f1c15;font-family:"Georgia","Songti SC",serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7d7663;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8c8571;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#6b6350}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.box{background:#f8f3e5;border:1px solid #cfc6ae;border-radius:4px;padding:4px 11px}
+.box b{color:#8a5a12}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:9px;background:#c9b78e;border:1px solid #a8946a;border-radius:6px;box-shadow:inset 0 0 0 3px #e2d5b6}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;background:#e6dabb;border-radius:2px}
+.cell:hover{background:#efe4c8}
+.stone{width:78%;height:78%;border-radius:50%}
+.stone.b{background:radial-gradient(circle at 34% 30%,#55504a,#0d0c0a 72%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.stone.w{background:radial-gradient(circle at 34% 30%,#ffffff,#c9c4b6 78%);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.stone.fresh{animation:flip .32s ease-out}
+@keyframes flip{from{transform:rotateY(90deg) scale(.6)}to{transform:none}}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#8a5a12;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#f8f3e5;border:1px solid #c6bca3;border-radius:6px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8c8571;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#4a3b18}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#6b6350}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #b3a686;color:#7a5a20;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:4px;border:1px solid #c6bca3;background:#ece6d6;color:#1f1c15;text-decoration:none;cursor:pointer}
+.acts button{background:#2b2519;color:#f6f0e2;border-color:#2b2519}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.743 / SANDWICH-FLIP</div>
+<main>
+<h1>夹心翻转</h1>
+<p class="tip">棋盘上是黑子和几颗白子。点一个空格落下一颗白子（横竖斜八个方向都算）：凡是被新落的白子和另一端已有的白子夹在中间的黑子，会整排翻成白子。夹不到黑子的落点是废棋，不算数。8 次落子内翻白 14 颗黑子即通关。</p>
+<div class="hud">
+  <span class="box">已翻 <b id="hFlip">0</b>/14 颗</span>
+  <span class="box">剩余落子 <b id="hPut">8</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 743 · 异常已确认</div>
+    <h2>十四颗黑子翻白了，棋盘上却数出十九颗白子</h2>
+    <p>你落一子，翻一片，每步都记得。多出来的那五颗排成一条斜线，正好是某个人的手指刚才按过的地方。</p>
+    <span class="frag">FRAG-743 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6, GOAL=14, PUTS=8, DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  var board, flips, puts, ended, fresh;
+  var grid=document.getElementById('grid');
+  var hFlip=document.getElementById('hFlip');
+  var hPut=document.getElementById('hPut');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function freshBoard(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(Math.random()<0.62?1:0);
+    var whites=0;
+    for(var t=0;t<40 && whites<4;t++){
+      var p=irand(N*N);
+      if(board[p]===0){ board[p]=2; whites++; }
+    }
+    flips=0; puts=PUTS; ended=false; fresh={};
+    var found=false;
+    for(var k=0;k<N*N;k++) if(board[k]===0 && preview(k).length) found=true;
+    if(!found) freshBoard();
+  }
+  function preview(i){
+    var r=Math.floor(i/N), c=i%N, hits=[];
+    for(var d=0;d<DIRS.length;d++){
+      var rr=r+DIRS[d][0], cc=c+DIRS[d][1], run=[];
+      while(rr>=0&&rr<N&&cc>=0&&cc<N && board[rr*N+cc]===1){ run.push(rr*N+cc); rr+=DIRS[d][0]; cc+=DIRS[d][1]; }
+      if(run.length && rr>=0&&rr<N&&cc>=0&&cc<N && board[rr*N+cc]===2){
+        for(var k=0;k<run.length;k++) hits.push(run[k]);
+      }
+    }
+    return hits;
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v===0) h+='<div class="cell" data-i="'+i+'"></div>';
+      else h+='<div class="cell" data-i="'+i+'"><div class="stone '+(v===1?'b':'w')+(fresh[i]?' fresh':'')+'"></div></div>';
+    }
+    grid.innerHTML=h;
+    hFlip.textContent=flips;
+    hPut.textContent=puts;
+  }
+  function drop(i){
+    if(ended||board[i]!==0) return;
+    var hits=preview(i);
+    if(!hits.length){ msg.textContent='这里夹不到黑子，是废棋，重选一个空格。'; return; }
+    fresh={};
+    board[i]=2; fresh[i]=1;
+    for(var k=0;k<hits.length;k++){ board[hits[k]]=2; fresh[hits[k]]=1; }
+    flips+=hits.length; puts--;
+    msg.textContent='落子翻白了 '+hits.length+' 颗黑子。';
+    paint();
+    if(flips>=GOAL){ finish(); return; }
+    if(puts<=0){ fail('落子次数用完，翻白的还不够多。'); return; }
+    var any=false;
+    for(var t=0;t<N*N;t++) if(board[t]===0 && preview(t).length) any=true;
+    if(!any) fail('棋盘上再也没有能夹子的空位了。');
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-743')<0){ arr.push('FRAG-743'); localStorage.setItem(key,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) drop(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十四颗黑子翻白了，棋盘上却数出十九颗白子';
+    freshBoard();
+    paint();
+    msg.textContent='找一条夹着黑子的空位，落下白子。';
+  });
+  freshBoard();
+  paint();
+  msg.textContent='找一条夹着黑子的空位，落下白子。';
+})();
+</script>
+</body>
+</html>

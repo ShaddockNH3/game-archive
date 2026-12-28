@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滚球 · 档案 680</title>
+<meta name="ga:title" content="滚球">
+<meta name="ga:tagline" content="木板向下的坡很缓，洞却很多；你只能左右压板，让球自己决定是进洞还是过去。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#fff0dd;background:linear-gradient(180deg,#2a1a10,#160d08 60%,#0b0604);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#d19a62;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8a5c34;z-index:9}
+.wrap{width:min(100%,420px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.3em;color:#ffd9ae}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#bd9270}
+.tip b{color:#ffb066;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#ffcb8f;background:#1c110a;border:1px solid #3d2718;border-radius:4px}
+canvas{display:block;width:100%;height:auto;border:1px solid #3d2718;border-radius:6px;background:#0f0906}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:5px;font-family:inherit;font-weight:800;font-size:14px;color:#1c110a;background:linear-gradient(#ffcf8f,#d98a3a);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 66px;background:#24160d;color:#c99b6e;border:1px solid #3d2718;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1c110a;border:1px solid #3d2718;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#b07a45}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffd9ae}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#bd9270}
+.frag{display:inline-block;padding:7px 14px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#1c110a;background:#ffb066}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:5px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#ffcb8f;background:#24160d;border:1px solid #3d2718}
+.acts button{color:#1c110a;background:#ffb066;border-color:#ffb066}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.680 / ROLL-BALL-TILT</span>
+<main class="wrap">
+  <h1>滚球</h1>
+  <p class="tip">球会自己往下滚。<b>← →</b> 倾斜木板，让球躲开圆洞、别滚出板边。每 <b>50 米</b>有一个检查点（掉下去从最近的检查点重来）。滚到最下面的绿洞。</p>
+  <div class="hud"><span id="a">0 / 205 m</span><span id="b">过洞 0</span><span id="c">掉落 0</span></div>
+  <canvas id="cv" width="360" height="340"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">← 倾斜</button>
+    <button id="br" type="button">倾斜 →</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 680 · 异常已确认</div>
+    <h2>木板终点没有洞，只有你自己的洞</h2>
+    <p>你滚到最下面时，球已经变回人形站着。脚下的木板还在轻微倾斜，朝着你刚才滚来的方向，像在等你再滚一遍。</p>
+    <span class="frag">FRAG-680 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=360,H=340,BL=56,BR=304,WH=2120,GOAL=2060;
+  var holes=[
+    {x:120,y:230,r:22},{x:236,y:330,r:22},{x:150,y:520,r:24},{x:252,y:650,r:20},
+    {x:110,y:800,r:22},{x:210,y:960,r:24},{x:262,y:1120,r:22},{x:118,y:1310,r:22},
+    {x:206,y:1480,r:24},{x:250,y:1650,r:22},{x:130,y:1800,r:22},{x:222,y:1930,r:22}
+  ];
+  var movers=[{x:180,y:430,r:22,a:70,f:1.2},{x:180,y:1050,r:22,a:76,f:1.5},{x:180,y:1730,r:22,a:70,f:1.8}];
+  var P={x:180,y:26,vx:0,vy:0},over=false,cam=0,falls=0,passed=0,shk=0,fl=0,tilt=0,dodged=0;
+  var L=false,R=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function holeX(m,t){return m.x+m.a*Math.sin(t*m.f);}
+  function cpOf(y){return Math.min(2000,Math.floor(y/500)*500);}
+  function step(dt,t){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    P.vy+=52*dt;
+    if(P.vy>215)P.vy=215;
+    P.vx+=dir*520*dt;
+    P.vx*=Math.pow(.22,dt);
+    if(P.vx>150)P.vx=150;if(P.vx<-150)P.vx=-150;
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    tilt+=(dir*0.22-tilt)*Math.min(1,dt*8);
+    if(P.x<BL+9||P.x>BR-9){
+      falls++;shk=10;fl=.24;
+      var cy=cpOf(P.y);
+      P.x=180;P.y=cy+18;P.vx=0;P.vy=30;
+      return;
+    }
+    for(var i=0;i<holes.length;i++){
+      var h=holes[i],dx=P.x-h.x,dy=P.y-h.y;
+      if(dx*dx+dy*dy<(h.r-3)*(h.r-3)){
+        falls++;shk=11;fl=.24;dodged++;
+        var cy2=cpOf(P.y);
+        P.x=180;P.y=cy2+18;P.vx=0;P.vy=30;
+        return;
+      }
+    }
+    for(var m=0;m<movers.length;m++){
+      var mv=movers[m],mx=holeX(mv,t),dx2=P.x-mx,dy2=P.y-mv.y;
+      if(dx2*dx2+dy2*dy2<(mv.r-3)*(mv.r-3)){
+        falls++;shk=11;fl=.24;
+        var cy3=cpOf(P.y);
+        P.x=180;P.y=cy3+18;P.vx=0;P.vy=30;
+        return;
+      }
+    }
+    var cpi=Math.floor(P.y/500);
+    if(cpi>passed)passed=cpi;
+    if(P.y>=GOAL){over=true;finish();}
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WH-H,P.y-170));
+    cam+=(tc-cam)*.2;
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    gl.fillStyle='#0c0705';gl.fillRect(-10,-10,W+20,H+20);
+    gl.save();gl.translate(0,-cam);
+    // wood board
+    var bg=gl.createLinearGradient(BL,0,BR,0);
+    bg.addColorStop(0,'#5a3a1e');bg.addColorStop(.5,'#7a4f28');bg.addColorStop(1,'#55351b');
+    gl.fillStyle=bg;gl.fillRect(BL,0,BR-BL,WH);
+    // planks
+    gl.strokeStyle='rgba(30,16,6,.35)';gl.lineWidth=1.5;
+    for(var px=BL+30;px<BR;px+=32){gl.beginPath();gl.moveTo(px,0);gl.lineTo(px,WH);gl.stroke();}
+    gl.strokeStyle='rgba(255,210,150,.07)';
+    for(var gy=Math.floor(cam/70)*70;gy<cam+H+70;gy+=70){gl.beginPath();gl.moveTo(BL,gy);gl.lineTo(BR,gy+8);gl.stroke();}
+    // side rails
+    gl.fillStyle='#2a1708';gl.fillRect(BL-16,0,16,WH);gl.fillRect(BR,0,16,WH);
+    gl.fillStyle='#4a2c12';gl.fillRect(BL-4,0,4,WH);gl.fillRect(BR,0,4,WH);
+    // checkpoints
+    for(var c=1;c<=4;c++){
+      var cy=c*500;
+      if(cy<cam-10||cy>cam+H+10)continue;
+      gl.fillStyle='rgba(255,220,170,.16)';gl.fillRect(BL,cy,BR-BL,3);
+      gl.fillStyle='rgba(255,220,170,.55)';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='left';
+      gl.fillText('检查点 '+c+' · '+c*50+'m',BL+8,cy-6);
+    }
+    // holes
+    for(var i=0;i<holes.length;i++){
+      var h=holes[i];
+      if(h.y+40<cam||h.y-40>cam+H)continue;
+      gl.fillStyle='#3a2010';gl.beginPath();gl.arc(h.x,h.y,h.r+4,0,6.3);gl.fill();
+      gl.fillStyle='#080402';gl.beginPath();gl.arc(h.x,h.y,h.r,0,6.3);gl.fill();
+      gl.fillStyle='rgba(255,200,140,.12)';gl.beginPath();gl.arc(h.x-h.r*.3,h.y-h.r*.3,h.r*.4,0,6.3);gl.fill();
+    }
+    for(var m=0;m<movers.length;m++){
+      var mv=movers[m],mx=holeX(mv,t);
+      if(mv.y+40<cam||mv.y-40>cam+H)continue;
+      gl.fillStyle='#3a2010';gl.beginPath();gl.arc(mx,mv.y,mv.r+4,0,6.3);gl.fill();
+      gl.fillStyle='#080402';gl.beginPath();gl.arc(mx,mv.y,mv.r,0,6.3);gl.fill();
+      gl.strokeStyle='rgba(255,150,80,.4)';gl.lineWidth=1.4;
+      gl.beginPath();gl.moveTo(mv.x-mv.a,mv.y);gl.lineTo(mv.x+mv.a,mv.y);gl.stroke();
+    }
+    // goal cup
+    var gy2=GOAL;
+    if(gy2<cam+H+40){
+      gl.fillStyle='#2a6a3a';gl.beginPath();gl.arc(180,gy2,40,0,6.3);gl.fill();
+      gl.fillStyle='#0b2413';gl.beginPath();gl.arc(180,gy2,30,0,6.3);gl.fill();
+      gl.fillStyle='#8dffa8';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText('终点洞',180,gy2-46);
+    }
+    // ball shadow & ball
+    gl.fillStyle='rgba(0,0,0,.35)';gl.beginPath();gl.ellipse(P.x+5,P.y+5,9,6,0,0,6.3);gl.fill();
+    gl.fillStyle='#e8cba8';gl.beginPath();gl.arc(P.x,P.y,9.5,0,6.3);gl.fill();
+    gl.fillStyle='#fff0dc';gl.beginPath();gl.arc(P.x-3,P.y-3,3.4,0,6.3);gl.fill();
+    gl.strokeStyle='#8a5c34';gl.lineWidth=2;
+    gl.beginPath();gl.arc(P.x,P.y,7,0.6,2.4);gl.stroke();
+    gl.restore();
+    if(fl>0){gl.fillStyle='rgba(255,150,90,'+fl+')';gl.fillRect(0,0,W,H);}
+    // tilt indicator
+    gl.save();gl.translate(26,H-26);gl.rotate(tilt*2.4);
+    gl.fillStyle='rgba(255,200,140,.55)';gl.fillRect(-22,-3,44,6);gl.fillRect(-24,-6,6,12);gl.fillRect(18,-6,6,12);
+    gl.restore();
+    gl.restore();
+    ea.textContent=Math.round(Math.min(P.y,GOAL)/10)+' / 205 m';
+    eb.textContent='过洞 '+passed;
+    ec.textContent='掉落 '+falls;
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt,ts/1000);
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.5;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;falls=0;passed=0;shk=0;fl=0;tilt=0;L=false;R=false;P.x=180;P.y=26;P.vx=0;P.vy=0;cam=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-680')<0){a.push('FRAG-680');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

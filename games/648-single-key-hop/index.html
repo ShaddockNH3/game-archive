@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单键跳跃 · 档案 648</title>
+<meta name="ga:title" content="单键跳跃">
+<meta name="ga:tagline" content="黄昏公路上只有一根键，松开手的那一瞬才决定你能不能过去。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(620px 320px at 22% 0%,#3d2a41,#160f1d 58%,#0b0810);color:#f4e3c8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:46px 12px 28px}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.06em;color:#c79a86;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8d7a86;z-index:9}
+.wrap{width:min(100%,520px);margin:0 auto}
+h1{font-size:clamp(21px,5.4vw,28px);margin:10px 0 6px;letter-spacing:.06em;color:#ffe6bd;font-weight:700}
+.tip{font-size:12.5px;line-height:1.75;color:#bda9b5;margin:0 0 12px}
+.tip b{color:#ffd591}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;background:#1d1524;border:1px solid #3d2c44;border-radius:6px;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.2;color:#e8c79b}
+canvas{display:block;width:100%;height:auto;background:#1a1220;border:1px solid #3d2c44;border-radius:10px}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;color:#20131f;background:linear-gradient(#ffd591,#e8a45f);border:0;border-radius:9px;padding:13px 8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.ghost{flex:0 0 88px;background:#241826;color:#c9a890;border:1px solid #4a3548}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#191220;border:1px solid #4a3650;border-radius:14px;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#c9876b}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffe6bd}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#bda9b5}
+.frag{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#ffd591;border:1px solid #6a4a33;border-radius:20px;padding:7px 14px;background:#241826}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{font-family:inherit;font-weight:600;font-size:13px;line-height:1;padding:11px 16px;border-radius:9px;text-decoration:none;cursor:pointer;border:1px solid #4a3548;background:#241826;color:#e8c79b}
+.acts button{background:#ffd591;color:#20131f;border-color:#ffd591}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.648 / SINGLE-KEY-HOP</span>
+<main class="wrap">
+  <h1>单键跳跃</h1>
+  <p class="tip">小人自己往前跑，你只有一根键：<b>按住蓄力、松开起跳</b>，蓄得越久跳得越高。跨过石墙与深坑，跑进尽头的门。</p>
+  <div class="hud"><span id="d">0 / 166 m</span><span id="s">按住蓄力</span><span id="l">失误 0</span></div>
+  <canvas id="cv" width="440" height="240"></canvas>
+  <div class="pad">
+    <button id="jump" type="button">按住蓄力 · 松开起跳</button>
+    <button id="reset" class="ghost" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 648 · 异常已确认</div>
+    <h2>你到了门口，手指还没松</h2>
+    <p>公路在门后又延伸了一段，你回头看，脚下一串越来越深的坑。它记录的不是你的跳跃，是你每次犹疑了多久才松手。</p>
+    <span class="frag">FRAG-648 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=440,H=240,G=196,SP=128,GV=700,WORLD=1640,GOAL=1560;
+  var obs=[
+    {t:'w',x:215,w:22,h:34},{t:'w',x:345,w:26,h:58},{t:'p',x:470,w:78},
+    {t:'w',x:615,w:22,h:46},{t:'w',x:745,w:24,h:70},{t:'p',x:905,w:86},
+    {t:'w',x:1070,w:22,h:52},{t:'w',x:1195,w:26,h:80},{t:'p',x:1330,w:72},
+    {t:'w',x:1460,w:24,h:60}
+  ];
+  var P={x:0,y:G,vy:0,ground:true},charging=false,charge=0,hits=0,inv=0,over=false,cam=0,shake=0,flash=0,dust=0;
+  var elD=document.getElementById('d'),elS=document.getElementById('s'),elL=document.getElementById('l');
+  var JUMPKEYS={Space:1,ArrowUp:1,KeyW:1};
+
+  function groundAt(x){
+    if(x<0||x>=WORLD)return true;
+    for(var i=0;i<obs.length;i++){var o=obs[i];if(o.t==='p'&&x>o.x&&x<o.x+o.w)return false;}
+    return true;
+  }
+  function putBack(x){P.x=x;P.y=G;P.vy=0;P.ground=true;charging=false;charge=0;inv=.42;shake=9;flash=.25;}
+  function pitStartAt(x){for(var i=0;i<obs.length;i++){var o=obs[i];if(o.t==='p'&&x>o.x-2&&x<o.x+o.w+2)return o.x;}return x;}
+
+  function step(dt){
+    if(over)return;
+    if(P.ground){
+      P.x+=SP*dt;
+      if(charging)charge=Math.min(1,charge+dt/0.55);
+      if(!groundAt(P.x)){P.ground=false;P.vy=0;charging=false;charge=0;}
+    }else{
+      P.x+=SP*dt;P.vy+=GV*dt;P.y+=P.vy*dt;
+      if(P.vy>0&&P.y>=G&&groundAt(P.x)){P.y=G;P.vy=0;P.ground=true;dust=.2;}
+    }
+    if(inv<=0){
+      for(var i=0;i<obs.length;i++){
+        var o=obs[i];
+        if(o.t==='w'&&P.x+7>o.x&&P.x-7<o.x+o.w&&P.y>G-o.h+2){hits++;putBack(o.x-88);break;}
+      }
+    }
+    if(!P.ground&&P.y>H+70){
+      hits++;putBack(Math.max(0,pitStartAt(P.x)-88));
+    }
+    if(P.x>=GOAL){over=true;charging=false;finish();}
+  }
+
+  function press(){if(over)return;if(P.ground&&!charging){charging=true;charge=0;}}
+  function release(){
+    if(!charging)return;
+    charging=false;
+    if(P.ground&&!over){P.vy=-(186+238*charge);P.ground=false;dust=.16;}
+    charge=0;
+  }
+
+  function draw(){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-120));
+    cam+=(tc-cam)*.18;
+    var ox=shake>0?(Math.random()-.5)*shake:0,oy=shake>0?(Math.random()-.5)*shake:0;
+    gl.save();gl.translate(ox,oy);
+    var sky=gl.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#26172f');sky.addColorStop(.5,'#74394c');sky.addColorStop(.86,'#d97a50');sky.addColorStop(1,'#f0a45e');
+    gl.fillStyle=sky;gl.fillRect(-10,-10,W+20,H+20);
+    gl.fillStyle='rgba(255,224,170,.92)';
+    gl.beginPath();gl.arc(320-cam*.05,132,44,0,6.3);gl.fill();
+    gl.fillStyle='rgba(40,20,40,.42)';
+    for(var k=0;k<12;k++){
+      var hx=k*190-cam*.28, hy=G-38-26*Math.abs(Math.sin(k*1.7));
+      gl.beginPath();gl.moveTo(hx-96,G);gl.lineTo(hx,hy);gl.lineTo(hx+96,G);gl.fill();
+    }
+    gl.fillStyle='rgba(26,14,30,.72)';
+    for(var k2=0;k2<16;k2++){
+      var hx2=k2*150-cam*.5, hy2=G-14-16*Math.abs(Math.sin(k2*2.3+1));
+      gl.beginPath();gl.moveTo(hx2-70,G+4);gl.lineTo(hx2,hy2);gl.lineTo(hx2+70,G+4);gl.fill();
+    }
+    gl.fillStyle='#2a1e32';gl.fillRect(0,G,W,H-G);
+    gl.fillStyle='#63455c';gl.fillRect(0,G,W,3);
+    for(var s=0;s<40;s++){
+      var sx=s*44-(cam%44);
+      gl.fillStyle='rgba(255,220,170,.07)';gl.fillRect(sx,G+10,20,2);
+    }
+    for(var i=0;i<obs.length;i++){
+      var o=obs[i],sx2=o.x-cam;
+      if(sx2>W+40||sx2+ (o.w||30)<-40)continue;
+      if(o.t==='p'){
+        gl.fillStyle='#100a16';gl.fillRect(sx2,G,o.w,H-G);
+        gl.fillStyle='rgba(240,164,94,.35)';gl.fillRect(sx2,G,2,H-G);gl.fillRect(sx2+o.w-2,G,2,H-G);
+        gl.fillStyle='rgba(255,200,140,.2)';
+        for(var d2=0;d2<3;d2++)gl.fillRect(sx2+14+d2*(o.w-28)/2,G+26+d2*10,1,H);
+      }else{
+        gl.fillStyle='#432f4e';gl.fillRect(sx2,G-o.h,o.w,o.h);
+        gl.fillStyle='#ffcf95';gl.fillRect(sx2-2,G-o.h-5,o.w+4,6);
+        gl.fillStyle='rgba(255,255,255,.1)';gl.fillRect(sx2+3,G-o.h+4,2,o.h-6);
+      }
+    }
+    // goal gate
+    var gx=GOAL-cam;
+    if(gx<W+40){
+      gl.fillStyle='#ffd591';gl.fillRect(gx,G-74,5,74);gl.fillRect(gx+42,G-74,5,74);gl.fillRect(gx,G-74,47,5);
+      var gg=gl.createLinearGradient(gx,G-70,gx,G);gg.addColorStop(0,'rgba(255,240,200,.5)');gg.addColorStop(1,'rgba(255,200,120,.05)');
+      gl.fillStyle=gg;gl.fillRect(gx+5,G-69,37,69);
+    }
+    // player
+    var px=P.x-cam, ph=22-7*charge, pw=14+6*charge;
+    if(P.ground){gl.fillStyle='rgba(0,0,0,.35)';gl.beginPath();gl.ellipse(px,G+2,pw*.7,3,0,0,6.3);gl.fill();}
+    gl.fillStyle=charge>.85?'#fff2c9':'#ffd591';
+    roundRect(px-pw/2,P.y-ph+2,pw,ph-2,5);gl.fill();
+    gl.fillStyle='#2a1723';
+    gl.beginPath();gl.arc(px+2.5,P.y-ph+8,1.9,0,6.3);gl.fill();
+    if(P.ground){
+      gl.fillStyle='#3a2838';gl.fillRect(px-16,P.y-ph-10,32,5);gl.fillRect(px-16,P.y-ph-10,32,5);
+      gl.fillStyle='#ffd591';gl.fillRect(px-15,P.y-ph-9,30*charge,3);
+    }
+    if(flash>0){gl.fillStyle='rgba(255,120,90,'+(flash*2)+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    elD.textContent=Math.round(Math.min(P.x,GOAL)/10)+' / 166 m';
+    elS.textContent=over?'已到门口':(P.ground?(charging?'蓄力 '+Math.round(charge*100)+'%':'按住蓄力'):'腾空');
+    elL.textContent='失误 '+hits;
+  }
+  function roundRect(x,y,w,h,r){
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.033,(ts-last)/1000);last=ts;
+    step(dt);
+    if(inv>0)inv-=dt;
+    if(shake>0)shake=Math.max(0,shake-dt*46);
+    if(flash>0)flash-=dt;
+    if(dust>0)dust-=dt;
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){if(JUMPKEYS[e.code]){e.preventDefault();press();}});
+  window.addEventListener('keyup',function(e){if(JUMPKEYS[e.code]){release();}});
+  var btn=document.getElementById('jump');
+  btn.addEventListener('pointerdown',function(e){e.preventDefault();press();});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    btn.addEventListener(ev,function(e){e.preventDefault();release();});
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    over=false;hits=0;charge=0;charging=false;inv=0;shake=0;flash=0;
+    P.x=0;P.y=G;P.vy=0;P.ground=true;
+  });
+  window.addEventListener('blur',function(){if(charging){charging=false;charge=0;}});
+
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr))arr=[];
+      if(arr.indexOf('FRAG-648')<0){arr.push('FRAG-648');localStorage.setItem('gameArchiveFrag',JSON.stringify(arr));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

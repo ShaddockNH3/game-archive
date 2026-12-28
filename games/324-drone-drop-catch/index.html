@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="抛体接货">
+<meta name="ga:tagline" content="无人机把货箱丢下来，落点在哪儿它自己也不知道——它只管松手。知道的是抛物线。">
+<meta name="ga:category" content="ad">
+<title>抛体接货 · 档案 324</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:50px 14px 28px;background:#101a24;color:#e7f1f8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:linear-gradient(#1b3244,#101a24 60%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8fb0c8;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#56738a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+.banner{background:#4fc3f7;color:#04202e;border-radius:9px;padding:6px 10px;font-weight:900;font-size:13px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 3px 0 #1b6f96}
+.banner span:last-child{font-size:10px;font-weight:600;opacity:.65}
+h1{margin:9px 0 3px;font-size:22px;letter-spacing:.1em;color:#fff3d0}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a9c1d4}
+.rule b{color:#8fe0ff}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c4d6e4;margin-bottom:6px}
+.hud b{color:#8fe0ff}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2a4258;background:#0e1720;box-shadow:0 12px 28px rgba(0,0,0,.5);touch-action:none}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.pad button{min-height:60px;border-radius:12px;border:0;background:linear-gradient(#8fd0ff,#2f86c4);color:#04202e;font:800 22px/1 "PingFang SC",sans-serif;cursor:pointer;box-shadow:0 5px 0 #16506f;touch-action:none;user-select:none}
+.pad button:active,.pad button.held{transform:translateY(3px);box-shadow:0 2px 0 #16506f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#132230;border:1px solid #2c4a62;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a8aa3}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fe0ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9cbdb}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f7288;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2c4a62;background:#1b3142;color:#e7f1f8;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fe0ff;border-color:#8fe0ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.324 / drone-drop-catch</span>
+<main>
+  <div class="banner"><span>📦 低空快递 · 无人机抛投 · 接住免单</span><span>广告</span></div>
+  <h1>抛体接货</h1>
+  <p class="rule">无人机会依次松手丢下 4 个货箱，货箱做平抛/斜抛运动（g = 300 px/s²，初速与角度见左上角）。按住下方 ◀ ▶（或点画面左右半边）移动接货车，让车斗停在货箱的落点上。地面阴影就是它此刻的正下方。接满 4 箱过关；摔坏 3 箱，今天白干。</p>
+  <div class="hud"><span>货箱 <b id="rd">1</b>/4</span><span>保住 <b id="ok">0</b></span><span>摔坏 <b id="bad">0</b>/3</span><span id="par">v₀ 170 · 45°</span></div>
+  <div id="msg">第 1 箱马上松手。盯住地上的影子，把车开过去。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="pad">
+    <button id="left" type="button">◀ 往左</button>
+    <button id="right" type="button">往右 ▶</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 324 · 异常已确认</div>
+    <h2>四箱货，一箱没摔。</h2>
+    <p>第一箱落在 256，第二箱 293，第三箱 216，第四箱 294。你一次都没抬头，只盯着地上的影子，车就自己到了。</p>
+    <p>收工时你在车斗底下捡到一张发货单，上面印着四个落点，和你接住的位置分毫不差。发货日期是明天。</p>
+    <span class="frag">FRAG-324 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, GY = 372, G = 300, CART_V = 250, CART_HALF = 30, CART_W = 58;
+  var DROPS = [
+    { y0: 90, v: 170, ang: 45 },
+    { y0: 80, v: 180, ang: 38 },
+    { y0: 100, v: 160, ang: 52 },
+    { y0: 75, v: 185, ang: 42 }
+  ];
+  var X0 = 38, rd = 0, ok = 0, bad = 0, cartX = 170, cartDir = 0, phase = 'ready', waitT = 0, crate = null, done = false;
+  var shadowX = 0, flashBad = 0, flashGood = 0, msgEl = $('msg'), last = 0, tt = 0, trail = [], ROT = 0;
+  var holdL = false, holdR = false;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return DROPS[rd]; }
+  function flightTime(d) {
+    var th = d.ang * Math.PI / 180, vy = -d.v * Math.sin(th);
+    return (-vy + Math.sqrt(vy * vy + 2 * G * (GY - d.y0))) / G;
+  }
+  function landingX(d) {
+    var th = d.ang * Math.PI / 180;
+    return X0 + d.v * Math.cos(th) * flightTime(d);
+  }
+
+  function refresh() {
+    $('rd').textContent = Math.min(rd + 1, DROPS.length); $('ok').textContent = ok; $('bad').textContent = bad;
+    var d = cur();
+    $('par').textContent = 'v₀ ' + d.v + ' · ' + d.ang + '° · 高度 ' + (GY - d.y0);
+  }
+
+  function launch() {
+    var d = cur(), th = d.ang * Math.PI / 180;
+    crate = { x: X0, y: GY - d.y0 - 14, vx: d.v * Math.cos(th), vy: -d.v * Math.sin(th), t: 0, rot: 0 };
+    shadowX = X0; trail = [];
+    phase = 'fly';
+    say('松手！货箱以 ' + d.v + ' px/s、' + d.ang + '° 抛出，地上有个影子跟着它跑。');
+  }
+
+  function landed() {
+    phase = 'settle'; waitT = 0;
+    if (Math.abs(cartX - shadowX) <= CART_HALF) {
+      ok++; flashGood = 1;
+      say('接住了！货箱落在 x=' + shadowX.toFixed(0) + '，车斗中心 x=' + cartX.toFixed(0) + '。');
+    } else {
+      bad++; flashBad = 1;
+      say('摔了！货箱落在 x=' + shadowX.toFixed(0) + '，车在 x=' + cartX.toFixed(0) + '，差了 ' + Math.abs(cartX - shadowX).toFixed(0) + ' px。', true);
+    }
+    crate = null; refresh();
+    if (bad >= 3) {
+      phase = 'reset'; waitT = 0;
+      say('摔坏 3 箱，这一趟白跑了。重新装车，从第 1 箱开始。', true);
+    }
+  }
+
+  function step(dt) {
+    // cart
+    var dir = (holdL || cartDir === -1 ? -1 : 0) + (holdR || cartDir === 1 ? 1 : 0);
+    cartDir = 0;
+    if (dir !== 0 && phase !== 'reset') cartX = Math.max(36, Math.min(W - 36, cartX + dir * CART_V * dt));
+    if (phase === 'ready') {
+      waitT += dt;
+      if (waitT > 0.7) { waitT = 0; launch(); }
+    } else if (phase === 'fly' && crate) {
+      crate.t += dt;
+      crate.vy += G * dt; crate.x += crate.vx * dt; crate.y += crate.vy * dt;
+      crate.rot += dt * 4;
+      shadowX = crate.x;
+      floorTrailAdd(crate.x);
+      if (crate.y >= GY - 14) { crate.y = GY - 14; landed(); }
+      if (crate && (crate.x > W + 40)) { shadowX = crate.x; landed(); }
+    } else if (phase === 'settle' || phase === 'reset') {
+      waitT += dt;
+      if (waitT > (phase === 'reset' ? 1.5 : 0.85)) {
+        waitT = 0;
+        if (phase === 'reset') {
+          bad = 0; ok = 0; rd = 0; refresh(); phase = 'ready';
+          say('重新开始：4 个货箱，摔坏 3 个就结束。');
+        } else if (ok >= DROPS.length) {
+          phase = 'done'; say('4 箱货全部接住！'); finish();
+        } else {
+          rd++; refresh(); phase = 'ready';
+          say('第 ' + (rd + 1) + ' 箱：v₀ ' + cur().v + ' · ' + cur().ang + '° · 高度 ' + (GY - cur().y0) + '。影子会先动，车跟上。');
+        }
+      }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.7);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.7);
+  }
+  function floorTrailAdd(x) { trail.push(x); if (trail.length > 14) trail.shift(); }
+
+  function drawCart(x) {
+    var y = GY;
+    c.fillStyle = '#2b3f52'; c.fillRect(x - CART_W / 2 - 26, y - 12, 16, 12);
+    c.fillStyle = '#3f6a8a'; c.fillRect(x - 40, y - 34, 30, 24);
+    c.fillStyle = '#8fe0ff'; c.fillRect(x - 36, y - 30, 10, 8);
+    c.fillStyle = '#e8a33d'; c.fillRect(x - 16, y - 22, 44, 14);
+    c.fillStyle = '#b87a24'; c.fillRect(x - 16, y - 22, 44, 4);
+    c.strokeStyle = '#7a4e12'; c.lineWidth = 2; c.strokeRect(x - 16, y - 22, 44, 14);
+    c.fillStyle = '#1a232b';
+    c.beginPath(); c.arc(x - 24, y - 4, 8, 0, 6.3); c.fill(); c.beginPath(); c.arc(x + 26, y - 4, 8, 0, 6.3); c.fill();
+    c.fillStyle = '#5d768c';
+    c.beginPath(); c.arc(x - 24, y - 4, 3, 0, 6.3); c.fill(); c.beginPath(); c.arc(x + 26, y - 4, 3, 0, 6.3); c.fill();
+    // catch zone
+    c.strokeStyle = 'rgba(143,224,255,.35)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(x - CART_HALF, GY - 26); c.lineTo(x - CART_HALF, GY + 10); c.moveTo(x + CART_HALF, GY - 26); c.lineTo(x + CART_HALF, GY + 10); c.stroke(); c.setLineDash([]);
+  }
+
+  function drawDrone(x) {
+    c.save(); c.translate(x, 44);
+    c.fillStyle = '#3b556c'; c.fillRect(-18, -6, 36, 12);
+    c.strokeStyle = '#7fa6c4'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-18, -4); c.lineTo(-34, -12); c.moveTo(18, -4); c.lineTo(34, -12); c.stroke();
+    c.strokeStyle = 'rgba(200,235,255,.6)'; c.lineWidth = 2;
+    var bl = 10 + Math.sin(tt * 50) * 3;
+    c.beginPath(); c.moveTo(-44, -12); c.lineTo(-44 + bl, -12); c.moveTo(-24, -12); c.lineTo(-24 - bl, -12); c.stroke();
+    c.beginPath(); c.moveTo(24, -12); c.lineTo(24 + bl, -12); c.moveTo(44, -12); c.lineTo(44 - bl, -12); c.stroke();
+    c.fillStyle = '#ff6b57'; c.beginPath(); c.arc(0, 0, 3, 0, 6.3); c.fill();
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, GY);
+    bg.addColorStop(0, '#1a3448'); bg.addColorStop(.7, '#2c536a'); bg.addColorStop(1, '#3d6a78');
+    c.fillStyle = bg; c.fillRect(0, 0, W, GY);
+    // clouds
+    c.fillStyle = 'rgba(200,230,245,.08)';
+    for (var k = 0; k < 4; k++) { c.beginPath(); c.ellipse((k * 110 + tt * 10) % (W + 120) - 60, 90 + k * 34, 54, 14, 0, 0, 6.3); c.fill(); }
+    // buildings silhouette
+    c.fillStyle = 'rgba(12,24,34,.55)';
+    c.fillRect(0, GY - 70, 40, 70); c.fillRect(60, GY - 96, 34, 96); c.fillRect(250, GY - 84, 46, 84); c.fillRect(306, GY - 56, 34, 56);
+    // ground
+    c.fillStyle = '#1c2a36'; c.fillRect(0, GY, W, H - GY);
+    c.fillStyle = '#33506a'; c.fillRect(0, GY, W, 4);
+    c.fillStyle = 'rgba(143,224,255,.16)';
+    for (var x = 0; x < W; x += 34) c.fillRect(x, GY + 14, 16, 3);
+    // floor trail
+    for (var t = 0; t < trail.length; t++) {
+      c.fillStyle = 'rgba(143,224,255,' + (0.04 + 0.22 * t / trail.length) + ')';
+      c.fillRect(trail[t] - 2, GY + 6, 4, 4);
+    }
+    if (phase === 'fly' && crate) {
+      // shadow
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.beginPath(); c.ellipse(shadowX, GY + 6, 14, 4, 0, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(143,224,255,.7)'; c.setLineDash([3, 4]); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(shadowX, GY); c.lineTo(crate.x, crate.y + 12); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#8fe0ff'; c.font = '10px ui-monospace,Menlo,monospace';
+      c.fillText('落点?', shadowX - 14, GY + 24);
+      // crate
+      c.save(); c.translate(crate.x, crate.y); c.rotate(Math.sin(crate.rot) * 0.2);
+      c.fillStyle = '#d9a05a'; c.fillRect(-13, -12, 26, 24);
+      c.fillStyle = '#f4d29a'; c.fillRect(-13, -4, 26, 5);
+      c.strokeStyle = '#7a4e12'; c.lineWidth = 2; c.strokeRect(-13, -12, 26, 24);
+      c.restore();
+    }
+    drawDrone(X0);
+    drawCart(cartX);
+    // HUD text on canvas
+    c.fillStyle = 'rgba(8,16,24,.72)'; c.fillRect(10, 10, 190, 30);
+    c.strokeStyle = 'rgba(120,160,190,.4)'; c.strokeRect(10, 10, 190, 30);
+    c.fillStyle = '#8fe0ff'; c.font = '11px ui-monospace,Menlo,monospace';
+    var d = cur();
+    c.fillText('v₀=' + d.v + '  ' + d.ang + '°  h=' + (GY - d.y0), 18, 29);
+    c.fillStyle = 'rgba(196,214,228,.7)';
+    c.fillText('g = 300 px/s²', 200, 29);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.28 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-324') < 0) { a.push('FRAG-324'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function bindHold(btn, on) {
+    btn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); on(true); btn.classList.add('held'); });
+    function off() { on(false); btn.classList.remove('held'); }
+    btn.addEventListener('pointerup', off); btn.addEventListener('pointercancel', off); btn.addEventListener('pointerleave', off);
+  }
+  bindHold($('left'), function (v) { holdL = v; });
+  bindHold($('right'), function (v) { holdR = v; });
+  document.addEventListener('keydown', function (e) { if (e.code === 'ArrowLeft') { cartDir = -1; holdL = true; } if (e.code === 'ArrowRight') { cartDir = 1; holdR = true; } });
+  document.addEventListener('keyup', function (e) { if (e.code === 'ArrowLeft') holdL = false; if (e.code === 'ArrowRight') holdR = false; });
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.cancelable) e.preventDefault();
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left);
+    if (x < r.width / 2) holdL = true; else holdR = true;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointerup', function () { holdL = false; holdR = false; });
+  cv.addEventListener('pointercancel', function () { holdL = false; holdR = false; });
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

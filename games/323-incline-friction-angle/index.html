@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="斜面摩擦">
+<meta name="ga:tagline" content="坡度刚好时，木块松手后不紧不慢地匀速滑到底。坡缓一点它赖着不动，陡一点它就越溜越快。">
+<meta name="ga:category" content="classic">
+<title>斜面摩擦 · 档案 323</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#12161a;color:#e9f0f4;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#22303a,#12161a 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8ea5b6;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#55697a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#ffc56b;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a8bbc9}
+.rule b{color:#ffc56b}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c4d4e0;margin-bottom:6px}
+.hud b{color:#ffc56b}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6b8;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2c3f4e;background:#10161c;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a8bbc9}
+.ctrl output{color:#ffc56b;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffc56b}
+#go{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#ffe08a,#d9a12c);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;box-shadow:0 5px 0 #85620f}
+#go:active{transform:translateY(3px);box-shadow:0 2px 0 #85620f}
+#go:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#17212a;border:1px solid #2f4758;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6b8598}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffc56b}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#bccbd8}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a7f78;border-radius:4px;color:#9fe6b8;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2f4758;background:#1e2d3a;color:#e9f0f4;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffc56b;border-color:#ffc56b;color:#2a1c02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.323 / incline-friction-angle</span>
+<main>
+  <h1>斜面摩擦</h1>
+  <p class="rule">每块木料的摩擦系数 μ 都藏在木头里，不告诉你。拖「坡角 θ」，按「松手」——木块会被轻推一下（v₀ = 0.2 m/s）。它沿斜面滑动的加速度是 <b>a = g(sinθ − μcosθ)</b>：a ≤ 0 就赖着不动，a 太大就越溜越快。把 θ 调到让木块<b>近似匀速</b>（|a| ≤ 0.24 m/s² 且确实在滑，也就是 tanθ ≈ μ）就过。三块木料都测出来即过关。</p>
+  <div class="hud"><span>木料 <b id="rd">1</b>/3</span><span>坡角 θ <b id="th">20</b>°</span><span>试滑 <b id="tries">6</b> 次</span><span>上次 a <b id="lastA">—</b></span></div>
+  <div id="msg">第一块木料是新的。从 15°–30° 之间慢慢试，看它动起来的那一下。</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <div class="ctrl">
+    <label>坡角 θ <output id="thOut">20°</output><input id="th" type="range" min="0" max="60" step="1" value="20"></label>
+    <button id="go" type="button">松 手</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 323 · 异常已确认</div>
+    <h2>三块木料，三个角：20°、29°、36°。</h2>
+    <p>你发现了一个规律：越是粗糙的木料，要让它匀速下滑，坡就得越陡。每一块木料到那个角上，都滑得不紧不慢，像有人在下面托着。</p>
+    <p>你在木工房的墙上看见了那句老话：「斜面从不白给：你省下的力，都变成了更长的路。」</p>
+    <span class="frag">FRAG-323 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, G = 9.8, PIVX = 304, PIVY = 330, LEN = 244, SCALE = 170, V0 = 0.2, ATOL = 0.24, SIMT = 1.0;
+  var MUS = [0.35, 0.55, 0.72];
+  var rd = 0, theta = 20, tries = 6, phase = 'aim', a = 0, simT = 0, s = 0, v = 0, stopAt = 0, result = '', done = false, flashBad = 0, flashGood = 0;
+  var msgEl = $('msg'), thEl = $('th'), thOut = $('thOut'), btn = $('go'), last = 0, tt = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return MUS[rd]; }
+  function rad() { return theta * Math.PI / 180; }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('th').textContent = theta; $('tries').textContent = tries; thOut.textContent = theta + '°';
+  }
+
+  function go() {
+    if (phase !== 'aim' || done) return;
+    var th = rad();
+    a = G * (Math.sin(th) - cur() * Math.cos(th));
+    simT = 0; v = V0; s = 0; stopAt = 0; phase = 'slide'; btn.disabled = true;
+    say('轻推一下（0.2 m/s），木块开始沿坡下滑……');
+  }
+
+  function measure() {
+    phase = 'aim'; btn.disabled = false;
+    var measured = a > 0 ? a : -(Math.abs(a));   // 实际沿坡加速度
+    var aShow = a;
+    $('lastA').textContent = (aShow > 0 ? '+' : '') + aShow.toFixed(2);
+    if (aShow <= 0.02) {
+      tries--; refresh(); flashBad = 1;
+      finishAttempt('θ = ' + theta + '° 时 a = ' + aShow.toFixed(2) + ' m/s² ≤ 0：木块滑了 ' + (s * 100).toFixed(0) + ' cm 就停住了，静摩擦把它拽得死死的（坡太缓，tanθ < μ）。');
+    } else if (Math.abs(aShow) <= ATOL) {
+      flashGood = 1;
+      say('匀速！θ = ' + theta + '° 时 a = ' + aShow.toFixed(2) + ' m/s²（|a| ≤ ' + ATOL + '），木块不紧不慢滑到底。这块木料的 μ ≈ tan' + theta + '° ≈ ' + Math.tan(rad()).toFixed(2) + '。');
+      if (rd >= MUS.length - 1) { phase = 'done'; flashGood = 1; setTimeout(function () { finish(); }, 500); return; }
+      phase = 'wait'; tries = 6;
+      setTimeout(function () {
+        rd++; theta = 18; thEl.value = theta; phase = 'aim'; refresh();
+        say('第 ' + (rd + 1) + ' 块木料：粗细不一样了，μ 也换了。重新找匀速角。');
+      }, 1100);
+    } else {
+      tries--; refresh(); flashBad = 1;
+      finishAttempt('θ = ' + theta + '° 时 a = +' + aShow.toFixed(2) + ' m/s²：越溜越快，坡太陡了（tanθ > μ）。把 θ 调小一点。');
+    }
+  }
+
+  function finishAttempt(text) {
+    if (tries <= 0) {
+      tries = 6; refresh();
+      say(text + ' 六次机会用完，木块被搬回坡顶，这一块重新试。', true);
+      s = 0; v = 0;
+    } else {
+      say(text, true);
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'slide') {
+      simT += dt;
+      var vm = v + a * dt;
+      if (a <= 0 && v <= 0.0001) { v = 0; measure(); return; }
+      var ds = Math.max(0, (v + Math.max(0, vm)) / 2 * dt) * SCALE;
+      s += ds; v = vm;
+      if (simT >= SIMT) { measure(); return; }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.6);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.6);
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1d2a35'); bg.addColorStop(.7, '#141d25'); bg.addColorStop(1, '#0b1015');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var th = rad(), tx = PIVX - LEN * Math.cos(th), ty = PIVY - LEN * Math.sin(th);
+    // floor
+    c.fillStyle = '#1a232b'; c.fillRect(0, PIVY, W, H - PIVY);
+    c.fillStyle = '#2c3d4b'; c.fillRect(0, PIVY, W, 4);
+    // angle arc
+    c.strokeStyle = 'rgba(255,197,107,.6)'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(PIVX, PIVY, 64, Math.PI, Math.PI + th); c.stroke();
+    c.fillStyle = '#ffc56b'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('θ ' + theta + '°', PIVX - 88, PIVY - 10);
+    // ramp plank
+    c.strokeStyle = '#8a6a44'; c.lineWidth = 12; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(tx, ty); c.lineTo(PIVX, PIVY); c.stroke();
+    c.strokeStyle = '#c49a66'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(tx, ty); c.lineTo(PIVX, PIVY); c.stroke();
+    // pivot
+    c.fillStyle = '#ffc56b'; c.beginPath(); c.arc(PIVX, PIVY, 6, 0, 6.3); c.fill();
+    // block position along the ramp: s (px) from the top point (s=0 at the top)
+    var alongPx = Math.min(LEN - 26, 6 + s);
+    var bx = tx + (PIVX - tx) * (alongPx / LEN), by = ty + (PIVY - ty) * (alongPx / LEN);
+    c.save();
+    c.translate(bx, by); c.rotate(th);
+    c.fillStyle = '#d9a85c'; c.fillRect(-19, -30, 38, 26);
+    c.strokeStyle = '#6b4a1e'; c.lineWidth = 2; c.strokeRect(-19, -30, 38, 26);
+    c.strokeStyle = 'rgba(107,74,30,.55)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(-14, -24); c.lineTo(13, -10); c.moveTo(-14, -12); c.lineTo(9, -24); c.stroke();
+    c.restore();
+    // force arrows at the block
+    c.fillStyle = 'rgba(159,230,176,.9)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('v₀ = 0.2 m/s 沿坡向下', 14, 24);
+    // live scale
+    c.fillStyle = 'rgba(8,14,20,.72)'; c.fillRect(10, 36, 196, 30);
+    c.strokeStyle = 'rgba(120,150,180,.4)'; c.strokeRect(10, 36, 196, 30);
+    c.fillStyle = '#c4d4e0'; c.font = '11px ui-monospace,Menlo,monospace';
+    c.fillText('a = g(sinθ − μcosθ)', 18, 56);
+    c.fillStyle = '#ffc56b'; c.fillText('匀速带 |a| ≤ ' + ATOL, 140, 56);
+    if (phase === 'slide') {
+      c.fillStyle = '#ffc56b'; c.font = '700 13px ui-monospace,Menlo,monospace';
+      c.fillText('已滑 ' + (s / SCALE).toFixed(2) + ' m   t = ' + simT.toFixed(2) + ' s', 14, 86);
+    }
+    if (phase !== 'slide' && $('lastA').textContent !== '—') {
+      var la = $('lastA').textContent;
+      c.fillStyle = la.indexOf('-') === 0 ? '#ff9d86' : (Math.abs(parseFloat(la)) <= ATOL ? '#8fe6b0' : '#ffb07a');
+      c.font = '700 14px ui-monospace,Menlo,monospace';
+      c.fillText('上次测得 a = ' + la + ' m/s²', 14, 90);
+    }
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.25 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done'; btn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-323') < 0) { arr.push('FRAG-323'); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  thEl.addEventListener('input', function () { if (phase === 'aim') { theta = Number(thEl.value); refresh(); } else thEl.value = theta; });
+  btn.addEventListener('click', go);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

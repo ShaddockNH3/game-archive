@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="花园水管">
+<meta name="ga:tagline" content="水管只有十二节，花却开得漫山遍野，你总得漏掉几朵。">
+<meta name="ga:category" content="puzzle">
+<title>花园水管 · 档案 624</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef6e6;color:#25361d;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d3e6c2;border-bottom:2px solid #82ab63}
+.back{color:#2c5417;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5a7f45;text-align:right;word-break:break-all}
+.wrap{width:min(100%,520px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:4px;color:#2c5417}
+.lead{font-size:13px;line-height:1.75;color:#4f6b40;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#f8fcf3;border:1px solid #b9d4a2;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#2c5417;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.cell{aspect-ratio:1/1;border-radius:8px;background:#dbe8cc;border:1px solid #b9d4a2;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none;position:relative}
+.cell.tap{background:#8fc4e8;border-color:#4f8fb8;cursor:default}
+.cell.path{background:#7a5a34;border-color:#5a3f20}
+.cell.path.flower{background:#a8783f}
+.cell.next{outline:2px dashed #2c5417;outline-offset:-3px}
+.cell .fl{pointer-events:none}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctrl button{padding:13px;font-family:inherit;font-size:15px;border-radius:8px;cursor:pointer;font-weight:700}
+#undo{background:#fff;border:2px solid #82ab63;color:#2c5417}
+#redo{background:#2c5417;border:2px solid #2c5417;color:#f8fcf3}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#2c5417;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f8fcf3;color:#1e2f17;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #4c8a2f}
+.cno{font-size:10px;letter-spacing:2px;color:#3d7a22;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#4f6b40;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #3d7a22;color:#3d7a22;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1e2f17;color:#f8fcf3}
+.acts button{background:transparent;border:1px solid #1e2f17;color:#1e2f17}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.624 / GARDEN-HOSE-PATH</span>
+</header>
+<main class="wrap">
+  <h1>花园水管</h1>
+  <p class="lead">左上角是水龙头，水管最多铺 12 节。每次只能把水管接到上一节的上下左右，不能折回。让至少 8 朵花被水管经过，即算浇透；铺不满就按「重铺」换一块地。</p>
+  <div class="hud">
+    <span>水管 <b id="steps">1</b>/12 节</span>
+    <span>浇到 <b id="got">0</b>/8 朵</span>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div class="ctrl">
+    <button id="undo" type="button">收回一节</button>
+    <button id="redo" type="button">重铺一块地</button>
+  </div>
+  <div id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 624 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-624 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,MAXSTEPS=12,GOAL=8,FLOWERS=20;
+  var st={flowers:[],path:[],over:false};
+  function $(id){return document.getElementById(id);}
+  function idx(r,c){return r*N+c;}
+  function layout(){
+    st.flowers=[];
+    var cells=[];
+    for(var i=1;i<N*N;i++)cells.push(i);
+    for(i=cells.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=cells[i];cells[i]=cells[j];cells[j]=t;}
+    for(i=0;i<FLOWERS;i++)st.flowers.push(cells[i]);
+    st.path=[0];
+    st.over=false;
+  }
+  function got(){var n=0;for(var i=1;i<st.path.length;i++)if(st.flowers.indexOf(st.path[i])>=0)n++;return n;}
+  function head(){return st.path[st.path.length-1];}
+  function neighbors(i){
+    var r=Math.floor(i/N),c=i%N,out=[];
+    if(r>0)out.push(i-N); if(r<N-1)out.push(i+N); if(c>0)out.push(i-1); if(c<N-1)out.push(i+1);
+    return out;
+  }
+  function draw(){
+    var h='',hd=head(),nb=(st.path.length<MAXSTEPS&&!st.over)?neighbors(hd):[];
+    for(var i=0;i<N*N;i++){
+      var inPath=st.path.indexOf(i)>=0,isHead=(i===hd),fl=st.flowers.indexOf(i)>=0;
+      var cls='cell';
+      if(i===0)cls+=' tap';
+      else if(inPath)cls+=' path'+(fl?' flower':'');
+      else if(nb.indexOf(i)>=0)cls+=' next';
+      h+='<div class="'+cls+'" data-i="'+i+'">'+(fl?(i===0?'':(inPath?'🌼':'🌱')):'')+'</div>';
+    }
+    $('grid').innerHTML=h;
+    $('steps').textContent=st.path.length;
+    $('got').textContent=got();
+  }
+  function lose(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    draw();
+  }
+  function step(i){
+    if(st.over)return;
+    if(st.path.length>=MAXSTEPS){ $('msg').textContent='水管用完 12 节了。'; return; }
+    if(st.path.indexOf(i)>=0)return;
+    if(neighbors(head()).indexOf(i)<0){ $('msg').textContent='只能接到水管末端的上下左右。'; return; }
+    st.path.push(i);
+    draw();
+    var g=got();
+    if(g>=GOAL){
+      st.over=true; draw();
+      finish('铺设 '+st.path.length+' 节水管，浇到 '+g+' 朵花。','收管子的时候，每一节里都倒出了一小捧花瓣——这块地在图纸上，原本一寸草都没有。');
+      return;
+    }
+    if(st.path.length>=MAXSTEPS){
+      lose('12 节全铺完，只浇到 '+g+' 朵花，没到 8 朵。按「重铺」换一块地。');
+      return;
+    }
+    $('msg').textContent='已浇到 '+g+' 朵花，还能铺 '+(MAXSTEPS-st.path.length)+' 节。';
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-624')<0){ a.push('FRAG-624'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('grid').addEventListener('click',function(e){
+    var el=e.target.closest('.cell'); if(!el)return;
+    step(+el.getAttribute('data-i'));
+  });
+  $('undo').addEventListener('click',function(){
+    if(st.over||st.path.length<=1)return;
+    st.path.pop();
+    $('msg').textContent='收回了一节，已浇到 '+got()+' 朵花。';
+    draw();
+  });
+  $('redo').addEventListener('click',function(){
+    layout();
+    $('msg').textContent='换了一块新地，还是 12 节水管。';
+    draw();
+  });
+  $('again').addEventListener('click',function(){location.reload();});
+  layout();
+  draw();
+  $('msg').textContent='从水龙头开始，沿上、下、左、右接水管。';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="分拣口">
+<meta name="ga:tagline" content="规则每四件换一次，包裹上的字却一个都不会变。">
+<meta name="ga:category" content="classic">
+<title>分拣口 · 档案 600</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#fcfaf4;color:#201d18;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#efe8d8;border-bottom:3px solid #201d18}
+.back{color:#201d18;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#6f6757;text-align:right;word-break:break-all}
+.wrap{width:min(100%,560px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:4px;color:#201d18}
+.lead{font-size:13px;line-height:1.75;color:#57503f;margin:0 0 10px}
+.rule{background:#201d18;color:#ffe066;border-radius:6px;padding:12px 14px;font-size:17px;font-weight:700;line-height:1.5;margin-bottom:10px;min-height:54px;display:flex;align-items:center;gap:10px}
+.rule .tag{font-size:11px;background:#ffe066;color:#201d18;border-radius:3px;padding:2px 6px;white-space:nowrap}
+.rule.flash{animation:fl .45s ease}
+@keyframes fl{0%{background:#b3261e;color:#fff}100%{background:#201d18;color:#ffe066}}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:10px}
+.hud b{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#201d18}
+.hud .bad b{color:#b3261e}
+.tbar{height:8px;background:#eae2d0;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.tbar i{display:block;height:100%;background:#2f7d4f;width:100%}
+.parcel{background:#fff;border:2px solid #201d18;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:5px 5px 0 #201d18}
+.parcel .pt{font-size:11px;letter-spacing:2px;color:#7a7160;margin-bottom:8px}
+.parcel .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.parcel .f{font-size:13px;color:#57503f}
+.parcel .f b{display:block;font-size:19px;color:#201d18;font-family:ui-monospace,Menlo,monospace}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.sides button{padding:18px 4px;font-size:19px;font-weight:700;font-family:inherit;border-radius:8px;border:2px solid #201d18;cursor:pointer}
+.sides button:first-child{background:#e3f0ff}
+.sides button:last-child{background:#ffe8dc}
+.sides button:active{transform:translate(-2px,-2px);box-shadow:3px 3px 0 #201d18}
+#msg{min-height:24px;font-size:14px;font-weight:700;text-align:center;color:#2f7d4f}
+#msg.bad{color:#b3261e}
+.restart{display:none;width:100%;margin-top:8px;padding:12px;font-size:15px;font-family:inherit;background:#b3261e;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fcfaf4;color:#201d18;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #201d18}
+.cno{font-size:10px;letter-spacing:2px;color:#57503f;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#57503f;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #201d18;color:#201d18;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#201d18;color:#fcfaf4}
+.acts button{background:transparent;border:1px solid #201d18;color:#201d18}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.600 / RULE-CHUTE</span>
+</header>
+<main class="wrap">
+  <h1>分拣口</h1>
+  <p class="lead">二十件包裹，按当班规则分去左口或右口。规则每四件换一次，换规则时右边牌子会闪红。45 秒内分完，错超过 2 件就扣当月奖金。</p>
+  <div class="rule" id="rule"></div>
+  <div class="hud">
+    <span>已分 <b id="done">0</b>/20</span>
+    <span class="bad">错分 <b id="err">0</b>/3</span>
+    <span>剩余 <b id="left">45</b> 秒</span>
+  </div>
+  <div class="tbar"><i id="tb"></i></div>
+  <div class="parcel" id="parcel"></div>
+  <div class="sides">
+    <button type="button" data-side="l">← 左口</button>
+    <button type="button" data-side="r">右口 →</button>
+  </div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新上工</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 600 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-600 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TOTAL=20,MAXERR=3,TIME=45,PER=4;
+  var RULES=[
+    {t:'单号尾数是奇数 → 左口，偶数 → 右口',f:function(p){return p.no%2===1;}},
+    {t:'重量超过 5 公斤 → 左口，其余 → 右口',f:function(p){return p.w>5;}},
+    {t:'目的地是北方 → 左口，南方 → 右口',f:function(p){return p.dir==='北方';}},
+    {t:'贴着加急红标 → 左口，普通件 → 右口',f:function(p){return p.urgent;}}
+  ];
+  function makeParcel(){
+    return {no:1000+Math.floor(Math.random()*9000),w:1+Math.floor(Math.random()*9),dir:Math.random()<0.5?'北方':'南方',urgent:Math.random()<0.5};
+  }
+  var st={done:0,err:0,left:TIME,rule:0,p:makeParcel(),over:false};
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var r=RULES[st.rule];
+    $('rule').innerHTML='<span class="tag">规则 '+(st.rule+1)+'</span><span>'+r.t+'</span>';
+    var p=st.p;
+    $('parcel').innerHTML='<div class="pt">第 '+(st.done+1)+' 件 · 待分拣</div><div class="grid2">'+
+      '<div class="f">单号<b>#'+p.no+'</b></div>'+
+      '<div class="f">重量<b>'+p.w+' 公斤</b></div>'+
+      '<div class="f">目的地<b>'+p.dir+'</b></div>'+
+      '<div class="f">标记<b>'+(p.urgent?'加急':'普通')+'</b></div></div>';
+    $('done').textContent=st.done;
+    $('err').textContent=st.err;
+    $('left').textContent=Math.max(0,Math.ceil(st.left));
+    $('tb').style.width=Math.max(0,st.left/TIME*100)+'%';
+  }
+  function fail(msg){
+    st.over=true;
+    $('msg').className='bad';
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-600')<0){ a.push('FRAG-600'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.querySelector('.sides').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||st.over)return;
+    var side=b.getAttribute('data-side');
+    var want=RULES[st.rule].f(st.p)?'l':'r';
+    if(side===want){
+      st.done++;
+      $('msg').className='';
+      $('msg').textContent='第 '+st.done+' 件，分对了。';
+      if(st.done>=TOTAL){
+        st.over=true;draw();
+        finish('二十件全部归口，错分 '+st.err+' 件。','下班时你回头看了一眼，右口的麻袋里露出半张单号——尾数和你刚分的那件一模一样。');
+        return;
+      }
+      var nr=Math.floor(st.done/PER)%RULES.length;
+      if(nr!==st.rule){
+        st.rule=nr;
+        $('rule').classList.remove('flash');
+        void $('rule').offsetWidth;
+        $('rule').classList.add('flash');
+        $('msg').textContent='换班规则！看清新牌子再动手。';
+      }
+      st.p=makeParcel();
+      draw();
+    } else {
+      st.err++;
+      $('msg').className='bad';
+      $('msg').textContent='分错了，这件去了 '+(side==='l'?'左':'右')+'口。';
+      if(st.err>=MAXERR){ draw(); fail('错分 3 件，当班组长把工牌收走了。'); return; }
+      st.p=makeParcel();
+      draw();
+    }
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  setInterval(function(){
+    if(st.over)return;
+    st.left-=0.1;
+    if(st.left<=0){ st.left=0; draw(); fail('时间到，还有 '+(TOTAL-st.done)+' 件没分完。'); return; }
+    $('left').textContent=Math.ceil(st.left);
+    $('tb').style.width=(st.left/TIME*100)+'%';
+  },100);
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="纸杯电话：等它传到再听">
+<meta name="ga:tagline" content="线只有两米，可每次敲杯，回声都比上一次早一点到。">
+<meta name="ga:category" content="mystery">
+<title>纸杯电话：等它传到再听 · 档案 905</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#ece4d3;background-image:repeating-linear-gradient(90deg,rgba(120,100,70,.06) 0 1px,transparent 1px 22px);color:#2f2a20;font-family:"Courier New","Songti SC",monospace;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#4a3f2c;text-decoration:none;background:#f7f1e3;border:1px solid #b8a888;border-radius:2px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7a6a4d;font-family:ui-monospace,monospace;background:#f7f1e3;border:1px solid #b8a888;border-radius:2px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:.04em}
+.desc{font-size:12.5px;line-height:1.7;color:#5a4d38;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 4px 6px;font-family:ui-monospace,monospace;color:#5a4d38}
+.hud b{color:#8a3b1c}
+.board{background:#f7f1e3;border:1px solid #b8a888;border-radius:4px;padding:4px;box-shadow:0 5px 0 #d6c6a5}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:15px;font-weight:bold;padding:11px 26px;border-radius:3px;border:1px solid #2f2a20;background:#2f2a20;color:#f7f1e3;cursor:pointer;letter-spacing:.04em}
+#main.pulse{background:#b3541e;border-color:#b3541e}
+#main:disabled{opacity:.45}
+.msg{min-height:20px;font-size:12.5px;color:#8a3b1c;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f7f1e3;color:#2f2a20;border:1px solid #b8a888;border-radius:4px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#8a3b1c;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#5a4d38;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#2f2a20;color:#f7f1e3;padding:4px 9px;border-radius:2px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#2f2a20;border:1px solid #b8a888;border-radius:2px;padding:8px 12px}
+.acts button{background:#b3541e;border-color:#b3541e}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.905 / cup-phone</span>
+<main>
+<h1>纸杯电话：等它传到再听</h1>
+<p class="desc">线绷在两只纸杯之间。先点「敲杯」发出一声，声音沿着线传到另一头，看到右杯亮起的瞬间立刻点「接住」。传得越准越好：接住 5 次过关，失手 3 次线就断了。每接住一次，声音跑得更快。</p>
+<div class="hud"><span>接住 <b id="ht">0</b> / 5</span><span>失手 <b id="ms">0</b> / 3</span><span>传到用时 <b id="tt">1.00</b>s</span></div>
+<div class="board"><canvas id="cv" width="340" height="270"></canvas></div>
+<div class="row"><button id="main">敲杯</button></div>
+<div class="msg" id="msg">先敲一下左杯。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 905 · 异常已确认</div>
+<h2>第五声接住了，线却比原来短了一截</h2>
+<p>你把两只杯子拉到最远，绳子还有富余。可另一头正被谁轻轻拽着，一下，一下，照着刚才的节奏。</p>
+<span class="frag">FRAG-905 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=270;
+var htEl=document.getElementById('ht'),msEl=document.getElementById('ms'),ttEl=document.getElementById('tt'),msgEl=document.getElementById('msg'),mainBtn=document.getElementById('main');
+var NEED=5,MAXMISS=3;
+var LC={x:58,y:150},RC={x:282,y:150};
+var phase,travel,startT,win,catchAt,arriveAt,hits,misses,state,cupL,cupR,ripples,last;
+function T(){return 1.0-Math.min(.5,hits*0.11);}
+function reset(){
+  phase='idle';travel=T();hits=0;misses=0;state='play';cupL=0;cupR=0;ripples=[];win=0.15;
+  msgEl.textContent='先敲一下左杯。';mainBtn.textContent='敲杯';mainBtn.classList.remove('pulse');upd();
+}
+function upd(){htEl.textContent=hits;msEl.textContent=misses;ttEl.textContent=travel.toFixed(2);}
+function ring(i){
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=i;gn.gain.value=.08;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.28);o.stop(window._ac.currentTime+.3);}catch(e){}
+}
+function press(){
+  if(state!=='play')return;
+  if(phase==='idle'){
+    phase='fly';startT=performance.now();arriveAt=startT+travel*1000;cupL=1;ripples.push({who:'L',t:0});
+    mainBtn.textContent='接住！';mainBtn.classList.add('pulse');msgEl.textContent='听……';
+    ring(620);
+  }else{
+    phase='idle';mainBtn.textContent='敲杯';mainBtn.classList.remove('pulse');
+    var err=Math.abs(performance.now()-arriveAt)/1000;
+    if(err<=win){
+      hits++;cupR=1;ripples.push({who:'R',t:0});ring(760+hits*40);
+      msgEl.textContent=hits>=NEED?'五次全接住！':'接住了！误差 '+Math.round(err*1000)+' 毫秒。';
+      upd();
+      if(hits>=NEED){state='won';msgEl.textContent='五次全接住！';finish();return;}
+    }else{
+      misses++;cupL=1;
+      msgEl.textContent=performance.now()<arriveAt?'太早了，声音还在线上跑。':'太晚了，声音已经滑过去了。';
+      upd();
+      if(misses>=MAXMISS){state='lose';msgEl.textContent='线松了，声音漏光了。点「敲杯」重新开始。';return;}
+    }
+    travel=T();upd();
+  }
+}
+mainBtn.addEventListener('click',function(){
+  if(state==='lose'){reset();return;}
+  press();
+});
+cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state==='lose'){reset();return;}press();});
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-905')<0)a.push('FRAG-905');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function stringPt(u,sag){
+  var x=LC.x+u*(RC.x-LC.x);
+  var y=LC.y+Math.sin(u*Math.PI)*sag;
+  return {x:x,y:y};
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var sag=34,prog=0;
+  if(state==='play'&&phase==='fly'){
+    prog=(now-startT)/(travel*1000);
+    if(prog>=1){
+      // auto miss if not caught in time
+      if(prog>1+0.42){phase='idle';mainBtn.textContent='敲杯';mainBtn.classList.remove('pulse');misses++;cupR=1;msgEl.textContent='声音滑过去了，没接住。';upd();if(misses>=MAXMISS){state='lose';msgEl.textContent='线松了，声音漏光了。点「敲杯」重新开始。';}travel=T();upd();}
+    }
+  }
+  cupL=Math.max(0,cupL-dt*4);cupR=Math.max(0,cupR-dt*4);
+  for(var i=ripples.length-1;i>=0;i--){ripples[i].t+=dt*2.4;if(ripples[i].t>1)ripples.splice(i,1);}
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#efe6d2';g.fillRect(0,0,W,H);
+  // desk lines
+  g.strokeStyle='rgba(140,120,90,.18)';g.lineWidth=1;
+  for(var y=36;y<H;y+=34){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  // string
+  g.strokeStyle='#8a7452';g.lineWidth=2.2;
+  g.beginPath();
+  for(var s=0;s<=40;s++){var pt=stringPt(s/40,sag);if(s===0)g.moveTo(pt.x,pt.y);else g.lineTo(pt.x,pt.y);}
+  g.stroke();
+  // pulse travelling
+  if(state==='play'&&phase==='fly'&&prog<1.2){
+    var u=Math.max(0,Math.min(1,prog));
+    var pp=stringPt(u,sag);
+    for(var b=0;b<3;b++){
+      var ub=Math.max(0,Math.min(1,u-b*0.03));
+      var q=stringPt(ub,sag);
+      g.beginPath();g.arc(q.x,q.y,6-b*1.6,0,6.3);g.fillStyle='rgba(179,84,30,'+(0.8-b*0.25)+')';g.fill();
+    }
+    // string vibration
+    g.strokeStyle='rgba(179,84,30,.35)';g.lineWidth=6;
+    g.beginPath();
+    for(var s2=0;s2<=40;s2++){var p2=stringPt(s2/40,sag+Math.sin(s2/40*Math.PI)*8*Math.sin(now/40));if(s2===0)g.moveTo(p2.x,p2.y);else g.lineTo(p2.x,p2.y);}
+    g.stroke();
+  }
+  // cups
+  function cup(c,side,tilt){
+    g.save();g.translate(c.x,c.y);g.rotate(tilt*(side<0?-1:1));
+    // paper cup shape
+    g.beginPath();g.moveTo(-30,-26);g.lineTo(30,-26);g.lineTo(21,32);g.lineTo(-21,32);g.closePath();
+    var cg=g.createLinearGradient(-30,0,30,0);cg.addColorStop(0,'#fffdf6');cg.addColorStop(.6,'#f1e8d6');cg.addColorStop(1,'#d9cbb2');
+    g.fillStyle=cg;g.fill();g.strokeStyle='#8a7452';g.lineWidth=2;g.stroke();
+    g.beginPath();g.ellipse(0,-26,30,7,0,0,6.3);g.fillStyle='#e9dfc8';g.fill();g.stroke();
+    g.fillStyle='#8a7452';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+    g.fillText(side<0?'左':'右',0,10);
+    g.restore();
+  }
+  cup(LC,-1,cupL*0.25);cup(RC,1,cupR*0.25);
+  // ripples from cups
+  for(var r=0;r<ripples.length;r++){
+    var rp=ripples[r],cx=rp.who==='L'?LC.x:RC.x,cy=LC.y-30;
+    g.beginPath();g.arc(cx,cy,20+rp.t*46,Math.PI*1.1,Math.PI*1.9);g.strokeStyle='rgba(179,84,30,'+(1-rp.t)+')';g.lineWidth=2.5;g.stroke();
+  }
+  // timing hint bar
+  var bx=LC.x+20,bw=RC.x-LC.x-40,by=226;
+  g.fillStyle='rgba(138,116,82,.2)';g.fillRect(bx,by,bw,6);
+  if(state==='play'&&phase==='fly'){
+    var u2=Math.max(0,Math.min(1,prog));
+    g.fillStyle='#8a7452';g.fillRect(bx+bw*u2-1,by-3,2.5,12);
+    // catch window near arrive
+    var wob=win/travel;
+    g.fillStyle='rgba(60,140,90,.35)';var x1=bx+bw*Math.max(0,1-wob),x2=bx+bw*Math.min(1,1+wob);g.fillRect(x1,by,x2-x1,6);
+  }
+  g.fillStyle='#8a7452';g.font='11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('声音',bx-14,by+7);g.fillText('杯',bx+bw+14,by+7);
+  // win tolerance display
+  g.fillStyle='#5a4d38';g.textAlign='left';g.fillText('允许误差 ±'+Math.round(win*1000)+'ms',12,20);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

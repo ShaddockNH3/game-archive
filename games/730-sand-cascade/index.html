@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="沙堆崩塌">
+<meta name="ga:tagline" content="往格子里落一粒沙，攒到四粒它就把自己分给四个邻居。">
+<meta name="ga:category" content="puzzle">
+<title>沙堆崩塌 · 档案 730</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f3e3c3;color:#4a3416;font-family:"Iowan Old Style","Songti SC",Georgia,serif;min-height:100vh;
+  background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.55),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#94764b;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a0835a;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#8a4f12}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#7a5c33}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#fff8e8;border:1px solid #dcc39a;border-radius:4px;padding:4px 11px}
+.tag b{color:#8a4f12}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px;background:#e6cfa6;border:1px solid #cdb082;border-radius:12px;box-shadow:inset 0 2px 6px rgba(90,60,10,.22)}
+.sq{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;letter-spacing:1px;color:#8a4f12;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -2px 0 rgba(90,60,10,.16);transition:transform .08s;font-weight:700;line-height:1}
+.sq:active{transform:scale(.92)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#8a4f12;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fff8e8;border:1px solid #dcc39a;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#a0835a;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#8a4f12}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#7a5c33}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #c3a678;color:#8a5a20;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:6px;border:1px solid #dcc39a;background:#f3e3c3;color:#4a3416;text-decoration:none;cursor:pointer}
+.acts button{background:#8a4f12;color:#fff3dc;border-color:#8a4f12}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.730 / SAND-CASCADE</div>
+<main>
+<h1>沙堆崩塌</h1>
+<p class="tip">棋盘是 6×6 的沙格。点任意一格，落一粒沙。某格攒到 4 粒，它就当场塌掉：自己清空，上下左右四个邻居各得 1 粒（边外的沙就漏掉了），可能接着引发别的格子崩塌。15 次落沙内引发 6 次崩塌即通关。</p>
+<div class="hud">
+  <span class="tag">崩塌 <b id="hTop">0</b>/6 次</span>
+  <span class="tag">剩余落沙 <b id="hDrop">15</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 730 · 异常已确认</div>
+    <h2>你落十五粒沙，盘上却多出十六堆</h2>
+    <p>每一次崩塌都该把四粒分给邻居，账目怎么算都平。可沙盘角落堆着一小撮，形状像有人在那儿坐过。</p>
+    <span class="frag">FRAG-730 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6, GOAL=6, DROPS=15;
+  var board, topples, drops, ended;
+  var grid=document.getElementById('grid');
+  var hTop=document.getElementById('hTop');
+  var hDrop=document.getElementById('hDrop');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(3));
+    topples=0; drops=DROPS; ended=false;
+    msg.textContent='把沙落到已经有 2、3 粒的格子上试试。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      var bg='rgba(240,196,96,'+(0.08+v*0.24)+')';
+      h+='<div class="sq" data-i="'+i+'" style="background:'+bg+'">'+(v===0?'':new Array(v+1).join('●'))+'</div>';
+    }
+    grid.innerHTML=h;
+    hTop.textContent=topples;
+    hDrop.textContent=drops;
+  }
+  function drop(i){
+    if(ended||drops<=0) return;
+    board[i]++; drops--;
+    var guard=0, hit=0;
+    while(guard++<600){
+      var at=-1;
+      for(var k=0;k<N*N;k++) if(board[k]>=4){ at=k; break; }
+      if(at<0) break;
+      board[at]-=4;
+      topples++; hit++;
+      var r=Math.floor(at/N), c=at%N;
+      if(r>0) board[at-N]++;
+      if(r<N-1) board[at+N]++;
+      if(c>0) board[at-1]++;
+      if(c<N-1) board[at+1]++;
+    }
+    msg.textContent= hit ? ('塌了 '+hit+' 次，沙往四周流。') : '落下一粒，还没到塌的时候。';
+    paint();
+    if(topples>=GOAL){ finish(); return; }
+    if(drops<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='沙落完了，还有一堆堆在那里不塌';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-730')<0){ arr.push('FRAG-730'); localStorage.setItem(key,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var s=ev.target.closest('.sq[data-i]');
+    if(s) drop(Number(s.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='你落十五粒沙，盘上却多出十六堆';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

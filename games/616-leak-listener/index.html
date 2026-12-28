@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="听漏">
+<meta name="ga:tagline" content="十二段暗管，一根听杆，敲错一下就要多赔一整夜的漏水。">
+<meta name="ga:category" content="mystery">
+<title>听漏 · 档案 616</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#12202b;color:#d7e8f1;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#0a151d;border-bottom:1px solid #1e3a4d}
+.back{color:#7fd0c7;text-decoration:none}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#567c91;text-align:right;word-break:break-all}
+.wrap{width:min(100%,580px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:6px;color:#8ee6d8}
+.lead{font-size:13px;line-height:1.75;color:#93b4c6;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#172c3a;border:1px solid #274a60;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#ffd166;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.sec{border-radius:8px;padding:10px 2px;text-align:center;cursor:pointer;user-select:none;border:2px solid #274a60;background:#17303f;font-family:ui-monospace,Menlo,monospace;line-height:1.4}
+.sec .no{display:block;font-size:16px;font-weight:700;color:#d7e8f1}
+.sec .st{display:block;font-size:10px;color:#6e93a8}
+.sec.out{opacity:.25;cursor:default}
+.sec.done{border-color:#3f8a6a;background:#163b30;color:#8ee6a8}
+.sec.done .st{color:#6fc48e}
+.sec:not(.out):not(.done):hover{border-color:#8ee6d8}
+.log{background:#172c3a;border:1px solid #274a60;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.8;color:#a9c9da;min-height:110px}
+.log b{color:#ffd166}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#8ee6d8;margin-top:8px}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#c4551a;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(5,9,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#e9f4f8;color:#11242f;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #2f8a7a}
+.cno{font-size:10px;letter-spacing:2px;color:#1f6b5e;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#41627a;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #1f6b5e;color:#1f6b5e;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#11242f;color:#e9f4f8}
+.acts button{background:transparent;border:1px solid #11242f;color:#11242f}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.616 / LEAK-LISTENER</span>
+</header>
+<main class="wrap">
+  <h1>听漏</h1>
+  <p class="lead">地下暗管共 12 段，只有一段在漏。点某一段敲一下听回声：「漏在这段或上游」或「漏在更下游」，被点过的段会从候选里排除。每轮最多敲 4 下，找到漏点就换下一处，共 3 轮。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b>/3 轮</span>
+    <span>本轮下杆 <b id="probes">0</b>/4 下</span>
+    <span>剩余候选 <b id="cand">12</b> 段</span>
+  </div>
+  <div id="pipe" class="pipe"></div>
+  <div id="log" class="log"></div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新下井</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 616 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-616 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=12,MAXPROBE=4,ROUNDS=3;
+  var st={round:1,leak:1+Math.floor(Math.random()*N),cands:[],probes:0,over:false,logs:[]};
+  function reset(){
+    for(var i=1;i<=N;i++)st.cands.push(i);
+    st.probes=0;
+  }
+  reset();
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var h='';
+    for(var i=1;i<=N;i++){
+      var inC=st.cands.indexOf(i)>=0;
+      var cls=inC?'':'out';
+      h+='<div class="sec '+cls+'" data-s="'+i+'"><span class="no">'+i+'</span><span class="st">'+(inC?'候选':'已排除')+'</span></div>';
+    }
+    $('pipe').innerHTML=h;
+    $('round').textContent=st.round;
+    $('probes').textContent=st.probes;
+    $('cand').textContent=st.cands.length;
+    var lg='';
+    for(var k=0;k<st.logs.length;k++)lg+='<div>'+st.logs[k]+'</div>';
+    $('log').innerHTML=lg||'<span>听杆还没落下去。</span>';
+  }
+  function fail(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+    draw();
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-616')<0){ a.push('FRAG-616'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function probe(i){
+    if(st.over||st.cands.indexOf(i)<0)return;
+    st.probes++;
+    var up=(st.leak<=i);
+    st.cands=st.cands.filter(function(x){return up?(x<=i):(x>i);});
+    st.logs.push('第 '+st.round+' 轮第 '+st.probes+' 下：敲 <b>'+i+'</b> 段 → '+(up?'闷响，漏在这段或上游':'清脆，漏在更下游')+'。候选：'+st.cands.join('、'));
+    if(st.logs.length>5)st.logs.shift();
+    if(st.cands.length===1){
+      var found=st.cands[0];
+      st.logs.push('第 '+st.round+' 轮锁定：第 <b>'+found+'</b> 段，共敲 '+st.probes+' 下。');
+      if(st.round>=ROUNDS){
+        st.over=true;draw();
+        finish('三处漏点全部听出。','收工时报修单上印着四个地址，其中一处是这条管线的检修井——井盖下面，听杆还在轻轻回响。');
+        return;
+      }
+      st.round++;
+      st.leak=1+Math.floor(Math.random()*N);
+      st.cands=[];
+      reset();
+      $('msg').textContent='锁定漏点。换一处管段，第 '+st.round+' 轮开始。';
+      draw();
+      return;
+    }
+    if(st.probes>=MAXPROBE){
+      draw();
+      fail('四下敲完还剩 '+st.cands.length+' 段没分开，这一轮听空了。');
+      return;
+    }
+    $('msg').textContent=(up?'闷响。':'清脆。')+'还剩 '+st.cands.length+' 段候选，还可敲 '+(MAXPROBE-st.probes)+' 下。';
+    draw();
+  }
+  $('pipe').addEventListener('click',function(e){
+    var el=e.target.closest('.sec'); if(!el)return;
+    probe(+el.getAttribute('data-s'));
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+  $('msg').textContent='十二段里只有一段在漏，先从中间敲起。';
+})();
+</script>
+</body>
+</html>

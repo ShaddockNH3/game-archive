@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记下三枚骰子 · 档案 463</title>
+<meta name="ga:title" content="记下三枚骰子">
+<meta name="ga:tagline" content="三枚骰子只摆给你看两秒多，收走以后，得凭记性把同样的三面摆回来。">
+<meta name="ga:category" content="ad">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(600px 400px at 50% 0%,#3a2f2a,#1d1714 70%,#110d0b);color:#f6ecdf;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#b09a86;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#95806c}
+main{width:min(100%,370px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.14em;color:#ffd27a}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#b09a86}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#b09a86;margin-bottom:10px}
+.felt{height:156px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#2f6a4a,#1b4230 70%);border:2px solid #4a2f1c;box-shadow:inset 0 0 34px rgba(0,0,0,.5),0 12px 24px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px}
+.die{font:400 74px/1 "Menlo","Segoe UI Symbol",serif;color:#fff8ec;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.die.q{color:#48705c;text-shadow:none}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#ffd27a}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{height:66px;border-radius:12px;border:1px solid #4a3a2c;background:linear-gradient(#2e241c,#1c1510);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0}
+.opt .die{font-size:34px}
+.opt.ok{border-color:#6fdc9a;background:#173326}
+.opt.no{border-color:#e0705f;background:#3a1e18}
+.opt:disabled{cursor:default}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #4a3a2c;border-radius:12px;font-size:13px;line-height:1.7;color:#d9c4aa}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #4a3a2c;background:#2a2018;color:#ffd27a;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#1e1713;border:1px solid #4a3a2c;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#95806c;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffd27a}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#b09a86}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #4a3a2c;color:#ffd27a;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #4a3a2c;background:#2a2018;color:#f6ecdf;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffd27a;color:#2a1c04;border-color:#ffd27a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.463 / THREE-DICE</div>
+<main>
+  <h1>记下三枚骰子</h1>
+  <p class="sub">三枚骰子摆出来给你看 2.2 秒，随后被收走。四个选项里只有一组和刚才完全一样（顺序也算）。四轮答对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 次</span><span id="score">答对 0</span></div>
+  <div class="felt" id="felt"></div>
+  <div class="say" id="say">看清三枚骰子的点数……</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 463 · 异常已确认</div>
+    <h2>三枚骰子，你记得一枚不差</h2>
+    <p>这副骰子是从棋牌室收来的，点数早就磨平了。你把三枚都认出来以后，它们自己滚了一遍——停下时还是你选的那一组，可骰子已经不在桌上了。</p>
+    <span class="frag">FRAG-463 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var F=['⚀','⚁','⚂','⚃','⚄','⚅'], ROUNDS=4, NEED=3, SHOW=2200;
+  var felt=document.getElementById('felt'), say=document.getElementById('say'), opts=document.getElementById('opts'), stage=document.getElementById('stage'),
+      scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, triple=[], list=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-463')<0){ s.push('FRAG-463'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function faces(arr){ var h=''; arr.forEach(function(v){ h+='<span class="die">'+F[v]+'</span>'; }); return h; }
+  function key(arr){ return arr.join(''); }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; phase='show';
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 次'; scoreEl.textContent='答对 '+score;
+    opts.innerHTML='';
+    var a=Math.floor(Math.random()*6), b=Math.floor(Math.random()*6), c=Math.floor(Math.random()*6);
+    triple=[a,b,c];
+    var variants=[[b,a,c],[a,b,(c+1+Math.floor(Math.random()*5))%6],[c,b,a]].map(key);
+    var seen={}; seen[key(triple)]=1;
+    var valid=variants.filter(function(k){ if(seen[k]) return false; seen[k]=1; return true; });
+    while(valid.length<3){
+      var r=[Math.floor(Math.random()*6),Math.floor(Math.random()*6),Math.floor(Math.random()*6)], k=key(r);
+      if(!seen[k]){ seen[k]=1; valid.push(k); }
+    }
+    var optionArrays=[triple].concat(valid.map(function(k){ return k.split('').map(Number); }));
+    list=shuffle(optionArrays);
+    felt.innerHTML=faces(triple);
+    say.textContent='看清三枚骰子的点数……';
+    later(SHOW,function(){
+      felt.innerHTML='<span class="die q">⚀</span><span class="die q">⚁</span><span class="die q">⚂</span>';
+      phase='ask'; say.textContent='刚才三枚骰子是哪一组？';
+      opts.innerHTML='';
+      list.forEach(function(arr){
+        var b=document.createElement('button'); b.type='button'; b.className='opt'; b.innerHTML=faces(arr);
+        b.addEventListener('click',function(){ choose(arr,b); });
+        opts.appendChild(b);
+      });
+    });
+  }
+  function choose(arr,btn){
+    if(phase!=='ask'||over) return;
+    phase='done';
+    Array.prototype.forEach.call(opts.children,function(b,i){ b.disabled=true; if(key(list[i])===key(triple)) b.classList.add('ok'); });
+    if(key(arr)===key(triple)){ score++; say.textContent='对，就是这一组：'+triple.map(function(v){ return F[v]; }).join(' ')+'。'; }
+    else{ btn.classList.remove('ok'); btn.classList.add('no'); say.textContent='刚才的是亮绿边那组：'+triple.map(function(v){ return F[v]; }).join(' ')+'。'; }
+    scoreEl.textContent='答对 '+score;
+    later(1300,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四次里只答对 '+score+' 次（至少 '+NEED+' 次）。骰子被收进盒子里，再也不肯出来。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    felt.innerHTML='<span class="die q">·</span>';
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

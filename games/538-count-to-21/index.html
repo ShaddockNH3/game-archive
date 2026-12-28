@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="数到二十一">
+<meta name="ga:tagline" content="从一数到二十一，每次报一到三个数；谁报到二十一，谁就像被点名一样安静下来。">
+<meta name="ga:category" content="classic">
+<title>数到二十一 · 档案 538</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#f6f2e8;color:#20242c;font-family:"Georgia","PingFang SC","Microsoft YaHei",serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#b0431f;text-decoration:none}
+.badge{color:#9a9482}
+h1{margin:18px 0 4px;font-size:30px;letter-spacing:.12em}
+.lead{font-size:13px;line-height:1.75;color:#6a6555;margin:0 0 12px}
+.lead b{color:#b0431f}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#b0431f;min-height:20px;margin-bottom:8px}
+.track{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.num{width:30px;height:30px;border-radius:50%;border:1px solid #d8cfb8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#b8ae95;background:#fffdf7;font-family:ui-monospace,monospace}
+.num.p{background:#20242c;color:#f6f2e8;border-color:#20242c}
+.num.a{background:#b0431f;color:#fff;border-color:#b0431f}
+.talk{display:flex;gap:8px;flex-wrap:wrap}
+.talk button{flex:1 1 90px;font:inherit;font-size:15px;padding:14px 8px;border-radius:8px;border:1px solid #cfc5ab;background:#fffdf7;color:#20242c;cursor:pointer;line-height:1.3}
+.talk button b{display:block;font-size:12px;color:#b0431f;font-family:ui-monospace,monospace;margin-top:2px}
+.talk button:hover:not(:disabled){background:#f0e6d0}
+.talk button:disabled{opacity:.35;cursor:default}
+.hint{font-size:12px;color:#8e8672;margin-top:12px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffdf7;border:1px solid #cfc5ab;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#b0431f}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#6a6555;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#b0431f;border:1px dashed #cfc5ab;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #cfc5ab;background:#f4eee0;color:#20242c;text-decoration:none;cursor:pointer}
+.acts button{background:#20242c;color:#fffdf7;border-color:#20242c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.538 / COUNT-TO-21</span></div>
+  <h1>数到二十一</h1>
+  <p class="lead">从 1 开始轮流报数，每次至少报 1 个、最多报 3 个连续的数字，不能跳数。谁报到 <b>21</b> 谁赢。你与一台偶尔分心的报数机对局。</p>
+  <div id="status">轮到你报数</div>
+  <div class="track" id="track"></div>
+  <div class="talk" id="talk"></div>
+  <div class="hint">小提示：1、5、9、13、17、21 是这条数链上的关键位置。</div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 538 · 异常已确认</div>
+    <h2 id="ovTitle">报到二十一，归档</h2>
+    <p id="ovText">你念出了二十一来结束这局。房间里只剩下机器散热的声音。</p>
+    <span class="frag">FRAG-538 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var cur,over,turn,owner,aiTurns;
+  function $(id){return document.getElementById(id)}
+  function init(){
+    cur=0;over=false;turn='P';owner={};aiTurns=0;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你报数';
+    paint();
+  }
+  function paint(){
+    var t=$('track');t.innerHTML='';
+    for(var i=1;i<=21;i++){
+      var d=document.createElement('div');
+      d.className='num'+(owner[i]?' '+owner[i]:'');
+      d.textContent=i;t.appendChild(d);
+    }
+    var k=$('talk');k.innerHTML='';
+    for(var n=1;n<=3;n++){
+      var b=document.createElement('button');b.type='button';
+      var from=cur+1,to=cur+n;
+      b.innerHTML='<span>说 '+n+' 个数</span><b>'+(to<=21?from+' — '+to:'超过 21')+'</b>';
+      b.disabled=over||turn!=='P'||cur+n>21;
+      b.onclick=(function(nn){return function(){say(nn)}})(n);
+      k.appendChild(b);
+    }
+  }
+  function say(n){
+    if(over||turn!=='P')return;
+    if(cur+n>21)return;
+    for(var i=0;i<n;i++){cur++;owner[cur]='p'}
+    paint();
+    if(cur>=21)return end(true);
+    turn='A';$('status').textContent='对手正在报数……';paint();
+    setTimeout(aiSay,320);
+  }
+  function aiSay(){
+    if(over)return;
+    var t=1+4*Math.ceil(cur/4);
+    var n=t-cur;
+    if(n<1||n>3)n=1;
+    if(aiTurns%4===2&&cur+n<21)n=1;
+    // 若 21 已是必达位置，则不再手软
+    if(cur>=18)n=Math.min(3,21-cur);
+    aiTurns++;
+    var said=[];
+    for(var i=0;i<n;i++){cur++;owner[cur]='a';said.push(cur)}
+    paint();
+    if(cur>=21)return end(false);
+    turn='P';$('status').textContent='你报到了 '+cur+'，轮到你了';
+    paint();
+  }
+  function end(win){
+    over=true;paint();
+    $('ovTitle').textContent=win?'报到二十一，归档':'二十一被机器念走了';
+    $('ovText').textContent=win?'你念出了二十一来结束这局。房间里只剩下机器散热的声音。':'对手不紧不慢地念出二十一。它刚才分心的样子，像是装出来的。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-538')===-1)arr.push('FRAG-538');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绕一点铺满 · 档案 265</title>
+<meta name="ga:title" content="绕一点铺满">
+<meta name="ga:tagline" content="地砖围着同一个角铺，内角加起来必须正好 360°，多一度就翘起来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#10131a;color:#f2f0e6;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 30%,#1e2433 0,transparent 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e9e6da;text-decoration:none;font-size:12px;
+  background:#1a1f2b;border:1px solid #2f3748;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8590a8;
+  border:1px solid #2a3142;border-radius:4px;padding:5px 7px;background:#151a24;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.1em;color:#f7f4ea;font-weight:700}
+h1 em{font-style:normal;color:#ffd166}
+.rule{font-size:13px;line-height:1.85;color:#a9b3c9;margin:0 0 10px;text-align:left}
+.stage{background:#0c0f16;border:1px solid #2a3142;border-radius:14px;padding:6px;box-shadow:inset 0 0 44px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.types{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.type{font:inherit;font-size:13px;padding:9px 14px;border-radius:22px;border:2px solid #2f3748;background:#1a1f2b;color:#e9e6da;cursor:pointer;display:flex;align-items:center;gap:6px}
+.type i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:15px}
+.type:active{transform:translateY(1px)}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#1a1f2b;border:1px solid #2f3748;color:#a9b3c9;font-variant-numeric:tabular-nums}
+.hud b{color:#ffd166}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#ffd166}
+.msg.ok{color:#8fe0ad}
+.msg.err{color:#ff9d8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 15px;border-radius:14px;border:1px solid #2f3748;background:#1a1f2b;color:#a9b3c9;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4f1e6;color:#1a1c22;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #ffd166;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#7d8394;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#4d5364}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#1a1c22;color:#f4f1e6;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#1a1c22;color:#f4f1e6;border:1px solid #1a1c22}
+.acts button{background:transparent;color:#1a1c22;border:1px solid #c9c4b2}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.265 / VERTEX-TILING-360</div>
+<main>
+  <h1>绕一点<em>铺满</em></h1>
+  <p class="rule">地砖要围着同一个顶点铺满一整圈：每块正多边形贡献一个内角，所有内角加起来必须正好 360°。点下面的地砖，把它们一块块放到顶点周围；超过 360° 就翘起来，扣一次机会。三圈都铺满为止。</p>
+  <div class="stage"><canvas id="cv" width="320" height="320"></canvas></div>
+  <div class="types" id="types"></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 圈</span>
+    <span>已铺 <b id="hSum">0</b>° / 360°</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">先算一算，哪几个内角加起来是 360°。</div>
+  <div class="row"><button class="plain" id="reset" type="button">清空重铺</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 265 · 异常已确认</div>
+    <h2>三圈都铺满了，顶点正上方多出 0.5°</h2>
+    <p>你用得都是整度数，加起来恰好 360°，一圈不留缝。可把最后一角按下去的时候，接缝往上翘了半度——那片 0.5° 的楔子不属于任何一块地砖，它属于这个顶点本身。</p>
+    <span class="frag">FRAG-265 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var SIG = 'FRAG-265';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 320, CX = 160, CY = 160, R = 118;
+  var ROUNDS = 3, MAXLIFE = 3;
+  var INFO = {
+    60: { name: '正三角形', color: '#f2c14e', glyph: '△' },
+    90: { name: '正方形', color: '#6fb1e0', glyph: '□' },
+    120: { name: '正六边形', color: '#8fd08a', glyph: '⬡' },
+    135: { name: '正八边形', color: '#e08fb0', glyph: '⬢' }
+  };
+  var SETS = [[60, 90, 120], [60, 90, 135], [60, 120, 135], [90, 120, 135]];
+  var rounds = [], round = 0, lives = MAXLIFE, sum = 0, wedges = [], ended = false, locked = false, curSet = [];
+  var msgEl = document.getElementById('msg'), typesEl = document.getElementById('types');
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function start() {
+    rounds = shuffle(SETS.slice()).slice(0, ROUNDS);
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    curSet = rounds[round];
+    sum = 0; wedges = []; locked = false;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先算一算，哪几个内角加起来是 360°。', '');
+    buildButtons();
+    draw();
+  }
+
+  function buildButtons() {
+    var html = '';
+    curSet.forEach(function (deg) {
+      var info = INFO[deg];
+      html += '<button type="button" class="type" data-deg="' + deg + '" style="border-color:' + info.color + '33">' +
+        '<i style="color:' + info.color + '">' + info.glyph + '</i>' + info.name + ' ' + deg + '°</button>';
+    });
+    typesEl.innerHTML = html;
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    g.fillStyle = '#0c0f16'; g.fillRect(0, 0, W, W);
+    // 参考圆
+    g.strokeStyle = '#1f2634'; g.lineWidth = 1;
+    g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(CX, CY, R * 0.55, 0, Math.PI * 2); g.stroke();
+
+    // 已放置的扇形
+    wedges.forEach(function (w) {
+      var a0 = -Math.PI / 2 + w.from * Math.PI / 180, a1 = -Math.PI / 2 + w.to * Math.PI / 180;
+      g.beginPath();
+      g.moveTo(CX, CY);
+      g.arc(CX, CY, R, a0, a1, false);
+      g.closePath();
+      g.fillStyle = w.color + '40';
+      g.fill();
+      g.strokeStyle = w.color; g.lineWidth = 2; g.stroke();
+      var mid = (w.from + w.to) / 2 * Math.PI / 180 - Math.PI / 2;
+      g.fillStyle = w.color;
+      g.font = 'bold 12px ui-monospace,Menlo,monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText((w.deg) + '°', CX + Math.cos(mid) * R * 0.68, CY + Math.sin(mid) * R * 0.68);
+    });
+    // 顶点
+    g.fillStyle = '#f4f1e6';
+    g.beginPath(); g.arc(CX, CY, 4.5, 0, Math.PI * 2); g.fill();
+    // 剩余角度
+    g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.fillStyle = sum === 360 ? '#8fe0ad' : '#8490a8';
+    g.font = 'bold 13px ui-monospace,Menlo,monospace';
+    g.fillText(sum + '° / 360°', CX, 22);
+    document.getElementById('hSum').textContent = sum;
+  }
+
+  typesEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.type');
+    if (!btn || ended || locked) return;
+    var deg = Number(btn.getAttribute('data-deg'));
+    if (sum + deg > 360) {
+      var prev = sum;
+      lives--;
+      sum = 0; wedges = [];
+      document.getElementById('hLife').textContent = lives;
+      draw();
+      if (lives <= 0) {
+        ended = true;
+        say('又翘起来了：' + prev + '° 再加 ' + deg + '° 超过了 360°。三次都超标，这片地砖废了。点「清空重铺」。', 'err');
+        return;
+      }
+      say('超了！刚才是 ' + prev + '°，加 ' + deg + '° 就过 360° 了。一圈白铺，还剩 ' + lives + ' 次机会。', 'err');
+      return;
+    }
+    wedges.push({ from: sum, to: sum + deg, deg: deg, color: INFO[deg].color });
+    sum += deg;
+    draw();
+    if (sum === 360) {
+      locked = true;
+      say('正好 360°，严丝合缝地围住这个顶点。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('三圈地砖全铺满了，一丝缝都没有。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 820);
+      return;
+    }
+    say('已铺 ' + sum + '°，还差 ' + (360 - sum) + '°。', '');
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  });
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(SIG) < 0) { arr.push(SIG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

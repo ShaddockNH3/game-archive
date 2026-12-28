@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="碰撞传递">
+<meta name="ga:tagline" content="轻球撞重球，重球慢慢走；重球撞轻球，轻球飞出去。钟只认中间那一档速度。">
+<meta name="ga:category" content="puzzle">
+<title>碰撞传递 · 档案 300</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#14131a;color:#ece8f5;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#272238,#14131a 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#9c95b8;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#625c7e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffb3d1;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#b1a9c6}
+.rule b{color:#ffd88a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c9c2dc;margin-bottom:6px}
+.hud b{color:#ffb3d1}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe8c0;margin-bottom:7px}
+#msg.warn{color:#ff9b8a}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #372f52;background:#110f18;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+.pick button{min-height:50px;border-radius:10px;border:1px solid #372f52;background:#1c1930;color:#c9c2dc;font:800 15px/1.25 "PingFang SC",sans-serif;cursor:pointer}
+.pick button small{display:block;font-size:10px;font-weight:500;opacity:.7;margin-top:2px}
+.pick button.on{background:#ffb3d1;border-color:#ffb3d1;color:#2c0a1c}
+#fire{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#ffe08a,#dba52f);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.28em;cursor:pointer;box-shadow:0 5px 0 #8b6512}
+#fire:active{transform:translateY(3px);box-shadow:0 2px 0 #8b6512}
+#fire:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1b1930;border:1px solid #3d3560;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7a72a0}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffb3d1}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#c6bfdb}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #7c5b86;border-radius:4px;color:#9fe8c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #3d3560;background:#262146;color:#ece8f5;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffb3d1;border-color:#ffb3d1;color:#2c0a1c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.300 / momentum-striker</span>
+<main>
+  <h1>碰撞传递</h1>
+  <p class="rule">发射球以 <b>4.00 m/s</b> 出发，先后与 A、B 两球发生弹性正碰。给发射球选一个质量，让最后 B 球的速度落进钟的绿窗。<b>v₂′ = 2m₁v₁ ÷ (m₁+m₂)</b>（被撞球静止时）；钟被撞闷 3 次就裂，得换钟重来。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/4 关</span><span>A 球 <b id="mA">2</b> kg</span><span>B 球 <b id="mB">1</b> kg</span><span>钟裂 <b id="miss">0</b>/3</span></div>
+  <div id="msg">钟想要 5.00 – 5.70 m/s 的 B 球。</div>
+  <canvas id="cv" width="340" height="390"></canvas>
+  <div class="pick" id="pick">
+    <button type="button" data-m="0.5">0.5 kg</button>
+    <button type="button" data-m="1">1 kg</button>
+    <button type="button" data-m="2" class="on">2 kg</button>
+    <button type="button" data-m="4">4 kg</button>
+  </div>
+  <button id="fire" type="button">发 射</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 300 · 异常已确认</div>
+    <h2>四口钟，四次都敲在了同一个音上。</h2>
+    <p>你只是换了换发射球的质量，轻的、重的、再重的。钟声却一模一样——像是钟早就知道每个球撞完之后该跑多快。</p>
+    <p>看台上留着一张纸条：「动量不会丢，只会传下去。别问传给了谁。」</p>
+    <span class="frag">FRAG-300 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var TRACK = 268, R = 15, XS = 40, XA = 132, XB = 214, XBELL = 306, V0 = 4.0, PXM = 30;
+  var ROUNDS = [
+    { mA: 2, mB: 1, lo: 5.0, hi: 5.7 },
+    { mA: 1, mB: 2, lo: 1.6, hi: 1.95 },
+    { mA: 3, mB: 1, lo: 2.8, hi: 3.2 },
+    { mA: 1, mB: 1, lo: 6.1, hi: 6.7 }
+  ];
+  var rd = 0, pick = 2, misses = 0, phase = 'idle', balls = [], landed = [], race = 0, done = false;
+  var bellSwing = 0, bellFlash = 0, goodFlash = 0, locked = false, last = 0, tt = 0;
+  var pickEl = $('pick'), fireBtn = $('fire'), msgEl = $('msg');
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return ROUNDS[rd]; }
+  function showRound() {
+    $('rd').textContent = rd + 1; $('mA').textContent = cur().mA; $('mB').textContent = cur().mB;
+  }
+  function syncPick() {
+    Array.prototype.forEach.call(pickEl.children, function (b) {
+      b.className = (Number(b.getAttribute('data-m')) === pick) ? 'on' : '';
+    });
+  }
+  function elastic(m1, v1, m2, v2) {
+    return {
+      v1: ((m1 - m2) * v1 + 2 * m2 * v2) / (m1 + m2),
+      v2: ((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2)
+    };
+  }
+
+  function fire() {
+    if (phase !== 'idle' || locked || done) return;
+    phase = 'run'; bellFlash = 0; goodFlash = 0;
+    fireBtn.disabled = true;
+    balls = [
+      { x: XS, v: V0 * PXM, m: pick, tag: '发', c1: false, c2: false },
+      { x: XA, v: 0, m: cur().mA, tag: 'A', c1: false, c2: false },
+      { x: XB, v: 0, m: cur().mB, tag: 'B', c1: false, c2: false }
+    ];
+    race = 0;
+    say('发射球 ' + pick + ' kg 以 4.00 m/s 撞向 A…');
+  }
+
+  function update(dt) {
+    if (phase !== 'run') return;
+    for (var i = 0; i < 3; i++) balls[i].x += balls[i].v * dt;
+    // collision 1: striker vs A
+    if (!balls[0].c1 && balls[0].x + 2 * R >= balls[1].x && balls[0].v > balls[1].v) {
+      var r1 = elastic(balls[0].m, balls[0].v / PXM, balls[1].m, balls[1].v / PXM);
+      balls[0].v = r1.v1 * PXM; balls[1].v = r1.v2 * PXM;
+      balls[0].c1 = true; balls[1].c1 = true; race = 1;
+    }
+    // collision 2: A vs B
+    if (!balls[1].c2 && balls[1].x + 2 * R >= balls[2].x && balls[1].v > balls[2].v) {
+      var r2 = elastic(balls[1].m, balls[1].v / PXM, balls[2].m, balls[2].v / PXM);
+      balls[1].v = r2.v1 * PXM; balls[2].v = r2.v2 * PXM;
+      balls[1].c2 = true; balls[2].c2 = true; race = 2;
+    }
+    // B reaches bell
+    if (race === 2 && balls[2].x + R >= XBELL) {
+      var vB = balls[2].v / PXM;
+      balls[2].x = XBELL - R;
+      landed.push(Math.round(vB * 100) / 100);
+      if (landed.length > 4) landed.shift();
+      phase = 'idle'; locked = true;
+      fireBtn.disabled = false;
+      judge(vB);
+    }
+  }
+
+  function judge(vB) {
+    var c0 = cur();
+    bellSwing = 1; balls = [];
+    if (vB >= c0.lo && vB <= c0.hi) {
+      goodFlash = 1; bellFlash = 1;
+      say('当——！B 球 ' + vB.toFixed(2) + ' m/s，正好落在 ' + c0.lo.toFixed(2) + ' – ' + c0.hi.toFixed(2) + ' 的绿窗里。');
+      if (rd >= ROUNDS.length - 1) { locked = true; finish(); return; }
+      setTimeout(function () {
+        rd++; showRound(); locked = false;
+        say('第 ' + (rd + 1) + ' 关：A ' + cur().mA + ' kg，B ' + cur().mB + ' kg，钟要 ' + cur().lo.toFixed(2) + ' – ' + cur().hi.toFixed(2) + ' m/s。');
+      }, 950);
+    } else {
+      misses++; $('miss').textContent = misses;
+      say('闷响。B 球只有 ' + vB.toFixed(2) + ' m/s，钟要 ' + c0.lo.toFixed(2) + ' – ' + c0.hi.toFixed(2) + '。换一个发射球质量再试。', true);
+      locked = false;
+      if (misses >= 3) {
+        locked = true;
+        say('钟被撞闷了 3 次，裂了。换一口新钟，从第一关重新来。', true);
+        setTimeout(function () {
+          rd = 0; misses = 0; landed = []; $('miss').textContent = 0; showRound(); locked = false;
+          say('换好新钟了。第 1 关：A ' + cur().mA + ' kg，B ' + cur().mB + ' kg，钟要 ' + cur().lo.toFixed(2) + ' – ' + cur().hi.toFixed(2) + ' m/s。');
+        }, 1200);
+      }
+    }
+  }
+
+  function drawBall(b, idx) {
+    var col = ['#ffd166', '#7fd8ff', '#ff9ecb'][idx];
+    var g = c.createRadialGradient(b.x - 4, TRACK - R - 5, 2, b.x, TRACK - R, R);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, col); g.addColorStop(1, 'rgba(0,0,0,.55)');
+    c.fillStyle = g; c.beginPath(); c.arc(b.x, TRACK - R, R, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#0f0d16'; c.font = '700 11px ui-monospace,Menlo,monospace';
+    c.fillText(b.tag, b.x - 5, TRACK - R + 4);
+    c.fillStyle = 'rgba(236,232,245,.85)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText(b.m + 'kg', b.x - 9, TRACK - 2 * R - 10);
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1d1a30'); bg.addColorStop(1, '#0d0b15');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // window badge
+    var c0 = cur();
+    c.fillStyle = 'rgba(159,232,192,.12)'; c.fillRect(16, 18, 190, 34);
+    c.strokeStyle = 'rgba(159,232,192,.5)'; c.lineWidth = 1; c.strokeRect(16, 18, 190, 34);
+    c.fillStyle = '#9fe8c0'; c.font = '11px ui-monospace,Menlo,monospace';
+    c.fillText('钟的绿窗：' + c0.lo.toFixed(2) + ' – ' + c0.hi.toFixed(2) + ' m/s', 26, 32);
+    c.fillStyle = 'rgba(201,194,220,.65)';
+    c.fillText('发射速度 4.00 m/s', 26, 47);
+    // track
+    c.fillStyle = '#2b2646'; c.fillRect(0, TRACK, W, 14);
+    c.fillStyle = '#4a4375'; c.fillRect(0, TRACK, W, 3);
+    // label markers
+    c.fillStyle = 'rgba(201,194,220,.35)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('发射', 26, TRACK + 32); c.fillText('碰撞台', 110, TRACK + 32);
+    // bells
+    for (var k = 0; k < 3; k++) {
+      var bx = XBELL + 20 + k * 0, by = TRACK - 66;
+    }
+    c.save();
+    c.translate(XBELL + 22, TRACK - 4);
+    c.rotate(bellSwing * 0.22 * Math.sin(tt * 26));
+    c.fillStyle = bellFlash > 0 ? '#ffe9a8' : '#8a7fae';
+    c.beginPath(); c.moveTo(-17, 0); c.quadraticCurveTo(-17, -44, 0, -46); c.quadraticCurveTo(17, -44, 17, 0); c.closePath(); c.fill();
+    c.fillStyle = '#5d5480'; c.fillRect(-20, -3, 40, 6);
+    c.fillStyle = '#ffd166'; c.beginPath(); c.arc(0, 8, 5, 0, 6.3); c.fill();
+    c.restore();
+    c.fillStyle = 'rgba(201,194,220,.5)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('钟', XBELL + 16, TRACK - 78);
+    // sensor marks on track
+    c.strokeStyle = 'rgba(255,179,209,.5)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(XBELL, TRACK - 44); c.lineTo(XBELL, TRACK + 14); c.stroke(); c.setLineDash([]);
+    // balls
+    if (balls.length) for (var i = 0; i < 3; i++) drawBall(balls[i], i);
+    else {
+      drawBall({ x: XS, v: 0, m: pick, tag: '发' }, 0);
+      drawBall({ x: XA, v: 0, m: c0.mA, tag: 'A' }, 1);
+      drawBall({ x: XB, v: 0, m: c0.mB, tag: 'B' }, 2);
+    }
+    // last results
+    if (landed.length) {
+      c.fillStyle = 'rgba(201,194,220,.6)'; c.font = '10px ui-monospace,Menlo,monospace';
+      c.fillText('B 球落点记录：' + landed.map(function (v) { return v.toFixed(2); }).join(' · '), 16, H - 14);
+    }
+    if (goodFlash > 0) { c.fillStyle = 'rgba(159,232,192,' + goodFlash * 0.18 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    update(dt);
+    if (bellSwing > 0) bellSwing = Math.max(0, bellSwing - dt * 0.9);
+    if (bellFlash > 0) bellFlash = Math.max(0, bellFlash - dt * 1.4);
+    if (goodFlash > 0) goodFlash = Math.max(0, goodFlash - dt * 1.2);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-300') < 0) { a.push('FRAG-300'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  pickEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || phase !== 'idle' || locked) return;
+    pick = Number(b.getAttribute('data-m')); syncPick();
+  });
+  fireBtn.addEventListener('click', fire);
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); if (locked) return; fire(); } });
+  $('again').addEventListener('click', function () { location.reload(); });
+  showRound(); syncPick();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

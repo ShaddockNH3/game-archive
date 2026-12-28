@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剪哪根 · 档案 387</title>
+<meta name="ga:title" content="剪哪根">
+<meta name="ga:tagline" content="小屏幕上写着剪线的顺序。看错一根，计时器会立刻跳到零。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#120d0d;color:#f8ecea;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffb454;text-decoration:none;font-size:13px;background:rgba(18,13,13,.9);padding:6px 10px;border:1px solid #3a2424;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#7a4a4a;z-index:10}
+.wrap{width:min(100%,470px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#bf9494;line-height:1.72;margin:0 0 12px}
+.bomb{background:#1d1414;border:1px solid #3a2424;border-radius:16px;padding:14px 13px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#bf9494;margin-bottom:9px}
+.hud b{color:#ffb454}
+.tbar{height:7px;background:#140c0c;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.tfill{height:100%;width:100%;background:linear-gradient(90deg,#ff5d5d,#ffb454)}
+.lcd{background:#07100c;border:1px solid #1d3a2c;border-radius:10px;padding:12px 10px;margin-bottom:14px;text-align:center}
+.lcd .lbl{font:10px ui-monospace,monospace;color:#4f8a68;letter-spacing:2px;margin-bottom:8px}
+.seq{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.seq .chip{width:30px;height:30px;border-radius:8px;border:2px solid rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font:700 13px ui-monospace,monospace;color:#06110b;position:relative}
+.seq .chip.done{opacity:.28}
+.seq .chip.done::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-shadow:0 0 4px #000}
+.seq .arw{color:#37624c;font-size:14px}
+.wires{display:flex;gap:9px;justify-content:center;padding:6px 0 2px}
+.wire{flex:1;max-width:58px;height:116px;border-radius:10px 10px 26px 26px;border:2px solid rgba(255,255,255,.22);cursor:pointer;position:relative;touch-action:manipulation;padding:0;transition:transform .1s,opacity .2s;min-width:0}
+.wire::before{content:"";position:absolute;left:8px;right:8px;top:10px;height:26px;border-radius:8px;background:rgba(255,255,255,.22)}
+.wire::after{content:"";position:absolute;left:50%;bottom:26px;width:2px;height:52px;margin-left:-1px;background:rgba(0,0,0,.25)}
+.wire span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:rgba(0,0,0,.62);font-weight:700;letter-spacing:1px}
+.wire:active{transform:translateY(2px)}
+.wire.cut{opacity:.22;transform:translateY(8px) rotate(2deg);pointer-events:none}
+.wire.cut::before{display:none}
+.wire.shake{animation:wsh .22s}
+@keyframes wsh{0%{transform:translateX(0)}30%{transform:translateX(-4px)}60%{transform:translateX(4px)}100%{transform:translateX(0)}}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#bf9494;margin-top:12px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff8f8f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1d1414;border:1px solid #3a2424;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#7a4a4a;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#fff1ee}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#c9a3a3}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffb454;border:1px dashed #45302c;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#2a1c1c;color:#f6e1de;border:1px solid #45302c}
+.acts button{background:#ffb454;color:#2a1a05;border:1px solid #ffb454;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.387 / wire-cut-bomb</div>
+<div class="wrap">
+<h1>剪哪根</h1>
+<p class="sub">小屏幕上列着剪线顺序。按顺序点对应颜色的线，线序走完就算拆掉一颗。总共要拆 3 颗炸弹；剪错一根会立刻引爆一颗（掉一格血，共 3 格）并重新出一颗。倒计时 24 秒，归零前拆完 3 颗即通过。</p>
+<div class="bomb">
+<div class="hud"><span>第 <b id="bd">1 / 3</b> 颗</span><span>血 <b id="life">3</b></span><span>剩 <b id="tm">24.0</b>s</span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="lcd">
+<div class="lbl">CUT ORDER</div>
+<div class="seq" id="seq"></div>
+</div>
+<div class="wires" id="wires"></div>
+<div class="msg" id="msg">从左往右，按屏幕上的顺序剪。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 387 · 异常已确认</div>
+<h2 id="oh">三颗都拆了</h2>
+<p id="op"></p>
+<span class="frag">FRAG-387 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-387';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var COLORS=['#ff5d5d','#4d9bff','#ffd166','#58e0b8','#f2f2f2'];
+var NAMES=['红','蓝','黄','绿','白'];
+var BOMBS=3, HP=3, LIMIT=24, LENS=[3,4,4];
+var seqEl=document.getElementById('seq'), wiresEl=document.getElementById('wires');
+var elBd=document.getElementById('bd'), elLife=document.getElementById('life'), elTm=document.getElementById('tm');
+var tfill=document.getElementById('tfill'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var bombIdx=0, lives=HP, timeLeft=LIMIT, seq=[], step=0, wireEls=[], state='run', last=0, raf=0, locked=false;
+function shuffle(a){
+a=a.slice();
+for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+return a;
+}
+function buildWires(){
+wiresEl.innerHTML='';
+wireEls=[];
+for(var i=0;i<5;i++){
+var b=document.createElement('button');
+b.type='button';
+b.className='wire';
+b.style.background='linear-gradient(#ffffff22,#00000000),'+COLORS[i];
+b.style.backgroundColor=COLORS[i];
+b.innerHTML='<span>'+NAMES[i]+'</span>';
+b.setAttribute('data-i',i);
+b.addEventListener('pointerdown', onWire);
+wiresEl.appendChild(b);
+wireEls.push(b);
+}
+}
+function newSeq(){
+var len=LENS[Math.min(bombIdx,BOMBS-1)];
+seq=shuffle([0,1,2,3,4]).slice(0,len);
+step=0;
+drawSeq();
+for(var i=0;i<wireEls.length;i++) wireEls[i].classList.remove('cut');
+locked=false;
+}
+function drawSeq(){
+seqEl.innerHTML='';
+for(var i=0;i<seq.length;i++){
+if(i>0){
+var a=document.createElement('span');
+a.className='arw'; a.textContent='→';
+seqEl.appendChild(a);
+}
+var c=document.createElement('span');
+c.className='chip'+(i<step?' done':'');
+c.style.background=COLORS[seq[i]];
+c.textContent=(i+1);
+seqEl.appendChild(c);
+}
+}
+function paintHud(){
+elBd.textContent=Math.min(bombIdx+1,BOMBS)+' / '+BOMBS;
+elLife.textContent=lives;
+elTm.textContent=Math.max(0,timeLeft).toFixed(1);
+tfill.style.width=Math.max(0,timeLeft/LIMIT*100)+'%';
+}
+function onWire(){
+if(state!=='run' || locked) return;
+var i=parseInt(this.getAttribute('data-i'),10);
+var el=this;
+if(el.classList.contains('cut')) return;
+if(i===seq[step]){
+el.classList.add('cut');
+step++;
+drawSeq();
+if(step>=seq.length){
+locked=true;
+bombIdx++;
+msg.className='msg ok';
+msg.textContent='咔哒——第 '+bombIdx+' 颗拆掉了。';
+paintHud();
+if(bombIdx>=BOMBS){ end(true); return; }
+setTimeout(function(){
+if(state!=='run') return;
+newSeq();
+msg.className='msg';
+msg.textContent='下一颗：第 '+(bombIdx+1)+' 颗，'+seq.length+' 根线。看屏幕上的顺序。';
+paintHud();
+},420);
+}else{
+msg.className='msg';
+msg.textContent='剪断一根。下一根是「'+NAMES[seq[step]]+'」。';
+}
+}else{
+lives--;
+el.classList.add('shake');
+msg.className='msg no';
+msg.textContent='剪错了——这颗炸了。顺序是 '+(function(){
+var s=[]; for(var k=0;k<seq.length;k++) s.push(NAMES[seq[k]]); return s.join('→');
+})()+'。';
+paintHud();
+if(lives<=0){ end(false); return; }
+locked=true;
+setTimeout(function(){
+if(state!=='run') return;
+newSeq();
+msg.className='msg';
+msg.textContent='补上一颗新的。看清楚顺序再剪。';
+paintHud();
+},520);
+}
+}
+function end(won){
+if(state==='end') return;
+state='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'三颗都拆了':'没拆完';
+op.textContent=won
+? '三颗炸弹，最后一根线剪断时计时器停在了 '+Math.max(0,timeLeft).toFixed(1)+' 秒。你翻开外壳，里面没有火药，只有一张纸条：『第一颗是假的，第二颗是假的，第三颗——你确定刚才剪的是第三颗吗？』'
+: '线剪错了一根，计时器直接跳到零。很奇怪，没有爆炸声——只有一声很轻的「滴」，像是谁在很远的地方，替你按停了秒表。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+bombIdx=0; lives=HP; timeLeft=LIMIT; state='run'; last=0; locked=false;
+buildWires();
+newSeq();
+msg.className='msg';
+msg.textContent='从左往右，按屏幕上的顺序剪。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(state!=='run') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+timeLeft-=dt;
+if(timeLeft<=0){ timeLeft=0; paintHud(); end(false); return; }
+paintHud();
+}
+again.addEventListener('click', reset);
+buildWires();
+newSeq();
+paintHud();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

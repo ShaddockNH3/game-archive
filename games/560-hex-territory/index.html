@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="六角开拓">
+<meta name="ga:tagline" content="十九块六角地，从第一块开始向四周蔓延；你占的每一格，都得挨着自己已经占下的地方。">
+<meta name="ga:category" content="mystery">
+<title>六角开拓 · 档案 560</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#101a1c;color:#e9f3ef;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#7fe0c8;text-decoration:none}
+.badge{color:#5f7f7a}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9dbab4;margin:0 0 10px}
+.lead b{color:#a9f0dc}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#163034;border:1px solid #2b565c;padding:5px 10px;border-radius:6px;color:#a9f0dc}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#a9f0dc;min-height:20px;margin-bottom:8px}
+#hexwrap{width:216px;max-width:100%;height:186px;position:relative;margin:0 auto 6px;background:#132427;border:1px solid #24474c;border-radius:12px}
+.hex{position:absolute;width:40px;height:34px;border:0;padding:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#234a4a;color:#9dbab4;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;cursor:default;line-height:1}
+.hex.p{background:#2f9a7a;color:#ecfff8}
+.hex.a{background:#b5623c;color:#fff1e6}
+.hex.can{background:#3f6e62;cursor:pointer;box-shadow:none}
+.hex.can:hover{background:#5aa38c}
+.hex.new{outline:0}
+.legend{display:flex;gap:12px;justify-content:center;font-family:ui-monospace,monospace;font-size:12px;color:#8fb0aa;margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#163034;border:1px solid #2b565c;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#7fe0c8}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9dbab4;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#a9f0dc;border:1px dashed #2b565c;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2b565c;background:#1c3d42;color:#e9f3ef;text-decoration:none;cursor:pointer}
+.acts button{background:#2f9a7a;border-color:#4fbf9c;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.560 / HEX-TERRITORY</span></div>
+  <h1>六角开拓</h1>
+  <p class="lead">十九块六角地，每块标着收成 1–3。你先手：第一块可以任选，此后每块都必须<b>挨着你已占的地</b>；对手也一样（他的第一块也任选）。直到十九块地分完，收成总和多者胜。</p>
+  <div class="hud"><span id="hYou">你 0</span><span id="hFoe">对手 0</span><span id="hLeft">空地 19</span></div>
+  <div id="status">第一手：任选一块六角地</div>
+  <div id="hexwrap"></div>
+  <div class="legend"><span><i style="background:#2f9a7a"></i>你的地</span><span><i style="background:#b5623c"></i>对手的地</span><span><i style="background:#3f6e62"></i>可占</span></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 560 · 异常已确认</div>
+    <h2 id="ovTitle">十九格分完，开拓归档</h2>
+    <p id="ovText">最后一块地有了归属，六角地图被折成两半收进了档案袋。</p>
+    <span class="frag">FRAG-560 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+  var cells,first,over,busy;
+  function $(i){return document.getElementById(i)}
+  function key(q,r){return q+','+r}
+  function init(){
+    var coords=[];
+    for(var q=-2;q<=2;q++)for(var r=-2;r<=2;r++)if(Math.abs(q)<=2&&Math.abs(r)<=2&&Math.abs(q+r)<=2)coords.push([q,r]);
+    var vals=[];
+    for(var i=0;i<coords.length;i++)vals.push(i<4?1:i<11?2:3);
+    for(i=vals.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=vals[i];vals[i]=vals[j];vals[j]=t}
+    cells=[];
+    for(i=0;i<coords.length;i++)cells.push({q:coords[i][0],r:coords[i][1],v:vals[i],own:''});
+    first=true;over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='第一手：任选一块六角地';
+    render();
+  }
+  function byKey(q,r){for(var i=0;i<cells.length;i++)if(cells[i].q===q&&cells[i].r===r)return cells[i];return null}
+  function frontier(who){
+    var has=false;
+    for(var k=0;k<cells.length;k++)if(cells[k].own===who)has=true;
+    var out=[];
+    for(var i=0;i<cells.length;i++){
+      var c=cells[i];if(c.own)continue;
+      if(!has)return cells.filter(function(x){return !x.own});
+      var ok=false;
+      for(var d=0;d<6;d++){var n=byKey(c.q+DIRS[d][0],c.r+DIRS[d][1]);if(n&&n.own===who){ok=true;break}}
+      if(ok)out.push(c);
+    }
+    return out;
+  }
+  function score(who){var n=0;for(var i=0;i<cells.length;i++)if(cells[i].own===who)n+=cells[i].v;return n}
+  function render(){
+    $('hYou').textContent='你 '+score('P');
+    $('hFoe').textContent='对手 '+score('A');
+    var left=0;for(var i=0;i<cells.length;i++)if(!cells[i].own)left++;
+    $('hLeft').textContent='空地 '+left;
+    var can={};
+    if(!over&&!busy){
+      var fr=frontier('P');
+      for(i=0;i<fr.length;i++)can[key(fr[i].q,fr[i].r)]=1;
+    }
+    var w=$('hexwrap');w.innerHTML='';
+    for(i=0;i<cells.length;i++){
+      var c=cells[i],b=document.createElement('button');b.type='button';
+      b.className='hex'+(c.own==='P'?' p':c.own==='A'?' a':'')+(can[key(c.q,c.r)]?' can':'');
+      b.style.left=(98+c.q*31+c.r*15.5-20)+'px';
+      b.style.top=(86+c.r*27-17)+'px';
+      b.textContent=c.v;
+      b.setAttribute('aria-label','六角地，收成 '+c.v);
+      b.onclick=(function(qq,rr){return function(){tap(qq,rr)}})(c.q,c.r);
+      w.appendChild(b);
+    }
+  }
+  function tap(q,r){
+    if(over||busy)return;
+    var fr=frontier('P'),tgt=null;
+    for(var i=0;i<fr.length;i++)if(fr[i].q===q&&fr[i].r===r)tgt=fr[i];
+    if(!tgt)return;
+    tgt.own='P';
+    var done=(function(){for(var k=0;k<cells.length;k++)if(!cells[k].own)return false;return true})();
+    if(done){render();return settle()}
+    first=false;
+    busy=true;render();
+    $('status').textContent='对手正在圈地……';
+    setTimeout(aiTurn,280);
+  }
+  function aiTurn(){
+    if(over)return;
+    var fr=frontier('A');
+    if(!fr.length){busy=false;return settle()}
+    var best=fr[0],bs=-1;
+    for(var i=0;i<fr.length;i++){
+      var c=fr[i],s=c.v*10;
+      // 偏好收成高的、以及能让对手少占便宜的位置
+      for(var d=0;d<6;d++){var n=byKey(c.q+DIRS[d][0],c.r+DIRS[d][1]);if(n&&!n.own)s+=n.v*0.3;if(n&&n.own==='P')s-=0.6}
+      s+=(3-Math.abs(c.q)-Math.abs(c.r))*0.2;
+      if(s>bs){bs=s;best=c}
+    }
+    best.own='A';
+    busy=false;
+    var empty=0;for(var k=0;k<cells.length;k++)if(!cells[k].own)empty++;
+    if(empty===0){render();return settle()}
+    render();
+    $('status').textContent='轮到你 · 点一块挨着己方领地的六角地';
+  }
+  function settle(){
+    over=true;busy=false;render();
+    var a=score('P'),b=score('A'),win=a>b;
+    $('ovTitle').textContent=win?'十九格分完，开拓归档':'对手多占了几格';
+    $('ovText').textContent='终局：你 '+a+' 点收成，对手 '+b+' 点。'+(win?'你每一手都贴着已有领地往外长，长成了更大的一片。':'对手的手伸得比你快，高收成的几块都被它先圈走了。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-560')===-1)arr.push('FRAG-560');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋子迷宫 · 档案 504</title>
+<meta name="ga:title" content="棋子迷宫">
+<meta name="ga:tagline" content="每间房里坐着一枚棋子，你能怎么走，得先看脚下这位肯怎么走">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#17140f;color:#f1e9d8;font-family:"Songti SC","SimSun",Georgia,serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font:12px/1 system-ui,sans-serif;color:#a6987c;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6a5e48;z-index:5}
+h1{font-size:24px;margin:0 0 8px;letter-spacing:.24em;font-weight:600;color:#e8c987}
+.sub{font-size:13px;color:#b6a88c;margin:0 auto 12px;max-width:430px;line-height:1.85;font-family:system-ui,sans-serif;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#e8c987;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(100%,340px);margin:0 auto;background:#3a2e1c;padding:6px;border-radius:8px}
+.c{aspect-ratio:1;background:#e7dcc2;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#7a6644;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;min-width:0}
+.c.r{color:#8a6a2a}
+.c.n{color:#3f6a8a}
+.c.b{color:#6a3f7a}
+.c.ok{background:#f3ebd6;box-shadow:inset 0 0 0 2px #b8860b}
+.c.me{background:#b8860b;color:#fff8e1}
+.c.goal{background:#3f7a5a;color:#e6fff0}
+.pad{font-size:12px;color:#9a8c70;margin-top:12px;line-height:1.8;font-family:system-ui,sans-serif}
+.msg{min-height:22px;margin-top:8px;font-size:12px;color:#a6987c;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(9,7,4,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#231b11;border:1px solid #6b5636;border-radius:6px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#e8c987}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c4b191}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#a8e08a;border:1px solid #476b38;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:4px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2c1c;color:#f1e9d8}
+.acts button{background:#e8c987;color:#241b11;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.504 / chess-piece-maze</span>
+<h1>棋子迷宫</h1>
+<p class="sub">6×6 每个格子里住着一枚棋子：王走周围一格，马走日，象走斜线任意远，车走横竖任意远——只看你脚下这一格。金框是你现在能走到的格子，点它过去。从左上角走到右下角绿色出口，最多走 11 步。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 504 · 异常已确认</div>
+    <h2>车说它是一直直着走的</h2>
+    <p>可你记得自己拐了三次。低头看，脚下那枚棋子不知什么时候换成了王，正冲你点头：现在你只能挪一步了。</p>
+    <span class="frag">FRAG-504 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,LIMIT=11,KEY='gameArchiveFrag',FRAG='FRAG-504';
+  var NAME={K:'王',N:'马',B:'象',R:'车'};
+  var pieces=[],cur=0,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function moves(i){
+    var r=Math.floor(i/N),c=i%N,p=pieces[i],out=[],k,nr,nc;
+    if(p==='K'){
+      for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+        if(!dr&&!dc)continue;
+        nr=r+dr;nc=c+dc;
+        if(nr>=0&&nc>=0&&nr<N&&nc<N)out.push(nr*N+nc);
+      }
+    }else if(p==='N'){
+      var offs=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+      for(k=0;k<8;k++){nr=r+offs[k][0];nc=c+offs[k][1];if(nr>=0&&nc>=0&&nr<N&&nc<N)out.push(nr*N+nc);}
+    }else if(p==='B'){
+      var dg=[[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(k=0;k<4;k++){
+        nr=r+dg[k][0];nc=c+dg[k][1];
+        while(nr>=0&&nc>=0&&nr<N&&nc<N){out.push(nr*N+nc);nr+=dg[k][0];nc+=dg[k][1];}
+      }
+    }else{
+      var av=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(k=0;k<4;k++){
+        nr=r+av[k][0];nc=c+av[k][1];
+        while(nr>=0&&nc>=0&&nr<N&&nc<N){out.push(nr*N+nc);nr+=av[k][0];nc+=av[k][1];}
+      }
+    }
+    return out;
+  }
+  function bfs(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[0]=0;var q=[0],head=0;
+    while(head<q.length){
+      var s=q[head++];
+      if(s===N*N-1)return d[s];
+      var ms=moves(s);
+      for(i=0;i<ms.length;i++)if(d[ms[i]]<0){d[ms[i]]=d[s]+1;q.push(ms[i]);}
+    }
+    return 99;
+  }
+  function build(){
+    var pool=['K','K','N','N','B','B','R'];
+    for(var t=0;t<200;t++){
+      pieces=[];
+      for(var i=0;i<N*N;i++)pieces.push(pool[rnd(pool.length)]);
+      if(pieces[0]==='R')continue;
+      var d=bfs();
+      if(d>=3&&d<=8){cur=0;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',ok=moves(cur),i;
+    var okSet={};for(i=0;i<ok.length;i++)okSet[ok[i]]=true;
+    for(i=0;i<N*N;i++){
+      var cls='c '+pieces[i].toLowerCase(),txt=NAME[pieces[i]];
+      if(i===N*N-1){cls='c goal';txt='出';}
+      if(okSet[i])cls+=' ok';
+      if(i===cur){cls+=' me';txt=NAME[pieces[i]];}
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　脚下：'+(cur===N*N-1?'出口':NAME[pieces[cur]])+'（金框是能走的格子）';
+  }
+  function tap(i){
+    if(ended)return;
+    if(i===cur)return;
+    var ok=moves(cur);
+    if(ok.indexOf(i)<0){say('这一步走不到：脚下的「'+NAME[pieces[cur]]+'」不这么走。');return;}
+    cur=i;mv++;
+    if(cur===N*N-1){ended=true;paint();say('走到出口了。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，棋子们把门关上了。点「再来一次」重来。');return;}
+    say('落到「'+NAME[pieces[cur]]+'」上，现在只能按它的走法走。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  build();paint();
+  say('每落一格就换一种走法，要倒着想：哪枚棋子能把你送到出口？');
+})();
+</script>
+</body>
+</html>

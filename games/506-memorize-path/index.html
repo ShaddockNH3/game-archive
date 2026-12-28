@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记路 · 档案 506</title>
+<meta name="ga:title" content="记路">
+<meta name="ga:tagline" content="那条走廊只亮四秒，灯灭之后，墙就搬进了你的脑子里">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0e0d14;color:#e9e5f5;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8983a8;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#474168;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.2em;color:#c9b8ff}
+.sub{font-size:12.5px;color:#9b94bd;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px;letter-spacing:.04em}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,344px);margin:0 auto;background:#1b1930;padding:5px;border-radius:10px}
+.c{aspect-ratio:1;border-radius:4px;background:#2c2948}
+.c.wall{background:#100e1c}
+.c.path{background:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.7)}
+.c.trail{background:#3d6b8a}
+.c.me{background:#8be3ff;box-shadow:0 0 10px #8be3ff}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #3c3766;background:#1b1930;color:#e9e5f5;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#918aba}
+.overlay{position:fixed;inset:0;background:rgba(5,4,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#18152c;border:1px solid #3c3766;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#c9b8ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#aba5cc}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#28244a;color:#e9e5f5}
+.acts button{background:#c9b8ff;color:#14102a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.506 / memorize-path</span>
+<h1>记路</h1>
+<p class="sub">开局 4 秒：墙会亮出来，同时金色的最短路线也亮出来。灯灭之后墙全部隐身，只剩你站在左上角。凭记忆用方向键或按钮走到右下角出口；每撞一次墙记一次失误，3 次失误就走不成了。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 506 · 异常已确认</div>
+    <h2>灯灭以后，你一次也没有撞墙</h2>
+    <p>可那些墙的位置，是灯灭之后才定下来的。你回头想再看一眼，指尖还记得每一堵墙的形状。</p>
+    <span class="frag">FRAG-506 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,SHOW=4000,LIMIT=30,MAXMISS=3,KEY='gameArchiveFrag',FRAG='FRAG-506';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var wall=[],pathCells={},pr=0,pc=0,mv=0,miss=0,phase='show',ended=false,showTimer=null;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function bfsPath(){
+    var prev=[],i;for(i=0;i<N*N;i++)prev.push(-2);
+    prev[0]=-1;var q=[0],head=0;
+    while(head<q.length){
+      var s=q[head++];
+      if(s===N*N-1)break;
+      var r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var nk=nr*N+nc;
+        if(wall[nk]||prev[nk]!==-2)continue;
+        prev[nk]=s;q.push(nk);
+      }
+    }
+    if(prev[N*N-1]===-2)return null;
+    var set={},cur=N*N-1;
+    while(cur!==-1){set[cur]=1;cur=prev[cur];}
+    return set;
+  }
+  function build(){
+    for(var t=0;t<2000;t++){
+      wall=[];for(var i=0;i<N*N;i++)wall.push(0);
+      var placed=0;
+      while(placed<10){
+        var r=rnd(N),c=rnd(N),k=r*N+c;
+        if(k===0||k===N*N-1||wall[k])continue;
+        wall[k]=1;placed++;
+      }
+      var pcCells=bfsPath();
+      if(pcCells){pathCells=pcCells;pr=0;pc=0;mv=0;miss=0;phase='show';ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c';
+      if(phase==='show'){
+        if(wall[i])cls+=' wall';
+        else if(pathCells[i])cls+=' path';
+      }
+      if(i===pr*N+pc)cls+=' me';
+      h+='<div class="'+cls+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent=phase==='show'?'看清这条路…… 灯灭后凭记忆走':'步数 '+mv+' / '+LIMIT+'　剩余可撞墙 '+(MAXMISS-miss)+' 次';
+  }
+  function step(d){
+    if(ended)return;
+    if(phase==='show'){say('灯还亮着，先记住路。');return;}
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc]){
+      miss++;paint();
+      if(miss>=MAXMISS){ended=true;say('第三次撞墙。灯彻底灭了。点「再来一次」重来。');return;}
+      say('撞墙了，不是这边。（还剩 '+(MAXMISS-miss)+' 次）');return;
+    }
+    pr=nr;pc=nc;mv++;
+    if(pr===N-1&&pc===N-1){ended=true;phase='show';paint();say('摸到出口了。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，灯再也没亮。点「再来一次」重来。');return;}
+    say('');
+  }
+  function beginPlay(){
+    phase='play';paint();say('灯灭了。按你记住的走。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  showTimer=setTimeout(beginPlay,SHOW);
+  say('金色是全程最短的那条路，记住它的拐弯。');
+})();
+</script>
+</body>
+</html>

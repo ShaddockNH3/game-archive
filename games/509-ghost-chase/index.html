@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>追迹 · 档案 509</title>
+<meta name="ga:title" content="追迹">
+<meta name="ga:tagline" content="你看不见它，但每走两步，它就会沿着最短的路朝你靠近一格">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#130d12;color:#f2e4ec;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#a88a9c;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#6a4d5e;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.24em;color:#ff8fb8}
+.sub{font-size:12.5px;color:#bfa3b3;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ff8fb8;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;width:min(100%,360px);margin:0 auto;background:#2a1a26;padding:4px;border-radius:8px}
+.c{aspect-ratio:1;background:#1a1018;border-radius:1px}
+.c.open{background:#33212f}
+.c.exit{background:#2f6b4a;box-shadow:inset 0 0 0 2px #8be3b0}
+.c.key{background:#ffd166;box-shadow:0 0 6px #ffd166}
+.c.ghost{background:#7a3b5c;box-shadow:0 0 8px #b34d7e}
+.c.me{background:#7fe3ff;box-shadow:0 0 10px #7fe3ff}
+.c.both{background:linear-gradient(90deg,#7fe3ff 50%,#b34d7e 50%)}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #5a3548;background:#221520;color:#f2e4ec;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#b39aab}
+.overlay{position:fixed;inset:0;background:rgba(7,4,6,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1e131c;border:1px solid #5a3548;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ff8fb8}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c0a5b5}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#33212f;color:#f2e4ec}
+.acts button{background:#ff8fb8;color:#2a0e1c;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.509 / ghost-chase</span>
+<h1>追迹</h1>
+<p class="sub">紫色影子停在迷宫的另一个角落，它每两回合（你走两步）就沿最短路朝你逼近一格。先踩到黄色钥匙，再走进绿色出口，就算甩掉它；被它踩到你站的格子就失败。方向键或按钮移动，26 步内完成。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 509 · 异常已确认</div>
+    <h2>它在出口外面等你，手里拿着钥匙</h2>
+    <p>你摸了摸口袋，钥匙不在。那枚钥匙刚才分明是它从你手里递过来的——隔着一整条走廊，递了过来。</p>
+    <span class="frag">FRAG-509 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=11,LIMIT=26,KEY='gameArchiveFrag',FRAG='FRAG-509';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var open=[],me=0,ghost=0,keyCell=0,exitCell=0,hasKey=false,turn=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function genMaze(){
+    var r,c,i,opt,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+  }
+  // 从 src 出发的 BFS，返回父指针表
+  function bfsFrom(src){
+    var par=[],i;for(i=0;i<N*N;i++)par.push(-1);
+    par[src]=src;var q=[src],head=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc])continue;
+        var nk=nr*N+nc;
+        if(par[nk]!==-1)continue;
+        par[nk]=s;q.push(nk);
+      }
+    }
+    return par;
+  }
+  // 影子从 g 朝 p 走一步；走不到返回 -1
+  var parCache={};
+  function ghostStep(g,p){
+    if(!parCache[p])parCache[p]=bfsFrom(p);
+    var par=parCache[p];
+    if(par[g]===-1)return -1;
+    return par[g];
+  }
+  // 判断这局是否有解（BFS 搜状态：我方、影子、钥匙、回合奇偶）
+  function winnable(ps,gs,ks,es){
+    var start=((ps*N*N+gs)*2)*2,seen={};
+    seen[start]=1;var q=[[ps,gs,0,0]],head=0;
+    while(head<q.length){
+      var st=q[head++],p=st[0],g=st[1],hk=st[2],par=st[3];
+      var r=Math.floor(p/N),c=p%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc])continue;
+        var np=nr*N+nc;
+        if(np===g)continue;
+        var nhk=hk||(np===ks),ng=g,npar=(par+1)%2,caught=false;
+        if(npar===0){
+          var s=ghostStep(ng,np);
+          if(s<0||s===np)caught=true;else ng=s;
+        }
+        if(caught)continue;
+        if(np===es&&nhk)return true;
+        var code=((np*N*N+ng)*2+ (nhk?1:0))*2+npar;
+        if(seen[code])continue;
+        seen[code]=1;q.push([np,ng,nhk?1:0,npar]);
+      }
+    }
+    return false;
+  }
+  function build(){
+    for(var t=0;t<400;t++){
+      genMaze();parCache={};
+      var cells=[];
+      for(var r=1;r<N-1;r+=2)for(var c=1;c<N-1;c+=2)cells.push(r*N+c);
+      me=cells[0];
+      var pool=cells.slice(1);
+      for(var i=pool.length-1;i>0;i--){var j=rnd(i+1),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;}
+      ghost=pool[0];keyCell=pool[1];exitCell=pool[2];
+      if(ghost===keyCell||ghost===exitCell||keyCell===exitCell)continue;
+      if(winnable(me,ghost,keyCell,exitCell)){hasKey=false;turn=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c';
+      if(open[Math.floor(i/N)][i%N]){
+        cls+=' open';
+        if(i===exitCell&&hasKey)cls+=' exit';
+        if(i===keyCell)cls+=' key';
+        if(i===ghost)cls+=' ghost';
+        if(i===me)cls+=' me';
+      }
+      h+='<div class="'+cls+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+turn+' / '+LIMIT+'　钥匙：'+(hasKey?'已拿到':'没拿到')+'　影子每两回合动一格';
+  }
+  function step(d){
+    if(ended)return;
+    var r=Math.floor(me/N),c=me%N,nr=r+DR[d],nc=c+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){say('那边是墙。这一步不算，影子也不会动。');return;}
+    var np=nr*N+nc;
+    if(np===ghost){ended=true;paint();say('你一脚踩进了影子里。点「再来一次」重来。');return;}
+    me=np;turn++;
+    if(me===keyCell){hasKey=true;say('拿到钥匙了，快去绿色出口。');}
+    if(turn%2===0){
+      var s=ghostStep(ghost,me);
+      if(s<0||s===me){ended=true;paint();say('影子从背后按住了你。点「再来一次」重来。');return;}
+      ghost=s;
+    }
+    if(me===exitCell&&hasKey){ended=true;paint();say('你甩掉它了。');finish();return;}
+    paint();
+    if(turn>=LIMIT){ended=true;say('步数用尽，影子贴了上来。点「再来一次」重来。');return;}
+    if(me===exitCell&&!hasKey)say('出口锁着，得先拿到黄色钥匙。');
+    else say(turn%2===0?'影子朝你挪了一格。':'影子停着没动。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('影子走的是最短的路——别在死胡同里被它堵住，也别让它离你太近。');
+})();
+</script>
+</body>
+</html>

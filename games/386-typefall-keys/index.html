@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字母坠落 · 档案 386</title>
+<meta name="ga:title" content="字母坠落">
+<meta name="ga:tagline" content="字母从上面掉下来，你只有六个键。先敲最下面那一个，别让它砸到地。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0b0a18;color:#eef0ff;font-family:"Courier New",ui-monospace,Menlo,monospace;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8fd6ff;text-decoration:none;font-size:13px;background:rgba(11,10,24,.9);padding:6px 10px;border:1px solid #262454;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#4d4b8a;z-index:10}
+.wrap{width:min(100%,470px);margin:0 auto;padding:62px 14px 26px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:4px;color:#9fe0ff}
+.sub{font-size:13px;color:#9c9bd0;line-height:1.75;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#9c9bd0;margin-bottom:8px}
+.hud b{color:#9fe0ff}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #262454;background:#070614}
+canvas{display:block;width:100%;height:auto}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:11px}
+.pad button{padding:14px 0;border-radius:10px;border:1px solid #2b2a66;background:#15143a;color:#dfe6ff;font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.pad button.hit{background:#2f6bff;border-color:#9fe0ff;color:#fff}
+.pad button small{display:block;font-size:9px;font-weight:400;color:#7c7bb5;margin-top:2px}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#9c9bd0;margin-top:11px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#15143a;border:1px solid #2b2a66;border-radius:14px;padding:22px 20px}
+.cno{font-size:11px;color:#6a69a8;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:20px;color:#f0f3ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a7a6d8}
+.frag{display:inline-block;font-size:11px;color:#9fe0ff;border:1px dashed #35347a;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c1b4d;color:#e0e6ff;border:1px solid #35347a}
+.acts button{background:#9fe0ff;color:#04162a;border:1px solid #9fe0ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.386 / typefall-keys</div>
+<div class="wrap">
+<h1>字母坠落</h1>
+<p class="sub">只有 A S D F J K 六个字母会掉下来。按键盘上对应的键，或点下面的按键，把同字母中最靠下的那一块击碎。每个字母落地掉一格血（共 3 格）；击碎 16 个即通过。掉得越来越快。</p>
+<div class="hud"><span>击碎 <b id="hit">0 / 16</b></span><span>血 <b id="life">3</b></span><span>落地 <b id="miss">0</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="300"></canvas></div>
+<div class="pad" id="pad"></div>
+<div class="msg" id="msg">先敲最靠下的那个，别管别的。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 386 · 异常已确认</div>
+<h2 id="oh">十六块全敲碎</h2>
+<p id="op"></p>
+<span class="frag">FRAG-386 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-386';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var KEYS=['A','S','D','F','J','K'];
+var COLORS=['#5fb8ff','#9d7bff','#58e0b8','#ffd166','#ff8f6b','#ff6b9e'];
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, FLOOR=H-26, TS=38;
+var pad=document.getElementById('pad'), msg=document.getElementById('msg');
+var elHit=document.getElementById('hit'), elLife=document.getElementById('life'), elMiss=document.getElementById('miss');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var NEED=16, HP=3;
+var tokens=[], hits=0, lives=HP, misses=0, spawnT=0.5, over=false, last=0, raf=0, tNow=0, bits=[];
+var btns=[];
+for(var i=0;i<KEYS.length;i++){
+(function(i){
+var b=document.createElement('button');
+b.type='button';
+b.innerHTML=KEYS[i]+'<small>'+KEYS[i]+'</small>';
+b.addEventListener('pointerdown', function(e){ e.preventDefault(); press(KEYS[i], b); });
+pad.appendChild(b);
+btns.push(b);
+})(i);
+}
+function resetVars(){
+tokens=[]; hits=0; lives=HP; misses=0; spawnT=0.45; over=false; last=0; tNow=0; bits=[];
+}
+function paintHud(){
+elHit.textContent=Math.min(NEED,hits)+' / '+NEED;
+elLife.textContent=lives;
+elMiss.textContent=misses;
+}
+function spawn(){
+var k=Math.floor(Math.random()*6);
+var x=26+Math.random()*(W-52);
+var spd=58+hits*3.1+Math.random()*14;
+tokens.push({k:k,x:x,y:-24,vy:spd,alive:true});
+}
+function splinters(t,color){
+for(var i=0;i<8;i++){
+var a=Math.random()*6.283, sp=40+Math.random()*120;
+bits.push({x:t.x,y:t.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:0.35,c:color});
+}
+}
+function press(ch, btn){
+if(over) return;
+var k=KEYS.indexOf(ch);
+if(k<0) return;
+if(btn){ btn.classList.add('hit'); setTimeout(function(){ btn.classList.remove('hit'); },110); }
+var best=-1, bestY=-1;
+for(var i=0;i<tokens.length;i++){
+if(tokens[i].alive && tokens[i].k===k && tokens[i].y>bestY){ best=tokens[i]; bestY=tokens[i].y; }
+}
+if(best<0) return;
+best.alive=false;
+splinters(best,COLORS[k]);
+hits++;
+msg.className='msg ok';
+msg.textContent=ch+' 击碎。';
+paintHud();
+if(hits>=NEED){ end(true); return; }
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'十六块全敲碎':'被字母埋了';
+op.textContent=won
+? '十六块字母，一块都没落地。清理屏幕时你发现每块碎片的背面都刻着同一个日期——今天。只有最后掉下来的那一块，刻的是明天。'
+: '字母越掉越快，终于有一块砸在了地上，摔成两半。你捡起来看，它的一半写着「A」，另一半写着「S」——它们本来就不该分开。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+tNow+=dt;
+spawnT-=dt;
+if(spawnT<=0){
+spawn();
+spawnT=Math.max(0.36,0.82-hits*0.026)*(0.8+Math.random()*0.4);
+}
+for(var i=tokens.length-1;i>=0;i--){
+var tk=tokens[i];
+if(!tk.alive){ tokens.splice(i,1); continue; }
+tk.y+=tk.vy*dt;
+if(tk.y+TS/2>=FLOOR){
+tokens.splice(i,1);
+misses++;
+lives--;
+msg.className='msg no';
+msg.textContent='「'+KEYS[tk.k]+'」落地了。';
+paintHud();
+if(lives<=0){ end(false); return; }
+}
+}
+for(var j=bits.length-1;j>=0;j--){
+var b=bits[j];
+b.x+=b.vx*dt; b.y+=b.vy*dt; b.vy+=380*dt; b.life-=dt;
+if(b.life<=0) bits.splice(j,1);
+}
+paintHud();
+draw(now);
+}
+function draw(now){
+var g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#0a0920'); g.addColorStop(1,'#060512');
+ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(120,140,255,.07)';
+for(var gx=0;gx<W;gx+=30){ ctx.beginPath(); ctx.moveTo(gx+0.5,0); ctx.lineTo(gx+0.5,H); ctx.stroke(); }
+for(var gy=0;gy<H;gy+=30){ ctx.beginPath(); ctx.moveTo(0,gy+0.5); ctx.lineTo(W,gy+0.5); ctx.stroke(); }
+ctx.fillStyle='#15143a'; ctx.fillRect(0,FLOOR,W,H-FLOOR);
+ctx.fillStyle='#3b3a8a'; ctx.fillRect(0,FLOOR,W,2);
+ctx.fillStyle='rgba(255,120,150,'+(0.35+Math.sin(now/280)*0.18).toFixed(2)+')';
+ctx.fillRect(0,FLOOR,W,2);
+for(var i=0;i<tokens.length;i++){
+var tk=tokens[i];
+var c=COLORS[tk.k];
+ctx.save();
+ctx.shadowColor=c; ctx.shadowBlur=14;
+ctx.fillStyle='#121132';
+ctx.strokeStyle=c; ctx.lineWidth=2.4;
+ctx.beginPath(); ctx.roundRect(tk.x-TS/2,tk.y-TS/2,TS,TS,8); ctx.fill(); ctx.stroke();
+ctx.restore();
+ctx.fillStyle=c;
+ctx.font='bold 21px "Courier New",monospace';
+ctx.textAlign='center'; ctx.textBaseline='middle';
+ctx.fillText(KEYS[tk.k],tk.x,tk.y+1);
+}
+for(var b=0;b<bits.length;b++){
+var p=bits[b];
+ctx.globalAlpha=Math.max(0,p.life*2.6);
+ctx.fillStyle=p.c;
+ctx.fillRect(p.x-2,p.y-2,4,4);
+}
+ctx.globalAlpha=1;
+ctx.textBaseline='alphabetic';
+ctx.fillStyle='rgba(159,224,255,.35)';
+ctx.font='10px "Courier New",monospace'; ctx.textAlign='left';
+ctx.fillText('A S D F J K  //  FLOOR', 8, H-8);
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='先敲最靠下的那个，别管别的。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+window.addEventListener('keydown', function(e){
+if(e.repeat) return;
+var ch=(e.key||'').toUpperCase();
+var k=KEYS.indexOf(ch);
+if(k>=0){ press(ch, btns[k]); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

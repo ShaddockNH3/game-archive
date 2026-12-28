@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色点里的数字 · 档案 458</title>
+<meta name="ga:title" content="色点里的数字">
+<meta name="ga:tagline" content="一整盘橙红橙黄的圆点，其中藏着另一个颜色的数字，眯起眼睛才看得见。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(#fbf3e6,#f0e2cc 70%,#e6d4b8);color:#3c2a17;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8a6a44;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a0865f}
+main{width:min(100%,360px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.12em;color:#7a3f14}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#8a6a44}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#8a6a44;margin-bottom:10px}
+canvas{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:1/1;margin:0 auto 10px;border-radius:50%;border:3px solid #d3bd9b;background:#f3e6d2;box-shadow:0 14px 28px rgba(120,80,30,.25)}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#7a3f14}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{height:60px;border-radius:12px;border:1px solid #d3bd9b;background:#fffaf0;color:#3c2a17;font:800 28px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 4px 0 #d3bd9b}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #d3bd9b}
+.opt.ok{background:#d9f2df;border-color:#3f9e5a;box-shadow:0 4px 0 #3f9e5a}
+.opt.no{background:#f8dad3;border-color:#d9695a;box-shadow:0 4px 0 #d9695a}
+.opt:disabled{cursor:default;transform:none}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #cdb48d;border-radius:12px;font-size:13px;line-height:1.7;color:#6b4a24;background:#fffaf0}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #7a3f14;background:#7a3f14;color:#fbf3e6;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fffaf0;border:1px solid #d3bd9b;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a0865f;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#7a3f14}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#8a6a44}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #d3bd9b;color:#7a3f14;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #d3bd9b;background:#fff;color:#6b4a24;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#7a3f14;color:#fffaf0;border-color:#7a3f14}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.458 / DOT-PLATE-DIGIT</div>
+<main>
+  <h1>色点里的数字</h1>
+  <p class="sub">石原氏色觉图那样的圆点盘：大部分圆点是背景色，另一些圆点用不同的颜色拼出一个数字。认出数字，从四个选项里选出来。四轮答对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 盘</span><span id="score">答对 0</span></div>
+  <canvas id="plate" width="320" height="320"></canvas>
+  <div class="say" id="say">眯起眼睛，看圆点颜色不同的那一群。</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 458 · 异常已确认</div>
+    <h2>你看见了色盲者看不见的那一位</h2>
+    <p>这叠色觉检查图是体检站淘汰下来的旧卡。你读出数字以后，翻到背面，上面印着同一个数字——只是排列顺序，正好是你今天已经活过的年头。</p>
+    <span class="frag">FRAG-458 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PALS=[{bg:'#dc8a4e',fg:'#a94a28'},{bg:'#8fbf5a',fg:'#3f7a3e'},{bg:'#d9a441',fg:'#9a5a1c'},{bg:'#d97b6c',fg:'#8f3440'},{bg:'#6fa8c9',fg:'#2f5f80'}];
+  var ROUNDS=4, NEED=3;
+  var cv=document.getElementById('plate'), ctx=cv.getContext('2d'), say=document.getElementById('say'), opts=document.getElementById('opts'),
+      stage=document.getElementById('stage'), scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, digit=0, list=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-458')<0){ s.push('FRAG-458'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function drawPlate(d,pal){
+    var off=document.createElement('canvas'); off.width=320; off.height=320;
+    var o=off.getContext('2d');
+    o.fillStyle='#000'; o.fillRect(0,0,320,320);
+    o.fillStyle='#fff'; o.font='bold 226px Arial, Helvetica, sans-serif'; o.textAlign='center'; o.textBaseline='middle';
+    o.fillText(String(d),160,172);
+    var data=o.getImageData(0,0,320,320).data;
+    ctx.fillStyle='#f3e6d2'; ctx.fillRect(0,0,320,320);
+    for(var y=14;y<312;y+=11){
+      for(var x=14;x<312;x+=11){
+        var px=x+(Math.random()*6-3), py=y+(Math.random()*6-3);
+        if((px-160)*(px-160)+(py-160)*(py-160)>150*150) continue;
+        var ix=Math.max(0,Math.min(319,Math.round(px))), iy=Math.max(0,Math.min(319,Math.round(py)));
+        var inDigit=data[(iy*320+ix)*4]>128;
+        ctx.beginPath(); ctx.arc(px,py,5.3,0,Math.PI*2);
+        ctx.fillStyle=inDigit?pal.fg:pal.bg; ctx.fill();
+      }
+    }
+    ctx.beginPath(); ctx.arc(160,160,150,0,Math.PI*2); ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=2; ctx.stroke();
+  }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; phase='ask';
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 盘'; scoreEl.textContent='答对 '+score;
+    digit=Math.floor(Math.random()*10);
+    drawPlate(digit,PALS[Math.floor(Math.random()*PALS.length)]);
+    say.textContent='眯起眼睛，看圆点颜色不同的那一群。';
+    var pool=shuffle([0,1,2,3,4,5,6,7,8,9].filter(function(d){ return d!==digit; })).slice(0,3);
+    list=shuffle([digit].concat(pool));
+    opts.innerHTML='';
+    list.forEach(function(d){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=d;
+      b.addEventListener('click',function(){ choose(d,b); });
+      opts.appendChild(b);
+    });
+  }
+  function choose(d,btn){
+    if(phase!=='ask'||over) return;
+    phase='done';
+    Array.prototype.forEach.call(opts.children,function(b,i){ b.disabled=true; if(list[i]===digit) b.classList.add('ok'); });
+    if(d===digit){ score++; say.textContent='对，圆点里藏着 '+digit+'。'; }
+    else{ btn.classList.remove('ok'); btn.classList.add('no'); say.textContent='圆点里藏着的是 '+digit+'。'; }
+    scoreEl.textContent='答对 '+score;
+    later(1350,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四盘里只认出 '+score+' 个数字（至少 '+NEED+' 个）。色点又散开重排了一遍。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

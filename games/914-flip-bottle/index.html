@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="翻瓶子：向上滑一下">
+<meta name="ga:tagline" content="瓶子落地时永远是正的，哪怕你根本没有把它翻够一整圈。">
+<meta name="ga:category" content="classic">
+<title>翻瓶子：向上滑一下 · 档案 914</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e6f4ea;background-image:radial-gradient(#c6e3cf 1.5px,transparent 1.5px);background-size:22px 22px;color:#14351f;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1d6b3d;text-decoration:none;background:#f3fbf5;border:2px solid #8ecfa3;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4f8765;font-family:ui-monospace,monospace;background:#f3fbf5;border:2px solid #8ecfa3;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#35603f;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f3fbf5;border:2px solid #8ecfa3;border-radius:14px;padding:2px 10px}
+.stage{background:#f3fbf5;border:3px solid #1d6b3d;border-radius:14px;padding:4px;box-shadow:0 6px 0 #8ecfa3}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:ns-resize}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 20px;border-radius:20px;border:2px solid #1d6b3d;background:#fff;color:#1d6b3d;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f3fbf5;color:#14351f;border:2px solid #8ecfa3;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#35603f;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1d6b3d;color:#e6f4ea;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1d6b3d;border:2px solid #8ecfa3;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.914 / flip-bottle</span>
+<main>
+<h1>翻瓶子：向上滑一下</h1>
+<p class="desc">在画面上按住，快速向上滑一下松手。滑得越快，瓶子在空中翻的圈数越多。让瓶子正好翻满 1 圈（或 2 圈）并且瓶底朝下落地才算成功，翻少了、翻歪了都要重来。共 5 次机会，成功 3 次过关。</p>
+<div class="hud"><span>成功 <b id="wn">0</b> / 3</span><span>剩余机会 <b id="at">5</b></span></div>
+<div class="stage"><canvas id="cv" width="320" height="380"></canvas></div>
+<div class="row"><button id="re">重新开始</button></div>
+<div class="msg" id="msg">按住画面，快速向上滑。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 914 · 异常已确认</div>
+<h2>三次都稳稳落地，第四瓶自己翻了一圈</h2>
+<p>桌上只剩你刚喝空的那一瓶。它还好端端立着，可瓶口朝下——瓶盖在桌面上，瓶底朝天，里面的水一滴也没洒出来。</p>
+<span class="frag">FRAG-914 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=380;
+var wnEl=document.getElementById('wn'),atEl=document.getElementById('at'),msgEl=document.getElementById('msg');
+var MAXA=5,NEED=3,BASEY=310;
+var attempt,wins,state,drag,fly,last,flash,flashCol,shake;
+function reset(){
+  attempt=0;wins=0;state='aim';drag=null;fly=null;flash=0;shake=0;
+  msgEl.textContent='按住画面，快速向上滑。';upd();
+}
+function upd(){wnEl.textContent=wins;atEl.textContent=Math.max(0,MAXA-attempt);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);drag={y0:p.y,t0:performance.now(),y:p.y,vy:0};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;e.preventDefault();var p=ptr(e);drag.y=p.y;
+});
+function rel(){
+  if(!drag||state!=='aim')return;
+  var dy=drag.y0-drag.y,dt=Math.max(40,performance.now()-drag.t0);drag=null;
+  if(dy<18){msgEl.textContent='要向上滑才算。';return;}
+  var s=dy/dt;               // px per ms
+  var flips=s*1.4;
+  var n=Math.round(flips);
+  var ok=n>=1&&n<=2&&Math.abs(flips-n)<=0.11;
+  var dur=760+Math.min(2,n)*150;
+  fly={t0:performance.now(),dur:dur,flips:Math.max(0.18,Math.min(2.35,flips)),ok:ok};
+  attempt++;state='fly';msgEl.textContent='';upd();
+}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-914')<0)a.push('FRAG-914');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function bottle(x,y,rot,alpha,tilt){
+  g.save();g.translate(x,y);g.rotate(rot);
+  g.globalAlpha=alpha===undefined?1:alpha;
+  // body
+  g.beginPath();
+  var bw=19,bh=58;
+  g.moveTo(-bw,-bh);g.lineTo(bw,-bh);g.quadraticCurveTo(bw+4,-bh+8,bw+2,-bh+16);
+  g.lineTo(9,-bh-14);g.lineTo(9,-bh-30);g.lineTo(-9,-bh-30);g.lineTo(-9,-bh-14);g.lineTo(-bw-2,-bh+16);
+  g.quadraticCurveTo(-bw-4,-bh+8,-bw,-bh);g.closePath();
+  var bg=g.createLinearGradient(-bw,0,bw,0);bg.addColorStop(0,'#8fd9c8');bg.addColorStop(.35,'#e6fbf6');bg.addColorStop(1,'#4fb39f');
+  g.fillStyle=bg;g.fill();g.strokeStyle='#1f6b5c';g.lineWidth=2;g.stroke();
+  // water line
+  g.save();g.beginPath();g.rect(-bw,-bh+22,bw*2,36);g.clip();
+  g.fillStyle='rgba(70,170,220,.45)';g.fillRect(-bw,-bh+26,bw*2,40);g.restore();
+  // label
+  g.fillStyle='#e76f51';g.fillRect(-bw+2,-bh+14,bw*2-4,16);
+  g.fillStyle='#fff3d6';g.font='bold 9px ui-monospace,monospace';g.textAlign='center';g.fillText('汽水',0,-bh+26);
+  // cap
+  g.fillStyle='#2a9d8f';g.fillRect(-11,-bh-36,22,8);
+  g.strokeStyle='#145a52';g.lineWidth=1.5;g.strokeRect(-11,-bh-36,22,8);
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.5);
+  if(shake>0)shake=Math.max(0,shake-dt*30);
+  var botY=BASEY,hgt=0,rot=0;
+  if(state==='fly'&&fly){
+    var p=Math.min(1,(now-fly.t0)/fly.dur);
+    hgt=Math.sin(Math.PI*p)*(60+95*Math.min(2,fly.flips));
+    rot=p*fly.flips*Math.PI*2;
+    if(p>=1){
+      if(fly.ok){
+        wins++;flash=1;flashCol='#2a9d8f';
+        var f=fly;fly=null;rot=0;
+        if(wins>=NEED){msgEl.textContent='稳稳落地，翻成功了！';upd();finish();return;}
+        if(attempt>=MAXA){state='lose';msgEl.textContent='5 次机会用完，成功 '+wins+' 次，需要 3 次。点「重新开始」再来。';upd();return;}
+        state='aim';msgEl.textContent='稳稳落地！再来一次。';upd();
+      }else{
+        var f2=fly;f2.doneAt=now;
+        // wait a moment then resolve
+        if(!f2.resolved&&now-f2.t0>f2.dur+520){
+          f2.resolved=true;shake=8;
+          var desc=f2.flips<0.45?'没翻起来，瓶子歪倒了。':(f2.flips>2.15?'翻太多了，砸在桌沿上。':'圈数不对，瓶口没朝上。');
+          fly=null;
+          if(attempt>=MAXA){state='lose';msgEl.textContent=desc+' 5 次机会用完，成功 '+wins+' 次，需要 3 次。点「重新开始」再来。';upd();return;}
+          state='aim';msgEl.textContent=desc;upd();
+        }
+      }
+    }
+  }
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eef8f1');bg.addColorStop(.72,'#d9efe0');bg.addColorStop(.73,'#c3dfcb');bg.addColorStop(1,'#a9cdb6');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // table
+  g.fillStyle='#c99a5e';g.fillRect(0,BASEY+2,W,16);
+  g.fillStyle='#a87a42';g.fillRect(0,BASEY+16,W,6);
+  g.fillStyle='#8a5f2f';g.fillRect(40,BASEY+22,18,H-BASEY-22);g.fillRect(W-58,BASEY+22,18,H-BASEY-22);
+  // shadow
+  var shScale=fly?Math.max(.3,1-hgt/260):1;
+  g.fillStyle='rgba(40,60,40,'+(0.22*shScale)+')';
+  g.beginPath();g.ellipse(160+ (shake?Math.sin(now/18)*shake:0),BASEY+4,34*shScale,7*shScale,0,0,6.3);g.fill();
+  // bottle
+  if(state==='fly'&&fly){
+    bottle(160+(fly.ok?0:0),BASEY-hgt,rot);
+  }else if(state==='lose'&&false){}
+  else{
+    bottle(160,BASEY,0);
+  }
+  // -> fallback: bottle at rest during brief failed settle
+  // power meter while dragging
+  if(drag){
+    var now2=performance.now();
+    var dy=Math.max(0,drag.y0-drag.y),dt2=Math.max(40,now2-drag.t0);
+    var flips=Math.min(2.4,(dy/dt2)*1.4);
+    var mx=34,my=70,mh=240;
+    g.fillStyle='rgba(20,53,31,.12)';g.fillRect(mx,my,16,mh);
+    // target bands at 1 and 2 flips
+    for(var t=1;t<=2;t++){
+      var yc=my+mh-(t/2.4)*mh;
+      g.fillStyle='rgba(42,157,143,.35)';g.fillRect(mx-4,yc-mh*0.11/2.4*2/2,24,mh*0.11/2.4);
+    }
+    var yv=my+mh-(flips/2.4)*mh;
+    g.fillStyle=flips>=0.88&&(Math.abs(flips-1)<=0.11||Math.abs(flips-2)<=0.11)?'#2a9d8f':'#e76f51';
+    g.fillRect(mx+2,Math.max(my,Math.min(my+mh,yv)),12,mh-(yv-my)+ (yv<my? mh:0));
+    if(yv>=my&&yv<=my+mh){g.fillRect(mx+2,yv,12,my+mh-yv);}
+    g.fillStyle='#14351f';g.font='bold 10px ui-monospace,monospace';g.textAlign='left';
+    g.fillText('预计 '+flips.toFixed(2)+' 圈',mx-2,my-8);
+  }
+  // flips guide text
+  g.fillStyle='rgba(20,53,31,.65)';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('绿带 = 正好落地（1 圈 / 2 圈）',W/2,H-12);
+  if(flash>0){g.fillStyle=flashCol==='#2a9d8f'?'rgba(42,157,143,'+(flash*.18)+')':'rgba(231,111,81,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

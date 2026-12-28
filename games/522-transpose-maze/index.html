@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转置迷宫 · 档案 522</title>
+<meta name="ga:title" content="转置迷宫">
+<meta name="ga:tagline" content="每走两步，整张迷宫沿对角线翻一次身，你站的位置也跟着翻">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0c1214;color:#e2f1ee;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#84a5a0;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#405a56;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.16em;color:#7fe3d0}
+.sub{font-size:12.5px;color:#96b5b0;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#7fe3d0;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(100%,352px);margin:0 auto;background:#14201f;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:2px;background:#0c1413}
+.c.open{background:#24423d}
+.c.exit{background:#2f6b4a;box-shadow:inset 0 0 0 2px #8be3b0}
+.c.me{background:#ffd166;box-shadow:0 0 8px #ffd166}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #2e4a45;background:#14201f;color:#e2f1ee;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8aa8a3}
+.overlay{position:fixed;inset:0;background:rgba(4,8,7,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#111d1c;border:1px solid #2e4a45;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fe3d0}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a3c0bb}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1e3330;color:#e2f1ee}
+.acts button{background:#7fe3d0;color:#071614;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.522 / transpose-maze</span>
+<h1>转置迷宫</h1>
+<p class="sub">方向键或按钮走一格。你每走一步，计步器加一；每走满两步，整张迷宫沿左上到右下的对角线翻转一次（第 r 行第 c 列变成第 c 行第 r 列，你自己也翻过去）。从左上角走到右下角出口；标着「还有 1 步翻转」时要特别小心下一步之后自己站在哪。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 522 · 异常已确认</div>
+    <h2>你从出口走回了入口，只是换了只手</h2>
+    <p>迷宫每翻一次身，你的左右也跟着换。走到最后你才发现：这条走廊从头到尾只有一条，是你自己被翻了过来。</p>
+    <span class="frag">FRAG-522 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=9,KEY='gameArchiveFrag',FRAG='FRAG-522';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var open=[],pr=1,pc=1,mv=0,limit=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function buildMaze(){
+    var r,c,i,opt,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+  }
+  function transpose(grid){
+    var nw=[];for(var r=0;r<N;r++){nw.push([]);for(var c=0;c<N;c++)nw[r].push(grid[c][r]);}
+    return nw;
+  }
+  // 状态 (格子*2 + 计步奇偶) 上 BFS，返回最少步数
+  function bfs(){
+    var g0=open,g1=transpose(open),grids=[g0,g1];
+    var dist=[],i;for(i=0;i<N*N*2;i++)dist.push(-1);
+    var start=(1*N+1)*2;dist[start]=0;var q=[[1,1,0]],head=0;
+    while(head<q.length){
+      var st=q[head++],r=st[0],c=st[1],par=st[2],base=dist[(r*N+c)*2+par];
+      if(r===N-2&&c===N-2)return base;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var np=par,nr2=nr,nc2=nc;
+        if(grids[par][nr][nc]){
+          np=1-par;
+          if(np===1){var tr=nc2,tc=nr2;nr2=tr;nc2=tc;}
+          if(!grids[np][nr2][nc2])continue;
+        }else continue;
+        var code=(nr2*N+nc2)*2+np;
+        if(dist[code]>=0)continue;
+        dist[code]=base+1;q.push([nr2,nc2,np]);
+      }
+    }
+    return -1;
+  }
+  function build(){
+    for(var t=0;t<400;t++){
+      buildMaze();
+      var d=bfs();
+      if(d>=6&&d<=30){limit=d+8;pr=1;pc=1;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c';
+      if(open[r][c]){
+        cls+=' open';
+        if(r===N-2&&c===N-2)cls+=' exit';
+        if(r===pr&&c===pc)cls+=' me';
+      }
+      h+='<div class="'+cls+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+limit+'　'+(mv%2===0?'再走 2 步翻转':'再走 1 步翻转！');
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){say('那边是实心墙。这步不算，也不会翻转。');return;}
+    pr=nr;pc=nc;mv++;
+    if(pr===N-2&&pc===N-2){ended=true;paint();say('到出口了。');finish();return;}
+    var flipped=false;
+    if(mv%2===0){open=transpose(open);var t=pr;pr=pc;pc=t;flipped=true;}
+    paint();
+    if(mv>=limit){ended=true;say('步数用尽，迷宫把你翻在了半路。点「再来一次」重来。');return;}
+    say(flipped?'迷宫沿对角线翻了个身，你也换了位置。':'走了一步。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('先看下一步翻转后会站在哪：奇数步之后它才会翻。');
+})();
+</script>
+</body>
+</html>

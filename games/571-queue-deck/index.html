@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="牌堆排队">
+<meta name="ga:tagline" content="八张牌排成一列，从左到右依次结算；顺序差一步，结果就差一个数量级。">
+<meta name="ga:category" content="puzzle">
+<title>牌堆排队 · 档案 571</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1c1326;color:#f5ecff;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#f5b8ff;text-decoration:none}
+.badge{color:#857096}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#b9a6c9;margin:0 0 10px}
+.lead b{color:#ffd0ff}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2c1f3d;border:1px solid #4a3466;padding:5px 10px;border-radius:6px;color:#ffd0ff}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd0ff;min-height:20px;margin-bottom:8px}
+.queue{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#241833;border:1px solid #4a3466;border-radius:12px;padding:12px 8px;min-height:104px;margin-bottom:10px}
+.tile{width:56px;height:76px;border-radius:10px;border:2px solid #4a3466;font-family:Georgia,serif;font-weight:700;font-size:24px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;background:#33243f;color:#f5ecff}
+.tile.op{background:#4a2c5e;color:#ffd0ff;border-color:#7a4c9a;font-family:ui-monospace,monospace;font-size:19px}
+.tile.sel{border-color:#ffd166;box-shadow:0 0 0 3px #ffd166;transform:translateY(-4px)}
+.tile:hover{border-color:#b07ad0}
+.result{text-align:center;font-family:ui-monospace,monospace;font-size:13px;color:#b9a6c9;line-height:1.9;margin-bottom:10px}
+.result b{font-size:26px;color:#ffd0ff;font-family:Georgia,serif}
+.result b.ok{color:#7fe0a6}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btns button{font:inherit;font-size:15px;padding:11px 22px;border-radius:9px;border:1px solid #7a4c9a;background:#3a2550;color:#f5ecff;cursor:pointer}
+.btns button.go{background:#b45ac9;border-color:#d982e8;font-weight:700;color:#1a0a20}
+.btns button:disabled{opacity:.35;cursor:default}
+.steps{font-family:ui-monospace,monospace;font-size:12px;color:#9a86ad;text-align:center;margin-top:12px;line-height:1.9;word-break:break-all}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#261a35;border:1px solid #4a3466;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#f5b8ff}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b9a6c9;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd0ff;border:1px dashed #4a3466;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #4a3466;background:#33244a;color:#f5ecff;text-decoration:none;cursor:pointer}
+.acts button{background:#b45ac9;border-color:#d982e8;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.571 / QUEUE-DECK</span></div>
+  <h1>牌堆排队</h1>
+  <p class="lead">八张牌排成一列，从左到右依次结算，初始值 <b>0</b>。数字牌直接累加；<b>+8</b> 加 8；<b>−5</b> 减 5；<b>×2</b> 把当前结果翻倍。点两张牌可以互换位置。让最终结算结果达到 <b>90 或以上</b>，按「结算」过关；你只有 <b>3 次</b>结算机会。</p>
+  <div class="hud"><span id="hTry">结算机会 3</span><span id="hGoal">目标 ≥ 90</span></div>
+  <div id="status">点两张牌交换位置</div>
+  <div class="queue" id="queue"></div>
+  <div class="result" id="result"></div>
+  <div class="btns"><button type="button" id="shuffle">重新洗牌</button><button type="button" id="check" class="go">结 算</button></div>
+  <div class="steps" id="steps"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 571 · 异常已确认</div>
+    <h2 id="ovTitle">账面对上，牌序归档</h2>
+    <p id="ovText">所有数字先攒在一起，最后连翻两倍——顺序对了，结果自己就对了。</p>
+    <span class="frag">FRAG-571 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TILES=[{v:3,t:'n'},{v:4,t:'n'},{v:6,t:'n'},{v:7,t:'n'},{v:8,t:'op',f:'+8'},{v:-5,t:'op',f:'−5'},{v:0,t:'mul',f:'×2'},{v:0,t:'mul',f:'×2'}];
+  var queue,sel,tries,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    queue=shuffleTiles();sel=-1;tries=3;over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='点两张牌交换位置';
+    render();
+  }
+  function shuffleTiles(){
+    var a=TILES.map(function(x){return {v:x.v,t:x.t,f:x.f}});
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp}
+    return a;
+  }
+  function label(t){return t.t==='n'?String(t.v):t.f}
+  function evaluate(){
+    var total=0,steps=[];
+    steps.push('0');
+    for(var i=0;i<queue.length;i++){
+      var t=queue[i];
+      if(t.t==='n'){total+=t.v;steps.push('+'+t.v+' → '+total)}
+      else if(t.t==='op'){total+=t.v;steps.push((t.v>0?'+':'')+t.f+' → '+total)}
+      else{total*=2;steps.push('×2 → '+total)}
+    }
+    return {total:total,steps:steps};
+  }
+  function render(){
+    $('hTry').textContent='结算机会 '+tries;
+    var q=$('queue');q.innerHTML='';
+    for(var i=0;i<queue.length;i++){
+      (function(t,idx){
+        var b=document.createElement('button');b.type='button';
+        b.className='tile'+(t.t==='n'?'':' op')+(sel===idx?' sel':'');
+        b.textContent=label(t);
+        b.disabled=over||busy;
+        b.onclick=function(){tap(idx)};
+        q.appendChild(b);
+      })(queue[i],i);
+    }
+    var r=evaluate();
+    $('result').innerHTML='当前结算结果：<b class="'+(r.total>=90?'ok':'')+'">'+r.total+'</b> ／ 目标 90';
+    $('steps').textContent=r.steps.join('  ');
+    $('check').disabled=over||busy;
+    $('shuffle').disabled=over||busy;
+  }
+  function tap(i){
+    if(over||busy)return;
+    if(sel<0){sel=i;render();return}
+    if(sel===i){sel=-1;render();return}
+    var t=queue[sel];queue[sel]=queue[i];queue[i]=t;
+    sel=-1;render();
+    $('status').textContent='已交换两张牌 · 继续调整，或直接结算';
+  }
+  function check(){
+    if(over||busy)return;
+    var r=evaluate();
+    if(r.total>=90){
+      over=true;render();
+      $('ovTitle').textContent='账面对上，牌序归档';
+      $('ovText').textContent='结算结果 '+r.total+'。所有数字先攒在一起，最后连翻两倍——顺序对了，结果自己就对了。';
+      return finish();
+    }
+    tries--;
+    $('status').textContent='结算结果 '+r.total+'，不到 90。还剩 '+Math.max(0,tries)+' 次机会。';
+    render();
+    if(tries<=0){
+      over=true;render();
+      $('ovTitle').textContent='三次结算都没对上';
+      $('ovText').textContent='你把 ×2 放得太早了：翻倍之前多一个加数，结果就差了一大截。';
+      finish();
+    }
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-571')===-1)arr.push('FRAG-571');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('check').onclick=check;
+  $('shuffle').onclick=function(){if(over||busy)return;queue=shuffleTiles();sel=-1;render();$('status').textContent='牌已重新洗过，重新排吧'};
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六项读数，挑出超差的那几项 · 档案 816</title>
+<meta name="ga:title" content="六项读数，挑出超差的那几项">
+<meta name="ga:tagline" content="电子厂夜班质检台上放着六项检测读数，标准写在卡片背面，超差的板子要挑出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#141b1f,#0a0e11 74%);color:#e2eef2;font-family:"PingFang SC",sans-serif;min-height:100vh;padding:52px 14px 36px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,monospace;color:#7b93a0;text-decoration:none;z-index:60}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,monospace;color:#546874;letter-spacing:.12em;z-index:60}
+.wrap{width:min(100%,560px);margin:0 auto}
+h1{margin:0 0 5px;font-size:19px;letter-spacing:.02em}
+.sub{margin:0 0 12px;font-size:13px;line-height:1.8;color:#93a9b5}
+.std{border:1px solid #253a44;border-left:4px solid #d9a85a;border-radius:4px;background:#0f181d;padding:11px 13px;font-size:12px;line-height:1.95;color:#c2d5de;margin-bottom:12px}
+.std b{color:#f0c67e;font-weight:600}
+.std span{display:inline-block;min-width:46%;font-family:ui-monospace,monospace}
+.board{border:1px solid #253a44;border-radius:8px;background:linear-gradient(180deg,#101a20,#0a1014);padding:10px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 10px;border-bottom:1px solid #1a2830;cursor:pointer;user-select:none}
+.row:last-child{border-bottom:0}
+.row .chk{flex:0 0 20px;height:20px;border:1px solid #3c5563;border-radius:4px;background:#0a1114;position:relative}
+.row.on .chk{border-color:#e0a94e;background:#e0a94e}
+.row.on .chk::after{content:"✓";position:absolute;left:3px;top:-2px;color:#1a1208;font-size:16px;font-weight:700}
+.row .nm{flex:0 0 92px;font-size:13px;color:#d5e4ec}
+.row .val{flex:1;font:700 16px/1 ui-monospace,monospace;color:#8fd6e8;letter-spacing:.04em}
+.row .rg{flex:0 0 104px;font:10px/1.4 ui-monospace,monospace;color:#6f8794;text-align:right}
+.row.on{border-color:#3a3320}
+.row.on .val{color:#f0c67e}
+.row.bad{animation:sh .34s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ops{display:flex;gap:8px;margin-top:12px}
+.ops button{flex:1;min-height:46px;border:1px solid #253a44;border-radius:5px;background:#131e24;color:#bdd2dd;font-family:inherit;font-size:13px;cursor:pointer}
+.ops button.main{background:#2f6d8f;border-color:#5fa3c9;color:#f0faff}
+.hud{display:flex;gap:8px;margin-top:11px;font:12px/1 ui-monospace,monospace}
+.hud span{flex:1;padding:9px 10px;border:1px solid #253a44;border-radius:4px;background:#0d161b;color:#93a9b5}
+.hud b{color:#f0c67e}
+.msg{margin-top:11px;padding:11px 13px;border-left:2px solid #35525f;background:#0b1317;font-size:13px;line-height:1.8;color:#9cb4c0;min-height:56px}
+.msg.bad{border-left-color:#c0675a;color:#e8a694}
+.msg.good{border-left-color:#7fc79b;color:#a9e6c0}
+.foot{margin-top:11px}
+.foot button{width:100%;min-height:40px;border:1px solid #253a44;background:#0d161b;color:#93a9b5;border-radius:5px;font-family:inherit;font-size:13px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e181d;border:1px solid #29424e;border-radius:8px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#76909c}
+.card h2{margin:12px 0 10px;font-size:20px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#9cb4c0}
+.frag{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#f0c67e;border:1px solid #35525f;padding:7px 10px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts a,.acts button{flex:1;text-align:center;padding:11px 6px;font-size:13px;font-family:inherit;border:1px solid #29424e;background:#13222a;color:#bfd4de;text-decoration:none;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.816 / qc-six-readings</div>
+<div class="wrap">
+  <h1>六项读数，挑出超差的那几项</h1>
+  <p class="sub">点一行把它勾为「超差」，对照上方标准逐项比。可以勾多项。勾好后按「贴不合格标签」；勾错或漏勾三次，这块板就报废。</p>
+  <div class="std"><b>本板标准（背面手写）</b><br>
+    <span>输入电压：198–242 V</span><span>空载电流：≤ 0.35 A</span><br>
+    <span>表面温度：≤ 46 ℃</span><span>绝缘电阻：≥ 20 MΩ</span><br>
+    <span>耐压：≥ 1500 V</span><span>待机功耗：≤ 0.50 W</span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="ops"><button class="main" id="mark" type="button">贴不合格标签</button><button id="reset" type="button">换一块板</button></div>
+  <div class="hud"><span>已勾 <b id="cnt">0</b></span><span>判错 <b id="bad">0</b>/3</span></div>
+  <div class="msg" id="msg">夜班的质检台只亮着一盏灯。标准卡片是上一班留下的，边角被手汗浸软了。</div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 816 · 异常已确认</div>
+    <h2>第七项读数，是这块板自己写的</h2>
+    <p>不合格标签贴上去，板上却还亮着一点指示灯。打印头自己又吐出一条读数：第七项，名称栏空着，数值是 0.00，标准栏写着——不应为 0。紧接着第八项、第九项……数值全是你这一整夜的时长，一分钟一项，一直吐到纸卷尽头。最后一项的名称，是你名字的缩写，标准栏写着：应处于此处。</p>
+    <span class="frag">FRAG-816 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROWS=[
+    {nm:'输入电压',val:236,unit:'V',lo:198,hi:242},
+    {nm:'空载电流',val:0.41,unit:'A',lo:0,hi:0.35},
+    {nm:'表面温度',val:47,unit:'℃',lo:0,hi:46},
+    {nm:'绝缘电阻',val:26,unit:'MΩ',lo:20,hi:Infinity},
+    {nm:'耐压',val:1520,unit:'V',lo:1500,hi:Infinity},
+    {nm:'待机功耗',val:0.38,unit:'W',lo:0,hi:0.50}
+  ];
+  var board=document.getElementById('board'),msg=document.getElementById('msg');
+  var cntEl=document.getElementById('cnt'),badEl=document.getElementById('bad');
+  var on=[],bad=0,ended=false,won=false;
+
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+  function isBad(r){return r.val<r.lo||r.val>r.hi;}
+  function fmt(v){return (Math.round(v*100)/100).toString();}
+
+  function build(){
+    board.innerHTML='';on=ROWS.map(function(){return false;});bad=0;ended=false;won=false;
+    cntEl.textContent='0';badEl.textContent='0';
+    ROWS.forEach(function(r,i){
+      var d=document.createElement('div');
+      d.className='row';d.setAttribute('data-i',i);
+      var rg=r.hi===Infinity?('≥ '+fmt(r.lo)):('≤ '+fmt(r.hi));
+      if(r.lo>0) rg=fmt(r.lo)+'–'+(r.hi===Infinity?'':fmt(r.hi));
+      d.innerHTML='<span class="chk"></span><span class="nm">'+r.nm+'</span><span class="val">'+fmt(r.val)+' '+r.unit+'</span><span class="rg">标准 '+rg+'</span>';
+      d.addEventListener('click',function(){
+        if(ended||won) return;
+        on[i]=!on[i];d.classList.toggle('on',on[i]);
+        cntEl.textContent=on.filter(function(x){return x;}).length;
+      });
+      board.appendChild(d);
+    });
+  }
+
+  function mark(){
+    if(ended||won) return;
+    var wrongNow=0,missed=0;
+    ROWS.forEach(function(r,i){
+      var should=isBad(r);
+      if(on[i]&&!should) wrongNow++;
+      if(!on[i]&&should) missed++;
+    });
+    if(!wrongNow&&!missed){
+      won=true;ended=true;
+      say('勾对了：空载电流、表面温度两项超差。可打印头还在出纸。','good');
+      setTimeout(finish,420);
+      return;
+    }
+    var e=wrongNow+missed;
+    bad+=e;badEl.textContent=bad;
+    var nodes=board.querySelectorAll('.row');
+    for(var i=0;i<nodes.length;i++){
+      if((isBad(ROWS[i])&&!on[i])||(!isBad(ROWS[i])&&on[i])){
+        (function(n){n.classList.remove('bad');void n.offsetWidth;n.classList.add('bad');})(nodes[i]);
+      }
+    }
+    if(bad>=3){
+      ended=true;
+      say('判错三次。整块板被打上红叉，指示灯闪了一下就灭了。','bad');
+      setTimeout(function(){reset();},1500);
+    }else{
+      say((missed?'漏了 '+missed+' 项':'')+(missed&&wrongNow?'、':'')+(wrongNow?'多勾了 '+wrongNow+' 项':'')+'。再比一遍边界值。','bad');
+    }
+  }
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('on');
+    build();
+    say('夜班的质检台只亮着一盏灯。标准卡片是上一班留下的，边角被手汗浸软了。',null);
+  }
+  function finish(){
+    won=true;ended=true;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-816')<0){a.push('FRAG-816');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('mark').addEventListener('click',mark);
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  build();
+})();
+</script>
+</body>
+</html>

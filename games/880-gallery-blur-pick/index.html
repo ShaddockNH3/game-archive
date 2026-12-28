@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相册清理 · 档案 880</title>
+<meta name="ga:title" content="相册清理">
+<meta name="ga:tagline" content="系统让你勾出糊掉的照片再删，可它从不告诉你「糊」是谁定的。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#fff,#f1f3f8);color:#1b2333;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#56617a;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8a94a8;z-index:70}
+.wrap{width:min(100%,500px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#4f5b74;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#fff;border:1px solid #d5dbe8;text-align:center;font-size:11px;color:#4f5b74}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#1b2333}
+.album{background:#fff;border:1px solid #d5dbe8;border-radius:14px;padding:10px;box-shadow:0 12px 26px rgba(45,65,105,.1)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:2px solid transparent;overflow:hidden;background:linear-gradient(135deg,#bfd4ee,#8fb2de)}
+.tile.b{background:linear-gradient(135deg,#f4d7b6,#e2b48d)}
+.tile.c{background:linear-gradient(135deg,#cfe8cf,#9cc9a0)}
+.tile.d{background:linear-gradient(135deg,#e6d4f4,#bb9bd8)}
+.tile .pic{transition:filter .12s}
+.tile.blur .pic{filter:blur(3.2px)}
+.tile.sel{border-color:#2f7de0;box-shadow:0 0 0 3px rgba(47,125,224,.22)}
+.tile.sel::after{content:"✓";position:absolute;right:5px;top:4px;width:20px;height:20px;border-radius:50%;background:#2f7de0;color:#fff;font:700 12px/20px sans-serif;text-align:center}
+.tile.ok{opacity:.35}
+.bar{display:flex;gap:9px;margin-top:12px}
+.bar button{flex:1;padding:13px;border-radius:11px;font:700 14px/1.2 inherit;cursor:pointer}
+#clear{border:1px solid #d5dbe8;background:#f5f7fb;color:#4f5b74}
+#del{border:0;background:#e0574a;color:#fff}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #d5dbe8;font-size:12.5px;line-height:1.7;color:#4f5b74;min-height:46px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#2f7de0;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(8,12,20,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 22px;color:#1b2333;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#2f7de0}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:#4f5b74}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #b9cdf0;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#2f7de0;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #d5dbe8;background:#eef3fb;color:#1b2333;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.880 / GALLERY-BLUR-PICK</span>
+
+<main class="wrap">
+  <h1>相册清理</h1>
+  <p class="sub">18 张照片里有 5 张是拍糊的（画面明显发虚）。点选糊掉的那些，然后按「删除所选」。必须不多不少正好选中那 5 张——选中了清晰的照片，删掉后会被云盘恢复并记 1 次失误；35 秒内没删完算放弃。</p>
+  <div class="hud">
+    <span>已选<b id="sel">0</b></span>
+    <span>失误<b id="err">0 / 3</b></span>
+    <span>剩余时间<b id="time">35</b></span>
+  </div>
+  <div class="album">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="bar">
+    <button id="clear" type="button">取消全选</button>
+    <button id="del" type="button">删除所选</button>
+  </div>
+  <div class="msg" id="msg">糊的照片画面是虚的。仔细看每一张。</div>
+  <button class="retry" id="retry" type="button">从云端恢复相册，重新来</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 880 · 异常已确认</div>
+    <h2>五张糊的都删了。相册里还剩 13 张，其中 6 张是虚的。</h2>
+    <p>你数得很准：18 张里正好 5 张发虚，删完清清爽爽。</p>
+    <p>刷新之后，剩下的 13 张里，有 6 张的画面开始变虚。系统提示：<em>「已为您自动优化其余照片的画质：降低清晰度以节省空间。」</em></p>
+    <p>你再刷新一次。这次是 8 张。相册顶部写着：<em>「清理完成：已识别 18 张『拍糊了』的照片。」</em></p>
+    <span class="frag">FRAG-880 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-880';
+  var EMO = ['🏔', '🌊', '🍜', '🐱', '🌸', '🚲', '🌇', '🎂', '🏖', '🍺', '🐶', '🌳', '🎡', '🍦', '🏠', '🎈', '🐟', '☕'];
+  var TOTAL = 18, BLUR = 5, MAXT = 35, LIMIT = 3;
+  var blurSet = [], tiles = [], sel = [], strikes = 0, tleft = MAXT, ended = false, dead = false, timer = null;
+  var grid = $('grid');
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function storeFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAG) < 0) { arr.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (timer) clearInterval(timer);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function build() {
+    grid.innerHTML = ''; tiles = []; sel = [];
+    var idxs = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    blurSet = idxs.slice(0, BLUR).sort(function (a, b) { return a - b; });
+    var emos = shuffle(EMO.slice());
+    for (var i = 0; i < TOTAL; i++) {
+      (function (n) {
+        var d = document.createElement('div');
+        d.className = 'tile ' + ['', 'b', 'c', 'd'][n % 4] + (blurSet.indexOf(n) >= 0 ? ' blur' : '');
+        d.innerHTML = '<span class="pic">' + emos[n] + '</span>';
+        d.addEventListener('click', function () { tap(n, d); });
+        grid.appendChild(d);
+        tiles.push(d);
+      })(i);
+    }
+    paintSel();
+  }
+  function tap(n, el) {
+    if (ended || dead) return;
+    var k = sel.indexOf(n);
+    if (k >= 0) sel.splice(k, 1); else sel.push(n);
+    el.classList.toggle('sel', sel.indexOf(n) >= 0);
+    paintSel();
+  }
+  function paintSel() {
+    $('sel').textContent = sel.length + ' / 5';
+    $('msg').textContent = sel.length === BLUR ? '选了 5 张（不多不少）。按「删除所选」试试。' : ('已选 ' + sel.length + ' 张，要找出 ' + BLUR + ' 张糊的。');
+  }
+  function del() {
+    if (ended || dead) return;
+    var wrong = [];
+    var missed = [];
+    for (var i = 0; i < sel.length; i++) {
+      if (blurSet.indexOf(sel[i]) < 0) wrong.push(sel[i]);
+    }
+    for (var j = 0; j < blurSet.length; j++) {
+      if (sel.indexOf(blurSet[j]) < 0) missed.push(blurSet[j]);
+    }
+    if (wrong.length) {
+      strikes++;
+      $('err').textContent = strikes + ' / 3';
+      for (var w = 0; w < wrong.length; w++) {
+        tiles[wrong[w]].classList.remove('sel', 'blur');
+        var k = sel.indexOf(wrong[w]);
+        if (k >= 0) sel.splice(k, 1);
+      }
+      $('msg').textContent = '删掉了 ' + wrong.length + ' 张清晰的照片——云盘把它们恢复了，还顺手记了你一笔（' + strikes + ' / 3）。';
+      if (strikes >= LIMIT) {
+        dead = true;
+        if (timer) clearInterval(timer);
+        $('msg').textContent = '失误 3 次，相册被判定为「已损坏」，整本转成了付费云备份。点下方按钮重来。';
+        $('retry').classList.add('on');
+      }
+      paintSel2();
+      return;
+    }
+    if (missed.length) { $('msg').textContent = '删的是对的，但还有 ' + missed.length + ' 张糊的没选中。继续找。'; return; }
+    for (var m = 0; m < blurSet.length; m++) tiles[blurSet[m]].classList.add('ok');
+    $('msg').textContent = '正好 5 张，全是糊的。删除成功。';
+    finish();
+  }
+  function paintSel2() { $('sel').textContent = sel.length + ' / 5'; }
+  $('del').addEventListener('click', del);
+  $('clear').addEventListener('click', function () {
+    if (ended || dead) return;
+    sel = [];
+    for (var i = 0; i < tiles.length; i++) tiles[i].classList.remove('sel');
+    paintSel();
+    $('msg').textContent = '全取消了。重新数一遍。';
+  });
+  function tick() {
+    if (ended || dead) return;
+    tleft--;
+    $('time').textContent = tleft;
+    if (tleft <= 0) {
+      dead = true;
+      if (timer) clearInterval(timer);
+      $('msg').textContent = '35 秒到了，清理超时，系统自动转入了「付费清理」页面。点下方按钮重来。';
+      $('retry').classList.add('on');
+    }
+  }
+  $('retry').addEventListener('click', function () {
+    dead = false; strikes = 0; tleft = MAXT;
+    $('err').textContent = '0 / 3'; $('time').textContent = String(MAXT);
+    $('retry').classList.remove('on');
+    $('msg').textContent = '从云端恢复好了。这次糊涂的照片换了几张。';
+    build();
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 1000);
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  build();
+  timer = setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

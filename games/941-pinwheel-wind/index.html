@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="纸风车：转迎风的那一面">
+<meta name="ga:tagline" content="风从哪边来，你就把风车转向哪边；可风好像总在你转好之前先拐个弯。">
+<meta name="ga:category" content="classic">
+<title>纸风车：转迎风的那一面 · 档案 941</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e4f2fb;background-image:linear-gradient(#d6ebf9 0,#f2f9fd 55%,#d4e9c6 55%,#bfdcae 100%);color:#163a55;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1d5d8c;text-decoration:none;background:#f6fbff;border:2px solid #9cc6e6;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#5b84a6;font-family:ui-monospace,monospace;background:#f6fbff;border:2px solid #9cc6e6;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#3a5f7e;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f6fbff;border:2px solid #9cc6e6;border-radius:14px;padding:2px 10px}
+.stage{background:#f6fbff;border:3px solid #1d5d8c;border-radius:14px;padding:4px;box-shadow:0 6px 0 #9cc6e6}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 20px;border-radius:20px;border:2px solid #1d5d8c;background:#fff;color:#1d5d8c;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f6fbff;color:#163a55;border:2px solid #9cc6e6;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3a5f7e;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1d5d8c;color:#f6fbff;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1d5d8c;border:2px solid #9cc6e6;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;color:#163a55;border-color:#163a55}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.941 / pinwheel-wind</span>
+<main>
+<h1>纸风车：转迎风的那一面</h1>
+<p class="desc">风会自己改变方向（画面上方的大箭头就是现在的风向）。在画面里拖动，黄色小箭头就是风车迎风的那一面——把它转到和风向一致，风车就会越转越快。累计转满 10 圈过关，限时 22 秒；一直对着风的反面它就会慢慢停下。</p>
+<div class="hud"><span>转了 <b id="rv">0.0</b> / 10 圈</span><span>迎风 <b id="al">0</b>%</span><span>余时 <b id="tm">22</b>s</span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="re">重新开始</button></div>
+<div class="msg" id="msg">拖动画面，让黄色箭头对准风向。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 941 · 异常已确认</div>
+<h2>十圈转满，风车停了，风还在吹</h2>
+<p>风从你背后吹过来，吹得纸叶哗哗响。可它就是不转——你低头看见，风车的四片叶子，全都朝着同一个方向弯，像被同一只手，顺时针一片一片捋过。</p>
+<span class="frag">FRAG-941 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340,CX=150,CY=168;
+var rvEl=document.getElementById('rv'),alEl=document.getElementById('al'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var GOAL=10,TIME=22;
+var face,rot,spin,left,state,dragging,last,flash,flashStreak;
+function reset(){
+  face=-Math.PI/2;rot=0;spin=0;left=TIME;state='play';dragging=false;flash=0;flashStreak=[];
+  msgEl.textContent='拖动画面，让黄色箭头对准风向。';upd();
+}
+function upd(){rvEl.textContent=(rot/(Math.PI*2)).toFixed(1);alEl.textContent=Math.round(align()*100);tmEl.textContent=Math.ceil(left);}
+function windDir(t){return Math.sin(t*0.62)*1.9+Math.sin(t*1.53+1)*0.75;}
+function align(){var c=Math.cos(face-windDir(performance.now()/1000));return Math.max(0,c);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setFace(e){
+  var p=ptr(e),dx=p.x-CX,dy=p.y-CY;
+  if(Math.hypot(dx,dy)>14){face=Math.atan2(dy,dx);}
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();dragging=true;setFace(e);});
+cv.addEventListener('pointermove',function(e){e.preventDefault();if(dragging||e.pointerType==='mouse')setFace(e);});
+cv.addEventListener('pointerup',function(){dragging=false;});cv.addEventListener('pointercancel',function(){dragging=false;});cv.addEventListener('pointerleave',function(){dragging=false;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-941')<0)a.push('FRAG-941');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var t=now/1000,wd=windDir(t),c=Math.max(0,Math.cos(face-wd)),a2=c*c;
+  if(state==='play'){
+    left-=dt;
+    spin+= (a2*8.4 - spin*1.05 - (c<0.15?1.2:0))*dt;
+    spin=Math.max(0,spin);
+    rot+=spin*dt;
+    if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只转了 '+(rot/(Math.PI*2)).toFixed(1)+' 圈。点「重新开始」再来。';}
+    if(rot>=GOAL*Math.PI*2){rot=GOAL*Math.PI*2;msgEl.textContent='转了 10 圈！';finish();}
+    upd();
+  }
+  if(flash>0)flash=Math.max(0,flash-dt*2.2);
+  // wind streaks
+  if(Math.random()<dt*(6+a2*20))flashStreak.push({x:Math.random()*W,y:60+Math.random()*(H-90),l:16+Math.random()*18,a:1});
+  for(var i=flashStreak.length-1;i>=0;i--){var s=flashStreak[i];s.x+=Math.cos(wd)*260*dt;s.y+=Math.sin(wd)*260*dt;s.a-=dt*1.1;if(s.a<=0)flashStreak.splice(i,1);}
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#bfe1f7');bg.addColorStop(.62,'#eef8fd');bg.addColorStop(.63,'#d4e9c4');bg.addColorStop(1,'#b7d8a2');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // clouds
+  g.fillStyle='rgba(255,255,255,.8)';
+  g.beginPath();g.arc(54,88,18,0,6.3);g.arc(74,94,13,0,6.3);g.arc(36,96,11,0,6.3);g.fill();
+  g.beginPath();g.arc(238,112,15,0,6.3);g.arc(256,118,11,0,6.3);g.fill();
+  // wind streaks
+  for(var k=0;k<flashStreak.length;k++){var f=flashStreak[k];g.strokeStyle='rgba(255,255,255,'+(f.a*0.7)+')';g.lineWidth=1.6;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(f.x-Math.cos(wd)*f.l,f.y-Math.sin(wd)*f.l);g.stroke();}
+  // wind compass at top
+  (function(){
+    var ccx=W/2,ccy=40;
+    g.beginPath();g.arc(ccx,ccy,24,0,6.3);g.fillStyle='rgba(255,255,255,.75)';g.fill();g.strokeStyle='#7fb0d4';g.lineWidth=2;g.stroke();
+    var ux=Math.cos(wd),uy=Math.sin(wd);
+    g.strokeStyle='#1d5d8c';g.lineWidth=4;g.lineCap='round';
+    g.beginPath();g.moveTo(ccx-ux*15,ccy-uy*15);g.lineTo(ccx+ux*12,ccy+uy*12);g.stroke();
+    g.beginPath();g.moveTo(ccx+ux*12,ccy+uy*12);g.lineTo(ccx+ux*3-uy*7,ccy+uy*3+ux*7);g.lineTo(ccx+ux*3+uy*7,ccy+uy*3-ux*7);g.closePath();g.fillStyle='#1d5d8c';g.fill();
+    g.fillStyle='#1d4f76';g.font='bold 10px ui-monospace,monospace';g.textAlign='left';g.fillText('风向',ccx+30,ccy+4);
+  })();
+  // stick
+  g.strokeStyle='#a9762f';g.lineWidth=5;g.lineCap='round';
+  g.beginPath();g.moveTo(CX+8,CY+12);g.lineTo(CX-10,318);g.stroke();
+  // pinwheel blades
+  g.save();g.translate(CX,CY);g.rotate(rot);
+  var cols=['#e63946','#ffd166','#2a9d8f','#457b9d'];
+  for(var b=0;b<4;b++){
+    g.save();g.rotate(b*Math.PI/2);
+    g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(48,-10,74,-46);g.quadraticCurveTo(36,-36,0,0);g.closePath();
+    g.fillStyle=cols[b];g.fill();g.strokeStyle='rgba(20,40,70,.5)';g.lineWidth=1.5;g.stroke();
+    g.restore();
+  }
+  g.beginPath();g.arc(0,0,8,0,6.3);g.fillStyle='#ffd166';g.fill();g.strokeStyle='#7a5a10';g.lineWidth=2;g.stroke();
+  // motion halo
+  if(spin>0.5){
+    g.beginPath();g.arc(0,0,84,-0.4,0.4);g.strokeStyle='rgba(255,255,255,'+Math.min(.6,spin/10)+')';g.lineWidth=4;g.stroke();
+    g.beginPath();g.arc(0,0,84,Math.PI-0.4,Math.PI+0.4);g.stroke();
+  }
+  g.restore();
+  // facing arrow (yellow) from center along face
+  var fx=Math.cos(face),fy=Math.sin(face);
+  g.strokeStyle='#ffb703';g.lineWidth=6;g.lineCap='round';
+  g.beginPath();g.moveTo(CX+fx*30,CY+fy*30);g.lineTo(CX+fx*86,CY+fy*86);g.stroke();
+  g.beginPath();g.moveTo(CX+fx*98,CY+fy*98);g.lineTo(CX+fx*80-fy*13,CY+fy*80+fx*13);g.lineTo(CX+fx*80+fy*13,CY+fy*80-fx*13);g.closePath();g.fillStyle='#ffb703';g.fill();
+  g.strokeStyle='#8a5a00';g.lineWidth=2;g.stroke();
+  // alignment ring: shows how close
+  g.beginPath();g.arc(CX,CY,104,wd-0.3,wd+0.3);g.strokeStyle='rgba(29,93,140,.6)';g.lineWidth=8;g.stroke();
+  g.beginPath();g.arc(CX,CY,104,wd-0.3,wd-0.3+0.6*a2);g.strokeStyle='#2f9a52';g.lineWidth=8;g.lineCap='butt';g.stroke();
+  // speed meter bottom
+  g.fillStyle='rgba(29,93,140,.15)';g.fillRect(40,H-22,W-80,8);
+  g.fillStyle=spin>4?'#2f9a52':'#ffb703';g.fillRect(40,H-22,(W-80)*Math.min(1,spin/7),8);
+  g.fillStyle='#1d4f76';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('转速',W/2,H-26);
+  // hint
+  if(c>0.80){g.fillStyle='rgba(47,154,82,.9)';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('迎上了，就这么稳住！',W/2,H-36);}
+  else if(c<0.2&&state==='play'){g.fillStyle='rgba(180,70,30,.8)';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('背风了，快转过来！',W/2,H-36);}
+  if(flash>0){g.fillStyle='rgba(248,113,113,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

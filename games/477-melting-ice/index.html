@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>融冰路径 · 档案 477</title>
+<meta name="ga:title" content="融冰路径">
+<meta name="ga:tagline" content="这片冰只承得住你脚下这一格，抬脚的地方立刻化成水">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0b1a26;color:#e3f4ff;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#82b4d6;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#4a7590;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#bfe9ff;text-shadow:0 0 16px rgba(110,200,255,.4)}
+.sub{font-size:13px;color:#9cc3db;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:13px/1.5 ui-monospace,Menlo,monospace;color:#7fe3ff;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(92vw,350px);margin:0 auto;background:#16354a;padding:5px;border-radius:10px}
+.c{aspect-ratio:1;border-radius:6px;background:#c8ebfd;box-shadow:inset 0 0 0 2px #e9f8ff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#123b52}
+.c.water{background:#1e5f8a;box-shadow:inset 0 0 6px #0b2b40;color:#7fb4d4}
+.c.rock{background:#3b4a55;box-shadow:inset 0 -3px 0 #26323a;color:#101b22}
+.c.exit{background:#ffe27a;box-shadow:inset 0 0 0 2px #fff3b8}
+.c.me{background:#ff8a5c;box-shadow:0 0 10px #ff8a5c}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:10px;border:1px solid #2c5b7a;background:#143047;color:#e3f4ff;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fb8d0}
+.overlay{position:fixed;inset:0;background:rgba(3,10,16,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#0f2433;border:1px solid #2c5b7a;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fe3ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9c9dc}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffe27a;border:1px solid #6f6130;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1c3e57;color:#e3f4ff}
+.acts button{background:#7fe3ff;color:#08202e;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.477 / melting-ice</span>
+<h1>融冰路径</h1>
+<p class="sub">方向键或按钮移动。你离开的每一格冰面都会立刻化成水，再也踩不回去。灰色石块不能走也不能化。走到右下角黄色出口；无路可走就算失败。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 477 · 异常已确认</div>
+    <h2>你回头看了一眼</h2>
+    <p>身后是一片安静的水面，倒映着出口的黄色。冰从来没有存在过——只有你走过的那几格，短暂地不同意。</p>
+    <span class="frag">FRAG-477 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,KEY='gameArchiveFrag',FRAG='FRAG-477';
+  var rock=[],water=[],pr=0,pc=0,mv=0,melted=0,ended=false;
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  // 先随机抽一条只向右、向下的单调路径，石块只摆在路径之外，所以一定有解
+  function build(){
+    var r,c,i,path={'0,0':1};
+    r=0;c=0;
+    while(r<N-1||c<N-1){
+      var goR;
+      if(r===N-1)goR=false;
+      else if(c===N-1)goR=true;
+      else goR=rnd(2)===0;
+      if(goR)c++;else r++;
+      path[r+','+c]=1;
+    }
+    rock=[];water=[];
+    for(r=0;r<N;r++){rock.push([]);water.push([]);for(c=0;c<N;c++){rock[r].push(0);water[r].push(0);}}
+    var need=7,got=0,guard=0;
+    while(got<need&&guard++<600){
+      r=rnd(N);c=rnd(N);
+      var k=r+','+c;
+      if(path[k]||rock[r][c])continue;
+      rock[r][c]=1;got++;
+    }
+  }
+  function exitsFrom(r,c){
+    var out=[];
+    for(var d=0;d<4;d++){
+      var nr=r+DR[d],nc=c+DC[d];
+      if(nr>=0&&nc>=0&&nr<N&&nc<N&&!rock[nr][nc]&&!water[nr][nc])out.push(d);
+    }
+    return out;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',txt='';
+      if(rock[r][c]){cls+=' rock';txt='石';}
+      else if(water[r][c]){cls+=' water';}
+      else if(r===N-1&&c===N-1){cls+=' exit';txt='出';}
+      if(r===pr&&c===pc){cls+=' me';txt='你';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+'　已融 '+melted+' 格';
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N){say('外面是悬崖，没有冰。');return;}
+    if(rock[nr][nc]){say('石块挡着，踩不上去。');return;}
+    if(water[nr][nc]){say('那一格已经化成水了。');return;}
+    water[pr][pc]=1;melted++;
+    pr=nr;pc=nc;mv++;
+    if(pr===N-1&&pc===N-1){ended=true;paint();finish();return;}
+    paint();
+    if(exitsFrom(pr,pc).length===0){ended=true;say('四面都是水，你被困在最后一块冰上。点「再来一次」重来。');return;}
+    say('脚下的冰又薄了一层。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('冰面只承得住一次落脚。先想好整条路。');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="十二跳卒">
+<meta name="ga:tagline" content="它们只会斜着走，可你总觉得棋盘在偷偷把它们往你这边推。">
+<meta name="ga:category" content="puzzle">
+<title>十二跳卒 · 档案 534</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1a1410;color:#f0e4d0;font-family:"Palatino Linotype",Georgia,"PingFang SC",serif}
+.wrap{width:min(100%,520px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#e0a35c;text-decoration:none}
+.badge{color:#8c7458}
+h1{margin:16px 0 4px;font-size:30px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#b8a184;margin:0 0 10px}
+.lead b{color:#ffcf8a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffcf8a;min-height:20px;margin-bottom:8px}
+.tray{display:flex;gap:10px;flex-wrap:wrap;font-family:ui-monospace,monospace;font-size:12px;color:#b8a184;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:#3a2a1c;padding:6px;border-radius:8px;border:2px solid #6b4a2c}
+.cell{aspect-ratio:1;background:#e8d3ae;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,24px);line-height:1}
+.cell.dark{background:#a87c4f}
+.cell.p{border-radius:50%;box-shadow:inset 0 0 0 3px #1c1510;background:radial-gradient(circle at 35% 30%,#fff3dc,#e3c28f)}
+.cell.a{border-radius:50%;box-shadow:inset 0 0 0 3px #f1e3c8;background:radial-gradient(circle at 35% 30%,#5a4a3c,#2a1c12)}
+.cell.sel{outline:3px solid #ffb347;outline-offset:-3px}
+.cell.can{background:#c9e7c0;position:relative}
+.cell.can::after{content:"";width:26%;height:26%;border-radius:50%;background:#2f7a3c;position:absolute}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#241a12;border:1px solid #6b4a2c;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#e0a35c}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#c2ab8d;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffcf8a;border:1px dashed #6b4a2c;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #6b4a2c;background:#33251a;color:#f0e4d0;text-decoration:none;cursor:pointer}
+.acts button{background:#a35f22;border-color:#c9792f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.534 / TWELVE-CROWS</span></div>
+  <h1>十二跳卒</h1>
+  <p class="lead">6×6 棋盘，双方各六卒。你执<b>浅色</b>向上走，对方执深色向下走。卒只能斜走一格；越过相邻敌卒落到其后的空格即可吃掉它。走到对方底线会升为王，可前后斜行。吃光对方或让对方无路可走即胜。</p>
+  <div id="status">轮到你（浅色）· 点一枚己方棋子</div>
+  <div class="tray"><span id="t1">你 6 卒</span><span id="t2">对手 6 卒</span></div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 534 · 异常已确认</div>
+    <h2 id="ovTitle">跳卒过河，残局归档</h2>
+    <p id="ovText">棋盘上只剩下你的卒，斜着站成一排。</p>
+    <span class="frag">FRAG-534 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,ALL=[[-1,-1],[-1,1],[1,-1],[1,1]];
+  var bd,turn,over,sel,aiBusy;
+  function $(i){return document.getElementById(i)}
+  function own(p){return p==='w'||p==='W'?'w':p==='b'||p==='B'?'b':''}
+  function init(){
+    bd=[];for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push('');bd.push(row)}
+    for(var c=0;c<N;c++){if((r=0,c)%2===0)bd[0][c]='b';}
+    for(c=0;c<N;c++){if(c%2===0)bd[1][c]='b';if(c%2===1)bd[4][c]='w';if(c%2===1)bd[5][c]='w';}
+    turn='w';over=false;sel=null;aiBusy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（浅色）· 点一枚己方棋子';
+    render();
+  }
+  function dirsFor(p){
+    if(p==='W'||p==='B')return ALL.slice();
+    if(p==='w')return [[-1,-1],[-1,1]];
+    return [[1,-1],[1,1]];
+  }
+  function movesOf(r,c){
+    var p=bd[r][c],out=[];if(!p)return out;
+    var ds=dirsFor(p);
+    for(var i=0;i<ds.length;i++){
+      var dr=ds[i][0],dc=ds[i][1],y=r+dr,x=c+dc;
+      if(y>=0&&y<N&&x>=0&&x<N&&!bd[y][x])out.push({to:[y,x],cap:null});
+      var y2=r+2*dr,x2=c+2*dc;
+      if(y>=0&&y<N&&x>=0&&x<N&&bd[y][x]&&own(bd[y][x])!==own(p)&&y2>=0&&y2<N&&x2>=0&&x2<N&&!bd[y2][x2])out.push({to:[y2,x2],cap:[y,x]});
+    }
+    return out;
+  }
+  function allMoves(side){
+    var out=[];
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(own(bd[r][c])===side){
+      var ms=movesOf(r,c);for(var k=0;k<ms.length;k++)out.push({from:[r,c],to:ms[k].to,cap:ms[k].cap});
+    }
+    return out;
+  }
+  function tally(side){var n=0;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(own(bd[r][c])===side)n++;return n}
+  function render(){
+    var can={};
+    if(sel&&turn==='w'&&!over){
+      var ms=movesOf(sel[0],sel[1]);
+      for(var i=0;i<ms.length;i++)can[ms[i].to[0]+','+ms[i].to[1]]=1;
+    }
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var el=document.createElement('button');el.type='button';
+      var p=bd[r][c];
+      el.className='cell'+((r+c)%2?' dark':'')+(p?' '+(own(p)==='w'?'p':'a'):'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'')+(can[r+','+c]?' can':'');
+      el.textContent=(p==='W'||p==='B')?'♛':'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+    $('t1').textContent='你 '+tally('w')+' 子';
+    $('t2').textContent='对手 '+tally('b')+' 子';
+  }
+  function tap(r,c){
+    if(over||turn!=='w'||aiBusy)return;
+    if(own(bd[r][c])==='w'){sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return}
+    if(!sel)return;
+    var ms=movesOf(sel[0],sel[1]);
+    for(var i=0;i<ms.length;i++)if(ms[i].to[0]===r&&ms[i].to[1]===c){
+      var from=sel;sel=null;
+      doMove({from:from,to:[r,c],cap:ms[i].cap},bd[from[0]][from[1]]);return;
+    }
+  }
+  function doMove(mv,piece){
+    bd[mv.from[0]][mv.from[1]]='';
+    if(mv.cap)bd[mv.cap[0]][mv.cap[1]]='';
+    var r=mv.to[0],c=mv.to[1];
+    if(piece==='w'&&r===0)piece='W';
+    if(piece==='b'&&r===N-1)piece='B';
+    bd[r][c]=piece;
+    render();
+    if(piece==='w'||piece==='W'){
+      if(!allMoves('b').length)return end(true,'对手的卒子不是被吃光，就是被堵得一步也走不了。');
+      turn='b';aiBusy=true;$('status').textContent='对手正在挪卒……';
+      setTimeout(aiTurn,260);
+    }else{
+      if(!allMoves('w').length)return end(false,'你的卒子全被吃光或堵死了，对方只用了斜斜的几步。');
+      turn='w';aiBusy=false;$('status').textContent='轮到你（浅色）· 点一枚己方棋子';
+    }
+  }
+  function aiTurn(){
+    if(over)return;
+    var ms=allMoves('b');
+    if(!ms.length){aiBusy=false;return end(true,'对手的卒子不是被吃光，就是被堵得一步也走不了。')}
+    var best=ms[0],bs=-1e9;
+    for(var i=0;i<ms.length;i++){
+      var mv=ms[i],piece=bd[mv.from[0]][mv.from[1]];
+      var copy=bd.map(function(row){return row.slice()});
+      bd[mv.from[0]][mv.from[1]]='';if(mv.cap)bd[mv.cap[0]][mv.cap[1]]='';
+      var rr=mv.to[0],cc=mv.to[1],np=piece;
+      if(np==='b'&&rr===N-1)np='B';
+      bd[rr][cc]=np;
+      var s=(mv.cap?30:0)+(np==='B'?18:0)+rr*1.5+(cc>0&&cc<N-1?1:0);
+      var pms=allMoves('w'),threat=0;
+      for(var k=0;k<pms.length;k++)if(pms[k].cap&&pms[k].cap[0]===rr&&pms[k].cap[1]===cc){
+        var v=bd[pms[k].cap[0]][pms[k].cap[1]];
+        threat+=v==='B'?40:v==='b'?12:0;
+      }
+      s-=threat;
+      bd=copy;
+      if(s>bs){bs=s;best=mv}
+    }
+    doMove(best,bd[best.from[0]][best.from[1]]);
+  }
+  function end(win,msg){
+    over=true;sel=null;
+    $('ovTitle').textContent=win?'跳卒过河，残局归档':'全军的卒都留在了对岸';
+    $('ovText').textContent=msg;
+    finish();
+  }
+  function finish(){
+    var list=[];try{list=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){list=[]}
+    if(!Array.isArray(list))list=[];
+    if(list.indexOf('FRAG-534')===-1)list.push('FRAG-534');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(list))}catch(e){}
+    var ov=document.getElementById('overlay');if(ov)ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

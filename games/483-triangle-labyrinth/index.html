@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角迷宫 · 档案 483</title>
+<meta name="ga:title" content="三角迷宫">
+<meta name="ga:tagline" content="这里的走廊只有三条边，连拐角都长成尖的">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#071018;color:#d6e9f5;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#6f95ad;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#3d5c70;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.18em;color:#8fe3ff}
+.sub{font-size:13px;color:#94b4c7;margin:0 auto 10px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#8fe3ff;margin:0 0 8px}
+canvas{width:100%;max-width:350px;display:block;margin:0 auto;background:#071018;border-radius:14px;touch-action:manipulation}
+.msg{min-height:22px;margin-top:8px;font-size:12px;color:#86a6b9}
+.overlay{position:fixed;inset:0;background:rgba(3,8,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#0d1c27;border:1px solid #294a5e;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8fe3ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a2bfd0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #66582a;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#17384b;color:#d6e9f5}
+.acts button{background:#8fe3ff;color:#071018;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.483 / triangle-labyrinth</span>
+<h1>三角迷宫</h1>
+<p class="sub">整座迷宫由 25 个小三角拼成，共边的两格之间才有门。点你身边共边且没被封住的三角格移动，从最顶上的尖角出发，34 步内走到金色的出口三角。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="320"></canvas>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 483 · 异常已确认</div>
+    <h2>你数了数脚下的边</h2>
+    <p>三。永远是三。可来时的路明明是四个方向——除非有一边，从一开始就不是路。</p>
+    <span class="frag">FRAG-483 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-483',R=5,LIM=34,W=340,H=320,unit=60,cx=170,topY=8;
+  var cells=[],links=[],sideOpen=[],carved={},me=0,goal=0,mv=0,ended=false;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function V(L,k){return [cx+(k-L/2)*unit,topY+L*unit];}
+  function same(p,q){return Math.abs(p[0]-q[0])<0.01&&Math.abs(p[1]-q[1])<0.01;}
+  function buildGeo(){
+    cells=[];links=[];sideOpen=[];
+    for(var r=0;r<R;r++)for(var j=0;j<=2*r;j++){
+      var k=Math.floor(j/2),v;
+      if(j%2===0)v=[V(r,k),V(r+1,k),V(r+1,k+1)];
+      else v=[V(r,k),V(r,k+1),V(r+1,k+1)];
+      cells.push({r:r,j:j,v:v,cx:(v[0][0]+v[1][0]+v[2][0])/3,cy:(v[1][1]+v[2][1]+v[0][1])/3});
+      links.push([]);sideOpen.push([false,false,false]);
+    }
+    for(var a=0;a<cells.length;a++){
+      var r2=cells[a].r,j2=cells[a].j,ns=[];
+      if(j2>0)ns.push(r2*r2+j2-1);
+      if(j2<2*r2)ns.push(r2*r2+j2+1);
+      if(j2%2===0){if(r2<R-1)ns.push((r2+1)*(r2+1)+j2+1);}
+      else{if(r2>0)ns.push((r2-1)*(r2-1)+j2-1);}
+      for(var q=0;q<ns.length;q++){
+        var b=ns[q],pairs=[];
+        for(var i=0;i<3;i++)for(var t=0;t<3;t++)if(same(cells[a].v[i],cells[b].v[t]))pairs.push([i,t]);
+        var sa=3-pairs[0][0]-pairs[1][0],sb=3-pairs[0][1]-pairs[1][1];
+        links[a].push({to:b,sa:sa,sb:sb});
+      }
+    }
+  }
+  function key(a,b){return a<b?a+'-'+b:b+'-'+a}
+  function carveMaze(){
+    carved={};
+    var seen=[],st=[0],i;for(i=0;i<cells.length;i++)seen.push(false);
+    seen[0]=true;
+    while(st.length){
+      var cur=st[st.length-1],opts=[];
+      for(i=0;i<links[cur].length;i++){var l=links[cur][i];if(!seen[l.to])opts.push(l.to);}
+      if(!opts.length){st.pop();continue;}
+      var nx=opts[rnd(opts.length)];seen[nx]=true;carved[key(cur,nx)]=true;st.push(nx);
+    }
+    for(i=0;i<cells.length;i++)sideOpen[i]=[false,false,false];
+    for(var a=0;a<cells.length;a++)for(i=0;i<links[a].length;i++){
+      var lk=links[a][i];
+      if(carved[key(a,lk.to)]){sideOpen[a][lk.sa]=true;}
+    }
+    me=0;mv=0;ended=false;
+    goal=(R-1)*(R-1)+2*rnd(R);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var i,s;
+    for(i=0;i<cells.length;i++){
+      var c=cells[i];
+      ctx.beginPath();ctx.moveTo(c.v[0][0],c.v[0][1]);ctx.lineTo(c.v[1][0],c.v[1][1]);ctx.lineTo(c.v[2][0],c.v[2][1]);ctx.closePath();
+      ctx.fillStyle=i===goal?'#ffd166':'#1e4967';ctx.fill();
+      ctx.strokeStyle='#071018';ctx.lineWidth=4;ctx.lineJoin='round';
+      for(s=0;s<3;s++){
+        if(sideOpen[i][s])continue;
+        var p=c.v[(s+1)%3],q2=c.v[(s+2)%3];
+        ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();
+      }
+    }
+    var mcell=cells[me];
+    ctx.beginPath();ctx.arc(mcell.cx,mcell.cy,9,0,Math.PI*2);
+    ctx.fillStyle='#8fe3ff';ctx.fill();ctx.strokeStyle='#04121a';ctx.lineWidth=3;ctx.stroke();
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIM+'　金色三角是出口';
+  }
+  function inside(pt,v){
+    var d1=(pt[0]-v[1][0])*(v[0][1]-v[1][1])-(v[0][0]-v[1][0])*(pt[1]-v[1][1]);
+    var d2=(pt[0]-v[2][0])*(v[1][1]-v[2][1])-(v[1][0]-v[2][0])*(pt[1]-v[2][1]);
+    var d3=(pt[0]-v[0][0])*(v[2][1]-v[0][1])-(v[2][0]-v[0][0])*(pt[1]-v[0][1]);
+    var neg=d1<0||d2<0||d3<0,pos=d1>0||d2>0||d3>0;
+    return !(neg&&pos);
+  }
+  function tap(x,y){
+    if(ended)return;
+    var hit=-1,i;
+    for(i=0;i<cells.length;i++)if(inside([x,y],cells[i].v)){hit=i;break;}
+    if(hit<0||hit===me)return;
+    var link=null;
+    for(i=0;i<links[me].length;i++)if(links[me][i].to===hit)link=links[me][i];
+    if(!link){say('要走到共边的三角格，跳不过去。');return;}
+    if(!carved[key(me,hit)]){say('这一边砌着墙，封死了。');return;}
+    me=hit;mv++;
+    if(me===goal){ended=true;draw();say('到了。');finish();return;}
+    draw();
+    if(mv>=LIM){ended=true;say('步数用尽，尖角把你留在了半路。点「再来一次」重来。');return;}
+    say('滑进相邻的三角。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  cv.addEventListener('click',function(e){
+    var b=cv.getBoundingClientRect();
+    tap((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height);
+  });
+  buildGeo();carveMaze();draw();
+  say('淡蓝色的圆是你。金色三角在底边某处。');
+})();
+</script>
+</body>
+</html>

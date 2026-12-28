@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转重力 · 档案 668</title>
+<meta name="ga:title" content="旋转重力">
+<meta name="ga:tagline" content="这间屋子每四秒换一次「下面」；你只能赶在换之前，把当前这一面墙上的东西拿走。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#d9fff6;background:radial-gradient(700px 420px at 50% 40%,#0d3b3c,#062226 60%,#031316);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#5fc9c0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#2f7f7c;z-index:9}
+.wrap{width:min(100%,440px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.14em;color:#a8fff2}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#7fc0bd}
+.tip b{color:#5fe4dc;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9fe6e0;background:#072428;border:1px solid #10454a;border-radius:6px}
+canvas{display:block;width:100%;height:auto;border:1px solid #10454a;border-radius:10px;background:#041a1e}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto}
+.pad button{padding:14px 4px;border:1px solid #10454a;border-radius:8px;font-family:inherit;font-weight:800;font-size:15px;color:#a8fff2;background:#0a2c31;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active{background:#12535a}
+.pad .sp{visibility:hidden}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#072428;border:1px solid #10454a;border-radius:14px;box-shadow:0 0 70px rgba(60,220,210,.16)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#3f9a96}
+.card h2{margin:12px 0 8px;font-size:20px;color:#a8fff2}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#7fc0bd}
+.frag{display:inline-block;padding:7px 14px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#041a1e;background:#5fe4dc}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:8px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#9fe6e0;background:#0a2c31;border:1px solid #10454a}
+.acts button{color:#041a1e;background:#5fe4dc;border-color:#5fe4dc}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.668 / ROTATE-GRAVITY-ROOM</span>
+<main class="wrap">
+  <h1>旋转重力</h1>
+  <p class="tip">房间每 <b>4.2 秒</b>顺时针拧一次，"地面"跟着换到下一面墙。用四个方向键在<b>当前地面</b>上走动，在换面之前捡起那一面墙上的宝石。捡齐 4 颗后，等地面回到<b>下边</b>再去右下角的门。</p>
+  <div class="hud"><span id="a">宝石 0 / 4</span><span id="b">换面 4.2s</span><span id="c">地面 下</span></div>
+  <canvas id="cv" width="400" height="340"></canvas>
+  <div class="pad">
+    <button class="sp" type="button">·</button>
+    <button id="bu" type="button">↑</button>
+    <button class="sp" type="button">·</button>
+    <button class="sp" type="button">·</button>
+    <button id="bl" type="button">←</button>
+    <button class="sp" type="button">·</button>
+    <button id="bd" type="button">↓</button>
+    <button id="br" type="button">→</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 668 · 异常已确认</div>
+    <h2>门装在下边，房间却记得你从左边来过</h2>
+    <p>四颗宝石按你捡起的顺序摆回了墙上，顺序和你第一次进来时一模一样。墙角的计数牌显示：本房间已旋转 4 次——每次都是你按的，只是不记得。</p>
+    <span class="frag">FRAG-668 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=400,H=340,RM={x0:44,y0:44,x1:356,y1:296},M=12,ROT=4.2,CYCLE=ROT*4;
+  var GV=[[0,1],[1,0],[0,-1],[-1,0]],NAMES=['下','右','上','左'];
+  var gems=[{x:140,y:272,got:false},{x:342,y:150,got:false},{x:240,y:68,got:false},{x:58,y:190,got:false}];
+  var P={x:200,y:RM.y1-M,vx:0,vy:0},rot=0,tmr=ROT,over=false,shake=0,fl=0,spins=0,cyc=0,rest=0,warn=0;
+  var dx=0,dy=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function rotStep(){
+    rot=(rot+1)%4;tmr=ROT;spins++;shake=6;fl=.16;
+    P.vx=0;P.vy=0;
+  }
+  function step(dt){
+    if(over)return;
+    tmr-=dt;
+    if(tmr<=0.9)warn=1;else warn=0;
+    if(tmr<=0){
+      rotStep();
+      cyc+=1;
+      if(cyc>=8){
+        cyc=0;
+        for(var g=0;g<gems.length;g++)gems[g].got=false;
+      }
+      return;
+    }
+    var gx=GV[rot][0],gy=GV[rot][1];
+    var atFloor=(gy>0&&P.y>=RM.y1-M-.5)||(gy<0&&P.y<=RM.y0+M+.5);
+    var atWallR=(gx>0&&P.x>=RM.x1-M-.5)||(gx<0&&P.x<=RM.x0+M+.5);
+    rest=(atFloor||atWallR)?1:0;
+    if(atFloor){
+      P.vx=dx*118;
+      P.vy=0;
+    }else if(atWallR){
+      P.vy=dy*118;
+      P.vx=0;
+    }else{
+      P.vx+=gx*1500*dt;P.vy+=gy*1500*dt;
+    }
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(P.x<RM.x0+M){P.x=RM.x0+M;if(P.vx<0)P.vx=0;}
+    if(P.x>RM.x1-M){P.x=RM.x1-M;if(P.vx>0)P.vx=0;}
+    if(P.y<RM.y0+M){P.y=RM.y0+M;if(P.vy<0)P.vy=0;}
+    if(P.y>RM.y1-M){P.y=RM.y1-M;if(P.vy>0)P.vy=0;}
+    for(var i=0;i<gems.length;i++){
+      var gm=gems[i];
+      if(!gm.got&&Math.abs(P.x-gm.x)<17&&Math.abs(P.y-gm.y)<17){gm.got=true;fl=.18;}
+    }
+    var all=true;for(var k=0;k<gems.length;k++)if(!gems[k].got)all=false;
+    if(all&&rot===0&&rest&&P.y>=RM.y1-M-1&&P.x>=302){over=true;finish();}
+  }
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    gl.fillStyle='#041a1e';gl.fillRect(-10,-10,W+20,H+20);
+    // outer glow
+    var bg=gl.createRadialGradient(200,170,60,200,170,260);
+    bg.addColorStop(0,'#0b3236');bg.addColorStop(1,'#031417');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // room
+    gl.fillStyle='#072428';gl.fillRect(RM.x0,RM.y0,RM.x1-RM.x0,RM.y1-RM.y0);
+    gl.strokeStyle='rgba(95,228,220,.12)';gl.lineWidth=1;
+    for(var lx=RM.x0+24;lx<RM.x1;lx+=24){gl.beginPath();gl.moveTo(lx,RM.y0);gl.lineTo(lx,RM.y1);gl.stroke();}
+    for(var ly=RM.y0+24;ly<RM.y1;ly+=24){gl.beginPath();gl.moveTo(RM.x0,ly);gl.lineTo(RM.x1,ly);gl.stroke();}
+    // walls
+    var wl=RM.x0,wr=RM.x1,wt=RM.y0,wb=RM.y1;
+    gl.fillStyle='#0e3f44';gl.fillRect(wl,wt,wr-wl,6);gl.fillRect(wl,wb-6,wr-wl,6);gl.fillRect(wl,wt,6,wb-wt);gl.fillRect(wr-6,wt,6,wb-wt);
+    // arrow marks on each wall showing rotation direction
+    gl.fillStyle='rgba(95,228,220,.28)';
+    for(var a=0;a<4;a++){
+      var ax=a===0?340:a===1?354:a===2?60:42, ay=a===0?288:a===1?288:a===2?52:170;
+      if(a===0){gl.beginPath();gl.moveTo(336,282);gl.lineTo(348,282);gl.lineTo(342,276);gl.fill();}
+      if(a===1){gl.beginPath();gl.moveTo(348,282);gl.lineTo(348,294);gl.lineTo(354,288);gl.fill();}
+      if(a===2){gl.beginPath();gl.moveTo(54,58);gl.lineTo(66,58);gl.lineTo(60,52);gl.fill();}
+      if(a===3){gl.beginPath();gl.moveTo(48,170);gl.lineTo(48,182);gl.lineTo(42,176);gl.fill();}
+    }
+    // currently active floor highlight
+    var gxd=GV[rot][0],gyd=GV[rot][1];
+    gl.strokeStyle=warn?'rgba(255,160,90,'+(0.4+0.4*Math.sin(t*16))+')':'rgba(95,228,220,.65)';
+    gl.lineWidth=3;
+    gl.beginPath();
+    if(gyd>0){gl.moveTo(wl+6,wb-5);gl.lineTo(wr-6,wb-5);}
+    else if(gyd<0){gl.moveTo(wl+6,wt+5);gl.lineTo(wr-6,wt+5);}
+    else if(gxd>0){gl.moveTo(wr-5,wt+6);gl.lineTo(wr-5,wb-6);}
+    else{gl.moveTo(wl+5,wt+6);gl.lineTo(wl+5,wb-6);}
+    gl.stroke();
+    // gems
+    for(var i=0;i<gems.length;i++){
+      var gm=gems[i];
+      if(gm.got)continue;
+      gl.save();gl.translate(gm.x,gm.y+Math.sin(t*3+i)*2);gl.rotate(Math.PI/4);
+      gl.fillStyle='rgba(255,210,120,.2)';gl.fillRect(-13,-13,26,26);
+      gl.fillStyle='#ffd27a';gl.fillRect(-7,-7,14,14);
+      gl.fillStyle='#fff3d0';gl.fillRect(-3,-3,6,6);
+      gl.restore();
+    }
+    // exit door on bottom wall
+    var all=true;for(var z=0;z<gems.length;z++)if(!gems[z].got)all=false;
+    var open=all&&rot===0;
+    gl.fillStyle=open?'#5fe4dc':'#123c40';
+    gl.fillRect(310,RM.y1-34,46,34);
+    gl.fillStyle='#041a1e';gl.fillRect(315,RM.y1-29,36,29);
+    gl.fillStyle=open?'#5fe4dc':'#1d5a5e';
+    gl.beginPath();gl.arc(346,RM.y1-16,2.4,0,6.3);gl.fill();
+    gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillStyle=open?'#5fe4dc':'#3f7f7c';gl.fillText(open?'出口':'锁',333,RM.y1-40);
+    // player
+    if(fl>0){gl.fillStyle='rgba(160,255,245,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.fillStyle='rgba(0,0,0,.25)';gl.beginPath();gl.ellipse(P.x,P.y+11,9,2.6,0,0,6.3);gl.fill();
+    gl.fillStyle='#e9fffb';gl.beginPath();gl.arc(P.x,P.y,10,0,6.3);gl.fill();
+    gl.fillStyle='#0b3a3e';gl.beginPath();gl.arc(P.x+3,P.y-2,2,0,6.3);gl.fill();
+    gl.fillStyle='#5fe4dc';gl.beginPath();gl.arc(P.x-2,P.y+3,1.6,0,6.3);gl.fill();
+    // timer ring around room center
+    gl.strokeStyle='rgba(95,228,220,.2)';gl.lineWidth=2;
+    gl.beginPath();gl.arc(200,170,26,0,6.3);gl.stroke();
+    gl.strokeStyle=warn?'#ff9a5a':'#5fe4dc';
+    gl.beginPath();gl.arc(200,170,26,-1.57,-1.57+(tmr/ROT)*6.283);gl.stroke();
+    gl.fillStyle='rgba(200,255,250,.75)';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText(tmr.toFixed(1),200,174);
+    gl.restore();
+    var got=0;for(var q=0;q<gems.length;q++)if(gems[q].got)got++;
+    ea.textContent='宝石 '+got+' / 4';
+    eb.textContent='换面 '+tmr.toFixed(1)+'s';
+    ec.textContent='地面 '+NAMES[rot];
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*32);
+    if(fl>0)fl-=dt*1.4;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function setD(k,v){
+    if(k==='l')dx=v?-1:(dx<0?0:dx);
+    if(k==='r')dx=v?1:(dx>0?0:dx);
+    if(k==='u')dy=v?-1:(dy<0?0:dy);
+    if(k==='d')dy=v?1:(dy>0?0:dy);
+  }
+  var KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
+  window.addEventListener('keydown',function(e){if(KM[e.code]){e.preventDefault();setD(KM[e.code],true);}});
+  window.addEventListener('keyup',function(e){if(KM[e.code])setD(KM[e.code],false);});
+  [['bu','u'],['bd','d'],['bl','l'],['br','r']].forEach(function(p){
+    var el=document.getElementById(p[0]);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();setD(p[1],true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();setD(p[1],false);});});
+  });
+  window.addEventListener('blur',function(){dx=0;dy=0;});
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-668')<0){a.push('FRAG-668');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山谷测距 · 档案 960</title>
+<meta name="ga:title" content="山谷测距">
+<meta name="ga:tagline" content="你朝崖壁喊一声，回声晚回来多少毫秒，崖壁就站在多远处。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:linear-gradient(180deg,#15221c,#0a110e 72%);color:#d9ead9;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6b8c7c;text-decoration:none;z-index:30}
+.back:hover{color:#8fe0b0}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#44615a;z-index:30}
+.wrap{width:100%;max-width:460px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#e8f5e6}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#93ad9f}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #27403a;border-radius:6px;background:#0f1a17;font:10px/1.4 ui-monospace,Menlo,monospace;color:#7f9d92}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#8fe0b0}
+canvas{display:block;width:100%;max-width:430px;height:auto;margin:0 auto 8px;border:1px solid #27403a;border-radius:10px;background:#0b1512}
+.panel{border:1px solid #27403a;border-radius:10px;background:#0f1a17;padding:10px 12px 6px;margin-bottom:10px;text-align:left}
+.panel .top{display:flex;justify-content:space-between;align-items:baseline;font:10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7f9d92}
+.panel .top b{font-size:16px;color:#8fe0b0}
+input[type=range]{width:100%;accent-color:#8fe0b0;height:28px;margin:2px 0 0}
+.msg{min-height:20px;font-size:12.5px;color:#93ad9f;margin:0 0 10px}
+.msg.ok{color:#8fe0b0}.msg.bad{color:#ff9a86}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #2f5148;background:#152722;color:#d9ead9;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer;padding:8px 4px}
+.row button.primary{background:#8fe0b0;border-color:#4fa478;color:#07150d}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#0f1a17;border:1px solid #2f5148;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#6b8c7c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e8f5e6}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#93ad9f}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #3f7a5c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8fe0b0;background:#10261c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e8f5e6;background:#172a24;border:1px solid #2f5148;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.960 / valley-echo</div>
+<main class="wrap">
+  <h1>山谷测距</h1>
+  <p class="rule">对着崖壁喊一声，回声会在某个时刻回来。按「喊一声」，时间线上会出现真正的回波位置；拖动滑杆，让你自己的脉冲对准它，再「报距」。五道崖壁，容差从 ±60 毫秒收到 ±20 毫秒；报错三次，山谷不再回你。</p>
+  <div class="hud"><span>崖壁<b id="hNo">1 / 5</b></span><span>报准<b id="hOk">0</b></span><span>报错<b id="hBad">0 / 3</b></span></div>
+  <canvas id="line" width="430" height="170"></canvas>
+  <div class="panel">
+    <div class="top"><span>你的回波间隔（毫秒）</span><b id="gVal">0 ms</b></div>
+    <input type="range" id="guess" min="120" max="1550" step="5" value="600" aria-label="回波间隔">
+  </div>
+  <p class="msg" id="msg">先按「喊一声」，听听回波什么时候回来。</p>
+  <div class="row">
+    <button id="shout" type="button">喊一声</button>
+    <button id="claim" class="primary" type="button">报距</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 960 · 异常已确认</div>
+    <h2 id="ctitle">五道崖壁，全部量完</h2>
+    <p id="ctext">你靠回声把峡谷一寸寸量了出来。最后一堵墙的回声晚了 1.4 秒——也就是说，它在两百多米外，而且，它在你喊之前就已经喊过你。</p>
+    <span class="frag" id="cfrag">FRAG-960 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOLS=[60,45,35,28,20], TOTAL=5, MAXBAD=3, T0=0, T1=1600;
+  var round=0, ok=0, bad=0, actual=0, heard=false, guess=600, locked=false, dead=false, ac=null, shownAt=0;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('line'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function holler(at,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain(), f=c.createBiquadFilter();
+    o.type='sawtooth'; o.frequency.setValueAtTime(420,t); o.frequency.exponentialRampToValueAtTime(240,t+0.22);
+    f.type='bandpass'; f.frequency.value=620; f.Q.value=1.6;
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.03); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+    o.connect(f); f.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+0.34);
+  }
+  function X(ms){ return 34+(ms-T0)/(T1-T0)*(cv.width-50); }
+  function paint(now){
+    g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle='#0b1512'; g.fillRect(0,0,cv.width,cv.height);
+    var W=cv.width, yA=52, yG=118;
+    g.strokeStyle='#1c2e29'; g.lineWidth=1;
+    for(var t=0;t<=1600;t+=100){
+      g.beginPath(); g.moveTo(X(t),22); g.lineTo(X(t),cv.height-26); g.stroke();
+      g.fillStyle='#3c5c54'; g.font='9px ui-monospace,Menlo,monospace'; g.textAlign='center';
+      g.fillText(String(t),X(t),cv.height-10);
+    }
+    g.textAlign='left';
+    g.font='10px ui-monospace,Menlo,monospace'; g.fillStyle='#5f8579';
+    g.fillText('听到的回波',8,18); g.fillText('你的模型',8,152);
+    // 自己的喊声
+    g.fillStyle='#8fe0b0'; g.fillRect(X(0)-2,22,4,yA-18);
+    g.fillStyle='#3c5c54'; g.fillText('喊',X(0)-5,150);
+    // 你的模型
+    var gx=X(guess);
+    g.fillStyle='#c9a8ff'; g.fillRect(gx-2,yA+12,4,42);
+    g.beginPath(); g.moveTo(gx-6,yA+12); g.lineTo(gx+6,yA+12); g.lineTo(gx,yA+4); g.closePath(); g.fill();
+    // 实际回波
+    if(heard){
+      var ax=X(actual);
+      var a=Math.max(0.25,1-(now-shownAt)/250);
+      g.fillStyle='rgba(255,200,92,'+a+')'; g.fillRect(ax-2,20,4,40);
+      g.beginPath(); g.arc(ax,52,5+6*(1-a),0,Math.PI*2); g.fill();
+      g.fillStyle='rgba(255,200,92,'+Math.min(1,a+0.3)+')'; g.font='11px ui-monospace,Menlo,monospace'; g.textAlign='center';
+      g.fillText(actual+' ms',ax,16);
+      g.textAlign='left';
+    }
+    requestAnimationFrame(paint);
+  }
+
+  function newWall(){
+    if(round>=TOTAL) return;
+    actual=280+5*Math.floor(Math.random()*((1400-280)/5+1));
+    heard=false; locked=false;
+    $('hNo').textContent=(round+1)+' / '+TOTAL;
+    $('msg').textContent='第 '+(round+1)+' 道崖壁（容差 ±'+TOLS[round]+' ms）：喊一声，量出回波位置。'; $('msg').className='msg';
+  }
+  function shout(){
+    if(dead||locked) return;
+    heard=true; shownAt=performance.now();
+    holler(0,0.2); holler(actual/1000,0.09);
+    $('msg').textContent='回波出现在黄线上，读一读它落在哪两个刻度之间。'; $('msg').className='msg';
+  }
+  function claim(){
+    if(dead||locked) return;
+    if(!heard){ $('msg').textContent='还没喊过：先按「喊一声」。'; $('msg').className='msg bad'; return; }
+    var diff=Math.abs(guess-actual);
+    if(diff<=TOLS[round]){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='报准了！实际 '+actual+' ms，你报 '+guess+' ms（差 '+diff+'）。'; $('msg').className='msg ok';
+      locked=true;
+      if(ok>=TOTAL){ dead=true; setTimeout(finish,650); return; }
+      round++;
+      setTimeout(function(){ if(!dead) newWall(); },1000);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='报错了，差 '+diff+' ms（容差 ±'+TOLS[round]+'）。再看看黄线。'; $('msg').className='msg bad';
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,650); }
+    }
+  }
+  function resetAll(){
+    round=0; ok=0; bad=0; dead=false; heard=false; locked=false;
+    $('hOk').textContent='0'; $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 960 · 异常已确认','五道崖壁，全部量完','你靠回声把峡谷一寸寸量了出来。最后一堵墙的回声晚了 1.4 秒——也就是说，它在两百多米外，而且，它在你喊之前就已经喊过你。','FRAG-960 · 已收入');
+    newWall();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 960 · 报距失败','山谷不再回你','三次报错之后，无论怎么喊，对面的崖壁都不再出声。你带来的卷尺，在这里一寸也用不上。','FRAG-960 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-960')<0){ arr.push('FRAG-960'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 960 · 异常已确认','五道崖壁，全部量完','你靠回声把峡谷一寸寸量了出来。最后一堵墙的回声晚了 1.4 秒——也就是说，它在两百多米外，而且，它在你喊之前就已经喊过你。','FRAG-960 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('guess').addEventListener('input',function(){
+    guess=+this.value; $('gVal').textContent=guess+' ms';
+  });
+  $('shout').addEventListener('click',shout);
+  $('claim').addEventListener('click',claim);
+  $('again').addEventListener('click',resetAll);
+
+  newWall();
+  requestAnimationFrame(paint);
+})();
+</script>
+</body>
+</html>

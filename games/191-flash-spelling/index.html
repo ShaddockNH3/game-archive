@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼写闪卡 · 只给你看一眼，然后它就把单词收走了 · 档案 191</title>
+<meta name="ga:title" content="拼写闪卡">
+<meta name="ga:tagline" content="单词只在卡片上亮一秒半，收走后，四个拼法里只有一个是对的。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#ffe9a8,#ffd977 46%,#f5c451 100%);color:#3a2a08;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 44px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6b4c10;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#9c7a2a;z-index:40}
+.wrap{width:min(100%,520px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.14em;color:#3a2a08;text-align:center}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#6b4c10;text-align:center}
+.hud{display:flex;justify-content:center;gap:16px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#6b4c10}
+.hud b{color:#3a2a08}
+.flashcard{position:relative;height:150px;margin:0 auto 12px;width:min(100%,440px);perspective:600px}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;box-shadow:0 8px 0 #c99a2e,0 22px 34px -22px rgba(90,60,0,.7);transition:opacity .25s,transform .3s}
+.face.front{background:linear-gradient(180deg,#fffdf4,#fff3cf);border:2px solid #e2b545}
+.face.back{background:repeating-linear-gradient(-45deg,#3a2a08 0 12px,#4a3710 12px 24px);border:2px solid #2a1e05}
+.face.back span{font-family:"Times New Roman",Georgia,serif;font-size:56px;color:#ffd977;letter-spacing:.1em}
+.face.hide{opacity:0;transform:rotateY(80deg);pointer-events:none}
+.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(36px,9vw,52px);font-weight:700;letter-spacing:.06em;color:#2a1e05;line-height:1}
+.cn{margin-top:8px;font-size:13px;letter-spacing:.2em;color:#8a6410}
+.fuse{position:absolute;left:14px;right:14px;bottom:10px;height:5px;border-radius:3px;background:#f0dfb0;overflow:hidden}
+.fuse i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e08a1c,#c9503a);transform-origin:left}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{min-height:52px;padding:10px 6px;font-family:"Courier New",ui-monospace,monospace;font-size:16px;font-weight:700;letter-spacing:.04em;color:#2a1e05;background:#fff8e0;border:2px solid #d9ad3f;border-radius:10px;cursor:pointer;transition:transform .1s,background .15s,opacity .2s;word-break:break-all}
+.opt:hover{background:#fffdf2}
+.opt:active{transform:translateY(2px)}
+.opt:disabled{opacity:.45;cursor:default}
+.opt.good{background:#b9ecc4;border-color:#2f9e63;color:#0b3f22;opacity:1}
+.opt.bad{background:#ffc9bd;border-color:#c9503a;color:#5a1a0d;animation:jolt .3s}
+@keyframes jolt{30%{transform:translateX(-4px)}65%{transform:translateX(3px)}100%{transform:none}}
+.msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:12.5px;color:#6b4c10;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#fff8e0;border:2px solid #e0b04a;border-radius:14px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#8a3a10}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#6b4c10;line-height:1.8}
+.fail button{padding:11px 26px;border:0;border-radius:22px;background:#3a2a08;color:#ffd977;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(30,20,4,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:#fff8e0;border:2px solid #d9ad3f;border-radius:16px;padding:24px 22px 20px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#a0591c}
+.card h2{margin:12px 0 8px;font-size:21px;color:#3a2a08;letter-spacing:.05em}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#5c4412}
+.card em{font-style:normal;color:#a0591c;font-weight:700}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 10px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#3a2a08;background:#ffe08a;border-radius:4px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:10px;cursor:pointer}
+.acts a{background:#3a2a08;color:#ffd977;border:0;font-weight:700}
+.acts button{background:transparent;color:#3a2a08;border:2px solid #d9ad3f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.191 / FLASH-SPELLING</div>
+<div class="wrap">
+  <h1>拼写闪卡</h1>
+  <p class="sub">卡片会亮出中文和正确拼写，只亮一秒半，然后翻面收走。凭记忆从四个拼法里挑出正确的那个。八张卡片，记错三次就下课。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/8 张</span><span>记错 <b id="miss">0</b>/3</span><span>记对 <b id="ok">0</b></span></div>
+  <div class="flashcard">
+    <div class="face front" id="front"><span class="word" id="word">necessary</span><span class="cn" id="cn">必要的</span><span class="fuse"><i id="fuse"></i></span></div>
+    <div class="face back" id="back"><span>?</span></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <p class="msg" id="msg">先记住它。</p>
+  <div class="fail" id="fail">
+    <h2>下课了</h2>
+    <p>老师把卡片一张张收回盒子里：「看仔细：双写的字母、哑音的字母，都是老陷阱。再来一遍。」</p>
+    <button id="retry" type="button">重新发卡</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 191 · 异常已确认</div>
+    <h2>八张卡片，全部记对</h2>
+    <p>你把卡片摞好，发现每张卡片的背面都印着同一个单词，字迹很淡：<em>r e m e m b e r</em>。</p>
+    <p>可这一轮的卡片里，明明没有它。</p>
+    <span class="frag">FRAG-191 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CARDS=[
+    {w:'necessary',cn:'必要的',bad:['neccessary','necesary','necessery']},
+    {w:'receive',cn:'收到',bad:['recieve','receve','receeve']},
+    {w:'separate',cn:'分开',bad:['seperate','separete','seperete']},
+    {w:'tomorrow',cn:'明天',bad:['tomorow','tommorow','tamorrow']},
+    {w:'beautiful',cn:'美丽的',bad:['beutiful','beautifull','beautifel']},
+    {w:'environment',cn:'环境',bad:['enviroment','envirnoment','enviromment']},
+    {w:'February',cn:'二月',bad:['Febuary','Feburary','Februray']},
+    {w:'restaurant',cn:'餐馆',bad:['resturant','restaurent','restarant']}
+  ];
+  var SHOW=1500;
+  var g={i:0,lives:3,ok:0,lock:true,reveal:false,end:0,timers:[]};
+  function $(id){return document.getElementById(id)}
+  function clearTimers(){g.timers.forEach(function(t){clearTimeout(t)});g.timers=[]}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function optionsOn(on){
+    var bs=$('opts').querySelectorAll('.opt');
+    for(var i=0;i<bs.length;i++)bs[i].disabled=!on;
+  }
+  function deal(){
+    if(g.i>=CARDS.length){win();return}
+    clearTimers();
+    var c=CARDS[g.i];
+    g.lock=true;g.reveal=false;
+    $('rd').textContent=g.i+1;
+    $('miss').textContent=3-g.lives;
+    $('ok').textContent=g.ok;
+    $('word').textContent=c.w;
+    $('cn').textContent=c.cn;
+    $('front').classList.remove('hide');
+    $('back').classList.add('hide');
+    var fuse=$('fuse');
+    fuse.style.transition='none';fuse.style.transform='scaleX(1)';
+    var list=shuffle([c.w].concat(c.bad));
+    var h='';
+    list.forEach(function(w){h+='<button type="button" class="opt" data-w="'+w+'">'+w+'</button>'});
+    $('opts').innerHTML=h;
+    optionsOn(false);
+    $('msg').textContent='看卡片：一秒半后它会翻过去。';
+    g.timers.push(setTimeout(function(){
+      fuse.style.transition='transform '+SHOW+'ms linear';
+      fuse.style.transform='scaleX(0)';
+    },30));
+    g.timers.push(setTimeout(function(){
+      $('front').classList.add('hide');
+      $('back').classList.remove('hide');
+      optionsOn(true);
+      g.lock=false;
+      $('msg').textContent='卡片收走了。凭记忆选一个拼法。';
+    },SHOW));
+  }
+  function pick(w,btn){
+    if(g.lock||g.end||g.reveal)return;
+    var c=CARDS[g.i];
+    if(w===c.w){
+      g.reveal=true;g.lock=true;g.ok++;
+      btn.classList.add('good');
+      $('ok').textContent=g.ok;
+      $('front').classList.remove('hide');
+      $('back').classList.add('hide');
+      optionsOn(false);
+      $('msg').textContent='对了：'+c.w+'（'+c.cn+'）。';
+      g.i++;
+      g.timers.push(setTimeout(deal,700));
+    }else{
+      g.lives--;g.reveal=true;g.lock=true;
+      btn.classList.add('bad');
+      $('miss').textContent=3-g.lives;
+      var bs=$('opts').querySelectorAll('.opt');
+      for(var i=0;i<bs.length;i++)if(bs[i].getAttribute('data-w')===c.w)bs[i].classList.add('good');
+      optionsOn(false);
+      $('front').classList.remove('hide');
+      $('back').classList.add('hide');
+      $('msg').textContent='正确拼法是 '+c.w+'（'+c.cn+'）。';
+      if(g.lives<=0){
+        g.end=1;
+        g.timers.push(setTimeout(function(){$('fail').classList.add('on')},900));
+      }else{
+        g.i++;
+        g.timers.push(setTimeout(deal,1200));
+      }
+    }
+  }
+  function win(){
+    g.end=1;
+    finish();
+  }
+  function reset(){
+    clearTimers();
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    g={i:0,lives:3,ok:0,lock:true,reveal:false,end:0,timers:[]};
+    deal();
+  }
+  function finish(){
+    g.end=1;clearTimers();
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-191')<0){a.push('FRAG-191');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('opts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.opt'):null;
+    if(b&&!b.disabled)pick(b.getAttribute('data-w'),b);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

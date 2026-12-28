@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="万花筒：把碎片转合拢">
+<meta name="ga:tagline" content="六片花瓣永远差一丝才合上，镜筒里却先响了一声。">
+<meta name="ga:category" content="puzzle">
+<title>万花筒：把碎片转合拢 · 档案 900</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#17102b;background-image:radial-gradient(circle at 30% 20%,#3a2260 0,transparent 50%),radial-gradient(circle at 80% 90%,#123a55 0,transparent 45%);color:#efe7ff;font-family:"Georgia","Songti SC",serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ffd166;text-decoration:none;background:rgba(15,10,32,.8);border:1px solid #5a3f96;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#b6a2e8;font-family:ui-monospace,monospace;background:rgba(15,10,32,.8);border:1px solid #5a3f96;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.08em;color:#ffd166}
+.desc{font-size:12.5px;line-height:1.7;color:#c3b4e8;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#c3b4e8}
+.hud b{color:#ffd166}
+.tube{background:#0d0a1c;border:1px solid #4a3580;border-radius:50%;width:min(100%,330px);margin:0 auto;padding:6px;box-shadow:0 0 34px rgba(140,90,255,.35),inset 0 0 26px rgba(255,200,90,.12)}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;border-radius:50%;cursor:ew-resize}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:8px 20px;border-radius:20px;border:1px solid #ffd166;background:transparent;color:#ffd166;cursor:pointer}
+#lock{background:#ffd166;color:#1a1230;font-weight:bold}
+#lock:disabled{opacity:.3;cursor:default}
+.msg{min-height:20px;font-size:12.5px;color:#ff9f68;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1d1436;color:#efe7ff;border:1px solid #5a3f96;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#ffd166;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#c3b4e8;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ffd166;color:#1a1230;padding:4px 10px;border-radius:14px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#efe7ff;border:1px solid #5a3f96;border-radius:16px;padding:8px 14px}
+.acts button{background:#ffd166;color:#1a1230;border-color:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.900 / kaleidoscope</span>
+<main>
+<h1>万花筒：把碎片转合拢</h1>
+<p class="desc">左右拖动镜筒旋转里面的六片花瓣。转到六片正好首尾相接、拼成完整圆环和笔直辐条的那一刻，点「定格」。一共要转合拢三筒花纹，每筒的起始角度都不一样。</p>
+<div class="hud"><span>第 <b id="rd">1</b> / 3 筒</span><span id="hint">碎片还错着位</span></div>
+<div class="tube"><canvas id="cv" width="320" height="320"></canvas></div>
+<div class="row"><button id="lock" disabled>定格</button><button id="re">换一筒</button></div>
+<div class="msg" id="msg">按住画面左右拖动，让圆环合拢。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 900 · 异常已确认</div>
+<h2>三筒花纹合拢，镜筒里多转出第七片</h2>
+<p>你把镜筒倒过来倒了倒，只掉出六片碎玻璃。贴着目镜再看，第七片正安静地等在圆心，慢慢转着，朝你笑。</p>
+<span class="frag">FRAG-900 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=320,CX=160,CY=160;
+var rdEl=document.getElementById('rd'),hintEl=document.getElementById('hint'),msgEl=document.getElementById('msg'),lockBtn=document.getElementById('lock');
+var SEG=Math.PI/3,TOL=0.075,ROUNDS=3;
+var rot,round,state,drag,dragStartRot,aligned,alignT,shards,seed,last;
+function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+function newRound(){
+  seed=Math.floor(Math.random()*20000)+7;
+  rot=0.42+rnd()*0.62; // offset from nearest multiple of SEG, in rad
+  rot+=Math.floor(rnd()*3)*SEG;
+  aligned=false;alignT=0;lockBtn.disabled=true;
+  shards=[];
+  for(var i=0;i<5;i++){shards.push({r:52+i*15+rnd()*6,a0:rnd()*0.35,a1:0.4+rnd()*0.55,hue:Math.floor(rnd()*360),w:5+rnd()*5});}
+  msgEl.textContent='按住画面左右拖动，让圆环合拢。';
+}
+function reset(){round=1;state='play';drag=null;newRound();upd();}
+function upd(){rdEl.textContent=round;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e);drag={x:p.x};dragStartRot=rot;
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag||state!=='play')return;e.preventDefault();
+  var p=ptr(e);rot+= (p.x-drag.x)*0.011;
+});
+function endD(){drag=null;}
+cv.addEventListener('pointerup',endD);cv.addEventListener('pointercancel',endD);
+lockBtn.addEventListener('click',function(){
+  if(state!=='play'||!aligned)return;
+  round++;
+  if(round>ROUNDS){state='won';msgEl.textContent='三筒全部合拢！';finish();return;}
+  newRound();upd();
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=660;gn.gain.value=.07;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.frequency.exponentialRampToValueAtTime(1320,window._ac.currentTime+.2);gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.3);o.stop(window._ac.currentTime+.32);}catch(err){}
+});
+document.getElementById('re').addEventListener('click',function(){reset();});
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-900')<0)a.push('FRAG-900');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  // alignment check
+  var m=rot%SEG;if(m<0)m+=SEG;
+  var off=Math.min(m,SEG-m);
+  var was=aligned;
+  aligned=state==='play'&&off<TOL;
+  if(aligned){alignT+=dt;if(alignT>0.18&&!was){msgEl.textContent='合拢了！点「定格」。';}}
+  else{alignT=0;}
+  lockBtn.disabled=!(aligned&&alignT>0.15);
+  hintEl.textContent=aligned?'已合拢':'碎片还错着位';
+  hintEl.style.color=aligned?'#7fe0c4':'#b6a2e8';
+  g.clearRect(0,0,W,H);
+  // dark tube
+  var bg=g.createRadialGradient(CX,CY,20,CX,CY,170);bg.addColorStop(0,'#2a1c4d');bg.addColorStop(1,'#080614');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // glass rim
+  g.beginPath();g.arc(CX,CY,150,0,6.3);g.strokeStyle='#5a3f96';g.lineWidth=8;g.stroke();
+  g.beginPath();g.arc(CX,CY,150,0,6.3);g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;g.stroke();
+  g.save();g.translate(CX,CY);
+  // 6 mirrored petals
+  for(var i=0;i<6;i++){
+    g.save();g.rotate(i*SEG+rot);
+    // concentric ring segments (full wedge) -> join when aligned
+    for(var s=0;s<shards.length;s++){
+      var sh=shards[s];
+      g.beginPath();g.arc(0,0,sh.r,0,SEG);
+      g.strokeStyle='hsla('+((sh.hue+i*22)%360)+',85%,68%,.9)';g.lineWidth=sh.w;g.lineCap='butt';g.stroke();
+    }
+    // radial spoke at wedge start
+    g.beginPath();g.moveTo(46,0);g.lineTo(134,0);
+    g.strokeStyle='rgba(255,220,140,.75)';g.lineWidth=2.5;g.stroke();
+    // tip diamond
+    g.beginPath();g.moveTo(138,0);g.lineTo(147,10);g.lineTo(156,0);g.lineTo(147,-10);g.closePath();
+    g.fillStyle='hsla('+((i*60+30+180)%360)+',90%,72%,.95)';g.fill();
+    // dots along wedge end
+    g.beginPath();g.arc(70,0,5,0,6.3);g.fillStyle='rgba(255,255,255,.85)';g.fill();
+    g.beginPath();g.arc(70*Math.cos(SEG),70*Math.sin(SEG),5,0,6.3);g.fill();
+    g.restore();
+  }
+  g.beginPath();g.arc(0,0,38,0,6.3);g.fillStyle='rgba(10,6,24,.85)';g.fill();
+  g.strokeStyle='rgba(255,210,120,.6)';g.lineWidth=2;g.stroke();
+  g.beginPath();g.arc(0,0,16,0,6.3);g.fillStyle='#ffd166';g.fill();
+  g.restore();
+  if(aligned){g.beginPath();g.arc(CX,CY,150+4+2*Math.sin(now/140),0,6.3);g.strokeStyle='rgba(127,224,196,.8)';g.lineWidth=3;g.stroke();}
+  // glass sheen
+  g.beginPath();g.ellipse(CX-52,CY-64,54,24,-0.6,0,6.3);g.fillStyle='rgba(255,255,255,.07)';g.fill();
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

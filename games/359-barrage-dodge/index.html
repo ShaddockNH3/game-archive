@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弹幕过境 · 档案 359</title>
+<meta name="ga:title" content="弹幕过境">
+<meta name="ga:tagline" content="弹幕是冲着你来的。撑过二十秒，它们就会自己散场——如果那时你还在场。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#05060c;color:#dbe6ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8ab4ff;text-decoration:none;font-size:13px;background:rgba(8,10,20,.88);padding:6px 10px;border:1px solid #1e2a4a;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#48578a;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 26px}
+h1{font-size:23px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#8795bd;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;color:#8795bd;margin-bottom:8px}
+.hud b{color:#8ab4ff}
+.hp{display:flex;gap:5px}
+.pip{width:12px;height:12px;border-radius:3px;background:#ff4d7d;box-shadow:0 0 8px rgba(255,77,125,.6)}
+.pip.off{background:#232c48;box-shadow:none}
+.survive{height:6px;background:#111a30;border-radius:3px;overflow:hidden;margin-bottom:10px}
+.survive i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#4d7dff,#8ab4ff)}
+.field{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1e2a4a;background:#070a14}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.tip{font-size:12px;color:#5f6d96;margin-top:10px;text-align:center;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0d1222;border:1px solid #22305a;border-radius:14px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#56658f;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eef4ff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.75;color:#94a3cc}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#8ab4ff;border:1px dashed #2c3c6e;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#161f3a;color:#cfe0ff;border:1px solid #2c3c6e}
+.acts button{background:#8ab4ff;color:#081128;border:1px solid #8ab4ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.359 / barrage-dodge</div>
+<div class="wrap">
+<h1>弹幕过境</h1>
+<p class="sub">在画面上移动鼠标或拖动手指，带着那枚小光点躲开四面飞来的弹幕。被擦到掉一格血，三格掉光就结束；撑满 20 秒，弹幕会自己散场。</p>
+<div class="hud"><span>坚持 <b id="clock">0.0</b> / 20.0s</span><span class="hp"><i class="pip" id="h1"></i><i class="pip" id="h2"></i><i class="pip" id="h3"></i></span></div>
+<div class="survive"><i id="sfill"></i></div>
+<div class="field"><canvas id="cv" width="340" height="440"></canvas></div>
+<div class="tip">鼠标 / 手指移动即可 · 光点会黏着你的指针滑过去</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 359 · 异常已确认</div>
+<h2 id="oh">撑到散场</h2>
+<p id="op"></p>
+<span class="frag">FRAG-359 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-359';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height;
+var clockEl=document.getElementById('clock'), sfill=document.getElementById('sfill');
+var pips=[document.getElementById('h1'),document.getElementById('h2'),document.getElementById('h3')];
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var DURATION=20, HP=3;
+var px=W/2, py=H-70, tx=W/2, ty=H-70, hp=HP, t=0, over=false, dragging=false;
+var bullets=[], sparks=[], spawnTimer=0, inv=0, last=0, raf=0, stars=[];
+for(var i=0;i<46;i++){ stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.6+0.4,a:Math.random()*0.5+0.2}); }
+function paintHud(){
+clockEl.textContent=Math.min(DURATION,t).toFixed(1);
+sfill.style.width=Math.min(100,t/DURATION*100)+'%';
+for(var i=0;i<pips.length;i++){ pips[i].className='pip'+(i<hp?'':' off'); }
+}
+function aim(e){
+var r=cv.getBoundingClientRect();
+if(!r.width) return;
+tx=(e.clientX-r.left)/r.width*W;
+ty=(e.clientY-r.top)/r.height*H;
+tx=Math.max(12,Math.min(W-12,tx));
+ty=Math.max(12,Math.min(H-12,ty));
+}
+function spawn(){
+var edge=Math.random();
+var x,y,vx,vy,speed=88+Math.random()*70+Math.min(60,t*2.6);
+if(edge<0.74){ x=Math.random()*W; y=-10; var ang=Math.atan2(py-y,px-x)+(Math.random()-0.5)*0.9; vx=Math.cos(ang)*speed; vy=Math.sin(ang)*speed; }
+else if(edge<0.87){ x=-10; y=Math.random()*H*0.8; var a2=Math.random()*0.8-0.4; vx=Math.cos(a2)*speed; vy=Math.sin(a2)*speed*0.8; }
+else { x=W+10; y=Math.random()*H*0.8; var a3=Math.PI+Math.random()*0.8-0.4; vx=Math.cos(a3)*speed; vy=Math.sin(a3)*speed*0.8; }
+bullets.push({x:x,y:y,vx:vx,vy:vy,r:4+Math.random()*3,hue:Math.random()<0.35?'#ff5d8f':'#ffd166'});
+}
+function burst(x,y,color){
+for(var i=0;i<10;i++){
+var a=Math.random()*6.283, sp=40+Math.random()*120;
+sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.45,color:color});
+}
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'撑到散场':'被弹幕淹没';
+op.textContent=won
+? '二十秒到点，弹幕像被谁按了暂停键，齐刷刷落在地上。你站的地方连一粒火星都没有——它们从一开始就不是冲你来的。'
+: '弹幕擦过光点，三格血一格一格地灭。最后那一发停在你面前，没有爆开，只是慢慢地熄了。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+px=W/2; py=H-70; tx=px; ty=py; hp=HP; t=0; over=false; inv=0;
+bullets=[]; sparks=[]; spawnTimer=0.4; last=0;
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+var dx=tx-px, dy=ty-py, d=Math.sqrt(dx*dx+dy*dy), step=Math.min(d,640*dt);
+if(d>0.01){ px+=dx/d*step; py+=dy/d*step; }
+px=Math.max(10,Math.min(W-10,px)); py=Math.max(10,Math.min(H-10,py));
+spawnTimer-=dt;
+if(spawnTimer<=0 && t<DURATION){
+spawn();
+var rate=0.42-Math.min(0.24,t*0.011);
+spawnTimer=rate*(0.7+Math.random()*0.6);
+}
+if(inv>0) inv-=dt;
+for(var i=bullets.length-1;i>=0;i--){
+var b=bullets[i];
+b.x+=b.vx*dt; b.y+=b.vy*dt;
+if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){ bullets.splice(i,1); continue; }
+var ddx=b.x-px, ddy=b.y-py;
+if(inv<=0 && ddx*ddx+ddy*ddy<(b.r+7)*(b.r+7)){
+hp--; inv=1.0;
+burst(b.x,b.y,b.hue);
+bullets.splice(i,1);
+paintHud();
+if(hp<=0){ end(false); return; }
+}
+}
+for(var j=sparks.length-1;j>=0;j--){
+var s=sparks[j];
+s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=0.96; s.vy*=0.96; s.life-=dt;
+if(s.life<=0) sparks.splice(j,1);
+}
+paintHud();
+draw();
+if(t>=DURATION){ end(true); }
+}
+function draw(){
+ctx.fillStyle='#070a14';
+ctx.fillRect(0,0,W,H);
+ctx.save();
+for(var i=0;i<stars.length;i++){
+var st=stars[i];
+ctx.globalAlpha=st.a;
+ctx.fillStyle='#9db4ff';
+ctx.fillRect(st.x,(st.y+t*st.s*7)%H,1.6,1.6);
+}
+ctx.restore();
+ctx.strokeStyle='rgba(138,180,255,.10)';
+ctx.lineWidth=1;
+for(var gx=0;gx<W;gx+=34){ ctx.beginPath(); ctx.moveTo(gx+0.5,0); ctx.lineTo(gx+0.5,H); ctx.stroke(); }
+for(var gy=0;gy<H;gy+=34){ ctx.beginPath(); ctx.moveTo(0,gy+0.5); ctx.lineTo(W,gy+0.5); ctx.stroke(); }
+for(var k=0;k<bullets.length;k++){
+var b=bullets[k];
+ctx.save();
+ctx.globalAlpha=0.28;
+ctx.fillStyle=b.hue;
+ctx.beginPath(); ctx.arc(b.x,b.y,b.r*2.1,0,6.283); ctx.fill();
+ctx.globalAlpha=1;
+ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.283); ctx.fill();
+ctx.restore();
+}
+for(var m=0;m<sparks.length;m++){
+var s=sparks[m];
+ctx.globalAlpha=Math.max(0,s.life*2.2);
+ctx.fillStyle=s.color;
+ctx.fillRect(s.x-1.5,s.y-1.5,3,3);
+}
+ctx.globalAlpha=1;
+if(inv>0 && Math.floor(inv*16)%2===0){ ctx.globalAlpha=0.35; }
+ctx.save();
+ctx.shadowColor='#6fa8ff'; ctx.shadowBlur=18;
+ctx.fillStyle='#cfe2ff';
+ctx.beginPath(); ctx.arc(px,py,7,0,6.283); ctx.fill();
+ctx.restore();
+ctx.globalAlpha=1;
+ctx.strokeStyle='rgba(111,168,255,.5)';
+ctx.beginPath(); ctx.arc(px,py,12+Math.sin(t*6)*1.5,0,6.283); ctx.stroke();
+}
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); dragging=true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} aim(e); });
+cv.addEventListener('pointermove', function(e){
+if(e.pointerType==='mouse' || dragging){ e.preventDefault(); aim(e); }
+});
+cv.addEventListener('pointerup', function(){ dragging=false; });
+cv.addEventListener('pointercancel', function(){ dragging=false; });
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

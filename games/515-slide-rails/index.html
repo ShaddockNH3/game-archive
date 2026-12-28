@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑动轨道 · 档案 515</title>
+<meta name="ga:title" content="滑动轨道">
+<meta name="ga:tagline" content="八块铁轨和一格空位，铁轨不会转，只会被空位一格一格吸过去">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#10151c;color:#e8eef6;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8b9bb0;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#475566;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#ffcf5c}
+.sub{font-size:13px;color:#98a9bd;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffcf5c;margin:0 0 12px}
+.stage{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,360px);margin:0 auto}
+.side{font:11px/1.4 ui-monospace,Menlo,monospace;color:#7fe3ff;letter-spacing:.12em;writing-mode:vertical-rl}
+.side.out{color:#8be3b0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#1a2433;padding:8px;border-radius:14px;width:min(100%,272px)}
+.tile{aspect-ratio:1;border-radius:10px;background:#2b3a52;display:flex;align-items:center;justify-content:center;font:700 34px/1 ui-monospace,Menlo,monospace;color:#ffcf5c;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 0 1px #3c4f6c}
+.tile.blank{background:#0e151e;color:transparent;cursor:default;box-shadow:inset 0 0 0 1px #1c2836}
+.tile.movable{box-shadow:inset 0 0 0 2px #7fe3ff}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8ea2b8}
+.overlay{position:fixed;inset:0;background:rgba(4,7,11,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#151f2c;border:1px solid #33455f;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffcf5c}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9bbd0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#243248;color:#e8eef6}
+.acts button{background:#ffcf5c;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.515 / slide-rails</span>
+<h1>滑动轨道</h1>
+<p class="sub">九宫格里有八块铁轨，一块是空位。点与空位上下左右相邻的铁轨，它就滑进空位（铁轨不会转向）。蓝边「入」对应中间一行最左边的格子，绿边「出」对应中间一行最右边的格子。让一条连通的轨道从入口通到出口就赢。</p>
+<div class="hud" id="hud"></div>
+<div class="stage">
+  <div class="side">入</div>
+  <div class="board" id="board"></div>
+  <div class="side out">出</div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 515 · 异常已确认</div>
+    <h2>轨道接通的瞬间，空位跑到了中间</h2>
+    <p>你低头看，九格里整整齐齐排着九块铁轨，没有哪一块是空的。它在最中间，正被两头的车同时压着。</p>
+    <span class="frag">FRAG-515 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=3,KEY='gameArchiveFrag',FRAG='FRAG-515';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  // 每种铁轨的开口方向：0上 1右 2下 3左
+  var OPEN={'─':[1,3],'│':[0,2],'└':[0,1],'┌':[2,1],'┐':[2,3],'┘':[0,3]};
+  var POOL=['─','│','└','┌','┐','┘'];
+  var cells=[],blank=8,taps=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function solved(){
+    if(cells[3]!=='─')return false;
+    // 从左侧入口进入 (1,0)，能连到 (1,2) 右开口即通
+    var seen={},st=[3];seen[3]=1;
+    while(st.length){
+      var idx=st.pop(),r=Math.floor(idx/N),c=idx%N,p=cells[idx];
+      if(p===null)continue;
+      var od=OPEN[p];
+      for(var k=0;k<od.length;k++){
+        var d=od[k],nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var nb=nr*N+nc,q=cells[nb];
+        if(q===null||seen[nb])continue;
+        if(OPEN[q].indexOf((d+2)%4)<0)continue;
+        seen[nb]=1;st.push(nb);
+      }
+    }
+    return !!seen[5]&&cells[5]!==null&&OPEN[cells[5]].indexOf(1)>=0;
+  }
+  function swipe(){
+    for(var i=cells.length-1;i>0;i--){var j=rnd(i+1),t=cells[i];cells[i]=cells[j];cells[j]=t;}
+  }
+  function build(){
+    for(var t=0;t<200;t++){
+      // 目标布局：中间一行三块横轨；其余六格随便放
+      var pool=['─','│','└','┌','┐','┘'];
+      cells=[null,'│','└','─','─','─','└','┌','┐'];
+      var others=[0,1,2,6,7,8];
+      for(var k=0;k<others.length;k++)cells[others[k]]=pool[rnd(pool.length)];
+      cells[8]=null;blank=8;
+      for(var s=0;s<120;s++){
+        var r=Math.floor(blank/N),c=blank%N,opts=[];
+        for(var d=0;d<4;d++){
+          var nr=r+DR[d],nc=c+DC[d];
+          if(nr>=0&&nc>=0&&nr<N&&nc<N)opts.push(nr*N+nc);
+        }
+        var pick=opts[rnd(opts.length)];
+        cells[blank]=cells[pick];cells[pick]=null;blank=pick;
+      }
+      if(!solved()){taps=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',br=Math.floor(blank/N),bc=blank%N;
+    for(var i=0;i<9;i++){
+      var cls='tile',txt=cells[i]===null?'':cells[i];
+      if(cells[i]===null)cls+=' blank';
+      else if(Math.abs(Math.floor(i/N)-br)+Math.abs(i%N-bc)===1)cls+=' movable';
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已滑动 '+taps+' 次　目标：蓝边入口 → 绿边出口 接通';
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    if(ended)return;
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(!el||el===this)return;
+    var i=+el.getAttribute('data-i');
+    if(cells[i]===null)return;
+    var ir=Math.floor(i/N),ic=i%N,br=Math.floor(blank/N),bc=blank%N;
+    if(Math.abs(ir-br)+Math.abs(ic-bc)!==1){say('只有挨着空位的那块铁轨能滑过去。');return;}
+    cells[blank]=cells[i];cells[i]=null;blank=i;taps++;
+    paint();
+    if(solved()){ended=true;say('轨道接通了，一共滑了 '+taps+' 次。');finish();}
+    else say('铁轨滑进了空位。');
+  });
+  build();paint();
+  say('中间那一行的三块横轨是终点。先想好让哪三块横轨排成一线，再倒着推。');
+})();
+</script>
+</body>
+</html>

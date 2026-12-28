@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="同色潮水">
+<meta name="ga:tagline" content="同一色的连成一片才会被潮水带走，落下来的又会连成新的一片。">
+<meta name="ga:category" content="puzzle">
+<title>同色潮水 · 档案 724</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#fdf6e3;color:#4a3f2f;font-family:"Optima","Palatino Linotype","PingFang SC",serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9c8c6e;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a8987a;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:5px;color:#1f6f78}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#7a6a4e}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.chip{background:#fffdf6;border:1px solid #e0d2b0;border-radius:20px;padding:4px 12px}
+.chip b{color:#1f6f78}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;background:#efe4c8;border:1px solid #d9c9a2;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:50%;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .1s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+.tile:active{transform:scale(.9)}
+.tile.none{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #d9c9a2}
+.tile.none:active{transform:none}
+.tile.lit{outline:2px solid #4a3f2f;outline-offset:1px;transform:scale(.94)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#1f6f78;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fffdf6;border:1px solid #d9c9a2;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#a8987a;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#1f6f78}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#7a6a4e}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #c9b78d;color:#7d6a3f;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #d9c9a2;background:#fdf6e3;color:#4a3f2f;text-decoration:none;cursor:pointer}
+.acts button{background:#1f6f78;color:#f4fbfb;border-color:#1f6f78}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.724 / SAME-TIDE</div>
+<main>
+<h1>同色潮水</h1>
+<p class="tip">点一片上下左右相连的同色珠子（至少 2 颗），整片被潮水卷走，上面的珠子落下来填空。每片得分是「颗数 ×（颗数 − 1）」。7 次点击内拿到 50 分即通关。</p>
+<div class="hud">
+  <span class="chip">得分 <b id="hScore">0</b>/50</span>
+  <span class="chip">剩余点击 <b id="hMove">7</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 724 · 异常已确认</div>
+    <h2>潮水退下去时，盘底多出一枚没见过的颜色</h2>
+    <p>你数过七次，每次都只在同色成片的地方下手。可空掉的那几格还湿着，像是有东西刚从下面换气。</p>
+    <span class="frag">FRAG-724 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#e4614a','#3e9fb5','#f0b93c','#7aa95c'];
+  var N=6, GOAL=50, MOVES=7;
+  var board, moves, score, ended;
+  var grid=document.getElementById('grid');
+  var hScore=document.getElementById('hScore');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function reset(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    moves=MOVES; score=0; ended=false;
+    msg.textContent='挑最大的一片下手，后面才够分。';
+    draw();
+  }
+  function draw(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile none"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+    }
+    grid.innerHTML=h;
+    hScore.textContent=score;
+    hMove.textContent=moves;
+  }
+  function groupOf(start){
+    var color=board[start], seen={}, stack=[start], out=[];
+    seen[start]=1;
+    while(stack.length){
+      var i=stack.pop(); out.push(i);
+      var r=Math.floor(i/N), c=i%N, nb=[];
+      if(r>0) nb.push(i-N);
+      if(r<N-1) nb.push(i+N);
+      if(c>0) nb.push(i-1);
+      if(c<N-1) nb.push(i+1);
+      for(var k=0;k<nb.length;k++){
+        var j=nb[k];
+        if(!seen[j] && board[j]===color){ seen[j]=1; stack.push(j); }
+      }
+    }
+    return out;
+  }
+  function settle(){
+    for(var c=0;c<N;c++){
+      var keep=[];
+      for(var r=N-1;r>=0;r--){ var v=board[r*N+c]; if(v>=0) keep.push(v); }
+      for(var r2=N-1,ki=0;r2>=0;r2--,ki++) board[r2*N+c]= ki<keep.length ? keep[ki] : -1;
+    }
+  }
+  function tap(i){
+    if(ended||board[i]<0) return;
+    var group=groupOf(i);
+    if(group.length<2){ msg.textContent='单颗珍珠不成片，潮水卷不走它。'; return; }
+    group.forEach(function(k){ board[k]=-1; });
+    settle();
+    score += group.length*(group.length-1);
+    moves--;
+    msg.textContent=group.length+' 颗成片，得 '+(group.length*(group.length-1))+' 分。';
+    draw();
+    if(score>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='七次落手，分数还差一截';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', list=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-724')===-1){ list.push('FRAG-724'); localStorage.setItem(key,JSON.stringify(list)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='潮水退下去时，盘底多出一枚没见过的颜色';
+    reset();
+  });
+  reset();
+})();
+</script>
+</body>
+</html>

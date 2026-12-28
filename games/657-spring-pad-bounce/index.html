@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弹簧跳板 · 档案 657</title>
+<meta name="ga:title" content="弹簧跳板">
+<meta name="ga:tagline" content="这块踏板每一次都把人弹得比上一次高一点，维修记录写着：已弹回四十七人，无人生还。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#123829;background:linear-gradient(180deg,#d9fbe8,#a8efd0 55%,#7fd9b6);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#0f5c42;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#3f8a70;z-index:9}
+.wrap{width:min(100%,440px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.08em;color:#0d4b36}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.78;color:#2f6b56}
+.tip b{color:#0a7a52;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#0d4b36;background:rgba(255,255,255,.6);border:1px solid rgba(13,75,54,.18);border-radius:10px}
+canvas{display:block;width:100%;height:auto;border-radius:16px;border:2px solid #fff;box-shadow:0 16px 36px rgba(10,80,56,.22);background:#0b3327}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:14px 8px;border:0;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;color:#0d4b36;background:rgba(255,255,255,.86);box-shadow:0 3px 0 rgba(13,75,54,.25);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 70px;font-weight:600}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#f2fff8;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#0a7a52}
+.card h2{margin:12px 0 8px;font-size:20px;color:#0d4b36}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#2f6b56}
+.frag{display:inline-block;padding:7px 14px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#f2fff8;background:#12b57a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 18px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#0d4b36;background:#d9fbe8;border:1px solid #9fe6c6}
+.acts button{color:#f2fff8;background:#12b57a;border-color:#12b57a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.657 / SPRING-PAD-BOUNCE</span>
+<main class="wrap">
+  <h1>弹簧跳板</h1>
+  <p class="tip">你不会停：落地就被弹起。只用<b>← →</b> 控制方向，踩到绿色弹簧垫会弹得更高。集齐 <b>4 颗星</b>，再借最高那块垫子跳上顶层的出口。</p>
+  <div class="hud"><span id="a">星星 0 / 4</span><span id="b">弹跳 0 次</span><span id="c">高度 0 m</span></div>
+  <canvas id="cv" width="380" height="360"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">← 左</button>
+    <button id="br" type="button">右 →</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 657 · 异常已确认</div>
+    <h2>第四次落地时，垫子没有回弹</h2>
+    <p>你低头闻了闻空气里的橡胶味，和第一次一模一样。垫子底座贴着一张褪色的标签：欢迎回来，请按住方向键。</p>
+    <span class="frag">FRAG-657 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=380,H=360,FLOOR=340,GRAV=900;
+  var plats=[{x:30,w:100,y:240},{x:130,w:130,y:130},{x:280,w:92,y:50}];
+  var pads=[{x:150,w:65,y:340},{x:50,w:50,y:240},{x:180,w:45,y:130}];
+  var stars=[{x:75,y:305,got:false},{x:330,y:302,got:false},{x:75,y:200,got:false},{x:200,y:92,got:false}];
+  var P={x:60,y:330,vx:0,vy:0},bounces=0,over=false,maxh=0,shake=0,sq=0,ghost=0,hintT=0,trail=[];
+  var L=false,R=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function step(dt){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    P.vx+=dir*760*dt;
+    if(!dir)P.vx*=Math.pow(.02,dt);
+    if(P.vx>132)P.vx=132;if(P.vx<-132)P.vx=-132;
+    P.x+=P.vx*dt;
+    if(P.x<14){P.x=14;P.vx=0;}
+    if(P.x>W-14){P.x=W-14;P.vx=0;}
+    var py=P.y;
+    P.vy+=GRAV*dt;
+    P.y+=P.vy*dt;
+    if(P.vy>0){
+      var best=null,boost=0;
+      for(var i=0;i<pads.length;i++){
+        var pd=pads[i];
+        if(P.x>=pd.x&&P.x<=pd.x+pd.w&&py<=pd.y+1&&P.y>=pd.y){if(best===null||pd.y<best){best=pd.y;boost=452;}}
+      }
+      for(var j=0;j<plats.length;j++){
+        var pl=plats[j];
+        if(P.x>=pl.x&&P.x<=pl.x+pl.w&&py<=pl.y+1&&P.y>=pl.y){if(best===null||pl.y<best){best=pl.y;boost=272;}}
+      }
+      if(py<=FLOOR+1&&P.y>=FLOOR){if(best===null||FLOOR<best){best=FLOOR;boost=272;}}
+      if(best!==null){
+        P.y=best;P.vy=-boost;bounces++;sq=.45;shake=boost>300?7:3;
+        if(best===plats[2].y&&P.x>=plats[2].x&&P.x<=plats[2].x+plats[2].w){
+          if(stars.every(function(s){return s.got;})){over=true;finish();return;}
+          hintT=1.6;
+        }
+      }
+    }
+    for(var k=0;k<stars.length;k++){
+      var s=stars[k];
+      if(!s.got&&Math.abs(P.x-s.x)<20&&Math.abs(P.y-10-s.y)<21){s.got=true;ghost=.28;}
+    }
+    if(P.y>H+120){P.x=60;P.y=330;P.vx=0;P.vy=-200;bounces++;}
+    var hh=Math.round(Math.max(0,FLOOR-P.y)/10);
+    if(hh>maxh)maxh=hh;
+    if(trail.length<12)trail.push({x:P.x,y:P.y-10});
+  }
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#08291f');bg.addColorStop(.55,'#0e3f30');bg.addColorStop(1,'#0a3327');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    gl.fillStyle='rgba(160,255,220,.07)';
+    for(var d=0;d<7;d++){
+      gl.beginPath();gl.arc(40+d*56,60+((d*37)%80),(20+d*7),0,6.3);gl.fill();
+    }
+    // trail
+    for(var tr=0;tr<trail.length;tr++){
+      gl.fillStyle='rgba(160,255,220,'+(0.02+tr*0.012)+')';
+      gl.beginPath();gl.arc(trail[tr].x,trail[tr].y,7,0,6.3);gl.fill();
+    }
+    // floor
+    gl.fillStyle='#0a2a20';gl.fillRect(0,FLOOR,W,H-FLOOR);
+    gl.fillStyle='#1e6b52';gl.fillRect(0,FLOOR,W,4);
+    gl.fillStyle='rgba(160,255,220,.12)';
+    for(var fx=0;fx<W;fx+=34)gl.fillRect(fx+6,FLOOR+12,16,2);
+    // platforms
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i];
+      gl.fillStyle='#14493a';rr(p.x,p.y,p.w,16,8);gl.fill();
+      gl.fillStyle='#2f8a6b';rr(p.x+4,p.y+3,p.w-8,7,3.5);gl.fill();
+      gl.fillStyle='rgba(200,255,235,.5)';
+      for(var g=0;g<p.w-16;g+=22)gl.fillRect(p.x+10+g,p.y+5,10,2);
+      if(i===2){
+        var open=stars.every(function(s2){return s2.got;});
+        gl.fillStyle=open?'#c9ffe0':'#2b5c4c';
+        gl.fillRect(p.x+34,p.y-42,26,42);
+        gl.fillStyle=open?'#0fae76':'#173d31';
+        gl.fillRect(p.x+39,p.y-36,16,36);
+        gl.fillStyle=open?'#c9ffe0':'#3d6f5f';
+        gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+        gl.fillText(open?'出口':'锁着',p.x+47,p.y-48);
+      }
+    }
+    // pads
+    for(var k=0;k<pads.length;k++){
+      var pd=pads[k],py=pd.y-3;
+      gl.fillStyle='#8ff0c0';gl.fillRect(pd.x-3,py,pd.w+6,4);
+      gl.strokeStyle='#12b57a';gl.lineWidth=2.4;
+      gl.beginPath();
+      for(var s3=0;s3<5;s3++){
+        var yy=py-2-s3*3.2;
+        gl.moveTo(pd.x+2,yy);gl.lineTo(pd.x+pd.w-2,yy-1.6);gl.lineTo(pd.x+2,yy-3.2);gl.lineTo(pd.x+pd.w-2,yy-4.8);
+      }
+      gl.stroke();
+      gl.fillStyle='#8ff0c0';gl.fillRect(pd.x-3,pd.y-19,pd.w+6,3);
+    }
+    // stars
+    for(var st=0;st<stars.length;st++){
+      var s=stars[st];
+      if(s.got)continue;
+      gl.save();gl.translate(s.x,s.y+Math.sin(t*3+st)*3);gl.rotate(t*.8+st);
+      gl.fillStyle='#ffe27a';
+      gl.beginPath();
+      for(var q=0;q<10;q++){
+        var rr2=q%2?3.4:8.4,an=q*Math.PI/5-Math.PI/2;
+        gl.lineTo(Math.cos(an)*rr2,Math.sin(an)*rr2);
+      }
+      gl.closePath();gl.fill();
+      gl.restore();
+    }
+    // player
+    var sqz=1-sq*.35;
+    gl.fillStyle='rgba(0,0,0,.25)';gl.beginPath();gl.ellipse(P.x,FLOOR+2,8*sqz,2.6,0,0,6.3);gl.fill();
+    gl.fillStyle='#eaffe9';
+    gl.beginPath();gl.ellipse(P.x,P.y-9,9*sqz,9/sq,0,0,6.3);gl.fill();
+    gl.fillStyle='#0d4b36';
+    gl.beginPath();gl.arc(P.x+2.6,P.y-11,1.7,0,6.3);gl.fill();
+    gl.beginPath();gl.arc(P.x-3,P.y-11,1.7,0,6.3);gl.fill();
+    if(ghost>0){gl.fillStyle='rgba(200,255,230,'+ghost*2+')';gl.fillRect(0,0,W,H);}
+    if(hintT>0){
+      gl.fillStyle='rgba(5,30,22,.86)';gl.fillRect(70,H-54,240,28);
+      gl.fillStyle='#ffe27a';gl.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText('出口锁着：还差 '+(4-stars.filter(function(s4){return s4.got;}).length)+' 颗星',W/2,H-35);
+    }
+    gl.restore();
+    ea.textContent='星星 '+stars.filter(function(s5){return s5.got;}).length+' / 4';
+    eb.textContent='弹跳 '+bounces+' 次';
+    ec.textContent='高度 '+maxh+' m';
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(trail.length>0&&(bounces%1===0))trail.shift();
+    if(shake>0)shake=Math.max(0,shake-dt*44);
+    if(sq>0)sq=Math.max(0,sq-dt*2.6);
+    if(ghost>0)ghost-=dt;
+    if(hintT>0)hintT-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;bounces=0;maxh=0;shake=0;sq=0;ghost=0;hintT=0;trail=[];L=false;R=false;
+    P.x=60;P.y=330;P.vx=0;P.vy=-240;
+    for(var i=0;i<stars.length;i++)stars[i].got=false;
+  });
+
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-657')<0){a.push('FRAG-657');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>缩小放大 · 档案 670</title>
+<meta name="ga:title" content="缩小放大">
+<meta name="ga:tagline" content="限高十八厘米的通道只认小个子，压得住感应板的只认大个子；而你只有一个身体。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#d6f4ff;background:linear-gradient(180deg,#0c2534,#061520 60%,#03101a);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#4fb8e0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#2f7c9c;z-index:9}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.1em;color:#aee9ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#7fb6cf}
+.tip b{color:#5fd4ff;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9fe0ff;background:#08202e;border:1px solid #12455c;border-radius:5px}
+canvas{display:block;width:100%;height:auto;border:1px solid #12455c;border-radius:6px;background:#04141e}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:0;border-radius:5px;font-family:inherit;font-weight:800;font-size:13px;color:#04141e;background:linear-gradient(#9fe8ff,#3fb0e0);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.sz{flex:1.5;background:linear-gradient(#eafcff,#7fe0ff)}
+.pad button.dim{flex:0 0 62px;background:#0d2c3c;color:#7fb6cf;border:1px solid #12455c;font-weight:600}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#08202e;border:1px solid #12455c;border-radius:8px;box-shadow:0 0 70px rgba(60,180,240,.18)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#3f9ac0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#aee9ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#7fb6cf}
+.frag{display:inline-block;padding:7px 14px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#04141e;background:#5fd4ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:5px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#9fe0ff;background:#0d2c3c;border:1px solid #12455c}
+.acts button{color:#04141e;background:#5fd4ff;border-color:#5fd4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.670 / SHRINK-GROW</span>
+<main class="wrap">
+  <h1>缩小放大</h1>
+  <p class="tip">← → 走，<b>跳</b>，<b>变形</b>键在大小之间切换（或按 E）。小个子钻得过 18cm 的限高通道；大个子跳得远，能跨过断口，也压得动地上的感应板。</p>
+  <div class="hud"><span id="a">体型 小</span><span id="b">门 锁着</span><span id="c">摔倒 0</span></div>
+  <canvas id="cv" width="420" height="240"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="br" type="button">→</button>
+    <button id="bj" type="button">跳</button>
+    <button id="bx" class="sz" type="button">变 形</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 670 · 异常已确认</div>
+    <h2>门上的限高牌写的是你的身高</h2>
+    <p>你在这个房间里换过三次大小。监控里每一帧的你都只有一个尺寸，而且从来没变过——变的是房间。</p>
+    <span class="frag">FRAG-670 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=240,GY=200,WORLD=940,GOAL=832,GRAV=700,SPD=134;
+  var GAP={a:186,b:286};
+  var BLK={x:66,w:62,y:40,h:142};
+  var SIZE={s:{w:11,h:12,j:-208},b:{w:20,h:26,j:-306}};
+  var PLATE={x:676,w:58};
+  var P={x:30,y:GY,vy:0,on:true},form='s',door=false,over=false,cam=0,shake=0,fl=0,hint='',hintT=0,falls=0,onPlate=0,chg=0;
+  var L=false,R=false,jq=false,xq=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function groundAt(x){return !(x>GAP.a&&x<GAP.b);}
+  function toggle(){
+    if(over)return;
+    if(form==='s'){
+      if((P.y-26)<BLK.y+BLK.h-1&&P.x+10>BLK.x&&P.x-10<BLK.x+BLK.w){hint='这里太矮，变不大';hintT=1.4;return;}
+      form='b';fl=.16;
+    }else{form='s';fl=.16;}
+    chg++;
+  }
+  function step(dt){
+    if(over)return;
+    var sz=SIZE[form];
+    var dir=(R?1:0)-(L?1:0);
+    if(xq){xq=false;toggle();fl=.16;}
+    if(jq){
+      jq=false;
+      if(P.on){P.vy=sz.j;P.on=false;}
+    }
+    var nx=P.x+dir*SPD*dt;
+    if(nx-sz.w/2<BLK.x+BLK.w&&nx+sz.w/2>BLK.x&&(P.y-sz.h)<BLK.y+BLK.h-1){
+      nx=P.x;
+    }
+    P.x=nx;
+    if(P.x<sz.w/2+6)P.x=sz.w/2+6;
+    if(P.x>WORLD-sz.w/2-6)P.x=WORLD-sz.w/2-6;
+    if(P.on){
+      P.y=GY;
+      if(!groundAt(P.x)){P.on=false;P.vy=0;}
+    }else{
+      P.vy+=GRAV*dt;P.y+=P.vy*dt;
+      if(P.vy<0&&(P.y-sz.h)<BLK.y+BLK.h-1&&P.x+sz.w/2>BLK.x&&P.x-sz.w/2<BLK.x+BLK.w){
+        P.y=BLK.y+BLK.h+sz.h;P.vy=0;shake=4;
+      }
+      if(P.vy>0&&P.y>=GY&&groundAt(P.x)){P.y=GY;P.vy=0;P.on=true;shake=3;}
+      if(P.y>H+40){
+        falls++;P.x=(P.x<GAP.b+16?30:304);P.y=GY;P.vy=0;P.on=true;shake=9;fl=.24;
+      }
+    }
+    if(P.on&&form==='b'&&Math.abs(P.y-GY)<1&&P.x>=PLATE.x&&P.x<=PLATE.x+PLATE.w){
+      if(!onPlate){fl=.2;shake=4;}
+      onPlate=1;
+      if(!door){door=true;hint='感应板响了，远处的门开了';hintT=1.8;}
+    }else onPlate=Math.max(0,onPlate-.08);
+    if(P.on&&P.x>=GOAL){
+      if(door){over=true;finish();}
+      else if(hintT<=0){hint='门锁着：需要大个子先压住感应板';hintT=1.4;}
+    }
+    if(hintT>0)hintT-=dt;
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-170));
+    cam+=(tc-cam)*.18;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0a2434');bg.addColorStop(.6,'#06161f');bg.addColorStop(1,'#04101a');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // lab panels
+    gl.strokeStyle='rgba(90,180,220,.08)';gl.lineWidth=1;
+    for(var gx=-(cam%48);gx<W;gx+=48){gl.beginPath();gl.moveTo(gx,0);gl.lineTo(gx,GY);gl.stroke();}
+    gl.beginPath();gl.moveTo(0,90);gl.lineTo(W,90);gl.moveTo(0,145);gl.lineTo(W,145);gl.stroke();
+    // floor
+    gl.fillStyle='#0d2a3a';gl.fillRect(0,GY,W,H-GY);
+    gl.fillStyle='#2f7ea3';gl.fillRect(0,GY,W,3);
+    gl.fillStyle='rgba(120,200,240,.1)';
+    for(var fx=-(cam%30);fx<W;fx+=30)gl.fillRect(fx+4,GY+12,14,2);
+    // gap
+    var gx1=GAP.a-cam,gx2=GAP.b-cam;
+    if(gx2>-20&&gx1<W+20){
+      gl.fillStyle='#020a10';gl.fillRect(gx1,GY,gx2-gx1,H-GY);
+      gl.fillStyle='rgba(255,150,80,.35)';gl.fillRect(gx1,GY,2,H-GY);gl.fillRect(gx2-2,GY,2,H-GY);
+      gl.fillStyle='#ffb066';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText('断口 100cm',(gx1+gx2)/2,GY+30);
+    }
+    // block
+    var bx=BLK.x-cam;
+    gl.fillStyle='#12303f';gl.fillRect(bx,BLK.y,BLK.w,BLK.h);
+    gl.fillStyle='#1d4d66';gl.fillRect(bx,BLK.y,BLK.w,4);
+    gl.fillStyle='#ffd27a';gl.fillRect(bx+4,BLK.y+BLK.h-16,BLK.w-8,14);
+    gl.fillStyle='#1b1408';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('限高 18',bx+BLK.w/2,BLK.y+BLK.h-6);
+    gl.fillStyle='rgba(160,220,255,.1)';
+    for(var by=BLK.y+14;by<BLK.y+BLK.h-20;by+=22)gl.fillRect(bx+8,by,BLK.w-16,2);
+    // plate
+    var px2=PLATE.x-cam;
+    gl.fillStyle=onPlate?'#5fd4ff':'#1d4d66';gl.fillRect(px2,GY-4+(onPlate?2:0),PLATE.w,5);
+    gl.fillStyle='rgba(95,212,255,'+(0.3+0.2*Math.sin(t*5))+')';gl.fillRect(px2+3,GY-9,PLATE.w-6,3);
+    gl.fillStyle='#7fb6cf';gl.font='700 9px ui-monospace,Menlo,monospace';gl.fillText('感应板',px2+PLATE.w/2,GY-16);
+    // door
+    var dx=GOAL-cam;
+    if(dx<W+60&&dx>-60){
+      gl.fillStyle=door?'#5fd4ff':'#153c50';gl.fillRect(dx-4,GY-62,34,62);
+      gl.fillStyle='#04141e';gl.fillRect(dx+1,GY-56,24,56);
+      gl.fillStyle=door?'#5fd4ff':'#1d4d66';gl.beginPath();gl.arc(dx+20,GY-28,2.4,0,6.3);gl.fill();
+      gl.fillStyle=door?'#5fd4ff':'#3f6f88';gl.font='700 9px ui-monospace,Menlo,monospace';gl.fillText(door?'已开':'锁着',dx+13,GY-68);
+    }
+    // player
+    var sz=SIZE[form],px=P.x-cam;
+    gl.fillStyle='rgba(0,0,0,.3)';gl.beginPath();gl.ellipse(px,P.y+2,sz.w*.7,2.4,0,0,6.3);gl.fill();
+    gl.fillStyle='#eafcff';rr(px-sz.w/2,P.y-sz.h,sz.w,sz.h,form==='b'?7:4);gl.fill();
+    gl.fillStyle='#3fb0e0';gl.fillRect(px-sz.w/2,P.y-sz.h,sz.w,3);
+    gl.fillStyle='#0a2434';gl.beginPath();gl.arc(px+2,P.y-sz.h+Math.min(sz.h-5,8),1.7,0,6.3);gl.fill();
+    // size tick marks around player
+    gl.strokeStyle='rgba(95,212,255,.35)';gl.lineWidth=1;
+    gl.beginPath();gl.moveTo(px+sz.w/2+5,P.y-sz.h);gl.lineTo(px+sz.w/2+5,P.y);gl.moveTo(px+sz.w/2+2,P.y-sz.h);gl.lineTo(px+sz.w/2+8,P.y-sz.h);gl.moveTo(px+sz.w/2+2,P.y);gl.lineTo(px+sz.w/2+8,P.y);gl.stroke();
+    if(fl>0){gl.fillStyle='rgba(150,230,255,'+fl+')';gl.fillRect(0,0,W,H);}
+    if(hintT>0){
+      gl.fillStyle='rgba(3,16,24,.88)';gl.fillRect(46,H-46,328,26);
+      gl.fillStyle='#ffd27a';gl.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText(hint,W/2,H-28);
+    }
+    gl.restore();
+    ea.textContent='体型 '+(form==='s'?'小':'大');
+    eb.textContent='门 '+(door?'已开':'锁着');
+    ec.textContent='摔倒 '+falls;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jq=true;}
+    if(e.code==='KeyE'||e.code==='ArrowDown'||e.code==='KeyS'||e.code==='ShiftLeft'){e.preventDefault();if(!e.repeat)xq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('bx').addEventListener('pointerdown',function(e){e.preventDefault();xq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;door=false;falls=0;shake=0;fl=0;hintT=0;onPlate=0;chg=0;form='s';L=false;R=false;jq=false;xq=false;
+    P.x=30;P.y=GY;P.vy=0;P.on=true;cam=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-670')<0){a.push('FRAG-670');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="十字爆破">
+<meta name="ga:tagline" content="带圈的格子是爆点，点它就把这一横一竖里跟它同色的全掀了，然后它自己换色。">
+<meta name="ga:category" content="ad">
+<title>十字爆破 · 档案 758</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#241018;color:#ffe9f1;font-family:"Bebas Neue","Impact","PingFang SC",sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 50%,rgba(255,90,110,.22),transparent 58%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#c092a2;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#b08292;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:4px;color:#ff8fa3}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#d3aebb;font-family:system-ui,sans-serif;font-weight:400}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.stat{background:#3a1c28;border:1px solid #5e2f3f;border-radius:3px;padding:4px 11px;color:#e8c9d4}
+.stat b{color:#ff8fa3}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#1d0d14;border:1px solid #4a2432;border-radius:6px}
+.cell{aspect-ratio:1;border-radius:5px;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.cell.void{background:repeating-linear-gradient(45deg,#180a10 0 5px,#1e0e15 5px 10px);box-shadow:none}
+.cell.mark{cursor:pointer}
+.cell.mark::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.8)}
+.cell.mark{box-shadow:inset 0 0 0 3px var(--ring),inset 0 -3px 0 rgba(0,0,0,.3)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#3a1c28;border:1px solid #6b3548;border-radius:6px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#c092a2;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:21px;color:#ff8fa3;letter-spacing:2px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#d3aebb;font-family:system-ui,sans-serif;font-weight:400}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #8a4a60;color:#ffd3de;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:5px;border:1px solid #6b3548;background:#4a2432;color:#ffe9f1;text-decoration:none;cursor:pointer}
+.acts button{background:#ff8fa3;color:#2a0c15;border-color:#ff8fa3}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.758 / CROSS-BLAST</div>
+<main>
+<h1>十字爆破</h1>
+<p class="tip">5×5 色板上有 4 个带 ✦ 的爆点，每个爆点有自己的颜色（外圈那圈就是）。点一个爆点：它所在的整行和整列里，所有和它同色的方块都被掀掉；炸完它换成下一种颜色。6 次爆破内清掉 12 块即通关。</p>
+<div class="hud">
+  <span class="stat">已清 <b id="hClear">0</b>/12 块</span>
+  <span class="stat">剩余爆破 <b id="hBoom">6</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 758 · 异常已确认</div>
+    <h2>六次爆完，四个爆点的圈自己排成了一个十字</h2>
+    <p>你选的四个位置原本是散开的。现在它们中间那一格的颜色，正好是你从没炸过的那一种。</p>
+    <span class="frag">FRAG-758 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff7b7b','#ffd166','#6fc3ff'];
+  var NAME=['红','黄','蓝'];
+  var N=5, GOAL=12, BOOMS=6, MARKS=4;
+  var board, marks, cleared, booms, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hBoom=document.getElementById('hBoom');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    var slots=[];
+    for(var k=0;k<N*N;k++) slots.push(k);
+    for(var s=slots.length-1;s>0;s--){ var j=irand(s+1); var t=slots[s]; slots[s]=slots[j]; slots[j]=t; }
+    marks={};
+    for(var m=0;m<MARKS;m++) marks[slots[m]]=irand(TONE.length);
+    cleared=0; booms=BOOMS; ended=false;
+    msg.textContent='看爆点的圈是什么颜色，点它炸同色的同行同列。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      var mk=marks[i];
+      var ring = mk!==undefined ? ';--ring:'+TONE[mk] : '';
+      var cls='cell'+(mk!==undefined?' mark':'')+(v<0?' void':'');
+      var bg = v>=0 ? 'background:'+TONE[v] : '';
+      h+='<div class="'+cls+'" data-i="'+i+'" style="'+bg+ring+'"></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hBoom.textContent=booms;
+  }
+  function boom(i){
+    if(ended||booms<=0) return;
+    if(marks[i]===undefined){ msg.textContent='只有带 ✦ 和圆圈的格子才是爆点。'; return; }
+    var color=marks[i];
+    var r=Math.floor(i/N), c=i%N;
+    var hit={};
+    for(var cc=0;cc<N;cc++){ var j=r*N+cc; if(board[j]===color) hit[j]=1; }
+    for(var rr=0;rr<N;rr++){ var k=rr*N+c; if(board[k]===color) hit[k]=1; }
+    var keys=Object.keys(hit);
+    keys.forEach(function(t){ board[t]=-1; });
+    cleared+=keys.length; booms--;
+    marks[i]=(color+1)%TONE.length;
+    msg.textContent= keys.length ? ('掀掉 '+keys.length+' 块'+NAME[color]+'色，爆点换成'+NAME[marks[i]]+'圈。') : ('这一炸连一块'+NAME[color]+'色都没碰到。');
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(booms<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='爆破次数用完，盘上还立着大半块';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-758')===-1){ got.push('FRAG-758'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell.mark');
+    if(c) boom(Number(c.getAttribute('data-i')));
+    else msg.textContent='只有带 ✦ 和圆圈的格子才是爆点。';
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='六次爆完，四个爆点的圈自己排成了一个十字';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

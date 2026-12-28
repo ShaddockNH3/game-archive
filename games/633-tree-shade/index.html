@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="成林">
+<meta name="ga:tagline" content="每棵树只替上下左右的邻居遮荫，数字写得明明白白，树却要你自己找。">
+<meta name="ga:category" content="puzzle">
+<title>成林 · 档案 633</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef3e2;color:#243117;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d5e2c0;border-bottom:2px solid #89a565}
+.back{color:#31520f;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5e7a44;text-align:right;word-break:break-all}
+.wrap{width:min(100%,480px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:28px;letter-spacing:8px;color:#31520f}
+.lead{font-size:13px;line-height:1.8;color:#4f6a3a;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#f9fcf3;border:1px solid #bdd1a0;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#31520f;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.cell{aspect-ratio:1/1;border-radius:10px;border:2px solid #b7cc9a;background:#f9fcf3;cursor:pointer;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;position:relative}
+.cell .req{font-size:24px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:#31520f}
+.cell .have{font-size:11px;color:#6e8657;font-family:ui-monospace,Menlo,monospace}
+.cell.ok{background:#dff0cf;border-color:#5a9a3a}
+.cell.ok .req{color:#2c6a14}
+.cell.over{background:#fbe5e0;border-color:#c2564a}
+.cell.over .req{color:#a52a1c}
+.cell.tree{background:#cfe6b8}
+.cell.tree:after{content:'🌳';position:absolute;top:2px;right:4px;font-size:16px}
+.cell.tree.ok{background:#c3e6a4;border-color:#3f8a22}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#31520f;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f9fcf3;color:#1f2d13;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #4c8a2f}
+.cno{font-size:10px;letter-spacing:2px;color:#3d7a22;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#4f6a3a;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #3d7a22;color:#3d7a22;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1f2d13;color:#f9fcf3}
+.acts button{background:transparent;border:1px solid #1f2d13;color:#1f2d13}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.633 / TREE-SHADE</span>
+</header>
+<main class="wrap">
+  <h1>成林</h1>
+  <p class="lead">每棵树只给上、下、左、右相邻的四格各加 1 点树荫（不给自己、不算斜角）。格子上的数字是这格需要的树荫数。点格子种树／拔树，让 25 格的树荫数全部正好对上（绿色为对，红色为多，白色为还差）。</p>
+  <div class="hud">
+    <span>已种 <b id="trees">0</b> 棵</span>
+    <span>对上 <b id="okc">0</b>/25 格</span>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 633 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-633 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5;
+  var HIDDEN=[[0,1],[1,3],[2,0],[2,2],[2,4],[3,1],[4,3]];
+  var st={trees:[],req:[],over:false};
+  for(var i=0;i<N*N;i++){ st.trees.push(false); st.req.push(0); }
+  for(i=0;i<HIDDEN.length;i++){
+    var r=HIDDEN[i][0],c=HIDDEN[i][1];
+    var nb=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]];
+    for(var k=0;k<4;k++){
+      var rr=nb[k][0],cc=nb[k][1];
+      if(rr<0||rr>=N||cc<0||cc>=N)continue;
+      st.req[rr*N+cc]++;
+    }
+  }
+  function $(id){return document.getElementById(id);}
+  function have(idx){
+    var r=Math.floor(idx/N),c=idx%N,n=0;
+    if(r>0&&st.trees[idx-N])n++;
+    if(r<N-1&&st.trees[idx+N])n++;
+    if(c>0&&st.trees[idx-1])n++;
+    if(c<N-1&&st.trees[idx+1])n++;
+    return n;
+  }
+  function draw(){
+    var h='',t=0,ok=0;
+    for(var i=0;i<N*N;i++){
+      var hv=have(i),rq=st.req[i],cls='cell';
+      if(hv===rq){ cls+=' ok'; ok++; } else if(hv>rq)cls+=' over';
+      if(st.trees[i]){ cls+=' tree'; t++; }
+      h+='<div class="'+cls+'" data-i="'+i+'"><span class="req">'+rq+'</span><span class="have">'+hv+'</span></div>';
+    }
+    $('grid').innerHTML=h;
+    $('trees').textContent=t;
+    $('okc').textContent=ok;
+    return ok;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-633')<0){ a.push('FRAG-633'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('grid').addEventListener('click',function(e){
+    var el=e.target.closest('.cell'); if(!el||st.over)return;
+    var i=+el.getAttribute('data-i');
+    st.trees[i]=!st.trees[i];
+    var ok=draw();
+    if(ok===N*N){
+      st.over=true;draw();
+      finish('二十五格树荫全对，共种 '+st.trees.filter(function(x){return x;}).length+' 棵。','林子长成那天，每棵树的影子都恰好落在该落的地方。只是图纸上标着的树位，比你种下的多了三处。');
+      return;
+    }
+    $('msg').textContent='还有 '+(N*N-ok)+' 格的树荫数对不上。';
+  });
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+  $('msg').textContent='先看哪些格子是 0——它们旁边一棵树都不能有。';
+})();
+</script>
+</body>
+</html>

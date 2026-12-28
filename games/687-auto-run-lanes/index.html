@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动奔跑 · 档案 687</title>
+<meta name="ga:title" content="自动奔跑">
+<meta name="ga:tagline" content="脚下三条车道自己往后退去，你只负责在护栏前换一条；谁在跑，你从来没看清。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#e8f0ff;background:radial-gradient(700px 380px at 50% 0%,#1b2947,#0d1524 60%,#070b12);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#7f9fd0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#4a6390;z-index:9}
+.wrap{width:min(100%,460px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.2em;color:#d6e6ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#93a8c8}
+.tip b{color:#ffd24a;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#cfe0ff;background:#111b30;border:1px solid #253a5c;border-radius:4px}
+canvas{display:block;width:100%;height:auto;border:1px solid #253a5c;border-radius:8px;background:#0a1120}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:6px;font-family:inherit;font-weight:800;font-size:15px;color:#0a1120;background:linear-gradient(#ffe9a8,#ffc24a);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 66px;background:#152340;color:#93a8c8;border:1px solid #253a5c;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#111b30;border:1px solid #253a5c;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#5a80c0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#d6e6ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#93a8c8}
+.frag{display:inline-block;padding:7px 14px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#0a1120;background:#ffd24a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:5px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#cfe0ff;background:#152340;border:1px solid #253a5c}
+.acts button{color:#0a1120;background:#ffd24a;border-color:#ffd24a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.687 / AUTO-RUN-LANES</span>
+<main class="wrap">
+  <h1>自动奔跑</h1>
+  <p class="tip">人自己往前跑。<b>↑ ↓</b>（或下方按钮）在三条车道之间切换，躲开红色的路障。撞一次会被弹回去一小段、护盾 −1；护盾归零就从头再来。跑到 <b>215 米</b>的终点门。</p>
+  <div class="hud"><span id="a">0 / 215 m</span><span id="b">护盾 3</span><span id="c">变道 0</span></div>
+  <canvas id="cv" width="400" height="240"></canvas>
+  <div class="pad">
+    <button id="bu" type="button">↑ 换到上一道</button>
+    <button id="bd" type="button">↓ 换到下一道</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 687 · 异常已确认</div>
+    <h2>终点线的照片里，你的鞋是朝后的</h2>
+    <p>你一共换了二十一次道。照片上却只拍到一个人，一直站在原地，脚下三条车道来回滚动——他连头都没抬。</p>
+    <span class="frag">FRAG-687 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=400,H=240,LANES=[66,120,174],SPD=130,GOAL=2150;
+  var obs=[
+    {x:270,l:1},{x:390,l:2},{x:510,l:0},{x:610,l:1},{x:720,l:2},{x:830,l:1},{x:930,l:0},
+    {x:1030,l:2},{x:1130,l:1},{x:1240,l:0},{x:1330,l:1},{x:1440,l:2},{x:1560,l:1},{x:1660,l:0},
+    {x:1750,l:1},{x:1860,l:2},{x:1950,l:1},{x:2040,l:0}
+  ];
+  var px=0,lane=1,hearts=3,inv=0,over=false,shk=0,fl=0,switches=0,run=0,hits=0,lag=0,trail=[];
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function move(d){
+    if(over)return;
+    var nl=lane+d;
+    if(nl<0||nl>2){shk=3;return;}
+    lane=nl;switches++;
+  }
+  function step(dt){
+    if(over)return;
+    if(lag>0){lag-=dt;return;}
+    px+=SPD*dt;run+=dt;
+    if(inv<=0){
+      for(var i=0;i<obs.length;i++){
+        var o=obs[i];
+        if(o.l===lane&&Math.abs(px-o.x)<22){
+          hearts--;hits++;inv=1.0;shk=11;fl=.28;px=Math.max(0,px-74);lag=.22;
+          if(hearts<=0){hearts=3;px=0;lane=1;}
+          break;
+        }
+      }
+    }
+    if(px>=GOAL){over=true;finish();}
+  }
+  function draw(t){
+    var cam=Math.max(0,px-92);
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#16233c');bg.addColorStop(.6,'#0c1424');bg.addColorStop(1,'#070c14');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // skyline (parallax)
+    gl.fillStyle='rgba(24,40,70,.9)';
+    for(var b=0;b<22;b++){
+      var bx=b*62-(cam*.25%62)-20, bh=36+((b*47)%60);
+      gl.fillRect(bx,H-bh-70,44,bh+70);
+      gl.fillStyle='rgba(255,220,140,.18)';
+      for(var wy=H-bh-62;wy<H-76;wy+=12)for(var wx=bx+6;wx<bx+40;wx+=11)gl.fillRect(wx,wy,5,5);
+      gl.fillStyle='rgba(24,40,70,.9)';
+    }
+    // road
+    gl.fillStyle='#141c2c';gl.fillRect(0,30,W,H-30);
+    for(var i=0;i<3;i++){
+      var ly=LANES[i];
+      gl.fillStyle='#1d2840';gl.fillRect(0,ly-22,W,44);
+      gl.fillStyle='rgba(255,220,150,.10)';
+      for(var d=0;d<W+60;d+=60){
+        var dx=d-(cam%60);
+        gl.fillRect(dx,ly-1,26,2);
+      }
+    }
+    // lane separators
+    gl.fillStyle='rgba(200,220,255,.16)';
+    gl.fillRect(0,LANES[0]+22,W,2);gl.fillRect(0,LANES[1]+22,W,2);
+    // street lamps
+    for(var l=0;l<10;l++){
+      var lx=l*160-(cam*.6%160);
+      gl.fillStyle='#2a3a58';gl.fillRect(lx,26,4,60);
+      var lg=gl.createRadialGradient(lx+2,86,2,lx+2,86,80);
+      lg.addColorStop(0,'rgba(255,220,140,.22)');lg.addColorStop(1,'rgba(255,220,140,0)');
+      gl.fillStyle=lg;gl.fillRect(lx-78,10,160,140);
+    }
+    // obstacles
+    for(var o=0;o<obs.length;o++){
+      var ob=obs[o],ox=ob.x-cam;
+      if(ox<-40||ox>W+40)continue;
+      var oy=LANES[ob.l];
+      gl.fillStyle='rgba(0,0,0,.35)';gl.fillRect(ox-14,oy+20,28,5);
+      gl.fillStyle='#d9483c';gl.fillRect(ox-12,oy-22,24,42);
+      gl.fillStyle='#ffb3aa';gl.fillRect(ox-12,oy-22,24,4);
+      gl.fillStyle='#fff0c9';gl.fillRect(ox-12,oy-8,24,8);
+      gl.fillStyle='#2a1a14';
+      for(var s=0;s<3;s++)gl.fillRect(ox-9+s*7,oy-8,4,8);
+    }
+    // goal
+    var gx=GOAL-cam;
+    if(gx<W+40&&gx>-40){
+      gl.fillStyle='#ffd24a';gl.fillRect(gx,30,4,H-30);gl.fillRect(gx,28,44,4);
+      gl.fillStyle='rgba(255,210,74,.14)';gl.fillRect(gx-30,30,34,H-30);
+      gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='left';
+      gl.fillText('终点',gx+6,24);
+    }
+    // player
+    var sx=92,ly2=LANES[lane];
+    if(inv>0&&Math.floor(t*20)%2===0)gl.globalAlpha=.35;
+    for(var tr=2;tr>=1;tr--){
+      gl.fillStyle='rgba(120,180,255,'+(0.1*tr)+')';
+      gl.beginPath();gl.arc(sx-tr*13,ly2-6+2,8,0,6.3);gl.fill();
+    }
+    gl.fillStyle='rgba(0,0,0,.35)';gl.beginPath();gl.ellipse(sx,ly2+20,11,3,0,0,6.3);gl.fill();
+    gl.fillStyle='#e8f0ff';rr(sx-7,ly2-24,14,24,6);gl.fill();
+    gl.fillStyle='#ffd24a';gl.fillRect(sx-8,ly2-28,16,5);
+    gl.fillStyle='#0a1120';gl.beginPath();gl.arc(sx+3,ly2-15,1.7,0,6.3);gl.fill();
+    gl.fillStyle='#7fa8e0';gl.fillRect(sx-12-Math.sin(t*16)*3,ly2-18,6,3);
+    gl.globalAlpha=1;
+    if(fl>0){gl.fillStyle='rgba(255,100,90,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent=Math.round(Math.min(px,GOAL)/10)+' / 215 m';
+    eb.textContent='护盾 '+Math.max(0,hearts);
+    ec.textContent='变道 '+switches;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(inv>0)inv-=dt;
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)move(-1);}
+    if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();if(!e.repeat)move(1);}
+  });
+  document.getElementById('bu').addEventListener('pointerdown',function(e){e.preventDefault();move(-1);});
+  document.getElementById('bd').addEventListener('pointerdown',function(e){e.preventDefault();move(1);});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;px=0;lane=1;hearts=3;inv=0;shk=0;fl=0;switches=0;hits=0;lag=0;run=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-687')<0){a.push('FRAG-687');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

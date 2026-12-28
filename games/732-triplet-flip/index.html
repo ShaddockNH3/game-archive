@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="三张成组">
+<meta name="ga:tagline" content="每回合只能翻三张牌，翻错它们会扣回去，翻的次数只有十八次。">
+<meta name="ga:category" content="classic">
+<title>三张成组 · 档案 732</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0f2f2a;color:#e8f5ef;font-family:"Gill Sans","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 15% 10%,rgba(120,220,180,.2),transparent 50%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8fbfb0;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7fae9f;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#8ff0cf}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a4cdc2}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#14403a;border:1px solid #245d53;border-radius:6px;padding:4px 11px;color:#bfe4d8}
+.pill b{color:#8ff0cf}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:11px;background:#0c2622;border:1px solid #1f5248;border-radius:14px}
+.card{aspect-ratio:0.8;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;transition:transform .12s;user-select:none}
+.card.down{background:repeating-linear-gradient(45deg,#1c4d44 0 7px,#17423a 7px 14px);border:1px solid #2a6a5c;box-shadow:inset 0 0 0 2px rgba(255,255,255,.04)}
+.card:active{transform:scale(.94)}
+.card.up{background:linear-gradient(160deg,#f2fff9,#bfeadd);color:#0f3a32;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.card.up.sel{outline:3px solid #8ff0cf;outline-offset:2px;transform:translateY(-3px)}
+.card.gone{background:transparent;border:1px dashed #1f5248;cursor:default;box-shadow:none}
+.card.gone:active{transform:none}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.cardend{width:min(100%,360px);max-height:90vh;overflow:auto;background:#14403a;border:1px solid #2a6a5c;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8fbfb0}
+.cardend h2{margin:12px 0 8px;font-size:20px;color:#8ff0cf}
+.cardend p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a4cdc2}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #2f7d6e;color:#bff5e2}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:9px;border:1px solid #2a6a5c;background:#1a4f45;color:#e8f5ef;text-decoration:none;cursor:pointer}
+.acts button{background:#8ff0cf;color:#0b2c25;border-color:#8ff0cf}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.732 / TRIPLET-FLIP</div>
+<main>
+<h1>三张成组</h1>
+<p class="tip">十二张牌背面朝上，四种牌纹各三张。每回合连续翻三张：三张同纹就收走；不相同的话，它们会在半秒后原样盖回去。你总共只有 18 次翻牌机会，收完 4 组即通关，翻牌机会用完还没收完就失败。</p>
+<div class="hud">
+  <span class="pill">已收 <b id="hSet">0</b>/4 组</span>
+  <span class="pill">剩余翻牌 <b id="hFlip">18</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="cardend">
+    <div class="cno">ARCHIVE 732 · 异常已确认</div>
+    <h2>四组都收走了，翻牌次数还多出一次</h2>
+    <p>你翻了十八次，记分纸上的划线却只到十七。多出来的那一次翻的是哪张牌，桌上没有牌能对得上。</p>
+    <span class="frag">FRAG-732 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var GLYPHS=[
+    {g:'◆',c:'#1c7a5e'},
+    {g:'●',c:'#2a6fa8'},
+    {g:'▲',c:'#a8592a'},
+    {g:'■',c:'#7a2a6a'}
+  ];
+  var GROUPS=4, PER=3, FLIPS=18;
+  var cards, sets, flips, turned, lock, ended, backTimer=0;
+  var grid=document.getElementById('grid');
+  var hSet=document.getElementById('hSet');
+  var hFlip=document.getElementById('hFlip');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function fresh(){
+    cards=[];
+    for(var k=0;k<GROUPS;k++) for(var n=0;n<PER;n++) cards.push({k:k,up:false,gone:false});
+    for(var i=cards.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=cards[i]; cards[i]=cards[j]; cards[j]=t; }
+    sets=0; flips=FLIPS; turned=[]; lock=false; ended=false;
+    clearTimeout(backTimer);
+    msg.textContent='先随便翻三张，记住它们的位置。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      if(c.gone){ h+='<div class="card gone"></div>'; continue; }
+      if(c.up){
+        var on=turned.indexOf(i)>=0;
+        h+='<div class="card up'+(on?' sel':'')+'" data-i="'+i+'" style="color:'+GLYPHS[c.k].c+'">'+GLYPHS[c.k].g+'</div>';
+      } else {
+        h+='<div class="card down" data-i="'+i+'"></div>';
+      }
+    }
+    grid.innerHTML=h;
+    hSet.textContent=sets;
+    hFlip.textContent=flips;
+  }
+  function tap(i){
+    if(ended||lock) return;
+    var c=cards[i];
+    if(c.gone||c.up) return;
+    if(flips<=0){ msg.textContent='翻牌机会用完了。'; return; }
+    c.up=true; flips--; turned.push(i);
+    msg.textContent='翻了 '+turned.length+' / 3 张。';
+    if(turned.length<PER){ paint(); return; }
+    var three=turned.slice(), allSame=true;
+    for(var t=1;t<three.length;t++) if(cards[three[t]].k!==cards[three[0]].k) allSame=false;
+    if(allSame){
+      three.forEach(function(idx){ cards[idx].gone=true; });
+      sets++; turned=[]; paint();
+      msg.textContent='三张同纹，收走一组！';
+      if(sets>=GROUPS){ finish(); return; }
+    } else {
+      lock=true; paint();
+      msg.textContent='三张不一样，它们要盖回去了。';
+      var mySet=three;
+      backTimer=setTimeout(function(){
+        if(ended) return;
+        mySet.forEach(function(idx){ cards[idx].up=false; });
+        turned=[]; lock=false;
+        paint();
+        if(flips<=0) fail();
+      }, 780);
+    }
+    if(flips<=0 && sets<GROUPS && turned.length<PER){ fail(); }
+  }
+  function fail(){
+    ended=true; clearTimeout(backTimer);
+    headline.textContent='十八次翻完，牌还没配齐';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true; clearTimeout(backTimer);
+    try{
+      var key='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-732')<0){ arr.push('FRAG-732'); localStorage.setItem(key,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.card[data-i]');
+    if(c) tap(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='四组都收走了，翻牌次数还多出一次';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

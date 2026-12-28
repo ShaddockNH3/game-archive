@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="翻台率">
+<meta name="ga:tagline" content="客人不记得菜好不好吃，只记得自己等了多久。">
+<meta name="ga:category" content="ad">
+<title>翻台率 · 档案 591</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#fff4e6;color:#432818;font-family:Georgia,"Songti SC",serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#ffd9a8;border-bottom:2px solid #c96f2e}
+.back{color:#7a3b10;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#a05a24;text-align:right;word-break:break-all}
+.wrap{width:min(100%,600px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:4px;color:#b3400f}
+.lead{font-size:13px;line-height:1.7;color:#7a4a24;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#fffaf2;border:1px solid #e6b783;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#b3400f;font-size:16px}
+.hud .late b{color:#c81e1e}
+.queue{background:#fffaf2;border:1px dashed #d79b5e;border-radius:8px;padding:8px;min-height:74px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.qempty{font-size:12px;color:#b78a5c;padding:14px 4px}
+.party{width:86px;border:2px solid #d79b5e;border-radius:6px;padding:5px 6px;background:#fff;cursor:pointer;user-select:none}
+.party.sel{border-color:#b3400f;background:#ffe9d1;box-shadow:0 0 0 2px rgba(179,64,15,.25)}
+.party .sz{font-size:13px;font-weight:700;color:#6b3410}
+.party .pbar{height:5px;background:#f0d5b6;border-radius:3px;margin-top:5px;overflow:hidden}
+.party .pbar i{display:block;height:100%;background:#3d9a4c}
+.party.hot .pbar i{background:#d8362a}
+.tables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tb{border:2px solid #d79b5e;border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;background:#fffaf2;min-height:86px;user-select:none}
+.tb .ico{font-size:26px;line-height:1.1;display:block}
+.tb .lb{font-size:11px;color:#8a5a2c;display:block;margin-top:2px}
+.tb.eat{background:#e7f5e3;border-color:#4d9a52}
+.tb.dirty{background:#f6e2e2;border-color:#c24343}
+.tb.dirty .ico:after{content:"✕"}
+.tb .mini{height:4px;background:#d9c2a5;border-radius:2px;margin-top:5px;overflow:hidden}
+.tb .mini i{display:block;height:100%;background:#4d9a52}
+.msg{min-height:22px;font-size:13px;color:#a05a24;text-align:center}
+.restart{display:none;width:100%;margin-top:8px;padding:12px;font-size:15px;font-family:inherit;background:#b3400f;color:#fff5e8;border:none;border-radius:6px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffaf2;color:#3a2415;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #b3400f}
+.cno{font-size:10px;letter-spacing:2px;color:#b3400f;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#6b4a33;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #b3400f;color:#b3400f;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#3a2415;color:#fffaf2}
+.acts button{background:transparent;border:1px solid #3a2415;color:#3a2415}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.591 / TABLE-TURNOVER</span>
+</header>
+<main class="wrap">
+  <h1>翻台率</h1>
+  <p class="lead">点等位客人，再点一张够大的空桌请其入座；客人吃完点桌子收台。60 秒内招待满 14 桌，流失不能超过 3 桌。</p>
+  <div class="hud">
+    <span>招待 <b id="served">0</b>/14</span>
+    <span class="late">流失 <b id="out">0</b>/3</span>
+    <span>剩余 <b id="time">60</b> 秒</span>
+  </div>
+  <div id="queue" class="queue"></div>
+  <div id="tables" class="tables"></div>
+  <div id="msg" class="msg"></div>
+  <button id="restart" class="restart" type="button">重新开店</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 591 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-591 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TOTAL=60,GOAL=14,MAXOUT=3;
+  var tables=[{s:2,st:'free',until:0},{s:2,st:'free',until:0},{s:4,st:'free',until:0},{s:4,st:'free',until:0},{s:6,st:'free',until:0},{s:6,st:'free',until:0}];
+  var st={now:0,served:0,out:0,sel:-1,parties:[],pid:0,next:1.2,over:false};
+  function $(id){return document.getElementById(id);}
+  function fmt(n){return n.toFixed(1);}
+  function spawn(){
+    var sizes=[2,2,4,4,6];
+    var size=sizes[Math.floor(Math.random()*sizes.length)];
+    var pat=7+Math.random()*2.5;
+    st.parties.push({id:st.pid++,size:size,left:pat,pat:pat});
+    st.next=st.now+1.4+Math.random()*0.9;
+  }
+  function draw(){
+    var h='',i;
+    for(i=0;i<st.parties.length;i++){
+      var p=st.parties[i],r=Math.max(0,p.left/p.pat);
+      h+='<div class="party'+(st.sel===p.id?' sel':'')+(r<0.35?' hot':'')+'" data-p="'+p.id+'"><div class="sz">'+p.size+' 位</div><div class="pbar"><i style="width:'+(r*100).toFixed(0)+'%"></i></div></div>';
+    }
+    $('queue').innerHTML=h||'<div class="qempty">暂无等位客人。</div>';
+    var t='';
+    for(i=0;i<tables.length;i++){
+      var tb=tables[i];
+      if(tb.st==='free') t+='<div class="tb" data-t="'+i+'"><span class="ico">🪑</span><span class="lb">'+tb.s+' 人桌 · 空</span></div>';
+      else if(tb.st==='eat'){ var r2=Math.max(0,(tb.until-st.now)/4.2); t+='<div class="tb eat" data-t="'+i+'"><span class="ico">🍜</span><span class="lb">'+tb.s+' 人桌 · 用餐</span><div class="mini"><i style="width:'+(r2*100).toFixed(0)+'%"></i></div></div>'; }
+      else t+='<div class="tb dirty" data-t="'+i+'"><span class="ico">🍽</span><span class="lb">'+tb.s+' 人桌 · 待收</span></div>';
+    }
+    $('tables').innerHTML=t;
+    $('served').textContent=st.served;
+    $('out').textContent=st.out;
+    $('time').textContent=Math.max(0,Math.ceil(TOTAL-st.now));
+  }
+  function lose(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-591')<0){ a.push('FRAG-591'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('queue').addEventListener('click',function(e){
+    var el=e.target.closest('.party'); if(!el||st.over)return;
+    var id=+el.getAttribute('data-p');
+    st.sel=(st.sel===id)?-1:id;
+    draw();
+  });
+  $('tables').addEventListener('click',function(e){
+    var el=e.target.closest('.tb'); if(!el||st.over)return;
+    var i=+el.getAttribute('data-t'),tb=tables[i];
+    if(tb.st==='dirty'){ tb.st='free'; $('msg').textContent='收好了 '+tb.s+' 人桌。'; draw(); return; }
+    if(tb.st==='eat'){ $('msg').textContent='这桌还在吃。'; return; }
+    if(st.sel<0){ $('msg').textContent='先点一位等位的客人，再点桌子。'; return; }
+    var idx=-1;
+    for(var k=0;k<st.parties.length;k++) if(st.parties[k].id===st.sel) idx=k;
+    if(idx<0){ st.sel=-1; draw(); return; }
+    var p=st.parties[idx];
+    if(p.size>tb.s){ $('msg').textContent=p.size+' 位坐不下 '+tb.s+' 人桌。'; return; }
+    st.parties.splice(idx,1);
+    st.sel=-1;
+    tb.st='eat'; tb.until=st.now+4.2;
+    st.served++;
+    $('msg').textContent=p.size+' 位入座 '+tb.s+' 人桌。';
+    draw();
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  setInterval(function(){
+    if(st.over)return;
+    var dt=0.1;
+    st.now+=dt;
+    if(st.now>=st.next&&st.parties.length<6) spawn();
+    for(var i=st.parties.length-1;i>=0;i--){
+      st.parties[i].left-=dt;
+      if(st.parties[i].left<=0){
+        if(st.sel===st.parties[i].id) st.sel=-1;
+        st.parties.splice(i,1);
+        st.out++;
+        $('msg').textContent='等太久，客人走了。';
+        if(st.out>MAXOUT){ draw(); lose('流失超过 3 桌，店长请你下班。'); return; }
+      }
+    }
+    for(var k=0;k<tables.length;k++){
+      if(tables[k].st==='eat'&&st.now>=tables[k].until){ tables[k].st='dirty'; }
+    }
+    if(st.now>=TOTAL){
+      if(st.served>=GOAL) finish('60 秒招待 '+st.served+' 桌','最后一桌客人走后，椅面还是温的。你数了数，多出一套餐具。');
+      else { draw(); lose('时间到，只招待了 '+st.served+' 桌，没到 14 桌。'); return; }
+    }
+    draw();
+  },100);
+  spawn();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="按序清点">
+<meta name="ga:tagline" content="每数过四个数，剩下的数字会自己换一次座位。">
+<meta name="ga:category" content="mystery">
+<title>按序清点 · 档案 714</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#e9e6dc;color:#1b1b1b;font-family:"Courier New",Courier,monospace;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#5d5a50;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6a675d;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:2px}
+.rule{border-top:2px solid #1b1b1b;border-bottom:1px solid #1b1b1b;padding:8px 0;margin:0 0 14px;font-size:12px;line-height:1.75;color:#4a473f;font-family:system-ui,sans-serif}
+.hud{display:flex;gap:0;margin-bottom:14px;border:1px solid #1b1b1b;font-size:12px}
+.cellh{flex:1;padding:6px 8px;border-right:1px solid #1b1b1b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cellh:last-child{border-right:0}
+.cellh b{font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#dedacd;border:1px solid #b9b4a4}
+.tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:#f7f5ec;border:1px solid #c7c2b2;border-radius:2px;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.14);-webkit-tap-highlight-color:transparent;user-select:none}
+.tile:active{transform:translate(2px,2px);box-shadow:none}
+.tile.cleared{background:repeating-linear-gradient(45deg,#e4e0d3 0 6px,#d6d2c4 6px 12px);color:#9a968a;box-shadow:none;border-style:dashed;font-size:14px;cursor:default}
+.tile.shift{animation:flip .3s}
+.tile.wrong{animation:no .25s}
+@keyframes flip{50%{transform:rotateY(90deg)}}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#7a3b1e;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#f7f5ec;border:1px solid #1b1b1b;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#6a675d}
+.card h2{margin:12px 0 8px;font-size:19px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#4a473f}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #8c8878;color:#5d5a50}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border:1px solid #1b1b1b;background:#e9e6dc;color:#1b1b1b;text-decoration:none;cursor:pointer;font-family:system-ui,sans-serif}
+.acts button{background:#1b1b1b;color:#f7f5ec}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.714 / ORDER-CIPHER</div>
+<main>
+<h1>按序清点</h1>
+<p class="rule">从 1 开始，按 1、2、3……16 的顺序依次点格子。每数完 4 个数，剩下的数字会悄悄互换一次座位，重新看清楚再点。连续点错 3 次作废，点对一次就清零重来。</p>
+<div class="hud">
+  <div class="cellh">下一个 <b id="hNext">1</b></div>
+  <div class="cellh">失误 <b id="hErr">0</b>/3</div>
+  <div class="cellh">剩余 <b id="hLeft">16</b> 格</div>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 714 · 异常已确认</div>
+    <h2>你数到了十六，格子里还坐着一个 17</h2>
+    <p>每四个数它们就换一次座位。最后剩下的那一格里明明写着 17，可你数过的 1 到 16 一个不少。它像是把自己算成了清点员。</p>
+    <span class="frag">FRAG-714 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=4, TOTAL=16, MAXERR=3;
+  var board, next, err, cleared, done, lock;
+  var grid=document.getElementById('grid');
+  var hNext=document.getElementById('hNext');
+  var hErr=document.getElementById('hErr');
+  var hLeft=document.getElementById('hLeft');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rint(n){ return Math.floor(Math.random()*n); }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=rint(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  }
+  function begin(){
+    board=[];
+    for(var i=1;i<=TOTAL;i++) board.push(i);
+    shuffle(board);
+    next=1; err=0; cleared=0; done=false; lock=false;
+    msg.textContent='从 1 开始，一个个数过去。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<TOTAL;i++){
+      var v=board[i];
+      if(v===0) h+='<div class="tile cleared">✓</div>';
+      else h+='<div class="tile" data-i="'+i+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hNext.textContent=done?'—':next;
+    hErr.textContent=err;
+    hLeft.textContent=TOTAL-cleared;
+  }
+  function smuggles(){
+    var open=[];
+    for(var i=0;i<TOTAL;i++) if(board[i]>0) open.push(i);
+    if(open.length<2) return;
+    var a=open[rint(open.length)], b=open[rint(open.length)];
+    while(b===a) b=open[rint(open.length)];
+    var t=board[a]; board[a]=board[b]; board[b]=t;
+  }
+  function pick(i){
+    if(done||lock) return;
+    var v=board[i];
+    if(v===0){ msg.textContent='这一格已经清点过了。'; return; }
+    if(v===next){
+      board[i]=0; cleared++; next++; err=0;
+      if(next>TOTAL){ done=true; paint(); finish(); return; }
+      if((next-1)%4===0){ smuggles(); msg.textContent='数完 '+ (next-1) +' —— 剩下的数字换过座位了。'; }
+      else msg.textContent='对，接着数 '+(next)+'。';
+      paint();
+    } else {
+      err++;
+      msg.textContent='点错了，那是 '+v+'，现在要找 '+next+'。';
+      paint();
+      var el=grid.querySelector('[data-i="'+i+'"]');
+      if(el){ el.classList.add('wrong'); setTimeout(function(){ el.classList.remove('wrong'); }, 260); }
+      if(err>=MAXERR) bust();
+    }
+    hErr.textContent=err;
+  }
+  function bust(){
+    done=true;
+    headline.textContent='三次点错，数字不再等你';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    done=true;
+    try{
+      var key='gameArchiveFrag';
+      var arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-714')===-1){ arr.push('FRAG-714'); localStorage.setItem(key,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) pick(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='你数到了十六，格子里还坐着一个 17';
+    begin();
+  });
+  begin();
+})();
+</script>
+</body>
+</html>

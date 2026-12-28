@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="抽积木：别碰承重那块">
+<meta name="ga:tagline" content="规则说抽九块，可塔身上凸出来的积木，每一层都多了一块。">
+<meta name="ga:category" content="classic">
+<title>抽积木：别碰承重那块 · 档案 896</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f0dcb8;background-image:repeating-linear-gradient(45deg,rgba(150,100,50,.06) 0 12px,transparent 12px 24px);color:#3c2a14;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#5a3d1c;text-decoration:none;background:#fbf1dd;border:1px solid #c9a26a;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#8a6a3e;font-family:ui-monospace,monospace;background:#fbf1dd;border:1px solid #c9a26a;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:20px;margin:0 0 6px;text-align:center;letter-spacing:.04em}
+.desc{font-size:12.5px;line-height:1.7;color:#6b4f2c;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin:0 4px 6px;font-family:ui-monospace,monospace;color:#6b4f2c}
+.hud b{color:#8a3a1c}
+.stab{height:10px;background:#dcc39a;border-radius:5px;overflow:hidden;margin:0 4px 8px}
+.stab i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b33a2a,#e0a02c,#4f9a5a);transition:width .25s}
+.frame{background:#fbf1dd;border:1px solid #c9a26a;border-radius:8px;padding:4px;box-shadow:0 6px 0 #c9a26a}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;cursor:pointer}
+.row{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:4px;border:1px solid #8a5a22;background:#8a5a22;color:#fbf1dd;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#a33a1c;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf1dd;color:#3c2a14;border:1px solid #c9a26a;border-radius:8px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#a33a1c;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b4f2c;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#8a5a22;color:#fbf1dd;padding:4px 9px;border-radius:4px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#3c2a14;border:1px solid #c9a26a;border-radius:4px;padding:8px 12px}
+.acts button{background:#a33a1c;border-color:#a33a1c}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.896 / jenga-pull</span>
+<main>
+<h1>抽积木：别碰承重那块</h1>
+<p class="desc">点塔上那些凸出来、颜色浅一点的积木，把它抽走。抽一块稳固值掉 8；点到齐平、颜色深的承重积木会掉 40，塔还会晃。稳固值归零前抽满 9 块过关。</p>
+<div class="hud"><span>已抽 <b id="ct">0</b> / 9</span><span>稳固值 <b id="sv">100</b></span></div>
+<div class="stab"><i id="bar"></i></div>
+<div class="frame"><canvas id="cv" width="340" height="404"></canvas></div>
+<div class="row"><button id="re">重新搭塔</button></div>
+<div class="msg" id="msg">找凸出来的浅色积木。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 896 · 异常已确认</div>
+<h2>抽走九块，塔顶却高了一截</h2>
+<p>十二层还是十二层，你把抽出来的积木数了三遍——九块。它们现在整整齐齐码在桌角，每块朝上的一面，都印着同一个指印。</p>
+<span class="frag">FRAG-896 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=404;
+var ctEl=document.getElementById('ct'),svEl=document.getElementById('sv'),barEl=document.getElementById('bar'),msgEl=document.getElementById('msg');
+var LAYERS=12,LH=23,BW=46,GAP=4,CX=170,Y0=386,NEED=9;
+var layers=[],pulled,stab,state,shake,fly,last;
+function reset(){
+  layers=[];
+  for(var i=0;i<LAYERS;i++){
+    var loose=Math.random()<0.5?0:2,dir=Math.random()<0.5?-1:1;
+    layers.push({loose:loose,dir:dir,gone:{},shift:0});
+  }
+  pulled=0;stab=100;state='play';shake=0;fly=[];msgEl.textContent='找凸出来的浅色积木。';upd();
+}
+function upd(){ctEl.textContent=pulled;svEl.textContent=Math.max(0,Math.round(stab));barEl.style.width=Math.max(0,stab)+'%';}
+function blockX(i,col){var l=layers[i];var x=CX+(col-1)*(BW+GAP);if(col===l.loose)x+=l.dir*11;return x;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function blockAt(p){
+  for(var i=LAYERS-1;i>=0;i--){
+    var top=Y0-(i+1)*LH,bot=Y0-i*LH;
+    if(p.y>=top&&p.y<=bot){
+      var x=blockX(i,0)-BW/2,off=(p.x-(x))/BW;
+      var col=Math.floor(p.x-(blockX(i,0)-BW/2-0))<0?-1:Math.round((p.x-(blockX(i,0)))/(BW+GAP));
+      col=Math.max(0,Math.min(2,col));
+      for(var c=0;c<3;c++){
+        var cx=blockX(i,c);
+        if(p.x>=cx-BW/2&&p.x<=cx+BW/2)return {i:i,c:c};
+      }
+      return null;
+    }
+  }
+  return null;
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='play')return;
+  var p=ptr(e),b=blockAt(p);
+  if(!b)return;
+  var l=layers[b.i];
+  if(l.gone[b.c])return;
+  if(b.c===l.loose){
+    l.gone[b.c]=true;pulled++;stab-=8;l.shift=l.dir*4;
+    fly.push({x:blockX(b.i,b.c)+(l.dir*10),y:Y0-b.i*LH-LH/2,vx:l.dir*110,vy:-90,a:1,c:b.c,i:b.i});
+    msgEl.textContent='抽出来一块。';
+    try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='triangle';o.frequency.value=300+Math.random()*140;gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.13);o.stop(window._ac.currentTime+.15);}catch(err){}
+    if(pulled>=NEED){state='won';msgEl.textContent='抽满 9 块，塔还立着！';finish();}
+  }else{
+    stab-=40;shake=12;msgEl.textContent='这块是承重的！塔猛地晃了一下。';
+    if(stab<=0){stab=0;state='fall';msgEl.textContent='抽错承重块，塔塌了。点「重新搭塔」再来。';}
+  }
+  upd();
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-896')<0)a.push('FRAG-896');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+var WOOD_L=['#e7c68f','#d9b478','#cfa968'];
+var WOOD_D=['#b9874a','#a9783e','#9c6c36'];
+function wood(x,y,w,h,light,shade){
+  var gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,light);gr.addColorStop(1,shade);
+  g.fillStyle=gr;g.fillRect(x,y,w,h);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y,w,2);
+  g.strokeStyle='#6e4a22';g.lineWidth=1.2;g.strokeRect(x,y,w,h);
+  g.strokeStyle='rgba(110,74,34,.25)';g.beginPath();g.moveTo(x+5,y+h*0.35);g.lineTo(x+w-6,y+h*0.32);g.stroke();
+}
+function loop(now){
+  var dt=Math.min(.04,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(shake>0)shake=Math.max(0,shake-dt*30);
+  for(var i=fly.length-1;i>=0;i--){var f=fly[i];f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a-=dt*1.1;if(f.y>H-40||f.a<=0)fly.splice(i,1);}
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fdf6e8');bg.addColorStop(1,'#e9d5b0');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // table
+  g.fillStyle='#b98a54';g.fillRect(0,Y0+2,W,H-Y0-2);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,Y0+2,W,2);
+  var sh=shake>0?Math.sin(now/14)*shake*0.6:0;
+  // tower
+  var lean=0;
+  for(var l=0;l<LAYERS;l++){
+    var L=layers[l];var by=Y0-l*LH;
+    lean+=(L.dir*L.shift)*0.0;
+    var sway=state==='fall'?Math.min(1,(now-loop.fallT)/900):0;
+    if(state==='fall'){
+      g.save();g.translate(CX+sh,Y0);g.rotate((sway*0.5)*(l%2?1:-1)*(0.6+l/20));g.translate(-CX,-Y0);
+    }
+    for(var c=0;c<3;c++){
+      if(L.gone[c])continue;
+      var isLoose=c===L.loose;
+      var bx=blockX(l,c)-BW/2+sh;
+      // ends layers alternate boss direction for a hint
+      wood(bx,by-LH,BW,LH-1,isLoose?WOOD_L[c]:WOOD_D[c],isLoose?'#c99f5e':'#8f6230');
+      if(isLoose){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(bx+BW/2+L.dir*11,by-LH/2,2.2,0,6.3);g.fill();}
+    }
+    if(state==='fall')g.restore();
+  }
+  if(state==='fall'&&now-loop.fallT>1200){state='lose';msgEl.textContent='塔塌了。点「重新搭塔」再来。';}
+  // flying blocks
+  for(var k=0;k<fly.length;k++){var fb=fly[k];g.save();g.globalAlpha=Math.max(0,fb.a);g.translate(fb.x,fb.y);g.rotate((1-fb.a)*2.5*fb.vx/100);wood(-BW/2,-LH/2+4,BW,LH-2,WOOD_L[fb.c],'#c99f5e');g.restore();}
+  // pulled count mark on table
+  g.fillStyle='#6b4f2c';g.font='11px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('抽出的积木：'+pulled+' / '+NEED,12,H-10);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

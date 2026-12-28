@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜像双子 · 档案 492</title>
+<meta name="ga:title" content="镜像双子">
+<meta name="ga:tagline" content="你往左，镜子里的人就往右；你们得在同一刻各自踩到自己的出口">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#101420;color:#e7ecfb;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8796bd;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#495678;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.04em}
+h1 .a{color:#6fb7ff}
+h1 .b{color:#ff8fb8}
+.sub{font-size:13px;color:#9aa8cf;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#9fb6ff;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,350px);margin:0 auto;background:#1a2138;padding:5px;border-radius:12px}
+.c{aspect-ratio:1;border-radius:6px;background:#28324f;display:flex;align-items:center;justify-content:center;font:700 11px/1 ui-monospace,Menlo,monospace;color:#0f1526;min-width:0}
+.c.wall{background:#0e1322}
+.c.exa{box-shadow:inset 0 0 0 2px #6fb7ff;color:#6fb7ff}
+.c.exb{box-shadow:inset 0 0 0 2px #ff8fb8;color:#ff8fb8}
+.c.ta{background:#6fb7ff}
+.c.tb{background:#ff8fb8}
+.c.ab{background:linear-gradient(90deg,#6fb7ff 50%,#ff8fb8 50%)}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:10px;border:1px solid #3a4a76;background:#1a2138;color:#e7ecfb;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8d9cc4}
+.overlay{position:fixed;inset:0;background:rgba(5,7,13,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161d33;border:1px solid #2f3c60;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#9fb6ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a8b5d8}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8df0c0;border:1px solid #2f6a55;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#232d4e;color:#e7ecfb}
+.acts button{background:#9fb6ff;color:#0f1526;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.492 / mirror-twins</span>
+<h1><span class="a">镜像</span><span class="b">双子</span></h1>
+<p class="sub">蓝色的人从左上角出发，要去右下角的蓝色出口；粉色的人从右上角出发，要去左下角的粉色出口。方向键或按钮同一次操作会让两人一起动：蓝人按你选的方向走，粉人则左右相反。撞墙的人原地不动。38 步内让两人同时站到各自出口。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 492 · 异常已确认</div>
+    <h2>镜子里的人先一步站上了出口</h2>
+    <p>你抬手想擦镜子上的雾，发现雾是从里面结出来的。她也在擦，擦的是同一块地方。</p>
+    <span class="frag">FRAG-492 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,LIMIT=38,KEY='gameArchiveFrag',FRAG='FRAG-492';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var wall=[],ra=0,ca=0,rb=0,cb=N-1,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function cellOk(r,c){return r>=0&&c>=0&&r<N&&c<N&&!wall[r][c];}
+  // 联立 BFS：状态 = 蓝人格*49 + 粉人格
+  function solve(){
+    var dist=[],i;for(i=0;i<N*N*N*N;i++)dist.push(-1);
+    var start=0*N*N+(N-1);dist[start]=0;
+    var q=[start],head=0;
+    while(head<q.length){
+      var s=q[head++],pa=Math.floor(s/(N*N)),pb=s%(N*N);
+      if(pa===N*N-1&&pb===(N-1)*N)return dist[s];
+      var ar=Math.floor(pa/N),ac=pa%N,br=Math.floor(pb/N),bc=pb%N;
+      for(var d=0;d<4;d++){
+        var nar=ar+DR[d],nac=ac+DC[d],npa=cellOk(nar,nac)?nar*N+nac:pa;
+        var nbr=br+DR[d],nbc=bc-DC[d],npb=cellOk(nbr,nbc)?nbr*N+nbc:pb;
+        var ns=npa*N*N+npb;
+        if(dist[ns]<0){dist[ns]=dist[s]+1;q.push(ns);}
+      }
+    }
+    return -1;
+  }
+  function build(){
+    for(var t=0;t<4000;t++){
+      wall=[];
+      for(var r=0;r<N;r++){wall.push([]);for(var c=0;c<N;c++)wall[r].push(0);}
+      var placed=0;
+      while(placed<11){
+        var r=rnd(N),c=rnd(N);
+        if((r===0&&c===0)||(r===0&&c===N-1)||(r===N-1&&c===0)||(r===N-1&&c===N-1))continue;
+        if(wall[r][c])continue;
+        wall[r][c]=1;placed++;
+      }
+      var d=solve();
+      if(d>=14&&d<=LIMIT-4){ra=0;ca=0;rb=0;cb=N-1;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',txt='';
+      if(wall[r][c])cls+=' wall';
+      else{
+        if(r===N-1&&c===N-1)cls+=' exa';
+        if(r===N-1&&c===0)cls+=' exb';
+      }
+      var hasA=(r===ra&&c===ca),hasB=(r===rb&&c===cb);
+      if(hasA&&hasB){cls+=' ab';txt='双';}
+      else if(hasA){cls+=' ta';txt='蓝';}
+      else if(hasB){cls+=' tb';txt='粉';}
+      else if(r===N-1&&c===N-1)txt='蓝';
+      else if(r===N-1&&c===0)txt='粉';
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　蓝 ('+(ca+1)+','+(ra+1)+')　粉 ('+(cb+1)+','+(rb+1)+')';
+  }
+  function step(d){
+    if(ended)return;
+    var nar=ra+DR[d],nac=ca+DC[d];
+    if(cellOk(nar,nac)){ra=nar;ca=nac;}
+    var nbr=rb+DR[d],nbc=cb-DC[d];
+    if(cellOk(nbr,nbc)){rb=nbr;cb=nbc;}
+    mv++;
+    if(ra===N-1&&ca===N-1&&rb===N-1&&cb===0){ended=true;paint();say('两个人同时站上了出口。');finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，两个人还在镜子里互相望着。点「再来一次」重来。');return;}
+    say('蓝人朝'+['上','右','下','左'][d]+'，粉人朝相反的方向。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('有时候要故意让一个人撞墙，另一个才能走到位。');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="翻倍引爆">
+<meta name="ga:tagline" content="点一下数字翻一倍；翻完正好和隔壁一样大，两块就同时炸掉。">
+<meta name="ga:category" content="ad">
+<title>翻倍引爆 · 档案 756</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0f1024;color:#e8e9ff;font-family:"Arial Black","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 100%,rgba(120,110,255,.28),transparent 60%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8d90c9;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7d80b9;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif;font-weight:400}
+main{width:min(100%,380px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#ffd166;font-family:inherit}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a6a9d8;font-family:system-ui,sans-serif;font-weight:400}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif;font-weight:400}
+.chip{background:#1b1d3e;border:1px solid #33366a;border-radius:20px;padding:4px 12px;color:#c3c6ee}
+.chip b{color:#ffd166}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:11px;background:#181a38;border:1px solid #2e3160;border-radius:16px}
+.tile{aspect-ratio:1;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3);transition:transform .1s;color:#12142c}
+.tile:active{transform:scale(.91)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #2e3160}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd166;font-family:system-ui,sans-serif;font-weight:400}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1b1d3e;border:1px solid #3a3d78;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8d90c9;font-family:system-ui,sans-serif;font-weight:400}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a6a9d8;font-family:system-ui,sans-serif;font-weight:400}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #4c50a0;color:#ffe4a3;font-family:system-ui,sans-serif;font-weight:400}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-weight:400}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #3a3d78;background:#252863;color:#e8e9ff;text-decoration:none;cursor:pointer}
+.acts button{background:#ffd166;color:#2a1e03;border-color:#ffd166}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.756 / COMBO-DOUBLE</div>
+<main>
+<h1>翻倍引爆</h1>
+<p class="tip">盘上是 1、2、4。点一格，它的数字翻一倍（1→2→4→8）。翻完之后，如果它和上下左右某个邻居数字相同，这一格连同所有相同的邻居立刻炸掉。已经到 8 的格子再点会重置回 1（不炸）。10 次点击内炸掉 12 格即通关。</p>
+<div class="hud">
+  <span class="chip">已炸 <b id="hClear">0</b>/12 格</span>
+  <span class="chip">剩余点击 <b id="hTap">10</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 756 · 异常已确认</div>
+    <h2>炸掉十二格，剩下四格刚好又排成了 1、2、4、8</h2>
+    <p>你记得自己把 8 重置过。可它还好端端蹲在角落里，像在等下一次翻倍，翻到它自己都不敢想的数。</p>
+    <span class="frag">FRAG-756 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE={1:'#dbe9ff',2:'#8fb8ff',4:'#c9a3ff',8:'#ffb3c6'};
+  var N=4, GOAL=12, TAPS=10, BASE=[1,2,4];
+  var board, cleared, taps, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hTap=document.getElementById('hTap');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(BASE[irand(3)]);
+    cleared=0; taps=TAPS; ended=false;
+    msg.textContent='找一个翻倍后能撞上邻居的格子。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TONE[v]+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hTap.textContent=taps;
+  }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function click(i){
+    if(ended||taps<=0||board[i]<=0) return;
+    var v=board[i];
+    if(v>=8){
+      board[i]=1; taps--;
+      msg.textContent='8 再翻就过载了，重置成 1。';
+      paint();
+      if(taps<=0) fail();
+      return;
+    }
+    var nv=v*2;
+    board[i]=nv;
+    var blast=[i];
+    near(i).forEach(function(j){ if(board[j]===nv) blast.push(j); });
+    taps--;
+    if(blast.length>1){
+      blast.forEach(function(j){ board[j]=0; });
+      cleared+=blast.length;
+      msg.textContent=v+' 翻成 '+nv+'，撞上 '+blast.length+' 个同数，一起炸掉！';
+    } else {
+      msg.textContent=v+' 翻成 '+nv+'，旁边没有同数，只是虚惊一场。';
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(taps<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='点击用完，炸掉的还不够数';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-756')===-1){ arr.push('FRAG-756'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) click(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='炸掉十二格，剩下四格刚好又排成了 1、2、4、8';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

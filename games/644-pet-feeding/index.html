@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="喂食表">
+<meta name="ga:tagline" content="猫隔两顿，狗连三顿，兔子只吃一顿——六个钟点，一格都不能空着。">
+<meta name="ga:category" content="mystery">
+<title>喂食表 · 档案 644</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#fdf6e4;color:#3c2e16;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#f2e2c0;border-bottom:2px solid #bd9a5e}
+.back{color:#6a4a14;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#94774a;text-align:right;word-break:break-all}
+.wrap{width:min(100%,520px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:6px;color:#7a5214}
+.lead{font-size:13px;line-height:1.8;color:#7a643c;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#fffbf0;border:1px solid #d9c091;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#a3541c;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sl{background:#fffbf0;border:2px solid #d9c091;border-radius:12px;padding:10px 4px 8px;text-align:center;cursor:pointer;user-select:none;min-height:96px}
+.sl .tm{display:block;font-size:11px;color:#94774a;font-family:ui-monospace,Menlo,monospace;margin-bottom:4px}
+.sl .pet{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.sl .pet .em{font-size:28px}
+.sl .pet .nm{font-size:13px;font-weight:700;margin-top:2px}
+.sl .pet.none .em{font-size:20px;color:#c9b48e}
+.sl.cat{background:#fff1dc;border-color:#d99a4a}
+.sl.dog{background:#e9f1dc;border-color:#7fa04a}
+.sl.rab{background:#f5e6f1;border-color:#b47aa0}
+.rules{background:#fffbf0;border:1px solid #d9c091;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.rl{font-size:13px;line-height:1.9;color:#7a643c}
+.rl b{color:#a3541c}
+.rl.ok{color:#2f7d3f;font-weight:700}
+.rl.ok b{color:#2f7d3f}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#7a5214;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffbf0;color:#33260f;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #a3541c}
+.cno{font-size:10px;letter-spacing:2px;color:#a3541c;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#7a643c;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #a3541c;color:#a3541c;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#33260f;color:#fffbf0}
+.acts button{background:transparent;border:1px solid #33260f;color:#33260f}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.644 / PET-FEEDING</span>
+</header>
+<main class="wrap">
+  <h1>喂食表</h1>
+  <p class="lead">一天六个钟点（8、10、12、14、16、18 点），每格正好喂一只。点格子循环切换：空 → 猫 → 狗 → 兔。让三条喂养规矩同时成立，表就排好了。</p>
+  <div class="hud">
+    <span>已排 <b id="filled">0</b>/6 格</span>
+    <span>符合 <b id="okc">0</b>/3 条</span>
+  </div>
+  <div id="slots" class="slots"></div>
+  <div id="rules" class="rules"></div>
+  <div id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 644 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-644 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TIMES=['8:00','10:00','12:00','14:00','16:00','18:00'];
+  var PETS=[
+    {k:'cat',n:'猫',em:'🐱'},
+    {k:'dog',n:'狗',em:'🐶'},
+    {k:'rab',n:'兔',em:'🐰'}
+  ];
+  var st={cells:[-1,-1,-1,-1,-1,-1],over:false};
+  function $(id){return document.getElementById(id);}
+  function idxOf(k){var a=[];for(var i=0;i<6;i++)if(st.cells[i]>=0&&PETS[st.cells[i]].k===k)a.push(i);return a;}
+  function check(){
+    var cat=idxOf('cat'),dog=idxOf('dog'),rab=idxOf('rab');
+    var r1=(cat.length===2&&Math.abs(cat[0]-cat[1])>=2);
+    var r2=(dog.length===3&&dog[1]===dog[0]+1&&dog[2]===dog[1]+1);
+    var r3=(rab.length===1);
+    return [{ok:r1,t:'猫：喂 2 次，两次之间至少隔一个钟点（相差 2 格以上）'},{ok:r2,t:'狗：喂 3 次，且三个钟点必须连着'},{ok:r3,t:'兔：喂 1 次'}];
+  }
+  function draw(){
+    var h='';
+    for(var i=0;i<6;i++){
+      var c=st.cells[i];
+      if(c<0)h+='<div class="sl" data-i="'+i+'"><span class="tm">'+TIMES[i]+'</span><span class="pet none"><span class="em">＋</span><span class="nm">空格</span></span></div>';
+      else { var p=PETS[c]; h+='<div class="sl '+(p.k)+'" data-i="'+i+'"><span class="tm">'+TIMES[i]+'</span><span class="pet"><span class="em">'+p.em+'</span><span class="nm">'+p.n+'</span></span></div>'; }
+    }
+    $('slots').innerHTML=h;
+    var rs=check(),rh='',ok=0;
+    for(i=0;i<rs.length;i++){
+      if(rs[i].ok)ok++;
+      rh+='<div class="rl'+(rs[i].ok?' ok':'')+'">'+(rs[i].ok?'✓ ':'○ ')+rs[i].t+'</div>';
+    }
+    $('rules').innerHTML=rh;
+    var f=0;for(i=0;i<6;i++)if(st.cells[i]>=0)f++;
+    $('filled').textContent=f;
+    $('okc').textContent=ok;
+    return ok;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-644')<0){ a.push('FRAG-644'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('slots').addEventListener('click',function(e){
+    var el=e.target.closest('.sl'); if(!el||st.over)return;
+    var i=+el.getAttribute('data-i');
+    st.cells[i]=(st.cells[i]+1)%4-0;
+    if(st.cells[i]===3)st.cells[i]=-1;
+    var ok=draw();
+    if(ok===3){
+      var all=true;for(var k=0;k<6;k++)if(st.cells[k]<0)all=false;
+      if(all){
+        st.over=true;draw();
+        finish('六格排满，三条规矩全对。','表贴在冰箱上。半夜你起来喝水，发现 14 点那格被人用铅笔改成了「兔」——墨迹是新的，屋里只有你一个人住。');
+        return;
+      }
+    }
+    $('msg').textContent='已排 '+($('filled').textContent)+' 格，还要照顾到每一条。';
+  });
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+  $('msg').textContent='提示：狗连着三顿，兔子只吃一顿，猫两顿要隔开。';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="吹纸片：停进绿框">
+<meta name="ga:tagline" content="纸片停进绿框以后，你才发现框是用粉笔画的，而粉笔灰正往你这边飘。">
+<meta name="ga:category" content="classic">
+<title>吹纸片：停进绿框 · 档案 920</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#eaf2e0;background-image:linear-gradient(90deg,rgba(120,150,100,.08) 1px,transparent 1px);background-size:28px 100%;color:#22381c;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#2f6b2a;text-decoration:none;background:#f6fbf0;border:2px solid #9cc48e;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#5d8454;font-family:ui-monospace,monospace;background:#f6fbf0;border:2px solid #9cc48e;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#3f5f37;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f6fbf0;border:2px solid #9cc48e;border-radius:14px;padding:2px 10px}
+.desk{background:#f6fbf0;border:3px solid #2f6b2a;border-radius:14px;padding:4px;box-shadow:0 6px 0 #9cc48e}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:10px 26px;border-radius:22px;border:2px solid #2f6b2a;background:#a7d88b;color:#1d3a17;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 3px 0 #2f6b2a}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2f6b2a}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f6fbf0;color:#22381c;border:2px solid #9cc48e;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3f5f37;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#2f6b2a;color:#eaf2e0;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#2f6b2a;border:2px solid #9cc48e;border-radius:20px;padding:7px 13px}
+.acts button{background:#a7d88b;box-shadow:none;font-size:13px;padding:8px 14px}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.920 / paper-blow</span>
+<main>
+<h1>吹纸片：停进绿框</h1>
+<p class="desc">按住画面（或按住「吹气」）从左边吸管吹气，纸片就往前跑；松手纸片自己减速滑行。让纸片正好停在绿色框里，吹过头滑出桌沿就飞走了。共 5 张纸片，停进 3 张过关，绿框每张都会换位置。</p>
+<div class="hud"><span>停进绿框 <b id="gd">0</b> / 3</span><span>第 <b id="sh">1</b> / 5 张</span></div>
+<div class="desk"><canvas id="cv" width="340" height="300"></canvas></div>
+<div class="row"><button id="blow">按住吹气</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">按住吹气，松手让它滑行。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 920 · 异常已确认</div>
+<h2>三张纸片停进框里，框却空了</h2>
+<p>纸片还在原处，边缘服帖，像被什么压住了。你凑近吹了一口气——它们一动不动，反倒是你手里的吸管，轻轻弯了一下。</p>
+<span class="frag">FRAG-920 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=300;
+var gdEl=document.getElementById('gd'),shEl=document.getElementById('sh'),msgEl=document.getElementById('msg'),blowBtn=document.getElementById('blow');
+var SHOTS=5,NEED=3,START=48,Y=170,PW=15,EDGE=324,ACC=330,FRIC=235;
+var px,vx,zx,shot,good,state,blowing,last,papers,fell,fx,flash,flashCol,flashT;
+function reset(){
+  shot=0;good=0;state='aim';blowing=false;px=START;vx=0;papers=[];fell=0;flash=0;flashT=0;
+  pickZone();upd();msgEl.textContent='按住吹气，松手让它滑行。';
+}
+function pickZone(){zx=182+Math.random()*84;}
+function upd(){gdEl.textContent=good;shEl.textContent=Math.min(SHOTS,shot+1);}
+function startBlow(e){if(e)e.preventDefault();if(state!=='aim')return;blowing=true;msgEl.textContent='';}
+function stopBlow(){blowing=false;}
+cv.addEventListener('pointerdown',startBlow);
+cv.addEventListener('pointerup',stopBlow);cv.addEventListener('pointercancel',stopBlow);cv.addEventListener('pointerleave',stopBlow);
+blowBtn.addEventListener('pointerdown',startBlow);
+blowBtn.addEventListener('pointerup',stopBlow);blowBtn.addEventListener('pointercancel',stopBlow);blowBtn.addEventListener('pointerleave',stopBlow);
+window.addEventListener('keydown',function(e){if(e.code==='Space'&&!e.repeat){e.preventDefault();blowing=true;}});
+window.addEventListener('keyup',function(e){if(e.code==='Space'){e.preventDefault();blowing=false;}});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-920')<0)a.push('FRAG-920');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function settle(){
+  var c=px,ok=c>=zx+5&&c<=zx+52;
+  if(ok){good++;flash=1;flashCol='#5adc82';msgEl.textContent='停进绿框了！';}
+  else{flash=1;flashCol='#f87171';msgEl.textContent=c<zx?'吹得不够，停在框前面了。':'吹过头，停在框后面了。';}
+  papers.push({x:c,ok:ok,a:1});
+  shot++;upd();
+  if(good>=NEED){state='won2';msgEl.textContent='停进 '+good+' 张，够了！';setTimeout(finish,420);return;}
+  if(shot>=SHOTS){state='lose';msgEl.textContent='5 张只停进 '+good+' 张，需要 3 张。点「重新开始」再来。';return;}
+  px=START;vx=0;pickZone();msgEl.textContent+=' 下一张。';
+}
+function attemptFail(t){
+  shot++;upd();flash=1;flashCol='#f87171';
+  if(shot>=SHOTS){state='lose';msgEl.textContent=t+' 5 张只停进 '+good+' 张。点「重新开始」再来。';return;}
+  px=START;vx=0;pickZone();msgEl.textContent=t+' 下一张。';
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.5);
+  if(state==='aim'){
+    if(blowing){vx+=ACC*dt;}
+    else{vx-=FRIC*dt;if(vx<0)vx=0;}
+    px+=vx*dt;
+    if(px>EDGE&&state==='aim'){attemptFail('吹过头，纸片滑出桌沿飞走了。');}
+    if(!blowing&&vx<=0.001&&state==='aim'){vx=0;settle();}
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f7f1e0');bg.addColorStop(1,'#e6dcc0');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // grid lines on desk mat
+  g.strokeStyle='rgba(120,100,60,.10)';g.lineWidth=1;
+  for(var gx=20;gx<W;gx+=20){g.beginPath();g.moveTo(gx,20);g.lineTo(gx,H-20);g.stroke();}
+  // desk edge / drop zone
+  g.fillStyle='#c9a26a';g.fillRect(EDGE+12,0,W-EDGE-12,H);
+  g.fillStyle='#8f5f2a';g.fillRect(EDGE+10,0,4,H);
+  g.fillStyle='#fff8e8';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.save();g.translate(W-8,H/2);g.rotate(Math.PI/2);g.fillText('桌沿 · 掉下去就飞了',0,0);g.restore();
+  // zone
+  g.fillStyle='rgba(90,200,120,.22)';g.fillRect(zx,Y-42,54,84);
+  g.strokeStyle='#2f9a52';g.lineWidth=3;g.setLineDash([8,5]);
+  g.strokeRect(zx,Y-42,54,84);g.setLineDash([]);
+  g.fillStyle='#2f7a44';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('停这里',zx+27,Y-52);
+  // distance ruler
+  g.strokeStyle='rgba(60,50,30,.3)';g.lineWidth=1;
+  for(var rx=START;rx<EDGE;rx+=20){g.beginPath();g.moveTo(rx,Y+46);g.lineTo(rx,Y+50);g.stroke();}
+  // straw
+  g.save();g.translate(10,Y-4);
+  g.fillStyle='#e76f51';g.fillRect(0,-5,34,10);g.fillStyle='#f4a261';g.fillRect(4,-5,5,10);g.fillRect(14,-5,5,10);g.fillRect(24,-5,5,10);
+  g.strokeStyle='#8a3b1c';g.lineWidth=1.5;g.strokeRect(0,-5,34,10);
+  g.restore();
+  // air puffs while blowing
+  if(blowing&&state==='aim'){
+    for(var i=0;i<5;i++){
+      var u=((now/260+i*0.2)%1);
+      var ax=40+u*(px-40),ay=Y-4+Math.sin(u*9+i*2)*8;
+      g.strokeStyle='rgba(120,190,230,'+(0.5*(1-u))+')';g.lineWidth=2;
+      g.beginPath();g.moveTo(ax,ay);g.lineTo(ax+12,ay);g.stroke();
+    }
+  }
+  // landed papers
+  for(var p=papers.length-1;p>=0;p--){
+    var pp=papers[p];
+    g.save();g.translate(pp.x,Y-(papers.length-p)*26);g.globalAlpha=0.85;
+    g.fillStyle=pp.ok?'#d9f2d0':'#f1e6cf';g.strokeStyle=pp.ok?'#2f9a52':'#a8946c';g.lineWidth=1.5;
+    g.fillRect(-13,-9,26,18);g.strokeRect(-13,-9,26,18);
+    g.beginPath();g.moveTo(-13,-9);g.lineTo(13,9);g.stroke();
+    g.restore();
+  }
+  // current paper
+  if(state==='aim'){
+    g.save();g.translate(px,Y);g.rotate(Math.sin(now/150)*0.04+(blowing?0.06:0));
+    g.fillStyle='rgba(60,50,30,.18)';g.fillRect(-12,-6,27,21);
+    g.fillStyle='#fffdf4';g.strokeStyle='#8c7a56';g.lineWidth=1.8;
+    g.fillRect(-15,-11,30,22);g.strokeRect(-15,-11,30,22);
+    g.beginPath();g.moveTo(-15,-11);g.lineTo(15,11);g.stroke();
+    g.fillStyle='rgba(210,190,150,.4)';g.fillRect(-15,-11,12,7);
+    g.restore();
+    // speed bar
+    g.fillStyle='rgba(40,60,30,.15)';g.fillRect(46,36,W-92,6);
+    g.fillStyle=vx>430?'#f87171':'#5aa86a';g.fillRect(46,36,Math.min(W-92,(W-92)*vx/520),6);
+    g.fillStyle='#3f5f37';g.font='10px ui-monospace,monospace';g.textAlign='left';g.fillText('滑行速度',46,30);
+    g.textAlign='right';g.fillText('剩余距离 '+Math.max(0,Math.round(zx-px)),W-46,30);
+  }
+  if(flash>0){g.fillStyle=flashCol==='#5adc82'?'rgba(90,220,130,'+(flash*.2)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

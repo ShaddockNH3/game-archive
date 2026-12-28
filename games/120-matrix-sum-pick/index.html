@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="格子凑数">
+<meta name="ga:tagline" content="从十六个格子里挑几个，让加起来的数正好等于账上的缺口。">
+<meta name="ga:category" content="puzzle">
+<title>格子凑数 · 档案 120</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(160deg,#141a2e,#0a0d18 76%);color:#e8ecff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#66769e;text-decoration:none}
+.back:hover{color:#8fd6ff}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#4f5c80}
+.wrap{width:min(100%,440px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;color:#f2f5ff}
+.sub{margin:0 auto 14px;max-width:408px;font-size:12.5px;line-height:1.85;color:#8e9cc2}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 12px;font-size:11px;color:#8593b8}
+.hud span{flex:1;padding:8px 4px;border:1px solid #2c3757;background:#101629;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.bill{width:min(100%,420px);margin:0 auto 12px;padding:12px 14px;border:1px dashed #44548a;border-radius:8px;background:#101830;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bill .lab{font-size:11px;color:#8593b8;letter-spacing:.08em;text-align:left;line-height:1.6}
+.bill .lab b{display:block;font:700 30px/1 ui-monospace,Menlo,monospace;color:#ffd166}
+.bill .cur{text-align:right;font-size:11px;color:#8593b8;letter-spacing:.08em}
+.bill .cur b{display:block;margin-top:3px;font:700 26px/1 ui-monospace,Menlo,monospace;color:#e8ecff}
+.bill .cur b.hot{color:#ff9c7a}
+.bill .cur b.hit{color:#7de6a8}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(100%,420px);margin:0 auto}
+.cell{position:relative;min-height:56px;border:1px solid #2c3757;border-radius:7px;background:linear-gradient(180deg,#1b2542,#11182c);color:#e8ecff;font:700 clamp(20px,5.6vw,26px)/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:transform .07s,border-color .12s,background .12s}
+.cell:hover{border-color:#5f74b5}
+.cell:active{transform:translateY(2px)}
+.cell.sel{border-color:#ffd166;background:linear-gradient(180deg,#4a3c16,#2b230c);color:#ffe6a3;box-shadow:0 0 16px rgba(255,209,102,.22)}
+.cell.sel::after{content:"✓";position:absolute;right:5px;top:4px;font-size:10px;color:#ffd166}
+.cell:disabled{opacity:.55;cursor:default}
+.say{max-width:408px;margin:14px auto 0;min-height:40px;font-size:12.5px;line-height:1.8;color:#8e9cc2}
+.say em{font-style:normal;color:#ffd166}
+.bar{width:min(100%,420px);height:4px;margin:12px auto 0;border-radius:2px;background:#1b2542;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd166,#ff9c7a);transition:width .15s linear}
+.mini{display:block;margin:10px auto 0;padding:8px 20px;border:1px solid #2c3757;border-radius:3px;background:none;color:#66769e;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1a2440,#0c1222);border:1px solid #2c3757;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f2f5ff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#9aa8cc}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2c3757;border-radius:3px;background:#131b31;color:#e8ecff;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.120 / MATRIX-SUM-PICK</span>
+
+<main class="wrap">
+  <h1>格子凑数</h1>
+  <p class="sub">账上有个缺口，你只能从这十六个格子里挑数。<em>选中格子的和正好等于缺口</em>就平账；每笔账只有 8 次点击，点完还没凑上就记一次失误。共 6 笔，失误 3 次对账失败。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 笔</span>
+    <span>点击 <b id="taps">8</b></span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+  </div>
+  <div class="bill">
+    <div class="lab">缺口<b id="target">17</b></div>
+    <div class="cur">已选之和<b id="sum">0</b></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="say" id="say">点一下选中，再点一下取消。宁可多试一次，别让和冲过头。</div>
+  <button class="mini" id="againTop" type="button">换 一 本 账</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 120 · 异常已确认</div>
+    <h2 id="h2">六笔缺口，全都平上了。</h2>
+    <p id="msg">最后一笔合上时，格子里的数字轻轻挪了一格。你再看缺口——它也跟着变了，还是能被凑出来。</p>
+    <p><em>「数没有变少，只是一直在换位置。」</em>账本自己翻到了下一页，页眉写着你的名字。</p>
+    <span class="frag" id="frag">FRAG-120 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再对一次账</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 6, TAPS = 8, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, taps = TAPS, target = 0, sum = 0, sel = [], vals = [], lock = false, over = false, t1 = null, cells = [];
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('taps').textContent = String(taps);
+    var h = '', i;
+    for (i = 0; i < MAXMISS; i++) h += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = h;
+    $('bar').style.width = Math.max(0, taps / TAPS * 100) + '%';
+    $('sum').textContent = String(sum);
+    $('sum').className = sum === target ? 'hit' : sum > target ? 'hot' : '';
+  }
+  function newRound() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    vals = []; sel = []; sum = 0; taps = TAPS; lock = false;
+    for (var i = 0; i < 16; i++) vals.push(rnd(1, 9));
+    var idx = [], used = {};
+    while (idx.length < 3) {
+      var k = rnd(0, 15);
+      if (!used[k]) { used[k] = 1; idx.push(k); }
+    }
+    target = idx.reduce(function (a, k2) { return a + vals[k2]; }, 0);
+    if (target <= 9) {
+      var extra, t2 = 0;
+      while (t2 < 20) { extra = rnd(0, 15); if (!used[extra]) break; t2++; }
+      if (!used[extra]) { used[extra] = 1; target += vals[extra]; }
+    }
+    $('target').textContent = String(target);
+    var g = $('grid'); g.innerHTML = ''; cells = [];
+    vals.forEach(function (v, i2) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cell'; b.textContent = String(v);
+      b.addEventListener('click', function () { toggle(i2, b); });
+      g.appendChild(b); cells.push(b);
+    });
+    drawHud();
+  }
+  function toggle(i, btn) {
+    if (lock || over) return;
+    if (taps <= 0) return;
+    taps--;
+    if (sel[i]) { sel[i] = false; sum -= vals[i]; btn.classList.remove('sel'); }
+    else { sel[i] = true; sum += vals[i]; btn.classList.add('sel'); }
+    beep(260 + vals[i] * 22, 0.04, 'triangle', 0.025);
+    drawHud();
+    if (sum === target) {
+      lock = true;
+      beep(620, 0.07, 'triangle', 0.035); beep(840, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '平账了。<em>' + vals.filter(function (v, k) { return sel[k]; }).join(' + ') + ' = ' + target + '</em>。下一笔。';
+      for (var k = 0; k < cells.length; k++) cells[k].disabled = true;
+      t1 = setTimeout(function () { round++; newRound(); }, 620);
+    } else if (taps === 0) {
+      lock = true; hearts--;
+      beep(150, 0.14, 'square', 0.035);
+      $('say').innerHTML = '点击用完了。这一笔的缺口是 <em>' + target + '</em>，你凑到了 ' + sum + '。' + (hearts > 0 ? '下一笔。' : '');
+      drawHud();
+      for (var j = 0; j < cells.length; j++) cells[j].disabled = true;
+      if (hearts <= 0) { lose(); return; }
+      t1 = setTimeout(function () { round++; newRound(); $('say').innerHTML = '新的一笔账。先挑大数，再补小数。'; }, 760);
+    } else if (sum > target) {
+      $('say').innerHTML = '冲过头了：现在 <em>' + sum + '</em>，比缺口大 ' + (sum - target) + '。取消一个大的试试。';
+    } else {
+      $('say').innerHTML = '还差 <em>' + (target - sum) + '</em>，手里还剩 ' + taps + ' 次点击。';
+    }
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-120') < 0) { arr.push('FRAG-120'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 120 · 对账失败';
+    $('h2').textContent = '三笔账没凑上，账本被抽走了。';
+    $('msg').textContent = '账本合上之前，你看见最后一页的缺口写着 ' + target + '。旁边有一行铅笔字：「答案不止一组，你只是没找对那几格。」';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  newRound();
+  $('say').innerHTML = '点一下选中，再点一下取消。宁可多试一次，别让和冲过头。';
+})();
+</script>
+</body>
+</html>

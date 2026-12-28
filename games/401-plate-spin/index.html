@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转盘子 · 档案 401</title>
+<meta name="ga:title" content="转盘子">
+<meta name="ga:tagline" content="四只盘子，四根竹竿。你补好这一只，那一只已经慢下来了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1a0d14;color:#fdeef2;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffd166;text-decoration:none;font-size:13px;background:rgba(26,13,20,.9);padding:6px 10px;border:1px solid #3d2130;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#7d4a62;z-index:10}
+.wrap{width:min(100%,470px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:6px}
+.sub{font-size:13px;color:#c495a9;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#c495a9;margin-bottom:8px}
+.hud b{color:#ffd166}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #3d2130;background:#120810}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+.keys button{padding:14px 2px;border-radius:11px;border:1px solid #3d2130;background:#2a1522;color:#ffd9a8;font-size:14px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;line-height:1.35;letter-spacing:1px}
+.keys button small{display:block;font-size:10px;color:#a8738c;letter-spacing:0;margin-top:2px}
+.keys button:active{background:#48233a}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#c495a9;margin-top:11px;line-height:1.5}
+.msg.ok{color:#ffd166}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#25131d;border:1px solid #3d2130;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#7d5064;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#fff1f5}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#cfa3b5}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffd166;border:1px dashed #4a2a3c;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#331b28;color:#f9e6ec;border:1px solid #4a2a3c}
+.acts button{background:#ffd166;color:#2a1c03;border:1px solid #ffd166;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.401 / plate-spin</div>
+<div class="wrap">
+<h1>转盘子</h1>
+<p class="sub">四只盘子同时在转，转速会自己掉，偶尔还有一阵风专门吹慢其中一只。点盘子（或按 1–4 / 点下方按钮）给它补一把劲。哪只转速掉到零就摔碎，掉一格血（共 3 格）；撑满 22 秒即通过。</p>
+<div class="hud"><span>撑住 <b id="tm">0.0</b> / 22s</span><span>血 <b id="life">3</b></span><span>补盘 <b id="boosts">0</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="270"></canvas></div>
+<div class="keys">
+<button type="button" data-p="0">1 号<small>1</small></button>
+<button type="button" data-p="1">2 号<small>2</small></button>
+<button type="button" data-p="2">3 号<small>3</small></button>
+<button type="button" data-p="3">4 号<small>4</small></button>
+</div>
+<div class="msg" id="msg">哪只慢就给哪只补一把。别等它停。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 401 · 异常已确认</div>
+<h2 id="oh">二十二秒没掉一只</h2>
+<p id="op"></p>
+<span class="frag">FRAG-401 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-401';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, XS=[52,131,210,289], PY=104, GY=228, DUR=22, LIVES=3, BOOST=35;
+var elTm=document.getElementById('tm'), elLife=document.getElementById('life'), elBoosts=document.getElementById('boosts'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var plates=[], lives=LIVES, t=0, boosts=0, over=false, last=0, raf=0, gustIdx=-1, gustT=0, gustNext=2.4, flashT=0, flashP=-1, shake=0;
+function resetVars(){
+plates=[];
+for(var i=0;i<4;i++){
+plates.push({spin:78+Math.random()*14, fac:0.9+Math.random()*0.26, wob:Math.random()*6, hitT:0, dead:0});
+}
+lives=LIVES; t=0; boosts=0; over=false; last=0; gustIdx=-1; gustT=0; gustNext=2.4; flashT=0; flashP=-1; shake=0;
+}
+function paintHud(){
+elTm.textContent=Math.min(DUR,t).toFixed(1);
+elLife.textContent=lives;
+elBoosts.textContent=boosts;
+}
+function boost(i){
+if(over || i<0 || i>3) return;
+var p=plates[i];
+if(p.dead>0) return;
+p.spin=Math.min(100,p.spin+BOOST);
+p.hitT=0.18;
+boosts++;
+msg.className='msg ok';
+msg.textContent=(i+1)+' 号盘——补上了。';
+paintHud();
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'二十二秒没掉一只':'盘子碎了';
+op.textContent=won
+? '二十二秒，四只盘子一只没掉。你停下来的时候它们还在转——可竹竿底下没有一个人，四只盘子就那样自己转着，越转越稳，像在等你先走。'
+: '一只盘子慢下来，歪了歪，掉在地上摔成两半。声音很脆，像有人在很近的地方拍了一下手。剩下三只还在转，还在等你。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+if(flashT>0) flashT-=dt;
+if(shake>0) shake-=dt;
+gustNext-=dt;
+if(gustNext<=0 && gustT<=0){
+gustIdx=Math.floor(Math.random()*4);
+gustT=2.3;
+gustNext=3.0+Math.random()*1.8;
+msg.className='msg no';
+msg.textContent='起风了——'+(gustIdx+1)+' 号盘被吹慢了！';
+}
+if(gustT>0){ gustT-=dt; if(gustT<=0) gustIdx=-1; }
+var base=9.6+t*0.3;
+for(var i=0;i<4;i++){
+var p=plates[i];
+if(p.hitT>0) p.hitT-=dt;
+var dec=base*p.fac*(gustIdx===i?1.85:1);
+p.spin-=dec*dt;
+p.wob+=dt*(1.5+(100-p.spin)/40);
+if(p.spin<=0){
+p.spin=0;
+lives--;
+shake=0.35;
+p.dead=0.6;
+msg.className='msg no';
+msg.textContent=(i+1)+' 号盘碎了！';
+paintHud();
+if(lives<=0){ end(false); return; }
+p.spin=68; p.fac=0.9+Math.random()*0.26;
+}
+}
+if(t>=DUR){ t=DUR; paintHud(); end(true); return; }
+paintHud();
+draw(now);
+}
+function draw(now){
+ctx.save();
+if(shake>0) ctx.translate((Math.random()-0.5)*7,(Math.random()-0.5)*7);
+var g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#2a1020'); g.addColorStop(1,'#12070e');
+ctx.fillStyle=g; ctx.fillRect(-10,-10,W+20,H+20);
+// stage lights
+ctx.fillStyle='rgba(255,190,120,.07)';
+for(var l=0;l<4;l++){ ctx.beginPath(); ctx.ellipse(XS[l],40,50,80,0,0,6.283); ctx.fill(); }
+// floor
+ctx.fillStyle='#1c0c16'; ctx.fillRect(-10,GY,W+20,H-GY+10);
+ctx.fillStyle='#3a1b2b'; ctx.fillRect(-10,GY,W+20,3);
+for(var i=0;i<4;i++){
+var p=plates[i];
+var unsteady=(100-p.spin)/100;
+var sway=(0.6+unsteady*3.2)*Math.sin(p.wob);
+var topX=XS[i]+unsteady*20*Math.sin(p.wob*1.3);
+// stick
+ctx.strokeStyle=p.hitT>0?'#ffe9b8':'#c9a06a';
+ctx.lineWidth=4; ctx.lineCap='round';
+ctx.beginPath(); ctx.moveTo(XS[i],GY); ctx.lineTo(topX,PY+7); ctx.stroke();
+// hand blob at base
+ctx.fillStyle='#7a5a3a'; ctx.beginPath(); ctx.ellipse(XS[i],GY+2,10,5,0,0,6.283); ctx.fill();
+// plate
+ctx.save();
+ctx.translate(topX,PY);
+ctx.rotate((unsteady*0.55)*Math.sin(p.wob*1.6)+sway*0.02);
+var col=(gustIdx===i)?'#ff8a5c':(p.spin<25?'#ff6b6b':'#f2f4f8');
+ctx.shadowColor=p.spin<25?'#ff6b6b':'rgba(255,255,255,.25)'; ctx.shadowBlur=p.spin<25?18:8;
+ctx.fillStyle=col;
+ctx.beginPath(); ctx.ellipse(0,0,31,8,0,0,6.283); ctx.fill();
+ctx.shadowBlur=0;
+ctx.strokeStyle='rgba(60,20,40,.45)'; ctx.lineWidth=1.6;
+ctx.beginPath(); ctx.ellipse(0,0,31,8,0,0,6.283); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(0,-1,17,4,0,0,6.283); ctx.stroke();
+ctx.restore();
+// spin bar
+var bw=46, bx=XS[i]-bw/2, by=GY+22;
+ctx.fillStyle='#3a1b2b'; ctx.beginPath(); ctx.roundRect(bx,by,bw,6,3); ctx.fill();
+ctx.fillStyle=p.spin<25?'#ff6b6b':(p.spin<50?'#ffd166':'#8dffc0');
+ctx.beginPath(); ctx.roundRect(bx,by,bw*Math.max(0,Math.min(1,p.spin/100)),6,3); ctx.fill();
+// number label
+ctx.fillStyle='rgba(255,220,190,.55)'; ctx.font='10px ui-monospace,monospace'; ctx.textAlign='center';
+ctx.fillText(String(i+1), XS[i], GY+46);
+if(p.hitT>0){
+ctx.strokeStyle='rgba(255,220,160,'+(p.hitT*5).toFixed(2)+')'; ctx.lineWidth=3;
+ctx.beginPath(); ctx.arc(topX,PY,36+ (0.18-p.hitT)*60,0,6.283); ctx.stroke();
+}
+}
+if(gustT>0){
+ctx.fillStyle='rgba(255,150,110,.5)'; ctx.font='11px ui-monospace,monospace'; ctx.textAlign='left';
+ctx.fillText('<<< 风 >>>', 12, 24);
+}
+ctx.restore();
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='哪只慢就给哪只补一把。别等它停。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+cv.addEventListener('pointerdown', function(e){
+e.preventDefault();
+var r=cv.getBoundingClientRect();
+if(!r.width) return;
+var x=(e.clientX-r.left)/r.width*W;
+var best=-1, bd=1e9;
+for(var i=0;i<4;i++){ var d=Math.abs(x-XS[i]); if(d<bd){ bd=d; best=i; } }
+if(bd<40) boost(best);
+});
+window.addEventListener('keydown', function(e){
+if(e.repeat) return;
+if(e.key>='1'&&e.key<='4') boost(parseInt(e.key,10)-1);
+});
+var kbs=document.querySelectorAll('.keys button');
+for(var i=0;i<kbs.length;i++){
+(function(btn){ btn.addEventListener('pointerdown', function(e){ e.preventDefault(); boost(parseInt(btn.getAttribute('data-p'),10)); }); })(kbs[i]);
+}
+again.addEventListener('click', reset);
+resetVars();
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

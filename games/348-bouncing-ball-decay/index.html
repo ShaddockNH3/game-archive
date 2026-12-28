@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹力球衰减">
+<meta name="ga:tagline" content="球每次落地都还你八成多的能量，剩下的留在了地上。想让它第 N 次弹到那一格，起手高度就得先算好。">
+<meta name="ga:category" content="puzzle">
+<title>弹力球衰减 · 档案 348</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#11131c;color:#eef0fb;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#232842,#11131c 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#9ba3c6;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5d6590;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#8fd8ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a9b3d4}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c6cde8;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2d3558;background:#0d1020;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a9b3d4}
+.ctrl output{color:#ffd67a;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd67a}
+#drop{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#ffe08a,#d9a12c);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;box-shadow:0 5px 0 #85620f}
+#drop:active{transform:translateY(3px);box-shadow:0 2px 0 #85620f}
+#drop:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#181c32;border:1px solid #343c66;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7b84b0}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fd8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#bcc4e0}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #48558a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #343c66;background:#222846;color:#eef0fb;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fd8ff;border-color:#8fd8ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.348 / bouncing-ball-decay</span>
+<main>
+  <h1>弹力球衰减</h1>
+  <p class="rule">球从释放高度 h₀ 自由落下，每次撞地后反弹速度只剩碰地前的 <b>e 倍</b>，于是每次弹起的高度是上一次的 <b>e²</b>：第 n 次弹起的高度 <b>hₙ = h₀ × e^(2n)</b>。拖「释放高度」后松手，让球第 n 次弹起的最高点落进金色带（±6 px）。三只弹性不同的球都达标即过关；一只球三次机会，用完重算。</p>
+  <div class="hud"><span>球 <b id="rd">1</b>/3</span><span>弹性 e <b id="ee">0.75</b></span><span>看第 <b id="nn">3</b> 次弹起</span><span>目标 <b id="band">38 – 50</b> px</span><span>机会 <b id="tr">3</b></span></div>
+  <div id="msg">第一只球 e = 0.75，要看它第 3 次弹起的高度，落在 38–50 px 之间。h₀ = 目标 ÷ 0.75⁶，算算看。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="ctrl">
+    <label>释放高度 h₀ <output id="hOut">150</output><input id="h" type="range" min="60" max="320" step="5" value="150"></label>
+    <button id="drop" type="button">松 手</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 348 · 异常已确认</div>
+    <h2>三只球，三次都弹在了带上。</h2>
+    <p>e = 0.75 的那只，h₀ 放在 240；e = 0.6 的放在 185；e = 0.8 的放在 250。你闭着眼都能说出它们第三次、第一次、第四次弹到多高。</p>
+    <p>最后一只球停在地上晃了晃。你把它捡起来，球面上印着一行小字：「还给你的是速度，扣下的是高度——平方，再平方。」</p>
+    <span class="frag">FRAG-348 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, FLOOR = 366, G = 900, TOL = 6, SPEED = 1.75;
+  var ROUNDS = [
+    { e: 0.75, n: 3, lo: 38, hi: 50 },
+    { e: 0.60, n: 1, lo: 60, hi: 72 },
+    { e: 0.80, n: 4, lo: 36, hi: 48 }
+  ];
+  var rd = 0, h0 = 150, tries = 3, phase = 'aim', y = 150, v = 0, bounces = 0, peakN = 0, afterN = false, stopT = 0, flashBad = 0, flashGood = 0, done = false, locked = false;
+  var msgEl = $('msg'), hEl = $('h'), hOut = $('hOut'), btn = $('drop'), last = 0, tt = 0, bouncesShown = [];
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return ROUNDS[rd]; }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('ee').textContent = cur().e.toFixed(2); $('nn').textContent = cur().n;
+    $('band').textContent = cur().lo + ' – ' + cur().hi; $('tr').textContent = tries; hOut.textContent = h0;
+  }
+  function loadRound(msg) {
+    y = h0; v = 0; bounces = 0; peakN = 0; afterN = false; phase = 'aim'; tries = 3; locked = false; bouncesShown = []; btn.disabled = false;
+    refresh(); if (msg) say(msg);
+  }
+
+  function drop() {
+    if (phase !== 'aim' || locked || done) return;
+    phase = 'fall'; y = h0; v = 0; bounces = 0; peakN = 0; afterN = false; bouncesShown = []; btn.disabled = true; stopT = 0;
+    say('松手！h₀ = ' + h0 + '，e = ' + cur().e.toFixed(2) + '……');
+  }
+
+  function judge() {
+    var r = cur();
+    peakN = h0 * Math.pow(r.e, 2 * r.n);
+    var ok = peakN >= r.lo && peakN <= r.hi;
+    var formula = h0 + ' × ' + r.e.toFixed(2) + '^' + (2 * r.n) + ' = ' + (h0 * Math.pow(r.e, 2 * r.n)).toFixed(1);
+    phase = 'aim'; btn.disabled = false;
+    if (ok) {
+      flashGood = 1; tries = 3;
+      say('达标！第 ' + r.n + ' 次弹起 ' + peakN.toFixed(1) + ' px（' + formula + '），落进 ' + r.lo + '–' + r.hi + ' 的带里。');
+      if (rd >= ROUNDS.length - 1) { phase = 'done'; locked = true; done = true; finish(); return; }
+      locked = true;
+      setTimeout(function () {
+        rd++; locked = false; refresh();
+        say('第 ' + (rd + 1) + ' 只球：e = ' + cur().e.toFixed(2) + '，看第 ' + cur().n + ' 次弹起，目标 ' + cur().lo + '–' + cur().hi + ' px。h₀ = 目标 ÷ e^(' + (2 * cur().n) + ')。');
+      }, 1100);
+    } else {
+      tries--; refresh(); flashBad = 1;
+      var dir = peakN > r.hi ? '弹太高了' : '弹太低了';
+      if (tries <= 0) {
+        locked = true;
+        say('没进带：第 ' + r.n + ' 次弹起 ' + peakN.toFixed(1) + ' px（' + formula + '），' + dir + '。三次机会用完，这只球重来。', true);
+        setTimeout(function () { tries = 3; locked = false; refresh(); say('重新拿好球：e = ' + cur().e.toFixed(2) + '，看第 ' + cur().n + ' 次弹起。'); }, 1300);
+      } else {
+        say('没进带：第 ' + r.n + ' 次弹起 ' + peakN.toFixed(1) + ' px（' + formula + '），' + dir + '（目标 ' + r.lo + '–' + r.hi + '）。还剩 ' + tries + ' 次。', true);
+      }
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'fall') {
+      var r = cur();
+      var sdt = Math.min(dt, 0.03) * SPEED / 6;
+      for (var q = 0; q < 6 && phase === 'fall'; q++) {
+        v -= G * sdt; y += v * sdt;
+        if (y <= 0) {
+          y = 0; bounces++;
+          if (bounces > r.n) { v = 0; y = 0; break; }
+          v = -v * r.e;
+          if (bounces === r.n) afterN = true;
+          bouncesShown.push(bounces);
+        }
+        if (afterN && bounces === r.n && y > peakN) peakN = y;
+      }
+      if (bounces > r.n) { stopT += dt; if (stopT > 0.25) judge(); return; }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1a2040'); bg.addColorStop(.7, '#121733'); bg.addColorStop(1, '#0a0d1d');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // ruler
+    c.fillStyle = 'rgba(200,210,240,.5)'; c.font = '9px ui-monospace,Menlo,monospace';
+    for (var hh = 0; hh <= 320; hh += 40) {
+      var yy = FLOOR - hh;
+      c.fillRect(10, yy, 8, 1);
+      if (hh % 80 === 0) c.fillText(String(hh), 20, yy + 3);
+    }
+    c.fillText('高度 px', 36, 16);
+    // target band
+    var r = cur();
+    var y1 = FLOOR - r.hi, y2 = FLOOR - r.lo;
+    c.fillStyle = 'rgba(255,214,122,.24)'; c.fillRect(44, y1, 282, y2 - y1);
+    c.strokeStyle = '#ffd67a'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(44, y1); c.lineTo(326, y1); c.moveTo(44, y2); c.lineTo(326, y2); c.stroke();
+    c.fillStyle = 'rgba(255,214,122,.9)'; c.font = '700 11px ui-monospace,Menlo,monospace';
+    c.fillText('第 ' + r.n + ' 次弹起目标带 ' + r.lo + '–' + r.hi + ' px', 48, y1 - 7);
+    // floor
+    c.fillStyle = '#1e2648'; c.fillRect(0, FLOOR, W, H - FLOOR);
+    c.fillStyle = '#4a5a94'; c.fillRect(0, FLOOR, W, 4);
+    for (var x = 0; x < W; x += 24) c.fillRect(x, FLOOR + 8, 12, 2);
+    // drop height line
+    if (phase === 'aim') {
+      c.strokeStyle = 'rgba(143,216,255,.55)'; c.setLineDash([6, 5]); c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(44, FLOOR - h0); c.lineTo(326, FLOOR - h0); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#8fd8ff'; c.fillText('h₀ = ' + h0, 250, FLOOR - h0 - 7);
+    }
+    // bounce marks
+    for (var b = 0; b < bouncesShown.length; b++) {
+      var k = bouncesShown[b];
+      var pk = h0 * Math.pow(r.e, 2 * k);
+      c.strokeStyle = k === r.n ? 'rgba(255,214,122,.85)' : 'rgba(160,180,240,.3)';
+      c.setLineDash([3, 5]); c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(44, FLOOR - pk); c.lineTo(326, FLOOR - pk); c.stroke(); c.setLineDash([]);
+      c.fillStyle = k === r.n ? '#ffd67a' : 'rgba(160,180,240,.55)';
+      c.fillText('第' + k + '次 ' + pk.toFixed(0), 290, FLOOR - pk - 4);
+    }
+    // ball
+    var by = FLOOR - 13 - Math.max(0, y);
+    var bx = 150;
+    var g = c.createRadialGradient(bx - 4, by - 5, 1, bx, by, 13);
+    g.addColorStop(0, '#fff0f6'); g.addColorStop(.5, '#ff8fb8'); g.addColorStop(1, '#8a2a52');
+    c.fillStyle = g; c.beginPath(); c.arc(bx, by, 12, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(90,20,50,.5)'; c.lineWidth = 1.5; c.stroke();
+    // squash hint on ground
+    if (y < 3 && phase === 'fall') { c.fillStyle = 'rgba(255,200,220,.25)'; c.beginPath(); c.ellipse(bx, FLOOR, 20, 5, 0, 0, 6.3); c.fill(); }
+    // readout
+    c.fillStyle = 'rgba(8,10,24,.74)'; c.fillRect(44, 22, 216, 40);
+    c.strokeStyle = 'rgba(110,120,190,.4)'; c.strokeRect(44, 22, 216, 40);
+    c.fillStyle = '#ffd67a'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('hₙ = h₀ × e^(2n)   e = ' + r.e.toFixed(2) + '   n = ' + r.n, 52, 40);
+    c.fillStyle = 'rgba(198,205,232,.75)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('球次数 ' + bounces + (afterN ? '　第 ' + r.n + ' 次最高 ' + peakN.toFixed(1) : '　下落中'), 52, 56);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.24 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true; btn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-348') < 0) { a.push('FRAG-348'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  hEl.addEventListener('input', function () {
+    if (phase !== 'aim' || locked) { hEl.value = h0; return; }
+    h0 = Number(hEl.value); hOut.textContent = h0;
+    if (phase === 'aim') y = h0;
+  });
+  btn.addEventListener('click', drop);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

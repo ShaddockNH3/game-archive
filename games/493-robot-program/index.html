@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人指令 · 档案 493</title>
+<meta name="ga:title" content="机器人指令">
+<meta name="ga:tagline" content="它只认九张指令卡，撞了墙也不吭声，继续执行下一张">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#141b18;color:#dcefe4;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7fa892;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#46604f;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.1em;color:#8ef0a8}
+.sub{font-size:12.5px;color:#98b5a5;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#8ef0a8;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(100%,336px);margin:0 auto;background:#1c2a23;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:4px;background:#2b3f35;display:flex;align-items:center;justify-content:center;font-size:13px;color:#0d1a13;font-weight:700}
+.c.wall{background:#0f1713}
+.c.goal{background:#33472c;box-shadow:inset 0 0 0 2px #8ef0a8;color:#8ef0a8}
+.c.me{background:#8ef0a8;box-shadow:0 0 10px #8ef0a8}
+.prog{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;width:min(100%,336px);margin:12px auto 0;min-height:38px;padding:5px;border:1px dashed #3c5847;border-radius:8px}
+.prog span{width:28px;height:28px;border-radius:5px;background:#2b3f35;display:flex;align-items:center;justify-content:center;font-size:14px;color:#8ef0a8}
+.prog i{font-style:normal;font-size:11px;color:#5d7a6a;line-height:28px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,336px);margin:10px auto 0}
+.keys button{height:44px;border-radius:8px;border:1px solid #3c5847;background:#1c2a23;color:#dcefe4;font-size:17px;cursor:pointer}
+.acts2{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;width:min(100%,336px);margin:8px auto 0}
+.acts2 button{height:42px;border-radius:8px;border:1px solid #3c5847;background:#1c2a23;color:#dcefe4;font:13px/1 system-ui,sans-serif;cursor:pointer}
+.acts2 button.run{background:#8ef0a8;color:#0d1a13;border-color:#8ef0a8;font-weight:700}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8aa898}
+.overlay{position:fixed;inset:0;background:rgba(5,9,7,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#16241d;border:1px solid #3c5847;border-radius:8px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8ef0a8}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a3c1b0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:6px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#243a2e;color:#dcefe4}
+.acts button{background:#8ef0a8;color:#0d1a13;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.493 / robot-program</span>
+<h1>机器人指令</h1>
+<p class="sub">机器人每次运行都从左上角出发，按顺序执行你排好的指令卡，一张一格；前面是墙它就原地不动，接着执行下一张。最多排 9 张、最多运行 4 次。让它停在金色目标格上就赢。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="prog" id="prog"></div>
+<div class="keys">
+  <button type="button" data-k="0">↑</button><button type="button" data-k="1">→</button>
+  <button type="button" data-k="2">↓</button><button type="button" data-k="3">←</button>
+</div>
+<div class="acts2">
+  <button type="button" id="del">删一张</button>
+  <button type="button" id="clr">清空</button>
+  <button type="button" class="run" id="run">运行 ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 493 · 异常已确认</div>
+    <h2>第四次运行，它没有回到起点</h2>
+    <p>它站在目标格上，转过头来，用你第一次运行时的路线，慢慢退了回去。</p>
+    <span class="frag">FRAG-493 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,MAXK=9,MAXRUN=4,KEY='gameArchiveFrag',FRAG='FRAG-493';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1],AR=['↑','→','↓','←'];
+  var wall=[],goal=0,prog=[],runs=0,rr=0,rc=0,busy=false,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function distMap(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    var q=[0],head=0;d[0]=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||wall[nr*N+nc]||d[nr*N+nc]>=0)continue;
+        d[nr*N+nc]=d[s]+1;q.push(nr*N+nc);
+      }
+    }
+    return d;
+  }
+  function build(){
+    for(var t=0;t<4000;t++){
+      wall=[];for(var i=0;i<N*N;i++)wall.push(0);
+      var placed=0;
+      while(placed<7){
+        var r=rnd(N),c=rnd(N);
+        if((r===0&&c===0)||wall[r*N+c])continue;
+        wall[r*N+c]=1;placed++;
+      }
+      var d=distMap();
+      var cands=[];
+      for(i=0;i<N*N;i++)if(i!==0&&!wall[i]&&d[i]>=4&&d[i]<=8)cands.push(i);
+      if(cands.length){goal=cands[rnd(cands.length)];rr=0;rc=0;prog=[];runs=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c',txt='';
+      if(wall[i])cls+=' wall';
+      if(i===goal){cls+=' goal';txt='◎';}
+      if(i===rr*N+rc){cls+=' me';txt='机';}
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    var p=document.getElementById('prog'),ph='';
+    for(var k=0;k<MAXK;k++)ph+=k<prog.length?'<span>'+AR[prog[k]]+'</span>':'<span style="opacity:.25">·</span>';
+    p.innerHTML=ph+'<i> '+prog.length+'/'+MAXK+'</i>';
+    document.getElementById('hud').textContent='指令 '+prog.length+' / '+MAXK+'　剩余运行 '+(MAXRUN-runs)+' / '+MAXRUN;
+  }
+  function add(k){
+    if(busy||ended)return;
+    if(prog.length>=MAXK){say('指令卡只有 9 张，先删掉一张。');return;}
+    prog.push(k);paint();
+  }
+  function doRun(){
+    if(busy||ended)return;
+    if(!prog.length){say('指令栏是空的。');return;}
+    busy=true;rr=0;rc=0;paint();
+    var idx=0;say('运行中…');
+    var timer=setInterval(function(){
+      if(idx>=prog.length){
+        clearInterval(timer);busy=false;runs++;
+        if(rr*N+rc===goal){ended=true;paint();say('机器人停在了目标格上。');finish();return;}
+        if(runs>=MAXRUN){ended=true;paint();say('四次运行都用完了，它还在原地打转。点「再来一次」重来。');return;}
+        rr=0;rc=0;paint();say('这次没到。改一改指令，再运行一次。');return;
+      }
+      var d=prog[idx++],nr=rr+DR[d],nc=rc+DC[d];
+      if(nr>=0&&nc>=0&&nr<N&&nc<N&&!wall[nr*N+nc]){rr=nr;rc=nc;}
+      paint();
+    },240);
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var kb=document.querySelectorAll('.keys button');
+  for(var i=0;i<kb.length;i++)kb[i].addEventListener('click',function(){add(+this.getAttribute('data-k'))});
+  document.getElementById('del').addEventListener('click',function(){if(!busy&&!ended){prog.pop();paint();}});
+  document.getElementById('clr').addEventListener('click',function(){if(!busy&&!ended){prog=[];paint();}});
+  document.getElementById('run').addEventListener('click',doRun);
+  build();paint();
+  say('先数一数从起点到目标最少要几步；撞墙的指令等于白写。');
+})();
+</script>
+</body>
+</html>

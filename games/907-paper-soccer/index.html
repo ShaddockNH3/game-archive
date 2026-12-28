@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="纸足球：守门员是自动笔">
+<meta name="ga:tagline" content="纸球滚进门，门后却传来一声很轻的哨响——这个球门，有人已经守了很久。">
+<meta name="ga:category" content="classic">
+<title>纸足球：守门员是自动笔 · 档案 907</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#dceccf;background-color:#dceccf;background-image:repeating-linear-gradient(0deg,#d2e5c4 0 48px,#dceccf 48px 96px);color:#1f3a1c;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#2c5a2a;text-decoration:none;background:#f4fbef;border:2px solid #8fbc84;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4f7a4c;font-family:ui-monospace,monospace;background:#f4fbef;border:2px solid #8fbc84;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#3d5f3a;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f4fbef;border:2px solid #8fbc84;border-radius:14px;padding:2px 10px}
+.pitch{background:#f4fbef;border:3px solid #2c5a2a;border-radius:12px;padding:4px;box-shadow:0 6px 0 #8fbc84}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:7px;cursor:grab}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;font-weight:bold;padding:8px 22px;border-radius:20px;border:2px solid #2c5a2a;background:#ffd166;color:#2c5a2a;cursor:pointer;box-shadow:0 3px 0 #2c5a2a}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2c5a2a}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4fbef;color:#1f3a1c;border:2px solid #8fbc84;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3d5f3a;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#2c5a2a;color:#dceccf;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#2c5a2a;border:2px solid #8fbc84;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.907 / paper-soccer</span>
+<main>
+<h1>纸足球：守门员是自动笔</h1>
+<p class="desc">按住纸球往后拉，松手把它弹向右边球门。球会在上下桌沿之间反弹，自动笔守门员会上下移动挡球，射到它身上会被弹回来。共 5 球，进 3 个过关。</p>
+<div class="hud"><span>进球 <b id="gl">0</b> / 3</span><span>第 <b id="sh">1</b> / 5 球</span></div>
+<div class="pitch"><canvas id="cv" width="340" height="320"></canvas></div>
+<div class="row"><button id="re">重新开球</button></div>
+<div class="msg" id="msg">按住纸球，朝球门方向拉出一条线再松手。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 907 · 异常已确认</div>
+<h2>进了三个球，自动笔却在纸上写了个「4」</h2>
+<p>你把它翻过来，背面也只有一个「4」。笔尖还是热的，像是刚替谁记完了整场比分。</p>
+<span class="frag">FRAG-907 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=320;
+var glEl=document.getElementById('gl'),shEl=document.getElementById('sh'),msgEl=document.getElementById('msg');
+var SHOTS=5,NEED=3,BX=72,BY=160,BR=12;
+var GOALX=314,GTOP=96,GBOT=224;
+var ball,shot,goals,state,drag,keeperT,keeper,last,goalFlash,postFlash;
+function reset(){
+  shot=0;goals=0;ball={x:BX,y:BY,vx:0,vy:0};state='aim';drag=null;goalFlash=0;keeperT=0;
+  msgEl.textContent='按住纸球，朝球门方向拉出一条线再松手。';upd();
+}
+function upd(){glEl.textContent=goals;shEl.textContent=Math.min(SHOTS,shot+1);}
+function keeperY(now){return 160+Math.sin(now/1000*1.9)*62+Math.sin(now/1000*3.4)*14;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function release(){
+  if(!drag||state!=='aim')return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y;drag=null;
+  var raw=Math.hypot(dx,dy);
+  if(raw<12){msgEl.textContent='再往后拉一点。';return;}
+  var len=Math.min(raw,150),sp=len*6.2;
+  ball.vx=dx/raw*sp;ball.vy=dy/raw*sp;
+  state='fly';msgEl.textContent='';shot++;upd();
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-907')<0)a.push('FRAG-907');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function resolveShot(msg){
+  goalFlash=0;
+  if(goals>=NEED){finish();return;}
+  if(shot>=SHOTS){state='lose';msgEl.textContent=msg+' 5 球只进了 '+goals+' 个。点「重新开球」再来。';return;}
+  state='aim';ball.x=BX;ball.y=BY;ball.vx=0;ball.vy=0;msgEl.textContent=msg+' 还剩 '+(SHOTS-shot)+' 球。';
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  var ky=keeperY(now);
+  if(state==='fly'){
+    // substeps
+    var k=Math.max(1,Math.ceil(Math.hypot(ball.vx,ball.vy)*dt/6));
+    for(var s=0;s<k&&state==='fly';s++){
+      var d=dt/k;
+      ball.vx*=Math.pow(.55,d);ball.vy*=Math.pow(.55,d);
+      ball.x+=ball.vx*d;ball.y+=ball.vy*d;
+      if(ball.y<BR+8){ball.y=BR+8;ball.vy=Math.abs(ball.vy)*.7;}
+      if(ball.y>H-BR-8){ball.y=H-BR-8;ball.vy=-Math.abs(ball.vy)*.7;}
+      // keeper rect
+      var kx1=286,kx2=302,ky1=ky-34,ky2=ky+34;
+      if(ball.x+BR>kx1&&ball.x-BR<kx2&&ball.y+BR>ky1&&ball.y-BR<ky2){
+        if(ball.x<290){ball.x=kx1-BR;ball.vx=-Math.abs(ball.vx)*.75;}
+        else{ball.x=kx2+BR;ball.vx=Math.abs(ball.vx)*.75;}
+        postFlash=1;ball.vy+=(ball.y-ky)*3.0;
+        msgEl.textContent='被自动笔挡出来了！';
+      }
+      // goal line
+      if(ball.x>=GOALX){
+        if(ball.y>GTOP+6&&ball.y<GBOT-6){goals++;upd();goalFlash=1;resolveShot('进了！');break;}
+        else{ // hit wall outside goal -> bounce
+          if(ball.y<=GTOP+6||ball.y>=GBOT-6){}
+          ball.x=GOALX-BR;ball.vx=-Math.abs(ball.vx)*.7;
+        }
+      }
+      // posts
+      for(var pi=0;pi<2;pi++){
+        var py=pi?GBOT:GTOP;
+        var ddx=ball.x-(GOALX-4),ddy=ball.y-py,dd=Math.hypot(ddx,ddy);
+        if(dd<BR+6&&dd>0.01){
+          var nx=ddx/dd,ny=ddy/dd;ball.x=GOALX-4+nx*(BR+6);ball.y=py+ny*(BR+6);
+          var vn=ball.vx*nx+ball.vy*ny;if(vn<0){ball.vx-=1.6*vn*nx;ball.vy-=1.6*vn*ny;ball.vx*=.8;ball.vy*=.8;}
+          postFlash=1;
+        }
+      }
+      var sp=Math.hypot(ball.vx,ball.vy);
+      if(sp<26){resolveShot('球停下来了。');break;}
+      if(ball.x<20){ball.x=20;ball.vx=Math.abs(ball.vx)*.6;}
+    }
+    // hard time limit per shot
+    if(state==='fly'){ball.t=(ball.t||0)+dt;if(ball.t>4.5){ball.t=0;resolveShot('球滚远了。');}}
+  }else ball.t=0;
+  if(postFlash>0)postFlash=Math.max(0,postFlash-dt*4);
+  if(goalFlash>0)goalFlash=Math.max(0,goalFlash-dt*2.2);
+  // draw
+  g.clearRect(0,0,W,H);
+  // desk pitch
+  g.fillStyle='#bfe0a8';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;
+  g.beginPath();g.moveTo(BX,10);g.lineTo(BX,H-10);g.stroke();
+  g.beginPath();g.arc(BX,BY,44,0,6.3);g.stroke();
+  g.strokeRect(6,8,W-12,H-16);
+  // goal box
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2.5;
+  g.strokeRect(GOALX-52,GBOT+40,52,GTOP-GBOT-40+0);
+  g.strokeRect(GOALX-52,GBOT+20+ (GTOP-GBOT), 52, 0);
+  g.beginPath();g.moveTo(GOALX-52,GTOP-22);g.lineTo(GOALX-52,GBOT+22);g.stroke();
+  // goal net
+  g.fillStyle='rgba(255,255,255,.28)';g.fillRect(GOALX,GTOP,26,GBOT-GTOP);
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1;
+  for(var ny=GTOP;ny<=GBOT;ny+=10){g.beginPath();g.moveTo(GOALX,ny);g.lineTo(GOALX+26,ny);g.stroke();}
+  for(var nx=GOALX;nx<=GOALX+26;nx+=9){g.beginPath();g.moveTo(nx,GTOP);g.lineTo(nx,GBOT);g.stroke();}
+  // posts
+  g.strokeStyle='#2c5a2a';g.lineWidth=6;g.lineCap='round';
+  g.beginPath();g.moveTo(GOALX,GTOP);g.lineTo(GOALX,GBOT);g.stroke();
+  g.fillStyle='#fff';g.strokeStyle='#2c5a2a';g.lineWidth=2;
+  g.beginPath();g.arc(GOALX-4,GTOP,6,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.arc(GOALX-4,GBOT,6,0,6.3);g.fill();g.stroke();
+  // keeper pen
+  g.save();g.translate(294,ky);
+  g.fillStyle='#ffd166';g.strokeStyle='#2c5a2a';g.lineWidth=2.5;
+  if(g.roundRect){g.beginPath();g.roundRect(-8,-34,16,64,5);g.fill();g.stroke();}
+  else{g.fillRect(-8,-34,16,64);g.strokeRect(-8,-34,16,64);}
+  g.fillStyle='#2c5a2a';g.beginPath();g.moveTo(-8,-34);g.lineTo(0,-48);g.lineTo(8,-34);g.closePath();g.fill();
+  g.fillStyle='#2c5a2a';g.fillRect(-8,22,16,5);
+  g.beginPath();g.arc(0,-4,3,0,6.3);g.fill();
+  g.restore();
+  // ball
+  g.save();g.translate(ball.x,ball.y);g.rotate(ball.x*0.04);
+  g.beginPath();
+  for(var i=0;i<8;i++){var a=i/8*6.283,r=BR*(0.9+0.12*Math.sin(i*2.1));if(i===0)g.moveTo(Math.cos(a)*r,Math.sin(a)*r);else g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+  g.closePath();g.fillStyle='#fffdf4';g.fill();g.strokeStyle='#5a5a48';g.lineWidth=1.6;g.stroke();
+  g.strokeStyle='rgba(120,120,100,.6)';g.lineWidth=1;g.beginPath();g.moveTo(-BR*.5,-2);g.lineTo(0,4);g.lineTo(BR*.45,-3);g.moveTo(-2,-BR*.7);g.lineTo(0,4);g.stroke();
+  g.restore();
+  // drag aim
+  if(state==='aim'&&drag){
+    var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+    if(len>2){
+      var pl=Math.min(len,150);
+      g.strokeStyle='#b45309';g.lineWidth=3;g.setLineDash([6,5]);
+      g.beginPath();g.moveTo(ball.x,ball.y);g.lineTo(ball.x+dx/len*pl,ball.y+dy/len*pl);g.stroke();g.setLineDash([]);
+      g.beginPath();g.arc(ball.x+dx/len*pl,ball.y+dy/len*pl,5,0,6.3);g.fillStyle='#b45309';g.fill();
+    }
+  }
+  // keeper hint arrows
+  g.fillStyle='rgba(44,90,42,.5)';g.font='11px ui-monospace,monospace';g.textAlign='center';g.fillText('↑↓',294,GBOT+18);
+  if(goalFlash>0){g.fillStyle='rgba(255,230,120,'+(goalFlash*.35)+')';g.fillRect(0,0,W,H);}
+  if(postFlash>0){g.fillStyle='rgba(255,120,80,'+(postFlash*.25)+')';g.fillRect(0,0,W,H);}
+  // score text
+  g.fillStyle='#2c5a2a';g.font='bold 12px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('进 '+goals+' / '+NEED+'   球 '+Math.min(SHOTS,shot)+(state==='fly'?'':(state==='aim'&&shot>0?'':'')),12,H-10);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

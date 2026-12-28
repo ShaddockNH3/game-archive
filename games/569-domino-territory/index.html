@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="管道领地">
+<meta name="ga:tagline" content="每回合铺一段两格长的管道，占了就是你的；可管道铺着铺着，总有人被逼到无格可铺。">
+<meta name="ga:category" content="classic">
+<title>管道领地 · 档案 569</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#111820;color:#e9f0f5;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#7fd6ff;text-decoration:none}
+.badge{color:#5f7485}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9db2c2;margin:0 0 10px}
+.lead b{color:#a9dcff}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#17232e;border:1px solid #2a3d4d;padding:5px 10px;border-radius:6px;color:#a9dcff}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#a9dcff;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,330px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#17232e;padding:7px;border-radius:10px;border:1px solid #2a3d4d}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #243544;background:#1d2c39;color:#4f6678;font-size:12px;padding:0;cursor:default;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace}
+.cell.p{background:linear-gradient(135deg,#2e6b8f,#3f8fbf);border-color:#5fb3e0;color:#eaf7ff}
+.cell.a{background:linear-gradient(135deg,#8a4a2a,#b5623c);border-color:#d98a5f;color:#fff1e6}
+.cell.pick{background:#2b4f66;border-color:#7fd6ff;cursor:pointer}
+.cell.pick:hover{background:#356480}
+.cell.sel{box-shadow:0 0 0 3px #ffd166 inset;background:#3f6f8c}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#16222d;border:1px solid #2a3d4d;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#7fd6ff}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9db2c2;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#a9dcff;border:1px dashed #2a3d4d;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #2a3d4d;background:#1d2e3c;color:#e9f0f5;text-decoration:none;cursor:pointer}
+.acts button{background:#3f8fbf;border-color:#5fb3e0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.569 / DOMINO-TERRITORY</span></div>
+  <h1>管道领地</h1>
+  <p class="lead">5×6 的格子，双方轮流铺一段<b>两格长</b>的管道：横着或竖着占住两个相邻的空格，这两格就归你。你执蓝先手，对手执橙。直到再也没有相邻的两个空格可铺，格子多的一方获胜。点一个空格，再点它上下左右相邻的另一个空格，就能铺下一段。</p>
+  <div class="hud"><span id="hScore">你 0 : 0 对手</span><span id="hLeft">空格 30</span></div>
+  <div id="status">轮到你（蓝）· 点一个空格，再点相邻的另一个空格</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 569 · 异常已确认</div>
+    <h2 id="ovTitle">管道铺满，领地归档</h2>
+    <p id="ovText">最后一段管道落在两个孤零零的空格里，棋盘再无缝隙。</p>
+    <span class="frag">FRAG-569 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var COLS=5,ROWS=6,TOT=30,D=[[0,1],[1,0],[0,-1],[-1,0]];
+  var bd,turn,over,sel,busy,pass;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var i=0;i<TOT;i++)bd.push('');
+    turn='P';over=false;sel=-1;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（蓝）· 点一个空格，再点相邻的另一个空格';
+    render();
+  }
+  function idx(r,c){return r*COLS+c}
+  function allMoves(b){
+    var out=[];
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      if(b[idx(r,c)])continue;
+      if(c+1<COLS&&!b[idx(r,c+1)])out.push([idx(r,c),idx(r,c+1)]);
+      if(r+1<ROWS&&!b[idx(r+1,c)])out.push([idx(r,c),idx(r+1,c)]);
+    }
+    return out;
+  }
+  function render(){
+    var p=0,a=0;for(var i=0;i<TOT;i++){if(bd[i]==='P')p++;else if(bd[i]==='A')a++}
+    $('hScore').textContent='你 '+p+' : '+a+' 对手';
+    $('hLeft').textContent='空格 '+(TOT-p-a);
+    var b=$('board');b.innerHTML='';
+    for(var k=0;k<TOT;k++){
+      var r=Math.floor(k/COLS),c=k%COLS,el=document.createElement('button');el.type='button';
+      var cls='cell';
+      if(bd[k]==='P')cls+=' p';else if(bd[k]==='A')cls+=' a';
+      else if(turn==='P'&&!over&&!busy)cls+=' pick';
+      if(k===sel)cls+=' sel';
+      el.className=cls;
+      el.textContent=bd[k]==='P'?'你':bd[k]==='A'?'敌':'·';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(kk){return function(){tap(kk)}})(k);
+      b.appendChild(el);
+    }
+  }
+  function adjacent(i,j){
+    var ri=Math.floor(i/COLS),ci=i%COLS,rj=Math.floor(j/COLS),cj=j%COLS;
+    return Math.abs(ri-rj)+Math.abs(ci-cj)===1;
+  }
+  function tap(k){
+    if(over||turn!=='P'||busy||bd[k])return;
+    if(sel<0){sel=k;render();return}
+    if(sel===k){sel=-1;render();return}
+    if(!adjacent(sel,k)){sel=k;render();return}
+    var a=sel,b=k;sel=-1;
+    bd[a]='P';bd[b]='P';
+    render();
+    if(!allMoves(bd).length)return settle();
+    turn='A';busy=true;$('status').textContent='对手正在量格子……';
+    setTimeout(aiTurn,280);
+  }
+  function aiTurn(){
+    if(over)return;
+    var ms=allMoves(bd);
+    if(!ms.length){busy=false;return settle()}
+    var best=ms[0],bs=-1e9;
+    for(var i=0;i<ms.length;i++){
+      var m=ms[i];
+      bd[m[0]]='A';bd[m[1]]='A';
+      var rest=allMoves(bd);
+      bd[m[0]]='';bd[m[1]]='';
+      // 1 步推演：让自己下一手选择多、让对手选择少
+      var s=-rest.length*1.0;
+      // 靠近中心的落子稍好
+      var r0=Math.floor(m[0]/COLS),c0=m[0]%COLS,r1=Math.floor(m[1]/COLS),c1=m[1]%COLS;
+      s+=(5-Math.abs(r0-2.5)-Math.abs(c0-2)-Math.abs(r1-2.5)-Math.abs(c1-2))*0.15;
+      s+=(i===0?0.01:0);
+      if(s>bs){bs=s;best=m}
+    }
+    bd[best[0]]='A';bd[best[1]]='A';
+    render();
+    if(!allMoves(bd).length)return settle();
+    turn='P';busy=false;render();
+    $('status').textContent='轮到你（蓝）· 点一个空格，再点相邻的另一个空格';
+  }
+  function settle(){
+    over=true;busy=false;sel=-1;
+    var p=0,a=0;for(var i=0;i<TOT;i++){if(bd[i]==='P')p++;else if(bd[i]==='A')a++}
+    render();
+    var win=p>a;
+    $('ovTitle').textContent=win?'管道铺满，领地归档':'格子被对手多占了几块';
+    $('ovText').textContent='终局：你占 '+p+' 格，对手占 '+a+' 格，剩下 '+(TOT-p-a)+' 格谁也铺不进去。'+(win?'你铺的每一段都顺手堵住了对手的路。':'对手总能找到成对的空格，而你留下的空格越来越零散。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-569')===-1)arr.push('FRAG-569');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>河流分叉 · 档案 505</title>
+<meta name="ga:title" content="河流分叉">
+<meta name="ga:tagline" content="水每遇到一个岔口就一分为二，你只能靠关闸来决定哪块田淹、哪块田旱">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0a1620;color:#e3f0f6;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7fa6bd;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#3f5e72;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.16em;color:#7fd0ff}
+.sub{font-size:12.5px;color:#93b3c6;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#7fd0ff;margin:0 0 10px}
+.tree{width:min(100%,362px);margin:0 auto;background:#0f2433;border:1px solid #23455c;border-radius:12px;padding:8px 6px 10px}
+.row{display:flex;justify-content:center;align-items:flex-start;gap:2px}
+.node{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.box{width:100%;max-width:42px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#0a1a24;font-weight:700;background:#2a4658}
+.box.wet{background:#4fb0e8;box-shadow:0 0 8px rgba(80,180,240,.6)}
+.gate{width:100%;max-width:42px;height:24px;border-radius:6px;border:1px solid #3a6a86;background:#16384c;color:#8fd6ff;font:10px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0}
+.gate.shut{background:#0c1c26;border-color:#2a4a5c;color:#5a7688}
+.leaf{width:100%;max-width:42px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.leaf .box{height:34px;font-size:15px}
+.leaf .tagm{font-size:9px;color:#7fa6bd;white-space:nowrap}
+.leaf.need .tagm{color:#ffd166}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fb0c3}
+.overlay{position:fixed;inset:0;background:rgba(3,8,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#0f2231;border:1px solid #23455c;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fd0ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a6c3d5}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1a394d;color:#e3f0f6}
+.acts button{background:#7fd0ff;color:#08161f;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.505 / river-fork</span>
+<h1>河流分叉</h1>
+<p class="sub">水从源头出发，遇到岔口就平均分成两股，流进下面每一块田。八块田里只有三块「要水」（黄色标牌），其余五块不能进水。点节点上方的「闸」可以开关（写着「断」就是关上了）。用不超过 4 根关着的闸，让水正好只浇到三块要水的田。</p>
+<div class="hud" id="hud"></div>
+<div class="tree" id="tree"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 505 · 异常已确认</div>
+    <h2>你关掉了最后一道闸，水还在往下流</h2>
+    <p>田里没有水，可那三块「要水」的田都湿透了。顺着水痕往上找，源头那块石头底下，也写着「要水」。</p>
+    <span class="frag">FRAG-505 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-505',MAXSHUT=4;
+  var targets=[],shut={},ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  // 以节点 (层l,序号k) 为根的子树里还有没有要水的田
+  function hasNeed(l,k){
+    if(l===3)return targets[k]===1;
+    return hasNeed(l+1,k*2)||hasNeed(l+1,k*2+1);
+  }
+  function needShut(l,k){
+    if(l===3)return targets[k]?0:1;
+    if(!hasNeed(l,k))return 1;
+    return needShut(l+1,k*2)+needShut(l+1,k*2+1);
+  }
+  function build(){
+    for(var t=0;t<400;t++){
+      var idx=[];for(var i=0;i<8;i++)idx.push(i);
+      for(i=7;i>0;i--){var j=rnd(i+1),tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+      targets=[];for(i=0;i<8;i++)targets.push(0);
+      for(i=0;i<3;i++)targets[idx[i]]=1;
+      if(needShut(1,0)+needShut(1,1)<=MAXSHUT){shut={};ended=false;return;}
+    }
+  }
+  function watered(){
+    var w=[[true],[false,false],[false,false,false,false],[false,false,false,false,false,false,false,false]];
+    for(var l=1;l<=3;l++)for(var k=0;k<(1<<l);k++)w[l][k]=w[l-1][k>>1]&&!shut[l+','+k];
+    return w;
+  }
+  function paint(){
+    var w=watered(),h='',l,k;
+    for(l=0;l<=3;l++){
+      h+='<div class="row" style="margin-bottom:4px">';
+      for(k=0;k<(1<<l);k++){
+        h+='<div class="node">';
+        if(l>0){
+          var isShut=!!shut[l+','+k];
+          h+='<button type="button" class="gate'+(isShut?' shut':'')+'" data-g="'+l+','+k+'">'+(isShut?'断':'通')+'</button>';
+        }
+        if(l===3){
+          h+='<div class="leaf'+(targets[k]?' need':'')+'"><div class="box'+(w[3][k]?' wet':'')+'">'+(w[3][k]?'水':'·')+'</div><span class="tagm">'+(targets[k]?'要水':'旱地')+'</span></div>';
+        }else{
+          h+='<div class="box'+(w[l][k]?' wet':'')+'">'+(l===0?'源':(w[l][k]?'流':'·'))+'</div>';
+        }
+        h+='</div>';
+      }
+      h+='</div>';
+    }
+    document.getElementById('tree').innerHTML=h;
+    var shutN=0;for(var key in shut)if(shut[key])shutN++;
+    var wetNeed=0,totalNeed=0,badWet=0;
+    for(k=0;k<8;k++){
+      if(targets[k]){totalNeed++;if(w[3][k])wetNeed++;}
+      else if(w[3][k])badWet++;
+    }
+    document.getElementById('hud').textContent='已关闸门 '+shutN+' / '+MAXSHUT+'　要水的田浇到 '+wetNeed+' / '+totalNeed+'　旱地被淹 '+badWet+' 块';
+  }
+  function check(){
+    var w=watered(),shutN=0,ok=true;
+    for(var key in shut)if(shut[key])shutN++;
+    for(var k=0;k<8;k++)if(!!w[3][k]!==!!targets[k])ok=false;
+    if(!ok)return false;
+    if(shutN>MAXSHUT){say('水浇对了，可你关了 '+shutN+' 根闸门，超过 '+MAXSHUT+' 根了。想想哪一对旱地能共用一根闸。');return false;}
+    ended=true;say('三块田喝到水，五块田没沾湿，闸门只关了 '+shutN+' 根。');finish();return true;
+  }
+  function toggle(g){
+    if(ended)return;
+    shut[g]=!shut[g];
+    paint();
+    if(!check())say(shut[g]?'关上一道闸。':'打开一道闸。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('tree').addEventListener('click',function(e){
+    var el=e.target;
+    if(el&&el.getAttribute&&el.getAttribute('data-g'))toggle(el.getAttribute('data-g'));
+  });
+  build();paint();
+  say('如果两块相邻的旱地都不要水，关它们头顶那一根闸就够了。');
+})();
+</script>
+</body>
+</html>

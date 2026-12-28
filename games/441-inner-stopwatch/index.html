@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心里的秒表 · 档案 441</title>
+<meta name="ga:title" content="心里的秒表">
+<meta name="ga:tagline" content="没有数字，没有滴答，你只能靠心里那只表，把时间停在指定的那一刻。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 20%,#2a2f3a,#15181f 68%,#0b0d12);color:#eef0f4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9aa3b6;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8089a0}
+main{width:min(100%,360px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.14em;color:#fff2cc}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#9aa3b6}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#9aa3b6;margin-bottom:10px}
+.target{font-size:14px;color:#c9d2e6;margin-bottom:12px}
+.target b{font:700 30px/1 ui-monospace,Menlo,monospace;color:#ffd166;vertical-align:-4px}
+.dial{width:184px;height:184px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#1b212c 0 58%,#2a3241 59% 62%,#141922 63% 100%);border:1px solid #3a4558;box-shadow:inset 0 0 30px rgba(0,0,0,.6),0 10px 26px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+#dialText{font:600 13px/1.5 ui-monospace,Menlo,monospace;color:#9aa3b6;letter-spacing:.04em}
+#dialText.live{color:#ffd166;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.result{min-height:44px;font-size:13px;line-height:1.6;color:#c9d2e6;margin-bottom:6px}
+.result.hit{color:#8fe3a4}
+.result.miss{color:#ffa08f}
+#go{width:126px;height:126px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a83a 60%,#a8761e);color:#2a1a02;font:700 20px/1 inherit;letter-spacing:.14em;cursor:pointer;box-shadow:0 8px 0 #6e4d14,0 14px 26px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+#go:active{transform:translateY(5px);box-shadow:0 3px 0 #6e4d14}
+#go.stop{background:radial-gradient(circle at 35% 30%,#ff9a8a,#d8574a 60%,#8f2e26);color:#fff5f0;box-shadow:0 8px 0 #5e1c17,0 14px 26px rgba(0,0,0,.5)}
+#go:disabled{opacity:.45;cursor:default;transform:none}
+.fail{display:none;margin-top:14px;padding:14px;border:1px dashed #3a4558;border-radius:12px;font-size:13px;line-height:1.7;color:#b9c3d6}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #3a4558;background:#1b212c;color:#ffd166;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#171c26;border:1px solid #3a4558;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8089a0;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffd166}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#9aa3b6}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #3a4558;color:#ffd166;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #3a4558;background:#1e2532;color:#eef0f4;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffd166;color:#2a1c04;border-color:#ffd166}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.441 / INNER-STOPWATCH</div>
+<main>
+  <h1>心里的秒表</h1>
+  <p class="sub">屏幕上没有任何计时显示。按“开始”以后，在心里默数到目标秒数，再按“停”。误差在容差以内算命中，三次里命中两次即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 3 次</span><span id="hits">命中 0</span></div>
+  <div class="target">目标：<b id="target">3.0</b> 秒</div>
+  <div class="dial"><span id="dialText">准备好的时候，按下面的开始</span></div>
+  <div class="result" id="result"></div>
+  <button id="go" type="button">开始</button>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 441 · 异常已确认</div>
+    <h2>你心里那只表，走得比钟准</h2>
+    <p>实验室的计时器坏了三年，没人修。你刚才按停的瞬间，墙上那只停摆的石英钟跟着走了两秒——它好像一直在等有人替它数完。</p>
+    <span class="frag">FRAG-441 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TRIALS=[{t:3.0,tol:0.4},{t:4.5,tol:0.45},{t:6.0,tol:0.5}], NEED=2;
+  var go=document.getElementById('go'), dialText=document.getElementById('dialText'), targetEl=document.getElementById('target'), result=document.getElementById('result'),
+      stage=document.getElementById('stage'), hitsEl=document.getElementById('hits'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var idx=0, hits=0, state='idle', startAt=0, over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-441')<0){ s.push('FRAG-441'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function showTrial(){
+    var tr=TRIALS[idx];
+    state='ready';
+    stage.textContent='第 '+(idx+1)+' / '+TRIALS.length+' 次';
+    targetEl.textContent=tr.t.toFixed(1);
+    dialText.textContent='准备好了就按开始';
+    dialText.classList.remove('live');
+    result.textContent=''; result.className='result';
+    go.textContent='开始'; go.className=''; go.disabled=false;
+  }
+  go.addEventListener('click',function(){
+    if(over||go.disabled) return;
+    if(state==='ready'){
+      state='timing'; startAt=performance.now();
+      go.textContent='停'; go.className='stop';
+      dialText.textContent='计时中……别数太快';
+      dialText.classList.add('live');
+      return;
+    }
+    if(state==='timing'){
+      var tr=TRIALS[idx], el=(performance.now()-startAt)/1000, diff=el-tr.t, ok=Math.abs(diff)<=tr.tol;
+      state='wait'; go.disabled=true; go.className=''; go.textContent='停'; dialText.classList.remove('live');
+      dialText.textContent=el.toFixed(2)+' 秒';
+      if(ok) hits++;
+      hitsEl.textContent='命中 '+hits;
+      result.className='result '+(ok?'hit':'miss');
+      result.textContent=(ok?'命中！':'偏了。')+'你按了 '+el.toFixed(2)+' 秒，目标 '+tr.t.toFixed(1)+' 秒（容差 ±'+tr.tol.toFixed(2)+' 秒）。';
+      later(2000,function(){
+        idx++;
+        if(idx>=TRIALS.length){
+          if(hits>=NEED) finish();
+          else{ failTxt.textContent='三次里只命中 '+hits+' 次（至少 '+NEED+' 次）。你心里的秒表越走越快了。'; fail.classList.add('on'); }
+        }else showTrial();
+      });
+    }
+  });
+  function reset(){
+    stopAll(); token++; over=false; idx=0; hits=0; state='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    hitsEl.textContent='命中 0';
+    showTrial();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

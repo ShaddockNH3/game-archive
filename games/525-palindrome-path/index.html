@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回文路径 · 档案 525</title>
+<meta name="ga:title" content="回文路径">
+<meta name="ga:tagline" content="从起点一路念下去，正着念和倒着念要一模一样，走廊才肯放你过去">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#12101a;color:#efeaf8;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#9a90b5;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#4c4466;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.16em;color:#ffb86b}
+.sub{font-size:12.5px;color:#a79cc4;margin:0 auto 10px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffb86b;margin:0 0 8px;line-height:1.7}
+.seq{font:700 17px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.3em;color:#7fe3ff;min-height:26px;margin:0 0 8px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,340px);margin:0 auto;background:#1e1a30;padding:6px;border-radius:12px}
+.c{aspect-ratio:1;border-radius:7px;background:#2c2748;display:flex;align-items:center;justify-content:center;font:700 15px/1 ui-monospace,Menlo,monospace;color:#b8aede;cursor:pointer;user-select:none;-webkit-user-select:none;min-width:0}
+.c.on{background:#3c6f96;color:#eaf6ff}
+.c.cur{background:#ffb86b;color:#221406;box-shadow:0 0 10px #ffb86b}
+.c.start{box-shadow:inset 0 0 0 2px #7fe3ff}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:40px;border-radius:20px;border:1px solid #3a3460;background:#1e1a30;color:#efeaf8;font-size:13px;cursor:pointer}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#9a90b5}
+.overlay{position:fixed;inset:0;background:rgba(6,5,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1b1730;border:1px solid #3a3460;border-radius:12px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffb86b}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b0a5cd}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7fe3ff;border:1px solid #2f5a80;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#272246;color:#efeaf8}
+.acts button{background:#ffb86b;color:#221406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.525 / palindrome-path</span>
+<h1>回文路径</h1>
+<p class="sub">7×7 每格写着一个字母 A–D。从蓝框起点开始，每次点上下左右相邻的格子把路径接下去，走过的格子不能再走。当这条路径上的字母「正着念和倒着念一样」，而且长度不少于 7，走廊就会打开。最多走 12 格；走满 12 格还不是回文就失败。点路线上一格可以退回。</p>
+<div class="hud" id="hud"></div>
+<div class="seq" id="seq"></div>
+<div class="board" id="board"></div>
+<div class="tools"><button type="button" id="undo">退回一格</button></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 525 · 异常已确认</div>
+    <h2>你念完了回文，走廊反着念了一遍</h2>
+    <p>一字不差。只是它念到最后，多念了一个字母——那个字母，正好是你还没走到的下一格。</p>
+    <span class="frag">FRAG-525 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,MINL=7,MAXL=12,KEY='gameArchiveFrag',FRAG='FRAG-525';
+  var LET=['A','B','C','D'];
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var letters=[],startCell=0,sel=[],ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var walk=null;
+    for(var t=0;t<500&&!walk;t++){
+      var s=[rnd(N)*N+rnd(N)],used={};
+      used[s[0]]=1;
+      var ok=true;
+      for(var len=1;len<MINL;len++){
+        var cur=s[s.length-1],r=Math.floor(cur/N),c=cur%N,opts=[];
+        for(var d=0;d<4;d++){
+          var nr=r+DR[d],nc=c+DC[d];
+          if(nr<0||nc<0||nr>=N||nc>=N)continue;
+          var k=nr*N+nc;
+          if(!used[k])opts.push(k);
+        }
+        if(!opts.length){ok=false;break;}
+        var nx=opts[rnd(opts.length)];used[nx]=1;s.push(nx);
+      }
+      if(ok&&s.length===MINL)walk=s;
+    }
+    if(!walk){build();return;}
+    letters=[];
+    for(var i=0;i<N*N;i++)letters.push(LET[rnd(4)]);
+    var half=Math.floor(MINL/2);
+    for(i=0;i<=half;i++)letters[walk[i]]=LET[rnd(4)];
+    for(i=half+1;i<MINL;i++)letters[walk[i]]=letters[walk[MINL-1-i]];
+    startCell=walk[0];sel=[startCell];ended=false;
+  }
+  function isPal(){
+    var s='';for(var i=0;i<sel.length;i++)s+=letters[sel[i]];
+    for(i=0;i<Math.floor(s.length/2);i++)if(s[i]!==s[s.length-1-i])return false;
+    // 回文本身已是镜像对称，这里再检查一次长度
+    return s.length>=MINL;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',str='';
+    for(var i=0;i<N*N;i++){
+      var cls='c';
+      if(i===startCell)cls+=' start';
+      var p=sel.indexOf(i);
+      if(p>=0)cls+=' on';
+      if(i===sel[sel.length-1])cls+=' cur';
+      h+='<div class="'+cls+'" data-i="'+i+'">'+letters[i]+'</div>';
+      if(p>=0)str+=letters[i];
+    }
+    b.innerHTML=h;
+    document.getElementById('seq').textContent=str;
+    document.getElementById('hud').textContent='已走 '+sel.length+' / '+MAXL+' 格　长度 ≥ '+MINL+' 且正反一样才算回文';
+  }
+  function tap(i){
+    if(ended)return;
+    if(sel.length>=2&&i===sel[sel.length-2]){sel.pop();paint();say('退回一格。');return;}
+    if(sel.indexOf(i)>=0){say('这一格已经在路线上了。');return;}
+    var last=sel[sel.length-1],r=Math.floor(last/N),c=last%N,nr=Math.floor(i/N),nc=i%N;
+    if(Math.abs(r-nr)+Math.abs(c-nc)!==1){say('只能接到上下左右相邻的格子。');return;}
+    sel.push(i);paint();
+    if(sel.length>=MINL&&isPal()){ended=true;say('正着念、倒着念都一样，走廊开了。');finish();return;}
+    if(sel.length>=MAXL){ended=true;say('走满 12 格还不是回文，走廊合上了。点「再来一次」重来。');return;}
+    say('接上了，继续念。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  document.getElementById('undo').addEventListener('click',function(){
+    if(!ended&&sel.length>1){sel.pop();paint();say('退回一格。');}
+  });
+  build();paint();
+  say('回文像照镜子：第 1 格和第 7 格同字母，第 2 格和第 6 格同字母，第 3 格和第 5 格同字母。');
+})();
+</script>
+</body>
+</html>

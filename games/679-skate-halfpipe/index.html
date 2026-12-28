@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑板 · 档案 679</title>
+<meta name="ga:title" content="滑板">
+<meta name="ga:tagline" content="半管只有两边，没有平地；你得跟自己的惯性商量好，一左一右把旗子从顶上摘下来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#f3ecff;background:radial-gradient(700px 400px at 50% 0%,#3a1e5c,#1b0d2e 60%,#0e0619);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#b58cff;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#7c5bb8;z-index:9}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.24em;color:#e6d4ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#a892c9}
+.tip b{color:#c9a6ff;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#c9a6ff;background:#1d1034;border:1px solid #3a2560;border-radius:6px}
+canvas{display:block;width:100%;height:auto;border:1px solid #3a2560;border-radius:10px;background:#120822}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:8px;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.06em;color:#150a28;background:linear-gradient(#dcc6ff,#9a76e6);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 68px;background:#231542;color:#b6a1e0;border:1px solid #3a2560;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1b0f30;border:1px solid #3a2560;border-radius:14px;box-shadow:0 0 80px rgba(150,100,255,.2)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#8f74cf}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e6d4ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#a892c9}
+.frag{display:inline-block;padding:7px 14px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#150a28;background:#c9a6ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:8px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#c9a6ff;background:#231542;border:1px solid #3a2560}
+.acts button{color:#150a28;background:#c9a6ff;border-color:#c9a6ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.679 / SKATE-HALFPIPE</span>
+<main class="wrap">
+  <h1>滑板</h1>
+  <p class="tip">你在一条 U 形半管里来回滑。<b>按与滑行方向相同</b>的方向键（← / →）蹬地加速，冲到管口才能摘旗。旗子按 <b>左 → 右 → 左 → 右</b> 的顺序出现，摘完 4 面即通关。</p>
+  <div class="hud"><span id="a">旗 0 / 4</span><span id="b">下一面 左</span><span id="c">速度 0</span></div>
+  <canvas id="cv" width="420" height="260"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">← 蹬 地</button>
+    <button id="br" type="button">蹬 地 →</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 679 · 异常已确认</div>
+    <h2>管口两侧各插着第 5 面旗</h2>
+    <p>你摘下的 4 面旗顺序分毫不差，可两端的旗架上，永远还剩 2 面——颜色、编号、褶皱，和你摘下来的那几面一模一样。</p>
+    <span class="frag">FRAG-679 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=260,CX=210,HW=178,DEPTH=168,FLOOR=234,G=430,PUMP=590,EDGE=166;
+  var order=['L','R','L','R'];
+  var X=CX,vx=-120,flags=0,over=false,fl=0,shk=0,lean=0,best=0,landed=0;
+  var L=false,R=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function yAt(x){var u=(x-CX)/HW;return FLOOR-DEPTH*u*u;}
+  function step(dt){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    var a=-(G*2*DEPTH/(HW*HW))*(X-CX)+dir*PUMP;
+    vx+=a*dt;
+    vx*=Math.pow(.86,dt);
+    var py=X;
+    X+=vx*dt;
+    if(X<CX-HW+6){X=CX-HW+6;if(vx<0)vx*=-.54;}
+    if(X>CX+HW-6){X=CX+HW-6;if(vx>0)vx*=-.54;}
+    var sp=Math.abs(vx);
+    if(sp>best)best=sp;
+    var side=X<CX?'L':'R';
+    if(Math.abs(X-CX)>=EDGE&&side===order[Math.min(flags,order.length-1)]){
+      flags++;fl=.3;shk=6;
+      if(flags>=order.length){over=true;finish();}
+    }
+  }
+  function draw(t){
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#241040');bg.addColorStop(.55,'#180a2c');bg.addColorStop(1,'#0c0518');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // stars
+    for(var s=0;s<22;s++){
+      gl.fillStyle='rgba(220,190,255,'+(.12+((s*17)%6)*.05)+')';
+      gl.beginPath();gl.arc((s*73)%W,(s*41)%120,1.2+(s%2)*.6,0,6.3);gl.fill();
+    }
+    // spotlight beams
+    gl.fillStyle='rgba(160,110,255,.07)';
+    gl.beginPath();gl.moveTo(30,0);gl.lineTo(120,0);gl.lineTo(250,H);gl.lineTo(120,H);gl.closePath();gl.fill();
+    gl.beginPath();gl.moveTo(300,0);gl.lineTo(390,0);gl.lineTo(300,H);gl.lineTo(170,H);gl.closePath();gl.fill();
+    // half-pipe wall: draw as columns
+    for(var x=20;x<=400;x+=4){
+      var y=yAt(x);
+      gl.fillStyle='#2a1748';gl.fillRect(x,y,4,H-y);
+      gl.fillStyle='#3b2266';gl.fillRect(x,y,4,4);
+    }
+    // coping edge lines at both tops
+    gl.fillStyle='#c9a6ff';gl.fillRect(0,yAt(CX-HW+8),CX-HW+18,3);gl.fillRect(CX+HW-18,yAt(CX+HW-8),CX+HW+20,3);
+    // flags
+    for(var k=0;k<2;k++){
+      var side=k?'R':'L',isNext=(order[Math.min(flags,3)]===side),fx=side==='L'?52:W-52,fy=42;
+      gl.strokeStyle='#c9a6ff';gl.lineWidth=3;
+      gl.beginPath();gl.moveTo(fx,fy);gl.lineTo(fx,fy+58);gl.stroke();
+      gl.fillStyle=side==='L'?'#ffd24a':'#7fe0ff';
+      gl.beginPath();gl.moveTo(fx,fy+2);gl.lineTo(fx+(side==='L'?30:-30),fy+14);gl.lineTo(fx,fy+26);gl.closePath();gl.fill();
+      if(isNext&&!over){
+        gl.strokeStyle='rgba(255,255,255,'+(.35+.35*Math.sin(t*7))+')';gl.lineWidth=2;
+        gl.beginPath();gl.arc(fx,fy+14,24,0,6.3);gl.stroke();
+      }
+    }
+    // skater
+    var y=yAt(X),slope=-2*DEPTH*(X-CX)/(HW*HW);
+    var ang=Math.atan(slope);
+    var targetAng=ang*0.9+(vx>0?0.12:-0.12)*Math.min(1,Math.abs(vx)/300);
+    lean+=(targetAng-lean)*.2;
+    gl.save();gl.translate(X,y-2);gl.rotate(lean);
+    gl.fillStyle='#c9a6ff';rr(-18,-5,36,5,2.5);gl.fill();
+    gl.fillStyle='#7a5ac0';gl.fillRect(-12,0,4,4);gl.fillRect(8,0,4,4);
+    gl.fillStyle='#f6efff';gl.beginPath();gl.arc(-1,-24,7,0,6.3);gl.fill();
+    gl.fillStyle='#7fe0ff';rr(-6,-17,11,14,4);gl.fill();
+    gl.fillStyle='#2a1748';gl.beginPath();gl.arc(2,-25,1.5,0,6.3);gl.fill();
+    gl.restore();
+    // speed streaks
+    if(Math.abs(vx)>240){
+      gl.strokeStyle='rgba(201,166,255,.4)';gl.lineWidth=2;
+      gl.beginPath();gl.moveTo(X-vx*.05,yAt(X-vx*.05));gl.lineTo(X-vx*.1,yAt(X-vx*.1));gl.stroke();
+    }
+    // speed gauge
+    gl.fillStyle='rgba(201,166,255,.14)';gl.fillRect(18,86,8,120);
+    var fr=Math.min(1,Math.abs(vx)/400);
+    gl.fillStyle=fr>.85?'#ffd24a':'#c9a6ff';gl.fillRect(18,206-120*fr,8,120*fr);
+    gl.fillStyle='rgba(201,166,255,.5)';gl.font='9px ui-monospace,Menlo,monospace';gl.textAlign='left';
+    gl.fillText('管口线',30,92);
+    if(fl>0){gl.fillStyle='rgba(255,235,170,'+fl*1.4+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='旗 '+flags+' / 4';
+    eb.textContent='下一面 '+(flags>=4?'—':(order[flags]==='L'?'左':'右'));
+    ec.textContent='速度 '+Math.round(Math.abs(vx));
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shk>0)shk=Math.max(0,shk-dt*40);
+    if(fl>0)fl-=dt*1.4;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;flags=0;vx=-120;X=CX;fl=0;shk=0;lean=0;best=0;L=false;R=false;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-679')<0){a.push('FRAG-679');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

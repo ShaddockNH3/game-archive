@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="截道三卫">
+<meta name="ga:tagline" content="盗贼从左上角出发，只想走到右下角那一格；你有三名守卫，每人每回合只能挪一步。">
+<meta name="ga:category" content="mystery">
+<title>截道三卫 · 档案 580</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#141019;color:#f0e8f5;font-family:"Courier New",ui-monospace,monospace}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.back{color:#b99cf0;text-decoration:none}
+.badge{color:#6f6680}
+h1{margin:18px 0 4px;font-size:28px;letter-spacing:.14em}
+.lead{font-size:13px;line-height:1.75;color:#a096ad;margin:0 0 10px;font-family:"PingFang SC",sans-serif}
+.lead b{color:#d9c8ff}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.hud span{background:#211b29;border:1px solid #3b3049;padding:5px 10px;border-radius:5px;color:#d9c8ff}
+#status{font-size:13px;color:#d9c8ff;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#211b29;padding:7px;border-radius:10px;border:1px solid #3b3049}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #2d2438;background:#1b1622;color:#5d5370;padding:0;cursor:default;font-size:clamp(14px,5vw,22px);display:flex;align-items:center;justify-content:center;font-family:"PingFang SC",sans-serif;font-weight:700;line-height:1}
+.cell.guard{background:#2d3f6b;border-color:#4d69ad;color:#d9e6ff;cursor:pointer}
+.cell.guard.done{opacity:.5;cursor:default}
+.cell.guard.sel{box-shadow:0 0 0 3px #ffd166 inset}
+.cell.move{background:#3a5a4a;border-color:#6fb08f;cursor:pointer;color:#c9ffe6}
+.cell.thief{background:#6b2b3a;border-color:#b04a62;color:#ffd6df}
+.cell.exit{background:#2b4a3a;border-color:#4f8a6a}
+.cell.both{background:#6b2b3a;box-shadow:0 0 0 3px #ffd166 inset}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.controls button{font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;border:1px solid #3b3049;background:#261f31;color:#f0e8f5;cursor:pointer}
+.controls button:disabled{opacity:.35;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#201a29;border:1px solid #3b3049;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-size:11px;letter-spacing:.14em;color:#b99cf0}
+.card h2{margin:8px 0 6px;font-size:21px}
+.card p{font-size:14px;line-height:1.7;color:#a096ad;margin:6px 0 12px;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:12px;color:#d9c8ff;border:1px dashed #3b3049;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #3b3049;background:#281f33;color:#f0e8f5;text-decoration:none;cursor:pointer}
+.acts button{background:#7a5ac9;border-color:#a084e6;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.580 / INTERCEPT-GUARDS</span></div>
+  <h1>截道三卫</h1>
+  <p class="lead">5×5 棋盘。盗贼从左上角出发，每回合朝右下角的出口挪一步（只走上下左右，专挑最近的路）。你指挥 <b>3 名守卫</b>，每回合每名守卫最多走一格（可以原地不动）。守卫走到盗贼所在的格子就<b>当场擒获</b>；若盗贼前后无路可走，也算被围住。盗贼踩进出口则你输。共 <b>8 回合</b>。</p>
+  <div class="hud"><span id="hTurn">第 1 / 8 回合</span><span id="hGuard">待命守卫 3</span></div>
+  <div id="status">点一名守卫，再点相邻格移动（或原地驻守）</div>
+  <div id="board"></div>
+  <div class="controls"><button type="button" id="skip">原地驻守</button><button type="button" id="endturn">结束守卫行动</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 580 · 异常已确认</div>
+    <h2 id="ovTitle">盗贼落网，卷宗归档</h2>
+    <p id="ovText">三名守卫把通往出口的路堵得严严实实，盗贼退无可退。</p>
+    <span class="frag">FRAG-580 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,EXIT=24,MAXTURN=8,D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var guards,thief,turnNo,over,sel,moved,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    guards=[{r:1,c:2},{r:2,c:1},{r:3,c:3}];
+    thief={r:0,c:0};turnNo=1;over=false;sel=-1;moved=[false,false,false];busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='点一名守卫，再点相邻格移动（或原地驻守）';
+    render();
+  }
+  function idx(r,c){return r*N+c}
+  function guardAt(r,c){for(var i=0;i<3;i++)if(guards[i].r===r&&guards[i].c===c)return i;return -1}
+  function render(){
+    $('hTurn').textContent='第 '+turnNo+' / '+MAXTURN+' 回合';
+    var left=0;for(var i=0;i<3;i++)if(!moved[i])left++;
+    $('hGuard').textContent='待命守卫 '+left;
+    var canMove={};
+    if(sel>=0&&!over&&!busy&&!moved[sel]){
+      for(var d=0;d<4;d++){
+        var y=guards[sel].r+D[d][0],x=guards[sel].c+D[d][1];
+        if(y<0||y>=N||x<0||x>=N)continue;
+        if(guardAt(y,x)>=0)continue;
+        canMove[idx(y,x)]=1;
+      }
+    }
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var k=idx(r,c),gi=guardAt(r,c),th=(thief.r===r&&thief.c===c),el=document.createElement('button');el.type='button';
+      var cls='cell';
+      if(th)cls+=' thief';
+      if(gi>=0)cls+=' guard'+(moved[gi]?' done':'');
+      if(k===EXIT)cls+=' exit';
+      if(th&&gi>=0)cls+=' both';
+      if(gi===sel)cls+=' sel';
+      if(canMove[k])cls+=' move';
+      el.className=cls;
+      el.textContent=th?'盗':gi>=0?'卫':k===EXIT?'出':'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+    $('skip').disabled=!(!over&&!busy&&sel>=0&&!moved[sel]);
+    $('endturn').disabled=over||busy;
+  }
+  function tap(r,c){
+    if(over||busy)return;
+    var gi=guardAt(r,c);
+    if(gi>=0&&!moved[gi]){sel=(sel===gi)?-1:gi;render();return}
+    if(sel<0)return;
+    var g=guards[sel];
+    if(Math.abs(g.r-r)+Math.abs(g.c-c)!==1)return;
+    if(gi>=0)return;
+    g.r=r;g.c=c;moved[sel]=true;
+    if(r===thief.r&&c===thief.c){return caught()}
+    sel=-1;
+    // 若还有守卫可动，保持等待；否则玩家点「结束守卫行动」
+    for(var i=0;i<3;i++)if(!moved[i])sel=i;
+    render();
+    if(allMoved()){setTimeout(thiefTurn,420)}
+    else{$('status').textContent='继续指挥下一名守卫，或点「结束守卫行动」让盗贼走';}
+  }
+  function allMoved(){for(var i=0;i<3;i++)if(!moved[i])return false;return true}
+  function endTurn(){
+    if(over||busy)return;
+    for(var i=0;i<3;i++)if(!moved[i])moved[i]=true;
+    sel=-1;render();
+    setTimeout(thiefTurn,420);
+  }
+  function thiefTurn(){
+    if(over)return;
+    busy=true;
+    // 盗贼沿最短路走向出口，避开守卫
+    var dist=[],q=[],i;
+    for(i=0;i<N*N;i++)dist.push(999);
+    dist[EXIT]=0;q.push(EXIT);
+    while(q.length){
+      var cur=q.shift(),cy=Math.floor(cur/N),cx=cur%N;
+      for(var d=0;d<4;d++){
+        var ny=cy+D[d][0],nx=cx+D[d][1];
+        if(ny<0||ny>=N||nx<0||nx>=N)continue;
+        var nk=idx(ny,nx);
+        if(guardAt(ny,nx)>=0)continue;
+        if(dist[nk]>dist[cur]+1){dist[nk]=dist[cur]+1;q.push(nk)}
+      }
+    }
+    var best=null,bd=999;
+    for(d=0;d<4;d++){
+      var ty=thief.r+D[d][0],tx=thief.c+D[d][1];
+      if(ty<0||ty>=N||tx<0||tx>=N)continue;
+      if(guardAt(ty,tx)>=0)continue;
+      var dv=dist[idx(ty,tx)];
+      if(dv<bd){bd=dv;best=[ty,tx]}
+    }
+    if(!best){busy=false;return caught()}
+    thief.r=best[0];thief.c=best[1];
+    render();
+    if(idx(thief.r,thief.c)===EXIT){
+      busy=false;return escaped();
+    }
+    if(turnNo>=MAXTURN){busy=false;return timeUp()}
+    turnNo++;
+    for(i=0;i<3;i++)moved[i]=false;
+    sel=0;busy=false;
+    $('status').textContent='盗贼挪了一步（现在在 '+ '第'+(thief.r+1)+'行第'+(thief.c+1)+'列）· 该你了';
+    render();
+  }
+  function caught(){
+    over=true;busy=false;render();
+    $('ovTitle').textContent='盗贼落网，卷宗归档';
+    $('ovText').textContent='第 '+turnNo+' 回合，三名守卫把通往出口的路堵得严严实实，盗贼退无可退。';
+    finish();
+  }
+  function escaped(){
+    over=true;busy=false;render();
+    $('ovTitle').textContent='盗贼脱身，卷宗封存';
+    $('ovText').textContent='第 '+turnNo+' 回合，盗贼踩进了右下角的出口。三名守卫离他都只差一两步。';
+    finish();
+  }
+  function timeUp(){
+    over=true;busy=false;render();
+    $('ovTitle').textContent='八回合已过，盗贼走远';
+    $('ovText').textContent='八回合过去，盗贼仍在棋盘上朝着出口摸索。你没能在他到达之前收网。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-580')===-1)arr.push('FRAG-580');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('skip').onclick=function(){
+    if(sel<0||over||busy||moved[sel])return;
+    moved[sel]=true;sel=-1;render();
+    if(allMoved())setTimeout(thiefTurn,420);
+    else{for(var i=0;i<3;i++)if(!moved[i]){sel=i;break}render()}
+  };
+  $('endturn').onclick=endTurn;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

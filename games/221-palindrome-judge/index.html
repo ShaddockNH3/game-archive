@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回文鉴定 · 正着念和倒着念，是不是同一句话 · 档案 221</title>
+<meta name="ga:title" content="回文鉴定">
+<meta name="ga:tagline" content="一条条短语从机器里吐出来，正读倒读一样才算回文。十六张，四十五秒，判错三次机器烧保险丝。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#151a2e,#0e1222 58%,#080b16);color:#e9ecff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 42px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8f9ad0;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#565f92;z-index:40}
+.wrap{width:min(100%,520px);margin:0 auto;text-align:center}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.24em;color:#7af0d8}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8f9ad0}
+.hud{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8f9ad0;text-align:left}
+.hud b{color:#7af0d8}
+.hud .grow{flex:1}
+.track{height:6px;background:#222a4a;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7a5cf0,#7af0d8);transition:width .2s linear}
+.screen{position:relative;margin-bottom:14px;padding:26px 14px 22px;background:#0a1024;border:2px solid #2c3a6e;border-radius:14px;box-shadow:inset 0 0 34px rgba(60,90,220,.22),0 16px 34px -22px #000;overflow:hidden}
+.screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(120,160,255,.05) 3px 4px);pointer-events:none}
+.screen .id{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#4f5c92;margin-bottom:12px}
+.phrase{font-family:"Songti SC","STSong",serif;font-size:clamp(22px,5.8vw,28px);line-height:1.6;letter-spacing:.1em;color:#eaf6ff;min-height:80px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 1px;position:relative}
+.pc{display:inline-block;padding:0 1px;border-radius:3px;transition:background .15s,color .15s}
+.pc.hl{background:#7af0d8;color:#062018}
+.screen.ok{border-color:#3fbf8f}
+.screen.no{border-color:#e0567a}
+.screen.ok .phrase{color:#9df5d6}
+.screen.no .phrase{color:#ffb4c4}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.judge{min-height:66px;font-family:inherit;font-size:clamp(17px,4.6vw,20px);letter-spacing:.12em;border-radius:14px;cursor:pointer;border:0;transition:transform .08s,box-shadow .08s,filter .15s}
+.judge.yes{background:linear-gradient(180deg,#4fe0b0,#1f9a74);color:#052018;box-shadow:0 5px 0 #0f5a42}
+.judge.no{background:linear-gradient(180deg,#ff7a98,#d0345c);color:#2a0510;box-shadow:0 5px 0 #7a1733}
+.judge:active{transform:translateY(3px);box-shadow:0 2px 0 #0f5a42}
+.judge:disabled{filter:grayscale(.6) brightness(.7);cursor:default}
+.msg{min-height:48px;margin:12px 0 0;font-size:12.5px;color:#8f9ad0;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#1a2242;border:1px solid #3d4a7e;border-radius:12px}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#ff9fb4;letter-spacing:.08em}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#8f9ad0;line-height:1.8}
+.fail button{padding:11px 24px;border:0;border-radius:8px;background:#7af0d8;color:#062018;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(4,6,16,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,430px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1a2242,#0b1024);border:1px solid #3d4a7e;border-radius:12px;padding:24px 22px 20px;box-shadow:0 30px 70px rgba(0,0,0,.75);text-align:left}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7af0d8}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.06em;color:#e9ecff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#9aa4d6}
+.card em{font-style:normal;color:#7af0d8}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 10px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7af0d8;border:1px solid #2f5a6a;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:8px;cursor:pointer}
+.acts a{background:#7af0d8;color:#062018;border:0;font-weight:700}
+.acts button{background:transparent;color:#e9ecff;border:1px solid #3d4a7e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.221 / PALINDROME-TEST</div>
+<div class="wrap">
+  <h1>回文鉴定</h1>
+  <p class="sub">机器一张张吐出短语：正着念、倒着念，顺序完全一样才算<b>回文</b>。是就按绿键，不是就按红键。十六张，四十五秒，判错三次烧保险丝。</p>
+  <div class="hud">
+    <span><b id="qn">1</b>/16</span>
+    <span class="grow"><span class="track"><i id="bar"></i></span></span>
+    <span><b id="sec">45</b>s</span>
+    <span>判错 <b id="miss">0</b>/3</span>
+  </div>
+  <div class="screen" id="screen">
+    <div class="id" id="sid">SAMPLE 01</div>
+    <div class="phrase" id="phrase"></div>
+  </div>
+  <div class="btns">
+    <button type="button" class="judge yes" id="yes">是 回 文</button>
+    <button type="button" class="judge no" id="no">不 是</button>
+  </div>
+  <p class="msg" id="msg">在心里倒着念一遍。</p>
+  <div class="fail" id="fail">
+    <h2>保险丝烧了</h2>
+    <p>修机器的师傅说：「别整句硬背，一头一尾对着看。首字和末字不一样，就肯定不是。再来。」</p>
+    <button id="retry" type="button">换根保险丝</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 221 · 异常已确认</div>
+    <h2>十六张，一张没判错</h2>
+    <p>机器忽然自己吐出一张新纸，上面只有一行：<em>「上海自来水来自海上」</em>。</p>
+    <p>你按下绿键，机器却亮了红灯，屏幕上跳出一行小字：<em>「这句话，倒过来念，是另一句。」</em></p>
+    <span class="frag">FRAG-221 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LIST=[
+    '上海自来水来自海上','上海自来水来自东海','我为人人人为我','月映湖心映月',
+    '黄山落叶叶落黄山','春风吹又生','月映湖心湖映月','人人为我我为人人',
+    '花香满院满香花','花香满院香满花','雪中送炭送中雪','雪中送炭送雪中',
+    '客上天然居居然天上客','客上天然居居然客上天','我为人人人为人人','星星点点点点星'
+  ];
+  var LIMIT=45;
+  var g={i:0,lives:3,lock:false,end:0,deadline:0,timer:0};
+  function $(id){return document.getElementById(id)}
+  function isPal(s){return s===[].slice.call(s).reverse().join('')}
+  function beat(){
+    if(g.end)return;
+    var ms=g.deadline-Date.now();
+    if(ms<=0){$('sec').textContent='0';$('bar').style.width='0%';over('时间到，机器停机。');return}
+    $('sec').textContent=Math.ceil(ms/1000);
+    $('bar').style.width=(ms/(LIMIT*10))+'%';
+  }
+  function load(){
+    if(g.i>=LIST.length){win();return}
+    var s=LIST[g.i];g.lock=false;
+    $('qn').textContent=g.i+1;
+    $('miss').textContent=3-g.lives;
+    $('sid').textContent='SAMPLE '+String(g.i+1).padStart(2,'0');
+    $('screen').className='screen';
+    var h='';
+    for(var i=0;i<s.length;i++)h+='<span class="pc">'+s.charAt(i)+'</span>';
+    $('phrase').innerHTML=h;
+    $('msg').textContent='在心里倒着念一遍。';
+  }
+  function judge(claimYes){
+    if(g.lock||g.end)return;
+    var s=LIST[g.i],truth=isPal(s);
+    g.lock=true;
+    if(claimYes===truth){
+      $('screen').className='screen '+(truth?'ok':'no');
+      $('msg').textContent=truth?'对，正读倒读一模一样，是回文。':'对，倒过来顺序就变了，不是回文。';
+      g.i++;
+      setTimeout(load,480);
+    }else{
+      g.lives--;
+      $('miss').textContent=3-g.lives;
+      $('screen').className='screen '+(truth?'ok':'no');
+      $('msg').textContent=g.lives>0
+        ?(truth?'它其实是回文——首尾一个个对上了。':'它不是回文——倒过来是「'+[].slice.call(s).reverse().join('')+'」。')
+        :'三次判错，保险丝烧了。';
+      if(g.lives<=0){g.end=1;clearInterval(g.timer);setTimeout(function(){$('yes').disabled=true;$('no').disabled=true;$('fail').classList.add('on')},900);return}
+      // 显示正确答案后，跳到下一张
+      g.i++;
+      setTimeout(load,1600);
+    }
+  }
+  function over(text){
+    if(g.end)return;
+    g.end=1;clearInterval(g.timer);
+    $('msg').textContent=text;
+    $('yes').disabled=true;$('no').disabled=true;
+    $('fail').classList.add('on');
+  }
+  function win(){
+    g.end=1;clearInterval(g.timer);
+    finish();
+  }
+  function reset(){
+    clearInterval(g.timer);
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    $('yes').disabled=false;$('no').disabled=false;
+    g={i:0,lives:3,lock:false,end:0,deadline:Date.now()+LIMIT*1000,timer:0};
+    $('sec').textContent=LIMIT;
+    $('miss').textContent='0';
+    $('bar').style.width='100%';
+    load();
+    g.timer=setInterval(beat,200);
+  }
+  function finish(){
+    if(g.timer)clearInterval(g.timer);
+    g.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-221')<0){a.push('FRAG-221');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('yes').addEventListener('click',function(){judge(true)});
+  $('no').addEventListener('click',function(){judge(false)});
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

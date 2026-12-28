@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半秒 · 档案 354</title>
+<meta name="ga:title" content="半秒">
+<meta name="ga:tagline" content="秒表只借你半秒，多一毫秒，它就自己再跑一圈。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a0a0d;color:#f4f4f4;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffe14d;text-decoration:none;font-size:13px;background:rgba(12,12,14,.9);padding:6px 10px;border:1px solid #2e2e33;border-radius:4px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#6a6a72;z-index:10}
+.wrap{width:min(100%,480px);margin:0 auto;padding:66px 16px 30px}
+h1{font-size:52px;margin:0 0 2px;letter-spacing:8px;font-weight:800;line-height:1}
+.sub{font-size:13px;color:#9a9aa4;line-height:1.7;margin:10px 0 20px}
+.timerbox{background:#111114;border:1px solid #26262c;border-radius:16px;padding:26px 14px 22px;text-align:center}
+.disp{font:700 clamp(40px,13vw,64px)/1 ui-monospace,Menlo,"Courier New",monospace;letter-spacing:1px;color:#ffe14d;text-shadow:0 0 26px rgba(255,225,77,.25);font-variant-numeric:tabular-nums}
+.disp.idle{color:#4a4a52;text-shadow:none}
+.target{font:12px ui-monospace,monospace;color:#7a7a84;margin-top:10px;letter-spacing:1px}
+.result{font-size:14px;min-height:24px;margin:14px 0 4px;color:#c9c9d2;line-height:1.5}
+.result.good{color:#5dff9e}
+.result.bad{color:#ff5d6c}
+.hud{display:flex;justify-content:center;gap:22px;font-size:12.5px;color:#8a8a94;margin:2px 0 16px}
+.hud b{color:#ffe14d}
+.stopbtn{display:block;width:100%;padding:22px;border-radius:12px;border:1px solid #ffe14d;background:#ffe14d;color:#141405;font-size:20px;font-weight:700;letter-spacing:8px;font-family:inherit;cursor:pointer;user-select:none;touch-action:manipulation}
+.stopbtn:active{transform:scale(.985)}
+.stopbtn.arm{background:#1a1a1f;color:#ffe14d}
+.rule{font-size:12px;color:#63636c;line-height:1.7;margin-top:14px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#131317;border:1px solid #2c2c33;border-radius:14px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#6a6a72;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f4f4f4}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.75;color:#a4a4ae}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffe14d;border:1px dashed #3a3a42;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c1c22;color:#e4e4ea;border:1px solid #34343c}
+.acts button{background:#ffe14d;color:#141405;border:1px solid #ffe14d;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.354 / half-second-stop</div>
+<div class="wrap">
+<h1>半秒</h1>
+<p class="sub">按下「开始」后秒表开始飞跑，你必须在它跑到 <b>0.500</b> 秒的那一刻按下停止。误差不超过 ±0.045 秒算命中；三次机会里命中两次即通过。</p>
+<div class="timerbox">
+<div class="disp idle" id="disp">0.000</div>
+<div class="target">TARGET · 0.500 s</div>
+<div class="hud"><span>第 <b id="try">1 / 3</b> 次</span><span>命中 <b id="hit">0 / 2</b></span></div>
+<div class="result" id="result">秒表在等你按下「开始」。</div>
+<button class="stopbtn" id="btn" type="button">开 始</button>
+</div>
+<p class="rule">它只计一次，不会停。你按得越晚，它跑得越远。</p>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 354 · 异常已确认</div>
+<h2 id="oh">半秒之内</h2>
+<p id="op"></p>
+<span class="frag">FRAG-354 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-354';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var disp=document.getElementById('disp');
+var elTry=document.getElementById('try'), elHit=document.getElementById('hit');
+var result=document.getElementById('result'), btn=document.getElementById('btn');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var TARGET=0.5, TOL=0.045, MAXTRY=3, NEED=2;
+var phase='idle', attempt=1, hits=0, startAt=0, elapsed=0, raf=0, waitT=0;
+function fmt(v){ return v.toFixed(3); }
+function paintHud(){
+elTry.textContent=attempt+' / '+MAXTRY;
+elHit.textContent=hits+' / '+NEED;
+}
+function show(v){
+var s=fmt(v);
+if(s!==disp.textContent) disp.textContent=s;
+}
+function arm(){
+phase='idle';
+disp.classList.add('idle');
+show(0);
+btn.textContent='开 始';
+btn.classList.remove('arm');
+paintHud();
+}
+function start(){
+if(phase!=='idle') return;
+phase='run';
+disp.classList.remove('idle');
+btn.textContent='停';
+btn.classList.add('arm');
+result.className='result';
+result.textContent='跑起来了——停！';
+elapsed=0;
+startAt=performance.now();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(phase!=='run') return;
+elapsed=(t-startAt)/1000;
+show(elapsed);
+if(elapsed>3.2){
+phase='pause';
+stopResolve();
+}
+}
+function stopResolve(){
+var e=elapsed, err=Math.abs(e-TARGET);
+var ok=err<=TOL;
+if(ok){
+hits++;
+result.className='result good';
+result.textContent='停！'+fmt(e)+' 秒，误差 '+(err*1000).toFixed(0)+' 毫秒——命中。';
+}else{
+result.className='result bad';
+result.textContent='停。'+fmt(e)+' 秒，'+(e<TARGET?'早了':'晚了')+' '+(err*1000).toFixed(0)+' 毫秒。';
+}
+paintHud();
+var done=false, won=false;
+if(hits>=NEED){ done=true; won=true; }
+else if(attempt>=MAXTRY){ done=true; won=false; }
+if(done){
+phase='end';
+cancelAnimationFrame(raf);
+setTimeout(function(){ end(won); },750);
+return;
+}
+attempt++;
+phase='pause';
+setTimeout(function(){ if(phase==='pause'){ arm(); } }, 1200);
+}
+function press(){
+if(phase==='idle') start();
+else if(phase==='run'){ phase='pause'; cancelAnimationFrame(raf); stopResolve(); }
+}
+function end(won){
+cancelAnimationFrame(raf);
+oh.textContent=won?'半秒之内':'差了一点';
+op.textContent=won
+? '你两次把秒表按停在 0.5 秒的边上。它归零时犹豫了一瞬——像是没料到有人真的数得清它。'
+: '秒表跑过了头，又慢慢滑回 0.000，像在等你再来。三次机会用完了，它没记下你的名字。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+attempt=1; hits=0; elapsed=0; waitT=0;
+cancelAnimationFrame(raf);
+result.className='result';
+result.textContent='秒表在等你按下「开始」。';
+arm();
+}
+btn.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) press(); }
+});
+again.addEventListener('click', reset);
+arm();
+})();
+</script>
+</body>
+</html>

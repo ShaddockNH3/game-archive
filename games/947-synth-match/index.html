@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对频合成器 · 档案 947</title>
+<meta name="ga:title" content="对频合成器">
+<meta name="ga:tagline" content="把两个振荡器拧到完全重合，拍频停下来之前，谁也别想下班。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(500px 300px at 50% 0,#101d24,#060a0d 72%);color:#cfe6e2;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5f8a88;text-decoration:none;z-index:30}
+.back:hover{color:#5ff0c8}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#466461;z-index:30}
+.wrap{width:100%;max-width:460px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(23px,6.4vw,31px);letter-spacing:.12em;color:#e9fbf6;font-weight:700}
+.rule{margin:0 auto 14px;max-width:410px;text-align:center;font-size:12.5px;line-height:1.85;color:#84a5a0}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;text-align:center;padding:8px 4px;border:1px solid #1d3538;border-radius:6px;background:#0b1719;font:10px/1.4 ui-monospace,Menlo,monospace;color:#6f918c;letter-spacing:.05em}
+.hud b{display:block;margin-top:2px;font-size:14px;color:#5ff0c8}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 8px;border:1px solid #1e393c;border-radius:8px;background:#050b0d}
+.labels{display:flex;justify-content:space-between;width:100%;max-width:420px;margin:0 auto 10px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#4f7370}
+.panel{border:1px solid #1e393c;border-radius:10px;background:#0a1518;padding:12px 12px 8px;margin-bottom:10px}
+.freq{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.freq .k{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#6f918c}
+.freq .v{font:700 22px/1 ui-monospace,Menlo,monospace;color:#5ff0c8;letter-spacing:.02em}
+.freq .v small{font-size:11px;color:#6f918c;font-weight:400;margin-left:2px}
+input[type=range]{width:100%;height:30px;accent-color:#5ff0c8;margin:0}
+.msg{min-height:20px;text-align:center;font-size:12.5px;color:#84a5a0;margin:0 0 10px}
+.msg.ok{color:#7dffb9}.msg.bad{color:#ff8f7a}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #235054;background:#0f2428;color:#cfe6e2;font:600 14px/1.2 "PingFang SC",sans-serif;letter-spacing:.06em;cursor:pointer;padding:10px 8px}
+.row button.primary{background:#5ff0c8;border-color:#2fae8c;color:#04130f}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#0b1719;border:1px solid #245257;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5d8d88}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e9fbf6}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#84a5a0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #2f7a70;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5ff0c8;background:#0b2224}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e9fbf6;background:#123034;border:1px solid #245257;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.947 / synth-match</div>
+<main class="wrap">
+  <h1>对频合成器</h1>
+  <p class="rule">上面的暗线是目标振荡器 B，下面的亮线是你的 A。把 A 拧到与 B 完全重合——中间的拍频包络会越抖越慢，直到静止。每关容差越来越小（±6 到 ±1 Hz），每关只有 3 次监听，锁错 3 次整机重启。</p>
+  <div class="hud"><span>关卡<b id="hRound">1 / 5</b></span><span>本关容差<b id="hTol">±6 Hz</b></span><span>监听<b id="hListen">3</b></span><span>锁错<b id="hMiss">0 / 3</b></span></div>
+  <canvas id="scope" width="420" height="150"></canvas>
+  <div class="labels"><span>B · 目标（只读）</span><span>A · 你（可调）</span></div>
+  <div class="panel">
+    <div class="freq"><span class="k">OSC A</span><span class="v"><span id="fVal">400</span><small>Hz</small></span></div>
+    <input type="range" id="freq" min="100" max="900" step="1" value="400" aria-label="A 的频率">
+  </div>
+  <p class="msg" id="msg">按「监听」先听 B、再听 A，然后把它拧过去。</p>
+  <div class="row">
+    <button id="listen" type="button">监听 B → A</button>
+    <button id="lock" class="primary" type="button">锁定 A</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 947 · 异常已确认</div>
+    <h2 id="ctitle">两条线合成了一条</h2>
+    <p id="ctext">拍频停了。示波器上只剩一条线，干净得像从来就只有一台振荡器。值班员看了看旋钮，又看了看你。</p>
+    <span class="frag" id="cfrag">FRAG-947 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOLS=[6,4,3,2,1], TOTAL=5, MAXMISS=3;
+  var round=0, miss=0, listens=3, target=0, aFreq=400, dead=false, lastT=0;
+  var ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('scope'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function tone(f,at,len,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t);
+    gn.gain.setValueAtTime(0.0001,t);
+    gn.gain.exponentialRampToValueAtTime(vol,t+0.03);
+    gn.gain.setValueAtTime(vol,t+len-0.05);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+len+0.05);
+  }
+
+  function wave(f,cy,amp,color){
+    g.strokeStyle=color; g.lineWidth=1.5; g.beginPath();
+    var W=cv.width, T=0.02, cycles=f*T;
+    for(var x=0;x<=W;x+=2){
+      var y=cy-Math.sin(2*Math.PI*cycles*(x/W))*amp;
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.stroke();
+  }
+  function paint(now){
+    var t=(now||0)/1000;
+    g.fillStyle='#050b0d'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#0f2427'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(0,50); g.lineTo(cv.width,50); g.stroke();
+    g.beginPath(); g.moveTo(0,100); g.lineTo(cv.width,100); g.stroke();
+    wave(target,25,17,'#3f6f6c');
+    wave(aFreq,75,17,'#5ff0c8');
+    // 拍频包络
+    var diff=Math.abs(aFreq-target);
+    var env=Math.abs(Math.cos(Math.PI*diff*t));
+    g.save();
+    g.fillStyle='rgba(95,240,200,'+(0.1+0.22*env)+')';
+    g.beginPath(); g.ellipse(cv.width/2,125,190*(0.35+0.65*env),11,0,0,Math.PI*2); g.fill();
+    g.strokeStyle='#2c6660'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(cv.width/2-190,125); g.lineTo(cv.width/2+190,125); g.stroke();
+    g.restore();
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#3f6663';
+    g.fillText('拍频包络',8,142);
+    g.fillStyle=diff<=TOLS[round]?'#7dffb9':'#5f8a88';
+    g.textAlign='right'; g.fillText(diff===0?'重合':'拍频 '+diff.toFixed(0)+' Hz',cv.width-8,142); g.textAlign='left';
+    requestAnimationFrame(paint);
+  }
+
+  function newRound(){
+    var prev=target;
+    do{ target=140+Math.floor(Math.random()*600); }while(Math.abs(target-(prev||0))<25);
+    listens=3;
+    $('hRound').textContent=(round+1)+' / '+TOTAL;
+    $('hTol').textContent='±'+TOLS[round]+' Hz';
+    $('hListen').textContent=listens;
+    $('msg').textContent='第 '+(round+1)+' 关：B 已换频率，容差 ±'+TOLS[round]+' Hz。先听。'; $('msg').className='msg';
+  }
+  function listen(){
+    if(dead) return;
+    if(listens<=0){ $('msg').textContent='这一关的监听次数用完了。'; $('msg').className='msg bad'; return; }
+    if(audio()===null){ listens=Math.max(0,listens-1); $('hListen').textContent=listens; $('msg').textContent='这里没有声音。看拍频：调 A 直到它不再起伏。'; $('msg').className='msg'; return; }
+    listens--; $('hListen').textContent=listens;
+    tone(target,0,0.65,0.18); tone(aFreq,0.72,0.65,0.12);
+    $('msg').textContent='先 B 后 A。听不出就盯住拍频包络，把它调停。'; $('msg').className='msg';
+  }
+  function lock(){
+    if(dead) return;
+    var diff=Math.abs(aFreq-target), tol=TOLS[round];
+    if(diff<=tol){
+      $('msg').textContent='锁住。差 '+diff+' Hz，在容差内。'; $('msg').className='msg ok';
+      tone(target,0,0.25,0.14);
+      if(round===TOTAL-1){ dead=true; setTimeout(finish,600); return; }
+      round++;
+      setTimeout(newRound,800);
+    }else{
+      miss++; $('hMiss').textContent=miss+' / '+MAXMISS;
+      $('msg').textContent='锁偏了，差 '+diff+' Hz（容差 ±'+tol+'）。'; $('msg').className='msg bad';
+      if(miss>=MAXMISS){ dead=true; setTimeout(fail,600); }
+    }
+  }
+  function resetAll(){
+    round=0; miss=0; dead=false; target=0;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 947 · 异常已确认','两条线合成了一条','拍频停了。示波器上只剩一条线，干净得像从来就只有一台振荡器。值班员看了看旋钮，又看了看你。','FRAG-947 · 已收入');
+    $('hMiss').textContent='0 / '+MAXMISS;
+    newRound();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 947 · 锁定失败','整机重启','锁错三次。面板上的灯全灭了，旋钮自己转回了中间，像什么都没发生过。','FRAG-947 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var prev=[]; try{ prev=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ prev=[]; }
+      if(!Array.isArray(prev)) prev=[];
+      if(prev.indexOf('FRAG-947')<0){ prev.push('FRAG-947'); localStorage.setItem('gameArchiveFrag',JSON.stringify(prev)); }
+    }catch(e){}
+    setCard('ARCHIVE 947 · 异常已确认','两条线合成了一条','拍频停了。示波器上只剩一条线，干净得像从来就只有一台振荡器。值班员看了看旋钮，又看了看你。','FRAG-947 · 已收入');
+    var o=document.getElementById('overlay'); if(o) o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('freq').addEventListener('input',function(){
+    aFreq=+this.value; $('fVal').textContent=aFreq;
+  });
+  $('listen').addEventListener('click',listen);
+  $('lock').addEventListener('click',lock);
+  $('again').addEventListener('click',resetAll);
+
+  newRound();
+  requestAnimationFrame(paint);
+})();
+</script>
+</body>
+</html>

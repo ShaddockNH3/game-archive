@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成语猜字 · 四次机会里，颜色会告诉你哪个字站错了位 · 档案 226</title>
+<meta name="ga:title" content="成语猜字">
+<meta name="ga:tagline" content="一条四字成语藏在后面。从十二个字里挑四个排成行，绿对黄偏灰没有，六次之内猜中。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#1b232e,#121821 58%,#0a0f15);color:#e8edf2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 12px 40px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8da0b3;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#566a7e;z-index:40}
+.wrap{width:min(100%,470px);margin:0 auto;text-align:center}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.22em;color:#f0d48a}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8da0b3}
+.legend{display:flex;justify-content:center;gap:6px;margin-bottom:12px;font-size:11px;color:#8da0b3;flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:3px}
+.legend .g{background:#3f9a6a}
+.legend .y{background:#d9a83a}
+.legend .x{background:#3a4654}
+.rows{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cell{min-height:58px;display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;font-size:32px;line-height:1;color:#e8edf2;background:#1c2531;border:1.5px solid #2e3b4a;border-radius:8px}
+.cell.g{background:linear-gradient(180deg,#4fbf85,#2f8a5a);border-color:#7fe0ac;color:#052415}
+.cell.y{background:linear-gradient(180deg,#f0c04a,#c9942a);border-color:#ffe6a1;color:#2a1e00}
+.cell.x{background:#232d39;border-color:#2e3b4a;color:#7f8fa0}
+.row.cur .cell{border-color:#5a7189;background:#223041}
+.row.cur .cell.filled{color:#f0d48a;border-color:#f0d48a;background:#2a3324;cursor:pointer}
+.poolwrap{padding:12px 8px 10px;background:#131b24;border:1px solid #263342;border-radius:12px;margin-bottom:12px}
+.poolwrap p{margin:0 0 9px;font-size:11px;letter-spacing:.2em;color:#6f8296}
+.pool{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.tile{min-height:46px;padding:0;font-family:"Songti SC","STSong",serif;font-size:24px;line-height:1;color:#e8edf2;background:linear-gradient(180deg,#2c3a4a,#1f2a37);border:1px solid #3d4f62;border-radius:7px;cursor:pointer;transition:transform .08s,background .15s,border-color .15s,opacity .2s}
+.tile:hover{border-color:#f0d48a}
+.tile:active{transform:translateY(2px)}
+.tile.used{opacity:.22;pointer-events:none}
+.submit{width:100%;min-height:50px;font-family:inherit;font-size:15px;letter-spacing:.26em;color:#1a1406;background:linear-gradient(180deg,#f5db96,#d9b055);border:0;border-radius:10px;cursor:pointer;box-shadow:0 4px 0 #8a6c24;transition:transform .08s,box-shadow .08s,filter .15s}
+.submit:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6c24}
+.submit:disabled{filter:grayscale(.7) brightness(.65);cursor:default;box-shadow:0 4px 0 #3a3a3a}
+.msg{min-height:46px;margin:12px 0 0;font-size:12.5px;color:#8da0b3;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#1c2531;border:1px solid #4a3a3a;border-radius:12px}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#ffb4a6;letter-spacing:.08em}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#8da0b3;line-height:1.8}
+.fail button{padding:11px 24px;border:0;border-radius:8px;background:#f0d48a;color:#1a1406;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(4,7,10,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1e2833,#0d131a);border:1px solid #3d4f62;border-radius:12px;padding:24px 22px 20px;box-shadow:0 30px 70px rgba(0,0,0,.75);text-align:left}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f0d48a}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f5ead0}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#9fb0c2}
+.card em{font-style:normal;color:#f0d48a}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#f0d48a;border:1px solid #6b5a34;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:8px;cursor:pointer}
+.acts a{background:#f0d48a;color:#1a1406;border:0;font-weight:700}
+.acts button{background:transparent;color:#e8edf2;border:1px solid #3d4f62}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.226 / IDIOM-WORDLE</div>
+<div class="wrap">
+  <h1>成语猜字</h1>
+  <p class="sub">有一条四字成语藏在后面。从下面十二个字里挑四个排成一行、点「提交」：绿＝字对位也对，黄＝字对位不对，灰＝没这个字。六次之内猜中即通关。</p>
+  <div class="legend"><span><i class="g"></i>字对，位也对</span><span><i class="y"></i>字对，位不对</span><span><i class="x"></i>没有这个字</span></div>
+  <div class="rows" id="rows"></div>
+  <div class="poolwrap">
+    <p>字 库 · 十 二 选 四</p>
+    <div class="pool" id="pool"></div>
+  </div>
+  <button type="button" class="submit" id="submit">提 交</button>
+  <p class="msg" id="msg">先挑四个字。第一行随便试，颜色会告诉你方向。</p>
+  <div class="fail" id="fail">
+    <h2>六次都没猜中</h2>
+    <p>成语被收了回去。看颜色的规律：绿的留着，黄的换个位置，灰的扔掉。再来一局。</p>
+    <button id="retry" type="button">再猜一条</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 226 · 异常已确认</div>
+    <h2>成语猜中了</h2>
+    <p>谜底揭晓后，字库里的字并没有散——它们排成两列，一列是谜底，另一列是刚才猜错的那些字。</p>
+    <p>你数了数，猜错的字里，有三个和谜底只有一笔之差。<em>它们被留在字库里，等着下一局。</em></p>
+    <span class="frag">FRAG-226 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SECRETS=['一鸣惊人','画龙点睛','守株待兔','亡羊补牢','井底之蛙','掩耳盗铃','狐假虎威','刻舟求剑'];
+  var MAX=6;
+  var g={secret:'',pool:[],cur:[],hist:[],over:false};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function feedback(guess){
+    var out=[];
+    for(var i=0;i<4;i++){
+      var c=guess.charAt(i);
+      if(c===g.secret.charAt(i))out.push('g');
+      else if(g.secret.indexOf(c)>=0)out.push('y');
+      else out.push('x');
+    }
+    return out;
+  }
+  function build(){
+    g.secret=SECRETS[Math.floor(Math.random()*SECRETS.length)];
+    var chars=g.secret.split(''),seen={};
+    chars.forEach(function(c){seen[c]=true});
+    var others=shuffle(SECRETS.filter(function(s){return s!==g.secret}));
+    var i=0;
+    while(chars.length<12&&i<others.length*4){
+      var c=others[Math.floor(i/4)%others.length].charAt(i%4);
+      if(!seen[c]){seen[c]=true;chars.push(c)}
+      i++;
+    }
+    g.pool=shuffle(chars);
+    g.cur=[];g.hist=[];g.over=false;
+    render();
+    $('msg').textContent='先挑一个你觉得最像的字。';
+  }
+  function render(){
+    var h='';
+    for(var r=0;r<MAX;r++){
+      if(r<g.hist.length){
+        var row=g.hist[r];
+        h+='<div class="row">';
+        for(var k=0;k<4;k++)h+='<div class="cell '+row.fb[k]+'">'+row.guess.charAt(k)+'</div>';
+        h+='</div>';
+      }else if(r===g.hist.length&&!g.over){
+        h+='<div class="row cur">';
+        for(var s=0;s<4;s++){
+          var ch=g.cur[s]||'';
+          h+='<div class="cell'+(ch?' filled':'')+'" data-slot="'+s+'">'+(ch||'')+'</div>';
+        }
+        h+='</div>';
+      }else{
+        h+='<div class="row">';
+        for(var e=0;e<4;e++)h+='<div class="cell"></div>';
+        h+='</div>';
+      }
+    }
+    $('rows').innerHTML=h;
+    var ph='';
+    g.pool.forEach(function(c,n){
+      var used=g.cur.indexOf(c)>=0;
+      ph+='<button type="button" class="tile'+(used?' used':'')+'" data-k="'+n+'">'+c+'</button>';
+    });
+    $('pool').innerHTML=ph;
+    $('submit').disabled=(g.cur.length!==4||g.over);
+  }
+  function tapTile(c){
+    if(g.over)return;
+    if(g.cur.length>=4){$('msg').textContent='这一行已经排满四个字了。点格子里的字可以取回。';return}
+    if(g.cur.indexOf(c)>=0)return;
+    g.cur.push(c);
+    render();
+    $('msg').textContent=g.cur.length===4?'排满了，点「提交」看颜色。':'已选 '+g.cur.length+' / 4 个字。';
+  }
+  function tapSlot(i){
+    if(g.over)return;
+    if(i>=g.cur.length)return;
+    if(i!==g.cur.length-1){$('msg').textContent='只能从最后一个字往回取。';return}
+    g.cur.pop();
+    render();
+    $('msg').textContent='取回了一个字。已选 '+g.cur.length+' / 4 个字。';
+  }
+  function submit(){
+    if(g.over||g.cur.length!==4)return;
+    var guess=g.cur.join('');
+    var fb=feedback(guess);
+    g.hist.push({guess:guess,fb:fb});
+    g.cur=[];
+    if(fb.join('')==='gggg'){
+      g.over=true;
+      render();
+      $('msg').textContent='猜中了：'+guess+'！用了 '+g.hist.length+' 次。';
+      g.end=1;
+      setTimeout(finish,700);
+      return;
+    }
+    if(g.hist.length>=MAX){
+      g.over=true;
+      render();
+      $('msg').textContent='六次都没猜中。答案是「'+g.secret+'」。';
+      $('fail').classList.add('on');
+      return;
+    }
+    render();
+    var green=0,yellow=0;
+    fb.forEach(function(c){if(c==='g')green++;else if(c==='y')yellow++});
+    $('msg').textContent='绿 '+green+' 个，黄 '+yellow+' 个。还剩 '+(MAX-g.hist.length)+' 次。';
+  }
+  function reset(){
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    g.end=0;
+    build();
+  }
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-226')<0){a.push('FRAG-226');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('pool').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.tile'):null;
+    if(b&&!b.classList.contains('used'))tapTile(b.textContent);
+  });
+  $('rows').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-slot]'):null;
+    if(b)tapSlot(Number(b.getAttribute('data-slot')));
+  });
+  $('submit').addEventListener('click',submit);
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  build();
+})();
+</script>
+</body>
+</html>

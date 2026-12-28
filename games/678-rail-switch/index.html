@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道切换 · 档案 678</title>
+<meta name="ga:title" content="轨道切换">
+<meta name="ga:tagline" content="列车不会停，也不会看信号；四组道岔提前替你摆好，摆错一格就是断轨。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#f6f0d8;background:linear-gradient(180deg,#1c1a12,#12100b 60%,#090805);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#c9b878;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#8a7c4a;z-index:9}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.18em;color:#ffe9a8}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#b8ab7f}
+.tip b{color:#ffd24a;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#ffe9a8;background:#1a170e;border:1px solid #3a3320;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:1px solid #3a3320;border-radius:5px;background:#100e09}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:0;border-radius:4px;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.08em;color:#1a170e;background:linear-gradient(#ffe08a,#e0a83a);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dim{flex:0 0 70px;background:#231f14;color:#c9b878;border:1px solid #3a3320;font-weight:600;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#1a170e;border:1px solid #3a3320;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#a8954f}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffe9a8}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#b8ab7f}
+.frag{display:inline-block;padding:7px 14px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#1a170e;background:#ffd24a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:4px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#ffe9a8;background:#231f14;border:1px solid #3a3320}
+.acts button{color:#1a170e;background:#ffd24a;border-color:#ffd24a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.678 / RAIL-SWITCH</span>
+<main class="wrap">
+  <h1>轨道切换</h1>
+  <p class="tip">列车自己往前开。屏幕会高亮<b>前方最近的一组道岔</b>：按<b>扳道岔</b>（或空格）在「直行 / 变道」间切换它。四条线路各有一处<b>断轨</b>，把车引到完好的那股道上，开进右端站台。</p>
+  <div class="hud"><span id="a">道岔 0 / 4</span><span id="b">车 3</span><span id="c">状态 待发车</span></div>
+  <canvas id="cv" width="420" height="240"></canvas>
+  <div class="pad">
+    <button id="bt" type="button">扳 道 岔</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 678 · 异常已确认</div>
+    <h2>终点站的时刻表上，只有这一班车</h2>
+    <p>你扳了四次道岔，每一次都刚好来得及。站台值班员抬头说：这班车每天来三次，每次都是同一个司机，从没见人下过车。</p>
+    <span class="frag">FRAG-678 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=240,LANES=[64,122,180],SPD=106,STARTX=14,ENDX=402;
+  var SW=[{x:86,s:1,st:0},{x:170,s:-1,st:0},{x:254,s:1,st:0},{x:338,s:-1,st:0}];
+  var bad=[{l:1,a:100,b:150},{l:2,a:186,b:236},{l:1,a:270,b:320},{l:2,a:352,b:400}];
+  var tx=STARTX,lane=1,cars=3,over=false,prevX=STARTX,passed=0,shk=0,fl=0,state='ready',waitT=0,crashes=0,resets=0,blink=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function nextIdx(){for(var i=0;i<SW.length;i++){if(SW[i].x>tx-2)return i;}return -1;}
+  function toggle(){
+    if(over)return;
+    var i=nextIdx();
+    if(i<0){blink=.4;return;}
+    SW[i].st=SW[i].st?0:1;blink=.28;shk=3;
+  }
+  function resetTrain(msg){
+    tx=STARTX;prevX=STARTX;lane=1;passed=0;state='ready';waitT=.7;
+    for(var i=0;i<SW.length;i++)SW[i].st=0;
+    lastMsg=msg;
+  }
+  var lastMsg='';
+  function step(dt){
+    if(over)return;
+    if(blink>0)blink-=dt;
+    if(state==='ready'){waitT-=dt;if(waitT<=0)state='run';return;}
+    prevX=tx;
+    tx+=SPD*dt;
+    for(var i=0;i<SW.length;i++){
+      var s=SW[i];
+      if(prevX<s.x&&tx>=s.x){
+        passed++;
+        if(s.st===1)lane+=s.s;
+        if(lane<0||lane>2){crash('道岔把你引到了没有轨的边上');return;}
+      }
+    }
+    for(var k=0;k<bad.length;k++){
+      var b=bad[k];
+      if(b.l===lane&&tx>=b.a&&tx<=b.b){crash('断轨');return;}
+    }
+    if(tx>=ENDX){state='done';over=true;finish();}
+  }
+  function crash(reason){
+    crashes++;cars--;shk=12;fl=.3;
+    if(cars<=0){cars=3;resets++;}
+    resetTrain('撞了：'+reason+'。重新发车');
+  }
+  function draw(t){
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#17140d');bg.addColorStop(.6,'#100e09');bg.addColorStop(1,'#0a0806');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // sleepers
+    gl.fillStyle='#2a2517';
+    for(var i=0;i<3;i++){
+      for(var x=0;x<W;x+=18)gl.fillRect(x,LANES[i]+6,9,4);
+    }
+    // rails
+    for(var l=0;l<3;l++){
+      gl.fillStyle='#5b5238';gl.fillRect(0,LANES[l],W,2);gl.fillRect(0,LANES[l]+9,W,2);
+    }
+    // bad sections
+    for(var b=0;b<bad.length;b++){
+      var bd=bad[b],y=LANES[bd.l];
+      gl.fillStyle='#100e09';gl.fillRect(bd.a,y-3,bd.b-bd.a,17);
+      gl.strokeStyle='rgba(255,90,70,'+(.5+.3*Math.sin(t*8+bd.a))+')';gl.lineWidth=2;
+      gl.beginPath();gl.moveTo(bd.a,y+11);gl.lineTo(bd.a+10,y-2);gl.lineTo(bd.a+20,y+11);gl.lineTo(bd.a+30,y-2);gl.lineTo(bd.a+40,y+11);gl.lineTo(bd.a+50,y-2);gl.lineTo(bd.b,y+11);gl.stroke();
+      gl.fillStyle='#ff6a52';gl.font='700 8px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText('断轨',(bd.a+bd.b)/2,y-8);
+    }
+    // switches
+    var ni=nextIdx();
+    for(var s=0;s<SW.length;s++){
+      var sw=SW[s],y0=LANES[Math.max(0,Math.min(2,sw.s>0?1:1))];
+      var yb=LANES[1],yt=sw.s>0?LANES[0]:LANES[2];
+      gl.strokeStyle='rgba(255,210,74,.28)';gl.lineWidth=2;
+      gl.beginPath();gl.moveTo(sw.x-10,yb+5);gl.lineTo(sw.x+36,sw.st?yt+5:yb+5);gl.stroke();
+      gl.strokeStyle=sw.st?'#ffd24a':'#5b5238';gl.lineWidth=3;
+      gl.beginPath();gl.moveTo(sw.x-10,yb+5);gl.lineTo(sw.x+10,yb+5);gl.lineTo(sw.x+34,sw.st?yt+5:yb+5);gl.stroke();
+      gl.fillStyle=sw.st?'#ffd24a':'#6b6244';
+      gl.beginPath();gl.arc(sw.x,yb+5,5,0,6.3);gl.fill();
+      gl.fillStyle='#1a170e';gl.font='700 8px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText(sw.st?(sw.s>0?'变道+':(sw.s<0?'变道−':'')):'直行',sw.x,LANES[0]-16);
+      if(s===ni){
+        gl.strokeStyle='rgba(255,210,74,'+(.5+.5*Math.sin(t*10))+')';gl.lineWidth=2;
+        gl.strokeRect(sw.x-18,LANES[1]-18,48,44);
+        gl.fillStyle='#ffd24a';gl.font='700 9px ui-monospace,Menlo,monospace';gl.fillText('下一组',sw.x+6,LANES[1]-22);
+      }
+      if(sw.st){
+        gl.fillStyle='rgba(255,210,74,.35)';
+        gl.beginPath();gl.moveTo(sw.x+30,sw.s>0?yt+5:yt+5);gl.lineTo(sw.x+42,sw.s>0?yt+5:yt+5);
+        gl.lineTo(sw.x+36,sw.s>0?yt+13:yt-3);gl.closePath();gl.fill();
+      }
+    }
+    // station
+    gl.fillStyle='#3a3320';gl.fillRect(388,36,32,H-72);
+    gl.fillStyle='#ffd24a';gl.fillRect(388,36,32,3);
+    gl.fillStyle='#0d0b07';gl.fillRect(398,104,18,74);
+    gl.fillStyle='#ffd24a';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('站',404,100);
+    // train
+    var ty=LANES[Math.max(0,Math.min(2,lane))];
+    for(var c=2;c>=0;c--){
+      var cxp=tx-13-c*34;
+      if(cxp<-40)continue;
+      gl.fillStyle=c===0?'#e0a83a':'#6b5222';
+      rr(cxp-13,ty-19,26,22,4);gl.fill();
+      gl.fillStyle=c===0?'#2a2210':'#2a2313';
+      rr(cxp-9,ty-15,18,9,2);gl.fill();
+      gl.fillStyle='#1a170e';
+      gl.beginPath();gl.arc(cxp-8,ty+4,3.6,0,6.3);gl.fill();
+      gl.beginPath();gl.arc(cxp+8,ty+4,3.6,0,6.3);gl.fill();
+      gl.fillStyle='#ffd24a';
+      if(c===0)gl.fillRect(cxp+10,ty-8,6,4);
+      else gl.fillRect(cxp-13,ty-16,26,2);
+    }
+    if(fl>0){gl.fillStyle='rgba(255,120,80,'+fl+')';gl.fillRect(0,0,W,H);}
+    if(state==='ready'||lastMsg){
+      gl.fillStyle='rgba(20,17,10,.86)';gl.fillRect(84,H-40,252,22);
+      gl.fillStyle='#ffe9a8';gl.font='600 11px "PingFang SC","Microsoft YaHei",sans-serif';gl.textAlign='center';
+      gl.fillText(state==='ready'?'列车待发 — 先把第一组道岔扳到「变道+」':(state==='run'?'':lastMsg),W/2,H-25);
+    }
+    gl.restore();
+    var got=0;for(var q=0;q<SW.length;q++)if(SW[q].st)got++;
+    ea.textContent='道岔 '+passed+' / 4';
+    eb.textContent='车 '+Math.max(1,cars);
+    ec.textContent='状态 '+(state==='ready'?'待发车':(state==='run'?'行驶中':'已到站'));
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shk>0)shk=Math.max(0,shk-dt*44);
+    if(fl>0)fl-=dt*1.5;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)toggle();}
+  });
+  document.getElementById('bt').addEventListener('pointerdown',function(e){e.preventDefault();toggle();});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;cars=3;crashes=0;resets=0;shk=0;fl=0;lastMsg='';resetTrain('');waitT=.4;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-678')<0){a.push('FRAG-678');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

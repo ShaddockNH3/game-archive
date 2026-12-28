@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="幻方补格">
+<meta name="ga:tagline" content="每行、每列、每条对角线加起来都一样，缺的那格填几？">
+<meta name="ga:category" content="puzzle">
+<title>幻方补格 · 档案 161</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(680px 420px at 50% 0%,#2a2340,#0c0a16 74%);color:#f0ecff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8178b0;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5a5384}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;color:#f6f2ff}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#a59dd0}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#9c94c6}
+.hud span{flex:1;padding:8px 4px;border:1px solid #3a3263;background:#141028;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,300px);margin:0 auto;padding:10px;border:1px solid #4a4080;border-radius:12px;background:linear-gradient(180deg,#1d1840,#100c24);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:8px;border:1px solid #3a3263;background:linear-gradient(180deg,#272050,#171230);font:700 clamp(26px,8vw,36px)/1 ui-monospace,Menlo,monospace;color:#f0ecff}
+.cell.hole{border:2px dashed #ffd166;background:#221a12;color:#ffd166;animation:hole .8s ease-in-out infinite alternate}
+.cell.hole.filled{border-style:solid;border-color:#6fbf8a;color:#a7f0cc;background:#12291f;animation:none}
+.cell.hole.bad{border-color:#c0504a;color:#ff9a86;background:#2a1512;animation:shake .3s linear}
+@keyframes hole{from{box-shadow:0 0 0 rgba(255,209,102,0)}to{box-shadow:0 0 18px rgba(255,209,102,.35)}}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.pick{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 0}
+.step{width:54px;height:54px;border-radius:50%;border:2px solid #5a4fa0;background:linear-gradient(180deg,#2c245c,#1a1538);color:#ffd166;font:700 28px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0}
+.step:hover{border-color:#ffd166}
+.step:active{transform:translateY(2px)}
+.step:disabled{opacity:.4;cursor:default}
+.sval{min-width:86px;padding:8px 10px;border:2px solid #ffd166;border-radius:10px;background:#221a12;font:700 36px/1 ui-monospace,Menlo,monospace;color:#ffd166;text-align:center}
+.go{display:block;width:min(100%,280px);margin:14px auto 0;padding:14px 10px;border:0;border-radius:8px;background:linear-gradient(180deg,#ffe08a,#e0a93a);color:#241705;font:700 16px/1 inherit;letter-spacing:.3em;cursor:pointer;box-shadow:0 4px 0 #8a5f1c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f1c}
+.say{max-width:410px;margin:14px auto 0;min-height:48px;font-size:12.5px;line-height:1.8;color:#a59dd0}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #3a3263;border-radius:3px;background:none;color:#8178b0;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1d1840,#0c0a1c);border:1px solid #4a4080;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f6f2ff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#b0a8d6}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #4a4080;border-radius:3px;background:#171332;color:#f0ecff;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.161 / MAGIC-SQUARE-GAP</span>
+
+<main class="wrap">
+  <h1>幻方补格</h1>
+  <p class="sub">这个 3×3 方阵里，<em>每行、每列、两条对角线的三个数之和都相等</em>。有一格被挖空了，用下面的 − / + 把数调对，再按「填上」。共 6 格，填错 3 次方阵就散了。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 格</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>填对 <b id="score">0</b></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="pick">
+    <button class="step" id="minus" type="button">−</button>
+    <div class="sval" id="sval">1</div>
+    <button class="step" id="plus" type="button">+</button>
+  </div>
+  <button class="go" id="go" type="button">填 上</button>
+  <div class="say" id="say">先找一条完整的行或对角线，把「和」算出来；再用含空格的那条线去减。</div>
+  <button class="mini" id="againTop" type="button">换 一 个 方 阵</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 161 · 异常已确认</div>
+    <h2 id="h2">六个幻方，空格全被填回了原位。</h2>
+    <p id="msg">最后一格填上时，方阵里的数字轻轻挪动了一下，自己转了个方向——还是每行每列每条对角线一样大。</p>
+    <p><em>「我转来转去，」</em>方阵说，「中间那一格永远是 5 加上同一个偏移。你们人类数了它几千年，还没数腻。」</p>
+    <span class="frag" id="frag">FRAG-161 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再补一个</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = [[8, 1, 6], [3, 5, 7], [4, 9, 2]];
+  var SYMS = [
+    function (r, c) { return [r, c]; },
+    function (r, c) { return [c, 2 - r]; },
+    function (r, c) { return [2 - r, 2 - c]; },
+    function (r, c) { return [2 - c, r]; },
+    function (r, c) { return [r, 2 - c]; },
+    function (r, c) { return [2 - r, c]; },
+    function (r, c) { return [c, r]; },
+    function (r, c) { return [2 - c, 2 - r]; }
+  ];
+  var TOTAL = 6, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, grid = [], hideR = 0, hideC = 0, ans = 0, sum = 0, val = 1, lock = false, over = false, t1 = null;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function makeSquare() {
+    var sym = SYMS[rnd(0, 7)], shift = rnd(0, 4), g = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+      var p = sym(r, c);
+      g[p[0]][p[1]] = BASE[r][c] + shift;
+    }
+    return g;
+  }
+  function paint(holeState) {
+    var box = $('grid'); box.innerHTML = '';
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+      var d = document.createElement('div');
+      if (r === hideR && c === hideC) {
+        d.className = 'cell hole' + (holeState ? ' ' + holeState : '');
+        d.textContent = holeState === 'filled' ? String(ans) : holeState === 'bad' ? String(val) : '?';
+      } else {
+        d.className = 'cell'; d.textContent = String(grid[r][c]);
+      }
+      box.appendChild(d);
+    }
+  }
+  function nextPuzzle() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    grid = makeSquare();
+    sum = 0;
+    for (var c = 0; c < 3; c++) sum += grid[0][c];
+    hideR = rnd(0, 2); hideC = rnd(0, 2);
+    ans = grid[hideR][hideC];
+    val = rnd(1, 9);
+    if (val === ans) val = val === 9 ? 1 : val + 1;
+    $('sval').textContent = String(val);
+    lock = false;
+    paint('');
+    drawHud();
+    $('say').innerHTML = '三条线加起来要一样大。先算出一个完整的「和」。';
+  }
+  function bump(d) {
+    if (lock || over) return;
+    val = Math.max(1, Math.min(20, val + d));
+    $('sval').textContent = String(val);
+    beep(280 + val * 20, 0.03, 'square', 0.02);
+  }
+  function submit() {
+    if (lock || over) return;
+    if (val === ans) {
+      lock = true; score++;
+      paint('filled');
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      var line, a1, a2;
+      if (rnd(0, 1) === 0) {
+        var others = [];
+        for (var c = 0; c < 3; c++) if (c !== hideC) others.push(grid[hideR][c]);
+        $('say').innerHTML = '对了：每行每列每条对角线的和都是 <em>' + sum + '</em>；空格的这一行另外两数是 ' + others.join('、') + '，' + sum + ' − ' + (others[0] + others[1]) + ' = ' + ans + '。';
+      } else {
+        var o2 = [];
+        for (var r = 0; r < 3; r++) if (r !== hideR) o2.push(grid[r][hideC]);
+        $('say').innerHTML = '对了：幻和是 <em>' + sum + '</em>；空格那一列另外两数是 ' + o2.join('、') + '，' + sum + ' − ' + (o2[0] + o2[1]) + ' = ' + ans + '。';
+      }
+      drawHud();
+      t1 = setTimeout(function () { round++; nextPuzzle(); }, 1100);
+    } else {
+      hearts--;
+      paint('bad');
+      beep(150, 0.13, 'square', 0.035);
+      $('say').innerHTML = val + ' 不对。把方格所在的整行（或整列、对角线）加起来，应该等于幻和——先找完整的线求和。';
+      drawHud();
+      setTimeout(function () { if (!lock && !over) { paint(''); $('sval').textContent = String(val); } }, 360);
+      if (hearts <= 0) lose();
+    }
+  }
+  $('minus').addEventListener('click', function () { bump(-1); });
+  $('plus').addEventListener('click', function () { bump(1); });
+  $('go').addEventListener('click', submit);
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-161') < 0) { arr.push('FRAG-161'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 161 · 方阵散了';
+    $('h2').textContent = '填错三次，方阵里的数字滚了一地。';
+    $('msg').textContent = '这一格的幻和是 ' + sum + '，缺的数应是 ' + ans + '。记住：每一行、每一列、两条对角线加起来，都得是同一个数。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextPuzzle();
+})();
+</script>
+</body>
+</html>

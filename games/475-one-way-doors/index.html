@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单向门 · 档案 475</title>
+<meta name="ga:title" content="单向门">
+<meta name="ga:tagline" content="每扇门背面都写着出口，正面写着请绕行">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#101414;color:#d8e4e0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7d9690;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#4d615d;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em}
+.sub{font-size:12.5px;color:#92a8a3;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#7fd8c4;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(100%,364px);margin:0 auto;background:#1b2422;padding:5px;border-radius:6px}
+.c{position:relative;aspect-ratio:1;background:#232f2c;border-radius:3px}
+.c.me{background:#7fd8c4;box-shadow:0 0 8px #7fd8c4}
+.c.ex{background:#e8c35a;color:#1b2422;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px}
+.a{position:absolute;font:700 11px/1 ui-monospace,Menlo,monospace;color:#9fb3ae}
+.a.t{left:50%;top:1px;transform:translateX(-50%)}
+.a.b{left:50%;bottom:1px;transform:translateX(-50%)}
+.a.l{left:1px;top:50%;transform:translateY(-50%)}
+.a.r{right:1px;top:50%;transform:translateY(-50%)}
+.dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#7fd8c4}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:6px;border:1px solid #33504a;background:#1b2422;color:#d8e4e0;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8aa39d}
+.overlay{position:fixed;inset:0;background:rgba(4,7,7,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#141c1b;border:1px solid #33504a;border-radius:8px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fd8c4}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a5bab5}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#e8c35a;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:6px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#243431;color:#d8e4e0}
+.acts button{background:#7fd8c4;color:#101414;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.475 / one-way-doors</span>
+<h1>单向门</h1>
+<p class="sub">每个格子四面贴着门，门上的箭头只许你朝那个方向穿过去，反过来推不开。方向键或按钮移动，40 步内走到右下角的黄色出口。箭头贴着哪条边，就只管哪个方向。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 475 · 异常已确认</div>
+    <h2>你回头推了推那扇门</h2>
+    <p>它纹丝不动。门上箭头指着你来时的方向，像在礼貌地请你继续往前。</p>
+    <span class="frag">FRAG-475 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,LIMIT=40,KEY='gameArchiveFrag',FRAG='FRAG-475';
+  // R[r][c] 右向门（三态 -1 朝左 / 0 无 / 1 朝右）；D[r][c] 下向门（三态 -1 朝上 / 0 无 / 1 朝下）
+  var R=[],D=[],pr=0,pc=0,mv=0,ended=false;
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function makeMap(){
+    R=[];D=[];
+    for(var r=0;r<N;r++){R.push([]);D.push([]);for(var c=0;c<N;c++){R[r].push(0);D[r].push(0);}}
+    for(r=0;r<N;r++)for(c=0;c<N;c++){
+      if(c<N-1)R[r][c]=rnd(3)-1<0?0:rnd(2)?1:-1;
+      if(r<N-1)D[r][c]=rnd(2)?0:(rnd(2)?1:-1);
+    }
+    // 先开好一条只向右、向下的主路，保证能走通
+    var r=0,c=0;
+    while(r<N-1||c<N-1){
+      if(r===N-1){R[r][c]=1;c++;}
+      else if(c===N-1){D[r][c]=1;r++;}
+      else if(rnd(2)){R[r][c]=1;c++;}
+      else {D[r][c]=1;r++;}
+    }
+  }
+  function canMove(d){
+    if(d===1)return pc<N-1&&R[pr][pc]===1;
+    if(d===3)return pc>0&&R[pr][pc-1]===-1;
+    if(d===2)return pr<N-1&&D[pr][pc]===1;
+    return pr>0&&D[pr-1][pc]===-1;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',inner='';
+      if(r===N-1&&c===N-1)cls+=' ex';
+      if(c<N-1&&R[r][c]!==0)inner+='<span class="a r">'+(R[r][c]===1?'›':'‹')+'</span>';
+      if(c>0&&R[r][c-1]!==0)inner+='<span class="a l">'+(R[r][c-1]===-1?'‹':'›')+'</span>';
+      if(r<N-1&&D[r][c]!==0)inner+='<span class="a b">'+(D[r][c]===1?'⌄':'⌃')+'</span>';
+      if(r>0&&D[r-1][c]!==0)inner+='<span class="a t">'+(D[r-1][c]===-1?'⌃':'⌄')+'</span>';
+      if(r===pr&&c===pc)inner='<span class="dot"></span>';
+      h+='<div class="'+cls+'">'+inner+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT;
+  }
+  function step(d){
+    if(ended)return;
+    if(!canMove(d)){say('这扇门朝另一边开，推不开。');return;}
+    pr+=DR[d];pc+=DC[d];mv++;
+    if(pr===N-1&&pc===N-1){ended=true;paint();finish();return;}
+    paint();
+    if(mv>=LIMIT){ended=true;say('步数用尽，你还在门之间打转。点「再来一次」重来。');return;}
+    say('门在身后合上了。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  makeMap();paint();
+  say('箭头贴在哪条边，就只能朝那边穿过去。');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="多米诺：最后一块别倒">
+<meta name="ga:tagline" content="你摆好十块骨牌，可它们似乎都很怕最后那块没人推。">
+<meta name="ga:category" content="classic">
+<title>多米诺：最后一块别倒 · 档案 884</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{font-family:"Songti SC",Georgia,serif;background:#e9dfc8;color:#2d2419;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:13px;color:#5a4226;text-decoration:none;background:#f7efd9;border:1px solid #c2ad84;border-radius:3px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;letter-spacing:.06em;color:#7a6545;background:#f7efd9;border:1px solid #c2ad84;border-radius:3px;padding:5px 7px;font-family:ui-monospace,monospace}
+main{width:min(100%,380px);margin:58px auto 0;text-align:center}
+h1{font-size:21px;margin:0 0 4px;letter-spacing:.05em}
+.desc{font-size:13px;line-height:1.6;color:#5c4b32;margin:0 0 8px;text-align:left}
+.bar{display:flex;justify-content:space-between;font-size:13px;font-family:ui-monospace,monospace;margin:4px 2px 6px;color:#4c3a22}
+.board{background:repeating-linear-gradient(90deg,#c9955e 0 26px,#c08c55 26px 52px);border:6px solid #7c5327;border-radius:8px;box-shadow:0 6px 0 #5d3c1a;overflow:hidden}
+canvas{display:block;width:100%;max-width:360px;height:auto;touch-action:none;margin:0 auto}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:8px 14px;border-radius:5px;border:1px solid #7c5327;background:#f7efd9;color:#3a2a14;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#push{background:#8c3b25;color:#fbeed8;border-color:#5e2515}
+.msg{min-height:20px;font-size:13px;margin-top:8px;color:#8c3b25}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f7efd9;color:#2d2419;border:1px solid #c2ad84;border-radius:8px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#8c3b25;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#5c4b32;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#2d2419;color:#f7efd9;padding:4px 9px;border-radius:3px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#2d2419;border:1px solid #7c5327;border-radius:5px;padding:8px 12px}
+.acts button{background:#8c3b25;color:#fbeed8;border-color:#5e2515}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.884 / domino-chain</span>
+<main>
+<h1>多米诺：最后一块别倒</h1>
+<p class="desc">在木板上点按摆下骨牌，目标 10 块，最多能摆 12 块。点「推倒第一块」后骨牌依次向右倒；相邻两块横向距离太远或高低差太大，连锁就会停在半路。让 10 块全倒即过关。</p>
+<div class="bar"><span id="st">待放 10 块 · 余量 2</span><span id="cnt">0 / 10</span></div>
+<div class="board"><canvas id="cv" width="360" height="380"></canvas></div>
+<div class="ctrl"><button id="push" disabled>推倒第一块</button><button id="re">重新摆</button></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 884 · 异常已确认</div>
+<h2>十块全倒，木板却多出一行小凹痕</h2>
+<p>你摆的是十块，凹痕却有十一行。最后一行是空的，像是有人提前替第十一块占好了位置——而且它面朝左。</p>
+<span class="frag">FRAG-884 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=360,H=380;
+var stEl=document.getElementById('st'),cntEl=document.getElementById('cnt'),msgEl=document.getElementById('msg');
+var pushBtn=document.getElementById('push'),reBtn=document.getElementById('re');
+var doms=[],phase='place',placed=0,runT=0,last=0,flash=0;
+var MAXP=12,TARGET=10,GAP=50,DY=40;
+function reset(){doms=[];placed=0;phase='place';runT=0;flash=0;msgEl.textContent='';pushBtn.disabled=true;upd();}
+function upd(){
+  var left=Math.max(0,TARGET-placed),spare=MAXP-placed;
+  stEl.textContent=(phase==='place')?('已放 '+placed+' 块 · 余量 '+spare):'连锁进行中…';
+  cntEl.textContent=placed+' / '+TARGET;
+  pushBtn.disabled=!(phase==='place'&&placed>=TARGET);
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(phase!=='place')return;
+  var p=ptr(e);
+  if(p.y<52||p.y>H-14)return;
+  if(placed>=MAXP){msgEl.textContent='木板放不下了，点「重新摆」再试。';return;}
+  for(var i=0;i<doms.length;i++){if(Math.abs(doms[i].x-p.x)<15&&Math.abs(doms[i].y-p.y)<15){msgEl.textContent='两块骨牌挨得太近了。';return;}}
+  doms.push({x:p.x,y:p.y,a:0,t0:-1,snd:false});placed++;flash=1;msgEl.textContent='';upd();
+  if(placed===MAXP&&placed<TARGET){msgEl.textContent='十二块都摆完了还不够十块？不对，是位置太散——重摆吧。';}
+});
+pushBtn.addEventListener('click',function(){
+  if(phase!=='place'||placed<TARGET)return;
+  var list=doms.map(function(d,i){return {i:i,x:d.x,y:d.y};}).sort(function(a,b){return a.x-b.x;});
+  for(var i=0;i<doms.length;i++)doms[i].t0=-1;
+  list[0].t0=0;
+  // chain in sorted order
+  var prev=list[0];
+  doms[prev.i].t0=0;
+  for(var k=1;k<list.length;k++){
+    var d=list[k];
+    if(prev.t0>=0){
+      var dx=d.x-prev.x,dy=Math.abs(d.y-prev.y);
+      if(dx>0&&dx<=GAP&&dy<=DY){doms[d.i].t0=prev.t0+170;}
+    }
+    prev={i:d.i,x:d.x,y:d.y,t0:doms[d.i].t0};
+  }
+  phase='run';runT=performance.now();last=0;msgEl.textContent='';upd();
+});
+reBtn.addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{
+    var key='gameArchiveFrag',arr=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-884')<0){arr.push('FRAG-884');localStorage.setItem(key,JSON.stringify(arr));}
+  }catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function drawDom(d,idx){
+  g.save();g.translate(d.x,d.y);g.rotate(d.a);
+  g.fillStyle='rgba(40,20,5,.25)';g.fillRect(-6,0,14,4);
+  g.fillStyle='#f6ecd6';g.strokeStyle='#3a2817';g.lineWidth=1.5;
+  g.beginPath();g.rect(-6,-62,12,62);g.fill();g.stroke();
+  g.beginPath();g.moveTo(-6,-32);g.lineTo(6,-32);g.stroke();
+  g.fillStyle='#3a2817';
+  var pips=idx%6;
+  var pts=[[-2,-51],[2,-43],[-2,-21],[2,-11],[-2,-14],[2,-53]];
+  for(var p=0;p<=pips;p++){g.beginPath();g.arc(pts[p][0],pts[p][1],1.6,0,6.3);g.fill();}
+  g.restore();
+}
+function loop(now){
+  var t=now/1000;
+  g.clearRect(0,0,W,H);
+  // subtle wood plank lines
+  g.strokeStyle='rgba(90,55,20,.18)';g.lineWidth=1;
+  for(var y=40;y<H;y+=38){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  if(phase==='place'){
+    for(var i=0;i<doms.length;i++)drawDom(doms[i],i);
+    if(placed<TARGET){
+      var pulse=0.35+0.25*Math.sin(t*3);
+      g.fillStyle='rgba(140,59,37,'+pulse+')';g.font='13px ui-monospace,monospace';g.textAlign='center';
+      g.fillText('点一下木板放骨牌',W/2,H-18);
+    }
+  }else if(phase==='run'){
+    var el=now-runT,allDone=true,maxT=0;
+    for(var j=0;j<doms.length;j++){
+      var d=doms[j];
+      if(d.t0>=0){
+        var k=Math.min(1,Math.max(0,(el-d.t0)/240));
+        d.a=(k<1?(1-Math.pow(1-k,3)):1)*1.32;
+        if(k<1)allDone=false;
+        if(d.t0>maxT)maxT=d.t0;
+        if(!d.snd&&k>=1){d.snd=true;
+          try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.frequency.value=180+j*22;o.type='triangle';gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.12);o.stop(window._ac.currentTime+.14);}catch(e){}
+        }
+      }
+      drawDom(d,j);
+    }
+    if(el>maxT+420){
+      var n=0;for(var q=0;q<doms.length;q++)if(doms[q].t0>=0)n++;
+      phase='over';
+      if(n>=TARGET&&n===placed){msgEl.textContent='全倒！';finish();}
+      else{msgEl.textContent='倒了 '+n+' 块，连锁停在半路。点「重新摆」再来一次。';pushBtn.disabled=true;stEl.textContent='连锁中断 · 失败';}
+    }
+  }else{
+    for(var m=0;m<doms.length;m++)drawDom(doms[m],m);
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

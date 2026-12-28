@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="大井字棋">
+<meta name="ga:tagline" content="九个小井字棋拼成一个大井字棋；你这一手落在哪一格，就把对手送进了对应的那一局。">
+<meta name="ga:category" content="classic">
+<title>大井字棋 · 档案 577</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#101018;color:#eef0f8;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 10px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:0 4px}
+.back{color:#ffd166;text-decoration:none}
+.badge{color:#6a6d85}
+h1{margin:18px 0 4px;font-size:28px;letter-spacing:.16em;padding:0 4px}
+.lead{font-size:13px;line-height:1.75;color:#9fa3bd;margin:0 0 10px;padding:0 4px}
+.lead b{color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px;padding:0 4px}
+.big{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#20202e;padding:6px;border-radius:12px;border:1px solid #35354a}
+.small{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:7px;background:#16161f;border:1px solid #2a2a3c}
+.small.active{border-color:#ffd166;background:#1e1c16}
+.small.wonP{background:#22384a;border-color:#4a86b8}
+.small.wonA{background:#3e2630;border-color:#a8526a}
+.small.wonP::after,.small.wonA::after{content:attr(data-mark);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:44px;font-weight:700;opacity:.85;pointer-events:none}
+.small.wonP::after{color:#9fd8ff}
+.small.wonA::after{color:#ffa9bd}
+.sc{aspect-ratio:1;border:0;border-radius:4px;background:#1f2030;color:#eef0f8;font-family:Georgia,serif;font-weight:700;font-size:clamp(13px,4vw,20px);padding:0;cursor:default;line-height:1}
+.sc.p{color:#9fd8ff;background:#283a4a}
+.sc.a{color:#ffa9bd;background:#3f2a33}
+.sc.ok{background:#2a3320;color:#cfe3a0;cursor:pointer}
+.sc.ok:hover{background:#3a4729}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#1c1c2a;border:1px solid #35354a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffd166}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9fa3bd;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #35354a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #35354a;background:#27273a;color:#eef0f8;text-decoration:none;cursor:pointer}
+.acts button{background:#d9a52f;border-color:#f0bf4a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.577 / ULTIMATE-GRID-TIC</span></div>
+  <h1>大井字棋</h1>
+  <p class="lead">九个小井字棋拼成一个大井字棋。你执<b>X</b>先手。你落在某个小棋盘的哪一格，对手下一步就<b>必须</b>去对应位置的那个小棋盘里下（若那个小棋盘已分出胜负或下满，对手可任选）。先赢下三个小棋盘并连成一线者胜；若九个小棋盘全部下满仍无人连成，则赢下小棋盘多者胜。</p>
+  <div id="status">轮到你（X）· 点一个亮起的格子</div>
+  <div class="big" id="big"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 577 · 异常已确认</div>
+    <h2 id="ovTitle">大棋盘成线，棋局归档</h2>
+    <p id="ovText">三个小棋盘连成一线，大棋盘上的格线像被谁用尺子量过。</p>
+    <span class="frag">FRAG-577 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var cells,sub,big,nextBoard,turn,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    cells=[];for(var i=0;i<81;i++)cells.push('');
+    sub=[];for(i=0;i<9;i++)sub.push('');
+    big=[];for(i=0;i<9;i++)big.push('');
+    nextBoard=-1;turn='X';over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（X）· 任选一个小棋盘落子';
+    render();
+  }
+  function lineWinner(get){
+    for(var l=0;l<LINES.length;l++){
+      var a=get(LINES[l][0]),b=get(LINES[l][1]),c=get(LINES[l][2]);
+      if(a&&a===b&&a===c)return a;
+    }
+    return '';
+  }
+  function subFull(sb){for(var i=0;i<9;i++)if(!cells[sb*9+i])return false;return true}
+  function evaluateSub(sb){
+    if(sub[sb])return;
+    var w=lineWinner(function(k){return cells[sb*9+k]});
+    if(w){sub[sb]=w;big[sb]=w==='X'?'P':'A';return}
+    if(subFull(sb)){sub[sb]='D'}
+  }
+  function legalMoves(){
+    var out=[];
+    var boards=[];
+    if(nextBoard>=0&&!sub[nextBoard])boards=[nextBoard];
+    else{for(var b=0;b<9;b++)if(!sub[b])boards.push(b)}
+    for(var i=0;i<boards.length;i++){
+      var sb=boards[i];
+      for(var k=0;k<9;k++)if(!cells[sb*9+k])out.push(sb*9+k);
+    }
+    return out;
+  }
+  function render(){
+    var b=$('big');b.innerHTML='';
+    var lm=legalMoves(),ok={};
+    if(turn==='X'&&!over)for(var i=0;i<lm.length;i++)ok[lm[i]]=1;
+    for(var sb=0;sb<9;sb++){
+      var d=document.createElement('div');
+      var mark=sub[sb]==='X'?'✕':sub[sb]==='O'?'○':sub[sb]==='D'?'＝':'';
+      d.className='small'+(sub[sb]==='X'?' wonP':sub[sb]==='O'?' wonA':'')+((sb===nextBoard&&!sub[sb]&&!over)?' active':'');
+      d.setAttribute('data-mark',mark);
+      for(var k=0;k<9;k++){
+        var idx=sb*9+k,el=document.createElement('button');el.type='button';
+        var v=cells[idx];
+        var cls='sc'+(v==='X'?' p':v==='O'?' a':'')+(ok[idx]?' ok':'');
+        el.className=cls;
+        el.textContent=v==='X'?'✕':v==='O'?'○':'';
+        el.disabled=!ok[idx];
+        el.setAttribute('aria-label','第'+(sb+1)+'局第'+(k+1)+'格');
+        el.onclick=(function(ii){return function(){play(ii)}})(idx);
+        d.appendChild(el);
+      }
+      b.appendChild(d);
+    }
+  }
+  function play(idx){
+    if(over||turn!=='X')return;
+    var lm=legalMoves();
+    if(lm.indexOf(idx)<0)return;
+    cells[idx]='X';
+    var sb=Math.floor(idx/9),local=idx%9;
+    evaluateSub(sb);
+    afterMove(local,'X');
+  }
+  function afterMove(local,mover){
+    nextBoard=local;
+    render();
+    var gw=lineWinner(function(b){return big[b]});
+    if(gw)return end(gw==='P');
+    var open=false;for(var b=0;b<9;b++)if(!sub[b])open=true;
+    if(!open)return end(countBig('P')>countBig('A'));
+    if(mover==='X'){
+      turn='O';$('status').textContent='对手（○）正在思考……';
+      setTimeout(aiTurn,320);
+    }else{
+      turn='X';
+      $('status').textContent='轮到你（X）· 点一个亮起的格子';
+    }
+  }
+  function countBig(who){var n=0;for(var i=0;i<9;i++)if(big[i]===who)n++;return n}
+  function aiTurn(){
+    if(over)return;
+    var lm=legalMoves();
+    if(!lm.length)return;
+    var best=lm[0],bs=-1e9;
+    for(var i=0;i<lm.length;i++){
+      var idx=lm[i],sb=Math.floor(idx/9),local=idx%9;
+      // 模拟
+      cells[idx]='O';
+      var beforeSub=sub[sb];
+      sub[sb]='';
+      var w=lineWinner(function(k){return cells[sb*9+k]});
+      if(w)sub[sb]=w;else if(subFull(sb))sub[sb]='D';
+      var s=0;
+      if(w==='O'){
+        var savedBig=big[sb];big[sb]='A';
+        if(lineWinner(function(b){return big[b]})==='P')s+=100000;
+        big[sb]=savedBig;
+        s+=200;
+      }else if(!sub[sb]&&subFull(sb)){s+=30}
+      // 阻挡：对手在该小棋盘里已有两连
+      var saved=sub[sb];sub[sb]='';
+      var xwin=false;
+      for(var k=0;k<9;k++){
+        if(cells[sb*9+k])continue;
+        cells[sb*9+k]='X';
+        var w2=lineWinner(function(q){return cells[sb*9+q]});
+        cells[sb*9+k]='';
+        if(w2==='X')xwin=true;
+      }
+      if(xwin&&!w&&!sub[sb])s+=120;
+      // 如果这一步把对手送进一个已结束的小棋盘，对手可自由落子
+      var targetSub=local;
+      var targetDone=sub[targetSub]!==''||cells[targetSub*9+local]!=='';
+      if(targetDone)s+=20;
+      s+=local===4?6:0;
+      s+=sb===4?3:0;
+      sub[sb]=beforeSub;
+      cells[idx]='';
+      if(s>bs){bs=s;best=idx}
+    }
+    var sb2=Math.floor(best/9),local2=best%9;
+    cells[best]='O';
+    evaluateSub(sb2);
+    afterMove(local2,'O');
+  }
+  function end(win){
+    over=true;turn='';
+    render();
+    $('ovTitle').textContent=win?'大棋盘成线，棋局归档':'大棋盘被对手连成一线';
+    $('ovText').textContent='大棋盘比分：你 '+countBig('P')+' 个小棋盘，对手 '+countBig('A')+' 个。'+(win?'三个小棋盘连成一线，大棋盘上的格线像被谁用尺子量过。':'对手的三个小棋盘先连成了一线。你被它一步一步引进了它想让你去的那一局。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-577')===-1)arr.push('FRAG-577');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

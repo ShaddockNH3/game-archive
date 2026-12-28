@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="亚马逊棋">
+<meta name="ga:tagline" content="女战士像皇后一样走，走到哪里就在哪里放一把火；最后无处可走的人，输掉整片雨林。">
+<meta name="ga:category" content="puzzle">
+<title>亚马逊棋 · 档案 583</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#0f1c18;color:#eaf3ea;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#8fe0b0;text-decoration:none}
+.badge{color:#5f7d6c}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#9db5a8;margin:0 0 10px}
+.lead b{color:#b9f0cf}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#b9f0cf;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#173029;padding:7px;border-radius:12px;border:1px solid #2c5446}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #243f35;background:#1b3a30;color:#6d8a7c;padding:0;cursor:default;font-size:clamp(15px,5.2vw,22px);display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1}
+.cell.p{background:#2f6b8f;border-color:#5aa0c9;color:#eaf7ff;cursor:pointer}
+.cell.a{background:#8a3b3b;border-color:#c25a5a;color:#ffe6e6}
+.cell.sel{box-shadow:0 0 0 3px #ffd166 inset}
+.cell.ok{background:#2d5a48;border-color:#6fb894;color:#d9ffe9;cursor:pointer}
+.cell.ok:hover{background:#3a7560}
+.cell.burn{background:#3a2a1a;border-color:#b0622a;color:#ffb066;cursor:pointer}
+.cell.burn:hover{background:#54381f}
+.cell.fire{background:#3f2412;border-color:#6b3c1c;color:#c96a2a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#152a22;border:1px solid #2c5446;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#8fe0b0}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#9db5a8;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#b9f0cf;border:1px dashed #2c5446;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #2c5446;background:#1d3a30;color:#eaf3ea;text-decoration:none;cursor:pointer}
+.acts button{background:#3f8f6a;border-color:#5fb08a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.583 / AMAZON-CLAIMS</span></div>
+  <h1>亚马逊棋</h1>
+  <p class="lead">5×5 棋盘，双方各两位亚马逊女战士。你执<b>蓝</b>先手，位于右下；对手执<b>红</b>，位于左下。每回合三步：点一位己方战士 → 点一个她能走到的空格（像皇后一样直走或斜走，不能越子）→ 再点一个她从新位置能走到的空格<b>放火</b>，那格此后不可通行。轮到谁时无路可走，谁就输。</p>
+  <div id="status">轮到你（蓝）· 点一位己方战士</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 583 · 异常已确认</div>
+    <h2 id="ovTitle">雨林烧尽，棋局归档</h2>
+    <p id="ovText">红方的两位战士被自己的火围在角落，再也没有落脚的格子。</p>
+    <span class="frag">FRAG-583 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,TOT=25;
+  var DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  var bd,phase,sel,dest,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var i=0;i<TOT;i++)bd.push('');
+    bd[20]='P';bd[24]='P';bd[0]='A';bd[4]='A';
+    phase='select';sel=-1;dest=-1;over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（蓝）· 点一位己方战士';
+    render();
+  }
+  function idx(r,c){return r*N+c}
+  function queen(b,from){
+    var r=Math.floor(from/N),c=from%N,out=[];
+    for(var d=0;d<8;d++){
+      var y=r+DIRS[d][0],x=c+DIRS[d][1];
+      while(y>=0&&y<N&&x>=0&&x<N&&!b[idx(y,x)]){
+        out.push(idx(y,x));y+=DIRS[d][0];x+=DIRS[d][1];
+      }
+    }
+    return out;
+  }
+  function hasMove(b,who){
+    for(var i=0;i<TOT;i++)if(b[i]===who){if(queen(b,i).length)return true}
+    return false;
+  }
+  function render(){
+    var opts=[];
+    if(phase==='select'&&!over){
+      for(var i=0;i<TOT;i++)if(bd[i]==='P'&&queen(bd,i).length)opts.push(i);
+    }else if(phase==='move'){
+      var dests=queen(bd,sel);
+      for(i=0;i<dests.length;i++){var tb=bd.slice();tb[sel]='';tb[dests[i]]='P';if(queen(tb,dests[i]).length)opts.push(dests[i])}
+    }else if(phase==='burn'){
+      var bb=bd.slice();bb[sel]='';bb[dest]='P';
+      opts=queen(bb,dest);
+    }
+    var okSet={};for(i=0;i<opts.length;i++)okSet[opts[i]]=1;
+    var b=$('board');b.innerHTML='';
+    for(var k=0;k<TOT;k++){
+      var el=document.createElement('button');el.type='button';
+      var v=bd[k],cls='cell';
+      if(v==='P')cls+=' p';else if(v==='A')cls+=' a';else if(v==='#')cls+=' fire';
+      if(k===sel)cls+=' sel';
+      if(k===dest)cls+=' p';
+      if(okSet[k])cls+=phase==='burn'?' burn':' ok';
+      if(phase==='burn'&&k===dest)cls+=' ok';
+      el.className=cls;
+      el.textContent=v==='P'?'战':v==='A'?'敌':v==='#'?'火':(okSet[k]&&phase==='burn'?'火':'');
+      el.disabled=!okSet[k];
+      el.setAttribute('aria-label','第'+(Math.floor(k/N)+1)+'行第'+(k%N+1)+'列');
+      el.onclick=(function(kk){return function(){tap(kk)}})(k);
+      b.appendChild(el);
+    }
+  }
+  function tap(k){
+    if(over||busy||!bd[k]&&false)return;
+    if(phase==='select'){
+      if(bd[k]!=='P')return;
+      if(!queen(bd,k).length){$('status').textContent='这位战士已经无路可走了。';return}
+      sel=k;phase='move';$('status').textContent='点一个亮起的格子移动';
+      render();return;
+    }
+    if(phase==='move'){
+      if(k===sel){phase='select';sel=-1;render();return}
+      var dests=queen(bd,sel);
+      if(dests.indexOf(k)<0)return;
+      var tb=bd.slice();tb[sel]='';tb[k]='P';
+      if(!queen(tb,k).length){$('status').textContent='那个落点没有地方放火，换一个。';return}
+      dest=k;phase='burn';$('status').textContent='再点一个亮起的格子，放一把火';
+      render();return;
+    }
+    if(phase==='burn'){
+      var bb=bd.slice();bb[sel]='';bb[dest]='P';
+      if(queen(bb,dest).indexOf(k)<0)return;
+      bb[k]='#';
+      bd=bb;phase='select';sel=-1;dest=-1;
+      render();
+      if(!hasMove(bd,'A'))return end(true);
+      busy=true;turnAI();
+    }
+  }
+  function mobility(b,who){
+    var n=0;
+    for(var i=0;i<TOT;i++)if(b[i]===who)n+=queen(b,i).length;
+    return n;
+  }
+  function turnAI(){
+    if(over)return;
+    if(!hasMove(bd,'A')){busy=false;return end(true)}
+    $('status').textContent='对手正在权衡火势……';
+    setTimeout(function(){
+      var best=null,bs=-1e9;
+      for(var i=0;i<TOT;i++){
+        if(bd[i]!=='A')continue;
+        var dests=queen(bd,i);
+        for(var j=0;j<dests.length;j++){
+          var tb=bd.slice();tb[i]='';tb[dests[j]]='A';
+          var burns=queen(tb,dests[j]);
+          for(var m=0;m<burns.length;m++){
+            var fb=tb.slice();fb[burns[m]]='#';
+            var myM=mobility(fb,'A'),opM=mobility(fb,'P');
+            var s=myM*1.0-opM*1.15;
+            // 若能直接让对手无路可走，最优
+            if(opM===0)s+=10000;
+            if(s>bs){bs=s;best=fb}
+          }
+        }
+      }
+      if(!best){busy=false;return end(true)}
+      bd=best;
+      busy=false;phase='select';sel=-1;dest=-1;
+      render();
+      if(!hasMove(bd,'P'))return end(false);
+      $('status').textContent='轮到你（蓝）· 点一位己方战士';
+    },360);
+  }
+  function end(win){
+    over=true;busy=false;phase='over';sel=-1;dest=-1;render();
+    $('ovTitle').textContent=win?'雨林烧尽，棋局归档':'你的战士被火围住了';
+    $('ovText').textContent=win?'红方的两位战士被火围在角落，再也没有落脚的格子。':'轮到你了，可两位蓝色的战士前后左右都是火，一步也迈不出去。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-583')===-1)arr.push('FRAG-583');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

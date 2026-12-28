@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜阵导光 · 档案 491</title>
+<meta name="ga:title" content="镜阵导光">
+<meta name="ga:tagline" content="发射口每天从不同行射出一束光，而镜子只肯认两种角度">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0a0d14;color:#e6eefc;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7d8dab;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#3f4d69;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.14em;color:#7fe3ff;text-shadow:0 0 14px rgba(110,220,255,.4)}
+.sub{font-size:13px;color:#9fb0cc;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#7fe3ff;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(100%,356px);margin:0 auto;background:#141b2b;padding:5px;border-radius:10px}
+.c{aspect-ratio:1;border-radius:4px;background:#1b2436;display:flex;align-items:center;justify-content:center;font:700 17px/1 ui-monospace,Menlo,monospace;color:#3a4a66;min-width:0}
+.c.beam{background:#1d3f55;color:#7fe3ff}
+.c.mir{background:#2a3550;color:#ffd166;cursor:pointer;box-shadow:inset 0 0 0 1px #4a5a80}
+.c.hit{background:#ffd166;color:#1a1406;box-shadow:0 0 12px #ffd166}
+.c.emi{color:#7fe3ff;font-size:12px;background:#173247}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8ea2c2}
+.overlay{position:fixed;inset:0;background:rgba(4,6,11,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#121a29;border:1px solid #2c3a55;border-radius:10px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fe3ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a6b7d2}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1e2c44;color:#e6eefc}
+.acts button{background:#7fe3ff;color:#08141c;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.491 / laser-mirrors</span>
+<h1>镜阵导光</h1>
+<p class="sub">光从左边标着「入」的格子水平射进来。点任意一面镜子（／或＼）把它翻到另一面，光束遇到「／」或「＼」会拐九十度。让光打进金色的靶心就赢；射出去了就再调一面镜子。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 491 · 异常已确认</div>
+    <h2>光打进靶心，又从发射口出来了</h2>
+    <p>它绕着整间屋子走了一圈，原路回到了自己身上。发射口那边的记录写着：本轮尚未开始。</p>
+    <span class="frag">FRAG-491 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,KEY='gameArchiveFrag',FRAG='FRAG-491';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var SLASH=[1,0,3,2],BACK=[3,2,1,0];
+  var er=0,tr=0,tc=0,mir={},initMir={},ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function trace(m){
+    var r=er,c=0,d=1,cells=[],hit=false,guard=0;
+    while(r>=0&&c>=0&&r<N&&c<N&&guard++<200){
+      cells.push(r+','+c);
+      if(r===tr&&c===tc){hit=true;break;}
+      var o=m[r+','+c];
+      if(o!==undefined)d=(o===0?SLASH[d]:BACK[d]);
+      r+=DR[d];c+=DC[d];
+    }
+    return {cells:cells,hit:hit};
+  }
+  function gen(){
+    for(var attempt=0;attempt<3000;attempt++){
+      var myEr=1+rnd(N-2);
+      var bends=2+rnd(2),mirrors={},trav={},ok=true;
+      var curR=myEr,curC=0,curD=1;
+      for(var b=0;b<bends&&ok;b++){
+        var len=2+rnd(3),cr=curR,cc=curC,cd=curD;
+        for(var s=0;s<len;s++){
+          if(cr<0||cc<0||cr>=N||cc>=N||trav[cr+','+cc]){ok=false;break;}
+          trav[cr+','+cc]=1;
+          if(s===len-1){
+            var opts=[(cd+1)%4,(cd+3)%4],nd=opts[rnd(2)];
+            if(nd===SLASH[cd])mirrors[cr+','+cc]=0;else mirrors[cr+','+cc]=1;
+            curR=cr+DR[nd];curC=cc+DC[nd];curD=nd;
+          }else{cr+=DR[cd];cc+=DC[cd];}
+        }
+      }
+      if(!ok)continue;
+      var len2=2+rnd(4),fr=curR,fc=curC,fd=curD,target=null;
+      for(var t2=0;t2<len2;t2++){
+        if(fr<0||fc<0||fr>=N||fc>=N||trav[fr+','+fc]){ok=false;break;}
+        trav[fr+','+fc]=1;
+        if(t2===len2-1)target=[fr,fc];
+        fr+=DR[fd];fc+=DC[fd];
+      }
+      if(!ok)continue;
+      // 放几面干扰镜，不在光路上
+      var decoys=0,guard=0;
+      while(decoys<3&&guard++<100){
+        var dr2=rnd(N),dc2=rnd(N),k=dr2+','+dc2;
+        if(trav[k])continue;
+        trav[k]=1;mirrors[k]=rnd(2);decoys++;
+      }
+      // 打乱朝向，确保初始不是已解
+      var initial={};
+      for(var k2 in mirrors)initial[k2]=rnd(2);
+      var keys=Object.keys(initial);
+      var same=keys.every(function(k3){return initial[k3]===mirrors[k3];});
+      if(same)continue;
+      er=myEr;tr=target[0];tc=target[1];mir=initial;initMir={};
+      if(trace(initial).hit)continue;
+      return true;
+    }
+    return false;
+  }
+  function paint(result){
+    var res=result||trace(mir),on={};
+    for(var i=0;i<res.cells.length;i++)on[res.cells[i]]=1;
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var k=r+','+c,cls='c',txt='';
+      if(on[k])cls+=' beam';
+      if(r===er&&c===0){cls+=' emi';txt='入';}
+      if(mir[k]!==undefined){cls+=' mir';txt=mir[k]===0?'／':'＼';}
+      if(r===tr&&c===tc){txt='◎';if(res.hit)cls+=' hit';}
+      h+='<div class="'+cls+'" data-k="'+k+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='光从第 '+(er+1)+' 行左侧射入　靶心：第 '+(tr+1)+' 行第 '+(tc+1)+' 列';
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    if(ended)return;
+    var el=e.target;
+    while(el&&el!==this&&!el.getAttribute('data-k'))el=el.parentNode;
+    if(!el||el===this)return;
+    var k=el.getAttribute('data-k');
+    if(mir[k]===undefined){say('这一格没有镜子，光只会直着穿过去。');return;}
+    mir[k]=1-mir[k];
+    var res=trace(mir);
+    paint(res);
+    if(res.hit){say('光打中靶心了。');finish();}
+    else say(mir[k]===0?'这面镜翻成了「／」。':'这面镜翻成了「＼」。');
+  });
+  gen();paint();
+  say('点镜子翻面。可以用倒推：最后一面镜子该把光从哪个方向折向靶心？');
+})();
+</script>
+</body>
+</html>

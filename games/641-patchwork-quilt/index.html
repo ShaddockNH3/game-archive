@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="拼布">
+<meta name="ga:tagline" content="四块碎布，十二格底布，转错一次方向就再也拼不回原来的被面。">
+<meta name="ga:category" content="puzzle">
+<title>拼布 · 档案 641</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f6efe6;color:#3a2a20;font-family:Georgia,"Songti SC",serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-family:"PingFang SC",sans-serif;background:#ead9c4;border-bottom:2px solid #b7906a}
+.back{color:#5a3a1c;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8a6b4c;text-align:right;word-break:break-all}
+.wrap{width:min(100%,500px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:28px;letter-spacing:8px;color:#7a4a1c}
+.lead{font-size:13px;line-height:1.8;color:#73563a;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#fffaf4;border:1px solid #d8b998;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#a3541c;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pc{background:#fffaf4;border:2px solid #d8b998;border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;user-select:none}
+.pc.sel{border-color:#7a4a1c;background:#fff1d6;box-shadow:0 0 0 2px rgba(122,74,28,.2)}
+.pc.done{opacity:.3;cursor:default}
+.pc .pn{font-size:12px;color:#73563a;display:block;margin-bottom:4px}
+.mini{display:grid;gap:2px;justify-content:center}
+.mini i{width:14px;height:14px;border-radius:2px;display:block}
+.mini i.e{background:transparent}
+.pc .rt{font-size:10px;color:#a3541c;display:block;margin-top:4px;font-family:"PingFang SC",sans-serif}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#e6d3bd;padding:6px;border-radius:12px;border:3px solid #b7906a;margin-bottom:10px}
+.bc{aspect-ratio:1/1;border-radius:4px;background:#fffaf4;border:1px dashed #cdae8c;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-family:"PingFang SC",sans-serif;font-weight:700}
+.bc.hole{background:#c9ab8a;border:1px solid #a8876a;cursor:default}
+.bc.filled{border:1px solid rgba(0,0,0,.15);cursor:pointer}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#7a4a1c;text-align:center;font-family:"PingFang SC",sans-serif}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:"PingFang SC",sans-serif;background:#c4551a;color:#fff;border-radius:8px;border:none;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffaf4;color:#33220f;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #a3541c;font-family:"PingFang SC",sans-serif}
+.cno{font-size:10px;letter-spacing:2px;color:#a3541c;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#73563a;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #a3541c;color:#a3541c;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#33220f;color:#fffaf4}
+.acts button{background:transparent;border:1px solid #33220f;color:#33220f}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.641 / PATCHWORK-QUILT</span>
+</header>
+<main class="wrap">
+  <h1>拼布</h1>
+  <p class="lead">底布是 4×4，缺了四角附近的四格（深色）。四块碎布要正好铺满剩下 12 格：点碎布选中并顺时针转 90°，再点底布格子放下（格子的位置就是碎布的最上最左）。点已铺好的碎布可取下。</p>
+  <div class="hud">
+    <span>已铺 <b id="done">0</b>/4 块</span>
+    <span>占格 <b id="cells">0</b>/12</span>
+  </div>
+  <div id="pieces" class="pieces"></div>
+  <div id="board" class="board"></div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新裁布</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 641 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-641 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=4;
+  var HOLES=[[0,3],[3,0],[3,2],[3,3]];
+  var PCS=[
+    {n:'T 形',color:'#c4551a',base:[[0,0],[0,1],[0,2],[1,1]],rot:0,placed:null},
+    {n:'S 形',color:'#2f6a9a',base:[[0,0],[1,0],[1,1],[2,1]],rot:0,placed:null},
+    {n:'长条甲',color:'#3f8a5a',base:[[0,0],[0,1]],rot:0,placed:null},
+    {n:'长条乙',color:'#8a4a8a',base:[[0,0],[0,1]],rot:0,placed:null}
+  ];
+  var st={board:[],sel:-1,over:false};
+  function $(id){return document.getElementById(id);}
+  function isHole(i){var r=Math.floor(i/N),c=i%N;for(var k=0;k<HOLES.length;k++)if(HOLES[k][0]===r&&HOLES[k][1]===c)return true;return false;}
+  for(var i=0;i<N*N;i++)st.board.push(-1);
+  function cellsOf(p){
+    var cs=[],k;
+    for(k=0;k<p.base.length;k++){
+      var r=p.base[k][0],c=p.base[k][1];
+      for(var t=0;t<p.rot;t++){ var nr=c,nc=-r; r=nr; c=nc; }
+      cs.push([r,c]);
+    }
+    var mr=99,mc=99;
+    for(k=0;k<cs.length;k++){ if(cs[k][0]<mr)mr=cs[k][0]; if(cs[k][1]<mc)mc=cs[k][1]; }
+    for(k=0;k<cs.length;k++){ cs[k][0]-=mr; cs[k][1]-=mc; }
+    return cs;
+  }
+  function miniHtml(p){
+    var cs=cellsOf(p),maxr=0,maxc=0,k;
+    for(k=0;k<cs.length;k++){ if(cs[k][0]>maxr)maxr=cs[k][0]; if(cs[k][1]>maxc)maxc=cs[k][1]; }
+    var set={};
+    for(k=0;k<cs.length;k++)set[cs[k][0]+'-'+cs[k][1]]=1;
+    var h='<div class="mini" style="grid-template-columns:repeat('+(maxc+1)+',14px)">';
+    for(var r=0;r<=maxr;r++)for(var c=0;c<=maxc;c++)h+='<i class="'+(set[r+'-'+c]?'':'e')+'" style="'+(set[r+'-'+c]?('background:'+p.color):'')+'"></i>';
+    h+='</div>';
+    return h;
+  }
+  function draw(){
+    var h='',k;
+    for(k=0;k<PCS.length;k++){
+      var p=PCS[k],done=!!p.placed;
+      h+='<div class="pc'+(st.sel===k?' sel':'')+(done?' done':'')+'" data-p="'+k+'"><span class="pn">'+p.n+'</span>'+miniHtml(p)+'<span class="rt">'+(done?'已铺':'点击旋转')+'</span></div>';
+    }
+    $('pieces').innerHTML=h;
+    var bh='';
+    for(k=0;k<N*N;k++){
+      if(isHole(k)){ bh+='<div class="bc hole"></div>'; continue; }
+      var id=st.board[k];
+      if(id>=0)bh+='<div class="bc filled" data-i="'+k+'" style="background:'+PCS[id].color+'">'+PCS[id].n+'</div>';
+      else bh+='<div class="bc" data-i="'+k+'"></div>';
+    }
+    $('board').innerHTML=bh;
+    var d=0,cl=0;
+    for(k=0;k<PCS.length;k++)if(PCS[k].placed)d++;
+    for(k=0;k<N*N;k++)if(st.board[k]>=0)cl++;
+    $('done').textContent=d;
+    $('cells').textContent=cl;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-641')<0){ a.push('FRAG-641'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function removePiece(id){
+    for(var k=0;k<N*N;k++)if(st.board[k]===id)st.board[k]=-1;
+    PCS[id].placed=null;
+  }
+  function place(id,r,c){
+    var cs=cellsOf(PCS[id]),k,idx=[];
+    for(k=0;k<cs.length;k++){
+      var rr=r+cs[k][0],cc=c+cs[k][1];
+      if(rr<0||rr>=N||cc<0||cc>=N){ $('msg').textContent='放不下，超出底布边了。'; return; }
+      var i=rr*N+cc;
+      if(isHole(i)||st.board[i]>=0){ $('msg').textContent='那个位置是缺口或已经铺了布。'; return; }
+      idx.push(i);
+    }
+    for(k=0;k<idx.length;k++)st.board[idx[k]]=id;
+    PCS[id].placed=[r,c]; st.sel=-1;
+    draw();
+    var d=0;for(k=0;k<PCS.length;k++)if(PCS[k].placed)d++;
+    if(d===PCS.length){
+      st.over=true;draw();
+      finish('四块碎布正好铺满十二格。','翻到背面，每一块碎布的针脚上都有同一个姓——缝这床被子的人，穿走了你留在椅背上的外套。');
+      return;
+    }
+    $('msg').textContent=PCS[id].n+' 铺好了，还剩 '+(PCS.length-d)+' 块。';
+  }
+  $('pieces').addEventListener('click',function(e){
+    var el=e.target.closest('.pc'); if(!el||st.over)return;
+    var id=+el.getAttribute('data-p');
+    if(PCS[id].placed){ removePiece(id); st.sel=-1; $('msg').textContent=PCS[id].n+' 取下来了。'; draw(); return; }
+    if(st.sel===id)PCS[id].rot=(PCS[id].rot+1)%4;
+    st.sel=id;
+    $('msg').textContent=PCS[id].n+' 已选中，点底布格子放下；再点它可旋转，点别的碎布可切换。';
+    draw();
+  });
+  $('board').addEventListener('click',function(e){
+    var el=e.target.closest('.bc'); if(!el||el.classList.contains('hole')||st.over)return;
+    var i=+el.getAttribute('data-i');
+    if(st.board[i]>=0){ var id=st.board[i]; removePiece(id); st.sel=-1; $('msg').textContent=PCS[id].n+' 取下来了。'; draw(); return; }
+    if(st.sel<0){ $('msg').textContent='先在上面点一块碎布。'; return; }
+    place(st.sel,Math.floor(i/N),i%N);
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+  $('msg').textContent='不用旋转也能铺满——也可以转着试试别的拼法。';
+})();
+</script>
+</body>
+</html>

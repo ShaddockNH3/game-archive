@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="磁悬浮换极">
+<meta name="ga:tagline" content="线圈只在列车正上方那一瞬通电。早一点，推的是空气；晚一点，拖的是自己。">
+<meta name="ga:category" content="classic">
+<title>磁悬浮换极 · 档案 315</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0b1016;color:#e6eef6;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#1a2a3a,#0b1016 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#86a1bb;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f6a84;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.1em;color:#7fd6ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a3bacd}
+.rule b{color:#7fd6ff}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c1d4e4;margin-bottom:6px}
+.hud b{color:#7fd6ff}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #22384c;background:#0a1219;box-shadow:0 12px 28px rgba(0,0,0,.55);touch-action:manipulation}
+#pulse{margin-top:11px;width:100%;min-height:62px;border:0;border-radius:12px;background:linear-gradient(#8fe0ff,#2f8ec4);color:#04202e;font:800 20px/1 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;box-shadow:0 5px 0 #14506e;touch-action:none;user-select:none}
+#pulse:active,#pulse.held{transform:translateY(3px);box-shadow:0 2px 0 #14506e}
+#pulse:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101a24;border:1px solid #2a4258;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#67839a}
+.card h2{margin:10px 0 8px;font-size:20px;color:#7fd6ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9cbdb}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #40728a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2a4258;background:#172736;color:#e6eef6;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#7fd6ff;border-color:#7fd6ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.315 / maglev-coil-sync</span>
+<main>
+  <h1>磁悬浮换极</h1>
+  <p class="rule">列车靠定子线圈的磁场推着走。当列车正上方经过某个<b>亮着黄框的线圈</b>时，点「通电」（或直接点画面）给线圈换极，它就推列车一把（+20 速度）；通电早了、晚了，磁场推空还倒拖一点；线圈被整个错过，也会拖慢列车。让列车以不低于<b>进站速度</b>滑到右侧车站。三站全到即过关；中途被磁阻刹停或进站太慢，这一站重来。</p>
+  <div class="hud"><span>站 <b id="st">1</b>/3</span><span>速度 <b id="vNow">42</b></span><span>进站要求 <b id="need">60</b></span><span>同步线圈 <b id="sync">0</b></span></div>
+  <div id="msg">列车出发了。盯住亮黄框的线圈，列车压上去的那一下再通电。</div>
+  <canvas id="cv" width="340" height="360"></canvas>
+  <button id="pulse" type="button">通 电 换 极</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 315 · 异常已确认</div>
+    <h2>三站，一列没停的磁悬浮。</h2>
+    <p>你数得清自己按了多少下，却数不清列车是怎么越跑越快的——每一把推力，都发生在列车和线圈重叠的那一眨眼。</p>
+    <p>末班车的车窗上起了一层雾，雾里有人用手指写了一行字：「同步的那一下，你们叫它运气；错开的那一下，你们叫它阻力。」</p>
+    <span class="frag">FRAG-315 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, TRACK_Y = 168, START_X = 26, STATION_X = 302, V0 = 42, BOOST = 20, MISS_PEN = 16, DRAG = 4.5;
+  var STAGES = [
+    { coils: [66, 106, 146, 186, 226, 266], band: 13, need: 60 },
+    { coils: [62, 94, 126, 158, 190, 222, 254], band: 10.5, need: 76 },
+    { coils: [58, 86, 114, 142, 170, 198, 226, 254], band: 8, need: 96 }
+  ];
+  var st = 0, x = START_X, v = V0, coils = [], phase = 'ready', syncCount = 0, fails = 0, done = false, flashBad = 0, flashGood = 0, sparks = [];
+  var msgEl = $('msg'), pulseBtn = $('pulse'), last = 0, tt = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return STAGES[st]; }
+
+  function loadStage() {
+    var s = cur();
+    coils = s.coils.map(function (cx, i) { return { x: cx, i: i, state: 'idle' }; });
+    x = START_X; v = V0; syncCount = 0; phase = 'run'; flashBad = 0;
+    pulseBtn.disabled = false; pulseBtn.textContent = '通 电 换 极';
+    $('st').textContent = st + 1; $('need').textContent = s.need; $('sync').textContent = 0;
+    say('第 ' + (st + 1) + ' 站出发。绿框 = 线圈的同步区，列车中心落进去再按。');
+  }
+
+  function pulse(e) {
+    if (e && e.cancelable && e.type !== 'keydown') e.preventDefault();
+    if (phase !== 'run' || done) return;
+    var s = cur(), best = null, bestD = 1e9;
+    for (var i = 0; i < coils.length; i++) {
+      var co = coils[i];
+      if (co.state !== 'idle') continue;
+      var d = Math.abs(x - co.x);
+      if (d <= s.band && d < bestD) { best = co; bestD = d; }
+    }
+    if (best) {
+      best.state = 'sync'; syncCount++; v += BOOST; $('sync').textContent = syncCount;
+      pulseBtn.classList.add('held'); setTimeout(function () { pulseBtn.classList.remove('held'); }, 90);
+      for (var k = 0; k < 6; k++) sparks.push({ x: best.x + (Math.random() - .5) * 16, y: TRACK_Y + 14, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 60, life: 1 });
+      say('同步！线圈 #' + (best.i + 1) + ' 通电换极，推了一把：速度 ' + Math.round(v) + '。');
+    } else {
+      v = Math.max(4, v - 5); flashBad = 0.5;
+      say('推空了：列车不在任何线圈的绿框里，磁场倒拖了一下（速度 ' + Math.round(v) + '）。', true);
+    }
+  }
+
+  function fail(text) {
+    fails++; phase = 'wait'; pulseBtn.disabled = true;
+    say(text + ' 这一站重来，速度回到 ' + V0 + '。', true);
+    setTimeout(function () { if (!done) loadStage(); }, 1400);
+  }
+
+  function update(dt) {
+    if (phase !== 'run' || done) return;
+    var s = cur();
+    v = Math.max(0, v - DRAG * dt);
+    x += v * dt;
+    for (var i = 0; i < coils.length; i++) {
+      var co = coils[i];
+      if (co.state === 'idle' && x > co.x + s.band) {
+        co.state = 'miss'; v = Math.max(0, v - MISS_PEN);
+        say('错失线圈 #' + (co.i + 1) + '：列车已经压过去了，磁阻拖慢到 ' + Math.round(v) + '。', true);
+      }
+    }
+    for (var k = sparks.length - 1; k >= 0; k--) {
+      var sp = sparks[k]; sp.life -= dt * 2.4; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 160 * dt;
+      if (sp.life <= 0) sparks.splice(k, 1);
+    }
+    if (v <= 6 && x < STATION_X - 6) { fail('列车被磁阻刹停在半路（x=' + Math.round(x) + '）。'); return; }
+    if (x >= STATION_X) {
+      if (v >= s.need) {
+        flashGood = 1;
+        if (st >= STAGES.length - 1) { say('第三站也进站了！'); phase = 'done'; pulseBtn.disabled = true; finish(); return; }
+        phase = 'wait'; pulseBtn.disabled = true;
+        say('进站！速度 ' + Math.round(v) + ' ≥ ' + s.need + ' ✓，同步了 ' + syncCount + ' 个线圈。下一站线圈更密、更窄。');
+        setTimeout(function () { if (!done) { st++; loadStage(); } }, 1200);
+      } else {
+        fail('到站时速度只有 ' + Math.round(v) + '，低于进站要求 ' + s.need + '。');
+      }
+    }
+  }
+
+  function drawSled(sx) {
+    var y = TRACK_Y - 44 + Math.sin(tt * 20) * (v > 40 ? 0.8 : 0);
+    c.save();
+    c.translate(sx - 34, y);
+    c.fillStyle = '#2a4a66'; c.fillRect(0, 0, 68, 26);
+    c.fillStyle = '#3d6e96'; c.beginPath(); c.moveTo(6, 0); c.lineTo(14, -10); c.lineTo(54, -10); c.lineTo(62, 0); c.closePath(); c.fill();
+    c.fillStyle = '#9fe8ff'; c.fillRect(16, -8, 12, 6); c.fillRect(32, -8, 12, 6); c.fillRect(48, -8, 6, 6);
+    c.fillStyle = '#7fd6ff'; c.fillRect(4, 24, 60, 4);
+    c.fillStyle = '#1b2e40'; c.fillRect(24, 28, 20, 7);
+    c.fillStyle = v > cur().need ? '#8fe6b0' : '#ffb07a';
+    c.beginPath(); c.arc(64, 12, 3, 0, 6.3); c.fill();
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#12202e'); bg.addColorStop(1, '#070c12');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // guideway
+    c.fillStyle = '#243a4f'; c.fillRect(0, TRACK_Y, W, 8);
+    c.fillStyle = '#3c5f7e'; c.fillRect(0, TRACK_Y, W, 2);
+    // supports
+    c.strokeStyle = 'rgba(60,95,126,.5)'; c.lineWidth = 2;
+    for (var px = 30; px < W; px += 56) { c.beginPath(); c.moveTo(px, TRACK_Y + 12); c.lineTo(px, H - 40); c.stroke(); }
+    c.fillStyle = '#182634'; c.fillRect(0, H - 40, W, 40);
+    // station
+    c.fillStyle = '#ffd166'; c.fillRect(STATION_X - 2, TRACK_Y - 76, 4, 80);
+    c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(STATION_X + 2, TRACK_Y - 76); c.lineTo(STATION_X + 26, TRACK_Y - 68); c.lineTo(STATION_X + 2, TRACK_Y - 60); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,209,102,.85)'; c.font = '9px ui-monospace,Menlo,monospace';
+    c.fillText('车站', STATION_X - 30, TRACK_Y - 62);
+    // coils & sync zones
+    var s = cur();
+    for (var i = 0; i < coils.length; i++) {
+      var co = coils[i];
+      if (co.state === 'idle') {
+        c.fillStyle = Math.abs(x - co.x) <= s.band ? 'rgba(143,230,176,.30)' : 'rgba(143,230,176,.10)';
+        c.fillRect(co.x - s.band, TRACK_Y - 12, s.band * 2, 28);
+        c.strokeStyle = Math.abs(x - co.x) <= s.band ? 'rgba(143,230,176,.95)' : 'rgba(143,230,176,.40)';
+        c.lineWidth = 1.4; c.strokeRect(co.x - s.band, TRACK_Y - 12, s.band * 2, 28);
+      }
+      c.fillStyle = co.state === 'sync' ? '#2fae78' : (co.state === 'miss' ? '#7a3b3b' : '#3c5873');
+      c.fillRect(co.x - 7, TRACK_Y + 8, 14, 12);
+      c.fillStyle = co.state === 'sync' ? '#b8ffd6' : (co.state === 'miss' ? '#ff9d86' : '#7fd6ff');
+      c.beginPath(); c.arc(co.x, TRACK_Y + 14, 2.6, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(160,190,215,.55)'; c.font = '8px ui-monospace,Menlo,monospace'; c.textAlign = 'center';
+      c.fillText(String(co.i + 1), co.x, TRACK_Y + 32); c.textAlign = 'left';
+    }
+    // sparks
+    for (var k = 0; k < sparks.length; k++) {
+      var sp = sparks[k];
+      c.fillStyle = 'rgba(190,255,220,' + Math.max(0, sp.life) + ')';
+      c.beginPath(); c.arc(sp.x, sp.y, 2, 0, 6.3); c.fill();
+    }
+    // sled
+    drawSled(Math.min(x, STATION_X + 20));
+    // speed gauge
+    c.fillStyle = 'rgba(8,16,24,.78)'; c.fillRect(10, 10, 206, 44);
+    c.strokeStyle = 'rgba(110,150,180,.45)'; c.strokeRect(10, 10, 206, 44);
+    c.fillStyle = v >= s.need ? '#8fe6b0' : '#ffb07a'; c.font = '700 20px ui-monospace,Menlo,monospace';
+    c.fillText(String(Math.round(v)), 20, 38);
+    c.fillStyle = 'rgba(193,212,228,.6)'; c.font = '10px ui-monospace,Menlo,monospace'; c.fillText('速度', 62, 30);
+    c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(62, 36, 142, 8);
+    c.fillStyle = v >= s.need ? '#8fe6b0' : '#7fd6ff'; c.fillRect(62, 36, Math.min(142, 142 * v / 150), 8);
+    c.fillStyle = '#ffd166'; c.fillRect(62 + 142 * s.need / 150, 33, 2, 14);
+    c.fillStyle = 'rgba(255,209,102,.85)'; c.fillText('要求 ' + s.need, 62 + 142 * s.need / 150 - 16, 56);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.35 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.035); if (!last) dt = 0;
+    last = ts; tt += dt;
+    update(dt);
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.6);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.4);
+    $('vNow').textContent = Math.round(v);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done'; pulseBtn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-315') < 0) { a.push('FRAG-315'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  pulseBtn.addEventListener('pointerdown', pulse);
+  cv.addEventListener('pointerdown', pulse);
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); pulse(e); } });
+  $('again').addEventListener('click', function () { location.reload(); });
+  loadStage();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

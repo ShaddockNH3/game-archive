@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="换位禁令">
+<meta name="ga:tagline" content="每清两行，棋盘就宣布一种颜色有罪，谁消谁违规。">
+<meta name="ga:category" content="puzzle">
+<title>换位禁令 · 档案 708</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f2eee2;color:#26241f;font-family:"Songti SC","Noto Serif SC",Georgia,serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7a7365;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8e8677;font-size:11px;letter-spacing:1px}
+main{width:min(100%,420px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px}
+.tip{margin:0 0 14px;font-size:13px;line-height:1.75;color:#6b6457}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{padding:4px 10px;border:1px solid #c9c1ae;border-radius:4px;background:#faf7ee}
+#banDot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;background:#e6e0d0;border:1px solid #cfc7b4;border-radius:8px}
+.cell{aspect-ratio:1;border-radius:6px;cursor:pointer;position:relative;transition:transform .1s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
+.cell.sel{outline:3px solid #26241f;outline-offset:1px;transform:scale(.92)}
+.cell.gone{background:repeating-linear-gradient(45deg,#ded7c6 0 5px,#e9e3d3 5px 10px)!important;box-shadow:none}
+.cell.bad{box-shadow:0 0 0 3px #c0392b inset}
+.msg{min-height:20px;margin-top:10px;font-size:12px;font-family:system-ui,sans-serif;color:#a0522d}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#faf7ee;border:1px solid #cfc7b4;border-radius:10px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8e8677}
+.card h2{margin:12px 0 8px;font-size:20px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.7;color:#6b6457}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #b3a98f;color:#7a6c4a}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #cfc7b4;background:#f2eee2;color:#26241f;text-decoration:none;cursor:pointer}
+.acts button{background:#26241f;color:#f2eee2;border-color:#26241f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.708 / SWAP-BAN</div>
+<main>
+<h1>换位禁令</h1>
+<p class="tip">点一格，再点它上下左右相邻的一格，两块换位。换完必须能连成 3 个以上同色，才会消除；但每清满两行，棋盘就把一种颜色列为禁色，禁色的连线一律不算。12 步内清满 8 行即通关。</p>
+<div class="hud">
+  <span class="tag">已清 <b id="hScore">0</b>/8 行</span>
+  <span class="tag">剩余 <b id="hStep">12</b> 步</span>
+  <span class="tag">禁色 <i id="banDot"></i><b id="banName">—</b></span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 708 · 异常已确认</div>
+    <h2>它连你最喜欢的颜色也禁了</h2>
+    <p>棋盘说这是规定，规定没有署名。你清完最后一行时，禁色栏里空了一格，像有人刚把名字擦掉。</p>
+    <span class="frag">FRAG-708 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var COLORS=['#e4572e','#17bebb','#ffc914','#6aa84f'];
+  var NAMES=['朱红','青','明黄','草绿'];
+  var N=5, GOAL=8, START=12;
+  var board, ban, banAt, steps, score, sel, ended, gen=0;
+  var grid=document.getElementById('grid');
+  var hScore=document.getElementById('hScore');
+  var hStep=document.getElementById('hStep');
+  var banDot=document.getElementById('banDot');
+  var banName=document.getElementById('banName');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rnd(n){ return Math.floor(Math.random()*n); }
+
+  function lines(arr){
+    var res=[];
+    for(var r=0;r<N;r++){
+      var run=1;
+      for(var c=1;c<=N;c++){
+        if(c<N && arr[r*N+c]>=0 && arr[r*N+c]===arr[r*N+c-1]) run++;
+        else{
+          if(run>=3){ var cs=[]; for(var k=c-run;k<c;k++) cs.push(r*N+k); res.push({cs:cs,color:arr[r*N+c-1]}); }
+          run=1;
+        }
+      }
+    }
+    for(var c2=0;c2<N;c2++){
+      var run2=1;
+      for(var r2=1;r2<=N;r2++){
+        if(r2<N && arr[r2*N+c2]>=0 && arr[r2*N+c2]===arr[(r2-1)*N+c2]) run2++;
+        else{
+          if(run2>=3){ var cs2=[]; for(var k2=r2-run2;k2<r2;k2++) cs2.push(k2*N+c2); res.push({cs:cs2,color:arr[(r2-1)*N+c2]}); }
+          run2=1;
+        }
+      }
+    }
+    return res;
+  }
+  function legal(arr){
+    return lines(arr).filter(function(L){ return L.color!==ban; });
+  }
+  function refill(){
+    for(var c=0;c<N;c++){
+      var keep=[];
+      for(var r=N-1;r>=0;r--){ var v=board[r*N+c]; if(v>=0) keep.push(v); }
+      var vi=0;
+      for(var r2=N-1;r2>=0;r2--){ board[r2*N+c]= vi<keep.length ? keep[vi++] : rnd(COLORS.length); }
+    }
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(rnd(COLORS.length));
+    var guard=0;
+    while(lines(board).length && guard++<40){
+      lines(board).forEach(function(L){ L.cs.forEach(function(i){ board[i]=-1; }); });
+      refill();
+    }
+    ban=rnd(COLORS.length); banAt=2; steps=START; score=0; sel=-1; ended=false;
+    msg.textContent=''; paint();
+  }
+  function paint(){
+    var html='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      html+='<div class="cell'+(v<0?' gone':'')+(i===sel?' sel':'')+'" data-i="'+i+'"'+
+        (v<0?'':' style="background:'+COLORS[v]+'"')+'></div>';
+    }
+    grid.innerHTML=html;
+    hScore.textContent=score;
+    hStep.textContent=steps;
+    banDot.style.background=COLORS[ban];
+    banName.textContent=NAMES[ban];
+  }
+  function attempt(a,b){
+    if(ended) return;
+    var test=board.slice();
+    var t=test[a]; test[a]=test[b]; test[b]=t;
+    if(!legal(test).length){
+      msg.textContent='这一换凑不出未被禁的同色线，白费力气。';
+      [a,b].forEach(function(i){
+        var el=grid.querySelector('[data-i="'+i+'"]');
+        if(el){ el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); }, 260); }
+      });
+      return;
+    }
+    board=test; sel=-1; steps--;
+    var gained=0, guard=0;
+    while(guard++<30){
+      var hits=legal(board);
+      if(!hits.length) break;
+      gained+=hits.length;
+      hits.forEach(function(L){ L.cs.forEach(function(i){ board[i]=-1; }); });
+      refill();
+    }
+    score+=gained;
+    msg.textContent='清掉 '+gained+' 行。';
+    while(score>=banAt){
+      var next=ban;
+      while(next===ban) next=rnd(COLORS.length);
+      ban=next; banAt+=2;
+      msg.textContent='禁令换色：从现在起「'+NAMES[ban]+'」不算数。';
+    }
+    paint();
+    if(score>=GOAL){ finish(); return; }
+    if(steps<=0){ showLose(); return; }
+  }
+  function showLose(){
+    ended=true;
+    headline.textContent='步数用尽，禁令还在加';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var storeKey='gameArchiveFrag';
+      var list=JSON.parse(localStorage.getItem(storeKey)||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-708')<0){ list.push('FRAG-708'); localStorage.setItem(storeKey,JSON.stringify(list)); }
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var cell=ev.target.closest('.cell');
+    if(!cell) return;
+    var i=Number(cell.getAttribute('data-i'));
+    if(board[i]<0){ msg.textContent='灰格是已经清掉的位置。'; return; }
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var dr=Math.abs(Math.floor(sel/N)-Math.floor(i/N));
+    var dc=Math.abs(sel%N-i%N);
+    if(dr+dc===1){ var from=sel; sel=-1; attempt(from,i); }
+    else { sel=i; paint(); }
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='它连你最喜欢的颜色也禁了';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

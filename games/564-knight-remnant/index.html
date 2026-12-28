@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="马踏残局">
+<meta name="ga:tagline" content="四乘五的小棋盘，一匹马要踩遍每一格；走错一步，剩下的格子就永远空着。">
+<meta name="ga:category" content="puzzle">
+<title>马踏残局 · 档案 564</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#191308;color:#f5ead0;font-family:"Palatino Linotype",Georgia,"Songti SC",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#e8c25c;text-decoration:none}
+.badge{color:#8d7c58}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#b8a882;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2a2110;border:1px solid #4a3c20;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#3a2e18;padding:8px;border-radius:10px;border:2px solid #5a4726}
+.cell{aspect-ratio:1;border-radius:8px;border:1px solid #4d3d20;background:#2c2312;color:#8d7c58;font-family:ui-monospace,monospace;font-size:13px;padding:0;cursor:default;display:flex;align-items:center;justify-content:center;position:relative}
+.cell.vis{background:#1f1a0e;color:#5a4c2c}
+.cell.here{background:#c98a2b;color:#1a1206;font-size:clamp(20px,7vw,30px);box-shadow:0 0 0 2px #ffe08a inset;font-family:serif}
+.cell.can{background:#3f5a2c;color:#d9f0c0;cursor:pointer}
+.cell.can:hover{background:#557a3a}
+.cell.hint{outline:3px dashed #ffd166;outline-offset:-4px}
+.tools{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.tools button{font:inherit;font-size:14px;padding:9px 18px;border-radius:8px;border:1px solid #5a4726;background:#332811;color:#f5ead0;cursor:pointer}
+.tools button.hintbtn{background:#8a6a1f;border-color:#b08a30}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#241c0e;border:1px solid #5a4726;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#e8c25c}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b8a882;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #5a4726;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #5a4726;background:#30250f;color:#f5ead0;text-decoration:none;cursor:pointer}
+.acts button{background:#c98a2b;border-color:#e8ad50;color:#1a1206;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.564 / KNIGHT-REMNANT</span></div>
+  <h1>马踏残局</h1>
+  <p class="lead">4×5 棋盘，一匹白马从左上角出发，按<b>马走日</b>的规矩跳跃，每格只能落一次。踩遍全部 <b>20 格</b>即胜；若中途再无合法的落点，残局就断在那里。卡住时可以点「提示」看一条能走通的下法。</p>
+  <div class="hud"><span id="hStep">已踏 1 / 20</span><span id="hLeft">剩余 19</span></div>
+  <div id="status">轮到你走：点一个闪着绿光的格子</div>
+  <div id="board"></div>
+  <div class="tools"><button type="button" id="hintBtn" class="hintbtn">提示一步</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 564 · 异常已确认</div>
+    <h2 id="ovTitle">二十格踏遍，残局归档</h2>
+    <p id="ovText">最后一步落下的地方，正好是整盘棋唯一没被踩过的那一格。</p>
+    <span class="frag">FRAG-564 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var COLS=4,ROWS=5,TOT=20;
+  var MOVES=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  var cur,visited,order,over,hintIdx,steps;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    cur=[0,0];visited=[];order=[0];steps=0;over=false;hintIdx=-1;
+    for(var i=0;i<TOT;i++)visited.push(false);
+    visited[0]=true;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你走：点一个闪着绿光的格子';
+    render();
+  }
+  function idx(r,c){return r*COLS+c}
+  function opts(r,c){
+    var out=[];
+    for(var i=0;i<8;i++){
+      var y=r+MOVES[i][0],x=c+MOVES[i][1];
+      if(y>=0&&y<ROWS&&x>=0&&x<COLS&&!visited[idx(y,x)])out.push([y,x]);
+    }
+    return out;
+  }
+  function render(){
+    $('hStep').textContent='已踏 '+(steps+1)+' / '+(TOT-1===steps?TOT:'20');
+    $('hLeft').textContent='剩余 '+(TOT-1-steps);
+    var b=$('board');b.innerHTML='';
+    var os=opts(cur[0],cur[1]);
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      var id=idx(r,c),el=document.createElement('button');el.type='button';
+      var isCur=(cur[0]===r&&cur[1]===c),vis=visited[id];
+      var can=false;for(var k=0;k<os.length;k++)if(os[k][0]===r&&os[k][1]===c)can=true;
+      var cls='cell'+(isCur?' here':vis?' vis':can?' can':'')+((hintIdx===id&&can&&!over)?' hint':'');
+      el.className=cls;
+      el.textContent=isCur?'♞':vis?String(order[id]+1):(can?'':'·');
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over)return;
+    var os=opts(cur[0],cur[1]),ok=false;
+    for(var i=0;i<os.length;i++)if(os[i][0]===r&&os[i][1]===c)ok=true;
+    if(!ok)return;
+    steps++;
+    cur=[r,c];visited[idx(r,c)]=true;order[idx(r,c)]=steps;hintIdx=-1;
+    render();
+    if(steps===TOT-1){return win()}
+    if(!opts(r,c).length){return lose()}
+    // 判断剩下的路还能不能走通
+    if(!solvable(cur[0],cur[1],visited)){$('status').textContent='这一步之后已经走不通全盘了——还能继续挪，但结局已经定了。';return}
+    $('status').textContent='第 '+(steps+1)+' 步 · 点下一个落点';
+  }
+  function solvable(r,c,vis){
+    var cnt=0;for(var i=0;i<TOT;i++)if(vis[i])cnt++;
+    if(cnt===TOT)return true;
+    var cands=[];
+    for(var k=0;k<8;k++){
+      var y=r+MOVES[k][0],x=c+MOVES[k][1];
+      if(y<0||y>=ROWS||x<0||x>=COLS||vis[idx(y,x)])continue;
+      vis[idx(y,x)]=true;
+      var deg=0;
+      for(var m=0;m<8;m++){
+        var yy=y+MOVES[m][0],xx=x+MOVES[m][1];
+        if(yy>=0&&yy<ROWS&&xx>=0&&xx<COLS&&!vis[idx(yy,xx)])deg++;
+      }
+      vis[idx(y,x)]=false;
+      cands.push([deg,y,x]);
+    }
+    cands.sort(function(a,b){return a[0]-b[0]});
+    for(var n=0;n<cands.length;n++){
+      var ny=cands[n][1],nx=cands[n][2];
+      vis[idx(ny,nx)]=true;
+      var ok=solvable(ny,nx,vis);
+      vis[idx(ny,nx)]=false;
+      if(ok)return true;
+    }
+    return false;
+  }
+  function hintStep(r,c,vis){
+    var os=opts(r,c);
+    for(var i=0;i<os.length;i++){
+      var y=os[i][0],x=os[i][1];
+      vis[idx(y,x)]=true;
+      var ok=solvable(y,x,vis);
+      vis[idx(y,x)]=false;
+      if(ok)return [y,x];
+    }
+    return null;
+  }
+  function win(){
+    over=true;render();
+    $('status').textContent='二十格全踏遍！';
+    $('ovTitle').textContent='二十格踏遍，残局归档';
+    $('ovText').textContent='最后一步落下的地方，正好是整盘棋唯一没被踩过的那一格。';
+    finish();
+  }
+  function lose(){
+    over=true;render();
+    $('status').textContent='无处可跳了，马停在了棋盘中央。';
+    $('ovTitle').textContent='马失前蹄，残局断开';
+    $('ovText').textContent='你踏过了 '+(steps+1)+' 格，剩下的路被自己的脚印堵死了。马停在原地，再也跳不出去。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-564')===-1)arr.push('FRAG-564');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('hintBtn').onclick=function(){
+    if(over)return;
+    var h=hintStep(cur[0],cur[1],visited);
+    if(!h){$('status').textContent='从这里已经走不到全盘了，点「再来一次」吧。';hintIdx=-1;render();return}
+    hintIdx=idx(h[0],h[1]);
+    $('status').textContent='提示：亮框的那一格，能走通全盘。';
+    render();
+  };
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最大的正三角形 · 档案 280</title>
+<meta name="ga:title" content="最大的正三角形">
+<meta name="ga:tagline" content="点阵里的正三角形一大把，最大的那个一眼就看见，可没人敢先点它。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0f1c1b;color:#e4f2ee;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 20%,#193432 0,transparent 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e4f2ee;text-decoration:none;font-size:12px;
+  background:#17302d;border:1px solid #2c544e;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#7fa89f;
+  border:1px solid #244641;border-radius:4px;padding:5px 7px;background:#132725;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:6px 0 6px;letter-spacing:.08em;color:#f2fbf8;font-weight:700}
+h1 em{font-style:normal;color:#ffd166}
+.rule{font-size:13px;line-height:1.85;color:#9dbfb7;margin:0 0 10px;text-align:left}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#17302d;border:1px solid #2c544e;color:#9dbfb7;font-variant-numeric:tabular-nums}
+.hud b{color:#ffd166}
+.stage{background:#0b1615;border:1px solid #244641;border-radius:14px;padding:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#ffd166}
+.msg.ok{color:#8fe3b4}
+.msg.err{color:#ff9d8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:7px 15px;border-radius:14px;border:1px solid #2c544e;background:#17302d;color:#bcd8d2;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f1faf7;color:#102321;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #2f8f7e;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6b8e87;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#42615c}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#102321;color:#f1faf7;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:6px;text-decoration:none;cursor:pointer}
+.acts a{background:#102321;color:#f1faf7;border:1px solid #102321}
+.acts button{background:transparent;color:#102321;border:1px solid #b3cdc7}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.280 / TRIANGLE-LATTICE-MAX</div>
+<main>
+  <h1>最大的<em>正三角形</em></h1>
+  <p class="rule">这个三角形的点阵里藏着很多个正三角形：有正着站的，也有歪着的。点三个点，要正好围出这堆点里「边长最大」的那个正三角形（朝向不限）。点出来的不是正三角形、或者是个小的正三角形，都要重来，三次机会。先过 4 行点阵，再过 5 行点阵。</p>
+  <div class="hud">
+    <span>第 <b id="hStage">4 行点阵</b></span>
+    <span>已选 <b id="hPick">0</b> / 3 点</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="340" height="280"></canvas></div>
+  <div class="msg" id="msg">最大的那个不一定是正着站的。</div>
+  <div class="row"><button id="reset" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 280 · 异常已确认</div>
+    <h2>两个最大的正三角形都找到了，它们共用一条边</h2>
+    <p>四行点阵里最大的是它，五行点阵里最大的也是它。你把两个叠在一起，发现它们并排躺下，正好拼成一个更大的正三角形——那个三角形本来该在这堆点里，可点阵上少了一行。</p>
+    <span class="frag">FRAG-280 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var SIG = 'FRAG-280';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 340, H = 280, ROWS = [4, 5], MAXLIFE = 3;
+  var SQ3 = Math.sqrt(3);
+  var stage = 0, R = 4, pts = [], pick = [], lives = MAXLIFE, ended = false, locked = false, maxD = 0, solved = [];
+  var msgEl = document.getElementById('msg');
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function d2(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
+
+  function build() {
+    R = ROWS[stage];
+    pts = [];
+    for (var r = 0; r < R; r++) {
+      for (var c = 0; c < R - r; c++) {
+        pts.push({ x: c + r / 2, y: r * SQ3 / 2 });
+      }
+    }
+    // 找最大正三角形
+    maxD = 0;
+    for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) for (var k = j + 1; k < pts.length; k++) {
+      var a = d2(pts[i], pts[j]), b = d2(pts[j], pts[k]), c2 = d2(pts[i], pts[k]);
+      if (Math.abs(a - b) < 1e-7 && Math.abs(b - c2) < 1e-7 && a > maxD) maxD = a;
+    }
+  }
+
+  function start() {
+    stage = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    build();
+    pick = []; locked = false; solved = [];
+    document.getElementById('hStage').textContent = R + ' 行点阵';
+    document.getElementById('hLife').textContent = lives;
+    say('最大的那个不一定是正着站的。', '');
+    draw();
+  }
+
+  function scale() {
+    var ux = (W - 64) / (1.5 * (R - 1));
+    var uy = (H - 70) / ((R - 1) * SQ3 / 2);
+    return { u: Math.min(ux, uy), ox: 32, oy: 34 };
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#0b1615'; g.fillRect(0, 0, W, H);
+    var s = scale();
+    function pos(p) { return { x: s.ox + p.x * s.u, y: s.oy + p.y * s.u }; }
+
+    // 淡淡点阵连线
+    g.strokeStyle = 'rgba(60,110,100,.45)'; g.lineWidth = 1;
+    for (var r = 0; r < R; r++) {
+      for (var c = 0; c < R - r; c++) {
+        var a = pos({ x: c + r / 2, y: r * SQ3 / 2 });
+        if (c + 1 < R - r) {
+          var b = pos({ x: c + 1 + r / 2, y: r * SQ3 / 2 });
+          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        }
+        if (r + 1 < R) {
+          var d = pos({ x: c + (r + 1) / 2, y: (r + 1) * SQ3 / 2 });
+          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(d.x, d.y); g.stroke();
+          if (c + 1 <= R - r - 1) {
+            var e = pos({ x: c + 1 + (r + 1) / 2, y: (r + 1) * SQ3 / 2 });
+            if (c + 1 < R - r) { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(e.x, e.y); g.stroke(); }
+          }
+        }
+      }
+    }
+
+    // 已解出的三角形
+    if (solved.length === 3) {
+      g.strokeStyle = '#8fe3b4'; g.lineWidth = 3; g.lineJoin = 'round';
+      g.beginPath();
+      solved.forEach(function (idx, i) { var p = pos(pts[idx]); if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+      g.closePath(); g.stroke();
+    }
+
+    // 点
+    for (var i = 0; i < pts.length; i++) {
+      var p = pos(pts[i]);
+      var on = pick.indexOf(i) >= 0 || solved.indexOf(i) >= 0;
+      g.beginPath(); g.arc(p.x, p.y, on ? 7.5 : 5, 0, Math.PI * 2);
+      g.fillStyle = solved.indexOf(i) >= 0 ? '#8fe3b4' : (on ? '#ffd166' : '#7fa89f');
+      g.fill();
+      if (on) { g.strokeStyle = '#0b1615'; g.lineWidth = 2; g.stroke(); }
+    }
+    document.getElementById('hPick').textContent = pick.length;
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (ended || locked) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var y = (ev.clientY - rect.top) * (H / rect.height);
+    var s = scale(), best = -1, bd = 1e9;
+    for (var i = 0; i < pts.length; i++) {
+      var px = s.ox + pts[i].x * s.u, py = s.oy + pts[i].y * s.u;
+      var d = Math.sqrt((px - x) * (px - x) + (py - y) * (py - y));
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (bd > 22) { say('没点到点上，再准一点。', ''); return; }
+    var at = pick.indexOf(best);
+    if (at >= 0) { pick.splice(at, 1); draw(); return; }
+    if (pick.length >= 3) return;
+    pick.push(best);
+    draw();
+    if (pick.length === 3) check();
+  });
+
+  function check() {
+    var a = d2(pts[pick[0]], pts[pick[1]]), b = d2(pts[pick[1]], pts[pick[2]]), c = d2(pts[pick[0]], pts[pick[2]]);
+    var eq = Math.abs(a - b) < 1e-6 && Math.abs(b - c) < 1e-6;
+    var side = Math.sqrt(Math.max(a, b, c));
+    if (eq && Math.abs(Math.max(a, b, c) - maxD) < 1e-6) {
+      locked = true;
+      solved = pick.slice();
+      pick = [];
+      draw();
+      say('对！最大正三角形的边长是 ' + side.toFixed(2) + ' 个点距。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        stage++;
+        if (stage >= ROWS.length) {
+          ended = true;
+          say('两个点阵都被你找出最大的正三角形了。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 1000);
+      return;
+    }
+    lives--;
+    document.getElementById('hLife').textContent = lives;
+    var why = eq ? ('这是正三角形，但边长只有 ' + side.toFixed(2) + '，还能找到更大的。') : '这三条边不一样长，不是正三角形。';
+    pick = [];
+    draw();
+    if (lives <= 0) {
+      ended = true;
+      say(why + ' 三次都差一点，点「重新开始」。', 'err');
+      // 直接展示答案
+      var ansIdx = [];
+      outer: for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) for (var k = j + 1; k < pts.length; k++) {
+        var a1 = d2(pts[i], pts[j]), b1 = d2(pts[j], pts[k]), c1 = d2(pts[i], pts[k]);
+        if (Math.abs(a1 - b1) < 1e-6 && Math.abs(b1 - c1) < 1e-6 && Math.abs(a1 - maxD) < 1e-6) { ansIdx = [i, j, k]; break outer; }
+      }
+      solved = ansIdx;
+      draw();
+      return;
+    }
+    say(why + ' 还剩 ' + lives + ' 次机会。', 'err');
+  }
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(SIG) < 0) { arr.push(SIG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

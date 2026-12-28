@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回音圆心 · 档案 999</title>
+<meta name="ga:title" content="回音圆心">
+<meta name="ga:tagline" content="四壁不告诉你它们有多远，只肯回答「你离我几步」；房间正中心就藏在那四个数字里。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:radial-gradient(520px 340px at 50% 0,#1c1f28,#0a0b10 74%);color:#dfe3ee;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c829a;text-decoration:none;z-index:30}
+.back:hover{color:#ffd48a}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4c5064;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#f1f3fa}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#98a0b8}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #2a2e3e;border-radius:6px;background:#13161f;font:10px/1.4 ui-monospace,Menlo,monospace;color:#7c829a}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffd48a}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 8px;border:1px solid #2a2e3e;border-radius:12px;background:#0b0d14}
+.echo{min-height:20px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#ffd48a;margin:0 0 8px}
+.msg{min-height:20px;font-size:12.5px;color:#98a0b8;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,42px);gap:5px;justify-content:center;margin:0 auto 8px}
+.pad button{border-radius:9px;border:1px solid #343a52;background:#171b29;color:#e8ebf5;font-size:16px;cursor:pointer;padding:0}
+.pad button.echoBtn{background:#ffd48a;border-color:#b8943c;color:#1c1407;font-size:12px;font-weight:700;letter-spacing:.04em}
+.pad button:disabled{opacity:.4;cursor:default}
+.row button{width:100%;min-height:44px;border-radius:8px;border:1px solid #343a52;background:#1a1f30;color:#e8ebf5;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#13161f;border:1px solid #343a52;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7c829a}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f1f3fa}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#98a0b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #8a6c2c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd48a;background:#231d10}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f1f3fa;background:#1b2134;border:1px solid #343a52;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.999 / echo-center</div>
+<main class="wrap">
+  <h1>回音圆心</h1>
+  <p class="rule">你站在一间黑屋子里，不知道它多大，也不知道自己站在哪。按「回声」会告诉你此刻离左、右、上、下四面墙各几格；方向键每步走 0.25 格。走到房间正中心（误差 ≤ 0.4 格）按「到位」。每间房 6 次回声、48 步，两间房都站对才算数；步数或回声耗尽就送客。</p>
+  <div class="hud"><span>第几间<b id="hNo">1 / 2</b></span><span>回声<b id="hEcho">6</b></span><span>步数<b id="hStep">0 / 48</b></span></div>
+  <canvas id="room" width="360" height="270"></canvas>
+  <div class="echo" id="echo">回声：还没敲过</div>
+  <p class="msg" id="msg">先敲一次回声，算出房间多宽多高、你在哪。</p>
+  <div class="pad">
+    <span></span><button type="button" data-d="u" aria-label="上">↑</button><span></span>
+    <button type="button" data-d="l" aria-label="左">←</button>
+    <button type="button" class="echoBtn" id="ping">回声</button>
+    <button type="button" data-d="r" aria-label="右">→</button>
+    <span></span><button type="button" data-d="d" aria-label="下">↓</button><span></span>
+  </div>
+  <div class="row"><button id="here" type="button">到位（确认这里是中心）</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 999 · 异常已确认</div>
+    <h2 id="ctitle">两间房，都站在正中心</h2>
+    <p id="ctext">你先量出了四面墙，再走向它们的正中。站定的那一刻，四个方向的回声同时回来，叠成一声。你这才发现，房间的正中心，回音最短。</p>
+    <span class="frag" id="cfrag">FRAG-999 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOTAL=2, ECHOES=6, STEPS=48, STEPLEN=0.25, TOL=0.4, S=20;
+  var room=0, echoes=6, steps=0, W=10, H=8, px=3, py=3, discovered=false, dead=false, ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('room'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function pingSnd(at,f,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.6,t+0.14);
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.006); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+0.2);
+  }
+  function offX(){ return (cv.width-W*S)/2; }
+  function offY(){ return (cv.height-H*S)/2; }
+  function paint(){
+    g.fillStyle='#0b0d14'; g.fillRect(0,0,cv.width,cv.height);
+    var ox=offX(), oy=offY();
+    g.strokeStyle='#161a26'; g.lineWidth=1;
+    for(var x=ox%S;x<cv.width;x+=S){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,cv.height); g.stroke(); }
+    for(var y=oy%S;y<cv.height;y+=S){ g.beginPath(); g.moveTo(0,y); g.lineTo(cv.width,y); g.stroke(); }
+    if(discovered){
+      g.fillStyle='#1a2033'; g.fillRect(ox,oy,W*S,H*S);
+      g.strokeStyle='#8f9cc4'; g.lineWidth=2.2; g.strokeRect(ox,oy,W*S,H*S);
+      g.fillStyle='#5a6488'; g.font='9px ui-monospace,Menlo,monospace'; g.textAlign='center';
+      g.fillText(W+' 格',ox+W*S/2,oy-6);
+      g.save(); g.translate(ox-8,oy+H*S/2); g.rotate(-Math.PI/2); g.fillText(H+' 格',0,0); g.restore();
+      g.textAlign='left';
+    }else{
+      g.fillStyle='#5a6488'; g.font='10px ui-monospace,Menlo,monospace';
+      g.fillText('黑暗里……先敲一次回声',12,22);
+    }
+    var cx=ox+px*S, cy=oy+py*S;
+    g.fillStyle='rgba(255,212,138,.92)'; g.beginPath(); g.arc(cx,cy,6,0,Math.PI*2); g.fill();
+    g.strokeStyle='rgba(255,212,138,.5)'; g.lineWidth=1.4; g.beginPath(); g.arc(cx,cy,10,0,Math.PI*2); g.stroke();
+  }
+  function hud(){
+    $('hNo').textContent=(room+1)+' / '+TOTAL;
+    $('hEcho').textContent=String(echoes);
+    $('hStep').textContent=steps+' / '+STEPS;
+  }
+  function newRoom(){
+    W=8+Math.floor(Math.random()*7);
+    H=6+Math.floor(Math.random()*7);
+    px=Math.round((1+Math.random()*(W-2))*4)/4;
+    py=Math.round((1+Math.random()*(H-2))*4)/4;
+    echoes=ECHOES; steps=0; discovered=false;
+    hud(); paint();
+    $('echo').textContent='回声：还没敲过';
+    $('msg').textContent='先敲一次回声，算出房间多宽多高、你在哪。'; $('msg').className='msg';
+  }
+  function ping(){
+    if(dead) return;
+    if(echoes<=0){ $('msg').textContent='回声用完了，只能靠已经量到的数据走。'; $('msg').className='msg bad'; return; }
+    echoes--;
+    var l=px, r=W-px, u=py, d=H-py;
+    discovered=true;
+    $('echo').textContent='回声：左 '+l.toFixed(2)+' 格 · 右 '+r.toFixed(2)+' 格 · 上 '+u.toFixed(2)+' 格 · 下 '+d.toFixed(2)+' 格';
+    $('msg').textContent='左加右 = 房宽 '+(l+r).toFixed(2)+'，上加下 = 房高 '+(u+d).toFixed(2)+'。中心在（宽÷2，高÷2）。';
+    $('msg').className='msg';
+    pingSnd(0,420,0.14); pingSnd(0.2,260,0.05);
+    hud(); paint();
+  }
+  function move(dir){
+    if(dead) return;
+    if(steps>=STEPS){ $('msg').textContent='步数用完了，你还没站到正中心。'; $('msg').className='msg bad'; dead=true; setTimeout(fail,700); return; }
+    var nx=px, ny=py;
+    if(dir==='l') nx-=STEPLEN; else if(dir==='r') nx+=STEPLEN; else if(dir==='u') ny-=STEPLEN; else if(dir==='d') ny+=STEPLEN;
+    if(nx<0||nx>W||ny<0||ny>H){ $('msg').textContent='撞到墙了，这一步不算，但力气算。'; $('msg').className='msg bad'; }
+    else { px=Math.round(nx*100)/100; py=Math.round(ny*100)/100; }
+    steps++; hud(); paint();
+    if(steps>=STEPS){ dead=true; $('msg').textContent='步数用完了，没能站到正中心。'; $('msg').className='msg bad'; setTimeout(fail,700); }
+  }
+  function here(){
+    if(dead) return;
+    var dx=Math.abs(px-W/2), dy=Math.abs(py-H/2);
+    if(dx<=TOL && dy<=TOL){
+      $('msg').textContent='站对了！离中心横向 '+dx.toFixed(2)+' 格、纵向 '+dy.toFixed(2)+' 格。'; $('msg').className='msg ok';
+      for(var i=0;i<4;i++) pingSnd(i*0.08,520,0.1);
+      if(room>=TOTAL-1){ dead=true; setTimeout(finish,700); return; }
+      room++;
+      setTimeout(function(){ if(!dead) newRoom(); },900);
+    }else{
+      $('msg').textContent='还不是中心：横向差 '+dx.toFixed(2)+' 格、纵向差 '+dy.toFixed(2)+' 格（要到 0.4 以内）。'; $('msg').className='msg bad';
+      pingSnd(0,150,0.12);
+    }
+  }
+  function resetAll(){
+    room=0; dead=false;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 999 · 异常已确认','两间房，都站在正中心','你先量出了四面墙，再走向它们的正中。站定的那一刻，四个方向的回声同时回来，叠成一声。你这才发现，房间的正中心，回音最短。','FRAG-999 · 已收入');
+    newRoom();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 999 · 送客','步数和回声都用完了','你没能站到正中心。黑屋子的灯亮了一下又灭了，墙上留着一行粉笔字：中心 =（左加右的一半，上加下的一半）。','FRAG-999 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-999')<0){ arr.push('FRAG-999'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 999 · 异常已确认','两间房，都站在正中心','你先量出了四面墙，再走向它们的正中。站定的那一刻，四个方向的回声同时回来，叠成一声。你这才发现，房间的正中心，回音最短。','FRAG-999 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.querySelectorAll('.pad button[data-d]').forEach(function(b){
+    b.addEventListener('click',function(){ move(b.dataset.d); });
+  });
+  window.addEventListener('keydown',function(e){
+    var m={ArrowUp:'u',ArrowRight:'r',ArrowDown:'d',ArrowLeft:'l'};
+    if(m[e.key]){ e.preventDefault(); move(m[e.key]); }
+  });
+  $('ping').addEventListener('click',ping);
+  $('here').addEventListener('click',here);
+  $('again').addEventListener('click',resetAll);
+
+  newRoom();
+})();
+</script>
+</body>
+</html>

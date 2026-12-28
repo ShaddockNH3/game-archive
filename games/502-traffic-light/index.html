@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>红绿灯调度 · 档案 502</title>
+<meta name="ga:title" content="红绿灯调度">
+<meta name="ga:tagline" content="四条路的车同时到路口，绿灯一次只肯放一个方向走，而且每辆车的耐心只有七拍">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#101418;color:#e8eef4;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8a9aa9;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#44525f;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.12em;color:#ffd166}
+.sub{font-size:12.5px;color:#98a8b8;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px}
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,340px);margin:0 auto}
+.lt{border-radius:10px;border:2px solid #2c3742;background:#18202a;padding:10px 8px;cursor:pointer;color:#e8eef4;font-family:inherit;text-align:left;display:flex;flex-direction:column;gap:4px}
+.lt.green{border-color:#5fd08a;background:#16301f}
+.lt.urgent{border-color:#e0603d}
+.lt .nm{font:700 15px/1 system-ui,"PingFang SC",sans-serif}
+.lt .q{font-size:11px;color:#9fb0c0}
+.lt.green .q{color:#9fe3b8}
+.lt.urgent .q{color:#ff9a7c}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8a9aa9}
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#161d26;border:1px solid #2f3c4a;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a5b4c4}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#5fd08a;border:1px solid #2f6b48;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#232f3c;color:#e8eef4}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.502 / traffic-light</span>
+<h1>红绿灯调度</h1>
+<p class="sub">四个方向的车按固定时刻表到达路口。每一拍你点一个方向的灯（也可以保持当前绿灯），该方向就放行一辆车，其余方向各多等一拍。同一时刻可能有两个方向同时来车；任何一辆车等超过 6 拍，路口就乱套。把所有车都放完算赢。</p>
+<div class="hud" id="hud"></div>
+<div class="lights" id="lights"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 502 · 异常已确认</div>
+    <h2>最后一辆车开走了，路口还是红灯</h2>
+    <p>你看了看时刻表：下一班车将在七拍后到达，方向写着「四个方向」。表的下方有一行小字——本路口没有清空状态。</p>
+    <span class="frag">FRAG-502 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var DIRS=['北','东','南','西'],WAIT=6,ARRIVE_TICKS=16,KEY='gameArchiveFrag',FRAG='FRAG-502';
+  var schedule=[],queues=[[],[],[],[]],tick=0,green=-1,arrived=0,passed=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    schedule=[];
+    for(var i=0;i<ARRIVE_TICKS;i++){
+      var g=[rnd(4)];
+      if(i%4===3)g.push(rnd(4));
+      schedule.push(g);
+    }
+    queues=[[],[],[],[]];tick=0;green=-1;arrived=0;passed=0;ended=false;
+  }
+  function paint(){
+    var el=document.getElementById('lights'),h='';
+    for(var d=0;d<4;d++){
+      var q=queues[d],oldest=0;
+      for(var i=0;i<q.length;i++)if(q[i]>oldest)oldest=q[i];
+      var cls='lt'+(d===green?' green':'')+(oldest>=4?' urgent':'');
+      h+='<button class="'+cls+'" type="button" data-d="'+d+'"><span class="nm">'+DIRS[d]+' 向'+(d===green?' · 绿灯':'')+'</span><span class="q">等车 '+q.length+' 辆　最久 '+oldest+' 拍</span></button>';
+    }
+    el.innerHTML=h;
+    var remain=0;for(var k=0;k<4;k++)remain+=queues[k].length;
+    document.getElementById('hud').textContent='第 '+tick+' 拍　已放行 '+passed+' / '+arrived+' 辆　路口还剩 '+remain+' 辆　时刻表 '+(tick<schedule.length?'进行中':'已结束');
+  }
+  function tap(d){
+    if(ended)return;
+    green=d;
+    if(tick<schedule.length){
+      var g=schedule[tick];
+      for(var i=0;i<g.length;i++){queues[g[i]].push(0);arrived++;}
+    }
+    tick++;
+    if(queues[green].length>0){queues[green].shift();passed++;}
+    var worst=0,who=-1;
+    for(var k=0;k<4;k++)for(var j=0;j<queues[k].length;j++){queues[k][j]++;if(queues[k][j]>worst){worst=queues[k][j];who=k;}}
+    if(worst>WAIT){ended=true;paint();say(DIRS[who]+'向有辆车等了 '+worst+' 拍，司机按着喇叭冲了出去。点「再来一次」重来。');return;}
+    if(tick>=schedule.length&&passed===arrived){ended=true;paint();say('所有车都放完了，路口清空。');finish();return;}
+    paint();
+    say('放行 '+DIRS[d]+' 向一辆。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('lights').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-d')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-d'));
+  });
+  build();paint();
+  say('每拍只能放一辆。优先放行等得最久的方向；快超时的按钮会变红。');
+})();
+</script>
+</body>
+</html>

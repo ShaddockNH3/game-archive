@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>敲回来 · 档案 406</title>
+<meta name="ga:title" content="敲回来">
+<meta name="ga:tagline" content="对面只有一盏灯，一亮一灭，长短不一。它敲什么，你就得敲回什么。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a0e14;color:#dfe9f2;font-family:"Courier New",ui-monospace,Menlo,monospace;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#8fd6ff;text-decoration:none;font-size:13px;background:rgba(10,14,20,.9);padding:6px 10px;border:1px solid #1b2838;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#3f566e;z-index:10}
+.wrap{width:min(100%,450px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:6px;color:#cfeaff}
+.sub{font-size:13px;color:#8ea6bd;line-height:1.72;margin:0 0 12px}
+.rig{background:#101a26;border:1px solid #1b2838;border-radius:16px;padding:14px 13px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8ea6bd;margin-bottom:9px}
+.hud b{color:#8fd6ff}
+.tbar{height:6px;background:#0a1018;border-radius:3px;overflow:hidden;margin-bottom:12px}
+.tfill{height:100%;width:100%;background:#8fd6ff}
+.lampbox{height:120px;border-radius:12px;background:radial-gradient(circle at 50% 50%,#0f1a26,#070b10);border:1px solid #1b2838;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.lamp{width:64px;height:64px;border-radius:50%;background:#16222f;border:3px solid #263a4f;transition:background .05s,box-shadow .05s,border-color .05s}
+.lamp.on{background:#ffd166;border-color:#fff0c0;box-shadow:0 0 40px rgba(255,209,102,.75)}
+.lamp.you{background:#8fd6ff;border-color:#d6f0ff;box-shadow:0 0 40px rgba(143,214,255,.7)}
+.trace{min-height:34px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:22px;letter-spacing:2px;color:#8fd6ff;margin-bottom:8px}
+.trace span{display:inline-block;min-width:14px;text-align:center}
+.trace .dim{color:#3f566e}
+.trace .dot{color:#8fd6ff}
+.trace .dash{color:#ffd166}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8ea6bd;margin-bottom:12px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.key{display:block;width:100%;padding:24px;border-radius:14px;border:2px solid #8fd6ff;background:#11283a;color:#cfeaff;font-size:22px;font-weight:700;letter-spacing:8px;font-family:inherit;cursor:pointer;touch-action:none;user-select:none}
+.key.on{background:#8fd6ff;color:#04182a}
+.msg2{font-size:12px;color:#4f6880;text-align:center;margin-top:10px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101a26;border:1px solid #1b2838;border-radius:16px;padding:22px 20px}
+.cno{font-size:11px;color:#506a82;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:20px;color:#eaf5ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#96aec5}
+.frag{display:inline-block;font-size:11px;color:#8fd6ff;border:1px dashed #2a4058;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#162434;color:#d8e9f8;border:1px solid #2a4058}
+.acts button{background:#8fd6ff;color:#04182a;border:1px solid #8fd6ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.406 / morse-echo</div>
+<div class="wrap">
+<h1>敲回来</h1>
+<p class="sub">对面的灯会闪出一串长短信号：短闪＝点（·），长闪＝划（—）。看完以后，按住「敲」键（或空格）跟着敲回去——短按是点，长按是划。共 4 轮，对 3 轮即通过；错 2 轮就直接结束。</p>
+<div class="rig">
+<div class="hud"><span>第 <b id="rd">1 / 4</b> 轮</span><span>对 <b id="ok">0</b> · 错 <b id="bad">0 / 2</b></span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="lampbox"><div class="lamp" id="lamp"></div></div>
+<div class="trace" id="trace"><span class="dim">等待信号…</span></div>
+<div class="msg" id="msg">盯住灯。短闪是点，长闪是划。</div>
+<button class="key" id="keyBtn" type="button">敲</button>
+<div class="msg2">短按（不到 0.28 秒）= 点 · 长按 = 划 · 按够了次数就自动判</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 406 · 异常已确认</div>
+<h2 id="oh">它听懂了</h2>
+<p id="op"></p>
+<span class="frag">FRAG-406 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-406';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var LENS=[2,3,3,4];
+var DOT=0.17, DASH=0.5, GAP=0.2, LEAD=0.55, SPLIT=0.3;
+var ROUNDS=4, NEED=3, MAXBAD=2;
+var lamp=document.getElementById('lamp'), trace=document.getElementById('trace'), msg=document.getElementById('msg'), keyBtn=document.getElementById('keyBtn');
+var elRd=document.getElementById('rd'), elOk=document.getElementById('ok'), elBad=document.getElementById('bad'), tfill=document.getElementById('tfill');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var round=0, correct=0, wrong=0, pat=[], queue=[], entries=[], idx=0, onT=0, offT=0, curOn=false;
+var phase='idle', down=false, downAt=0, waitT=0, last=0, raf=0, showTotal=1, showLeft=1;
+function paintHud(){
+elRd.textContent=Math.min(round+1,ROUNDS)+' / '+ROUNDS;
+elOk.textContent=correct;
+elBad.textContent=wrong+' / '+MAXBAD;
+}
+function renderTrace(){
+var out='';
+for(var i=0;i<pat.length;i++){
+if(phase!=='input'){ out+='<span class="dim">·</span>'; continue; }
+var cls=(i<entries.length)?(entries[i]===0?'dot':'dash'):'dim';
+var sym=(i<entries.length)?(entries[i]===0?'·':'—'):'·';
+out+='<span class="'+cls+'">'+sym+'</span>';
+}
+trace.innerHTML=out;
+}
+function showPat(){
+pat=[]; entries=[];
+var len=LENS[Math.min(round,ROUNDS-1)];
+for(var i=0;i<len;i++) pat.push(Math.random()<0.52?0:1);
+if(pat.every(function(v){return v===pat[0];})) pat[len-1]=1-pat[len-1];
+queue=pat.slice();
+curOn=false;
+offT=LEAD;
+onT=0;
+phase='show';
+trace.innerHTML='<span class="dim">盯住灯…</span>';
+msg.className='msg';
+msg.textContent='看灯：短闪是点，长闪是划。';
+layerShow();
+paintHud();
+}
+function layerShow(){
+showTotal=LEAD;
+for(var i=0;i<pat.length;i++){ showTotal+=pat[i]===0?DOT:DASH; if(i<pat.length-1) showTotal+=GAP; }
+showLeft=showTotal;
+}
+function nextFlash(){
+if(queue.length===0){
+phase='input';
+lamp.className='lamp';
+curOn=false;
+entries=[];
+msg.className='msg';
+msg.textContent='轮到你了：短按是点，长按是划。敲 '+pat.length+' 下。';
+renderTrace();
+return;
+}
+var sym=queue.shift();
+onT=sym===0?DOT:DASH;
+curOn=true;
+lamp.className='lamp on';
+}
+function evaluate(){
+phase='pause';
+var ok=(entries.length===pat.length);
+if(ok){ for(var i=0;i<pat.length;i++){ if(entries[i]!==pat[i]){ ok=false; break; } } }
+round++;
+if(ok){
+correct++;
+msg.className='msg ok';
+msg.textContent='敲对了。对面把灯闪了三下——像是点了点头。';
+}else{
+wrong++;
+msg.className='msg no';
+msg.textContent='敲错了。它敲的是 '+(function(){var s=[];for(var k=0;k<pat.length;k++)s.push(pat[k]===0?'·':'—');return s.join(' ');})()+'。';
+}
+paintHud();
+if(correct>=NEED){ phase='end'; setTimeout(function(){ end(true); },800); return; }
+if(wrong>=MAXBAD){ phase='end'; setTimeout(function(){ end(false); },800); return; }
+waitT=900;
+}
+function pressDown(e){
+if(e && e.preventDefault) e.preventDefault();
+if(phase!=='input' || down) return;
+down=true;
+downAt=performance.now();
+keyBtn.classList.add('on');
+lamp.className='lamp you';
+}
+function pressUp(e){
+if(e && e.preventDefault) e.preventDefault();
+if(phase!=='input' || !down) return;
+down=false;
+keyBtn.classList.remove('on');
+lamp.className='lamp';
+var dur=(performance.now()-downAt)/1000;
+entries.push(dur<SPLIT?0:1);
+renderTrace();
+if(entries.length>=pat.length){ evaluate(); }
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(phase==='end') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+if(phase==='show'){
+if(curOn){
+onT-=dt;
+if(onT<=0){ curOn=false; lamp.className='lamp'; offT=GAP; }
+}else{
+offT-=dt;
+if(offT<=0){ offT=0; nextFlash(); }
+}
+showLeft-=dt;
+tfill.style.width=Math.max(0,showLeft/showTotal*100)+'%';
+}else if(phase==='input'){
+tfill.style.width='100%';
+}else if(phase==='pause' && waitT>0){
+waitT-=dt*1000;
+if(waitT<=0){ waitT=0; showPat(); }
+}
+}
+function end(won){
+if(phase==='end' && won===undefined) return;
+phase='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'它听懂了':'对不上暗号';
+op.textContent=won
+? '四轮暗号，你敲对了三轮。最后一串回过来的时候，节拍和你的手指一模一样——连你按错的那个习惯性的长音，它也学了去。'
+: '你敲回去的节奏，对面没接。灯暗了很久，然后很慢地闪了一下、又一下——像是在问：刚才是你吗？';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; correct=0; wrong=0; queue=[]; entries=[]; curOn=false; down=false; waitT=0; last=0; onT=0; offT=0;
+lamp.className='lamp'; keyBtn.classList.remove('on');
+msg.className='msg';
+msg.textContent='盯住灯。短闪是点，长闪是划。';
+showPat();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+keyBtn.addEventListener('pointerdown', pressDown);
+keyBtn.addEventListener('pointerup', pressUp);
+keyBtn.addEventListener('pointerleave', function(e){ if(down) pressUp(e); });
+keyBtn.addEventListener('pointercancel', pressUp);
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) pressDown(e); }
+});
+window.addEventListener('keyup', function(e){
+if(e.code==='Space'||e.key===' '){ pressUp(e); }
+});
+again.addEventListener('click', reset);
+paintHud();
+showPat();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

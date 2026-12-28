@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="渡河定向">
+<meta name="ga:tagline" content="船头对着对岸开，船会被水推向下游。想直着到码头，船头得先往上游偏一点。">
+<meta name="ga:category" content="classic">
+<title>渡河定向 · 档案 343</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#07161d;color:#e8f4f8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#124050,#07161d 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8ab0be;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f7482;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#8fe0ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a8c6d2}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c4dbe4;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #1f4a5a;background:#071821;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.ctrl{margin-top:11px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a8c6d2}
+.ctrl output{color:#ffd166;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd166}
+#sail{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#9fe0ff,#2f8ec4);color:#04202e;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.3em;cursor:pointer;box-shadow:0 5px 0 #14506e}
+#sail:active{transform:translateY(3px);box-shadow:0 2px 0 #14506e}
+#sail:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#0e2833;border:1px solid #235466;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a909e}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fe0ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9d4de}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f7686;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #235466;background:#143844;color:#e8f4f8;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fe0ff;border-color:#8fe0ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.343 / river-vector-heading</span>
+<main>
+  <h1>渡河定向</h1>
+  <p class="rule">俯视一条自北向南流（画面上往下流）的河，宽 260 px。船相对水的速度恒为 <b>60 px/s</b>，水流把船往下游带 <b>u</b>。你只能定<b>船头方向 θ</b>（0° 正对东岸，正数偏向上游）。合速度 = 船速 + 水速：横向 60cosθ，纵向 u − 60sinθ。让船正好靠上对岸的码头（±16 px）——三趟都靠准即过关，每趟 3 次机会，用完重渡这一趟。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/3 趟</span><span>水速 <b id="uu">30</b> px/s</span><span>船头 θ <b id="th">20</b>°</span><span>机会 <b id="tr">3</b></span></div>
+  <div id="msg">第一趟：码头就在正对岸。水的速度是 30，船速 60——sinθ 该等于多少，才能不偏不倚？</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="ctrl">
+    <label>船头方向 θ（正数 = 偏向上游）<output id="thOut">20°</output><input id="th" type="range" min="-10" max="70" step="0.5" value="20"></label>
+    <button id="sail" type="button">出 发</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 343 · 异常已确认</div>
+    <h2>三趟，三条航线，都靠上了码头。</h2>
+    <p>第一趟水速 30，你偏 30°；第二趟码头在下游，你少偏了半格；第三趟码头在上游，你又多偏了半格。三条航线在水面上画出来，都是笔直的斜线。</p>
+    <p>码头的老船工看了一眼你的航线图，说：「船头对着哪儿不重要。水推着你的那一下，才是你真正走的路。」</p>
+    <span class="frag">FRAG-343 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, X0 = 40, X1 = 300, VB = 60, TOL = 16, TOLX = 12;
+  var ROUNDS = [
+    { u: 30, sy: 150, dy: 150 },
+    { u: 42, sy: 130, dy: 172 },
+    { u: 22, sy: 180, dy: 142 }
+  ];
+  var rd = 0, theta = 20, tries = 3, phase = 'aim', boat = null, trail = [], dockY = 150, startY = 150, done = false, locked = false, flashBad = 0, flashGood = 0, past = [];
+  var msgEl = $('msg'), thEl = $('th'), thOut = $('thOut'), btn = $('sail'), last = 0, tt = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return ROUNDS[rd]; }
+  function refresh() {
+    $('rd').textContent = rd + 1; $('uu').textContent = cur().u; $('th').textContent = theta.toFixed(1);
+    $('tr').textContent = tries; thOut.textContent = theta.toFixed(1) + '°';
+    startY = cur().sy; dockY = cur().dy;
+  }
+
+  function sail() {
+    if (phase !== 'aim' || locked || done) return;
+    var th = theta * Math.PI / 180, r = cur();
+    var vx = VB * Math.cos(th), vy = r.u - VB * Math.sin(th);
+    boat = { x: X0, y: r.sy, vx: vx, vy: vy };
+    trail = [{ x: X0, y: r.sy }]; phase = 'run'; btn.disabled = true;
+    say('解缆出发！合速度：横向 ' + vx.toFixed(1) + '，纵向 ' + (vy >= 0 ? '向下 ' : '向上 ') + Math.abs(vy).toFixed(1) + ' px/s。');
+  }
+
+  function arrive() {
+    var endY = boat.y, d = endY - dockY;
+    boat = null; phase = 'aim'; btn.disabled = false;
+    past.push({ y: endY, ok: Math.abs(d) <= TOL });
+    if (Math.abs(d) <= TOL) {
+      flashGood = 1;
+      say('靠上了！船在对岸 y=' + endY.toFixed(0) + '，码头 y=' + dockY + '，差 ' + d.toFixed(0) + ' px。');
+      if (rd >= ROUNDS.length - 1) { phase = 'done'; locked = true; done = true; finish(); return; }
+      locked = true;
+      setTimeout(function () {
+        rd++; locked = false; tries = 3; refresh();
+        say('第 ' + (rd + 1) + ' 趟：水速 ' + cur().u + '，码头在 ' + (cur().dy > cur().sy ? '下游' : (cur().dy < cur().sy ? '上游' : '正对岸')) + ' ' + Math.abs(cur().dy - cur().sy) + ' px。合速度的纵向分量要等于 (码头−起点) ÷ 渡河时间。');
+      }, 1200);
+    } else {
+      tries--; refresh(); flashBad = 1;
+      var dirTxt = d > 0 ? '冲过头，偏到下游 ' + (-d).toFixed(0) + ' px' : '被水推得不够，偏到上游 ' + d.toFixed(0) + ' px（负数说明船被冲下去了）';
+      if (d < 0) dirTxt = '被水冲过了头，偏到下游 ' + (-d).toFixed(0) + ' px';
+      else dirTxt = '偏到了码头上游 ' + d.toFixed(0) + ' px（纵向余量太大了）';
+      if (tries <= 0) {
+        locked = true;
+        say('没靠准：对岸 y=' + endY.toFixed(0) + '，码头 y=' + dockY + '。三次机会用完，这一趟重渡。', true);
+        setTimeout(function () { tries = 3; locked = false; refresh(); say('重新上船。这一趟水速 ' + cur().u + '，码头在 y=' + dockY + '。'); }, 1400);
+      } else {
+        say('没靠准：对岸 y=' + endY.toFixed(0) + '（码头 y=' + dockY + '）→ ' + dirTxt + '。还有 ' + tries + ' 次机会。', true);
+      }
+    }
+  }
+
+  function step(dt) {
+    if (phase === 'run' && boat) {
+      boat.x += boat.vx * dt; boat.y += boat.vy * dt;
+      trail.push({ x: boat.x, y: boat.y }); if (trail.length > 220) trail.shift();
+      if (boat.x >= X1) { boat.x = X1; arrive(); }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.5);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.5);
+  }
+
+  function drawShip(x, y, ang, col) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.fillStyle = col; c.beginPath(); c.moveTo(16, 0); c.lineTo(4, -7); c.lineTo(-13, -6); c.lineTo(-16, 0); c.lineTo(-13, 6); c.lineTo(4, 7); c.closePath(); c.fill();
+    c.fillStyle = '#f4e6cf'; c.fillRect(-6, -3, 10, 6);
+    c.restore();
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#123c4c'); bg.addColorStop(1, '#07202c');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // banks
+    c.fillStyle = '#1f4436'; c.fillRect(0, 0, X0, H);
+    c.fillRect(X1, 0, W - X1, H);
+    c.fillStyle = '#2f6a52'; c.fillRect(X0 - 5, 0, 5, H); c.fillRect(X1, 0, 5, H);
+    // grass tufts
+    c.strokeStyle = 'rgba(140,210,160,.25)'; c.lineWidth = 1.4;
+    for (var g = 0; g < 18; g++) { var gx = 6 + (g % 2) * 16, gy = 14 + g * 23; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx, gy - 7); c.stroke(); c.beginPath(); c.moveTo(gx + 22, gy + 9); c.lineTo(gx + 24, gy + 2); c.stroke(); }
+    // flow arrows
+    c.strokeStyle = 'rgba(170,230,250,.28)'; c.lineWidth = 2;
+    for (var f = 0; f < 16; f++) {
+      var fx = X0 + 20 + (f % 4) * 62 + ((f * 13) % 9), fy = ((f * 47 + tt * cur().u * 1.6) % (H + 40)) - 20;
+      c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy + 16); c.stroke();
+      c.beginPath(); c.moveTo(fx - 4, fy + 11); c.lineTo(fx, fy + 18); c.lineTo(fx + 4, fy + 11); c.stroke();
+    }
+    // start jetty
+    c.fillStyle = '#6b5136'; c.fillRect(X0 - 14, startY - 13, 20, 26);
+    c.fillStyle = 'rgba(232,244,248,.75)'; c.font = '10px "PingFang SC",sans-serif';
+    c.fillText('起点', 4, startY - 20);
+    // dock
+    c.fillStyle = '#6b5136'; c.fillRect(X1 - 8, dockY - 14, 34, 28);
+    c.fillStyle = '#8a6a44'; c.fillRect(X1 - 8, dockY - 14, 34, 4);
+    c.strokeStyle = '#ffd166'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(X1, dockY - TOL); c.lineTo(X1 + 10, dockY - TOL); c.moveTo(X1, dockY + TOL); c.lineTo(X1 + 10, dockY + TOL); c.stroke();
+    c.strokeStyle = 'rgba(255,209,102,.75)'; c.setLineDash([3, 3]);
+    c.beginPath(); c.moveTo(X1, dockY); c.lineTo(W, dockY); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,209,102,.9)'; c.fillText('码头', X1 + 6, dockY - 20);
+    // past attempts
+    for (var p = 0; p < past.length; p++) {
+      c.strokeStyle = past[p].ok ? 'rgba(140,240,180,.4)' : 'rgba(255,140,110,.35)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(X1 + 2, past[p].y); c.lineTo(X1 + 22, past[p].y); c.stroke();
+    }
+    // trail
+    if (trail.length > 1) {
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.6; c.setLineDash([5, 4]);
+      c.beginPath(); for (var t = 0; t < trail.length; t++) { if (t === 0) c.moveTo(trail[t].x, trail[t].y); else c.lineTo(trail[t].x, trail[t].y); } c.stroke(); c.setLineDash([]);
+    }
+    // ship
+    var ang = theta * Math.PI / 180;
+    if (boat) drawShip(boat.x, boat.y, Math.atan2(boat.vy, boat.vx), '#ffd166');
+    else drawShip(X0 - 2, startY, ang, '#ffd166');
+    // vector preview at start
+    if (!boat) {
+      var vx = VB * Math.cos(ang), vy = cur().u - VB * Math.sin(ang), sc = 0.9;
+      c.strokeStyle = '#8fe0ff'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(X0, startY); c.lineTo(X0 + vx * sc, startY + vy * sc); c.stroke();
+      c.fillStyle = '#8fe0ff'; c.beginPath(); c.arc(X0 + vx * sc, startY + vy * sc, 4, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(143,224,255,.8)'; c.font = '10px ui-monospace,Menlo,monospace';
+      c.fillText('合速度', X1 - 60, H - 14);
+    }
+    // vector formula card
+    c.fillStyle = 'rgba(6,18,26,.74)'; c.fillRect(10, 10, 236, 46);
+    c.strokeStyle = 'rgba(120,170,190,.4)'; c.strokeRect(10, 10, 236, 46);
+    c.fillStyle = '#8fe0ff'; c.font = '11px ui-monospace,Menlo,monospace';
+    c.fillText('横向 vx = 60·cosθ', 18, 28);
+    c.fillStyle = '#ffd166'; c.fillText('纵向 vy = ' + cur().u + ' − 60·sinθ', 18, 46);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.2 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true; btn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-343') < 0) { a.push('FRAG-343'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  thEl.addEventListener('input', function () { if (phase === 'aim') { theta = Number(thEl.value); refresh(); } else thEl.value = theta; });
+  btn.addEventListener('click', sail);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

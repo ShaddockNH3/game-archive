@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>堵路大师 · 档案 503</title>
+<meta name="ga:title" content="堵路大师">
+<meta name="ga:tagline" content="你有九块施工围挡，要让那辆导航车从左上到右下多绕整整六步">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1a1408;color:#f6ecd2;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#b39b68;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#6b5b38;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.1em;color:#ffc94d}
+.sub{font-size:12.5px;color:#bfae87;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffc94d;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:min(100%,344px);margin:0 auto;background:#2a2212;padding:5px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:4px;background:#3a3018;display:flex;align-items:center;justify-content:center;font:700 12px/1 ui-monospace,Menlo,monospace;color:#241c0a;cursor:pointer;user-select:none;-webkit-user-select:none}
+.c.blk{background:#d9603d;box-shadow:inset 0 -3px 0 #8e3520}
+.c.s{background:#8be3b0}
+.c.e{background:#ffc94d}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px auto 0}
+.tools button{padding:0 20px;height:40px;border-radius:20px;border:1px solid #5a4a24;background:#2a2212;color:#f6ecd2;font-size:13px;cursor:pointer;font-family:system-ui,sans-serif}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#b39b68}
+.overlay{position:fixed;inset:0;background:rgba(10,8,3,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#241d0d;border:1px solid #5a4a24;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffc94d}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c7b58d}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a2e14;color:#f6ecd2}
+.acts button{background:#ffc94d;color:#241c0a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.503 / roadblock-planner</span>
+<h1>堵路大师</h1>
+<p class="sub">绿色是起点，黄色是终点，导航车永远走当前最短的路。你一共只有 9 块橙色围挡，点空地就能放下（再点围挡可撤回）。不能把起点和终点彻底隔断。让最短路线从 12 步拉长到至少 18 步就赢。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools"><button type="button" id="clear">全部撤回</button></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 503 · 异常已确认</div>
+    <h2>导航说：前方施工，重新规划中</h2>
+    <p>它绕了 18 步，又绕了 18 步。你撤走围挡一看，路只有 12 步——那 6 步，是导航自己愿意多走的。</p>
+    <span class="frag">FRAG-503 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,LEFT0=9,TARGET=18,BASE=12,KEY='gameArchiveFrag',FRAG='FRAG-503';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var blocks={},ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  // 返回最短步数；-1 表示起点终点被完全隔断
+  function shortest(ex){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[0]=0;var q=[0],head=0;
+    while(head<q.length){
+      var s=q[head++],r=Math.floor(s/N),c=s%N;
+      if(s===N*N-1)return d[s];
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var nk=nr*N+nc;
+        if(d[nk]>=0||blocks[nk])continue;
+        if(nk===N*N-1&&ex)continue;
+        d[nk]=d[s]+1;q.push(nk);
+      }
+    }
+    return -1;
+  }
+  function used(){return Object.keys(blocks).length}
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var i=0;i<N*N;i++){
+      var cls='c',txt='';
+      if(blocks[i]){cls+=' blk';txt='挡';}
+      if(i===0){cls+=' s';txt='起';}
+      if(i===N*N-1){cls+=' e';txt='终';}
+      h+='<div class="'+cls+'" data-i="'+i+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    var d=shortest(false);
+    document.getElementById('hud').textContent='围挡 '+(LEFT0-used())+' / '+LEFT0+'　当前最短路 '+(d<0?'封死':d+' 步')+'　目标 ≥ '+TARGET+' 步';
+  }
+  function tap(i){
+    if(ended)return;
+    if(i===0||i===N*N-1)return;
+    if(blocks[i]){delete blocks[i];say('撤掉一块围挡。');paint();return;}
+    if(used()>=LEFT0){say('围挡用完了，先撤掉几块再摆。');return;}
+    blocks[i]=1;
+    var d=shortest(false);
+    if(d<0){delete blocks[i];say('这样会把起点和终点彻底隔断，导航车会直接投诉。这块不能放。');paint();return;}
+    paint();
+    if(d>=TARGET){ended=true;say('最短路被拉到了 '+d+' 步，导航车认输了。');finish();return;}
+    say('围挡放好了，最短路变成 '+d+' 步。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('clear').addEventListener('click',function(){if(!ended){blocks={};paint();say('围挡全部撤回，最短路回到 '+BASE+' 步。');}});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  paint();
+  say('别把围挡摆成一条直线：要逼它拐弯、折返，才拉得长。');
+})();
+</script>
+</body>
+</html>

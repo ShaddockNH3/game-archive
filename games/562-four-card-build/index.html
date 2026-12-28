@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="四张构筑">
+<meta name="ga:tagline" content="从六张牌里挑四张、排好顺序，剩下的交给自动战斗；可输赢在选牌那一刻就定了。">
+<meta name="ga:category" content="ad">
+<title>四张构筑 · 档案 562</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#14110d;color:#f1e7d2;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffb347;text-decoration:none}
+.badge{color:#857863}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.14em}
+.lead{font-size:13px;line-height:1.75;color:#b3a68d;margin:0 0 10px}
+.lead b{color:#ffd58a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd58a;min-height:20px;margin-bottom:10px}
+.pool{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.pick{border-radius:10px;border:2px solid #453a2a;background:#231d14;padding:10px;text-align:left;cursor:pointer;color:#f1e7d2;font:inherit}
+.pick:hover{border-color:#a8834a}
+.pick.on{border-color:#ffb347;background:#33281a}
+.pick .nm{font-size:15px;font-weight:700;letter-spacing:.06em;display:flex;justify-content:space-between}
+.pick .nm span{font-family:ui-monospace,monospace;font-size:11px;color:#ffb347}
+.pick .ds{font-size:12px;color:#a8997f;margin-top:4px;line-height:1.5}
+.order{font-family:ui-monospace,monospace;font-size:12px;color:#b3a68d;min-height:20px;margin-bottom:8px}
+.go{display:block;width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #a8651f;background:#d9802a;color:#1d1204;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.35;cursor:default}
+.arena{margin-top:12px;background:#1c1710;border:1px solid #3a2f20;border-radius:10px;padding:12px;display:none}
+.arena.on{display:block}
+.bar{height:12px;border-radius:6px;background:#2c2318;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:#e0562f;transition:width .25s}
+.bar.p i{background:#3fa66a}
+.foe{font-size:13px;color:#d9c9a8;display:flex;justify-content:space-between;font-family:ui-monospace,monospace}
+.fightlog{font-size:12px;line-height:1.8;color:#a8997f;max-height:150px;overflow:auto;font-family:ui-monospace,monospace}
+.fightlog b{color:#ffd58a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#211b13;border:1px solid #453a2a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffb347}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b3a68d;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd58a;border:1px dashed #453a2a;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #453a2a;background:#2b2418;color:#f1e7d2;text-decoration:none;cursor:pointer}
+.acts button{background:#d9802a;border-color:#f09a44;color:#1d1204;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.562 / FOUR-CARD-BUILD</span></div>
+  <h1>四张构筑</h1>
+  <p class="lead">从六张牌里按顺序挑出 <b>4 张</b>，组成一副循环使用的牌组，然后自动迎战三名敌人。每回合打出牌组里的下一张：造成伤害、叠护盾、吸血或自损；若敌人没倒下，就回敬一击（护盾会挡掉当回合伤害，然后清零）。你的生命 <b>32</b>，三敌全倒即胜。挑牌和牌序，就是全部操作。</p>
+  <div id="status">选 4 张牌（0 / 4）· 点击顺序即牌序</div>
+  <div class="order" id="order">牌序：—</div>
+  <div class="pool" id="pool"></div>
+  <button type="button" id="go" class="go" disabled>带着这四张牌出发</button>
+  <div class="arena" id="arena">
+    <div class="foe"><span id="f1">你</span><span id="f2">敌人</span></div>
+    <div class="bar p"><i id="php" style="width:100%"></i></div>
+    <div class="bar"><i id="ehp" style="width:100%"></i></div>
+    <div class="fightlog" id="flog"></div>
+  </div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 562 · 异常已确认</div>
+    <h2 id="ovTitle">三敌皆倒，牌组归档</h2>
+    <p id="ovText">四张牌循环打出，最后一张护盾牌正好挡住了看门人的最后一击。</p>
+    <span class="frag">FRAG-562 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var POOL=[
+    {k:'重剑',atk:7,sh:0,hits:1,ds:'造成 7 点伤害。'},
+    {k:'盾击',atk:3,sh:8,hits:1,ds:'造成 3 点伤害，叠 8 点护盾。'},
+    {k:'连刺',atk:4,sh:0,hits:2,ds:'连击两次，每次 4 点伤害。'},
+    {k:'铁壁',atk:0,sh:16,hits:1,ds:'不攻击，叠 16 点护盾。'},
+    {k:'血刃',atk:5,sh:0,hits:1,drain:3,ds:'造成 5 点伤害，回复 3 点生命。'},
+    {k:'破甲',atk:11,sh:0,hits:1,self:2,ds:'造成 11 点伤害，自损 2 点生命。'}
+  ];
+  var FOES=[{n:'锈卒',hp:16,atk:5},{n:'铁卫',hp:22,atk:6},{n:'看门人',hp:30,atk:7}];
+  var MAXHP=32;
+  var chosen,over,busy,timer;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    chosen=[];over=false;busy=false;if(timer)clearInterval(timer);
+    $('overlay').classList.remove('on');
+    $('arena').classList.remove('on');
+    $('status').textContent='选 4 张牌（0 / 4）· 点击顺序即牌序';
+    render();
+  }
+  function render(){
+    var p=$('pool');p.innerHTML='';
+    for(var i=0;i<POOL.length;i++){
+      (function(c,idx){
+        var pos=chosen.indexOf(idx);
+        var b=document.createElement('button');b.type='button';
+        b.className='pick'+(pos>=0?' on':'');
+        b.innerHTML='<div class="nm">'+c.k+'<span>'+(pos>=0?'第 '+(pos+1)+' 张':'未选')+'</span></div><div class="ds">'+c.ds+'</div>';
+        b.disabled=busy;
+        b.onclick=function(){toggle(idx)};
+        p.appendChild(b);
+      })(POOL[i],i);
+    }
+    var names=[];for(var k=0;k<chosen.length;k++)names.push(POOL[chosen[k]].k);
+    $('order').textContent='牌序：'+(names.length?names.join(' → '):'—');
+    $('status').textContent='选 4 张牌（'+chosen.length+' / 4）· 点击顺序即牌序';
+    $('go').disabled=busy||chosen.length!==4;
+  }
+  function toggle(i){
+    if(busy||over)return;
+    var k=chosen.indexOf(i);
+    if(k>=0)chosen.splice(k,1);
+    else if(chosen.length<4)chosen.push(i);
+    render();
+  }
+  function simulate(deckIdx){
+    var deck=deckIdx.map(function(i){return POOL[i]});
+    var foeHp=FOES.map(function(f){return f.hp});
+    var hp=MAXHP,ei=0,ptr=0,shield=0,log=[],t;
+    for(t=0;t<300;t++){
+      var c=deck[ptr%deck.length];ptr++;
+      var dmg=c.atk*c.hits;
+      foeHp[ei]-=dmg;shield+=c.sh;
+      var s='<b>'+c.k+'</b>：对'+FOES[ei].n+'造成 '+dmg+' 伤害';
+      if(c.sh)s+='，护盾 +'+c.sh;
+      if(c.drain){hp=Math.min(MAXHP,hp+c.drain);s+='，回复 '+c.drain}
+      if(c.self){hp-=c.self;s+='，自损 '+c.self}
+      log.push(s+'。');
+      if(hp<=0){log.push('你倒下了。');return {win:false,log:log,foeHp:foeHp,ei:ei,hp:hp}}
+      if(foeHp[ei]<=0){
+        log.push(FOES[ei].n+' 倒下了！');
+        ei++;shield=0;
+        if(ei>=FOES.length){return {win:true,log:log,foeHp:foeHp,ei:ei,hp:hp}}
+        continue;
+      }
+      var hit=Math.max(0,FOES[ei].atk-shield);
+      hp-=hit;shield=0;
+      log.push(FOES[ei].n+' 回击 '+hit+' 点。');
+      if(hp<=0){log.push('你倒下了。');return {win:false,log:log,foeHp:foeHp,ei:ei,hp:hp}}
+    }
+    return {win:false,log:log,foeHp:foeHp,ei:ei,hp:hp};
+  }
+  function go(){
+    if(busy||over||chosen.length!==4)return;
+    busy=true;render();
+    var res=simulate(chosen.slice());
+    $('arena').classList.add('on');
+    var shown=0;
+    if(timer)clearInterval(timer);
+    $('flog').innerHTML='';
+    timer=setInterval(function(){
+      if(shown>=res.log.length){
+        clearInterval(timer);timer=null;finishFight(res);return;
+      }
+      var line=res.log[shown];shown++;
+      // 逐步推进血条显示
+      var fl=$('flog');
+      var d=document.createElement('div');d.innerHTML=line;fl.appendChild(d);fl.scrollTop=fl.scrollHeight;
+    },300);
+  }
+  function finishFight(res){
+    busy=false;
+    var ehp=res.ei>=FOES.length?0:Math.max(0,res.foeHp[res.ei]);
+    var foeName=res.ei>=FOES.length?'全部倒下':FOES[res.ei].n;
+    $('f1').textContent='你 '+Math.max(0,res.hp)+' / '+MAXHP;
+    $('f2').textContent=foeName+' '+(res.ei>=FOES.length?'0':ehp+' / '+FOES[res.ei].hp);
+    $('php').style.width=Math.max(0,Math.round(res.hp/MAXHP*100))+'%';
+    $('ehp').style.width=(res.ei>=FOES.length?0:Math.round(ehp/FOES[res.ei].hp*100))+'%';
+    if(res.win){
+      $('ovTitle').textContent='三敌皆倒，牌组归档';
+      $('ovText').textContent='四张牌循环打出，四张之外的那两张，被你留在了牌桌上。';
+    }else{
+      var progress=res.ei===0?'连锈卒都没能放倒':res.ei===1?'倒在了铁卫面前':'离看门人只差一点';
+      $('ovTitle').textContent='牌组倒下，构筑失败';
+      $('ovText').textContent='你的牌组'+progress+'。牌序或选牌需要再想一想：护盾和回复，往往比多一点伤害更重要。';
+    }
+    finish();
+  }
+  function finish(){
+    over=true;
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-562')===-1)arr.push('FRAG-562');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('go').onclick=go;
+  $('again').onclick=function(){chosen=[];over=false;busy=false;init()};
+  init();
+})();
+</script>
+</body>
+</html>

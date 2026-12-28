@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="静电除尘">
+<meta name="ga:tagline" content="擦一擦就有电，不擦就会漏。屋里的灰尘按团收费，一团比一团贵。">
+<meta name="ga:category" content="mystery">
+<title>静电除尘 · 档案 309</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#0d0f16;color:#e8e6f2;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#232038,#0d0f16 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#9a95b8;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5e5a7e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;color:#b9a8ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#aaa6c4}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c8c4dc;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #322e52;background:#0a0c14;box-shadow:0 12px 28px rgba(0,0,0,.55);touch-action:none}
+.hint{margin-top:9px;font-size:11.5px;line-height:1.6;color:#7f7b9c}
+.hint b{color:#c8c4dc}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#161528;border:1px solid #36325a;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#74709c}
+.card h2{margin:10px 0 8px;font-size:20px;color:#b9a8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#c4c0da}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #5b558a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #36325a;background:#211f3a;color:#e8e6f2;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#b9a8ff;border-color:#b9a8ff;color:#160f38}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.309 / static-dust-zapper</span>
+<main>
+  <h1>静电除尘</h1>
+  <p class="rule">在下方<b>毛毡上按住来回擦</b>，摩擦起电；不擦的话电荷每秒漏掉约 5 格。点一团灰尘，电荷够就能把它吸到带电棒上（每团标着需要的电荷数）。吸满 <b>8 团</b>过关；让 <b>5 团</b>飘出房间，或被灰尘糊住重来。</p>
+  <div class="hud"><span>静电 <b id="chg">0</b>/100</span><span>已吸 <b id="clean">0</b>/8</span><span>飘走 <b id="esc">0</b>/5</span></div>
+  <div id="msg">先按住毛毡擦几下，攒出电来。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <p class="hint"><b>摩擦起电：</b>电荷攒得越多，棒子周围噼啪得越厉害，可它同时也在往外漏。大团灰要 42 格，小团只要 18 格，先吸哪个？</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 309 · 异常已确认</div>
+    <h2>八团灰，全吸在了棒子上。</h2>
+    <p>最后一团灰贴上来的时候，你看清了它的样子：不是灰，是一小撮纤维，编得整整齐齐，像一张缩小的网。</p>
+    <p>棒子上的其余七团，全朝同一个方向飘着——朝着你刚才擦毛毡的那只手。</p>
+    <span class="frag">FRAG-309 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), g = cv.getContext('2d');
+  var W = cv.width, H = cv.height, CLOTH_Y = 352, RODX = 170, RODY = 62;
+  var LEAK = 5.0, NEED = 8, ESC_LIMIT = 5, SPAWN_TOTAL = 10;
+  var charge = 0, cleaned = 0, escaped = 0, spawned = 0, spawnT = 0.8, dusts = [], sparks = [];
+  var rubbing = false, lastPt = null, rubGlow = 0, msgEl = $('msg'), done = false, dead = false, over = false;
+  var last = 0, tt = 0, shake = 0, resetT = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function pt(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  function hud() { $('chg').textContent = Math.round(charge); $('clean').textContent = cleaned; $('esc').textContent = escaped; }
+
+  var WORDS = ['毛絮', '纤维', '皮屑', '纸毛', '花粉', '绒线', '灰尘', '棉絮', '毛球', '线头', '草籽'];
+  function spawnDust() {
+    if (spawned >= SPAWN_TOTAL) return;
+    spawned++;
+    var cost = [18, 24, 30, 36, 42][Math.floor(Math.random() * 5)];
+    var d = {
+      x: -18, y: 120 + Math.random() * 150, vx: 40 + Math.random() * 20, r: 15 + cost * 0.12,
+      cost: cost, name: WORDS[(spawned * 3) % WORDS.length], wob: Math.random() * 6, alive: true
+    };
+    dusts.push(d);
+  }
+
+  function fail(text) {
+    over = true; dead = true; resetT = 1.6; shake = 1;
+    say(text + ' 房间里的灰又厚了一层，你搓了搓手，重新来。', true);
+  }
+  function softReset() {
+    dusts = []; sparks = []; charge = 0; cleaned = 0; escaped = 0; spawned = 0; spawnT = 0.9; over = false; dead = false; rubGlow = 0;
+    hud(); say('重新开始：先擦毛毡攒电。');
+  }
+
+  function zap(d) {
+    if (charge < d.cost) {
+      say('电不够：这团「' + d.name + '」要 ' + d.cost + ' 格，你只有 ' + Math.round(charge) + ' 格。再去擦两下。', true);
+      shake = 0.5; return;
+    }
+    charge -= d.cost; d.alive = false; cleaned++;
+    for (var i = 0; i < 9; i++) {
+      sparks.push({ x: d.x, y: d.y, tx: RODX + (Math.random() - .5) * 30, ty: RODY + (Math.random() - .5) * 16, life: 1, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120 });
+    }
+    dusts.splice(dusts.indexOf(d), 1);
+    hud();
+    if (cleaned >= NEED) { over = true; say('第 8 团灰吸上去了！'); finish(); return; }
+    say('嗞啦——「' + d.name + '」被吸上了带电棒。还剩 ' + (NEED - cleaned) + ' 团。');
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.cancelable) e.preventDefault();
+    if (over || dead) return;
+    var p = pt(e);
+    if (p.y >= CLOTH_Y - 14) {
+      rubbing = true; lastPt = p; rubGlow = 0.3;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    for (var i = 0; i < dusts.length; i++) {
+      var d = dusts[i], dx = p.x - d.x, dy = p.y - d.y;
+      if (dx * dx + dy * dy <= (d.r + 16) * (d.r + 16)) { zap(d); return; }
+    }
+    say('点空了。要对着那团灰点。');
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!rubbing || over || dead) return;
+    var p = pt(e);
+    if (p.y < CLOTH_Y - 22) { rubbing = false; return; }
+    var dx = p.x - lastPt.x, dy = p.y - lastPt.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 2) { charge = Math.min(100, charge + dist * 0.30); rubGlow = 0.35; lastPt = p; hud(); }
+  });
+  function stopRub() { rubbing = false; }
+  cv.addEventListener('pointerup', stopRub);
+  cv.addEventListener('pointercancel', stopRub);
+
+  function update(dt) {
+    tt += dt;
+    if (dead) {
+      resetT -= dt;
+      if (resetT <= 0) softReset();
+      return;
+    }
+    if (over) return;
+    // leak
+    if (!rubbing && charge > 0) { charge = Math.max(0, charge - LEAK * dt); }
+    if (rubbing) charge = Math.max(0, charge - LEAK * 0.35 * dt);
+    hud();
+    if (rubGlow > 0) rubGlow -= dt;
+    // spawn
+    spawnT -= dt;
+    if (spawnT <= 0 && spawned < SPAWN_TOTAL && dusts.length < 3) {
+      spawnDust(); spawnT = 1.1 + Math.random() * 0.4;
+    }
+    // move dusts
+    for (var i = dusts.length - 1; i >= 0; i--) {
+      var d = dusts[i];
+      d.x += d.vx * dt;
+      d.wob += dt * 2.2;
+      if (d.x > W + 16) {
+        dusts.splice(i, 1); escaped++; hud();
+        say('一团「' + d.name + '」飘出窗了（' + escaped + '/' + ESC_LIMIT + '）。', true);
+        if (escaped >= ESC_LIMIT) { fail('飘走了 ' + ESC_LIMIT + ' 团灰，屋里只剩静电的味道。'); return; }
+      }
+    }
+    if (spawned >= SPAWN_TOTAL && dusts.length === 0 && cleaned < NEED && escaped < ESC_LIMIT) {
+      fail('灰都飘完了，你只吸到 ' + cleaned + ' 团。');
+    }
+    // sparks
+    for (var s = sparks.length - 1; s >= 0; s--) {
+      var sp = sparks[s];
+      sp.life -= dt * 2.6;
+      sp.x += (sp.tx - sp.x) * Math.min(1, dt * 10) + sp.vx * dt * (1 - sp.life) * 0.2;
+      sp.y += (sp.ty - sp.y) * Math.min(1, dt * 10) + sp.vy * dt * (1 - sp.life) * 0.2;
+      if (sp.life <= 0) sparks.splice(s, 1);
+    }
+    if (shake > 0) shake = Math.max(0, shake - dt * 2.5);
+  }
+
+  function drawRod() {
+    g.save();
+    g.translate(RODX, RODY);
+    g.fillStyle = '#3b3560'; g.fillRect(-64, -9, 128, 18);
+    g.fillStyle = '#5a5390'; g.fillRect(-64, -9, 128, 4);
+    var lv = charge / 100;
+    g.fillStyle = 'rgba(185,168,255,' + (0.15 + 0.75 * lv) + ')';
+    g.fillRect(-60, -6, 120, 12);
+    if (charge > 12) {
+      g.strokeStyle = 'rgba(220,210,255,' + (0.35 + 0.6 * lv) + ')'; g.lineWidth = 1.5;
+      for (var k = 0; k < 5; k++) {
+        var ax = -56 + k * 28 + Math.sin(tt * 22 + k * 2) * 4, ay = -10 - (4 + 9 * lv) * Math.abs(Math.sin(tt * 17 + k));
+        g.beginPath(); g.moveTo(ax, -9); g.lineTo(ax + 5, ay); g.lineTo(ax + 1, ay - 4); g.stroke();
+      }
+    }
+    g.restore();
+    g.fillStyle = 'rgba(185,168,255,.8)'; g.font = '10px "PingFang SC",sans-serif'; g.textAlign = 'center';
+    g.fillText('带电棒', RODX, RODY - 22);
+    g.textAlign = 'left';
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#191731'); bg.addColorStop(.65, '#111126'); bg.addColorStop(1, '#0a0a14');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // window
+    g.fillStyle = '#1d2748'; g.fillRect(262, 96, 62, 80);
+    g.strokeStyle = '#39457a'; g.lineWidth = 3; g.strokeRect(262, 96, 62, 80);
+    g.beginPath(); g.moveTo(293, 96); g.lineTo(293, 176); g.moveTo(262, 136); g.lineTo(324, 136); g.stroke();
+    g.fillStyle = 'rgba(230,225,255,.7)'; g.beginPath(); g.arc(306, 116, 7, 0, 6.3); g.fill();
+    g.save();
+    if (shake > 0) g.translate((Math.random() - .5) * 6 * shake, (Math.random() - .5) * 6 * shake);
+    drawRod();
+    // dusts
+    for (var i = 0; i < dusts.length; i++) {
+      var d = dusts[i];
+      var dy = d.y + Math.sin(d.wob) * 5;
+      g.fillStyle = 'rgba(170,165,190,.30)';
+      for (var k = 0; k < 7; k++) {
+        var a = k * 0.9 + d.wob * 0.2;
+        g.beginPath(); g.arc(d.x + Math.cos(a) * d.r * 0.45, dy + Math.sin(a) * d.r * 0.42, d.r * (0.55 - k * 0.02), 0, 6.3); g.fill();
+      }
+      g.fillStyle = 'rgba(200,195,220,.62)';
+      g.beginPath(); g.arc(d.x, dy, d.r * 0.55, 0, 6.3); g.fill();
+      g.fillStyle = charge >= d.cost ? '#9fe6c0' : '#ffb08a';
+      g.font = '700 11px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+      g.fillText(d.cost + ' 格', d.x, dy + d.r + 14);
+      g.fillStyle = 'rgba(230,228,245,.75)'; g.font = '10px "PingFang SC",sans-serif';
+      g.fillText(d.name, d.x, dy - d.r - 5);
+      g.textAlign = 'left';
+    }
+    // sparks
+    for (var s = 0; s < sparks.length; s++) {
+      var sp = sparks[s];
+      g.strokeStyle = 'rgba(210,200,255,' + Math.max(0, sp.life) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(sp.x + (sp.tx - sp.x) * 0.3 + (Math.random() - .5) * 8, sp.y + (sp.ty - sp.y) * 0.3 + (Math.random() - .5) * 8); g.stroke();
+    }
+    // cloth
+    g.fillStyle = '#2b2748'; g.fillRect(16, CLOTH_Y, W - 32, 56);
+    g.strokeStyle = rubGlow > 0 ? 'rgba(185,168,255,.95)' : 'rgba(120,112,180,.6)'; g.lineWidth = 2;
+    g.strokeRect(16, CLOTH_Y, W - 32, 56);
+    g.strokeStyle = 'rgba(150,140,220,.25)'; g.lineWidth = 1;
+    for (var x = 24; x < W - 24; x += 9) { g.beginPath(); g.moveTo(x, CLOTH_Y + 6); g.lineTo(x + 14, CLOTH_Y + 50); g.stroke(); }
+    g.fillStyle = 'rgba(220,214,250,.75)'; g.font = '11px "PingFang SC",sans-serif';
+    g.fillText('↑ 在毛毡上来回擦 = 摩擦起电', 40, CLOTH_Y - 8);
+    // charge bar
+    g.fillStyle = 'rgba(8,8,16,.72)'; g.fillRect(14, 14, 190, 16);
+    g.fillStyle = '#b9a8ff'; g.fillRect(14, 14, 190 * charge / 100, 16);
+    g.fillStyle = '#0a0a14'; g.font = '700 10px ui-monospace,Menlo,monospace';
+    g.fillText('静电 ' + Math.round(charge) + ' / 100', 20, 26);
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; over = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-309') < 0) { a.push('FRAG-309'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  $('again').addEventListener('click', function () { location.reload(); });
+  hud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="凑十清格">
+<meta name="ga:tagline" content="同一行或同一列里，两个数字加起来是十，它们就能一起被划掉，中间隔着什么都不影响。">
+<meta name="ga:category" content="classic">
+<title>凑十清格 · 档案 761</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f3efe2;color:#2c2a22;font-family:"Courier New",Courier,monospace;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8d8876;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#9d9886;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#22303f}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.75;color:#5f5b4c}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#fffdf5;border:1px solid #d8d0b8;border-radius:3px;padding:4px 11px}
+.tag b{color:#22303f}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;background:#e6e0cc;border:1px solid #cfc7ae;border-radius:4px;box-shadow:inset 0 0 0 5px #f3efe2,inset 0 0 0 6px #cfc7ae}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fffdf5;border:1px solid #d8d0b8;border-radius:3px;font-size:20px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .1s;color:#22303f}
+.cell:active{transform:scale(.93)}
+.cell.sel{outline:3px solid #c2410c;outline-offset:1px}
+.cell.void{background:repeating-linear-gradient(45deg,#e2dcc8 0 5px,#ebe5d2 5px 10px);border-style:dashed;cursor:default}
+.cell.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#c2410c;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fffdf5;border:1px solid #cfc7ae;border-radius:4px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#9d9886;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:19px;color:#22303f}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#5f5b4c}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #b9b094;color:#5a523a;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:4px;border:1px solid #cfc7ae;background:#f3efe2;color:#2c2a22;text-decoration:none;cursor:pointer}
+.acts button{background:#22303f;color:#f7f4e9;border-color:#22303f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.761 / MAKE-TEN</div>
+<main>
+<h1>凑十清格</h1>
+<p class="tip">5×5 的数字盘。点一个数，再点同一行或同一列里的另一个数：两个数加起来正好是 10，它们一起被划掉；加起来不是 10 也照样算一次出手。8 次出手内消掉 14 个数字即通关。</p>
+<div class="hud">
+  <span class="tag">已消 <b id="hClear">0</b>/14 格</span>
+  <span class="tag">剩余出手 <b id="hMove">8</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 761 · 异常已确认</div>
+    <h2>十四格都划掉了，草稿纸边上还写着个 10</h2>
+    <p>你每划掉一对都核过。最后剩下的那个 10 不在格子里，像是哪一次凑整时从指缝里掉出来的。</p>
+    <span class="frag">FRAG-761 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=14, MOVES=8, SUM=10;
+  var board, cleared, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(1+irand(9));
+    cleared=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='找一行或一列里加起来等于 10 的两个数。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<=0) h+='<div class="cell void"></div>';
+      else h+='<div class="cell'+(i===sel?' sel':'')+'" data-i="'+i+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function tryPair(a,b){
+    var va=board[a], vb=board[b];
+    moves--;
+    if(va+vb===SUM){
+      board[a]=0; board[b]=0; cleared+=2; sel=-1;
+      msg.textContent=va+' + '+vb+' = 10，两格一起划掉。';
+    } else {
+      sel=b;
+      msg.textContent=va+' + '+vb+' = '+(va+vb)+'，不是 10，白出手一次。';
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function tap(i){
+    if(ended||board[i]<=0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var ra=Math.floor(sel/N), ca=sel%N, rb=Math.floor(i/N), cb=i%N;
+    if(ra!==rb && ca!==cb){ sel=i; paint(); msg.textContent='不在同一行也不在同一列，配不成对。'; return; }
+    var a=sel; sel=-1; tryPair(a,i);
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='出手次数用完，还没凑够';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', got=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-761')===-1){ got.push('FRAG-761'); localStorage.setItem(k,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) tap(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十四格都划掉了，草稿纸边上还写着个 10';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

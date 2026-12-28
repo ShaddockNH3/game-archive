@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="五路围地">
+<meta name="ga:tagline" content="五路棋盘小得可怜，可每一颗子落下，都在悄悄划走一块没人看见的地。">
+<meta name="ga:category" content="puzzle">
+<title>五路围地 · 档案 555</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#e9dfc8;color:#2a2418;font-family:"Kaiti SC","STKaiti","Songti SC",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#7a4a1a;text-decoration:none}
+.badge{color:#8e7f63}
+h1{margin:18px 0 4px;font-size:30px;letter-spacing:.2em}
+.lead{font-size:13px;line-height:1.75;color:#6d5f45;margin:0 0 10px}
+.lead b{color:#7a4a1a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#f6efdd;border:1px solid #c9b992;padding:5px 10px;border-radius:6px;color:#5a4726}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#7a4a1a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,340px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#c9a66b;padding:6px;border-radius:6px;border:2px solid #7a5a2c;box-shadow:inset 0 0 30px rgba(90,60,20,.35)}
+.cell{aspect-ratio:1;border:0;padding:0;background:transparent;position:relative;cursor:pointer}
+.cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#6b4d22}
+.cell::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#6b4d22}
+.cell .st{position:absolute;inset:14%;border-radius:50%;z-index:2;display:none}
+.cell.p .st{display:block;background:radial-gradient(circle at 35% 30%,#5a5a5a,#111)}
+.cell.a .st{display:block;background:radial-gradient(circle at 35% 30%,#fffdf4,#d8d0b8);border:1px solid #8a7f66}
+.cell.last .st{box-shadow:0 0 0 2px #d08a2a}
+.tools{display:flex;justify-content:center;margin-top:12px}
+.tools button{font:inherit;font-size:14px;padding:9px 20px;border-radius:6px;border:1px solid #a8884a;background:#8a5a22;color:#fff6e4;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f6efdd;border:1px solid #c9b992;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#7a4a1a}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#6d5f45;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#7a4a1a;border:1px dashed #c9b992;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #c9b992;background:#efe5cd;color:#2a2418;text-decoration:none;cursor:pointer}
+.acts button{background:#7a4a1a;border-color:#7a4a1a;color:#fff6e4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.555 / FIVE-LINE-GO</span></div>
+  <h1>五路围地</h1>
+  <p class="lead">5×5 棋盘。你执<b>黑</b>先手，对手执白（贴 2.5 目）。轮流落子；一方棋子整块没有「气」时被提走，不能自杀。双方停手或棋盘落满后数子：<b>棋子数 + 围住的空点数</b>，多者胜。随时可点「停一手」结束对局。</p>
+  <div class="hud"><span id="hCount">黑 0 子 · 白 0 子</span><span id="hKomi">白贴 2.5 目</span></div>
+  <div id="status">轮到你（黑）· 点一个交叉点落子</div>
+  <div id="board"></div>
+  <div class="tools"><button type="button" id="pass">停一手 · 数子</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 555 · 异常已确认</div>
+    <h2 id="ovTitle">五路数子，棋盘归档</h2>
+    <p id="ovText">棋盘太小，每一目都被数得清清楚楚。</p>
+    <span class="frag">FRAG-555 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var bd,turn,over,busy,last;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var i=0;i<N*N;i++)bd.push('');
+    turn='B';over=false;busy=false;last=-1;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（黑）· 点一个交叉点落子';
+    render();
+  }
+  function groupOf(b,r,c){
+    var side=b[r*N+c],seen={},stack=[[r,c]],stones=[],libs=0;
+    while(stack.length){
+      var cur=stack.pop(),y=cur[0],x=cur[1],k=y*N+x;
+      if(seen[k])continue;
+      seen[k]=1;stones.push(k);
+      for(var d=0;d<4;d++){
+        var ny=y+D[d][0],nx=x+D[d][1];
+        if(ny<0||ny>=N||nx<0||nx>=N)continue;
+        var kk=ny*N+nx,v=b[kk];
+        if(!v)libs++;
+        else if(v===side&&!seen[kk])stack.push([ny,nx]);
+      }
+    }
+    return {stones:stones,libs:libs};
+  }
+  function tryPlace(b,idx,side){
+    if(b[idx])return null;
+    var nb=b.slice(),opp=side==='B'?'W':'B',y=Math.floor(idx/N),x=idx%N,cap=0;
+    nb[idx]=side;
+    for(var d=0;d<4;d++){
+      var ny=y+D[d][0],nx=x+D[d][1];
+      if(ny<0||ny>=N||nx<0||nx>=N)continue;
+      var kk=ny*N+nx;
+      if(nb[kk]===opp){
+        var g=groupOf(nb,ny,nx);
+        if(g.libs===0){for(var i=0;i<g.stones.length;i++)nb[g.stones[i]]='';cap+=g.stones.length}
+      }
+    }
+    var mine=groupOf(nb,y,x);
+    if(mine.libs===0)return null;
+    return {bd:nb,cap:cap};
+  }
+  function render(){
+    var bc=0,wc=0;for(var i=0;i<N*N;i++){if(bd[i]==='B')bc++;else if(bd[i]==='W')wc++}
+    $('hCount').textContent='黑 '+bc+' 子 · 白 '+wc+' 子';
+    var g=$('board');g.innerHTML='';
+    for(i=0;i<N*N;i++){
+      var el=document.createElement('button');el.type='button';
+      el.className='cell'+(bd[i]==='B'?' p':bd[i]==='W'?' a':'')+(i===last?' last':'');
+      el.innerHTML='<span class="st"></span>';
+      el.setAttribute('aria-label','第'+(Math.floor(i/N)+1)+'行第'+(i%N+1)+'列');
+      el.onclick=(function(ii){return function(){tap(ii)}})(i);
+      g.appendChild(el);
+    }
+  }
+  function tap(idx){
+    if(over||turn!=='B'||busy)return;
+    var res=tryPlace(bd,idx,'B');
+    if(!res){$('status').textContent='那里落不了子：要么有子，要么是自杀手。';return}
+    bd=res.bd;last=idx;
+    render();
+    if(bd.indexOf('')<0)return count();
+    turn='W';busy=true;$('status').textContent='对手正在计算气……';
+    setTimeout(aiTurn,300);
+  }
+  function aiTurn(){
+    if(over)return;
+    var best=-1,bs=-1e9;
+    for(var i=0;i<N*N;i++){
+      if(bd[i])continue;
+      var res=tryPlace(bd,i,'W');
+      if(!res)continue;
+      var y=Math.floor(i/N),x=i%N;
+      var g=groupOf(res.bd,y,x);
+      var s=res.cap*30+g.libs*1.2;
+      for(var d=0;d<4;d++){
+        var ny=y+D[d][0],nx=x+D[d][1];
+        if(ny<0||ny>=N||nx<0||nx>=N)continue;
+        var v=res.bd[ny*N+nx];
+        if(v==='W')s+=1.5;
+        if(v==='B')s+=0.8;
+      }
+      // 避免把自己填成愚形
+      if(g.libs===1)s-=4;
+      var edge=Math.min(y,x,N-1-y,N-1-x);
+      s+=(2-edge)*0.4;
+      if(s>bs){bs=s;best=i}
+    }
+    if(best<0||bs<-2){busy=false;return count()}
+    var r2=tryPlace(bd,best,'W');
+    bd=r2.bd;last=best;render();
+    turn='B';busy=false;$('status').textContent='轮到你（黑）· 点一个交叉点落子';
+    if(bd.indexOf('')<0)return count();
+  }
+  function territory(){
+    var seen={},tp=0,ta=0;
+    for(var i=0;i<N*N;i++){
+      if(bd[i]||seen[i])continue;
+      var stack=[i],region=[],touchP=false,touchA=false;
+      seen[i]=1;
+      while(stack.length){
+        var cur=stack.pop();region.push(cur);
+        var y=Math.floor(cur/N),x=cur%N;
+        for(var d=0;d<4;d++){
+          var ny=y+D[d][0],nx=x+D[d][1];
+          if(ny<0||ny>=N||nx<0||nx>=N)continue;
+          var kk=ny*N+nx;
+          if(bd[kk]==='B')touchP=true;
+          else if(bd[kk]==='W')touchA=true;
+          else if(!seen[kk]){seen[kk]=1;stack.push(kk)}
+        }
+      }
+      if(touchP&&!touchA)tp+=region.length;
+      else if(touchA&&!touchP)ta+=region.length;
+    }
+    return {tp:tp,ta:ta};
+  }
+  function count(){
+    if(over)return;
+    over=true;busy=false;turn='';
+    var b=0,w=0;
+    for(var i=0;i<N*N;i++){if(bd[i]==='B')b++;else if(bd[i]==='W')w++}
+    var t=territory();
+    var sp=b+t.tp,sa=w+t.ta+2.5;
+    render();
+    var win=sp>sa;
+    $('ovTitle').textContent=win?'五路数子，棋盘归档':'半目之差，黑棋被封';
+    $('ovText').textContent='数子：黑 '+(b+t.tp)+' 目（子 '+b+' + 地 '+t.tp+'），白 '+(w+t.ta)+' 目 + 贴 2.5 = '+sa+' 目。'+(win?'棋盘太小，你多围出的那一点空地刚好够赢。':'就差那么一点，白棋贴目之后刚好压过你。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-555')===-1)arr.push('FRAG-555');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('pass').onclick=function(){if(!over&&!busy)count()};
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

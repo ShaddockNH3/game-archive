@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>循环引用 · 档案 854</title>
+<meta name="ga:title" content="循环引用">
+<meta name="ga:tagline" content="A1 引用 B1，B1 引用 C1，C1 引用昨天的你。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f1f4ef;color:#1d2a1f;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4f6453;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#83978a;z-index:70}
+.wrap{width:min(100%,520px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#4f6453;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:8px;background:#fff;border:1px solid #cfdccf;text-align:center;font-size:11px;color:#4f6453}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#1d2a1f}
+.sheet{background:#fff;border:1px solid #cfdccf;border-radius:12px;padding:12px;box-shadow:0 12px 26px rgba(50,80,55,.1)}
+.warn{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;background:#fff5e6;border:1px solid #f0d39c;color:#a5600b;font-size:12.5px;line-height:1.5;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:30px repeat(3,1fr);gap:5px;font:12px/1 ui-monospace,Menlo,monospace}
+.hd{display:flex;align-items:center;justify-content:center;color:#7d8f82;font-weight:700;padding:4px 0}
+.cell{position:relative;padding:10px 6px;border-radius:7px;border:1px solid #d7e2d6;background:#fbfdfb;color:#23402a;cursor:pointer;text-align:center;word-break:break-all;min-height:44px;display:flex;align-items:center;justify-content:center}
+.cell:hover{background:#eef8ef;border-color:#8fbf98}
+.cell.ref{background:#e6f1ff;border-color:#7aa8e0;color:#1a4f9c}
+.cell.no{background:#fdecea;border-color:#e3a39b;color:#a02b1c}
+.cell.yes{background:#e6f7eb;border-color:#5fa871;color:#1c6b39}
+.cell small{position:absolute;left:4px;top:3px;font-size:8px;color:#a4b4a8}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #cfdccf;font-size:12.5px;line-height:1.7;color:#4f6453;min-height:46px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#2f7a4a;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(8,14,9,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:24px 22px;color:#1d2a1f;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#2f7a4a}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:#4f6453}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #b5d3bd;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#2f7a4a;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #cfdccf;background:#eef4ee;color:#1d2a1f;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.854 / SPREADSHEET-REF</span>
+
+<main class="wrap">
+  <h1>循环引用</h1>
+  <p class="sub">整张表都是 #REF!，因为有几个格子的公式互相引用来引用去，绕成了环。点掉一个「在环上」的格子，环就断了——不在环上的格子点了没用还扣分。3 张表都断开通过；点错 3 次表格锁死。</p>
+  <div class="hud">
+    <span>第几张表<b id="rd">1 / 3</b></span>
+    <span>点错<b id="err">0 / 3</b></span>
+    <span>状态<b id="st">检测中</b></span>
+  </div>
+  <div class="sheet">
+    <div class="warn">⚠ 检测到循环引用：<span id="cnt">?</span> 个单元格参与了互相引用。删掉其中任意一个即可。</div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="msg" id="msg">点一个格子，它会告诉你它引用了谁。</div>
+  <button class="retry" id="retry" type="button">恢复上一版，再来一次</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 854 · 异常已确认</div>
+    <h2>环断了。断掉的那一格，开始自己引用自己。</h2>
+    <p>三张表，三个环，你都找对了。删掉的那个格子，公式清空了，整张表唰地一下全部算了出来。</p>
+    <p>你回头看那个被删的格子。它没空着。它写着：<em>「= 自己」</em>。</p>
+    <p>再刷新，整张表只剩这一格有值。它算出来的是：<em>「你」</em>。</p>
+    <span class="frag">FRAG-854 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-854';
+  // 公式：字符串 "=X1+2" 里的 X1 是引用；answer 是环上的格子
+  var SHEETS = [
+    {
+      cells: { A1: '=B1+1', B1: '=C1*2', C1: '=B1-3', A2: '=A1+5', B2: '=A2', C2: '=C1', A3: '=C1', B3: '=B2', C3: '=C2' },
+      cycle: ['B1', 'C1']
+    },
+    {
+      cells: { A1: '=B2+1', B1: '=A1', C1: '=B1', A2: '=C1', B2: '=C3', C2: '=B1', A3: '=B2', B3: '=C2', C3: '=A1*2' },
+      cycle: ['A1', 'B2', 'C3']
+    },
+    {
+      cells: { A1: '=C1+10', B1: '=A1+1', C1: '=A2*2', A2: '=C1-1', B2: '=B1', C2: '=B2', A3: '=B1', B3: '=C2', C3: '=A3' },
+      cycle: ['C1', 'A2']
+    }
+  ];
+  var COLS = ['A', 'B', 'C'], ROWS = ['1', '2', '3'];
+  var rd = 0, strikes = 0, ended = false, dead = false, busy = false;
+  function $(id) { return document.getElementById(id); }
+  function storeFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAG) < 0) { arr.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function render() {
+    var g = $('grid'); g.innerHTML = '';
+    g.appendChild(cellDiv('', 'hd'));
+    for (var c = 0; c < 3; c++) g.appendChild(cellDiv(COLS[c], 'hd'));
+    for (var r = 0; r < 3; r++) {
+      g.appendChild(cellDiv(ROWS[r], 'hd'));
+      for (var k = 0; k < 3; k++) {
+        (function (id) {
+          var f = SHEETS[rd].cells[id];
+          var d = document.createElement('div');
+          d.className = 'cell';
+          d.setAttribute('data-id', id);
+          d.innerHTML = '<small>' + id + '</small><span>' + f + '</span>';
+          d.addEventListener('click', function () { tap(id, d); });
+          g.appendChild(d);
+        })(COLS[k] + ROWS[r]);
+      }
+    }
+    $('cnt').textContent = String(SHEETS[rd].cycle.length);
+    $('rd').textContent = (rd + 1) + ' / 3';
+  }
+  function cellDiv(t, cls) {
+    var d = document.createElement('div'); d.className = cls; d.textContent = t; return d;
+  }
+  function refOf(formula) {
+    var m = formula.match(/[A-C][1-3]/);
+    return m ? m[0] : null;
+  }
+  function tap(id, el) {
+    if (ended || dead || busy) return;
+    var f = SHEETS[rd].cells[id];
+    if (SHEETS[rd].cycle.indexOf(id) >= 0) {
+      busy = true;
+      el.classList.add('yes');
+      $('st').textContent = '已断开';
+      if (rd >= SHEETS.length - 1) { $('msg').textContent = '三张表的环都断了，全部算出结果。'; finish(); return; }
+      $('msg').textContent = id + ' 在环上。删掉它之后，整张表开始重算……';
+      setTimeout(function () {
+        busy = false; rd++;
+        $('st').textContent = '检测中';
+        render();
+        $('msg').textContent = '第二张表加载进来了。环还在，位置换了。';
+      }, 650);
+    } else {
+      strikes++;
+      $('err').textContent = strikes + ' / 3';
+      el.classList.add('no');
+      $('msg').textContent = id + '（' + f + '）只引用了 ' + refOf(f) + '，它只是环外面的一根树枝，删了没用。';
+      if (strikes >= 3) {
+        dead = true;
+        $('st').textContent = '已锁死';
+        $('msg').textContent = '点错 3 次，表格被锁死并回滚到上一版。点下方按钮重来。';
+        $('retry').classList.add('on');
+      }
+    }
+  }
+  $('retry').addEventListener('click', function () {
+    dead = false; strikes = 0; rd = 0; busy = false;
+    $('err').textContent = '0 / 3'; $('st').textContent = '检测中';
+    $('retry').classList.remove('on');
+    $('msg').textContent = '恢复好了。第一张表又变回一片 #REF!。';
+    render();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

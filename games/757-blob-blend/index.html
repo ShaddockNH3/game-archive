@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="色块融合">
+<meta name="ga:tagline" content="红挨着黄就一起变成蓝；变出来的同色连成四块，那一片就化掉。">
+<meta name="ga:category" content="puzzle">
+<title>色块融合 · 档案 757</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#141a18;color:#eef7f2;font-family:"Avenir Next","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(120,230,190,.18),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8bb3a6;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7ba396;font-size:11px;letter-spacing:1px}
+main{width:min(100%,390px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 4px;font-size:23px;letter-spacing:3px;color:#8ff0c4}
+.rule{font-size:11.5px;color:#8fb5a8;margin:0 0 10px;letter-spacing:1px}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a8c8bc}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#1b2a25;border:1px solid #2e4a41;border-radius:6px;padding:4px 11px;color:#bcd8cd}
+.pill b{color:#8ff0c4}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#19241f;border:1px solid #2b4239;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0e1a15;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 3px rgba(255,255,255,.35);transition:transform .1s}
+.tile:active{transform:scale(.92)}
+.tile.sel{outline:3px solid #fff;outline-offset:2px}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #2b4239}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1b2a25;border:1px solid #33544a;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8bb3a6}
+.card h2{margin:12px 0 8px;font-size:20px;color:#8ff0c4}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a8c8bc}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #3d6b5d;color:#c6f5e3}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #33544a;background:#22362f;color:#eef7f2;text-decoration:none;cursor:pointer}
+.acts button{background:#8ff0c4;color:#0b241c;border-color:#8ff0c4}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.757 / BLOB-BLEND</div>
+<main>
+<h1>色块融合</h1>
+<p class="rule">红 + 黄 = 蓝　·　黄 + 蓝 = 红　·　红 + 蓝 = 黄</p>
+<p class="tip">4×4 的色盘。点两块上下左右相邻、颜色不同的色块：它们会一起变成第三种颜色；变完之后，如果新颜色连成一片达到 4 块或更多，这一整片就化掉。同色的两块点在一起不会变化。10 次融合内化掉 16 块即通关。</p>
+<div class="hud">
+  <span class="pill">已化 <b id="hClear">0</b>/16 块</span>
+  <span class="pill">剩余融合 <b id="hMove">10</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 757 · 异常已确认</div>
+    <h2>十六格都化了，调色盘上还剩一小块第三种颜色</h2>
+    <p>你调出来的每一种颜色都在记录里。多出来的那种不在配方上，颜色介于红与蓝之间，看起来像别人随手蘸上去的。</p>
+    <span class="frag">FRAG-757 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8a7a','#ffd166','#7fb8ff'];
+  var NAME=['红','黄','蓝'];
+  var N=4, GOAL=16, MOVES=10, MIN=4;
+  var board, cleared, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(3));
+    cleared=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='挑两块挨着的异色块，把它们搅成第三种颜色。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'">'+NAME[v]+'</div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function spread(start, color){
+    var seen={}, stack=[start], out=[];
+    seen[start]=1;
+    while(stack.length){
+      var i=stack.pop(); out.push(i);
+      near(i).forEach(function(j){
+        if(!seen[j] && board[j]===color){ seen[j]=1; stack.push(j); }
+      });
+    }
+    return out;
+  }
+  function blend(a,b){
+    var va=board[a], vb=board[b];
+    if(va===vb){
+      msg.textContent='同色搅在一起还是原色，变化不了。';
+      sel=-1; paint();
+      return;
+    }
+    var made=3-va-vb;
+    board[a]=made; board[b]=made;
+    moves--; sel=-1;
+    var group=spread(a, made);
+    if(group.length>=MIN){
+      group.forEach(function(i){ board[i]=-1; });
+      cleared+=group.length;
+      msg.textContent=NAME[va]+' + '+NAME[vb]+' 变成'+NAME[made]+'，连成 '+group.length+' 块，整片化掉！';
+    } else {
+      msg.textContent=NAME[va]+' + '+NAME[vb]+' 变成'+NAME[made]+'，现在连了 '+group.length+' 块，还差 '+(MIN-group.length)+' 块。';
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='融合次数用完，化掉的还不够多';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-757')===-1){ arr.push('FRAG-757'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    if(ended) return;
+    var t=ev.target.closest('.tile[data-i]');
+    if(!t) return;
+    var i=Number(t.getAttribute('data-i'));
+    if(board[i]<0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d===1){ var from=sel; sel=-1; blend(from,i); }
+    else { sel=i; paint(); }
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十六格都化了，调色盘上还剩一小块第三种颜色';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

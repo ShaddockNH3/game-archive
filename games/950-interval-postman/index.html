@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音程邮差 · 档案 950</title>
+<meta name="ga:title" content="音程邮差">
+<meta name="ga:tagline" content="每封信里只装两个音，收件人要靠它们之间的距离才能认出自己的信。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:linear-gradient(180deg,#f6e9cf,#efd9b0 70%,#e7cda0);color:#3a2a17;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#8d6a3c;text-decoration:none;z-index:30}
+.back:hover{color:#b3402a}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#b2925f;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;font-weight:800;color:#3a2410}
+.rule{margin:0 auto 12px;max-width:420px;text-align:center;font-size:12.5px;line-height:1.85;color:#7a5a33}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 4px;text-align:center;border:1px solid #d5b986;border-radius:6px;background:rgba(255,250,238,.65);font:10px/1.4 ui-monospace,Menlo,monospace;color:#8d6a3c}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#b3402a}
+.envelope{position:relative;border:1px solid #d5b986;border-radius:10px;background:#fffbf1;padding:12px 12px 10px;margin-bottom:10px;box-shadow:0 5px 16px rgba(120,80,20,.12)}
+.envelope::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:linear-gradient(135deg,transparent 50%,#f1e2c4 50%) left top/50% 100% no-repeat,linear-gradient(225deg,transparent 50%,#f1e2c4 50%) right top/50% 100% no-repeat;opacity:.6;pointer-events:none}
+.envelope .cap{position:relative;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8d6a3c;display:flex;justify-content:space-between;margin-bottom:8px}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border:1px solid #e6d2ad;border-radius:6px;background:#fffdf7}
+.msg{min-height:20px;text-align:center;font-size:12.5px;color:#7a5a33;margin:10px 0}
+.msg.ok{color:#2f7a3f}.msg.bad{color:#b3402a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.grid button{min-height:46px;border-radius:7px;border:1px solid #d5b986;background:#fffbf1;color:#3a2a17;font:600 13px/1.15 "PingFang SC",sans-serif;cursor:pointer;padding:6px 2px}
+.grid button:hover{border-color:#b3402a;background:#fff3e2}
+.grid button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:42px;border-radius:7px;border:1px solid #c9a970;background:#f3e2c0;color:#4a3418;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#fffbf1;border:1px solid #d5b986;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8d6a3c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.06em;color:#3a2410}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#7a5a33}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #b3402a;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#b3402a;background:#fdf0e0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#3a2a17;background:#f3e2c0;border:1px solid #c9a970;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.950 / interval-postman</div>
+<main class="wrap">
+  <h1>音程邮差</h1>
+  <p class="rule">每封信里有两个音：先根音、后冠音。看清（或听清）它们之间是几度，把它投进对应的格子。八封里投对六封就下班；投错三封，邮袋被没收。听不见就看波形疏密之比——那正是两音的频率之比。</p>
+  <div class="hud"><span>已投递<b id="hOk">0 / 6</b></span><span>投错<b id="hBad">0 / 3</b></span><span>已拆封<b id="hNo">1 / 8</b></span></div>
+  <div class="envelope">
+    <div class="cap"><span>信件 · 先根音后冠音</span><span>频率比一比</span></div>
+    <canvas id="scope" width="400" height="110"></canvas>
+  </div>
+  <p class="msg" id="msg">点「拆信」听两个音。</p>
+  <div class="grid" id="grid"></div>
+  <div class="row">
+    <button id="hear" type="button">▶ 拆信（再听）</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 950 · 异常已确认</div>
+    <h2 id="ctitle">六封信，全部送达</h2>
+    <p id="ctext">二度、三度、四度、五度、六度、七度、八度，你把每一段距离都量准了。最后一封信的收件人回了四个字：音程无误。</p>
+    <span class="frag" id="cfrag">FRAG-950 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var IVS=[{n:2,nm:'大二度'},{n:3,nm:'小三度'},{n:4,nm:'大三度'},{n:5,nm:'纯四度'},{n:7,nm:'纯五度'},{n:9,nm:'大六度'},{n:10,nm:'小七度'},{n:12,nm:'纯八度'}];
+  var GOAL=6, MAXBAD=3, MAXLETTER=8;
+  var ok=0, bad=0, no=1, cur=null, ac=null, opened=false, locked=false, dead=false;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('scope'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function reed(f,at,len,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(f,t);
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.02);
+    gn.gain.setValueAtTime(vol,t+len-0.08); gn.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+len+0.05);
+  }
+  function draw(){
+    g.fillStyle='#fffdf7'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#efe1c6'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(0,55); g.lineTo(cv.width,55); g.stroke();
+    g.font='10px ui-monospace,Menlo,monospace'; g.fillStyle='#a98c5f';
+    g.fillText('根音',8,16); g.fillText('冠音',8,72);
+    if(!cur) return;
+    drawWave(cur.f1,28,17,'#b98f52');
+    if(opened) drawWave(cur.f2,84,17,'#b3402a');
+  }
+  function drawWave(f,cy,amp,color){
+    g.strokeStyle=color; g.lineWidth=1.7; g.beginPath();
+    var W=cv.width, T=0.032, cyc=f*T;
+    for(var x=0;x<=W;x+=1){
+      var y=cy-Math.sin(2*Math.PI*cyc*(x/W))*amp;
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.stroke();
+  }
+  function buildGrid(){
+    var box=$('grid'); box.innerHTML='';
+    IVS.forEach(function(iv){
+      var b=document.createElement('button'); b.type='button'; b.textContent=iv.nm;
+      b.addEventListener('click',function(){ answer(iv.n); });
+      box.appendChild(b);
+    });
+  }
+  function next(){
+    var root=math_rand(240,300);
+    var pick=IVS[math_idx()];
+    cur={semi:pick.n, nm:pick.nm, f1:root, f2:root*Math.pow(2,pick.n/12)};
+    opened=false; locked=false;
+    $('hNo').textContent=no+' / '+MAXLETTER;
+    draw();
+  }
+  function math_rand(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+  function math_idx(){ return Math.floor(Math.random()*IVS.length); }
+
+  function hear(){
+    if(dead||locked) return;
+    if(!cur) next();
+    opened=true; draw();
+    reed(cur.f1,0,0.5,0.16); reed(cur.f2,0.6,0.7,0.16);
+    $('msg').textContent='先根音、后冠音。波形窗口里两排密度一比就是答案。'; $('msg').className='msg';
+  }
+  function setBtns(off){ document.querySelectorAll('#grid button').forEach(function(b){ b.disabled=off; }); $('hear').disabled=off; }
+
+  function answer(semi){
+    if(dead||locked) return;
+    locked=true; setBtns(true);
+    if(semi===cur.semi){
+      ok++; $('hOk').textContent=ok+' / '+GOAL;
+      $('msg').textContent='投递成功：'+cur.nm+'。'; $('msg').className='msg ok';
+      reed(cur.f1*2,0,0.16,0.1);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='投错了。这封是 '+cur.nm+'（'+cur.semi+' 个半音）。'; $('msg').className='msg bad';
+      reed(cur.f1*0.7,0,0.3,0.12);
+    }
+    if(ok>=GOAL){ dead=true; setTimeout(finish,800); return; }
+    if(bad>=MAXBAD){ dead=true; setTimeout(fail,800); return; }
+    if(no>=MAXLETTER){ dead=true; setTimeout(fail,800); return; }
+    no++;
+    setTimeout(function(){
+      if(dead) return;
+      next(); setBtns(false);
+      $('msg').textContent='第 '+no+' 封信到了。点「拆信」。'; $('msg').className='msg';
+    },1200);
+  }
+  function resetAll(){
+    ok=0; bad=0; no=1; dead=false; locked=false; opened=false; cur=null;
+    $('hOk').textContent='0 / '+GOAL; $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 950 · 异常已确认','六封信，全部送达','二度、三度、四度、五度、六度、七度、八度，你把每一段距离都量准了。最后一封信的收件人回了四个字：音程无误。','FRAG-950 · 已收入');
+    setBtns(false); next();
+    $('msg').textContent='点「拆信」听两个音。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 950 · 投递失败','邮袋被回收','三封错觉信塞满了退件格。邮局把它们重新封好，在封口写：先听根音，再听冠音，别急。','FRAG-950 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var list=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-950')===-1){ list.push('FRAG-950'); localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }
+    }catch(e){}
+    setCard('ARCHIVE 950 · 异常已确认','六封信，全部送达','二度、三度、四度、五度、六度、七度、八度，你把每一段距离都量准了。最后一封信的收件人回了四个字：音程无误。','FRAG-950 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('hear').addEventListener('click',hear);
+  $('again').addEventListener('click',resetAll);
+
+  buildGrid();
+  cur={semi:7,nm:'纯五度',f1:264,f2:264*Math.pow(2,7/12)}; draw();
+  next();
+})();
+</script>
+</body>
+</html>

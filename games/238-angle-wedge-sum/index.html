@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角度拼盘 · 档案 238</title>
+<meta name="ga:title" content="角度拼盘">
+<meta name="ga:tagline" content="量角器量不出那个角，它只肯由几块碎片凑出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;
+  background:#1e3a31;color:#eef3e4;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 70% 10%,#2b5143 0,transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 28px);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e9f0dd;text-decoration:none;font-size:12px;
+  background:#26483d;border:1px solid #3f6b5b;border-radius:16px;padding:5px 11px;font-family:"PingFang SC",sans-serif}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8fb3a3;
+  border:1px solid #39604f;border-radius:16px;padding:5px 8px;background:#213f35;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,520px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.1em;font-weight:500;color:#f6f9ee}
+h1 em{font-style:normal;color:#f0c86a}
+.rule{font-size:13px;line-height:1.85;color:#b9cfc2;margin:0 0 12px;font-family:"PingFang SC",sans-serif}
+.stage{background:#162e27;border:1px solid #38604f;border-radius:10px;padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+canvas{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.wedge{font:inherit;font-size:16px;font-weight:600;min-width:62px;padding:10px 12px;border-radius:6px;cursor:pointer;
+  background:#2a4c40;color:#f6f9ee;border:1px solid #4c7d68;font-family:ui-monospace,Menlo,monospace;position:relative}
+.wedge::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:2px;background:#f0c86a;opacity:.6}
+.wedge:active{transform:translateY(1px)}
+.wedge.gone{opacity:.25;pointer-events:none;text-decoration:line-through}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hud span{font-size:12px;padding:4px 11px;border-radius:14px;background:#213f35;border:1px solid #39604f;color:#a9c4b7;font-family:"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.hud b{color:#f0c86a}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin-top:10px;color:#f0c86a;font-family:"PingFang SC",sans-serif}
+.msg.ok{color:#8fe0ad}
+.msg.bad{color:#ff9b8a}
+.row{display:flex;gap:8px;margin-top:8px}
+button.plain{font-family:"PingFang SC",sans-serif;font-size:12px;padding:7px 14px;border-radius:16px;border:1px solid #39604f;background:#213f35;color:#b9cfc2;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f3f1e2;color:#22352d;border-radius:12px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:5px solid #2f6b52;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6e8a7c;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.45;font-weight:500;letter-spacing:.04em}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#4a5f55;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#22352d;color:#f3f1e2;border-radius:10px;padding:4px 10px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font-family:"PingFang SC",sans-serif;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#22352d;color:#f3f1e2;border:1px solid #22352d}
+.acts button{background:transparent;color:#22352d;border:1px solid #a9bfb3}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.238 / ANGLE-WEDGE-SUM</div>
+<main>
+  <h1>角度<em>拼盘</em></h1>
+  <p class="rule">盘子里有一个目标角（黄色扇形）。下面五块角度片，每块只能用一次，点一下就把它的角度接到蓝线上。正好拼到目标角算过一盘；超过了会冒烟，机会少一次。拼满四盘为止，机会三次用完就散局。</p>
+  <div class="stage"><canvas id="cv" width="440" height="290"></canvas></div>
+  <div class="tray" id="tray"></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 盘</span>
+    <span>目标 <b id="hTarget">0</b>°</span>
+    <span>已拼 <b id="hNow">0</b>°</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">挑一块角度片放上去。</div>
+  <div class="row"><button class="plain" id="reset" type="button">重新开局</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 238 · 异常已确认</div>
+    <h2>四盘都拼准了，量角器却读不出这个角</h2>
+    <p>五块角度片加起来是 121°，你用它拼出了 73°、58°、86°、47°。量角器的水银柱在 90° 刻度处来回打转，像是不知道该站在哪一条射线上。</p>
+    <span class="frag">FRAG-238 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'FRAG-238';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var O = { x: 58, y: 236 }, R = 196;
+  var POOL = [9, 12, 15, 18, 21, 24, 27, 30];
+  var ROUNDS = 4;
+  var slices = [], target = 0, now = 0, used = [], round = 0, lives = 3, ended = false, won = false;
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  function pt(deg, r) {
+    var t = deg * Math.PI / 180;
+    return { x: O.x + Math.cos(t) * r, y: O.y - Math.sin(t) * r };
+  }
+
+  function makePuzzle() {
+    slices = shuffle(POOL.slice()).slice(0, 5);
+    // 从这五块里挑两三块，加起来就是目标角
+    var idx = shuffle([0, 1, 2, 3, 4]).slice(0, 2 + Math.floor(Math.random() * 2));
+    target = 0;
+    idx.forEach(function (i) { target += slices[i]; });
+    now = 0;
+    used = [false, false, false, false, false];
+    renderTray();
+    render();
+  }
+
+  function begin() {
+    round = 0; lives = 3; ended = false; won = false;
+    makePuzzle();
+    say('挑一块角度片放上去。', '');
+  }
+
+  function say(text, cls) {
+    var el = document.getElementById('msg');
+    el.textContent = text; el.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function renderTray() {
+    var html = '';
+    slices.forEach(function (v, i) {
+      html += '<button type="button" class="wedge' + (used[i] ? ' gone' : '') + '" data-i="' + i + '">' + v + '°</button>';
+    });
+    document.getElementById('tray').innerHTML = html;
+  }
+
+  function arcPath(from, to, r) {
+    var a = pt(from, r), b = pt(to, r);
+    g.beginPath();
+    g.arc(O.x, O.y, r, -from * Math.PI / 180, -to * Math.PI / 180, true);
+  }
+
+  function render() {
+    g.clearRect(0, 0, 440, 290);
+    // 顶点与基线
+    g.strokeStyle = '#8fb3a3'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(O.x, O.y); g.lineTo(O.x + R + 20, O.y); g.stroke();
+    g.beginPath(); g.moveTo(O.x, O.y); g.lineTo(O.x, O.y - R); g.stroke();
+
+    // 刻度
+    g.strokeStyle = 'rgba(143,179,163,.4)'; g.lineWidth = 1;
+    for (var t = 0; t <= 180; t += 10) {
+      var inner = t % 30 === 0 ? R - 18 : R - 9;
+      var p1 = pt(t, inner), p2 = pt(t, R);
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke();
+      if (t % 30 === 0) {
+        g.fillStyle = 'rgba(143,179,163,.75)';
+        g.font = '10px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+        var pl = pt(t, R + 13);
+        g.fillText(t + '°', pl.x, pl.y + 3);
+      }
+    }
+    g.beginPath(); g.arc(O.x, O.y, R, 0, Math.PI * 2); g.strokeStyle = 'rgba(143,179,163,.35)'; g.stroke();
+
+    // 目标扇形
+    g.fillStyle = 'rgba(240,200,106,.20)';
+    g.beginPath(); g.moveTo(O.x, O.y);
+    g.arc(O.x, O.y, R - 4, 0, -target * Math.PI / 180, true);
+    g.closePath(); g.fill();
+    g.strokeStyle = '#f0c86a'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(O.x, O.y);
+    var tp = pt(target, R - 4);
+    g.lineTo(tp.x, tp.y); g.stroke();
+    var mid = pt(target / 2, R * 0.58);
+    g.fillStyle = '#f0c86a'; g.font = 'bold 16px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+    g.fillText(target + '°', mid.x, mid.y + 5);
+
+    // 已拼扇形
+    if (now > 0) {
+      g.fillStyle = now > target ? 'rgba(255,110,90,.35)' : 'rgba(120,210,255,.30)';
+      g.beginPath(); g.moveTo(O.x, O.y);
+      g.arc(O.x, O.y, 120, 0, -now * Math.PI / 180, true);
+      g.closePath(); g.fill();
+      g.strokeStyle = now > target ? '#ff7a66' : '#7fd2ff'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(O.x, O.y);
+      var np = pt(now, R);
+      g.lineTo(np.x, np.y); g.stroke();
+      var nm = pt(now / 2, 96);
+      g.fillStyle = now > target ? '#ff9b8a' : '#bfe6ff';
+      g.font = 'bold 14px ui-monospace,Menlo,monospace';
+      g.fillText(now + '°', nm.x, nm.y + 4);
+    }
+    // 顶点
+    g.fillStyle = '#f3f1e2';
+    g.beginPath(); g.arc(O.x, O.y, 4.5, 0, Math.PI * 2); g.fill();
+
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hTarget').textContent = target;
+    document.getElementById('hNow').textContent = now;
+    document.getElementById('hLife').textContent = lives;
+  }
+
+  document.getElementById('tray').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.wedge');
+    if (!btn || ended) return;
+    var i = Number(btn.getAttribute('data-i'));
+    if (used[i]) return;
+    used[i] = true; now += slices[i];
+    if (now > target) {
+      lives--;
+      renderTray(); render();
+      if (lives <= 0) {
+        ended = true;
+        say('超过太多了，角度片全崩了。点「重新开局」。', 'bad');
+        return;
+      }
+      say('冒烟了！超过了 ' + (now - target) + '°。机会少一次，这盘重拼。', 'bad');
+      now = 0; used = [false, false, false, false, false];
+      renderTray(); render();
+      return;
+    }
+    if (now === target) {
+      renderTray(); render();
+      round++;
+      if (round >= ROUNDS) {
+        ended = true; won = true;
+        say('四盘全中，量角器没话说了。', 'ok');
+        finish();
+        return;
+      }
+      say('正好 ' + target + '°，过一盘。', 'ok');
+      setTimeout(function () { if (!ended) makePuzzle(); }, 620);
+      return;
+    }
+    renderTray(); render();
+    say('还差 ' + (target - now) + '°。', '');
+  });
+
+  document.getElementById('reset').addEventListener('click', begin);
+
+  function finish() {
+    try {
+      var store = 'gameArchiveFrag';
+      var list = JSON.parse(localStorage.getItem(store) || '[]');
+      if (!Array.isArray(list)) list = [];
+      if (list.indexOf(KEY) === -1) { list.push(KEY); localStorage.setItem(store, JSON.stringify(list)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    begin();
+  });
+
+  begin();
+})();
+</script>
+</body>
+</html>

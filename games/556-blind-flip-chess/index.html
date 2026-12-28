@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="双面盲棋">
+<meta name="ga:tagline" content="二十五张牌全扣着，翻到自己的就继续，翻到别人的就得停手——贪心的人总在第三张翻错。">
+<meta name="ga:category" content="classic">
+<title>双面盲棋 · 档案 556</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1b1420;color:#f2e9f5;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#f3a6d0;text-decoration:none}
+.badge{color:#7d6a8a}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#b3a3c0;margin:0 0 10px}
+.lead b{color:#ffc7e6}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#271c31;border:1px solid #45355a;padding:5px 10px;border-radius:20px;color:#ffc7e6}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffc7e6;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{aspect-ratio:1;border-radius:8px;border:1px solid #45355a;background:repeating-linear-gradient(135deg,#2b2036 0 6px,#32263e 6px 12px);color:#7a6690;font-size:12px;font-family:ui-monospace,monospace;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.tile:hover:not(.done){transform:translateY(-2px);border-color:#f3a6d0}
+.tile.p{background:#7a2f5a;border-color:#c45a94;color:#ffe3f2;font-size:clamp(15px,5vw,22px);cursor:default}
+.tile.a{background:#27436b;border-color:#4a78b5;color:#dcecff;font-size:clamp(15px,5vw,22px);cursor:default}
+.tile.x{background:#1c1524;border-color:#2c2036;color:#4a3a5c;cursor:default}
+.tile.done{cursor:default}
+.tile.lastP{box-shadow:0 0 0 3px #ffd166}
+.tile.lastA{box-shadow:0 0 0 3px #7fc4ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.acts button{font:inherit;font-size:15px;padding:10px 22px;border-radius:9px;border:1px solid #5a3f78;background:#3a2750;color:#f2e9f5;cursor:pointer}
+.acts button:disabled{opacity:.3;cursor:default}
+.acts button.go{background:#c0508c;border-color:#e070a8;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#221829;border:1px solid #45355a;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:12px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#f3a6d0}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b3a3c0;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffc7e6;border:1px dashed #45355a;padding:4px 8px;border-radius:4px}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts2 a,.acts2 button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #45355a;background:#2b1e36;color:#f2e9f5;text-decoration:none;cursor:pointer}
+.acts2 button{background:#c0508c;border-color:#e070a8;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.556 / BLIND-FLIP-CHESS</span></div>
+  <h1>双面盲棋</h1>
+  <p class="lead">25 张牌扣在桌上：12 张属于你（红），12 张属于对手（蓝），还有 1 张空白。轮到你时翻一张：翻到<b>红</b>归你，可继续翻或停手；翻到<b>蓝</b>归对手，立刻换对手翻。翻到空白什么也不发生，继续翻。牌全翻完，多者获胜。</p>
+  <div class="hud"><span id="hP">你 0</span><span id="hA">对手 0</span><span id="hLeft">暗牌 25</span></div>
+  <div id="status">轮到你 · 点一张暗牌翻开</div>
+  <div id="board"></div>
+  <div class="acts"><button type="button" id="more" disabled>继续翻</button><button type="button" id="stop" disabled>见好就收</button></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 556 · 异常已确认</div>
+    <h2 id="ovTitle">暗牌翻尽，棋局归档</h2>
+    <p id="ovText">最后一张牌翻开，桌上再没有扣着的东西。</p>
+    <span class="frag">FRAG-556 · 已收入</span>
+    <div class="acts2">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=25;
+  var tiles,turn,over,pending,scoreP,scoreA,lastIdx,aiOrder;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    tiles=[];
+    for(var i=0;i<12;i++)tiles.push('P');
+    for(i=0;i<12;i++)tiles.push('A');
+    tiles.push('X');
+    for(i=tiles.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=tiles[i];tiles[i]=tiles[j];tiles[j]=t}
+    aiOrder=[];for(i=0;i<N;i++)aiOrder.push(i);
+    for(i=N-1;i>0;i--){var k=Math.floor(Math.random()*(i+1));var s=aiOrder[i];aiOrder[i]=aiOrder[k];aiOrder[k]=s}
+    turn='P';over=false;pending=false;scoreP=0;scoreA=0;lastIdx=-1;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你 · 点一张暗牌翻开';
+    render();
+  }
+  function hiddenLeft(){var n=0;for(var i=0;i<N;i++)if(tiles[i])n++;return n}
+  function render(){
+    $('hP').textContent='你 '+scoreP;
+    $('hA').textContent='对手 '+scoreA;
+    $('hLeft').textContent='暗牌 '+hiddenLeft();
+    var b=$('board');b.innerHTML='';
+    for(var i=0;i<N;i++){
+      var el=document.createElement('button');el.type='button';
+      var v=tiles[i],cls='tile';
+      if(v==='P')cls+=' p'+(i===lastIdx?' lastP':'');
+      else if(v==='A')cls+=' a'+(i===lastIdx?' lastA':'');
+      else if(v==='X')cls+=' x';
+      else cls+=(pending||turn!=='P'||over)?'':'';
+      if(v!=='')cls+=' done';
+      el.className=cls;
+      el.textContent=v==='P'?'红':v==='A'?'蓝':v==='X'?'空':'?';
+      el.disabled=over||v!==''||turn!=='P'||pending;
+      el.setAttribute('aria-label','第'+(i+1)+'张');
+      el.onclick=(function(ii){return function(){flip(ii,'P')}})(i);
+      b.appendChild(el);
+    }
+    $('more').disabled=!(pending&&turn==='P'&&!over);
+    $('stop').disabled=!(pending&&turn==='P'&&!over);
+  }
+  function flip(i,who){
+    if(over||tiles[i])return;
+    pending=false;
+    var v=tiles[i];lastIdx=i;
+    if(who==='P'){
+      if(v==='P'){scoreP++;render();return afterPlayerHit()}
+      if(v==='A'){scoreA++;render();return afterPlayerMiss()}
+      render();return afterPlayerHit(); // 空白：继续翻
+    }else{
+      if(v==='A'){scoreA++;render();return afterAIHit()}
+      if(v==='P'){scoreP++;render();return afterAIMiss()}
+      render();return afterAIHit();
+    }
+  }
+  function afterPlayerHit(){
+    if(hiddenLeft()===0)return settle();
+    pending=true;turn='P';
+    $('status').textContent='翻到自己的牌！继续翻，还是见好就收？';
+    render();
+  }
+  function afterPlayerMiss(){
+    if(hiddenLeft()===0)return settle();
+    turn='A';pending=false;$('status').textContent='翻到对手的牌，轮到他了……';
+    render();
+    setTimeout(aiStep,420);
+  }
+  function afterAIHit(){
+    if(hiddenLeft()===0)return settle();
+    var streak=0;
+    // 统计 AI 连续命中：最多再翻 2 张
+    (function go(){
+      if(over||hiddenLeft()===0)return settle();
+      if(streak>=2){turn='P';$('status').textContent='对手见好就收，轮到你 · 点一张暗牌翻开';render();return}
+      streak++;
+      var idx=nextAI();
+      if(idx<0)return settle();
+      var v=tiles[idx];lastIdx=idx;
+      if(v==='A'){scoreA++;render();$('status').textContent='对手又翻到一张自己的牌……';render();setTimeout(go,380);return}
+      if(v==='P'){tiles[idx]='P';scoreP++;render();
+        if(hiddenLeft()===0)return settle();
+        turn='P';$('status').textContent='对手翻到你的牌，轮到你了';render();return}
+      // 空白
+      tiles[idx]='X';render();setTimeout(go,380);
+    })();
+  }
+  function afterAIMiss(){
+    if(hiddenLeft()===0)return settle();
+    turn='P';pending=false;$('status').textContent='他翻到了你的牌！轮到你 · 点一张暗牌翻开';render();
+  }
+  function nextAI(){
+    for(var i=0;i<aiOrder.length;i++){
+      var idx=aiOrder[i];
+      if(tiles[idx])continue;
+      // 翻开后若为 AI 自己则命中，直接翻
+      return idx;
+    }
+    return -1;
+  }
+  function aiStep(){
+    if(over)return;
+    if(hiddenLeft()===0)return settle();
+    var idx=nextAI();
+    if(idx<0)return settle();
+    var v=tiles[idx];lastIdx=idx;
+    if(v==='A'){
+      tiles[idx]='A';scoreA++;render();
+      if(hiddenLeft()===0)return settle();
+      $('status').textContent='对手翻到蓝牌……';render();
+      // 继续翻，但最多连翻两张
+      setTimeout(function(){
+        if(over)return;
+        if(hiddenLeft()===0)return settle();
+        var idx2=nextAI();if(idx2<0)return settle();
+        var v2=tiles[idx2];lastIdx=idx2;
+        if(v2==='A'){
+          tiles[idx2]='A';scoreA++;render();
+          if(hiddenLeft()===0)return settle();
+          turn='P';$('status').textContent='对手连翻两张后收手，轮到你 · 点一张暗牌翻开';render();return;
+        }
+        if(v2==='P'){tiles[idx2]='P';scoreP++;render();
+          if(hiddenLeft()===0)return settle();
+          turn='P';$('status').textContent='对手翻到你的牌，轮到你 · 点一张暗牌翻开';render();return;
+        }
+        tiles[idx2]='X';render();
+        if(hiddenLeft()===0)return settle();
+        turn='P';$('status').textContent='对手翻到空白收手，轮到你';render();
+      },420);
+      return;
+    }
+    if(v==='P'){tiles[idx]='P';scoreP++;render();
+      if(hiddenLeft()===0)return settle();
+      turn='P';$('status').textContent='他翻到了你的牌！轮到你 · 点一张暗牌翻开';render();return;
+    }
+    tiles[idx]='X';render();
+    if(hiddenLeft()===0)return settle();
+    turn='P';$('status').textContent='对手翻到空白，轮到你 · 点一张暗牌翻开';render();
+  }
+  function settle(){
+    if(over)return;
+    over=true;pending=false;turn='';render();
+    var win=scoreP>scoreA;
+    $('ovTitle').textContent=win?'暗牌翻尽，棋局归档':'手气差了那么一点';
+    $('ovText').textContent='牌面全部翻开：你 '+scoreP+' 张，对手 '+scoreA+' 张，'+(scoreP+scoreA<24?'还有一张空白牌。':'一局刚好翻完。')+(win?'你比对手多翻出了几张红牌。':'你翻到的蓝牌比红牌多了几张。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-556')===-1)arr.push('FRAG-556');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('more').onclick=function(){if(pending&&turn==='P'&&!over){pending=false;render();$('status').textContent='继续翻 · 点一张暗牌'}};
+  $('stop').onclick=function(){
+    if(!pending||turn!=='P'||over)return;
+    pending=false;
+    if(hiddenLeft()===0)return settle();
+    turn='A';$('status').textContent='你选择收手，轮到他……';render();setTimeout(aiStep,380);
+  };
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

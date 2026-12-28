@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="奇偶传送带">
+<meta name="ga:tagline" content="包裹一个接一个滑下来，奇数的推左边，偶数的推右边。">
+<meta name="ga:category" content="classic">
+<title>奇偶传送带 · 档案 125</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#1b1e24,#0b0d11 78%);color:#f2efe6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7c8494;text-decoration:none}
+.back:hover{color:#ffb84d}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5c6373}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.14em;color:#fff7e6}
+.sub{margin:0 auto 14px;max-width:408px;font-size:12.5px;line-height:1.85;color:#9aa1b0}
+.sub em{font-style:normal;color:#ffb84d}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#8a92a2}
+.hud span{flex:1;padding:8px 4px;border:1px solid #363c4a;background:#151920;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffb84d;font-size:13px}
+#time.low{color:#ff7b62}
+.belt{position:relative;width:min(100%,420px);height:150px;margin:0 auto;border:1px solid #363c4a;border-radius:10px;background:repeating-linear-gradient(90deg,#1a1f27 0 26px,#151a21 26px 52px);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.belt::before,.belt::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,#2a303b 0 8px,#1f242d 8px 16px)}
+.belt::before{top:0}
+.belt::after{bottom:0}
+.parcel{min-width:150px;padding:18px 22px;border-radius:8px;background:linear-gradient(180deg,#e9d4a8,#c9a86a);border:2px solid #8a6a3a;box-shadow:0 8px 0 #6a5029,0 14px 20px rgba(0,0,0,.45);font:700 clamp(36px,11vw,54px)/1 ui-monospace,Menlo,monospace;color:#2a1e0c;letter-spacing:.02em}
+.parcel.in{animation:slide .2s ease-out}
+.parcel.bad{animation:shake .3s linear;border-color:#b2503f;background:linear-gradient(180deg,#e8a898,#c97a66)}
+.parcel.ok{animation:pop .2s ease-out}
+@keyframes slide{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,400px);margin:16px auto 0}
+.bin{padding:18px 6px 15px;border-radius:10px;border:2px solid;font:700 19px/1.2 inherit;cursor:pointer;transition:transform .07s,filter .12s}
+.bin small{display:block;margin-top:7px;font:400 10.5px/1.4 inherit;opacity:.75;letter-spacing:.02em}
+.bin.odd{border-color:#5f8fd0;background:linear-gradient(180deg,#1c3555,#10233b);color:#cfe6ff}
+.bin.even{border-color:#d09a5f;background:linear-gradient(180deg,#553b1c,#3b2810);color:#ffe6cf}
+.bin:hover{filter:brightness(1.18)}
+.bin:active{transform:translateY(3px)}
+.say{max-width:408px;margin:14px auto 0;min-height:40px;font-size:12.5px;line-height:1.8;color:#9aa1b0}
+.say em{font-style:normal;color:#ffb84d}
+.mini{display:block;margin:8px auto 0;padding:8px 20px;border:1px solid #363c4a;border-radius:3px;background:none;color:#7c8494;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffb84d}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#22262f,#111419);border:1px solid #3a4150;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffb84d}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#fff7e6}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#9aa1b0}
+.card p em{font-style:normal;color:#ffb84d}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,184,77,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffb84d}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #3a4150;border-radius:3px;background:#1a1e26;color:#f2efe6;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffb84d;border-color:#ffb84d;color:#221503;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.125 / ODD-EVEN-BELT</span>
+
+<main class="wrap">
+  <h1>奇偶传送带</h1>
+  <p class="sub">包裹一个接一个滑下来，<em>奇数的推左边，偶数的推右边</em>。分完 24 件下班；分错 3 件或 45 秒内没分完，整条带子卡住。</p>
+  <div class="hud">
+    <span>已分 <b id="score">0</b> / 24</span>
+    <span>失误 <b id="hearts">♥♥♥</b></span>
+    <span>余时 <b id="time">45.0</b>s</span>
+  </div>
+  <div class="belt"><div class="parcel" id="parcel">137</div></div>
+  <div class="bins">
+    <button class="bin odd" id="btnOdd" type="button">← 奇数<small>个位是 1 3 5 7 9</small></button>
+    <button class="bin even" id="btnEven" type="button">偶数 →<small>个位是 0 2 4 6 8</small></button>
+  </div>
+  <div class="say" id="say">别算除法，只看最后一位。</div>
+  <button class="mini" id="againTop" type="button">重 开 传 送 带</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 125 · 异常已确认</div>
+    <h2 id="h2">二十四件包裹，全部归位。</h2>
+    <p id="msg">带子空了以后还在转。你伸手去按停止键，发现按钮上刻的不是「停止」，而是 <em>「剩下那一件还没来」</em>。</p>
+    <p>传送带尽头，有什么东西正慢慢地往这边滑。它的个位，你看不清。</p>
+    <span class="frag" id="frag">FRAG-125 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再分一轮</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 24, MAXMISS = 3, TIME = 45;
+  var score = 0, hearts = MAXMISS, time = TIME, cur = 0, last = -1, lock = false, over = false, tick = null, t1 = null, t2 = null;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.025, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.05));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.05));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('score').textContent = String(score);
+    $('time').textContent = time.toFixed(1);
+    $('time').className = time < 8 ? 'low' : '';
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function nextParcel() {
+    if (over) return;
+    var n, tries = 0;
+    do { n = rnd(13, 989); tries++; } while (n === last && tries < 20);
+    last = n; cur = n;
+    var el = $('parcel');
+    el.className = 'parcel';
+    el.textContent = String(n);
+    void el.offsetWidth;
+    el.classList.add('in');
+  }
+  function judge(kind) {
+    if (lock || over) return;
+    var isOdd = cur % 2 === 1;
+    if ((kind === 'odd') === isOdd) {
+      score++;
+      beep(500 + score * 12, 0.04, 'square', 0.02);
+      $('say').innerHTML = cur + ' 的个位是 ' + (cur % 10) + '，是<em>' + (isOdd ? '奇数' : '偶数') + '</em>。';
+      drawHud();
+      if (score >= TOTAL) {
+        lock = true;
+        finish();
+        return;
+      }
+      var el = $('parcel');
+      el.className = 'parcel ok';
+      el.textContent = String(cur);
+      t1 = setTimeout(nextParcel, 110);
+    } else {
+      hearts--;
+      beep(150, 0.11, 'square', 0.035);
+      $('say').innerHTML = '推错了。' + cur + ' 的个位是 ' + (cur % 10) + '，它是<em>' + (isOdd ? '奇数' : '偶数') + '</em>。';
+      var e2 = $('parcel');
+      e2.className = 'parcel bad';
+      drawHud();
+      if (hearts <= 0) { lose('分错三件，传送带卡住了。最后一件是 ' + cur + '，它是' + (isOdd ? '奇数' : '偶数') + '。'); return; }
+      t2 = setTimeout(function () { if (!over) nextParcel(); }, 240);
+    }
+  }
+  function lose(why) {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    if (t2) clearTimeout(t2);
+    $('cno').textContent = 'ARCHIVE 125 · 卡带';
+    $('h2').textContent = '传送带停了，包裹堆在出口。';
+    $('msg').textContent = why + ' 你分出去了 ' + score + ' 件，还差 ' + Math.max(0, TOTAL - score) + ' 件。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-125') < 0) { arr.push('FRAG-125'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    if (t2) clearTimeout(t2);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  $('btnOdd').addEventListener('click', function () { judge('odd'); });
+  $('btnEven').addEventListener('click', function () { judge('even'); });
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+
+  tick = setInterval(function () {
+    if (over) return;
+    time -= 0.1;
+    if (time <= 0) { time = 0; drawHud(); lose('时间到，带子还在转，没人来接班。'); return; }
+    $('time').textContent = time.toFixed(1);
+    $('time').className = time < 8 ? 'low' : '';
+  }, 100);
+  drawHud();
+  nextParcel();
+})();
+</script>
+</body>
+</html>

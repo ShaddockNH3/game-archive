@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方阵里缺的数 · 档案 426</title>
+<meta name="ga:title" content="方阵里缺的数">
+<meta name="ga:tagline" content="九个数只亮三秒，随后其中一格变成问号，你得把那个数原样敲回来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#2a3342,#141920 65%,#0c1015);color:#e8edf2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#93a3b4;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#788897}
+main{width:min(100%,380px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.12em;color:#9fe0ff}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#93a3b4}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#93a3b4;margin-bottom:10px}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cell{aspect-ratio:1.35/1;border-radius:10px;background:#eef3f7;border:1px solid #b9c7d4;color:#17222e;font:700 27px/1 ui-monospace,Menlo,Consolas,monospace;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #b9c7d4}
+.cell.blank{background:#1d2633;border:1px dashed #4f6a86;color:#7d97b3;box-shadow:none}
+.cell.ok{background:#c9efd3;border-color:#4f9e5a;box-shadow:0 4px 0 #4f9e5a}
+.cell.no{background:#f6d3cd;border-color:#d9695a;box-shadow:0 4px 0 #d9695a}
+.typebox{display:flex;justify-content:center;gap:10px;margin:10px 0 8px}
+.slot{width:62px;height:52px;border-radius:10px;border:1px solid #3a4b5e;background:#121923;color:#9fe0ff;font:700 28px/1 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center}
+.slot.filled{border-color:#5b8fb3;background:#182536}
+.say{min-height:20px;margin:0 0 10px;font-size:13px;color:#c2d2e2}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys button{height:46px;border-radius:9px;border:1px solid #334556;background:linear-gradient(#223040,#16202b);color:#e8edf2;font:700 18px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.keys button:active{background:#2d4258}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #3a4b5e;border-radius:12px;font-size:13px;line-height:1.7;color:#b8c8d8}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #3a4b5e;background:#1c2836;color:#9fe0ff;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#141c26;border:1px solid #33475c;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#788897;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#9fe0ff}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#93a3b4}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #3a4b5e;color:#9fe0ff;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #3a4b5e;background:#1c2836;color:#e8edf2;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#9fe0ff;color:#0e1a24;border-color:#9fe0ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.426 / MATRIX-MISSING-NUM</div>
+<main>
+  <h1>方阵里缺的数</h1>
+  <p class="sub">九宫格里填着九个数，只亮 3.2 秒。随后随机一格变成问号，用下方键盘把原来的数敲回来。四轮答对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 阵</span><span id="score">答对 0</span></div>
+  <div class="matrix" id="matrix"></div>
+  <div class="typebox"><span class="slot" id="s0">_</span><span class="slot" id="s1">_</span></div>
+  <div class="say" id="say">记住九个数。</div>
+  <div class="keys" id="keys"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 426 · 异常已确认</div>
+    <h2>九格里的数一个不差</h2>
+    <p>这张方阵本来有十行。你每答对一次，就有一整行被擦掉，而擦掉的那一行，正好是你还没看到的那一行。</p>
+    <span class="frag">FRAG-426 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROUNDS=4, NEED=3, SHOW=3200;
+  var matrix=document.getElementById('matrix'), keys=document.getElementById('keys'), say=document.getElementById('say'),
+      stage=document.getElementById('stage'), scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt'),
+      s0=document.getElementById('s0'), s1=document.getElementById('s1');
+  var rnd=0, score=0, nums=[], target=-1, entered='', phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-426')<0){ arr.push('FRAG-426'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function paintType(){
+    s0.textContent=entered[0]||'_'; s1.textContent=entered[1]||'_';
+    s0.classList.toggle('filled',entered.length>0); s1.classList.toggle('filled',entered.length>1);
+  }
+  function render(open){
+    matrix.innerHTML='';
+    nums.forEach(function(v,i){
+      var d=document.createElement('div'); d.className='cell';
+      if(!open && i===target){ d.classList.add('blank'); d.textContent='?'; }
+      else d.textContent=v;
+      matrix.appendChild(d);
+    });
+  }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; entered=''; phase='show';
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 阵'; scoreEl.textContent='答对 '+score;
+    nums=[];
+    while(nums.length<9){ var v=10+Math.floor(Math.random()*90); if(nums.indexOf(v)<0) nums.push(v); }
+    target=Math.floor(Math.random()*9);
+    render(true); paintType();
+    say.textContent='记住九个数，其中一格会变空。';
+    later(SHOW,function(){
+      render(false); phase='input';
+      say.textContent='问号格原来是多少？用键盘输入两位数。';
+    });
+  }
+  function tap(k){
+    if(phase!=='input'||over) return;
+    if(k==='⌫'){ entered=entered.slice(0,-1); paintType(); return; }
+    if(k==='✓'){ if(entered.length) submit(); return; }
+    if(entered.length>=2) return;
+    entered+=k; paintType();
+    if(entered.length===2) submit();
+  }
+  function submit(){
+    if(phase!=='input') return;
+    phase='done';
+    var guess=parseInt(entered,10), right=nums[target];
+    var cells=matrix.children;
+    cells[target].classList.remove('blank');
+    cells[target].textContent=right;
+    if(guess===right){ score++; cells[target].classList.add('ok'); say.textContent='对，就是 '+right+'。'; }
+    else{ cells[target].classList.add('no'); say.textContent='原来那里是 '+right+'，你输的是 '+guess+'。'; }
+    scoreEl.textContent='答对 '+score;
+    later(1300,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四阵里只答对 '+score+' 阵（至少 '+NEED+' 阵）。空格里的数轻轻动了一下，又变回问号。';
+    fail.classList.add('on');
+  }
+  function buildKeys(){
+    keys.innerHTML='';
+    ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.textContent=k;
+      b.addEventListener('click',function(){ tap(k); });
+      keys.appendChild(b);
+    });
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; entered=''; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    paintType(); roundStart();
+  }
+  buildKeys();
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

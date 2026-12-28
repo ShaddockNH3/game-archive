@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="指针夹缝">
+<meta name="ga:tagline" content="分针追着时针跑，你只量它们之间那一小块扇形。">
+<meta name="ga:category" content="puzzle">
+<title>指针夹缝 · 档案 115</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(680px 420px at 50% 4%,#3a2a18,#150f08 74%);color:#f3e4c8;font-family:"Songti SC","STSong",Georgia,serif;padding:44px 16px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#a88a5c;text-decoration:none}
+.back:hover{color:#f0c878}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#6f5a3d}
+.wrap{width:min(100%,440px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;color:#f7e3b8}
+.sub{margin:0 auto 12px;max-width:400px;font-size:12.5px;line-height:1.85;color:#b89c72}
+.sub em{font-style:normal;color:#f0b856}
+.hud{display:flex;gap:8px;margin:0 auto 12px;font-size:11px;color:#9c8058}
+.hud span{flex:1;padding:8px 4px;border:1px solid #3d2f1c;background:#1b140c;border-radius:3px;letter-spacing:.06em}
+.hud b{color:#f0c878;font-size:13px}
+.stage{position:relative;width:min(100%,300px);margin:0 auto}
+canvas{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 0 6px #2a1f11,0 0 0 7px #5b4527}
+.face{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 22px/1 ui-monospace,Menlo,monospace;color:#f7e3b8;background:#1b140c;border:1px solid #5b4527;padding:6px 14px;border-radius:4px;white-space:nowrap;letter-spacing:.06em}
+.readout{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px auto 0;font-size:12px;color:#b89c72}
+#typed{min-width:110px;padding:8px 12px;border:1px solid #5b4527;border-radius:4px;background:#120d07;font:700 26px/1 ui-monospace,Menlo,monospace;color:#f0c878;text-align:center;min-height:44px}
+#typed.empty{font:400 13px/28px "PingFang SC",sans-serif;color:#8a7250}
+#typed.bad{border-color:#a5453a;color:#f08a78;animation:shake .3s linear}
+#typed.good{border-color:#4f8a55;color:#a7e6a8}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,300px);margin:14px auto 0}
+.k{padding:12px 0;border:1px solid #3d2f1c;border-radius:4px;background:linear-gradient(180deg,#2a2014,#1a130b);color:#f3e4c8;font:600 19px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.k:active{transform:translateY(2px)}
+.k.ok{background:linear-gradient(180deg,#e0b25c,#b9852f);border-color:#b9852f;color:#1c1206;font:700 15px/1 "PingFang SC",sans-serif;letter-spacing:.1em}
+.k.del{font-size:14px}
+.say{max-width:400px;margin:14px auto 0;min-height:38px;font-size:12.5px;line-height:1.8;color:#b89c72}
+.say em{font-style:normal;color:#f0b856}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #3d2f1c;border-radius:3px;background:none;color:#927a56;font:12px/1 "PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#f0c878}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#221a10,#130e08);border:1px solid #5b4527;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#e0b25c}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f7e3b8}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#b89c72}
+.card p em{font-style:normal;color:#f0b856}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(224,178,92,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e0b25c}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #5b4527;border-radius:3px;background:#261c10;color:#f3e4c8;font:13px/1 "PingFang SC",sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#c9922f;border-color:#c9922f;color:#1b1206;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.115 / CLOCK-GAP</span>
+
+<main class="wrap">
+  <h1>指针夹缝</h1>
+  <p class="sub">钟面上显示一个时刻。算出<em>时针与分针之间较小的那个夹角度数</em>（整数），用键盘填进去。共 6 个时刻，算错 3 次钟就停摆。</p>
+  <div class="hud">
+    <span>时刻 <b id="round">1 / 6</b></span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>算对 <b id="score">0</b></span>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="300" height="300" aria-label="钟面"></canvas>
+    <div class="face" id="face">3:20</div>
+  </div>
+  <div class="readout"><span>较小夹角 =</span><div id="typed" class="empty">输入度数</div><span>°</span></div>
+  <div class="pad" id="pad"></div>
+  <div class="say" id="say">分针每分钟走 6°，时针每分钟走 0.5°。别忘了时针也在动。</div>
+  <button class="mini" id="againTop" type="button">重 新 对 表</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 115 · 异常已确认</div>
+    <h2 id="h2">六组夹角，全都量得刚刚好。</h2>
+    <p id="msg">最后一只钟的秒针没有动。你盯着它看了很久，才发现两根指针之间的那块扇形里，<em>停着一粒灰</em>——它不在表盘里，是表盘外面的。</p>
+    <p>修表匠把钟翻过来，背面的刻字是：「时针不是整点才跳的，它一直在走。你们总是忘记这一点。」</p>
+    <span class="frag" id="frag">FRAG-115 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再对一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 6, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, hh = 3, mm = 20, ang = 0, typed = '', lock = false, over = false, t1 = null;
+  var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+  var cv = $('cv'), ctx = cv.getContext('2d');
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function drawClock(h, m) {
+    var cx = 150, cy = 150, r = 136, i, a;
+    var g = ctx.createRadialGradient(cx, cy - 30, 20, cx, cy, r);
+    g.addColorStop(0, '#2f2414'); g.addColorStop(1, '#17110a');
+    ctx.clearRect(0, 0, 300, 300);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#6b5230'; ctx.stroke();
+    for (i = 0; i < 60; i++) {
+      a = i * 6 * Math.PI / 180;
+      var big = i % 5 === 0;
+      var r1 = r - (big ? 16 : 8), r2 = r - 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.sin(a) * r1, cy - Math.cos(a) * r1);
+      ctx.lineTo(cx + Math.sin(a) * r2, cy - Math.cos(a) * r2);
+      ctx.strokeStyle = big ? '#d9b87a' : '#5f4b2e';
+      ctx.lineWidth = big ? 3 : 1.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#f3e4c8';
+    ctx.font = '700 21px Georgia,serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (i = 1; i <= 12; i++) {
+      a = i * 30 * Math.PI / 180;
+      ctx.fillText(String(i), cx + Math.sin(a) * (r - 34), cy - Math.cos(a) * (r - 34));
+    }
+    var hAng = ((h % 12) + m / 60) * 30 * Math.PI / 180;
+    var mAng = m * 6 * Math.PI / 180;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.sin(hAng) * 14, cy + Math.cos(hAng) * 14);
+    ctx.lineTo(cx + Math.sin(hAng) * 62, cy - Math.cos(hAng) * 62);
+    ctx.strokeStyle = '#f0c878'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.sin(mAng) * 18, cy + Math.cos(mAng) * 18);
+    ctx.lineTo(cx + Math.sin(mAng) * 96, cy - Math.cos(mAng) * 96);
+    ctx.strokeStyle = '#f7f2e4'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#c9922f'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fillStyle = '#1b1206'; ctx.fill();
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawTyped() {
+    var el = $('typed');
+    if (typed === '') { el.className = 'empty'; el.textContent = '输入度数'; }
+    else { el.className = ''; el.textContent = typed; }
+  }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.07));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.07));
+    } catch (e) {}
+  }
+  function nextTime() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var diff = 0, nh, nm, tries = 0;
+    do {
+      nh = rnd(1, 12); nm = rnd(1, 11) * 5;
+      diff = Math.abs(30 * nh - 5.5 * nm);
+      diff = Math.min(diff, 360 - diff);
+      tries++;
+    } while ((diff < 15 || diff > 165 || diff === 90) && tries < 40);
+    hh = nh; mm = nm; ang = Math.round(diff);
+    typed = ''; lock = false;
+    $('face').textContent = hh + ':' + (mm < 10 ? '0' + mm : mm);
+    drawClock(hh, mm);
+    drawTyped(); drawHud();
+    $('say').innerHTML = '现在是 <em>' + $('face').textContent + '</em>。两根针夹出的较小角是多少度？';
+  }
+  function press(k) {
+    if (lock || over) return;
+    if (k === 'del') { typed = typed.slice(0, -1); drawTyped(); return; }
+    if (k === 'ok') { submit(); return; }
+    if (typed.length >= 3) return;
+    if (typed === '0') typed = '';
+    typed += k;
+    drawTyped();
+  }
+  function submit() {
+    if (typed === '') { $('say').innerHTML = '还没填度数。'; return; }
+    var v = parseInt(typed, 10);
+    if (v === ang) {
+      lock = true; score++;
+      $('typed').className = 'good';
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '对。夹角是 <em>' + ang + '°</em>。（|30×' + hh + ' − 5.5×' + mm + '| 取不超过 180° 的那个）';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextTime(); }, 620);
+    } else {
+      hearts--;
+      $('typed').classList.remove('empty'); $('typed').className = 'bad';
+      beep(160, 0.13, 'square', 0.035);
+      $('say').innerHTML = '不是 ' + v + '°。分针指向 ' + (mm / 5) + ' 字，时针在 ' + hh + ' 和 ' + (hh % 12 + 1) + ' 之间又往前挪了 ' + (mm * 0.5) + '°。';
+      typed = ''; drawHud();
+      setTimeout(function () { if (!lock && !over) drawTyped(); }, 340);
+      if (hearts <= 0) lose();
+    }
+  }
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'k' + (k === 'ok' ? ' ok' : '') + (k === 'del' ? ' del' : '');
+    b.textContent = k === 'del' ? '← 退格' : k === 'ok' ? '确 定' : k;
+    b.addEventListener('click', function () { press(k); });
+    $('pad').appendChild(b);
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-115') < 0) { a.push('FRAG-115'); localStorage.setItem(key, JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 115 · 钟停摆了';
+    $('h2').textContent = '算错三次，这座钟的两根针一起垂了下来。';
+    $('msg').textContent = $('face').textContent + ' 的较小夹角其实是 ' + ang + '°。你漏算的是时针那半格——它从来不是整点才跳的。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextTime();
+})();
+</script>
+</body>
+</html>

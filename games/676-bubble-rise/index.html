@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泡泡上升 · 档案 676</title>
+<meta name="ga:title" content="泡泡上升">
+<meta name="ga:tagline" content="气泡只肯托你一段；按住它，你就往上；松开，它又把你原样送回海底。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#d6fbff;background:linear-gradient(180deg,#04283a,#031a26 55%,#010c14);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#5fc8e0;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#2f7f96;z-index:9}
+.wrap{width:min(100%,430px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.1em;color:#a8f2ff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#7fb3c4}
+.tip b{color:#5fe4ff;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#a8f2ff;background:#062330;border:1px solid #0f4458;border-radius:99px}
+canvas{display:block;width:100%;height:auto;border:1px solid #0f4458;border-radius:16px;background:#031a26}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:0;border-radius:99px;font-family:inherit;font-weight:800;font-size:13px;color:#031a26;background:linear-gradient(#a8f2ff,#3fbde0);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.up{flex:1.5;background:linear-gradient(#f0fdff,#7fe6ff)}
+.pad button.dim{flex:0 0 58px;background:#0a2c3a;color:#7fb3c4;border:1px solid #0f4458;font-weight:600}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#062330;border:1px solid #0f4458;border-radius:20px;box-shadow:0 0 80px rgba(60,200,240,.16)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#3f9cb5}
+.card h2{margin:12px 0 8px;font-size:20px;color:#a8f2ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#7fb3c4}
+.frag{display:inline-block;padding:7px 16px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#031a26;background:#5fe4ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 18px;border-radius:99px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#a8f2ff;background:#0a2c3a;border:1px solid #0f4458}
+.acts button{color:#031a26;background:#5fe4ff;border-color:#5fe4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.676 / BUBBLE-RISE</span>
+<main class="wrap">
+  <h1>泡泡上升</h1>
+  <p class="tip">你在气泡里，从 70 米深的海底往上游。<b>按住</b> 上浮键（或空格）气泡变大、往上飘；松开就慢慢下沉。← → 横移，躲开海胆和鱼，浮到水面的光圈里。</p>
+  <div class="hud"><span id="a">深度 70 m</span><span id="b">气泡 3</span><span id="c">被刺 0</span></div>
+  <canvas id="cv" width="360" height="360"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="bu" class="up" type="button">按住 · 上浮</button>
+    <button id="br" type="button">→</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 676 · 异常已确认</div>
+    <h2>水面没有风，只有另一层水</h2>
+    <p>你浮上来时，气泡没有破，它安静地停在手边，还是刚开始那么大。底下的海胆全都不见了，像从来没人往那儿放过。</p>
+    <span class="frag">FRAG-676 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=360,H=360,WH=860,TOP=92,START=792;
+  var urchins=[{x:62,y:690,r:17},{x:298,y:610,r:17},{x:120,y:500,r:17},{x:250,y:405,r:17},{x:70,y:300,r:17},{x:292,y:215,r:16}];
+  var fishes=[{y:655,a:110,b:300,f:1.1,ph:0},{y:545,a:70,b:300,f:1.4,ph:1.4},{y:350,a:110,b:290,f:1.2,ph:2.2},{y:160,a:70,b:290,f:1.6,ph:.7}];
+  var P={x:180,y:START,vx:0,vy:0},bubble=3,inv=0,over=false,cam=WH-H,hold=false,shk=0,fl=0,spikes=0,up0=START,pop=0;
+  var L=false,R=false;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function hurt(){
+    if(inv>0)return;
+    bubble--;spikes++;inv=1.3;shk=11;fl=.28;pop=.4;P.y=Math.min(WH-40,P.y+50);P.vy=70;
+    if(bubble<=0){bubble=3;P.x=180;P.y=START;P.vx=0;P.vy=0;cam=WH-H;}
+  }
+  function step(dt,t){
+    if(over)return;
+    var dir=(R?1:0)-(L?1:0);
+    P.vx+=(dir*150-P.vx)*Math.min(1,dt*5);
+    var tvy=hold?-152:58;
+    P.vy+=(tvy-P.vy)*Math.min(1,dt*3.6);
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(P.x<26)P.x=26;if(P.x>W-26)P.x=W-26;
+    if(P.y<TOP+14)P.y=TOP+14;
+    if(P.y>WH-24){P.y=WH-24;if(P.vy>0)P.vy=0;}
+    for(var i=0;i<urchins.length;i++){
+      var u=urchins[i],dx=P.x-u.x,dy=P.y-u.y;
+      if(dx*dx+dy*dy<(u.r+15)*(u.r+15)){hurt();break;}
+    }
+    for(var f=0;f<fishes.length;f++){
+      var fi=fishes[f],fx=fi.a+(fi.b-fi.a)*(.5+.5*Math.sin(t*fi.f+fi.ph));
+      var dx2=P.x-fx,dy2=P.y-fi.y-Math.sin(t*2+f)*5;
+      if(dx2*dx2+dy2*dy2<(15+15)*(15+15)){hurt();break;}
+    }
+    if(P.y<=TOP+16){over=true;finish();}
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WH-H,P.y-H/2));
+    cam+=(tc-cam)*.14;
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0d5a72');bg.addColorStop(.45,'#073748');bg.addColorStop(1,'#02121c');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    gl.save();gl.translate(0,-cam);
+    // sun shafts
+    for(var s=0;s<4;s++){
+      var sx=40+s*90+Math.sin(t*.5+s)*20;
+      gl.fillStyle='rgba(140,240,255,.05)';
+      gl.beginPath();gl.moveTo(sx,TOP);gl.lineTo(sx+40,TOP);gl.lineTo(sx+110,WH);gl.lineTo(sx+40,WH);gl.closePath();gl.fill();
+    }
+    // surface band
+    gl.fillStyle='rgba(160,250,255,.16)';gl.fillRect(0,0,W,TOP);
+    gl.fillStyle='rgba(190,255,255,.45)';gl.fillRect(0,TOP,W,3);
+    gl.strokeStyle='rgba(200,255,255,.75)';gl.lineWidth=3;
+    gl.beginPath();gl.ellipse(W/2,TOP+34,44+3*Math.sin(t*2),13,0,0,6.3);gl.stroke();
+    gl.fillStyle='rgba(200,255,255,.14)';gl.beginPath();gl.ellipse(W/2,TOP+34,44,13,0,0,6.3);gl.fill();
+    gl.fillStyle='rgba(220,255,255,.85)';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('水面',W/2,TOP+16);
+    // seabed
+    gl.fillStyle='#031018';gl.fillRect(0,WH-26,W,30);
+    gl.fillStyle='#0a3b40';
+    for(var b=0;b<8;b++)gl.beginPath();gl.arc(b*54,WH-24,24,Math.PI,0);gl.fill();
+    // urchins
+    for(var i=0;i<urchins.length;i++){
+      var u=urchins[i];
+      if(u.y+40<cam||u.y-40>cam+H)continue;
+      gl.fillStyle='#123c48';gl.beginPath();gl.arc(u.x,u.y,u.r,0,6.3);gl.fill();
+      gl.strokeStyle='#2f8a9a';gl.lineWidth=2;
+      for(var k=0;k<9;k++){
+        var an=k*.698+t*.2+u.x;
+        gl.beginPath();gl.moveTo(u.x+Math.cos(an)*u.r,u.y+Math.sin(an)*u.r);
+        gl.lineTo(u.x+Math.cos(an)*(u.r+8),u.y+Math.sin(an)*(u.r+8));gl.stroke();
+      }
+      gl.fillStyle='#5fe4ff';gl.beginPath();gl.arc(u.x-4,u.y-3,2,0,6.3);gl.fill();
+    }
+    // fishes
+    for(var f=0;f<fishes.length;f++){
+      var fi=fishes[f],fx=fi.a+(fi.b-fi.a)*(.5+.5*Math.sin(t*fi.f+fi.ph));
+      if(fi.y+40<cam||fi.y-40>cam+H)continue;
+      var dirf=Math.cos(t*fi.f+fi.ph)>0?1:-1;
+      gl.save();gl.translate(fx,fi.y+Math.sin(t*2+f)*5);gl.scale(dirf,1);
+      gl.fillStyle='#ff9a6a';gl.beginPath();gl.ellipse(0,0,15,9,0,0,6.3);gl.fill();
+      gl.beginPath();gl.moveTo(-13,0);gl.lineTo(-24,-8);gl.lineTo(-24,8);gl.closePath();gl.fill();
+      gl.fillStyle='#fff';gl.beginPath();gl.arc(6,-2,2.6,0,6.3);gl.fill();
+      gl.fillStyle='#031a26';gl.beginPath();gl.arc(7,-2,1.3,0,6.3);gl.fill();
+      gl.restore();
+    }
+    // floating bubbles decoration
+    for(var d=0;d<14;d++){
+      var bx=(d*67+((d*29)%50))%W, by=WH-((t*22+d*61)%WH);
+      gl.strokeStyle='rgba(160,240,255,.18)';gl.lineWidth=1;
+      gl.beginPath();gl.arc(bx,by,2+(d%3),0,6.3);gl.stroke();
+    }
+    // player bubble
+    var px=P.x,py=P.y;
+    if(inv>0&&Math.floor(t*18)%2===0)gl.globalAlpha=.4;
+    var rr2=17+(hold?2.5:0)+Math.sin(t*5)*1.2;
+    gl.strokeStyle='rgba(190,250,255,.9)';gl.lineWidth=2.2;
+    gl.beginPath();gl.arc(px,py,rr2,0,6.3);gl.stroke();
+    gl.fillStyle='rgba(140,230,255,.14)';gl.beginPath();gl.arc(px,py,rr2,0,6.3);gl.fill();
+    gl.strokeStyle='rgba(255,255,255,.7)';gl.lineWidth=2.4;
+    gl.beginPath();gl.arc(px,py,rr2-5,-2.4,-1.3);gl.stroke();
+    gl.fillStyle='#eafcff';gl.beginPath();gl.arc(px,py-2,6.4,0,6.3);gl.fill();
+    gl.fillStyle='#0a2c3a';gl.beginPath();gl.arc(px+2,py-3,1.4,0,6.3);gl.fill();
+    gl.fillStyle='#5fbcd6';gl.fillRect(px-4,py+3,8,7);
+    gl.globalAlpha=1;
+    gl.restore();
+    if(pop>0){gl.strokeStyle='rgba(190,250,255,'+pop*1.8+')';gl.lineWidth=2;gl.beginPath();gl.arc(P.x,P.y-cam,20+(0.4-pop)*70,0,6.3);gl.stroke();}
+    if(fl>0){gl.fillStyle='rgba(255,120,110,'+fl+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='深度 '+Math.max(0,Math.round((P.y-56)/10))+' m';
+    eb.textContent='气泡 '+Math.max(0,bubble);
+    ec.textContent='被刺 '+spikes;
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt,ts/1000);
+    if(inv>0)inv-=dt;
+    if(shk>0)shk=Math.max(0,shk-dt*46);
+    if(fl>0)fl-=dt*1.5;
+    if(pop>0)pop=Math.max(0,pop-dt);
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){hold=true;e.preventDefault();}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')hold=false;
+  });
+  function hold2(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold2('bl',function(v){L=v;});
+  hold2('br',function(v){R=v;});
+  hold2('bu',function(v){hold=v;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;bubble=3;inv=0;shk=0;fl=0;spikes=0;pop=0;L=false;R=false;hold=false;
+    P.x=180;P.y=START;P.vx=0;P.vy=0;cam=WH-H;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-676')<0){a.push('FRAG-676');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

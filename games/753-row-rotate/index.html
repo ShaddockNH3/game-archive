@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="转行成三">
+<meta name="ga:tagline" content="点左边的行号把整行往左推一格，点上面的列号把整列往上推一格，连成三个同色就消。">
+<meta name="ga:category" content="puzzle">
+<title>转行成三 · 档案 753</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef0e2;color:#25301f;font-family:"Verdana","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 15% 10%,rgba(140,190,90,.22),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7d8a6a;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#8d9a7a;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#3f6b1f}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#5d6b4a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.pill{background:#fafff0;border:1px solid #c3d1a8;border-radius:6px;padding:4px 11px}
+.pill b{color:#3f6b1f}
+.board{display:grid;grid-template-columns:26px repeat(5,1fr);gap:5px;align-items:center;padding:8px;background:#dde5c8;border:1px solid #bccb9f;border-radius:10px}
+.lever{height:30px;border-radius:6px;border:1px solid #b3c495;background:#f3f8e6;color:#4a6b2c;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+.lever:active{background:#d8e6bf}
+.lever.corner{background:transparent;border:none;cursor:default}
+.tile{aspect-ratio:1;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 3px rgba(255,255,255,.35)}
+.tile.void{background:repeating-linear-gradient(45deg,#d5ddc0 0 5px,#e2e9d0 5px 10px)!important;box-shadow:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#3f6b1f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fafff0;border:1px solid #c3d1a8;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8d9a7a}
+.card h2{margin:12px 0 8px;font-size:20px;color:#3f6b1f}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#5d6b4a}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #a8ba86;color:#46631f}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #c3d1a8;background:#eef0e2;color:#25301f;text-decoration:none;cursor:pointer}
+.acts button{background:#3f6b1f;color:#f6ffe6;border-color:#3f6b1f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.753 / ROW-ROTATE</div>
+<main>
+<h1>转行成三</h1>
+<p class="tip">5×5 色板，三种颜色。点左边的行号（↑），整行往左推一格；点上面的列号（←），整列往上推一格。每推完一次，盘上所有横着或竖着连成 3 个以上的同色格都会被消掉。10 次推动内消掉 15 格即通关。</p>
+<div class="hud">
+  <span class="pill">已消 <b id="hClear">0</b>/15 格</span>
+  <span class="pill">剩余推动 <b id="hMove">10</b> 次</span>
+</div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 753 · 异常已确认</div>
+    <h2>三色都消干净了，行号和列号还差一个数</h2>
+    <p>你推动的每一次都数得清。可推到最后，上面多出一列没有编号的格子，里面的颜色排得整整齐齐，正好是三种。</p>
+    <span class="frag">FRAG-753 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#6cc36f','#ffc857','#f28b82'];
+  var N=5, GOAL=15, MOVES=10;
+  var board, cleared, moves, ended;
+  var boardEl=document.getElementById('board');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; moves=MOVES; ended=false;
+    msg.textContent='推开之前先数一下，连成三个才会消。';
+    paint();
+  }
+  function paint(){
+    var h='<div class="lever corner"></div>';
+    for(var c=0;c<N;c++) h+='<button type="button" class="lever" data-col="'+c+'">←</button>';
+    for(var r=0;r<N;r++){
+      h+='<button type="button" class="lever" data-row="'+r+'">↑</button>';
+      for(var c2=0;c2<N;c2++){
+        var v=board[r*N+c2];
+        h+='<div class="tile" data-i="'+(r*N+c2)+'"'+(v<0?' data-g="1"':' style="background:'+TONE[v]+'"')+'></div>';
+      }
+    }
+    boardEl.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function runs(){
+    var hit={};
+    var r,c,k,run;
+    for(r=0;r<N;r++){
+      run=1;
+      for(c=1;c<=N;c++){
+        if(c<N && board[r*N+c]>=0 && board[r*N+c]===board[r*N+c-1]) run++;
+        else { if(run>=3) for(k=c-run;k<c;k++) hit[r*N+k]=1; run=1; }
+      }
+    }
+    for(c=0;c<N;c++){
+      run=1;
+      for(r=1;r<=N;r++){
+        if(r<N && board[r*N+c]>=0 && board[r*N+c]===board[(r-1)*N+c]) run++;
+        else { if(run>=3) for(k=r-run;k<r;k++) hit[k*N+c]=1; run=1; }
+      }
+    }
+    return Object.keys(hit).map(Number);
+  }
+  function shiftRow(r){
+    if(ended||moves<=0) return;
+    var first=board[r*N];
+    for(var c=0;c<N-1;c++) board[r*N+c]=board[r*N+c+1];
+    board[r*N+N-1]=first;
+    moves--;
+    settle('第 '+(r+1)+' 行往左推了一格');
+  }
+  function shiftCol(c){
+    if(ended||moves<=0) return;
+    var first=board[c];
+    for(var r=0;r<N-1;r++) board[r*N+c]=board[(r+1)*N+c];
+    board[(N-1)*N+c]=first;
+    moves--;
+    settle('第 '+(c+1)+' 列往上推了一格');
+  }
+  function settle(what){
+    var hit=runs();
+    if(hit.length){ hit.forEach(function(i){ board[i]=-1; }); cleared+=hit.length; }
+    msg.textContent= what + (hit.length? ('，消掉 '+hit.length+' 格。') : '，没连成三个。');
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='十次推完，连成的还不够数';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-753')<=-1){ arr.push('FRAG-753'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  boardEl.addEventListener('click', function(ev){
+    var b=ev.target.closest('.lever');
+    if(!b) return;
+    if(b.hasAttribute('data-row')) shiftRow(Number(b.getAttribute('data-row')));
+    else if(b.hasAttribute('data-col')) shiftCol(Number(b.getAttribute('data-col')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='三色都消干净了，行号和列号还差一个数';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蹲下，跳 · 档案 376</title>
+<meta name="ga:title" content="蹲下，跳">
+<meta name="ga:tagline" content="激光贴地扫过来要跳，贴着头顶扫过来要蹲。它俩从不事先商量，只轮流来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0b0f1c;color:#e6ecff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#7ef0ff;text-decoration:none;font-size:13px;background:rgba(12,16,30,.9);padding:6px 10px;border:1px solid #23304f;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#4a5b85;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:4px}
+.sub{font-size:13px;color:#8b9cc4;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8b9cc4;margin-bottom:8px}
+.hud b{color:#7ef0ff}
+.frame{position:relative;border-radius:14px;overflow:hidden;border:1px solid #23304f;background:#070b16}
+canvas{display:block;width:100%;height:auto}
+.tag{position:absolute;left:8px;top:8px;font:11px ui-monospace,monospace;color:#7ef0ff;background:rgba(7,11,22,.7);border:1px solid #23304f;padding:2px 7px;border-radius:4px}
+.controls{display:flex;gap:10px;margin-top:12px}
+.controls button{flex:1;padding:22px 6px;border-radius:14px;border:2px solid #23304f;font-size:19px;letter-spacing:4px;font-family:inherit;cursor:pointer;touch-action:none;user-select:none;background:#131b31;color:#dbe6ff;line-height:1.3}
+.controls button small{display:block;font-size:10px;color:#7e8fb8;letter-spacing:1px;margin-top:4px}
+#jumpBtn{border-color:#3d7dff;color:#bcd4ff}
+#jumpBtn.on{background:#2a4b9a}
+#duckBtn{border-color:#ff9f43;color:#ffd9a8}
+#duckBtn.on{background:#7a4a17}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8b9cc4;margin-top:10px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101a30;border:1px solid #23304f;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#55688f;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#eef4ff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#9aabd0}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#7ef0ff;border:1px dashed #2c3c63;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#182444;color:#dbe6ff;border:1px solid #2c3c63}
+.acts button{background:#7ef0ff;color:#04182a;border:1px solid #7ef0ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.376 / laser-sweep-duck</div>
+<div class="wrap">
+<h1>蹲下，跳</h1>
+<p class="sub">红色激光从右边扫过来：贴地的要「跳」过去，贴着头顶的要「蹲」下去。点按钮，或用 ↑/空格 跳、↓ 蹲。被扫到掉一格血，三格掉光结束；撑满 20 秒即通过。</p>
+<div class="hud"><span>撑住 <b id="tm">0.0</b> / 20s</span><span>血 <b id="life">3</b></span><span>速度 <b id="spd">1.0</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="290"></canvas><div class="tag">SUBJECT-07</div></div>
+<div class="controls">
+<button id="jumpBtn" type="button">跳<small>↑ / 空格</small></button>
+<button id="duckBtn" type="button">蹲<small>↓ / S（按住）</small></button>
+</div>
+<div class="msg" id="msg">贴地的是「跳」，贴头的是「蹲」。别搞反。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 376 · 异常已确认</div>
+<h2 id="oh">撑满了二十秒</h2>
+<p id="op"></p>
+<span class="frag">FRAG-376 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-376';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, GROUND=H-42, PX=70, PW=26;
+var elTm=document.getElementById('tm'), elLife=document.getElementById('life'), elSpd=document.getElementById('spd');
+var msg=document.getElementById('msg'), oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var jumpBtn=document.getElementById('jumpBtn'), duckBtn=document.getElementById('duckBtn');
+var DUR=20, HP=3, JUMPD=0.44;
+var beams=[], lives=HP, t=0, jumpT=0, ducking=false, inv=0, over=false, last=0, raf=0;
+var spawnT=0.9, shake=0, flashT=0, sparks=[], lastType=0;
+function resetVars(){
+beams=[]; lives=HP; t=0; jumpT=0; ducking=false; inv=0; over=false; last=0; spawnT=0.9; shake=0; flashT=0; sparks=[];
+}
+function paintHud(){
+elTm.textContent=Math.min(DUR,t).toFixed(1);
+elLife.textContent=lives;
+elSpd.textContent=(1+t*0.035).toFixed(1);
+}
+function jump(){
+if(over) return;
+if(jumpT>0) return;
+jumpT=JUMPD;
+jumpBtn.classList.add('on');
+}
+function spawnBeam(){
+var type=Math.random()<0.5?0:1;
+if(Math.random()<0.25) type=lastType;
+lastType=type;
+beams.push({x:W+20,type:type,hit:false});
+}
+function burst(x,y){
+for(var i=0;i<12;i++){
+var a=Math.random()*6.283, sp=50+Math.random()*150;
+sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.4});
+}
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'撑满了二十秒':'被扫中了';
+op.textContent=won
+? '二十秒，跳和蹲一次都没弄反。激光熄了以后，天花板上传来一声很轻的「咔」——像是有人终于把「通过」的章盖了下去。'
+: '最后一束激光贴着头皮扫过去，你蹲晚了半拍。红灯亮起时，测试间里只剩下地上那一道细细的焦痕。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+if(jumpT>0){ jumpT-=dt; if(jumpT<=0){ jumpT=0; jumpBtn.classList.remove('on'); } }
+if(inv>0) inv-=dt;
+if(shake>0) shake-=dt;
+if(flashT>0) flashT-=dt;
+if(ducking && jumpT<=0) jumpBtn.classList.remove('on');
+if(t<DUR-0.6){
+spawnT-=dt;
+if(spawnT<=0){
+spawnBeam();
+spawnT=Math.max(0.52,1.03-t*0.025)*(0.82+Math.random()*0.36);
+}
+}
+var speed=118+t*4.6;
+var airborne=jumpT>0;
+var duckNow=ducking && !airborne;
+for(var i=beams.length-1;i>=0;i--){
+var b=beams[i];
+b.x-=speed*dt;
+if(b.x+48<PX-20){ beams.splice(i,1); continue; }
+if(b.hit || inv>0) continue;
+var overlap=b.x<PX+PW/2+6 && b.x+48>PX-PW/2-6;
+if(!overlap) continue;
+var willHit=(b.type===0)?!airborne:!duckNow;
+if(willHit){
+b.hit=true;
+lives--;
+inv=0.95;
+shake=0.3;
+flashT=0.18;
+burst(PX, b.type===0?GROUND-10:GROUND-100);
+msg.className='msg no';
+msg.textContent=b.type===0?'贴地的要跳！你慢了。':'贴头的要蹲！你直着身子。';
+paintHud();
+if(lives<=0){ end(false); return; }
+}
+}
+for(var j=sparks.length-1;j>=0;j--){
+var s=sparks[j];
+s.x+=s.vx*dt; s.y+=s.vy*dt; s.vy+=300*dt; s.life-=dt;
+if(s.life<=0) sparks.splice(j,1);
+}
+paintHud();
+draw(now,airborne,duckNow);
+if(t>=DUR){ end(true); }
+}
+function draw(now,airborne,duckNow){
+ctx.save();
+if(shake>0){ ctx.translate((Math.random()-0.5)*7,(Math.random()-0.5)*7); }
+var g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#0e1630'); g.addColorStop(1,'#070b16');
+ctx.fillStyle=g; ctx.fillRect(-10,-10,W+20,H+20);
+ctx.strokeStyle='rgba(126,240,255,.07)';
+for(var gx=0;gx<W;gx+=34){ ctx.beginPath(); ctx.moveTo(gx+0.5,0); ctx.lineTo(gx+0.5,H); ctx.stroke(); }
+for(var gy=0;gy<H;gy+=34){ ctx.beginPath(); ctx.moveTo(0,gy+0.5); ctx.lineTo(W,gy+0.5); ctx.stroke(); }
+// floor
+ctx.fillStyle='#111c33'; ctx.fillRect(0,GROUND,W,H-GROUND);
+ctx.fillStyle='#24365c'; ctx.fillRect(0,GROUND,W,3);
+for(var f=0;f<W;f+=28){ ctx.fillStyle='rgba(126,240,255,.08)'; ctx.fillRect(f+((now/26)%28),GROUND+14,14,3); }
+// beams
+for(var i=0;i<beams.length;i++){
+var b=beams[i];
+var by=b.type===0?GROUND-22:GROUND-110;
+var bh=b.type===0?15:26;
+ctx.save();
+ctx.globalAlpha=b.hit?0.25:1;
+ctx.shadowColor='#ff3b5c'; ctx.shadowBlur=18;
+ctx.fillStyle=b.type===0?'#ff3b5c':'#ff7a3d';
+ctx.fillRect(b.x,by,48,bh);
+ctx.globalAlpha=0.35;
+ctx.fillRect(b.x,by-4,48,4);
+ctx.fillRect(b.x,by+bh,48,4);
+ctx.restore();
+ctx.fillStyle='rgba(255,255,255,.55)';
+ctx.fillRect(b.x+6,by+bh/2-1,36,2);
+}
+// player
+var jp=airborne?Math.sin(Math.PI*(1-jumpT/JUMPD))*46:0;
+var feet=GROUND-jp;
+var ph=duckNow?32:64;
+var top=feet-ph;
+ctx.save();
+if(inv>0 && Math.floor(inv*18)%2===0) ctx.globalAlpha=0.45;
+ctx.fillStyle=duckNow?'#ffd166':'#7ef0ff';
+// legs
+if(!duckNow){
+ctx.fillRect(PX-8,feet-16,6,16);
+ctx.fillRect(PX+2,feet-16,6,16);
+}
+// body
+ctx.beginPath();
+ctx.roundRect(PX-PW/2,top+ (duckNow?8:14),PW,ph-(duckNow?8:14),7);
+ctx.fill();
+// head
+ctx.beginPath();
+ctx.arc(PX, top+(duckNow?7:9), duckNow?9:11, 0, 6.283);
+ctx.fill();
+ctx.fillStyle='#04121f';
+ctx.fillRect(PX-4,top+(duckNow?5:7),3,3);
+ctx.fillRect(PX+2,top+(duckNow?5:7),3,3);
+ctx.restore();
+// shadow
+ctx.fillStyle='rgba(0,0,0,.35)';
+ctx.beginPath(); ctx.ellipse(PX,GROUND+3,16-jp*0.12,4,0,0,6.283); ctx.fill();
+for(var s=0;s<sparks.length;s++){
+var p=sparks[s];
+ctx.globalAlpha=Math.max(0,p.life*2.4);
+ctx.fillStyle='#ffb37a';
+ctx.fillRect(p.x-1.5,p.y-1.5,3,3);
+}
+ctx.globalAlpha=1;
+if(flashT>0){
+ctx.fillStyle='rgba(255,60,90,'+(flashT*1.6).toFixed(2)+')';
+ctx.fillRect(-10,-10,W+20,H+20);
+}
+ctx.restore();
+if(inv>0){
+ctx.strokeStyle='rgba(126,240,255,.5)';
+ctx.lineWidth=2;
+ctx.strokeRect(6,6,W-12,H-12);
+}
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+jumpBtn.classList.remove('on'); duckBtn.classList.remove('on');
+msg.className='msg';
+msg.textContent='贴地的是「跳」，贴头的是「蹲」。别搞反。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+jumpBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); jump(); });
+duckBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); ducking=true; duckBtn.classList.add('on'); });
+function duckOff(e){ if(e && e.preventDefault) e.preventDefault(); ducking=false; duckBtn.classList.remove('on'); }
+duckBtn.addEventListener('pointerup', duckOff);
+duckBtn.addEventListener('pointerleave', duckOff);
+duckBtn.addEventListener('pointercancel', duckOff);
+window.addEventListener('keydown', function(e){
+if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='Space'){ e.preventDefault(); if(!e.repeat) jump(); }
+if(e.code==='ArrowDown'||e.code==='KeyS'){ e.preventDefault(); ducking=true; duckBtn.classList.add('on'); }
+});
+window.addEventListener('keyup', function(e){
+if(e.code==='ArrowDown'||e.code==='KeyS'){ ducking=false; duckBtn.classList.remove('on'); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="汇率窗口">
+<meta name="ga:tagline" content="传闻有一半是假的，可窗口只开十个时辰，手一慢价就跑了。">
+<meta name="ga:category" content="classic">
+<title>汇率窗口 · 档案 618</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#11180f;color:#e4f2d6;font-family:ui-monospace,Menlo,"PingFang SC",monospace;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-family:"PingFang SC",sans-serif;background:#0a1008;border-bottom:1px solid #1f3019}
+.back{color:#b6e37a;text-decoration:none}
+.no{font-size:10px;color:#5e7d4c;text-align:right;word-break:break-all}
+.wrap{width:min(100%,580px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#d6f5a8}
+.lead{font-size:13px;line-height:1.75;color:#96b582;margin:0 0 10px;font-family:"PingFang SC",sans-serif}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#172212;border:1px solid #2a4022;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#ffd166;font-size:17px}
+.news{background:#1c2a15;border-left:4px solid #d9a020;padding:9px 12px;font-size:13px;line-height:1.7;color:#e8d9a0;margin-bottom:10px;min-height:44px;font-family:"PingFang SC",sans-serif}
+.market{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.cur{background:#172212;border:1px solid #2a4022;border-radius:6px;padding:9px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.cur .cn{font-size:16px;font-weight:700;width:52px;font-family:"PingFang SC",sans-serif}
+.cur .rt{font-size:20px;font-weight:700;color:#ffd166;min-width:58px}
+.cur .ch{font-size:12px;min-width:52px}
+.cur .ch.up{color:#8ef0a4}.cur .ch.dn{color:#ff7a6b}
+.cur .hold{font-size:12px;color:#96b582;min-width:68px}
+.cur .btns{margin-left:auto;display:flex;gap:6px}
+.cur button{padding:7px 12px;border-radius:4px;border:1px solid #3d5c30;background:#22331a;color:#e4f2d6;font-family:inherit;font-size:13px;cursor:pointer}
+.cur button.buy{border-color:#3f7a4a}
+.cur button.sell{border-color:#8a5a2a}
+.cur button:disabled{opacity:.3}
+.go{display:block;width:100%;padding:14px;font-size:17px;letter-spacing:3px;font-family:"PingFang SC",sans-serif;font-weight:700;background:#b6e37a;color:#13200b;border:none;border-radius:8px;cursor:pointer;margin-bottom:8px}
+.go:disabled{background:#5a6b4a;color:#22301a}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#ffd166;text-align:center;font-family:"PingFang SC",sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(4,7,4,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#eef6e4;color:#16240f;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #6a9a3a;font-family:"PingFang SC",sans-serif}
+.cno{font-size:10px;letter-spacing:2px;color:#4a7a22;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#4a6040;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #4a7a22;color:#4a7a22;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#16240f;color:#eef6e4}
+.acts button{background:transparent;border:1px solid #16240f;color:#16240f}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.618 / FX-WINDOW</span>
+</header>
+<main class="wrap">
+  <h1>汇率窗口</h1>
+  <p class="lead">本钱 1000。三种外币每时跳一次价，可用「买 1／卖 1」随时换手。每条传闻七成会应验。十时收盘时，本钱加所持外币市值达到 1120 即过关。</p>
+  <div class="hud">
+    <span>本钱 <b id="cash">1000</b></span>
+    <span>总市值 <b id="total">1000</b></span>
+    <span>第 <b id="tick">1</b>/10 时</span>
+  </div>
+  <div class="news" id="news"></div>
+  <div class="market" id="market"></div>
+  <button id="next" class="go" type="button">过一小时 →</button>
+  <div id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 618 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-618 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var CUR=[{n:'赤币',r:30,prev:30,hold:0},{n:'青币',r:45,prev:45,hold:0},{n:'白币',r:18,prev:18,hold:0}];
+  var TICKS=10,START=1000,GOAL=1120,HINT_ACC=0.7;
+  var st={tick:1,cash:START,news:null,over:false};
+  function $(id){return document.getElementById(id);}
+  function value(){var v=st.cash;for(var i=0;i<3;i++)v+=CUR[i].hold*CUR[i].r;return v;}
+  function makeNews(){
+    var i=Math.floor(Math.random()*3),dir=Math.random()<0.5?1:-1;
+    return {i:i,dir:dir,truth:Math.random()<HINT_ACC};
+  }
+  function newsText(n){
+    return '茶桌传闻：'+CUR[n.i].n+'下一时'+(n.dir>0?'看涨':'看跌')+'。（真假难说）';
+  }
+  function draw(){
+    var total=value();
+    $('cash').textContent=st.cash;
+    $('total').textContent=total;
+    $('tick').textContent=st.tick;
+    var h='';
+    for(var i=0;i<3;i++){
+      var c=CUR[i],ch=c.r-c.prev,cls=ch>0?'up':(ch<0?'dn':'');
+      h+='<div class="cur"><span class="cn">'+c.n+'</span><span class="rt">'+c.r+'</span><span class="ch '+cls+'">'+(ch>0?'+'+ch:(ch<0?ch:'—'))+'</span><span class="hold">持有 '+c.hold+'</span><span class="btns"><button type="button" class="buy" data-i="'+i+'" data-a="b"'+(st.cash<c.r||st.over?' disabled':'')+'>买 1</button><button type="button" class="sell" data-i="'+i+'" data-a="s"'+(c.hold<=0||st.over?' disabled':'')+'>卖 1</button></span></div>';
+    }
+    $('market').innerHTML=h;
+    $('news').textContent=st.news?newsText(st.news):'';
+    $('next').disabled=st.over;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-618')<0){ a.push('FRAG-618'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function trade(i,a){
+    if(st.over)return;
+    var c=CUR[i];
+    if(a==='b'){
+      if(st.cash<c.r){ $('msg').textContent='本钱不够买这一手。'; return; }
+      st.cash-=c.r; c.hold++;
+      $('msg').textContent='按 '+c.r+' 买入 1 枚'+c.n+'。';
+    } else {
+      if(c.hold<=0)return;
+      c.hold--; st.cash+=c.r;
+      $('msg').textContent='按 '+c.r+' 卖出 1 枚'+c.n+'。';
+    }
+    draw();
+  }
+  function advance(){
+    if(st.over)return;
+    var n=st.news,i;
+    for(i=0;i<3;i++){ CUR[i].prev=CUR[i].r; }
+    for(i=0;i<3;i++){
+      var dir=Math.random()<0.5?1:-1,mag=2+Math.floor(Math.random()*4);
+      if(n&&n.i===i){ dir=n.truth?n.dir:-n.dir; }
+      CUR[i].r=Math.max(4,Math.min(90,CUR[i].r+dir*mag));
+    }
+    if(st.tick>=TICKS){
+      st.over=true;
+      var total=value();
+      draw();
+      if(total>=GOAL) finish('十时收盘，总市值 '+total+'。','收盘钟响后，行情屏上多出一行没人见过的货币，汇率正好等于你的本钱。');
+      else { $('msg').textContent='十时收盘，总市值只有 '+total+'，没到 1120。'; $('restart').style.display='block'; }
+      return;
+    }
+    st.tick++;
+    st.news=makeNews();
+    $('msg').textContent='盘面翻过一时，新的传闻来了。';
+    draw();
+  }
+  $('market').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled)return;
+    trade(+b.getAttribute('data-i'),b.getAttribute('data-a'));
+  });
+  $('next').addEventListener('click',advance);
+  var rb=document.createElement('button');
+  rb.id='restart'; rb.type='button'; rb.className='go'; rb.textContent='重新开户';
+  rb.style.display='none'; rb.style.marginTop='6px'; rb.style.background='#c4552a'; rb.style.color='#fff';
+  rb.addEventListener('click',function(){location.reload();});
+  document.querySelector('.wrap').appendChild(rb);
+  $('again').addEventListener('click',function(){location.reload();});
+  st.news=makeNews();
+  draw();
+  $('msg').textContent='看传闻、算价差，手别抖。';
+})();
+</script>
+</body>
+</html>

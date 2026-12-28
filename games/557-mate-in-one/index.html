@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="一步将死">
+<meta name="ga:tagline" content="五道残局，每局只给你一步棋；黑王站在角落里，等一个恰好到位的子。">
+<meta name="ga:category" content="puzzle">
+<title>一步将死 · 档案 557</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1e1a14;color:#f1e7d3;font-family:"Palatino Linotype",Georgia,"Songti SC",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#e8c37a;text-decoration:none}
+.badge{color:#8a7b62}
+h1{margin:18px 0 4px;font-size:30px;letter-spacing:.18em}
+.lead{font-size:13px;line-height:1.75;color:#b6a789;margin:0 0 10px}
+.lead b{color:#ffd98f}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2a241a;border:1px solid #473d2c;padding:5px 10px;border-radius:6px;color:#ffd98f}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffd98f;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,340px);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#5a4630;padding:6px;border-radius:6px;border:2px solid #3a2c1c}
+.cell{aspect-ratio:1;border:0;padding:0;background:#e9d7b4;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,8vw,34px);line-height:1;cursor:default;color:#1a1410;font-family:"Segoe UI Symbol","Apple Symbols",serif}
+.cell.lt{background:#f3e4c6}
+.cell.sel{box-shadow:0 0 0 3px #c8862a inset}
+.cell.can{background:#f7e3a8;cursor:pointer;box-shadow:0 0 0 2px #c8862a inset}
+.cell.w{color:#fbf6ea;text-shadow:0 0 2px #000,0 1px 1px #000}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#262017;border:1px solid #473d2c;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#e8c37a}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#b6a789;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffd98f;border:1px dashed #473d2c;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #473d2c;background:#2e271b;color:#f1e7d3;text-decoration:none;cursor:pointer}
+.acts button{background:#b47a2a;border-color:#dba14a;color:#1d1408;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.557 / MATE-IN-ONE</span></div>
+  <h1>一步将死</h1>
+  <p class="lead">5×5 小棋盘上的五道残局。你执<b>白</b>，每局只能走一步：点一枚白子，再点落点。走出<b>将死</b>（黑王被将军且无路可走）即破一局；走成其它着法会扣一条命，共 3 条命。白王、后、车、象、马、兵都按常规走法，兵只向前一步、斜吃。</p>
+  <div class="hud"><span id="hPuz">残局 1 / 5</span><span id="hLife">命 3</span></div>
+  <div id="status">点一枚白子，再点它要落下的格子</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 557 · 异常已确认</div>
+    <h2 id="ovTitle">五局皆杀，残局归档</h2>
+    <p id="ovText">五步棋，五个角落，黑王每次都在同一个位置被将死。</p>
+    <span class="frag">FRAG-557 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5;
+  var DR8=[-1,-1,-1,0,0,1,1,1],DC8=[-1,0,1,-1,1,-1,0,1];
+  var NR=[-2,-2,-1,-1,1,1,2,2],NC=[-1,1,-2,2,-2,2,-1,1];
+  var GLYPH={w:{K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙'},b:{K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'}};
+  var PUZZLES=[
+    {w:[['K',2,3],['Q',0,1]],b:[['K',4,4]]},
+    {w:[['K',2,1],['Q',0,3]],b:[['K',4,0]]},
+    {w:[['K',3,2],['R',0,3]],b:[['K',4,4]]},
+    {w:[['K',3,2],['N',1,1]],b:[['K',4,4],['P',3,4]]},
+    {w:[['K',2,1],['Q',3,4]],b:[['K',4,0]]}
+  ];
+  var bd,idx,lives,over,sel,legalCache;
+  function $(i){return document.getElementById(i)}
+  function inB(r,c){return r>=0&&r<N&&c>=0&&c<N}
+  function blank(){var b=[];for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push(null);b.push(row)}return b}
+  function setup(i){
+    bd=blank();
+    var p=PUZZLES[i];
+    p.w.forEach(function(a){bd[a[1]][a[2]]={t:a[0],s:'w'}});
+    p.b.forEach(function(a){bd[a[1]][a[2]]={t:a[0],s:'b'}});
+    sel=null;legalCache=null;
+  }
+  function init(){
+    idx=0;lives=3;over=false;
+    $('overlay').classList.remove('on');
+    setup(0);
+    $('status').textContent='残局 1 · 一步之内将死黑王';
+    render();
+  }
+  function pseudo(b,r,c){
+    var p=b[r][c];if(!p)return [];
+    var out=[],t=p.t,s=p.s,d,y,x,q,k;
+    function add(yy,xx){
+      if(!inB(yy,xx))return false;
+      q=b[yy][xx];
+      if(q&&q.s===s)return false;
+      out.push([yy,xx]);
+      return !q;
+    }
+    if(t==='K'){for(d=0;d<8;d++)add(r+DR8[d],c+DC8[d])}
+    else if(t==='N'){for(d=0;d<8;d++)add(r+NR[d],c+NC[d])}
+    else if(t==='P'){
+      var dir=s==='w'?-1:1;
+      if(inB(r+dir,c)&&!b[r+dir][c])out.push([r+dir,c]);
+      for(k=-1;k<=1;k+=2){y=r+dir;x=c+k;if(inB(y,x)&&b[y][x]&&b[y][x].s!==s)out.push([y,x])}
+    }else{
+      var dirs;
+      if(t==='R')dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+      else if(t==='B')dirs=[[1,1],[1,-1],[-1,1],[-1,-1]];
+      else dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(d=0;d<dirs.length;d++){
+        y=r+dirs[d][0];x=c+dirs[d][1];
+        while(inB(y,x)){
+          q=b[y][x];
+          if(!q)out.push([y,x]);
+          else{if(q.s!==s)out.push([y,x]);break}
+          y+=dirs[d][0];x+=dirs[d][1];
+        }
+      }
+    }
+    return out;
+  }
+  function attacked(b,r,c,by){
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      var p=b[y][x];if(!p||p.s!==by)continue;
+      if(p.t==='P'){var dir=p.s==='w'?-1:1;if(y+dir===r&&(x-1===c||x+1===c))return true;continue}
+      var ms=pseudo(b,y,x);
+      for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c)return true;
+    }
+    return false;
+  }
+  function kingPos(b,s){
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){var p=b[y][x];if(p&&p.t==='K'&&p.s===s)return [y,x]}
+    return null;
+  }
+  function inCheck(b,s){
+    var k=kingPos(b,s);if(!k)return false;
+    return attacked(b,k[0],k[1],s==='w'?'b':'w');
+  }
+  function apply(b,from,to){
+    var nb=b.map(function(row){return row.slice()});
+    nb[to[0]][to[1]]=nb[from[0]][from[1]];nb[from[0]][from[1]]=null;
+    return nb;
+  }
+  function legalMoves(b,s){
+    var out=[];
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      var p=b[y][x];if(!p||p.s!==s)continue;
+      var ms=pseudo(b,y,x);
+      for(var i=0;i<ms.length;i++){
+        var nb=apply(b,[y,x],ms[i]);
+        if(!inCheck(nb,s))out.push({from:[y,x],to:ms[i]});
+      }
+    }
+    return out;
+  }
+  function render(){
+    $('hPuz').textContent='残局 '+(idx+1)+' / 5';
+    $('hLife').textContent='命 '+lives;
+    var can={};
+    if(sel&&!over){
+      var ms=pseudo(bd,sel[0],sel[1]);
+      for(var i=0;i<ms.length;i++){
+        var nb=apply(bd,sel,ms[i]);
+        if(!inCheck(nb,'w'))can[ms[i][0]+','+ms[i][1]]=1;
+      }
+    }
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var p=bd[r][c],el=document.createElement('button');el.type='button';
+      el.className='cell'+((r+c)%2?' lt':'')+(p?' '+p.s:'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'')+(can[r+','+c]?' can':'');
+      el.textContent=p?GLYPH[p.s][p.t]:'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over)return;
+    var p=bd[r][c];
+    if(p&&p.s==='w'){sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return}
+    if(!sel)return;
+    var ms=pseudo(bd,sel[0],sel[1]),ok=false;
+    for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c)ok=true;
+    if(!ok){$('status').textContent='这枚子走不到那里。';return}
+    var nb=apply(bd,sel,[r,c]);
+    if(inCheck(nb,'w')){$('status').textContent='不能把自己的王送进将军。';return}
+    var bmoves=legalMoves(nb,'b');
+    if(inCheck(nb,'b')&&bmoves.length===0){
+      // 将死
+      bd=nb;sel=null;render();
+      return solved();
+    }
+    if(bmoves.length===0){$('status').textContent='这是逼和，不算将死。扣一条命。';}
+    else if(inCheck(nb,'b')){$('status').textContent='将军了，但黑王还有路可逃。扣一条命。';}
+    else{$('status').textContent='这一步没有将军。扣一条命。';}
+    lives--;
+    if(lives<=0)return fail();
+    sel=null;render();
+  }
+  function solved(){
+    idx++;
+    if(idx>=PUZZLES.length)return win();
+    setup(idx);
+    $('status').textContent='将死！残局 '+(idx+1)+' · 再走一步';
+    render();
+  }
+  function win(){
+    over=true;
+    $('ovTitle').textContent='五局皆杀，残局归档';
+    $('ovText').textContent='五步棋，五个角落，黑王每次都在同一个位置被将死。';
+    finish();
+  }
+  function fail(){
+    over=true;render();
+    $('ovTitle').textContent='命数用尽，残局收走';
+    $('ovText').textContent='你倒在第 '+(idx+1)+' 道残局前。黑王还站在角落里，步数却已经用完了。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-557')===-1)arr.push('FRAG-557');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

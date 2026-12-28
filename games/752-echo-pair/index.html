@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="中心回响">
+<meta name="ga:tagline" content="点一格，棋盘正中心那头也会应一声——对称的那一格跟着消失。">
+<meta name="ga:category" content="mystery">
+<title>中心回响 · 档案 752</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0b1320;color:#e4ecfb;font-family:"Segoe UI","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 50%,rgba(110,200,255,.16),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#87a3c5;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7793b5;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#9bd8ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a3bad6}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.chip{background:#152640;border:1px solid #27416b;border-radius:20px;padding:4px 12px;color:#bccfe8}
+.chip b{color:#9bd8ff}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:11px;background:#101d33;border:1px solid #22385c;border-radius:18px;position:relative}
+.cell{aspect-ratio:1;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);transition:transform .1s}
+.cell:active{transform:scale(.9)}
+.cell.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #22385c}
+.cell.void:active{transform:none}
+.cell.core{box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 2px #9bd8ff}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#152640;border:1px solid #2c4674;border-radius:18px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#87a3c5}
+.card h2{margin:12px 0 8px;font-size:20px;color:#9bd8ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a3bad6}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #3e6398;color:#cfe8ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:12px;border:1px solid #2c4674;background:#1c3054;color:#e4ecfb;text-decoration:none;cursor:pointer}
+.acts button{background:#9bd8ff;color:#0b2138;border-color:#9bd8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.752 / ECHO-PAIR</div>
+<main>
+<h1>中心回响</h1>
+<p class="tip">5×5 色板，正中间那格比较特别。点任意一格，它和它绕过中心旋转 180° 对面对的那一格会同时消失；中心格只消自己，对面的格如果已经空了，这一下也只消它自己。8 次点击内消掉 14 格即通关。</p>
+<div class="hud">
+  <span class="chip">已消 <b id="hClear">0</b>/14 格</span>
+  <span class="chip">剩余点击 <b id="hMove">8</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 752 · 异常已确认</div>
+    <h2>十四格都消了，中心那一格还在响</h2>
+    <p>你数过，每一次点击都带走一对半，不多不少。可正中间那格一直是亮的，像有一声回应还在路上，没找到该落的地方。</p>
+    <span class="frag">FRAG-752 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8a8a','#7fd0ff','#ffd166','#9ef0a8'];
+  var N=5, GOAL=14, MOVES=8, CORE=12;
+  var board, cleared, moves, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; moves=MOVES; ended=false;
+    msg.textContent='一次点两格：自己和对面那一格。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="cell void"></div>';
+      else h+='<div class="cell'+(i===CORE?' core':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function tap(i){
+    if(ended||board[i]<0||moves<=0) return;
+    var opp=N*N-1-i;
+    var n=0;
+    board[i]=-1; n++;
+    if(opp!==i && board[opp]>=0){ board[opp]=-1; n++; }
+    cleared+=n; moves--;
+    msg.textContent= n===2 ? '它和对面那一格一起消失，回声对上了。' : '对面那格已经空了，这一下只消掉它自己。';
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='八次点击用完，回声没凑够十四格';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-752')===-1){ arr.push('FRAG-752'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) tap(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十四格都消了，中心那一格还在响';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

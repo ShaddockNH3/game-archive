@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="先算哪一步">
+<meta name="ga:tagline" content="别急着报答案，先把该先算的那一小步点出来。">
+<meta name="ga:category" content="puzzle">
+<title>先算哪一步 · 档案 132</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(165deg,#1a1630,#0a0816 78%);color:#efeaff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8072b8;text-decoration:none}
+.back:hover{color:#b9a6ff}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5d528c}
+.wrap{width:min(100%,460px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.14em;color:#fff5e0}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#a79cd6}
+.sub em{font-style:normal;color:#ffcf6a}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#9c91cc}
+.hud span{flex:1;padding:8px 4px;border:1px solid #372f63;background:#15112b;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffcf6a;font-size:13px}
+.board{width:min(100%,420px);margin:0 auto;padding:22px 10px 18px;border:1px solid #4a3f8a;border-radius:12px;background:linear-gradient(180deg,#1e1942,#130f2b);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 30px rgba(0,0,0,.4)}
+.expr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:60px}
+.expr .n{font:700 clamp(22px,6.4vw,30px)/1 ui-monospace,Menlo,monospace;color:#fff5e0;padding:0 2px}
+.expr .n.fresh{color:#8fe6a8;text-shadow:0 0 14px rgba(143,230,168,.5)}
+.op{min-width:40px;height:42px;padding:0 8px;border:2px solid #5a4aa0;border-radius:8px;background:#2a2154;color:#ffe1a6;font:700 22px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:transform .06s,border-color .12s}
+.op:hover{border-color:#ffcf6a;background:#3a2d70}
+.op:active{transform:scale(.94)}
+.op.no{border-color:#c0504a;color:#ff9a86;animation:shake .3s linear}
+.op.good{border-color:#6fbf8a;color:#a7f0cc;background:#17382a}
+.expr.done .n{color:#ffcf6a}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.progress{display:flex;justify-content:center;gap:6px;margin-top:12px;font:11px/1 ui-monospace,Menlo,monospace;color:#8072b8}
+.progress i{font-style:normal;padding:5px 8px;border:1px solid #372f63;border-radius:4px;background:#110e24;min-width:44px}
+.progress i.on{color:#8fe6a8;border-color:#3d7a5a}
+.progress i.now{color:#ffcf6a;border-color:#8a6a2e}
+.say{max-width:410px;margin:14px auto 0;min-height:42px;font-size:12.5px;line-height:1.8;color:#a79cd6}
+.say em{font-style:normal;color:#ffcf6a}
+.mini{display:block;margin:8px auto 0;padding:8px 20px;border:1px solid #372f63;border-radius:3px;background:none;color:#8072b8;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffcf6a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1e1942,#0e0b20);border:1px solid #4a3f8a;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffcf6a}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#fff5e0}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#a79cd6}
+.card p em{font-style:normal;color:#ffcf6a}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,207,106,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf6a}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #4a3f8a;border-radius:3px;background:#1b1640;color:#efeaff;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffcf6a;border-color:#ffcf6a;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.132 / PRECEDENCE-STEPS</span>
+
+<main class="wrap">
+  <h1>先算哪一步</h1>
+  <p class="sub">算式要一步一步算。<em>每次点一个运算符，表示这一步先算</em>：先乘除，后加减，同级从左到右。点错顺序扣一次机会。共 5 道算式，错 3 次重来。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 5</b> 题</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>算完 <b id="score">0</b></span>
+  </div>
+  <div class="board">
+    <div class="expr" id="expr"></div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div class="say" id="say">扫一眼：有乘除就先点乘除，没有就点最左边。</div>
+  <button class="mini" id="againTop" type="button">换 一 组 算 式</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 132 · 异常已确认</div>
+    <h2 id="h2">五道算式，每一步都算在了该算的地方。</h2>
+    <p id="msg">最后一道只剩一个数时，算式没有消失，而是原地缩成了一张小纸条，上面写着：<em>「顺序不是规矩，是约定。换个顺序，数还是那些数。」</em></p>
+    <p>你把纸条翻过来，背面印着另一道算式，写着同样答案——但你按「先乘除」去算，怎么也算不出来。</p>
+    <span class="frag" id="frag">FRAG-132 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再算一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var OPS = ['+', '-', '×', '÷'];
+  var TOTAL = 5, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, nums = [], ops = [], steps = [], lock = false, over = false, t1 = null, freshIdx = -1;
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function evalAll(ns, os) {
+    var n = ns.slice(), o = os.slice(), i;
+    for (i = 0; i < o.length;) {
+      if (o[i] === '×' || o[i] === '÷') {
+        var a = n[i], b = n[i + 1];
+        if (o[i] === '÷') { if (b === 0 || a % b !== 0) return null; n.splice(i, 2, a / b); }
+        else n.splice(i, 2, a * b);
+        o.splice(i, 1);
+      } else i++;
+    }
+    var r = n[0];
+    for (i = 0; i < o.length; i++) {
+      r = o[i] === '+' ? r + n[i + 1] : r - n[i + 1];
+      if (r < 0) return null;
+    }
+    return r;
+  }
+  function makeExpr() {
+    for (var tries = 0; tries < 120; tries++) {
+      var ns = [], os = [], i;
+      for (i = 0; i < 4; i++) ns.push(rnd(2, 9));
+      for (i = 0; i < 3; i++) os.push(OPS[rnd(0, 3)]);
+      if (os.indexOf('×') < 0 && os.indexOf('÷') < 0) continue;
+      var v = evalAll(ns, os);
+      if (v === null || v < 0 || v > 200) continue;
+      return { ns: ns, os: os, v: v };
+    }
+    return { ns: [2, 6, 3, 4], os: ['+', '×', '-'], v: 20 };
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function stepResult(n1, op, n2) {
+    if (op === '+') return n1 + n2;
+    if (op === '-') return n1 - n2;
+    if (op === '×') return n1 * n2;
+    return n1 / n2;
+  }
+  function render() {
+    var ex = $('expr'), i;
+    ex.innerHTML = ''; ex.className = 'expr' + (ops.length === 0 ? ' done' : '');
+    for (i = 0; i < nums.length; i++) {
+      var n = document.createElement('span');
+      n.className = 'n' + (i === freshIdx ? ' fresh' : '');
+      n.textContent = String(nums[i]);
+      ex.appendChild(n);
+      if (i < ops.length) {
+        (function (idx) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'op'; b.textContent = ops[idx];
+          b.addEventListener('click', function () { tapOp(idx, b); });
+          ex.appendChild(b);
+        })(i);
+      }
+    }
+  }
+  function drawProgress() {
+    var p = $('progress'); p.innerHTML = '';
+    for (var i = 0; i < steps.length; i++) {
+      var s = document.createElement('i');
+      s.className = 'on';
+      s.textContent = steps[i];
+      p.appendChild(s);
+    }
+  }
+  function nextExpr() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var g = makeExpr();
+    nums = g.ns.slice(); ops = g.os.slice();
+    steps = []; freshIdx = -1; lock = false;
+    render(); drawProgress(); drawHud();
+    $('say').innerHTML = '点出<em>第一步</em>该算的运算符。先乘除，后加减。';
+  }
+  function tapOp(idx, btn) {
+    if (lock || over) return;
+    var hasMulDiv = false, firstMD = -1, i;
+    for (i = 0; i < ops.length; i++) {
+      if (ops[i] === '×' || ops[i] === '÷') { hasMulDiv = true; firstMD = i; break; }
+    }
+    var correct = hasMulDiv ? firstMD : 0;
+    if (idx !== correct) {
+      hearts--;
+      btn.classList.add('no');
+      beep(150, 0.13, 'square', 0.035);
+      var why = hasMulDiv ? '式子里还有乘除没算，乘除永远排在加减前面。' : '没有乘除了，同级运算要从左往右。';
+      $('say').innerHTML = '这一步不该先算。' + why;
+      drawHud();
+      (function (b) { setTimeout(function () { b.classList.remove('no'); }, 330); })(btn);
+      if (hearts <= 0) lose();
+      return;
+    }
+    var a = nums[idx], b2 = nums[idx + 1], op = ops[idx];
+    if (op === '÷' && b2 === 0) return;
+    var v = stepResult(a, op, b2);
+    steps.push(a + ' ' + op + ' ' + b2 + ' = ' + v);
+    nums.splice(idx, 2, v);
+    ops.splice(idx, 1);
+    freshIdx = idx;
+    beep(420 + steps.length * 60, 0.05, 'triangle', 0.03);
+    render(); drawProgress();
+    if (ops.length === 0) {
+      lock = true; score++;
+      beep(660, 0.08, 'triangle', 0.035); beep(860, 0.1, 'triangle', 0.03);
+      $('say').innerHTML = '算完了，结果是 <em>' + v + '</em>。' + (round >= TOTAL ? '最后一道也收尾了。' : '下一道。');
+      drawHud();
+      t1 = setTimeout(function () { round++; nextExpr(); }, 760);
+    } else {
+      $('say').innerHTML = '对，先算 <em>' + a + ' ' + op + ' ' + b2 + ' = ' + v + '</em>。接下来该点哪一个？';
+    }
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-132') < 0) { arr.push('FRAG-132'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 132 · 顺序乱了';
+    $('h2').textContent = '连错三次运算顺序，老师把粉笔折了。';
+    $('msg').textContent = '黑板上还留着这道式子：' + nums.join(' ? ') + '。先把乘除解决掉，剩下的加减从左往右，一定算得通。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextExpr();
+})();
+</script>
+</body>
+</html>

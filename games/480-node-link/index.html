@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>节点连线 · 档案 480</title>
+<meta name="ga:title" content="节点连线">
+<meta name="ga:tagline" content="九个点要串成一条不分叉的链，而且总长不能超过它给的数">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0b0f1c;color:#dbe6ff;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7b8cc0;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#3f4d80;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em;background:linear-gradient(90deg,#7fd0ff,#b69bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:13px;color:#9aa9d6;margin:0 auto 10px;max-width:420px;line-height:1.75}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#7fd0ff;margin:0 0 8px}
+.hud b{color:#ffd166}
+canvas{width:100%;max-width:350px;display:block;margin:0 auto;background:#101733;border:1px solid #263466;border-radius:16px;touch-action:manipulation}
+.msg{min-height:22px;margin-top:10px;font-size:12px;color:#91a0cc}
+.overlay{position:fixed;inset:0;background:rgba(4,6,14,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#121a38;border:1px solid #263466;border-radius:16px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fd0ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a7b3dc}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #66582a;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:12px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#22305e;color:#dbe6ff}
+.acts button{background:#7fd0ff;color:#0b0f1c;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.480 / node-link</span>
+<h1>节点连线</h1>
+<p class="sub">点一个点，再点另一个点，就在它们之间拉一条线；重复点同一条线可以取消。每个点最多连两条线，不许分叉、不许成环。把九个点串成一条链，总长不超过目标值就赢。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="340"></canvas>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 480 · 异常已确认</div>
+    <h2>链子接好，长度总是差一点</h2>
+    <p>你把点挪了挪，画面里没人看出来。目标数字跟着变了，不多不少，正好比你短一截。</p>
+    <span class="frag">FRAG-480 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-480',W=340;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var pts=[],edges=[],sel=-1,budget=0,ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function d2(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.sqrt(dx*dx+dy*dy)}
+  function lenOf(order){var s=0;for(var i=1;i<order.length;i++)s+=d2(pts[order[i-1]],pts[order[i]]);return s}
+  function nnOrder(start){
+    var used={},order=[start],cur=start;used[start]=1;
+    for(var k=1;k<pts.length;k++){
+      var best=-1,bd=1e9;
+      for(var i=0;i<pts.length;i++){if(used[i])continue;var dd=d2(pts[cur],pts[i]);if(dd<bd){bd=dd;best=i;}}
+      used[best]=1;order.push(best);cur=best;
+    }
+    return order;
+  }
+  function twoOpt(order){
+    var o=order.slice(),improved=true,guard=0;
+    while(improved&&guard++<200){
+      improved=false;
+      for(var i=0;i<o.length-1;i++)for(var j=i+1;j<o.length;j++){
+        if(j===i+1)continue;
+        var a=o[i],b=o[j],pr=o[i+1],nx=(j+1<o.length)?o[j+1]:-1;
+        var before=d2(pts[a],pts[pr])+(nx>=0?d2(pts[b],pts[nx]):0);
+        var after=d2(pts[a],pts[b])+(nx>=0?d2(pts[pr],pts[nx]):0);
+        if(after<before-0.01){
+          var seg=o.slice(i+1,j+1).reverse();
+          o=o.slice(0,i+1).concat(seg).concat(o.slice(j+1));
+          improved=true;
+        }
+      }
+    }
+    return o;
+  }
+  function place(){
+    pts=[];
+    var guard=0;
+    while(pts.length<9&&guard++<4000){
+      var x=30+rnd(W-60),y=30+rnd(W-60),ok=true;
+      for(var i=0;i<pts.length;i++)if(d2(pts[i],[x,y])<66)ok=false;
+      if(ok)pts.push([x,y]);
+    }
+    var best=1e9;
+    for(var s=0;s<pts.length;s++){var L=lenOf(twoOpt(nnOrder(s)));if(L<best)best=L;}
+    budget=Math.ceil(best*1.07);
+    edges=[];sel=-1;ended=false;
+  }
+  function deg(i){var n=0;for(var k=0;k<edges.length;k++)if(edges[k][0]===i||edges[k][1]===i)n++;return n}
+  function total(){var s=0;for(var k=0;k<edges.length;k++)s+=d2(pts[edges[k][0]],pts[edges[k][1]]);return s}
+  function connected(){
+    if(!pts.length)return false;
+    var seen={},st=[0];seen[0]=1;
+    while(st.length){
+      var u=st.pop();
+      for(var k=0;k<edges.length;k++){
+        var a=edges[k][0],b=edges[k][1];
+        if(a===u&&!seen[b]){seen[b]=1;st.push(b);}
+        if(b===u&&!seen[a]){seen[a]=1;st.push(a);}
+      }
+    }
+    var cnt=0;for(var i=0;i<pts.length;i++)if(seen[i])cnt++;
+    return cnt===pts.length;
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,W);
+    ctx.lineWidth=2;ctx.strokeStyle='#5fa8ff';
+    for(var k=0;k<edges.length;k++){
+      var e=edges[k];
+      ctx.beginPath();ctx.moveTo(pts[e[0]][0],pts[e[0]][1]);ctx.lineTo(pts[e[1]][0],pts[e[1]][1]);ctx.stroke();
+    }
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];
+      ctx.beginPath();ctx.arc(p[0],p[1],12,0,Math.PI*2);
+      ctx.fillStyle=i===sel?'#ffd166':(deg(i)>=2?'#6f7fb8':'#9fc4ff');
+      ctx.fill();
+      ctx.fillStyle='#0b0f1c';ctx.font='bold 12px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(String(i+1),p[0],p[1]+1);
+    }
+    document.getElementById('hud').innerHTML='已连 '+edges.length+' / 8 条　当前总长 <b>'+Math.round(total())+'</b>　目标 ≤ <b>'+budget+'</b>';
+  }
+  function judge(){
+    if(edges.length!==8)return;
+    if(!connected()){say('八条线有了，可它们没连成同一条链。');return;}
+    var L=total();
+    if(L<=budget){ended=true;say('正好压进目标。');finish();}
+    else say('连成链了，但总长 '+Math.round(L)+'，超出目标 '+Math.round(L-budget)+'。拆几条换连线顺序。');
+  }
+  function clickPoint(x,y){
+    if(ended)return;
+    var hit=-1,bd=18;
+    for(var i=0;i<pts.length;i++){var dd=d2(pts[i],[x,y]);if(dd<bd){bd=dd;hit=i;}}
+    if(hit<0){sel=-1;draw();return;}
+    if(sel<0){sel=hit;draw();say('已选中 '+(hit+1)+' 号点，再点一个点连线。');return;}
+    if(sel===hit){sel=-1;draw();say('取消选择。');return;}
+    var a=Math.min(sel,hit),b=Math.max(sel,hit),idx=-1;
+    for(var k=0;k<edges.length;k++)if(edges[k][0]===a&&edges[k][1]===b)idx=k;
+    if(idx>=0){edges.splice(idx,1);say('拆掉了 '+(a+1)+' 和 '+(b+1)+' 之间的线。');}
+    else{
+      if(deg(a)>=2||deg(b)>=2){say('每个点最多连两条线，这里已经满了。');sel=-1;draw();return;}
+      edges.push([a,b]);say('连上 '+(a+1)+' — '+(b+1)+'。');
+    }
+    sel=-1;draw();judge();
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  cv.addEventListener('click',function(e){
+    var r=cv.getBoundingClientRect();
+    clickPoint((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height);
+  });
+  place();draw();
+  say('先连一条看着顺眼的链，再拆掉交叉的线。');
+})();
+</script>
+</body>
+</html>

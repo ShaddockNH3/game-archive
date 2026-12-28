@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平分这个圆 · 档案 261</title>
+<meta name="ga:title" content="平分这个圆">
+<meta name="ga:tagline" content="圆没有角，你下刀的地方就成了它唯一记得的边。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Songti SC","STSong",Georgia,"PingFang SC",serif;
+  background:#10312e;color:#f1ecdc;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 30%,#1a4a44 0,transparent 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e8e0c8;text-decoration:none;font-size:12px;
+  background:#1a4a44;border:1px solid #2f6d64;border-radius:20px;padding:5px 11px;font-family:"PingFang SC",sans-serif}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8ebdb3;
+  border:1px solid #2b5f57;border-radius:20px;padding:5px 8px;background:#153f3a;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto;text-align:center}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.12em;color:#f7f1df;font-weight:600}
+h1 em{font-style:normal;color:#f2c14e}
+.rule{font-size:13px;line-height:1.85;color:#b8d4cd;margin:0 0 10px;text-align:left;font-family:"PingFang SC",sans-serif}
+.task{font-size:15px;color:#f7f1df;margin:2px 0 8px;letter-spacing:.04em}
+.task b{color:#f2c14e;font-family:ui-monospace,Menlo,monospace}
+.stage{background:#0c2624;border:1px solid #2b5f57;border-radius:50%;width:min(100%,330px);padding:4px;margin:0 auto;box-shadow:inset 0 0 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:322px;height:auto;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#1a4a44;border:1px solid #2f6d64;color:#b8d4cd;font-family:"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.hud b{color:#f2c14e}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#f2c14e;font-family:"PingFang SC",sans-serif}
+.msg.ok{color:#8fe0b0}
+.msg.err{color:#ff9d88}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font-family:"PingFang SC",sans-serif;font-size:12.5px;padding:8px 16px;border-radius:16px;border:1px solid #2f6d64;background:#1a4a44;color:#d8e8e4;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f6f1e2;color:#17332f;border-radius:16px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #f2c14e;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-size:10px;letter-spacing:.18em;color:#7c968f;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.45;letter-spacing:.03em}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#4a6660;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#17332f;color:#f6f1e2;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font-family:"PingFang SC",sans-serif;font-size:13px;padding:10px 12px;border-radius:16px;text-decoration:none;cursor:pointer}
+.acts a{background:#17332f;color:#f6f1e2;border:1px solid #17332f}
+.acts button{background:transparent;color:#17332f;border:1px solid #b7c8c2}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.261 / CIRCLE-EQUAL-SECTORS</div>
+<main>
+  <h1>平分这个<em>圆</em></h1>
+  <p class="rule">圆的正上方已经有一条半径。请沿着圆周点出其余的刀口，把这个圆平分成若干份，每一份的圆心角都要一样大。点在圆周附近自动吸附到最近的 5°；偏了超过 9° 就切歪，机会少一次。三只圆都切好为止。</p>
+  <div class="task" id="task">把这个圆平分成 <b>6</b> 份，每份 <b>60°</b>。</div>
+  <div class="stage"><canvas id="cv" width="330" height="330"></canvas></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 只</span>
+    <span>已切 <b id="hCut">0</b> / 5 刀</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">沿圆周点一下，就是一刀。</div>
+  <div class="row"><button id="reset" type="button">换一只圆</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 261 · 异常已确认</div>
+    <h2>三只圆都平分了，圆周上却量出第 361 度</h2>
+    <p>每一份的圆心角都是整整 60°，三只圆加起来分毫不差。可当你把所有刀口连回圆心，最后那一条半径比第一条多了 1°——它不在这只圆里，它属于下一只还没画出来的圆。</p>
+    <span class="frag">FRAG-261 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var FRAGMENT = 'FRAG-261';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 330, CX = 165, CY = 165, R = 128;
+  var ROUNDS = 3, MAXLIFE = 3, TOL = 9;
+  var NUMS = [6, 8, 4];
+  var round = 0, lives = MAXLIFE, N = 6, cuts = [], ended = false, locked = false, miss = null;
+  var msgEl = document.getElementById('msg');
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function angDist(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function start() {
+    round = 0; lives = MAXLIFE; ended = false;
+    NUMS = shuffle(NUMS.slice());
+    load();
+  }
+
+  function load() {
+    N = NUMS[round];
+    cuts = []; locked = false; miss = null;
+    document.getElementById('task').innerHTML = '把这个圆平分成 <b>' + N + '</b> 份，每份 <b>' + (360 / N) + '°</b>。';
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('沿圆周点一下，就是一刀。', '');
+    draw();
+  }
+
+  function pt(deg, r) {
+    var a = deg * Math.PI / 180;
+    return { x: CX + Math.sin(a) * r, y: CY - Math.cos(a) * r };
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    g.fillStyle = '#0c2624'; g.beginPath(); g.arc(CX, CY, 160, 0, Math.PI * 2); g.fill();
+
+    // 扇区
+    var all = [0].concat(cuts.slice().sort(function (a, b) { return a - b; }));
+    for (var i = 0; i < all.length; i++) {
+      var a0 = all[i], a1 = i + 1 < all.length ? all[i + 1] : 360;
+      g.beginPath();
+      g.moveTo(CX, CY);
+      g.arc(CX, CY, R, -a0 * Math.PI / 180 - Math.PI / 2, -a1 * Math.PI / 180 - Math.PI / 2, true);
+      g.closePath();
+      g.fillStyle = i % 2 === 0 ? 'rgba(242,193,78,.14)' : 'rgba(143,224,176,.10)';
+      g.fill();
+    }
+    // 圆周
+    g.strokeStyle = '#f6f1e2'; g.lineWidth = 3;
+    g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.stroke();
+    // 每 15° 的小刻度
+    g.strokeStyle = 'rgba(246,241,226,.35)'; g.lineWidth = 1;
+    for (var t = 0; t < 360; t += 15) {
+      var p1 = pt(t, R - 6), p2 = pt(t, R);
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke();
+    }
+    // 固定起点半径
+    var top = pt(0, R);
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(CX, CY); g.lineTo(top.x, top.y); g.stroke();
+    g.fillStyle = '#f2c14e';
+    g.beginPath(); g.arc(top.x, top.y, 6, 0, Math.PI * 2); g.fill();
+    // 已切刀口
+    cuts.forEach(function (a) {
+      var p = pt(a, R);
+      g.strokeStyle = '#8fe0b0'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(CX, CY); g.lineTo(p.x, p.y); g.stroke();
+      g.fillStyle = '#8fe0b0';
+      g.beginPath(); g.arc(p.x, p.y, 6, 0, Math.PI * 2); g.fill();
+    });
+    // 圆心
+    g.fillStyle = '#f6f1e2';
+    g.beginPath(); g.arc(CX, CY, 5, 0, Math.PI * 2); g.fill();
+    // 偏差提示
+    if (miss) {
+      var mp = pt(miss.a, R);
+      g.strokeStyle = '#ff7a62'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(mp.x - 10, mp.y - 10); g.lineTo(mp.x + 10, mp.y + 10);
+      g.moveTo(mp.x + 10, mp.y - 10); g.lineTo(mp.x - 10, mp.y + 10); g.stroke();
+    }
+    document.getElementById('hCut').textContent = cuts.length + ' / ' + (N - 1);
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (ended || locked) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var y = (ev.clientY - rect.top) * (W / rect.height);
+    var dx = x - CX, dy = y - CY;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < R - 28 || d > R + 28) { say('点在圆周附近才算一刀。', ''); return; }
+    var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    var snapped = Math.round(deg / 5) * 5 % 360;
+    // 离哪一刀最近？
+    var best = null, bestD = 999;
+    for (var k = 1; k < N; k++) {
+      var need = k * 360 / N;
+      var dd = angDist(snapped, need);
+      if (dd < bestD) { bestD = dd; best = need; }
+    }
+    if (best !== null && bestD <= TOL && cuts.indexOf(best) >= 0) { say('这一刀已经切过了，换个地方。', ''); return; }
+    if (best !== null && bestD <= TOL && cuts.indexOf(best) < 0) {
+      cuts.push(best);
+      miss = null;
+      draw();
+      if (cuts.length >= N - 1) {
+        locked = true;
+        say('每一份都是 ' + (360 / N) + '°，切得干干净净。', 'ok');
+        setTimeout(function () {
+          if (ended) return;
+          round++;
+          if (round >= ROUNDS) {
+            ended = true;
+            say('三只圆全部分完，一块也没多出来。', 'ok');
+            finish();
+          } else {
+            load();
+          }
+        }, 900);
+      } else {
+        say('这一刀准：圆心角 ' + (360 / N) + '°。还差 ' + (N - 1 - cuts.length) + ' 刀。', 'ok');
+      }
+      return;
+    }
+    lives--;
+    miss = { a: snapped };
+    draw();
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('这一刀偏了 ' + Math.round(bestD) + '°（应该切在 ' + (best) + '°）。三次都切歪，圆被你切成了碎块。点「换一只圆」。', 'err');
+      return;
+    }
+    say('这一刀偏了 ' + Math.round(bestD) + '°。每刀应该落在 ' + (360 / N) + '° 的整数倍上。还剩 ' + lives + ' 次机会。', 'err');
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAGMENT) < 0) { arr.push(FRAGMENT); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

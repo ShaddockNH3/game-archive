@@ -1,6 +1,6 @@
 # game-archive
 
-收录 108 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。一百零八条好汉，少一个都不算齐。
+收录 1000 份「不太对劲」离线小游戏的单文件档案库，基于原生 HTML/CSS/JS 构建，面向喜欢双击即玩与微游戏拆解的读者。从 001 数到 1001，只缺一个 019（地下室那位），正好一千份。
 
 **[在线体验](https://game-archive-42247.app.workbuddy.host/?sharecode=2QD7VDQ5QZ)**
 
@@ -8,35 +8,46 @@
 
 ```text
 game-archive/
-├── index.html          # 大厅入口（按 archive.json 渲染卡片与暗门）
-├── archive.json        # 唯一事实来源（目录、分类、异常编号）
+├── index.html          # 大厅入口（卡片、搜索/类别筛选、随便一份、暗门）
+├── archive.json        # 唯一事实来源（1000 条目录、分类、异常编号）
 ├── archive.js          # 由 build-archive.js 生成（file:// 下注入数据）
-├── games/001..109-*/   # 108 份单文件游戏（零外链，各含 index.html；019 留给隐藏档案）
+├── games/001..1001-*/  # 1000 份单文件游戏（零外链，各含 index.html；019 留给隐藏档案）
 ├── basement/           # 隐藏页面（不列入 archive.json，Web Audio 合成音效）
 └── tools/
     ├── build-archive.js
     ├── check.js
-    └── e2e/            # CDP 无头 Chrome 端到端测试（111 个用例）
+    ├── check-new.js    # 新增档案（110–1001）专用体检 + 无头 Chrome 冒烟
+    └── e2e/            # CDP 无头 Chrome 端到端测试（116 个用例）
 ```
 
 ## 快速开始
 
-双击根 `index.html` 打开大厅，点任意卡片游玩；每份档案通关会写入 `FRAG-NN`。
+双击根 `index.html` 打开大厅：可按标题 / 编号 / slug 搜索、按类别筛选，或点「随便一份」随机开一局；每份档案通关会写入 `FRAG-NN`。
 集齐主线 18 个编号（001–018）后大厅底部出现暗门通往 `basement/index.html`（019 号柜可选「把我归档 / 再等等」，`♪ 音效` 可关）；
-020–109 是追加档案（共 90 份），也计入编号统计，但不影响暗门。共 108 份，编号到 109（中间空着的 019 是地下室那位）。
+020–1001 是追加档案（共 982 份），也计入编号统计，但不影响暗门。共 1000 份，编号到 1001（中间空着的 019 是地下室那位）。
 
 修改 `archive.json` 或跑校验脚本需安装 Node.js：
 
 ```bash
-node tools/build-archive.js   # 修改 archive.json 后重新生成 archive.js
-node tools/check.js           # 静态体检
-node tools/e2e/run.js all     # 运行全部端到端测试
+node tools/build-archive.js          # 修改 archive.json 后重新生成 archive.js
+node tools/check.js                  # 全库静态体检
+node tools/check-new.js 110 1001     # 新增档案专项体检（加 --smoke 跑无头 Chrome 冒烟）
+node tools/e2e/run.js all            # 运行全部端到端测试
 ```
 
 ## 用法与档案清单
 
-新增档案：把单文件放入 `games/<三位编号>-<kebab-slug>/index.html`，在 `archive.json` 追加条目，
-再执行 `node tools/build-archive.js`。编号不复用（019 已留给隐藏档案，追加档案从 020 起）；隐藏页独立放根目录（不入清单），`shared/` 按需建。
+新增档案：把单文件放入 `games/<编号>-<kebab-slug>/index.html`（110–999 用三位编号，1000/1001 用四位），
+在 `archive.json` 追加条目，再执行 `node tools/build-archive.js`。编号不复用（019 已留给隐藏档案，追加档案从 020 起）。
+
+新增档案的硬性约定（`tools/check-new.js` 会逐条校验）：
+
+- 单文件、零外链、`file://` 可玩；包含 <meta name="viewport"> 与三个档案 meta：`ga:title`、`ga:tagline`、`ga:category`（`ad` / `puzzle` / `mystery` / `meta` / `classic`）。
+- 左上返回 `../../index.html`，右上编号牌 `No.NNN / SLUG`。
+- 结局层 `#overlay`（显示时加 `.on`）内有 `.frag` 徽标；通关函数写 `FRAG-NNN` 进 `localStorage.gameArchiveFrag`，并暴露 `window.__GA_FINISH`（自动化测试在初始状态直接调用它也必须能弹出结局层并入库）。
+- 390px 手机宽与 1100px 桌面宽都不横向溢出；页面初始加载与结局阶段无控制台报错。
+
+### 原 108 份（001–109，含隐藏编号 019 与旧终章 109）
 
 | No. | 目录 | 名称 | 类别 | 异常编号 |
 | --- | --- | --- | --- | --- |
@@ -149,8 +160,30 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 | 108 | `games/108-cake-wish/` | 许愿蜡烛 | `meta` | `FRAG-108` |
 | 109 | `games/109-ending-credits/` | 制作人员名单 | `meta` | `FRAG-109` |
 
-类别：`ad` 广告复刻、`puzzle` 解谜、`mystery` 怪谈、`meta` 元游戏、`classic` 经典换皮。
-当前 108 份状态均为 `done`。001–018 为主线（对应地下室 18 个柜子），020–109 为追加档案（90 份）。
+### 扩充 892 份（110–1001，15 个主题批次）
+
+完整 1000 条清单（目录 / 标题 / 标语 / 分类 / FRAG）以 `archive.json` 为准，大厅直接从 `archive.js` 渲染；下表只列批次主题，不把 README 写成电话簿。
+
+| 批次 | 编号 | 主题 | 份数 | 代表档案 |
+| --- | --- | --- | --- | --- |
+| 01 | 110–169 | 数字与算术 | 60 | 《罗马数字黑市》 《乘法表质检员》 《校验位》 《收银台找零》 |
+| 02 | 170–229 | 文字与语言 | 60 | 《偏旁拼装台》 《摩斯灯》 《形近字找异》 《古今异义》 |
+| 03 | 230–289 | 几何与空间 | 60 | 《补墙的碎块》 《影子的长度》 《平移拼合》 《最大的正三角形》 |
+| 04 | 290–349 | 物理与机关 | 60 | 《投石机校准员》 《免费打气铺》 《斜面摩擦》 《蹦极选绳》 |
+| 05 | 350–409 | 反应与手速 | 60 | 《刻度失准》 《左右脚》 《两只手一起》 《唯一不闪的》 |
+| 06 | 410–469 | 记忆与观察 | 60 | 《灯下蛾群》 《方阵里缺的数》 《被遮住的号码》 《冲线顺序》 |
+| 07 | 470–529 | 迷宫与路径 | 60 | 《移动墙迷宫》 《蜂巢迷宫》 《堵路大师》 《路灯规划》 |
+| 08 | 530–588 | 棋牌与策略 | 59 | 《五行连珠》 《黑桃小丑》 《骰子分栏》 《环形赛马》 |
+| 09 | 589–647 | 模拟经营 | 59 | 《四畦轮作》 《天气表》 《书报摊找零》 《二手车估价》 |
+| 10 | 648–706 | 平台动作 | 59 | 《单键跳跃》 《潜艇》 《冰面滑行》 《冲浪》 |
+| 11 | 707–765 | 消除与合成 | 59 | 《同色撞球》 《冰序敲击》 《裂变清空》 《翻倍引爆》 |
+| 12 | 766–824 | 怪谈叙事 | 59 | 《还书车上的第七本》 《请按住零不要松开》 《房卡是二零四》 《数清楚它敲了几下》 |
+| 13 | 825–883 | 软件界面梗 | 59 | 《满格》 《这条不能发》 《强度刚好》 《⌘ 还是 Ctrl》 |
+| 14 | 884–942 | 桌面玩具 | 59 | 《多米诺：最后一块别倒》 《万花筒：把碎片转合拢》 《火柴算式：只许挪一根》 《弹珠：把四颗都请出圈》 |
+| 15 | 943–1001 | 音乐与声音 + 终章 | 59 | 《哪边高》 《走调急救》 《音阶爬梯》 《剪接师》 |
+
+类别统计：`ad` 81 份、`puzzle` 338 份、`mystery` 136 份、`meta` 120 份、`classic` 325 份，合计 1000 份。
+当前 1000 份状态均为 `done`。001–018 为主线（对应地下室 18 个柜子）；020–109 为第一批追加（90 份）；110–1001 为扩充批次（892 份），其中 1001 号《第一千份档案》是新的收尾。
 
 ## 配置
 
@@ -159,20 +192,23 @@ node tools/e2e/run.js all     # 运行全部端到端测试
 | `CHROME_PATH` / `GA_CHROME` | 环境变量 | 自动探测本机浏览器 | Chrome/Chromium/Edge 路径 |
 | `GA_E2E_SHOTS` | 环境变量 | `<os.tmpdir()>/game-archive-e2e` | E2E 截图输出目录 |
 | `GA_CDP_PORT` | 环境变量 | `9333`（单测直跑未设时自启） | 复用外部调试端口（`run.js` 会忽略） |
-| `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`、`FRAG-20`–`FRAG-109`） |
+| `gameArchiveFrag` | `localStorage` | `[]` | 已收集异常编号数组（`FRAG-01`–`FRAG-18`、`FRAG-20`–`FRAG-1001`；019 不在目录里） |
 | `gameArchiveBasement` | `localStorage` | `[]` | 地下室已开柜子编号数组（最多 18 项） |
 | `gameArchiveSelf` | `localStorage` | 未设置 | `'1'` 表示已完成 019 号归档（计数 +1） |
 
 ## 测试命令
 
 ```bash
-node tools/check.js              # 校验 archive.js 同步、内联脚本、CSS 配平、外链与乱码
-node tools/e2e/run.js            # 全量 E2E（同 all）：108 份档案 + hall + basement + mobile（390px）
-node tools/e2e/run.js 005 017    # 仅运行指定编号或标题关键字
-node tools/e2e/run.js hall basement mobile
+node tools/check.js                    # 全库：archive.js 同步、内联脚本、CSS 配平、外链与乱码
+node tools/check-new.js 110 1001 --smoke   # 新增 892 份：结构约定 + 相似度 + 无头 Chrome 冒烟（约 4 分钟）
+node tools/e2e/run.js all              # 全量 E2E（116 个用例）
+node tools/e2e/run.js 005 017 new1     # 仅运行指定编号 / 分片
+node tools/e2e/run.js hall hallfilter basement mobile
 ```
 
-每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`，自动走到结局并断言 `FRAG-NN` 写入；部分关卡含自动化策略
+E2E 用例 = 原 108 份逐份单测 + `hall` + `hallfilter`（搜索 / 筛选 / 随机一份）+ `basement` + `mobile`（390px：原有档案全量 + 新增档案每 25 份抽 1 份）
++ `new1`–`new4`（110–1001 共 892 份分 4 片批量冒烟：单页复用的无头 Chrome 逐份加载，检查无报错、390 宽无溢出、`__GA_FINISH`、结局层显示与 `FRAG-NN` 入库）。
+每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；原有 108 份单测自动走到结局并断言 `FRAG-NN` 写入，部分关卡含自动化策略
 （BFS/DFS 找解、像素读门、对弈、按 `data-seq` 复现记忆序列、压缩 `setTimeout` 跑界面动画等；
 022 找不同点热区、023 打满 12 只、024 抓 9 次、025 连平三局、061 真实物理定时点击、054 开自动托管清屏）。
 
@@ -181,6 +217,8 @@ node tools/e2e/run.js hall basement mobile
 - `file://` 协议无法 `fetch`，修改 `archive.json` 后须重新生成 `archive.js`。
 - 根 `index.html` 含异步统计外链（`workbuddy-analytics`），`tools/check.js` 已放行。
 - 端到端测试不内置浏览器，找不到 Chrome / Chromium 时需设置 `CHROME_PATH`。
+- 大厅现在一次渲染 1000 张卡片（DOM 稍重，但搜索/筛选为纯前端隐藏切换）；手机端 `mobile` 用例对新增档案只做抽样，新增档案的 390 宽全量校验在 `new1`–`new4` 里。
+- 新增 892 份的 E2E 为批量冒烟（加载 / 钩子结局 / 手机宽 / 无报错），不代表每份都经过真人完整通关试玩；通关手感与难度参数仍可能有主观偏差。
 - 旧副本 `../kulu-xmas-ad/` 是否删除待确认。
 
 ## 致谢

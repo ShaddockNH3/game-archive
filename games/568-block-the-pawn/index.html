@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="步步围堵">
+<meta name="ga:tagline" content="它只想走到最下面那一行，你只有十四面墙；每一面墙，都得砌在它下一步的必经之路上。">
+<meta name="ga:category" content="puzzle">
+<title>步步围堵 · 档案 568</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#191b22;color:#eef0f5;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#ffcf6b;text-decoration:none}
+.badge{color:#6f7484}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#a3a9ba;margin:0 0 10px}
+.lead b{color:#ffe08a}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#232634;border:1px solid #373c52;padding:5px 10px;border-radius:6px;color:#ffe08a}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffe08a;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#20232f;padding:7px;border-radius:10px;border:1px solid #373c52}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #323750;background:#2a2e3e;color:#8f95a8;padding:0;font-size:clamp(14px,5vw,22px);display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.cell.wall{background:#4b3a2a;border-color:#6b5238;color:#c9a06b;cursor:default}
+.cell.pawn{background:#5a2434;border-color:#b04862;cursor:default;font-size:clamp(16px,5.4vw,24px);font-weight:700;color:#ffd7e0}
+.cell.goal{background:#1f3a2e;border-color:#2f5a46;cursor:pointer;color:#4f8f72;font-size:12px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#222533;border:1px solid #373c52;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#ffcf6b}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a3a9ba;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffe08a;border:1px dashed #373c52;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #373c52;background:#282c3d;color:#eef0f5;text-decoration:none;cursor:pointer}
+.acts button{background:#c98a2b;border-color:#e8ad50;color:#1a1206;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.568 / BLOCK-THE-PAWN</span></div>
+  <h1>步步围堵</h1>
+  <p class="lead">6×6 棋盘。一枚红色的卒从最上面出发，每回合往上下左右走一格，一心想走到最下面那行（标着 ▼）。你的回合在任意空格<b>砌一面墙</b>，然后它自动挪一步（它会挑离底行最近的走法）。把它<b>困死</b>（无路可走）即胜；它踩进底行，或你的 <b>14 面墙</b>用完仍未困住它，就算你输。</p>
+  <div class="hud"><span id="hWall">墙 14</span><span id="hStep">第 0 步</span></div>
+  <div id="status">点任意空格砌墙（不能砌在卒脚下）</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 568 · 异常已确认</div>
+    <h2 id="ovTitle">困兽入瓮，围堵归档</h2>
+    <p id="ovText">红色的卒站在墙中间，四面都走不通，离底行只差那么几格。</p>
+    <span class="frag">FRAG-568 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,WALLS=14,D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var walls,pawn,wallsLeft,steps,over,busy;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    walls={};pawn=[0,2];wallsLeft=WALLS;steps=0;over=false;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='点任意空格砌墙（不能砌在卒脚下）';
+    render();
+  }
+  function render(){
+    $('hWall').textContent='墙 '+wallsLeft;
+    $('hStep').textContent='第 '+steps+' 步';
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var el=document.createElement('button');el.type='button';
+      var k=r+','+c,cls='cell';
+      if(walls[k])cls+=' wall';
+      if(pawn[0]===r&&pawn[1]===c)cls+=' pawn';
+      else if(r===N-1)cls+=' goal';
+      el.className=cls;
+      el.textContent=walls[k]?'■':(pawn[0]===r&&pawn[1]===c?'卒':(r===N-1?'▼':''));
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){place(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function passable(r,c){
+    if(r<0||r>=N||c<0||c>=N)return false;
+    if(walls[r+','+c])return false;
+    return true;
+  }
+  function distMap(){
+    // 从底行出发的多源 BFS（只走可通行且非卒所在的格子）
+    var dist=[],q=[],r,c;
+    for(r=0;r<N;r++){dist.push([]);for(c=0;c<N;c++)dist[r].push(999)}
+    for(c=0;c<N;c++){
+      if(passable(N-1,c)){dist[N-1][c]=0;q.push([N-1,c])}
+    }
+    while(q.length){
+      var cur=q.shift(),y=cur[0],x=cur[1];
+      for(var d=0;d<4;d++){
+        var ny=y+D[d][0],nx=x+D[d][1];
+        if(ny<0||ny>=N||nx<0||nx>=N)continue;
+        if(!passable(ny,nx))continue;
+        if(dist[ny][nx]>dist[y][x]+1){dist[ny][nx]=dist[y][x]+1;q.push([ny,nx])}
+      }
+    }
+    return dist;
+  }
+  function pawnMoves(){
+    var out=[];
+    for(var d=0;d<4;d++){
+      var y=pawn[0]+D[d][0],x=pawn[1]+D[d][1];
+      if(!passable(y,x))continue;
+      if(y===pawn[0]&&x===pawn[1])continue;
+      out.push([y,x]);
+    }
+    return out;
+  }
+  function place(r,c){
+    if(over||busy)return;
+    var k=r+','+c;
+    if(walls[k])return;
+    if(pawn[0]===r&&pawn[1]===c)return;
+    walls[k]=true;wallsLeft--;
+    if(!pawnMoves().length){render();return win()}
+    var dist=distMap();
+    var ms=pawnMoves(),best=ms[0],bd=999;
+    for(var i=0;i<ms.length;i++){
+      var dd=dist[ms[i][0]][ms[i][1]];
+      // 优先向下、其次最小距离；同距离时偏好靠下的格子
+      if(dd<bd||(dd===bd&&ms[i][0]>best[0])){bd=dd;best=ms[i]}
+    }
+    pawn=[best[0],best[1]];steps++;
+    render();
+    if(pawn[0]===N-1)return lose('它踩进了最下面那一行。');
+    if(!pawnMoves().length)return win();
+    if(wallsLeft<=0)return lose('十四面墙都用完了，它还在往前走。');
+    $('status').textContent='它往下挪了一格 · 继续砌墙（剩 '+wallsLeft+' 面）';
+  }
+  function win(){
+    over=true;render();
+    $('ovTitle').textContent='困兽入瓮，围堵归档';
+    $('ovText').textContent='红色的卒站在墙中间，四面都走不通，离底行只差那么几格。你用了 '+(WALLS-wallsLeft)+' 面墙。';
+    finish();
+  }
+  function lose(msg){
+    over=true;render();
+    $('ovTitle').textContent='卒闯底行，围堵失败';
+    $('ovText').textContent=msg+'（第 '+steps+' 步，还剩 '+Math.max(0,wallsLeft)+' 面墙）';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-568')===-1)arr.push('FRAG-568');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="无重力交换">
+<meta name="ga:tagline" content="这里没有上下左右，任意两块都能换；换完只要凑够两个同色邻居，就一起飘走。">
+<meta name="ga:category" content="mystery">
+<title>无重力交换 · 档案 747</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#070a1c;color:#e6e9ff;font-family:"Segoe UI","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 25% 15%,rgba(110,90,255,.26),transparent 50%),radial-gradient(circle at 80% 85%,rgba(255,110,170,.2),transparent 50%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8b90c4;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7b80b4;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#b9b4ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a2a6d6}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.chip{background:#151a3a;border:1px solid #2b3164;border-radius:20px;padding:4px 12px;color:#c3c8f0}
+.chip b{color:#b9b4ff}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;padding:12px;background:#10153a;border:1px solid #282e60;border-radius:18px}
+.tile{aspect-ratio:1;border-radius:50%;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.34),inset 0 2px 4px rgba(255,255,255,.3);transition:transform .12s}
+.tile:active{transform:scale(.9)}
+.tile.sel{outline:3px solid #ffffff;outline-offset:3px;transform:scale(.92)}
+.tile.gone{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #282e60}
+.tile.gone:active{transform:none}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#151a3a;border:1px solid #30376e;border-radius:18px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8b90c4}
+.card h2{margin:12px 0 8px;font-size:20px;color:#b9b4ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a2a6d6}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #4a51a0;color:#d6d3ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:12px;border:1px solid #30376e;background:#1e2550;color:#e6e9ff;text-decoration:none;cursor:pointer}
+.acts button{background:#b9b4ff;color:#151a3a;border-color:#b9b4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.747 / ZERO-G-SWAP</div>
+<main>
+<h1>无重力交换</h1>
+<p class="tip">盘上没有引力，任意两块都能互换位置，不限远近。换完之后，凡是上下左右四个邻居里有至少两个和自己同色的色块，会一起飘走。8 次交换内飘走 14 块即通关。</p>
+<div class="hud">
+  <span class="chip">已飘走 <b id="hClear">0</b>/14 块</span>
+  <span class="chip">剩余交换 <b id="hMove">8</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 747 · 异常已确认</div>
+    <h2>飘走的色块没有落回来，它们停在天花板上排成了你</h2>
+    <p>你交换了八次，每一次的方向都记得。舱外并没有天花板，可它们的队形和你刚进来时一样整齐。</p>
+    <span class="frag">FRAG-747 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8f8f','#7fd4ff','#ffd166','#9bf0a6'];
+  var N=5, GOAL=14, MOVES=8;
+  var board, cleared, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='想清楚再换：换完谁凑够两个同色邻居，谁就走。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile gone"></div>';
+      else h+='<div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function neighbours(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function swap(a,b){
+    var t=board[a]; board[a]=board[b]; board[b]=t;
+    moves--; sel=-1;
+    var gone=[];
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) continue;
+      var same=0;
+      neighbours(i).forEach(function(j){ if(board[j]===v) same++; });
+      if(same>=2) gone.push(i);
+    }
+    if(!gone.length){
+      msg.textContent='换完了，但谁也没凑够两个同色邻居，白换一次。';
+    } else {
+      gone.forEach(function(i){ board[i]=-1; });
+      cleared+=gone.length;
+      msg.textContent=''+gone.length+' 块凑够了同色邻居，一起飘走。';
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function tap(i){
+    if(ended||board[i]<0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var a=sel; sel=-1; swap(a,i);
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='八次交换用完，飘走的还不够多';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', got=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-747')===-1){ got.push('FRAG-747'); localStorage.setItem(k,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='飘走的色块没有落回来，它们停在天花板上排成了你';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

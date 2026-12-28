@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="叠堆三消">
+<meta name="ga:tagline" content="三摞方块，一次只能搬最上面那块；搬到另一摞的顶上，凑成三块同色就一起塌掉。">
+<meta name="ga:category" content="puzzle">
+<title>叠堆三消 · 档案 759</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#101720;color:#e6f0fa;font-family:"Segoe UI","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(90,150,220,.2),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8aa6c4;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7a96b4;font-size:11px;letter-spacing:1px}
+main{width:min(100%,380px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#8fc4ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a3bdd6}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}
+.chip{background:#17263a;border:1px solid #2a4160;border-radius:6px;padding:4px 11px;color:#b8d0e8}
+.chip b{color:#8fc4ff}
+.hand{height:52px;display:flex;align-items:center;justify-content:center;background:#0f1c2c;border:1px dashed #2a4160;border-radius:8px;margin-bottom:10px;color:#5f7c98;font-size:12px}
+.hand.has{color:#cfe3f7}
+.hand .blk{width:46px;height:40px;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),0 0 12px -2px currentColor}
+.stacks{display:flex;gap:10px;justify-content:center;padding:12px 8px 8px;background:#16263a;border:1px solid #283f5c;border-radius:14px}
+.stack{flex:1 1 0;display:flex;flex-direction:column-reverse;gap:4px;min-height:270px;justify-content:flex-start;padding:6px;background:#101d2e;border-radius:10px;border:1px solid #223750;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stack:active{background:#152a41}
+.stack .slot{display:none}
+.blk{height:40px;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.28)}
+.blk.top{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#17263a;border:1px solid #2f4a6c;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8aa6c4}
+.card h2{margin:12px 0 8px;font-size:20px;color:#8fc4ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a3bdd6}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #3f6090;color:#cfe6ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #2f4a6c;background:#1f3550;color:#e6f0fa;text-decoration:none;cursor:pointer}
+.acts button{background:#8fc4ff;color:#0f2338;border-color:#8fc4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.759 / STACK-TRIPLE</div>
+<main>
+<h1>叠堆三消</h1>
+<p class="tip">三摞方块，每摞 5 块。点一摞，把它最上面那块拿在手里；再点另一摞，把这块放到它的顶上（每放一次算一步）。某一摞最上面的三块如果同色，它们就一起塌掉。12 步内塌掉 9 块即通关。</p>
+<div class="hud">
+  <span class="chip">已塌 <b id="hClear">0</b>/9 块</span>
+  <span class="chip">剩余步数 <b id="hMove">12</b> 步</span>
+</div>
+<div class="hand" id="hand">手上空着</div>
+<div class="stacks" id="stacks"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 759 · 异常已确认</div>
+    <h2>三摞都塌空了，桌上还多出一块没颜色的</h2>
+    <p>你搬过的每一块都记得。它没有颜色，拿起来是温的，放下去会自己回到最底下那一层。</p>
+    <span class="frag">FRAG-759 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8a7a','#7fc8ff','#ffd166'];
+  var COLS=3, PER=5, GOAL=9, MOVES=12;
+  var stacks, hand, cleared, moves, ended;
+  var stacksEl=document.getElementById('stacks');
+  var handEl=document.getElementById('hand');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    var pool=[];
+    for(var a=0;a<6;a++) pool.push(0);
+    for(var b=0;b<6;b++) pool.push(1);
+    for(var c=0;c<3;c++) pool.push(2);
+    for(var i=pool.length-1;i>0;i--){ var j=irand(i+1); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+    stacks=[[],[],[]];
+    for(var k=0;k<pool.length;k++) stacks[k%COLS].push(pool[k]);
+    hand=null; cleared=0; moves=MOVES; ended=false;
+    msg.textContent='先点一摞拿一块，再点另一摞放上去。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var k=0;k<COLS;k++){
+      h+='<div class="stack" data-k="'+k+'">';
+      var st=stacks[k];
+      for(var i=0;i<st.length;i++){
+        h+='<div class="blk'+(i===st.length-1?' top':'')+'" style="background:'+TONE[st[i]]+'"></div>';
+      }
+      h+='</div>';
+    }
+    stacksEl.innerHTML=h;
+    if(hand===null){ handEl.className='hand'; handEl.textContent='手上空着'; }
+    else { handEl.className='hand has'; handEl.innerHTML='<div class="blk" style="background:'+TONE[hand]+';color:'+TONE[hand]+'"></div>'; }
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function pick(k){
+    if(ended) return;
+    var st=stacks[k];
+    if(hand===null){
+      if(!st.length){ msg.textContent='这一摞是空的，没得拿。'; return; }
+      hand=st.pop();
+      msg.textContent='拿起一块，点另一摞放上去。';
+      paint(); return;
+    }
+    st.push(hand); hand=null; moves--;
+    var n=st.length;
+    if(n>=3 && st[n-1]===st[n-2] && st[n-2]===st[n-3]){
+      var col=st[n-1];
+      st.pop(); st.pop(); st.pop();
+      cleared+=3;
+      msg.textContent='三块同色叠在一起，塌了！';
+    } else {
+      msg.textContent='放上去了。';
+    }
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='步数用完，三摞还立着';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-759')===-1){ got.push('FRAG-759'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  stacksEl.addEventListener('click', function(ev){
+    var s=ev.target.closest('.stack[data-k]');
+    if(s) pick(Number(s.getAttribute('data-k')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='三摞都塌空了，桌上还多出一块没颜色的';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

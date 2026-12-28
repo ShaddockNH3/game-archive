@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>村村通公路 · 档案 513</title>
+<meta name="ga:title" content="村村通公路">
+<meta name="ga:tagline" content="八个村子要连成一片，公路的总长度只许比理论最短多出一点点">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0f1a12;color:#e8f3e6;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8fb093;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#46604a;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.12em;color:#a8e08a}
+.sub{font-size:13px;color:#9dbb9f;margin:0 auto 10px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 8px}
+canvas{width:100%;max-width:350px;display:block;margin:0 auto;background:#15261a;border:1px solid #2c4a33;border-radius:16px;touch-action:manipulation}
+.msg{min-height:22px;margin:10px auto 0;max-width:350px;font-size:12px;color:#9dbb9f}
+.overlay{position:fixed;inset:0;background:rgba(5,9,6,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#142118;border:1px solid #2c4a33;border-radius:16px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a8e08a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9c7ac}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:12px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#20362a;color:#e8f3e6}
+.acts button{background:#a8e08a;color:#10200e;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.513 / village-roads</span>
+<h1>村村通公路</h1>
+<p class="sub">八个村子（编号 1–8）散在山里。点一个村，再点另一个村，就在两村之间修一条笔直的公路；重复点同一条路的两个端点可以拆掉。所有村子必须连成一片，而且公路总长不能超过目标值。没有规定每个村只能修两条路——只要连起来、够短就行。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="300"></canvas>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 513 · 异常已确认</div>
+    <h2>路修通了，地图上多出一条没修过的路</h2>
+    <p>它比所有公路都短，笔直地穿过每一座山，连接着两个你叫不出名字的村子。路牌上写着：返程专用。</p>
+    <span class="frag">FRAG-513 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-513',W=340,H=300,CNT=8;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var pts=[],edges=[],sel=-1,budget=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function d2(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.sqrt(dx*dx+dy*dy);}
+  function place(){
+    pts=[];
+    var guard=0;
+    while(pts.length<CNT&&guard++<8000){
+      var x=32+rnd(W-64),y=32+rnd(H-64),ok=true;
+      for(var i=0;i<pts.length;i++)if(d2(pts[i],[x,y])<58)ok=false;
+      if(ok)pts.push([x,y]);
+    }
+    // Prim 求最小生成树，作为预算依据
+    var used=[],best=[],total=0,i;
+    for(i=0;i<CNT;i++){used.push(false);best.push(1e9);}
+    best[0]=0;
+    for(var step=0;step<CNT;step++){
+      var u=-1;
+      for(i=0;i<CNT;i++)if(!used[i]&&(u<0||best[i]<best[u]))u=i;
+      used[u]=true;total+=best[u];
+      for(i=0;i<CNT;i++)if(!used[i]){var dd=d2(pts[u],pts[i]);if(dd<best[i])best[i]=dd;}
+    }
+    budget=Math.ceil(total*1.09);
+    edges=[];sel=-1;ended=false;
+  }
+  function total(){
+    var s=0;for(var i=0;i<edges.length;i++)s+=d2(pts[edges[i][0]],pts[edges[i][1]]);
+    return s;
+  }
+  function connected(){
+    var seen=[1],map={};seen=[1];var vis={0:1},st=[0];
+    while(st.length){
+      var u=st.pop();
+      for(var k=0;k<edges.length;k++){
+        var a=edges[k][0],b=edges[k][1];
+        if(a===u&&!vis[b]){vis[b]=1;st.push(b);}
+        if(b===u&&!vis[a]){vis[a]=1;st.push(a);}
+      }
+    }
+    return Object.keys(vis).length===CNT;
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var k=0;k<edges.length;k++){
+      var e=edges[k];
+      ctx.beginPath();ctx.moveTo(pts[e[0]][0],pts[e[0]][1]);ctx.lineTo(pts[e[1]][0],pts[e[1]][1]);
+      ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.stroke();
+    }
+    for(var i=0;i<CNT;i++){
+      var p=pts[i];
+      ctx.beginPath();ctx.arc(p[0],p[1],13,0,Math.PI*2);
+      ctx.fillStyle=i===sel?'#ffd166':'#a8e08a';ctx.fill();
+      ctx.strokeStyle='#10200e';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#10200e';ctx.font='bold 12px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(String(i+1),p[0],p[1]+1);
+    }
+    document.getElementById('hud').textContent='公路 '+edges.length+' 条　总长 '+Math.round(total())+'　目标 ≤ '+budget;
+  }
+  function clickPt(x,y){
+    if(ended)return;
+    var hit=-1,bd=20;
+    for(var i=0;i<CNT;i++){var dd=d2(pts[i],[x,y]);if(dd<bd){bd=dd;hit=i;}}
+    if(hit<0){sel=-1;draw();return;}
+    if(sel<0){sel=hit;draw();say('选中 '+ (hit+1) +' 号村，再点另一个村修路。');return;}
+    if(sel===hit){sel=-1;draw();return;}
+    var a=Math.min(sel,hit),b=Math.max(sel,hit),idx=-1;
+    for(var k=0;k<edges.length;k++)if(edges[k][0]===a&&edges[k][1]===b)idx=k;
+    if(idx>=0){edges.splice(idx,1);say('拆掉 '+(a+1)+'—'+(b+1)+' 这段路。');}
+    else{edges.push([a,b]);say('修好 '+(a+1)+'—'+(b+1)+' 这段路。');}
+    sel=-1;draw();
+    if(connected()){
+      var tt=total();
+      if(tt<=budget){ended=true;say('八个村全部连通，总长 '+Math.round(tt)+'，在预算之内。');finish();}
+      else say('路是通了，但总长 '+Math.round(tt)+'，超出预算 '+Math.round(tt-budget)+'。拆掉长的，换一条更直接的。');
+    }
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  cv.addEventListener('click',function(e){
+    var b=cv.getBoundingClientRect();
+    clickPt((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height);
+  });
+  place();draw();
+  say('从最挤的那一小片村子开始连：每个村都接上离它最近的「已连通村」。');
+})();
+</script>
+</body>
+</html>

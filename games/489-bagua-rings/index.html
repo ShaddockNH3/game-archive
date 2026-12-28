@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八卦转盘阵 · 档案 489</title>
+<meta name="ga:title" content="八卦转盘阵">
+<meta name="ga:tagline" content="外、中、内三圈各自缓缓打转，阵眼就在最里面，而你在最外圈">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:radial-gradient(circle at 50% 20%,#221410,#0c0806 70%);color:#f0dfc4;font-family:"Songti SC","SimSun",Georgia,serif;padding:46px 12px 34px;text-align:center;min-height:100vh}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font:12px/1 system-ui,sans-serif;color:#a68a63;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6d573a;z-index:5}
+h1{font-size:24px;margin:0 0 8px;letter-spacing:.28em;color:#e8c06a;font-weight:600}
+.sub{font-size:13px;color:#b8a183;margin:0 auto 12px;max-width:430px;line-height:1.85;font-family:system-ui,sans-serif;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#e8c06a;margin:0 0 10px}
+.board{width:min(100%,362px);margin:0 auto;background:#1a100c;border:1px solid #4a3320;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px}
+.ring{display:flex;align-items:center;gap:6px}
+.rl{width:32px;flex:none;font-size:11px;color:#a68a63;letter-spacing:.08em}
+.cells{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.hc{aspect-ratio:1;border-radius:50%;background:#2c1c14;border:1px solid #3f2a1a;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7a5f42;min-width:0}
+.hc.blk{background:#0e0705;border-color:#0e0705;color:#5c3a2a;font-size:10px}
+.hc.me{background:#e8c06a;border-color:#fff0c2;color:#2a1a08;box-shadow:0 0 10px #e8c06a}
+.hc.blkme{background:#c0392b;border-color:#ff8a7a;color:#fff;box-shadow:0 0 10px #c0392b}
+.center{flex:1;height:40px;border-radius:8px;background:#2c1c14;border:1px dashed #6b4b26;display:flex;align-items:center;justify-content:center;color:#e8c06a;letter-spacing:.4em;font-size:13px}
+.ctrl{width:min(100%,362px);margin:12px auto 0;display:flex;flex-direction:column;gap:6px}
+.crow{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center}
+.crow span{font:11px/1 ui-monospace,Menlo,monospace;color:#a68a63}
+.crow button{height:40px;border-radius:8px;border:1px solid #5a3f22;background:#221510;color:#f0dfc4;font-size:14px;cursor:pointer;font-family:system-ui,sans-serif}
+.crow button:active{background:#3a2414}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a68a63;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(8,5,4,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1d120d;border:1px solid #5a3f22;border-radius:12px;padding:22px;text-align:left;font-family:system-ui,sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#e8c06a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c2aa8b}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#a8e08a;border:1px solid #476b38;border-radius:6px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#33200f;color:#f0dfc4}
+.acts button{background:#e8c06a;color:#241606;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.489 / bagua-rings</span>
+<h1>八卦转盘阵</h1>
+<p class="sub">阵分外、中、内三环，每环八格，黑格是封死的。你站在某一环的某一格：转动你所在的环，你会跟着转到相邻一格；转动别的环，只是把黑格挪开。径向「向内／向外」可以换到相邻一环的同一格，前提是那格没封死。从内环再向内一步踏进阵眼就赢，一共只有 18 次动作。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="ctrl">
+  <div class="crow"><span>外环</span><button type="button" data-r="2" data-d="-1">↺ 左转</button><button type="button" data-r="2" data-d="1">↻ 右转</button></div>
+  <div class="crow"><span>中环</span><button type="button" data-r="1" data-d="-1">↺ 左转</button><button type="button" data-r="1" data-d="1">↻ 右转</button></div>
+  <div class="crow"><span>内环</span><button type="button" data-r="0" data-d="-1">↺ 左转</button><button type="button" data-r="0" data-d="1">↻ 右转</button></div>
+  <div class="crow"><span>径向</span><button type="button" id="in">向内 ▼</button><button type="button" id="out">向外 ▲</button></div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 489 · 异常已确认</div>
+    <h2>阵眼是一间和外面一样的房间</h2>
+    <p>三环还在转，只是转得比刚才慢。你数了数，最里面那圈也有八格，其中两格是黑的——和你刚站过的那圈，一模一样。</p>
+    <span class="frag">FRAG-489 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var LIMIT=18,COLS=8,KEY='gameArchiveFrag',FRAG='FRAG-489';
+  var RN=['内环','中环','外环'];
+  var blocked=[],ring=2,col=0,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var counts=[2,3,3];
+    blocked=[];
+    for(var r=0;r<3;r++){
+      var row=[];for(var c=0;c<COLS;c++)row.push(0);
+      var placed=0;
+      while(placed<counts[r]){var c=rnd(COLS);if(row[c])continue;row[c]=1;placed++;}
+      blocked.push(row);
+    }
+    ring=2;do{col=rnd(COLS)}while(blocked[ring][col]);
+    mv=0;ended=false;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=2;r>=0;r--){
+      h+='<div class="ring"><span class="rl">'+RN[r]+'</span><div class="cells">';
+      for(var c=0;c<COLS;c++){
+        var here=(r===ring&&c===col),cls='hc';
+        if(blocked[r][c])cls+=here?' blkme':' blk';
+        else if(here)cls+=' me';
+        h+='<div class="'+cls+'">'+(blocked[r][c]?'✕':(here?'我':'○'))+'</div>';
+      }
+      h+='</div></div>';
+    }
+    h+='<div class="ring"><span class="rl">阵眼</span><div class="center">归 位</div></div>';
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='动作 '+mv+' / '+LIMIT+'　你在 '+RN[ring]+' 第 '+(col+1)+' 格　距阵眼 '+(ring+1)+' 步';
+  }
+  function afterMove(){
+    mv++;
+    if(mv>=LIMIT){
+      paint();ended=true;
+      say('动作次数用尽，三环同时一沉，把你锁在了原地。点「再来一次」重来。');return;
+    }
+    paint();
+  }
+  function rotate(r,d){
+    if(ended)return;
+    var old=blocked[r],nw=[];
+    for(var c=0;c<COLS;c++)nw[(c+d+COLS)%COLS]=old[c];
+    blocked[r]=nw;
+    if(r===ring)col=(col+d+COLS)%COLS;
+    say(RN[r]+'转了'+(d>0?'一格右':'一格左')+(r===ring?'，你跟着挪到了第 '+(col+1)+' 格。':'。'));
+    afterMove();
+  }
+  function inward(){
+    if(ended)return;
+    if(ring===0){
+      ring=-1;mv++;ended=true;paint();
+      say('踏进阵眼。');finish();return;
+    }
+    if(blocked[ring-1][col]){say('里面那一环的同一格是黑格，钻不过去。先把那一环转开。');return;}
+    ring--;say('你向内一步，到了'+RN[ring]+'。');afterMove();
+  }
+  function outward(){
+    if(ended)return;
+    if(ring===2){say('外面没有环了。');return;}
+    if(blocked[ring][col]){say('外面那一环的同一格封着。');return;}
+    ring++;say('你向外一步，到了'+RN[ring]+'。');afterMove();
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var rb=document.querySelectorAll('.crow button[data-r]');
+  for(var i=0;i<rb.length;i++)rb[i].addEventListener('click',function(){rotate(+this.getAttribute('data-r'),+this.getAttribute('data-d'))});
+  document.getElementById('in').addEventListener('click',inward);
+  document.getElementById('out').addEventListener('click',outward);
+  build();paint();
+  say('先看内外两环的黑格在哪，再决定转哪一环。');
+})();
+</script>
+</body>
+</html>

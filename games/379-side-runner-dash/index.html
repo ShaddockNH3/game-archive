@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>断桥夜跑 · 档案 379</title>
+<meta name="ga:title" content="断桥夜跑">
+<meta name="ga:tagline" content="高架断了七处，脚停不下来，只有跳能救你。跳早半拍，桥面就不再回来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0d0a1f;color:#f0ebff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ff9de2;text-decoration:none;font-size:13px;background:rgba(13,10,31,.9);padding:6px 10px;border:1px solid #2c2358;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#5a4d93;z-index:10}
+.wrap{width:min(100%,470px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#9d90d6;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#9d90d6;margin-bottom:8px}
+.hud b{color:#ff9de2}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #2c2358;background:#0a0818}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.jump{display:block;width:100%;margin-top:12px;padding:20px;border-radius:14px;border:1px solid #ff9de2;background:#ff9de2;color:#2a0a24;font-size:21px;font-weight:700;letter-spacing:10px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.jump:active{transform:scale(.985);background:#ffc2ee}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#9d90d6;margin-top:10px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#171233;border:1px solid #2c2358;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#6a5da6;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f4efff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#aea2e0}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ff9de2;border:1px dashed #3a2f70;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#221a4a;color:#e9e2ff;border:1px solid #3a2f70}
+.acts button{background:#ff9de2;color:#2a0a24;border:1px solid #ff9de2;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.379 / side-runner-dash</div>
+<div class="wrap">
+<h1>断桥夜跑</h1>
+<p class="sub">你在断掉的高架上一直往前跑。看到路面缺口，在跑到跟前时按下「跳」（或点画面 / 空格）越过去。掉下去一次掉一格血（共 3 格），掉光就结束；跑满 2400 米即通过。</p>
+<div class="hud"><span>距离 <b id="dist">0</b> / 2400m</span><span>血 <b id="life">3</b></span><span>速度 <b id="spd">160</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="250"></canvas></div>
+<button class="jump" id="jumpBtn" type="button">跳</button>
+<div class="msg" id="msg">跑起来。看见缺口，踩到边上再跳。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 379 · 异常已确认</div>
+<h2 id="oh">跑完了断桥</h2>
+<p id="op"></p>
+<span class="frag">FRAG-379 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-379';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, GROUND=H-52, RUNX=76;
+var GOAL=2400, HP=3, JUMPD=0.58, JUMPH=64;
+var elDist=document.getElementById('dist'), elLife=document.getElementById('life'), elSpd=document.getElementById('spd');
+var msg=document.getElementById('msg'), oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var jumpBtn=document.getElementById('jumpBtn');
+var px=0, v=160, jumpT=0, lives=HP, gaps=[], nextGap=260, over=false, last=0, raf=0, inv=0, shake=0, fallT=0, runPhase=0, stars=[];
+for(var i=0;i<50;i++){ stars.push({x:Math.random()*W,y:Math.random()*H*0.55,r:Math.random()*1.3+0.3,a:Math.random()*0.6+0.2}); }
+function resetVars(){
+px=0; v=160; jumpT=0; lives=HP; gaps=[]; nextGap=240; over=false; last=0; inv=0; shake=0; fallT=0; runPhase=0;
+}
+function paintHud(){
+elDist.textContent=Math.min(GOAL,Math.floor(px));
+elLife.textContent=lives;
+elSpd.textContent=Math.floor(v);
+}
+function jump(){
+if(over) return;
+if(jumpT>0) return;
+jumpT=JUMPD;
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'跑完了断桥':'掉下去了';
+op.textContent=won
+? '两千四百米，七个缺口，一次都没踩空。你在断桥尽头停下来回头望——身后那段路完好无损，仿佛从来没有断过，只是你跳过来的那一瞬，它在你脚下消失了一拍。'
+: '脚下一空，风声灌满了耳朵。下坠的最后一眼，你看见桥面自己合上了，像从未裂开——只有你的影子，还留在桥的另一边。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+runPhase+=dt;
+if(jumpT>0) jumpT-=dt;
+if(inv>0) inv-=dt;
+if(shake>0) shake-=dt;
+v=160+px*0.065;
+px+=v*dt;
+while(nextGap<px+W+120 && nextGap<GOAL-140){
+var gw=44+Math.random()*28;
+gaps.push({x:nextGap,w:gw,dead:false});
+nextGap+=190+Math.random()*150+gw*0.3;
+}
+var airborne=jumpT>0;
+if(!airborne && inv<=0){
+for(var i=0;i<gaps.length;i++){
+var g=gaps[i];
+if(g.dead) continue;
+if(px>g.x+8 && px<g.x+g.w-8){
+g.dead=true;
+lives--;
+shake=0.35;
+fallT=0.3;
+msg.className='msg no';
+msg.textContent='踩空了！掉下去一格血。';
+paintHud();
+if(lives<=0){ end(false); return; }
+px=g.x+g.w+14;
+inv=1.1;
+break;
+}
+}
+}
+// prune old gaps
+for(var k=gaps.length-1;k>=0;k--){ if(gaps[k].x+gaps[k].w<px-W) gaps.splice(k,1); }
+if(px>=GOAL){
+px=GOAL; paintHud();
+msg.className='msg ok';
+msg.textContent='2400 米——到了。';
+end(true);
+return;
+}
+paintHud();
+draw(now,airborne);
+}
+function draw(now,airborne){
+ctx.save();
+if(shake>0) ctx.translate((Math.random()-0.5)*7,(Math.random()-0.5)*7);
+// sky
+var sky=ctx.createLinearGradient(0,0,0,GROUND);
+sky.addColorStop(0,'#120d2e'); sky.addColorStop(0.6,'#2a1650'); sky.addColorStop(1,'#4a1e63');
+ctx.fillStyle=sky; ctx.fillRect(-10,-10,W+20,GROUND+10);
+for(var s=0;s<stars.length;s++){
+var st=stars[s];
+ctx.globalAlpha=st.a*(0.6+0.4*Math.sin(now/600+s));
+ctx.fillStyle='#fff';
+ctx.fillRect(st.x,st.y,st.r,st.r);
+}
+ctx.globalAlpha=1;
+// moon
+ctx.fillStyle='rgba(255,220,240,.85)';
+ctx.beginPath(); ctx.arc(272,42,16,0,6.283); ctx.fill();
+ctx.fillStyle='rgba(255,220,240,.12)';
+ctx.beginPath(); ctx.arc(272,42,32,0,6.283); ctx.fill();
+// skyline (parallax)
+var off=(px*0.25)%64;
+ctx.fillStyle='#1c1240';
+for(var bx=-off-64;bx<W+64;bx+=64){
+var h=42+((Math.abs(Math.floor((bx+off)/64)+Math.floor(px*0.25/64))*37)%50);
+ctx.fillRect(bx,GROUND-30-h,46,h+30);
+}
+ctx.fillStyle='rgba(255,157,226,.35)';
+for(var wx=-off-64;wx<W+64;wx+=64){
+for(var wy=GROUND-52;wy<GROUND-34;wy+=12){ ctx.fillRect(wx+10,wy,5,5); ctx.fillRect(wx+26,wy,5,5); }
+}
+// road
+ctx.fillStyle='#141026';
+ctx.fillRect(0,GROUND,W,H-GROUND);
+ctx.strokeStyle='#ff9de2'; ctx.lineWidth=2;
+ctx.beginPath(); ctx.moveTo(0,GROUND); ctx.lineTo(W,GROUND); ctx.stroke();
+// road dashes moving
+ctx.fillStyle='rgba(255,157,226,.3)';
+var dashOff=(px*1.2)%40;
+for(var dx=-dashOff;dx<W+40;dx+=40){ ctx.fillRect(dx,GROUND+16,20,3); }
+// gaps (cut out the road)
+for(var i=0;i<gaps.length;i++){
+var g=gaps[i];
+var sx=g.x-px+RUNX;
+var sw=g.w;
+if(sx>W+10 || sx+sw<-10) continue;
+ctx.fillStyle='#080514';
+ctx.fillRect(sx,GROUND-2,sw,H-GROUND+4);
+// broken edges
+ctx.strokeStyle='#ff9de2'; ctx.lineWidth=2;
+ctx.beginPath(); ctx.moveTo(sx,GROUND); ctx.lineTo(sx-3,GROUND+10); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(sx+sw,GROUND); ctx.lineTo(sx+sw+3,GROUND+10); ctx.stroke();
+ctx.strokeStyle='rgba(255,157,226,.25)'; ctx.lineWidth=1;
+ctx.beginPath(); ctx.moveTo(sx+sw/2,GROUND+4); ctx.lineTo(sx+sw/2+6,GROUND+24); ctx.stroke();
+}
+// finish line at GOAL
+var fx=GOAL-px+RUNX;
+if(fx<W+20){
+ctx.fillStyle='#8dffc0';
+for(var fy=0;fy<7;fy++){ ctx.fillRect(fx, GROUND-8-fy*36, 6, 22); }
+ctx.fillStyle='rgba(141,255,192,.16)';
+ctx.fillRect(fx-6,GROUND-260,18,H+10);
+}
+// runner
+var jp=airborne?Math.sin(Math.PI*(1-jumpT/JUMPD))*JUMPH:0;
+var feet=GROUND-jp;
+var bob=airborne?0:Math.sin(runPhase*18)*1.6;
+ctx.save();
+if(inv>0 && Math.floor(inv*20)%2===0) ctx.globalAlpha=0.4;
+ctx.fillStyle='rgba(0,0,0,.35)';
+ctx.beginPath(); ctx.ellipse(RUNX,GROUND+4,15-jp*0.12,4,0,0,6.283); ctx.fill();
+// legs
+ctx.strokeStyle='#ffd9f4'; ctx.lineWidth=4; ctx.lineCap='round';
+var ph=runPhase*20;
+if(airborne){
+ctx.beginPath(); ctx.moveTo(RUNX,feet-22); ctx.lineTo(RUNX-9,feet-8); ctx.lineTo(RUNX-12,feet-2); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(RUNX,feet-22); ctx.lineTo(RUNX+10,feet-12); ctx.lineTo(RUNX+16,feet-6); ctx.stroke();
+}else{
+ctx.beginPath(); ctx.moveTo(RUNX,feet-22); ctx.lineTo(RUNX+Math.sin(ph)*10,feet-10); ctx.lineTo(RUNX+Math.sin(ph)*16,feet); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(RUNX,feet-22); ctx.lineTo(RUNX-Math.sin(ph)*10,feet-10); ctx.lineTo(RUNX-Math.sin(ph)*16,feet); ctx.stroke();
+}
+// body
+ctx.fillStyle='#ff9de2';
+ctx.beginPath(); ctx.roundRect(RUNX-8,feet-48+bob,16,28,6); ctx.fill();
+// arms
+ctx.strokeStyle='#ff9de2'; ctx.lineWidth=3.4;
+ctx.beginPath(); ctx.moveTo(RUNX,feet-42+bob); ctx.lineTo(RUNX+Math.sin(ph+2)*13,feet-34+bob); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(RUNX,feet-42+bob); ctx.lineTo(RUNX-Math.sin(ph+2)*13,feet-34+bob); ctx.stroke();
+// head
+ctx.fillStyle='#ffe9fb';
+ctx.beginPath(); ctx.arc(RUNX+2,feet-56+bob,9,0,6.283); ctx.fill();
+ctx.fillStyle='#1a1033';
+ctx.beginPath(); ctx.arc(RUNX+2,feet-60+bob,9,Math.PI,0); ctx.fill();
+ctx.restore();
+ctx.restore();
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='跑起来。看见缺口，踩到边上再跳。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+jumpBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); jump(); });
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); jump(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.code==='ArrowUp'||e.key===' '){ e.preventDefault(); if(!e.repeat) jump(); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

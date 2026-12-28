@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弹反 · 档案 377</title>
+<meta name="ga:title" content="弹反">
+<meta name="ga:tagline" content="红圈收拢到白环上的那一瞬，按下去。早一拍是空挥，晚一拍是挨打。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#150b0d;color:#ffeaea;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffb08a;text-decoration:none;font-size:13px;background:rgba(21,11,13,.9);padding:6px 10px;border:1px solid #3d2126;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#7a4a52;z-index:10}
+.wrap{width:min(100%,450px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:8px}
+.sub{font-size:13px;color:#bf8a92;line-height:1.7;margin:0 0 12px}
+.stage{background:#1d1013;border:1px solid #3d2126;border-radius:16px;padding:13px 12px 15px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#bf8a92;margin-bottom:8px}
+.hud b{color:#ffb08a}
+.field{position:relative;border-radius:12px;overflow:hidden;border:1px solid #3d2126;background:#0d0708}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.parry{display:block;width:100%;margin-top:12px;padding:19px;border-radius:13px;border:1px solid #ff5d5d;background:#ff5d5d;color:#2a0505;font-size:20px;font-weight:700;letter-spacing:8px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.parry:active{transform:scale(.985);background:#ff8a8a}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#bf8a92;margin-top:11px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff8f8f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1d1013;border:1px solid #3d2126;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#7a4a52;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#fff0ee}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#c7989e}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffb08a;border:1px dashed #4a282e;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#2c181c;color:#ffe3de;border:1px solid #4a282e}
+.acts button{background:#ff5d5d;color:#2a0505;border:1px solid #ff5d5d;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.377 / parry-chain</div>
+<div class="wrap">
+<h1>弹反</h1>
+<p class="sub">十次攻击接连而来。每一击都有一个红圈从外向内收拢，收进白色弹反环（两环重叠）的那一瞬按「弹反」或空格。按早是空挥，按晚或没按是挨打，两种都掉一格血（共 3 格）。撑完 10 击即通过。</p>
+<div class="stage">
+<div class="hud"><span>第 <b id="rd">1 / 10</b> 击</span><span>弹反 <b id="hit">0</b></span><span>血 <b id="life">3</b></span></div>
+<div class="field"><canvas id="cv" width="330" height="300"></canvas></div>
+<button class="parry" id="parryBtn" type="button">弹 反</button>
+<div class="msg" id="msg">红圈碰到白环——按。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 377 · 异常已确认</div>
+<h2 id="oh">十击弹尽</h2>
+<p id="op"></p>
+<span class="frag">FRAG-377 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-377';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, CX=W/2, CY=H/2+6;
+var R=54, TOL=10, RSTART=142;
+var elRd=document.getElementById('rd'), elHit=document.getElementById('hit'), elLife=document.getElementById('life');
+var msg=document.getElementById('msg'), parryBtn=document.getElementById('parryBtn');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var TOTAL=10, HP=3, MAXR=160;
+var round=0, hits=0, lives=HP, rad=RSTART, speed=90, phase='idle', waitT=0.9, last=0, raf=0;
+var flash=0, flashOk=true, ringInfo='', ringFade=0, shake=0, tNow=0;
+function paintHud(){
+elRd.textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+elHit.textContent=hits;
+elLife.textContent=lives;
+}
+function startIdle(){
+if(round>=TOTAL){ end(true); return; }
+phase='idle';
+waitT=0.75+Math.random()*0.35;
+msg.className='msg';
+msg.textContent='第 '+(round+1)+' 击正在蓄力。';
+paintHud();
+}
+function startIncoming(){
+speed=96+round*13;
+rad=RSTART;
+phase='in';
+msg.className='msg';
+msg.textContent='来了——';
+last=0;
+}
+function press(){
+if(phase!=='in') return;
+if(rad<=R+TOL && rad>=R-TOL){
+hits++; round++;
+flash=0.28; flashOk=true;
+msg.className='msg ok';
+msg.textContent='叮——弹反成功！';
+afterResolve();
+}else if(rad>R+TOL){
+lives--; round++;
+flash=0.3; flashOk=false; shake=0.25;
+msg.className='msg no';
+msg.textContent='空挥了。红圈还没碰到白环。';
+afterResolve();
+}else{
+return;
+}
+}
+function afterResolve(){
+paintHud();
+if(lives<=0){ phase='end'; setTimeout(function(){ end(false); },560); return; }
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },560); return; }
+phase='pause'; waitT=620;
+}
+function loop(now){
+raf=requestAnimationFrame(loop);
+if(phase==='end') return;
+if(!last) last=now;
+var dt=Math.min(0.05,(now-last)/1000);
+last=now;
+tNow+=dt;
+if(flash>0) flash-=dt;
+if(ringFade>0) ringFade-=dt;
+if(shake>0) shake-=dt;
+if(phase==='idle'){
+waitT-=dt;
+if(waitT<=0) startIncoming();
+}else if(phase==='in'){
+rad-=speed*dt;
+if(rad<=R-TOL){
+lives--; round++;
+flash=0.32; flashOk=false; shake=0.32;
+msg.className='msg no';
+msg.textContent='慢了——红圈穿过白环，挨了一下。';
+paintHud();
+if(lives<=0){ phase='end'; setTimeout(function(){ end(false); },520); return; }
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },520); return; }
+phase='pause'; waitT=620;
+}
+}else if(phase==='pause'){
+waitT-=dt*1000;
+if(waitT<=0){ waitT=0; startIdle(); }
+}
+draw(now);
+}
+function draw(now){
+ctx.save();
+if(shake>0) ctx.translate((Math.random()-0.5)*8,(Math.random()-0.5)*8);
+var g=ctx.createRadialGradient(CX,CY,20,CX,CY,Math.max(W,H)*0.7);
+g.addColorStop(0,'#2a1418'); g.addColorStop(1,'#0b0507');
+ctx.fillStyle=g; ctx.fillRect(-10,-10,W+20,H+20);
+// enemy silhouette at right during idle
+ctx.fillStyle='#241014';
+ctx.beginPath(); ctx.ellipse(W+16,CY,64,150,0,0,6.283); ctx.fill();
+ctx.fillStyle='rgba(255,93,93,'+(phase==='idle'?0.25+Math.sin(tNow*10)*0.15:0.1)+')';
+ctx.beginPath(); ctx.arc(W-22,CY-30,5,0,6.283); ctx.fill();
+// parry ring
+ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283);
+ctx.strokeStyle=ringFade>0?(flashOk?'#8dffc0':'#ff5d5d'):'rgba(255,240,235,.9)';
+ctx.lineWidth=3; ctx.stroke();
+ctx.beginPath(); ctx.arc(CX,CY,R+TOL,0,6.283);
+ctx.strokeStyle='rgba(255,240,235,.14)'; ctx.lineWidth=1; ctx.stroke();
+ctx.beginPath(); ctx.arc(CX,CY,R-TOL,0,6.283); ctx.stroke();
+// core
+ctx.beginPath(); ctx.arc(CX,CY,22,0,6.283);
+ctx.fillStyle='#3a1c20'; ctx.fill();
+ctx.strokeStyle='#ffb08a'; ctx.lineWidth=2; ctx.stroke();
+ctx.fillStyle='#ffd9c2';
+ctx.beginPath(); ctx.arc(CX,CY,6,0,6.283); ctx.fill();
+// incoming ring
+if(phase==='in' && rad>0){
+ctx.beginPath(); ctx.arc(CX,CY,rad,0,6.283);
+ctx.strokeStyle='rgba(255,93,93,.95)'; ctx.lineWidth=4;
+ctx.shadowColor='#ff3b3b'; ctx.shadowBlur=16; ctx.stroke();
+ctx.shadowBlur=0;
+ctx.beginPath(); ctx.arc(CX,CY,rad+8,0,6.283);
+ctx.strokeStyle='rgba(255,93,93,.25)'; ctx.lineWidth=2; ctx.stroke();
+if(rad<=R+TOL*2){
+ctx.beginPath(); ctx.arc(CX,CY,rad,0,6.283);
+ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=2; ctx.stroke();
+}
+}
+if(flash>0){
+ctx.fillStyle=flashOk?'rgba(141,255,192,'+(flash*1.3).toFixed(2)+')':'rgba(255,60,60,'+(flash*1.1).toFixed(2)+')';
+ctx.fillRect(-10,-10,W+20,H+20);
+}
+ctx.restore();
+// combo dots
+for(var i=0;i<TOTAL;i++){
+ctx.beginPath(); ctx.arc(14+i*13, 14, 4, 0, 6.283);
+ctx.fillStyle=i<hits?'#8dffc0':'rgba(255,240,235,.18)';
+ctx.fill();
+}
+}
+function end(won){
+if(phase==='end' && (hits>=TOTAL || lives<=0)) { /* already handled */ }
+phase='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'十击弹尽':'被击穿';
+op.textContent=won
+? '十次攻击，你一次都没早退半步。最后那柄刀停在白环上，刃口映出的不是你——是它自己颤抖的手。'
+: '红圈穿过白环时，你的手慢了一拍。地上的白环还在发着微光，像是等着下一次，某个刚好踩在拍子上的人。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; hits=0; lives=HP; rad=RSTART; phase='idle'; waitT=0.7; last=0; flash=0; ringFade=0; shake=0;
+msg.className='msg';
+msg.textContent='红圈碰到白环——按。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+parryBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) press(); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

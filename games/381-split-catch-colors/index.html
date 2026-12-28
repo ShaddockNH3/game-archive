@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>左右开弓 · 档案 381</title>
+<meta name="ga:title" content="左右开弓">
+<meta name="ga:tagline" content="红的进左筐，蓝的进右筐。球不等人，手比眼睛更容易记错。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0b1626;color:#eaf2ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#ffd166;text-decoration:none;font-size:13px;background:rgba(11,22,38,.9);padding:6px 10px;border:1px solid #1d3354;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#45618a;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:5px}
+.sub{font-size:13px;color:#8ba4c8;line-height:1.7;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8ba4c8;margin-bottom:8px}
+.hud b{color:#ffd166}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #1d3354;background:#081222}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.keys{display:flex;gap:10px;margin-top:12px}
+.keys button{flex:1;padding:19px 6px;border-radius:14px;font-size:18px;letter-spacing:3px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;line-height:1.3;border:2px solid;font-weight:700}
+#redBtn{background:#2a0f16;border-color:#ff5d5d;color:#ffb3b3}
+#blueBtn{background:#0f1c33;border-color:#4d9bff;color:#b3d4ff}
+.keys button small{display:block;font-size:10px;font-weight:400;letter-spacing:1px;color:#7f93b3;margin-top:4px}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8ba4c8;margin-top:11px;line-height:1.5}
+.msg.ok{color:#9dffc4}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#101d33;border:1px solid #1d3354;border-radius:14px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5a76a0;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f2f8ff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#9db4d4}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#ffd166;border:1px dashed #2c456b;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1a2c47;color:#dfeaff;border:1px solid #2c456b}
+.acts button{background:#ffd166;color:#241803;border:1px solid #ffd166;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.381 / split-catch-colors</div>
+<div class="wrap">
+<h1>左右开弓</h1>
+<p class="sub">球一颗颗往下掉：红球按左边（A / ←），蓝球按右边（L / →），或者点下面两个按钮。按对了球会自己飞进对应的筐；按错颜色或让球砸到底，掉一格血（共 3 格）和算一个漏球。共 14 颗，全部处理完且没掉光血即通过。</p>
+<div class="hud"><span>已处理 <b id="done">0 / 14</b></span><span>血 <b id="life">3</b></span></div>
+<div class="frame"><canvas id="cv" width="340" height="300"></canvas></div>
+<div class="keys">
+<button id="redBtn" type="button">红 → 左筐<small>A / ←</small></button>
+<button id="blueBtn" type="button">蓝 → 右筐<small>L / →</small></button>
+</div>
+<div class="msg" id="msg">看颜色，不看位置。球到筐前处理掉。</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 381 · 异常已确认</div>
+<h2 id="oh">全部接住</h2>
+<p id="op"></p>
+<span class="frag">FRAG-381 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-381';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height;
+var TOTAL=14, HP=3, FLOOR=H-58, BX_L=70, BX_R=W-70, BY=H-40;
+var elDone=document.getElementById('done'), elLife=document.getElementById('life');
+var msg=document.getElementById('msg'), oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var redBtn=document.getElementById('redBtn'), blueBtn=document.getElementById('blueBtn');
+var ball=null, phase='gap', gapT=0.45, flyT=0, flyDur=0.24, flyFrom={x:0,y:0}, flyTo={x:0,y:0}, flyColor=0;
+var handled=0, lives=HP, over=false, last=0, raf=0, flash=0, flashOk=true, popup=null, tNow=0;
+function resetVars(){
+ball=null; phase='gap'; gapT=0.45; flyT=0; flyDur=0.24; handled=0; lives=HP; over=false; last=0; flash=0; popup=null; tNow=0;
+}
+function paintHud(){
+elDone.textContent=Math.min(TOTAL,handled)+' / '+TOTAL;
+elLife.textContent=lives;
+}
+function spawn(){
+var c=Math.random()<0.55?0:1;
+var spd=132+handled*7.5;
+ball={c:c,y:22,vy:spd,rot:Math.random()*6};
+phase='fall';
+msg.className='msg';
+msg.textContent='球来了，看颜色。';
+last=0;
+}
+function hit(c){
+if(over || phase!=='fall' || !ball) return;
+var right=(c===ball.c);
+phase='fly';
+flyColor=ball.c;
+flyFrom.x=W/2; flyFrom.y=ball.y;
+if(right){
+flyT=0.24; flyDur=0.24;
+flyTo.x=flyColor===0?BX_L:BX_R; flyTo.y=BY-6;
+handled++;
+flash=0.16; flashOk=true;
+msg.className='msg ok';
+msg.textContent=flyColor===0?'进左筐。':'进右筐。';
+}else{
+flyT=0.36; flyDur=0.36;
+handled++;
+lives--;
+flash=0.22; flashOk=false;
+flyTo.x=flyColor===0?BX_R:BX_L; flyTo.y=BY-6;
+msg.className='msg no';
+msg.textContent='按错颜色了——这球是'+(ball.c===0?'红':'蓝')+'的。';
+}
+paintHud();
+if(lives<=0){ setTimeout(function(){ end(false); },320); }
+}
+function miss(){
+handled++;
+lives--;
+flash=0.22; flashOk=false;
+msg.className='msg no';
+msg.textContent='球砸到底了——一颗'+(ball.c===0?'红':'蓝')+'球。';
+ball=null;
+paintHud();
+if(lives<=0){ end(false); return; }
+phase='gap'; gapT=0.22;
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'全部接住':'筐翻了';
+op.textContent=won
+? '十四颗球，红的进左筐，蓝的进右筐，一颗都没错。收工时你数了数筐里的球——正好十四颗，可地上还有一颗红球在慢慢滚，像刚掉下来的。'
+: '又一颗球砸在地上，弹了两下，滚到筐边停住。两个筐都空了，只有筐底各粘着一张标签：左边写着「红」，右边写着「红」。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+tNow+=dt;
+if(flash>0) flash-=dt;
+if(phase==='fall' && ball){
+ball.y+=ball.vy*dt;
+ball.rot+=dt*3;
+if(ball.y>=FLOOR){ miss(); if(over) return; }
+}else if(phase==='fly'){
+flyT-=dt;
+if(flyT<=0){
+if(lives<=0) return;
+if(handled>=TOTAL){ paintHud(); end(true); return; }
+phase='gap'; gapT=0.2;
+}
+}else if(phase==='gap'){
+gapT-=dt;
+if(gapT<=0 && handled<TOTAL){ spawn(); }
+}
+paintHud();
+draw(now);
+}
+function drawBasket(x,label,color,active){
+ctx.save();
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.moveTo(x-36,BY-2); ctx.lineTo(x+36,BY-2); ctx.lineTo(x+26,BY+26); ctx.lineTo(x-26,BY+26); ctx.closePath();
+ctx.fill();
+ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2; ctx.stroke();
+ctx.fillStyle='rgba(255,255,255,.18)';
+ctx.fillRect(x-36,BY-2,72,5);
+for(var i=-2;i<=2;i++){
+ctx.fillStyle='rgba(0,0,0,.18)';
+ctx.fillRect(x+i*12-1,BY+2,2,24);
+}
+ctx.fillStyle='#fff';
+ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+ctx.fillText(label,x,BY+20);
+if(active){
+ctx.strokeStyle=color; ctx.lineWidth=2; ctx.setLineDash([4,5]);
+ctx.beginPath(); ctx.ellipse(x,BY-2,44,10,0,0,6.283); ctx.stroke();
+ctx.setLineDash([]);
+}
+ctx.restore();
+}
+function draw(now){
+ctx.clearRect(0,0,W,H);
+var g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#0a1830'); g.addColorStop(1,'#071120');
+ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+// lanes
+ctx.strokeStyle='rgba(140,170,220,.08)'; ctx.lineWidth=1;
+for(var x=0;x<W;x+=34){ ctx.beginPath(); ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,H); ctx.stroke(); }
+// floor
+ctx.fillStyle='#0e1a2e'; ctx.fillRect(0,H-30,W,30);
+ctx.fillStyle='#1a2c48'; ctx.fillRect(0,H-30,W,3);
+ctx.fillStyle='rgba(255,255,255,.35)';
+ctx.font='11px ui-monospace,monospace'; ctx.textAlign='center';
+ctx.fillText('↓ 处理线 ↓',W/2,FLOOR+18);
+drawBasket(BX_L,'红',  '#ff5d5d', phase==='fall'&&ball&&ball.c===0);
+drawBasket(BX_R,'蓝',  '#4d9bff', phase==='fall'&&ball&&ball.c===1);
+// guide line from ball down
+if(phase==='fall' && ball){
+ctx.strokeStyle='rgba(255,255,255,.12)';
+ctx.setLineDash([3,7]);
+ctx.beginPath(); ctx.moveTo(W/2,ball.y+20); ctx.lineTo(W/2,FLOOR); ctx.stroke();
+ctx.setLineDash([]);
+// danger line
+ctx.strokeStyle='rgba(255,120,120,.35)';
+ctx.beginPath(); ctx.moveTo(W/2-30,FLOOR); ctx.lineTo(W/2+30,FLOOR); ctx.stroke();
+var c=ball.c===0?'#ff5d5d':'#4d9bff';
+var hl=ball.c===0?'#ffd0d0':'#cfe4ff';
+ctx.save();
+ctx.shadowColor=c; ctx.shadowBlur=16;
+ctx.fillStyle=c;
+ctx.beginPath(); ctx.arc(W/2,ball.y,17,0,6.283); ctx.fill();
+ctx.restore();
+ctx.fillStyle='rgba(255,255,255,.45)';
+ctx.beginPath(); ctx.arc(W/2-5,ball.y-6,4.5,0,6.283); ctx.fill();
+ctx.fillStyle=hl;
+ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+ctx.fillText(ball.c===0?'红':'蓝',W/2,ball.y+4);
+}
+if(phase==='fly' && flyT>0){
+var k=Math.max(0,Math.min(1,1-flyT/flyDur));
+var fx=flyFrom.x+(flyTo.x-flyFrom.x)*k;
+var fy=flyFrom.y+(flyTo.y-flyFrom.y)*k - Math.sin(Math.PI*k)*26;
+ctx.fillStyle=flyColor===0?'#ff5d5d':'#4d9bff';
+ctx.beginPath(); ctx.arc(fx,fy,15,0,6.283); ctx.fill();
+}
+if(flash>0){
+ctx.fillStyle=flashOk?'rgba(160,255,200,'+(flash*1.6).toFixed(2)+')':'rgba(255,80,80,'+(flash*1.3).toFixed(2)+')';
+ctx.fillRect(0,0,W,H);
+}
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='看颜色，不看位置。球到筐前处理掉。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+redBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); hit(0); });
+blueBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); hit(1); });
+window.addEventListener('keydown', function(e){
+if(e.repeat) return;
+if(e.code==='KeyA'||e.code==='ArrowLeft'){ e.preventDefault(); hit(0); }
+if(e.code==='KeyL'||e.code==='ArrowRight'){ e.preventDefault(); hit(1); }
+});
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

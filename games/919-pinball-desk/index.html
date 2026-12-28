@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="桌面弹球：点亮五颗星">
+<meta name="ga:tagline" content="五颗星全亮以后，挡板自己弹了一下，像在请你再投一枚硬币。">
+<meta name="ga:category" content="classic">
+<title>桌面弹球：点亮五颗星 · 档案 919</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#120f1f;color:#f2ecff;font-family:"Verdana","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#7ef0d0;text-decoration:none;background:#171226;border:1px solid #4a3a7a;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a898d8;font-family:ui-monospace,monospace;background:#171226;border:1px solid #4a3a7a;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.04em;color:#ff7ab8}
+.desc{font-size:12.5px;line-height:1.7;color:#bfb2e6;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px;font-family:ui-monospace,monospace}
+.hud span{background:#1c1633;border:1px solid #4a3a7a;border-radius:10px;padding:2px 10px;color:#7ef0d0}
+.cab{background:#0d0a18;border:3px solid #ff7ab8;border-radius:16px;padding:4px;box-shadow:0 6px 0 #5a2a55}
+canvas{display:block;width:100%;max-width:330px;height:auto;touch-action:none;margin:0 auto;border-radius:11px}
+.row{display:flex;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:13px;font-weight:bold;padding:8px 22px;border-radius:20px;border:2px solid #ff7ab8;background:#ff7ab8;color:#120f1f;cursor:pointer}
+.tip{font-size:12px;color:#bfb2e6;margin-top:8px;min-height:18px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#171226;color:#f2ecff;border:1px solid #4a3a7a;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#7ef0d0;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#bfb2e6;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#7ef0d0;color:#120f1f;padding:4px 10px;border-radius:8px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#f2ecff;border:1px solid #4a3a7a;border-radius:8px;padding:8px 12px}
+.acts button{background:#ff7ab8;color:#120f1f;border-color:#ff7ab8}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.919 / pinball-desk</span>
+<main>
+<h1>桌面弹球：点亮五颗星</h1>
+<p class="desc">点左半边抬左挡板，点右半边抬右挡板（可按住）。球撞柱子弹得更猛。把 5 颗星全部撞亮过关；共 3 颗球，球掉进底部缝里算丢一颗，每颗球最多打 30 秒。</p>
+<div class="hud"><span>星星 <b id="st">0</b> / 5</span><span>剩余球 <b id="bl">3</b></span></div>
+<div class="cab"><canvas id="cv" width="330" height="400"></canvas></div>
+<div class="row"><button id="re">重新开局</button></div>
+<div class="tip" id="msg">球从上方落下——左半边抬左挡板，右半边抬右挡板。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 919 · 异常已确认</div>
+<h2>五颗星点亮，机台自己又吐出一颗球</h2>
+<p>你只投了一枚代币。那颗多出来的弹珠停在发球口，慢慢亮起来，上面刻着你的名字，还有一行小字：下一局由你当挡板。</p>
+<span class="frag">FRAG-919 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=330,H=400;
+var stEl=document.getElementById('st'),blEl=document.getElementById('bl'),msgEl=document.getElementById('msg');
+var GRAV=470,BR=7,BALLS=3,LIMIT=30;
+var STARS=[{x:58,y:82},{x:272,y:96},{x:64,y:232},{x:266,y:236},{x:166,y:282}];
+var BUMP=[{x:112,y:140,r:18},{x:218,y:140,r:18},{x:166,y:196,r:18}];
+var fl,fr,ball,lit,balls,state,last,tStart,heldL,heldR,flash,score,bumpFx;
+function reset(){
+  fl={px:104,py:352,len:48,rest:0.42,up:-0.62,a:0.42,va:0,moving:false};
+  fr={px:226,py:352,len:48,rest:Math.PI-0.42,up:Math.PI+0.62,a:Math.PI-0.42,va:0,moving:false};
+  lit=[false,false,false,false,false];balls=BALLS;state='play';ball=null;tStart=0;heldL=false;heldR=false;flash=0;score=0;bumpFx=[];
+  spawn();upd();
+}
+function upd(){stEl.textContent=lit.filter(Boolean).length;blEl.textContent=balls;}
+function spawn(){
+  ball={x:165,y:36,vx:(Math.random()<0.5?-1:1)*(110+Math.random()*80),vy:40};
+  tStart=performance.now();
+}
+function ptr(e){var r=cv.getBoundingClientRect();var x=(e.clientX-r.left)*W/r.width;return x>=0&&x<W?x:null;}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var x=ptr(e);if(x===null)return;
+  if(x<W/2)heldL=true;else heldR=true;
+});
+cv.addEventListener('pointermove',function(e){
+  if(!heldL&&!heldR)return;
+  var x=ptr(e);if(x===null)return;
+  heldL=heldR=false;
+  if(x<W/2)heldL=true;else heldR=true;
+});
+function rel(){heldL=false;heldR=false;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);cv.addEventListener('pointerleave',rel);
+window.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();heldL=true;}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();heldR=true;}
+});
+window.addEventListener('keyup',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')heldL=false;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')heldR=false;
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-919')<0)a.push('FRAG-919');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function tipOf(f){return {x:f.px+Math.cos(f.a)*f.len,y:f.py+Math.sin(f.a)*f.len};}
+function updateFlipper(f,up,dt){
+  var target=up?f.up:f.rest;
+  var speed=up?26:16;
+  var diff=target-f.a;
+  f.va=diff*speed;
+  f.a+=diff*Math.min(1,dt*speed);
+}
+function collideSeg(b,ax,ay,bx,by,thick,kick){
+  var dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  var t=((b.x-ax)*dx+(b.y-ay)*dy)/L2;t=Math.max(0,Math.min(1,t));
+  var cx=ax+dx*t,cy=ay+dy*t;
+  var nx=b.x-cx,ny=b.y-cy,d=Math.hypot(nx,ny),minD=BR+thick;
+  if(d<minD&&d>0.001){
+    nx/=d;ny/=d;b.x=cx+nx*minD;b.y=cy+ny*minD;
+    var vn=b.vx*nx+b.vy*ny;
+    if(vn<0){b.vx-=1.7*vn*nx;b.vy-=1.7*vn*ny;}
+    if(kick){b.vx+=nx*kick;b.vy+=ny*kick;}
+  }
+}
+function step(dt){
+  if(!ball)return;
+  var b=ball;
+  var subs=5,sdt=dt/subs;
+  for(var s=0;s<subs;s++){
+    b.vy+=GRAV*sdt;
+    b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+    // walls
+    if(b.x<10+BR){b.x=10+BR;b.vx=Math.abs(b.vx)*.85;}
+    if(b.x>W-10-BR){b.x=W-10-BR;b.vx=-Math.abs(b.vx)*.85;}
+    if(b.y<10+BR){b.y=10+BR;b.vy=Math.abs(b.vy)*.7;}
+    // slanted top corners
+    // bumpers
+    for(var i=0;i<BUMP.length;i++){
+      var bp=BUMP[i],ddx=b.x-bp.x,ddy=b.y-bp.y,dd=Math.hypot(ddx,ddy);
+      if(dd<bp.r+BR&&dd>0.01){
+        var nx=ddx/dd,ny=ddy/dd;b.x=bp.x+nx*(bp.r+BR);b.y=bp.y+ny*(bp.r+BR);
+        var vn=b.vx*nx+b.vy*ny;
+        if(vn<0){b.vx-=1.9*vn*nx;b.vy-=1.9*vn*ny;}
+        var sp=Math.hypot(b.vx,b.vy);if(sp<360){b.vx*=360/Math.max(1,sp);b.vy*=360/Math.max(1,sp);}
+        bumpFx.push({x:bp.x,y:bp.y,t:0});
+      }
+    }
+    // stars
+    for(var k=0;k<5;k++){
+      if(lit[k])continue;
+      var st=STARS[k];
+      if(Math.hypot(b.x-st.x,b.y-st.y)<14+BR-3){
+        lit[k]=true;upd();flash=1;bumpFx.push({x:st.x,y:st.y,t:0});
+        if(lit.every(Boolean)){msgEl.textContent='五颗星全亮了！';finish();return;}
+        msgEl.textContent='点亮一颗星！还剩 '+(5-lit.filter(Boolean).length)+' 颗。';
+      }
+    }
+    // flippers
+    var lt=tipOf(fl),rt=tipOf(fr);
+    var kickL=heldL?3.2:0,kickR=heldR?3.2:0;
+    collideSeg(b,fl.px,fl.py,lt.x,lt.y,4,kickL);
+    collideSeg(b,fr.px,fr.py,rt.x,rt.y,4,kickR);
+    // drain
+    if(b.y>H+14){
+      balls--;upd();
+      if(lit.every(Boolean)){finish();return;}
+      if(balls<=0){state='lose';ball=null;msgEl.textContent='球用完了，还差 '+(5-lit.filter(Boolean).length)+' 颗星。点「重新开局」再来。';return;}
+      msgEl.textContent='掉球了，还剩 '+balls+' 颗球。';spawn();return;
+    }
+    // cap speed
+    var sp2=Math.hypot(b.vx,b.vy);if(sp2>950){b.vx*=950/sp2;b.vy*=950/sp2;}
+  }
+  if(performance.now()-tStart>LIMIT*1000){
+    balls--;upd();
+    if(balls<=0){state='lose';ball=null;msgEl.textContent='这颗球打太久了，球用完了。点「重新开局」再来。';}
+    else{msgEl.textContent='这颗球超时了，还剩 '+balls+' 颗。';spawn();}
+  }
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  updateFlipper(fl,heldL&&state==='play',dt);
+  updateFlipper(fr,heldR&&state==='play',dt);
+  if(state==='play')step(dt);
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  for(var i=bumpFx.length-1;i>=0;i--){bumpFx[i].t+=dt*3;if(bumpFx[i].t>1)bumpFx.splice(i,1);}
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#241a45');bg.addColorStop(1,'#0e0a1c');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // stars
+  for(var k=0;k<5;k++){
+    var st=STARS[k],on=lit[k];
+    g.save();g.translate(st.x,st.y);g.rotate(now/1600*(k%2?1:-1));
+    g.beginPath();
+    for(var p=0;p<10;p++){var rr=p%2?6:13;var a=p/10*Math.PI*2-Math.PI/2;var px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(p===0)g.moveTo(px,py);else g.lineTo(px,py);}
+    g.closePath();
+    if(on){g.fillStyle='#ffd166';g.fill();g.strokeStyle='#fff3c4';g.lineWidth=2;g.stroke();}
+    else{g.fillStyle='rgba(255,122,184,.15)';g.fill();g.strokeStyle='#ff7ab8';g.lineWidth=1.5;g.stroke();}
+    g.restore();
+  }
+  // bumpers
+  for(var bi=0;bi<BUMP.length;bi++){
+    var bp=BUMP[bi];
+    g.beginPath();g.arc(bp.x,bp.y,bp.r,0,6.3);
+    var bgr=g.createRadialGradient(bp.x-5,bp.y-5,2,bp.x,bp.y,bp.r);bgr.addColorStop(0,'#9ef7e0');bgr.addColorStop(.5,'#2fb89a');bgr.addColorStop(1,'#0e5a4a');
+    g.fillStyle=bgr;g.fill();g.strokeStyle='#7ef0d0';g.lineWidth=2.5;g.stroke();
+  }
+  // flippers
+  function drawFl(f,col){
+    var t=tipOf(f);
+    g.strokeStyle=col;g.lineCap='round';g.lineWidth=11;
+    g.beginPath();g.moveTo(f.px,f.py);g.lineTo(t.x,t.y);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;
+    g.beginPath();g.moveTo(f.px,f.py);g.lineTo(t.x,t.y);g.stroke();
+    g.beginPath();g.arc(f.px,f.py,7,0,6.3);g.fillStyle='#171226';g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();
+  }
+  drawFl(fl,'#ffd166');drawFl(fr,'#7ef0d0');
+  // bump fx
+  for(var f=0;f<bumpFx.length;f++){var fx=bumpFx[f];g.beginPath();g.arc(fx.x,fx.y,10+fx.t*34,0,6.3);g.strokeStyle='rgba(255,255,255,'+(1-fx.t)*0.7+')';g.lineWidth=2.5;g.stroke();}
+  // ball
+  if(ball){
+    g.beginPath();g.arc(ball.x,ball.y,BR,0,6.3);
+    var bg2=g.createRadialGradient(ball.x-2.5,ball.y-2.5,1,ball.x,ball.y,BR);bg2.addColorStop(0,'#fff');bg2.addColorStop(.5,'#d8d2f0');bg2.addColorStop(1,'#7c72a8');
+    g.fillStyle=bg2;g.fill();g.strokeStyle='#241a45';g.lineWidth=1.5;g.stroke();
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

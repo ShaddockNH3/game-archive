@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="倒计时补充">
+<meta name="ga:tagline" content="每过一拍，空格里就会多出一块新颜色；你清得慢一点，盘子就满了。">
+<meta name="ga:category" content="ad">
+<title>倒计时补充 · 档案 741</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#2a1f16;color:#ffeeda;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 20% 0%,rgba(255,170,80,.24),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#c7a888;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#b89878;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px;color:#ffb862}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#d3b696}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.chip{background:#3a2a1c;border:1px solid #5c4229;border-radius:6px;padding:4px 11px;color:#f0d6b8}
+.chip b{color:#ffb862}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#33251a;border:1px solid #533c26;border-radius:14px}
+.cell{aspect-ratio:1;border-radius:9px;position:relative}
+.cell.void{background:rgba(0,0,0,.16);border:1px dashed #533c26}
+.tile{position:absolute;inset:0;border-radius:9px;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.2);-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.tile:active{transform:scale(.93)}
+.tile.sel{outline:3px solid #fff0d2;outline-offset:1px}
+.tile.pop{animation:pop .25s ease-out forwards}
+@keyframes pop{to{transform:scale(.2);opacity:0}}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffb862}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#3a2a1c;border:1px solid #61452b;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#c7a888}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffb862}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#d3b696}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #805c33;color:#ffddb0}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #61452b;background:#4a3522;color:#ffeeda;text-decoration:none;cursor:pointer}
+.acts button{background:#ffb862;color:#2e1c08;border-color:#ffb862}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.741 / REFILL-RUSH</div>
+<main>
+<h1>倒计时补充</h1>
+<p class="tip">4×4 的盘子，三色方块。点两块上下左右相邻且同色的方块，它们一起消失。但每过 1.7 秒，空格里就会凭空补进一块新方块——空格被补满的那一刻，盘子就满了，游戏结束。30 秒内清掉 16 块即通关。</p>
+<div class="hud">
+  <span class="chip">已清 <b id="hClear">0</b>/16 块</span>
+  <span class="chip">剩余 <b id="hTime">30</b> 秒</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 741 · 异常已确认</div>
+    <h2>你停手之后，空格还在自己填</h2>
+    <p>清掉十六块的那一秒，盘子是空的。你把手机扣在桌上，听见里面有方块落下的声音，一颗，又一颗，不快不慢。</p>
+    <span class="frag">FRAG-741 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff7a5c','#5ec8ff','#ffd166'];
+  var N=4, GOAL=16, SECONDS=30, FILL_MS=1700;
+  var board, cleared, timeLeft, ended, sel, gen=0, fillTimer, clockTimer;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hTime=document.getElementById('hTime');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    gen++;
+    clearInterval(fillTimer); clearInterval(clockTimer);
+    board=new Array(N*N).fill(-1);
+    var spots=[];
+    for(var i=0;i<N*N;i++) spots.push(i);
+    for(var k=spots.length-1;k>0;k--){ var j=irand(k+1); var t=spots[k]; spots[k]=spots[j]; spots[j]=t; }
+    for(var n=0;n<12;n++) board[spots[n]]=irand(TONE.length);
+    cleared=0; timeLeft=SECONDS; ended=false; sel=-1;
+    msg.textContent='趁空格多，快点消！';
+    paint();
+    var mine=gen;
+    fillTimer=setInterval(function(){ if(mine===gen) refill(); }, FILL_MS);
+    clockTimer=setInterval(function(){ if(mine!==gen||ended) return; tickClock(); }, 250);
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="cell void"></div>';
+      else h+='<div class="cell"><div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'"></div></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hTime.textContent=Math.max(0,Math.ceil(timeLeft));
+  }
+  function refill(){
+    if(ended) return;
+    var gaps=[];
+    for(var i=0;i<N*N;i++) if(board[i]<0) gaps.push(i);
+    if(!gaps.length){ fail('盘子补满了，没有空格再落新方块。'); return; }
+    board[gaps[irand(gaps.length)]]=irand(TONE.length);
+    paint();
+  }
+  function tickClock(){
+    timeLeft-=0.25;
+    if(timeLeft<=0){ timeLeft=0; paint(); fail('三十秒到，还没清够十六块。'); return; }
+    hTime.textContent=Math.ceil(timeLeft);
+  }
+  function tap(i){
+    if(ended||board[i]<0) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    var d=Math.abs(Math.floor(sel/N)-Math.floor(i/N))+Math.abs(sel%N-i%N);
+    if(d!==1){ sel=i; paint(); return; }
+    if(board[sel]!==board[i]){ msg.textContent='颜色不一样，消不掉。'; sel=i; paint(); return; }
+    board[sel]=-1; board[i]=-1; cleared+=2; sel=-1;
+    msg.textContent='清掉一对，空格又多出来了。';
+    paint();
+    if(cleared>=GOAL){ finish(); }
+  }
+  function fail(text){
+    ended=true; clearInterval(fillTimer); clearInterval(clockTimer);
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true; clearInterval(fillTimer); clearInterval(clockTimer);
+    try{
+      var key='gameArchiveFrag', list=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-741')<0){ list.push('FRAG-741'); localStorage.setItem(key,JSON.stringify(list)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='你停手之后，空格还在自己填';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

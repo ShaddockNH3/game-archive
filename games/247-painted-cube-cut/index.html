@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>涂漆的立方体 · 档案 247</title>
+<meta name="ga:title" content="涂漆的立方体">
+<meta name="ga:tagline" content="外面刷了一层红漆，切开来，每个小方块都在数自己有几面红。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f0ece4;color:#2a2622;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(160deg,#f7f4ee 0,#e7e2d8 100%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#2a2622;text-decoration:none;font-size:12px;
+  background:#fff;border:1px solid #cfc7b9;border-radius:20px;padding:5px 11px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#857b6c;
+  border:1px solid #cfc7b9;border-radius:20px;padding:5px 8px;background:#fff;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto}
+h1{font-size:23px;margin:8px 0 8px;letter-spacing:.04em;color:#2a2622}
+h1 u{text-decoration:none;background:#c8372d;color:#fff;padding:0 7px;border-radius:5px}
+.rule{font-size:13px;line-height:1.85;color:#5a5246;margin:0 0 10px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:16px;background:#fff;border:1px solid #d8d0c2;color:#6c6355;font-variant-numeric:tabular-nums}
+.hud b{color:#c8372d}
+.stage{background:#fff;border:1px solid #d8d0c2;border-radius:14px;padding:8px;box-shadow:0 12px 28px rgba(80,70,55,.12)}
+canvas{display:block;width:100%;max-width:330px;height:auto;margin:0 auto}
+.qbox{margin-top:12px}
+.qtitle{font-size:15px;font-weight:700;line-height:1.6;color:#2a2622;margin:0 0 10px}
+.qtitle b{color:#c8372d}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.opt{font:inherit;font-size:19px;font-weight:700;padding:12px 8px;border-radius:10px;border:2px solid #d8d0c2;background:#fff;color:#2a2622;cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:transform .08s,border-color .1s}
+.opt:hover{border-color:#c8372d}
+.opt:active{transform:scale(.97)}
+.opt.right{background:#2f7a4a;border-color:#2f7a4a;color:#fff}
+.opt.wrong{background:#f3c9c3;border-color:#c8372d;color:#8e241b}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#8e241b}
+.msg.ok{color:#2f7a4a}
+.row{display:flex;gap:8px;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 14px;border-radius:16px;border:1px solid #cfc7b9;background:#fff;color:#6c6355;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;color:#2a2622;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #c8372d;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#9a8f7e;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5a5246}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2a2622;color:#fff;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:10px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a2622;color:#fff;border:1px solid #2a2622}
+.acts button{background:transparent;color:#2a2622;border:1px solid #cfc7b9}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.247 / PAINTED-CUBE-CUT</div>
+<main>
+  <h1>涂漆的<u>立方体</u></h1>
+  <p class="rule">一个棱长 n 米的大立方体，六个面全刷了红漆，然后被切成 n×n×n 个小正方体。每一题问一种「涂到几面」的小方块有几个，从四个选项里挑一个。一共四题，答错三次，这桶漆就白刷了。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>答对 <b id="hRight">0</b></span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="330" height="270"></canvas></div>
+  <div class="qbox">
+    <p class="qtitle" id="qTitle">题目</p>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="msg" id="msg">先想想角上、棱上、面上、心里，各有多少块。</div>
+  <div class="row"><button class="plain" id="reset" type="button">重新切一个</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 247 · 异常已确认</div>
+    <h2>切出来的小方块，比原来那块大立方体还多</h2>
+    <p>你按 n 的三次方数了一遍，一块不少。可把所有「一面涂红」的小方块摞在一起，它们拼出的红色面积，是原来六个面加起来的两倍。</p>
+    <span class="frag">FRAG-247 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var CODE = 'FRAG-247';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var kinds = [
+    { key: 'two', ask: '两面被涂到', f: function (n) { return 12 * (n - 2); } },
+    { key: 'one', ask: '恰好一面被涂到', f: function (n) { return 6 * (n - 2) * (n - 2); } },
+    { key: 'zero', ask: '一面都没被涂到', f: function (n) { return Math.pow(n - 2, 3); } },
+    { key: 'three', ask: '三面被涂到', f: function (n) { return 8; } }
+  ];
+  var rounds = [], round = 0, lives = 3, right = 0, ended = false, locked = false;
+  var msgEl = document.getElementById('msg');
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  function buildQuiz() {
+    rounds = [];
+    var order = shuffle(kinds.slice());
+    var ns = shuffle([3, 4, 5, 6]);
+    for (var i = 0; i < 4; i++) {
+      var kind = order[i];
+      var n = ns[i % ns.length];
+      var n2 = kind.key === 'three' ? Math.max(2, n + ri(1, 2)) : n;
+      var answer = kind.f(n2);
+      var pool = {};
+      pool[answer] = 1;
+      // 干扰项：常见错法
+      var cand = [12 * (n2 - 2), 6 * (n2 - 2) * (n2 - 2), Math.pow(n2 - 2, 3), 8,
+        12 * (n2 - 1), 6 * n2 * n2 - 12 * n2, Math.pow(n2, 2) - 4, answer + 4, answer - 4, answer + 12, answer * 2, (n2 - 2) * 6];
+      shuffle(cand);
+      var opts = [answer];
+      for (var k = 0; k < cand.length && opts.length < 4; k++) {
+        var v = cand[k];
+        if (v > 0 && v !== answer && !opts.includes(v) && !pool[v]) { opts.push(v); pool[v] = 1; }
+      }
+      var guard = 1;
+      while (opts.length < 4 && guard < 40) {
+        var extra = answer + guard * 3; guard++;
+        if (!opts.includes(extra)) opts.push(extra);
+      }
+      rounds.push({ n: n2, kind: kind, answer: answer, opts: shuffle(opts) });
+    }
+  }
+
+  function start() {
+    buildQuiz();
+    round = 0; lives = 3; right = 0; ended = false;
+    load();
+  }
+
+  function load() {
+    locked = false;
+    var q = rounds[round];
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hRight').textContent = right;
+    document.getElementById('hLife').textContent = lives;
+    document.getElementById('qTitle').innerHTML = '棱长 <b>' + q.n + '</b> 米的大立方体刷满红漆，再切成 <b>' + q.n + '×' + q.n + '×' + q.n + '</b> 个小正方体。其中「' + q.kind.ask + '」的小正方体有几个？';
+    msgEl.textContent = '先想想角上、棱上、面上、心里，各有多少块。';
+    msgEl.className = 'msg';
+    var html = '';
+    q.opts.forEach(function (v, i) { html += '<button type="button" class="opt" data-v="' + v + '">' + v + '</button>'; });
+    document.getElementById('opts').innerHTML = html;
+    drawCube(q.n);
+  }
+
+  function lineGrid(A, B, C, D, n, color) {
+    // 平行四边形 ABCD 上画 n 等分的两组线
+    g.strokeStyle = color; g.lineWidth = 1;
+    for (var i = 1; i < n; i++) {
+      var t = i / n;
+      g.beginPath();
+      g.moveTo(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t);
+      g.lineTo(D[0] + (C[0] - D[0]) * t, D[1] + (C[1] - D[1]) * t);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(A[0] + (D[0] - A[0]) * t, A[1] + (D[1] - A[1]) * t);
+      g.lineTo(B[0] + (C[0] - B[0]) * t, B[1] + (C[1] - B[1]) * t);
+      g.stroke();
+    }
+  }
+
+  function drawCube(n) {
+    g.clearRect(0, 0, 330, 270);
+    var T = [165, 34], R = [282, 92], L = [48, 92];
+    var C = [165, 150], RB = [282, 208], LB = [48, 208], B = [165, 266];
+    // 顶面
+    g.fillStyle = '#e35a4b';
+    g.beginPath(); g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(C[0], C[1]); g.lineTo(L[0], L[1]); g.closePath(); g.fill();
+    // 左面
+    g.fillStyle = '#b03227';
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(C[0], C[1]); g.lineTo(B[0], B[1]); g.lineTo(LB[0], LB[1]); g.closePath(); g.fill();
+    // 右面
+    g.fillStyle = '#8e241b';
+    g.beginPath(); g.moveTo(C[0], C[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(B[0], B[1]); g.closePath(); g.fill();
+    // 切痕
+    lineGrid(T, R, C, L, n, 'rgba(255,235,225,.50)');
+    lineGrid(L, C, B, LB, n, 'rgba(255,235,225,.34)');
+    lineGrid(C, R, RB, B, n, 'rgba(255,235,225,.34)');
+    // 外轮廓
+    g.strokeStyle = '#5c1a12'; g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(B[0], B[1]); g.lineTo(LB[0], LB[1]); g.lineTo(L[0], L[1]); g.closePath();
+    g.stroke();
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(C[0], C[1]); g.lineTo(R[0], R[1]); g.stroke();
+    g.beginPath(); g.moveTo(C[0], C[1]); g.lineTo(B[0], B[1]); g.stroke();
+  }
+
+  document.getElementById('opts').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.opt');
+    if (!btn || locked || ended) return;
+    var v = Number(btn.getAttribute('data-v'));
+    var q = rounds[round];
+    if (v === q.answer) {
+      locked = true; right++;
+      btn.classList.add('right');
+      msgEl.textContent = '对：' + reason(q);
+      msgEl.className = 'msg ok';
+      document.getElementById('hRight').textContent = right;
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= 4) {
+          ended = true;
+          msgEl.textContent = '四题全对，油漆工收工。';
+          msgEl.className = 'msg ok';
+          finish();
+        } else {
+          load();
+        }
+      }, 900);
+      return;
+    }
+    lives--;
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 500);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      msgEl.textContent = '三次都数错了。答案其实是 ' + q.answer + '：' + reason(q);
+      return;
+    }
+    msgEl.textContent = '不对。提示：' + hint(q.kind.key);
+  });
+
+  function reason(q) {
+    var n = q.n;
+    if (q.kind.key === 'two') return '12 条棱，每条棱去掉两头的角，剩 ' + (n - 2) + ' 块，12×' + (n - 2) + '=' + q.answer + '。';
+    if (q.kind.key === 'one') return '6 个面，每个面去掉一圈边，剩 ' + (n - 2) + '×' + (n - 2) + '，6×' + ((n - 2) * (n - 2)) + '=' + q.answer + '。';
+    if (q.kind.key === 'zero') return '剥掉外面一层，里面是 ' + (n - 2) + '×' + (n - 2) + '×' + (n - 2) + '=' + q.answer + '。';
+    return '三面涂色的只有 8 个角。';
+  }
+  function hint(key) {
+    if (key === 'two') return '两面涂色的都在棱上，每条棱要去掉两端的角。';
+    if (key === 'one') return '一面涂色的都在六个面的正中间，是个 (n−2)×(n−2) 的方阵。';
+    if (key === 'zero') return '一面都没涂的，是被外面整层包住的芯。';
+    return '三面涂色的只可能在角上。';
+  }
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var list = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(list)) list = [];
+      if (list.indexOf(CODE) === -1) { list.push(CODE); localStorage.setItem(k, JSON.stringify(list)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="泡泡套娃：等它不晃">
+<meta name="ga:tagline" content="每往里面吹一个泡泡，外面那个就安静下来——安静得刚刚好，像在等你再吹一口气。">
+<meta name="ga:category" content="classic">
+<title>泡泡套娃：等它不晃 · 档案 925</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#e6f0fb;background-image:radial-gradient(#c9def3 1.5px,transparent 1.5px);background-size:24px 24px;color:#173a5e;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1d5f9c;text-decoration:none;background:#f5faff;border:2px solid #9cc4e8;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#5f86ad;font-family:ui-monospace,monospace;background:#f5faff;border:2px solid #9cc4e8;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#3a5f84;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f5faff;border:2px solid #9cc4e8;border-radius:14px;padding:2px 10px}
+.stage{background:#f5faff;border:3px solid #1d5f9c;border-radius:16px;padding:4px;box-shadow:0 6px 0 #9cc4e8}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:12px;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:10px 24px;border-radius:22px;border:2px solid #1d5f9c;background:#8fd3ff;color:#0f3354;cursor:pointer;box-shadow:0 3px 0 #1d5f9c}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d5f9c}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f5faff;color:#173a5e;border:2px solid #9cc4e8;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3a5f84;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1d5f9c;color:#f5faff;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1d5f9c;border:2px solid #9cc4e8;border-radius:20px;padding:7px 13px}
+.acts button{background:#8fd3ff;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.925 / bubble-nest</span>
+<main>
+<h1>泡泡套娃：等它不晃</h1>
+<p class="desc">大泡泡会一直轻轻晃。等它晃得最轻的时候，点「吹一个」或点画面，往里面吹出一个更小的泡泡；晃得厉害时吹，整串都会破。每吹一个，它要安静下来需要的时间就更长一点。套满 6 层过关；30 秒内没套满算失败，吹破直接失败。</p>
+<div class="hud"><span>已套 <b id="ct">1</b> / 6 层</span><span>晃动 <b id="wb">0%</b></span><span>余时 <b id="tm">30</b>s</span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="blow">吹一个</button><button id="re">重来</button></div>
+<div class="msg" id="msg">等泡泡晃得最轻的时候再吹。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 925 · 异常已确认</div>
+<h2>套满六层，最里面那层映出的不是你</h2>
+<p>你凑近看。六个泡泡里，五层都映着你的脸，最中间那层映着一间空教室，窗口飘着一个和你手里一模一样、正等着被吹的泡泡。</p>
+<span class="frag">FRAG-925 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button type="button" id="again">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var ctEl=document.getElementById('ct'),wbEl=document.getElementById('wb'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg'),blowBtn=document.getElementById('blow');
+var NEED=6,TIME=30,SAFE=0.42,ADD=0.64,R=118;
+var count,A,phase,decay,left,state,started,last,t0,burst,shards,flash,popT;
+function reset(){
+  count=1;A=0.02;phase=0;decay=2.2;left=TIME;state='play';started=false;shards=[];flash=0;popT=0;
+  msgEl.textContent='等泡泡晃得最轻的时候再吹。';upd();
+}
+function upd(){ctEl.textContent=count;wbEl.textContent=Math.round(Math.min(1,A/1.1)*100)+'%';tmEl.textContent=Math.ceil(left);}
+function blow(){
+  if(state!=='play')return;
+  started=true;
+  if(A<SAFE){
+    count++;A+=ADD;decay=Math.max(1.15,2.35-count*0.2);phase+=1.3;
+    flash=1;
+    if(count>=NEED){msgEl.textContent='套满 6 层了！';upd();finish();return;}
+    msgEl.textContent='又套进去一层，等它安静下来。';upd();
+  }else{
+    state='lose';popT=performance.now();
+    for(var i=0;i<26;i++){var a=Math.random()*6.28,s=60+Math.random()*160;shards.push({x:150+Math.cos(a)*30,y:170+Math.sin(a)*30,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,r:2+Math.random()*4});}
+    msgEl.textContent='晃得太厉害，泡泡破了！点「重来」再试。';
+  }
+}
+blowBtn.addEventListener('click',blow);
+cv.addEventListener('pointerdown',function(e){e.preventDefault();blow();});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-925')<0)a.push('FRAG-925');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var tt=now/1000;
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只套了 '+count+' 层。点「重来」再试。';}}
+    A*=Math.exp(-decay*dt);
+    phase+=dt*(3.2+count*0.9+A*3);
+    if(Math.random()<dt*4&&A>0.25)shards.push({x:150+(Math.random()-.5)*160,y:170+(Math.random()-.5)*160,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,a:0.6,r:1.5+Math.random()*2});
+    upd();
+  }
+  for(var i=shards.length-1;i>=0;i--){var s=shards[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=120*dt;s.a-=dt*1.1;if(s.a<=0)shards.splice(i,1);}
+  if(flash>0)flash=Math.max(0,flash-dt*2.4);
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eaf4fe');bg.addColorStop(1,'#c9e2f7');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // drifting little soap circles in bg
+  for(var b=0;b<6;b++){
+    var bx=(b*67+tt*9*(b%3+1))%(W+40)-20,by=60+((b*53+tt*7)%260);
+    g.beginPath();g.arc(bx,by,5+b%4*2,0,6.3);g.strokeStyle='rgba(120,170,220,.25)';g.lineWidth=1.5;g.stroke();
+  }
+  // strings / wand at bottom
+  g.strokeStyle='rgba(29,95,156,.5)';g.lineWidth=3;
+  g.beginPath();g.moveTo(150,H-6);g.lineTo(150,260);g.stroke();
+  // wobble factor
+  var wob=1+0.11*A*Math.sin(phase);
+  var cx=150+Math.sin(tt*0.8)*12,cy=170+Math.sin(tt*1.15)*8;
+  if(state!=='lose'||now-popT<200){
+    for(var k=0;k<count;k++){
+      var r=R*Math.pow(0.72,k)*wob*((k===0)?1:(0.82+0.18*wob));
+      var ox=cx+ (k?Math.sin(tt*1.7+k*1.3)*3*k:0),oy=cy+(k?Math.cos(tt*1.3+k)*2.5*k:0);
+      g.save();g.translate(ox,oy);g.rotate(k*0.3+tt*0.05*(k%2?1:-1));
+      g.beginPath();g.arc(0,0,r,0,6.3);
+      var fg=g.createRadialGradient(-r*0.35,-r*0.35,r*0.1,0,0,r);
+      fg.addColorStop(0,'rgba(255,255,255,.55)');fg.addColorStop(.55,'rgba(175,220,250,.14)');fg.addColorStop(.88,'rgba(160,205,245,.30)');fg.addColorStop(1,'rgba(255,170,220,.55)');
+      g.fillStyle=fg;g.fill();
+      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.stroke();
+      // soap swirls
+      g.strokeStyle='hsla('+((k*60+tt*40)%360)+',80%,70%,.55)';g.lineWidth=Math.max(1.5,r*0.04);
+      g.beginPath();g.arc(0,0,r*0.86,0.4+tt*0.3,1.6+tt*0.3);g.stroke();
+      g.beginPath();g.arc(0,0,r*0.86,3.6-tt*0.3,4.6-tt*0.3);g.stroke();
+      // highlight
+      g.beginPath();g.ellipse(-r*0.42,-r*0.45,r*0.2,r*0.1,-0.6,0,6.3);g.fillStyle='rgba(255,255,255,.75)';g.fill();
+      g.beginPath();g.arc(r*0.5,r*0.42,r*0.05,0,6.3);g.fillStyle='rgba(255,255,255,.6)';g.fill();
+      g.restore();
+    }
+  }
+  // shards
+  for(var s2=0;s2<shards.length;s2++){var q=shards[s2];g.beginPath();g.arc(q.x,q.y,q.r,0,6.3);g.fillStyle='rgba(255,255,255,'+Math.max(0,q.a)+')';g.fill();}
+  // wobble gauge
+  var gx=24,gy=H-26,gw=W-48;
+  g.fillStyle='rgba(29,95,156,.15)';g.fillRect(gx,gy,gw,9);
+  var safeW=gw*SAFE/1.1;
+  g.fillStyle='rgba(63,174,106,.45)';g.fillRect(gx,gy,safeW,9);
+  g.fillStyle=A<SAFE?'#2f9a52':'#e0563a';
+  g.fillRect(gx,gy,Math.min(gw,gw*A/1.1),9);
+  g.fillStyle=A<SAFE?'#2f8a52':'#c2411f';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText(A<SAFE?'稳了，可以吹！':'还在晃，再等等…',W/2,gy-8);
+  g.fillStyle='rgba(23,58,94,.55)';g.textAlign='left';g.fillText('晃动',gx,gy+24);
+  g.textAlign='right';g.fillText('绿区 = 可吹',gx+gw,gy+24);
+  if(flash>0){g.fillStyle='rgba(143,211,255,'+(flash*.25)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

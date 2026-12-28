@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="铅笔平衡：别让它倒">
+<meta name="ga:tagline" content="尺子往哪边移，铅笔就往哪边倒；你越快，它越稳，也越像被谁牵着走。">
+<meta name="ga:category" content="classic">
+<title>铅笔平衡：别让它倒 · 档案 927</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#eef2f7;background-image:repeating-linear-gradient(0deg,rgba(80,110,150,.08) 0 1px,transparent 1px 24px);color:#1b2b40;font-family:"Trebuchet MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#1f4e79;text-decoration:none;background:#f8fbff;border:2px solid #9db8d4;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#587a9c;font-family:ui-monospace,monospace;background:#f8fbff;border:2px solid #9db8d4;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#3d5a78;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#f8fbff;border:2px solid #9db8d4;border-radius:14px;padding:2px 10px}
+.stage{background:#f8fbff;border:3px solid #1f4e79;border-radius:14px;padding:4px;box-shadow:0 6px 0 #9db8d4}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:ew-resize}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #1f4e79;background:#1f4e79;color:#f8fbff;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f8fbff;color:#1b2b40;border:2px solid #9db8d4;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3d5a78;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1f4e79;color:#f8fbff;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1f4e79;border:2px solid #9db8d4;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;color:#1b2b40;border-color:#1b2b40}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.927 / pencil-balance</span>
+<main>
+<h1>铅笔平衡：别让它倒</h1>
+<p class="desc">一根削尖的铅笔尖朝下立着。左右移动鼠标或手指（也可以按 ← → 键）来回挪动底下的尺子，接住它：铅笔往哪边歪，就赶紧把尺子往哪边移。稳住 12 秒过关；歪过红线 45° 就倒。</p>
+<div class="hud"><span>稳住 <b id="tm">0.0</b> / 12s</span><span>歪斜 <b id="tl">0°</b></span></div>
+<div class="stage"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="re">重新立笔</button></div>
+<div class="msg" id="msg">按住画面左右拖动，或按 ← → 键。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 927 · 异常已确认</div>
+<h2>十二秒到了，铅笔自己站直了</h2>
+<p>你把尺子抽走，它没倒。笔尖在桌面上轻轻点了一下，像在说谢谢——然后开始自己往左走，去找你的橡皮。</p>
+<span class="frag">FRAG-927 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var tmEl=document.getElementById('tm'),tlEl=document.getElementById('tl'),msgEl=document.getElementById('msg');
+var GOAL=12,LEN=150,BASEY=292,XMIN=48,XMAX=252,LIM=0.80;
+var bx,vx,th,om,t0,state,keyL,keyR,dragging,last,flash,windT;
+function reset(){
+  bx=150;vx=0;th=0.05;om=0;t0=0;state='play';keyL=false;keyR=false;dragging=false;flash=0;windT=0;
+  msgEl.textContent='按住画面左右拖动，或按 ← → 键。';upd();
+}
+function upd(){tmEl.textContent=t0.toFixed(1);tlEl.textContent=Math.round(th*180/Math.PI)+'°';}
+function setX(e){
+  var r=cv.getBoundingClientRect();var x=(e.clientX-r.left)*W/r.width;bx=Math.max(XMIN,Math.min(XMAX,x));dragging=true;
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();setX(e);});
+cv.addEventListener('pointermove',function(e){if(dragging||e.pointerType==='mouse'){e.preventDefault();setX(e);}});
+cv.addEventListener('pointerup',function(){dragging=false;});cv.addEventListener('pointercancel',function(){dragging=false;});cv.addEventListener('pointerleave',function(){dragging=false;});
+window.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();keyL=true;}
+  if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();keyR=true;}
+});
+window.addEventListener('keyup',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a')keyL=false;
+  if(e.key==='ArrowRight'||e.key==='d')keyR=false;
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-927')<0)a.push('FRAG-927');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.028,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(state==='play'){
+    if(keyL)bx=Math.max(XMIN,bx-250*dt);
+    if(keyR)bx=Math.min(XMAX,bx+250*dt);
+    var nv=(bx-(loop.pbx===undefined?bx:loop.pbx))/dt;
+    loop.pbx=bx;
+    vx=vx*0.6+nv*0.4;
+    var acc=2.15*Math.sin(th)-0.115*vx-0.55*om+0.08*Math.sin(now/600);
+    om+=acc*dt;th+=om*dt;
+    t0+=dt;
+    if(Math.abs(th)>LIM){state='lose';msgEl.textContent='铅笔倒了！点「重新立笔」再来。';}
+    else if(t0>=GOAL){t0=GOAL;msgEl.textContent='稳住 12 秒，成功！';finish();}
+    upd();
+  }
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f4f8fd');bg.addColorStop(1,'#d9e4f0');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk
+  g.fillStyle='#b98a54';g.fillRect(0,BASEY+22,W,26);
+  g.fillStyle='#8f6335';g.fillRect(0,BASEY+22,W,4);
+  // danger arcs
+  g.save();g.translate(0,BASEY);
+  g.strokeStyle='rgba(200,60,40,.35)';g.lineWidth=2;g.setLineDash([5,5]);
+  g.beginPath();g.moveTo(150+Math.sin(LIM)*LEN,BASEY-Math.cos(LIM)*LEN);g.lineTo(150+Math.sin(LIM)*40,BASEY-Math.cos(LIM)*40);g.stroke();
+  g.beginPath();g.moveTo(150-Math.sin(LIM)*LEN,BASEY-Math.cos(LIM)*LEN);g.lineTo(150-Math.sin(LIM)*40,BASEY-Math.cos(LIM)*40);g.stroke();
+  g.setLineDash([]);
+  g.restore();
+  // progress bar top
+  g.fillStyle='rgba(31,78,121,.15)';g.fillRect(40,28,W-80,8);
+  g.fillStyle=t0>GOAL*0.75?'#2f9a52':'#3b82c4';g.fillRect(40,28,(W-80)*Math.min(1,t0/GOAL),8);
+  g.fillStyle='#1f4e79';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('稳住 '+t0.toFixed(1)+' / '+GOAL+' 秒',W/2,22);
+  // ruler (base)
+  g.save();g.translate(bx,BASEY+18);
+  g.fillStyle='rgba(60,50,30,.2)';g.fillRect(-56,22,116,5);
+  g.fillStyle='#f0d27a';g.strokeStyle='#8a6a1f';g.lineWidth=2;
+  g.fillRect(-58,-6,116,18);g.strokeRect(-58,-6,116,18);
+  g.strokeStyle='rgba(110,80,20,.65)';g.lineWidth=1.2;
+  for(var k=-50;k<=50;k+=10){g.beginPath();g.moveTo(k,-6);g.lineTo(k,k%20===0?2:-1);g.stroke();}
+  g.restore();
+  // pencil
+  var tipX=bx,tipY=BASEY+12;
+  g.save();g.translate(tipX,tipY);g.rotate(th);
+  // shadow
+  g.fillStyle='rgba(40,40,60,.12)';g.beginPath();g.ellipse(4,-LEN/2,16,LEN/2+10,0,0,6.3);g.fill();
+  // body
+  g.fillStyle='#ffc93c';g.strokeStyle='#8a6a10';g.lineWidth=2;
+  g.beginPath();g.moveTo(-8,-30);g.lineTo(-8,-LEN+20);g.lineTo(8,-LEN+20);g.lineTo(8,-30);g.closePath();g.fill();g.stroke();
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-5,-LEN+22,4,LEN-56);
+  // stripe
+  g.fillStyle='#2f6f4f';g.fillRect(-8,-LEN+58,16,10);
+  g.fillStyle='#d9483b';g.fillRect(-8,-LEN+70,16,6);
+  // cone
+  g.fillStyle='#f0d2a0';g.beginPath();g.moveTo(-8,-30);g.lineTo(0,0);g.lineTo(8,-30);g.closePath();g.fill();g.stroke();
+  // tip (graphite)
+  g.fillStyle='#3a3a44';g.beginPath();g.moveTo(-3,-11);g.lineTo(0,0);g.lineTo(3,-11);g.closePath();g.fill();
+  // eraser
+  g.fillStyle='#7c8fa8';g.fillRect(-8,-LEN-8,16,10);g.strokeRect(-8,-LEN-8,16,10);
+  g.fillStyle='#e88fa0';g.fillRect(-8,-LEN-22,16,14);g.strokeRect(-8,-LEN-22,16,14);
+  g.restore();
+  // fingertip / contact
+  g.beginPath();g.arc(bx,BASEY+12,6,0,6.3);g.fillStyle='rgba(255,209,102,.8)';g.fill();
+  // tilt meter
+  var mx=W-26,my=120,mh=120;
+  g.fillStyle='rgba(31,78,121,.15)';g.fillRect(mx,my,8,mh);
+  g.fillStyle='rgba(63,174,106,.4)';g.fillRect(mx-2,my+mh/2-mh*0.15/2,12,mh*0.15);
+  var ny=my+mh/2-(th/LIM)*mh/2;
+  g.fillStyle=Math.abs(th)<0.15?'#2f9a52':'#e0563a';
+  g.beginPath();g.arc(mx+4,Math.max(my,Math.min(my+mh,ny)),6,0,6.3);g.fill();
+  g.fillStyle='#1f4e79';g.font='10px ui-monospace,monospace';g.textAlign='center';g.fillText('歪',mx+4,my-8);
+  g.fillText(Math.round(th*180/Math.PI)+'°',mx+4,my+mh+14);
+  // hint arrow based on lean
+  if(state==='play'){
+    var a=Math.max(-1,Math.min(1,om*1.2));
+    g.fillStyle='rgba(31,78,121,.5)';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+    g.fillText(a>0.15?'往右移 →':a<-0.15?'← 往左移':'别停，轻轻左右晃',W/2,BASEY+16);
+  }
+  if(state==='lose'){
+    g.fillStyle='rgba(200,60,40,.12)';g.fillRect(0,0,W,H);
+  }
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

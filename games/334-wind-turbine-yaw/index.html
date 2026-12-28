@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="风机对风">
+<meta name="ga:tagline" content="风往哪儿吹，机舱就得转到它的正面去。偏一点，功率掉三成；偏得再多，风就只从桨叶旁边溜过去。">
+<meta name="ga:category" content="classic">
+<title>风机对风 · 档案 334</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#081018;color:#e6f0fa;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#162c40,#081018 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#8fa9c2;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f6a84;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#8fd8ff;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6bdd2}
+.rule b{color:#ffd67a}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c3d6e6;margin-bottom:6px}
+.hud b{color:#ffd67a}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6c0;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #203a52;background:#0a1622;box-shadow:0 12px 28px rgba(0,0,0,.55);touch-action:none}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.pad button{min-height:60px;border-radius:12px;border:0;background:linear-gradient(#8fd0ff,#2f86c4);color:#04202e;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 5px 0 #16506f;touch-action:none;user-select:none}
+.pad button:active,.pad button.held{transform:translateY(3px);box-shadow:0 2px 0 #16506f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#10202e;border:1px solid #28435c;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6a8aa4}
+.card h2{margin:10px 0 8px;font-size:20px;color:#8fd8ff}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#b9cde0}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #3f6e8a;border-radius:4px;color:#9fe6c0;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #28435c;background:#182c3e;color:#e6f0fa;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#8fd8ff;border-color:#8fd8ff;color:#04202e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.334 / turbine-yaw-tracking</span>
+<main>
+  <h1>风机对风</h1>
+  <p class="rule">俯视一台风机：机舱带着叶轮绕塔顶转（左右按钮 / 点画面左右半边 / 方向键）。风从某个方向吹来、还会慢慢转向，<b>机舱正对来风</b>时功率最大：<b>P = cos³Δθ</b>（Δθ 是机舱方向与来风方向差，|Δθ| ≥ 90° 时 P = 0）。在 40 秒内发出 80 格电即过关；超时风停，这一轮重来；连续三轮不够，今天收工重来。</p>
+  <div class="hud"><span>发电 <b id="en">0</b>/80</span><span>剩余时间 <b id="tm">40.0</b> s</span><span>功率 <b id="pw">0%</b></span><span>跳闸 <b id="fl">0</b>/3</span></div>
+  <div id="msg">风向在慢慢转。让机舱的箭头始终对着风的来向。</div>
+  <canvas id="cv" width="340" height="420"></canvas>
+  <div class="pad">
+    <button id="left" type="button">◀ 逆时针</button>
+    <button id="right" type="button">顺时针 ▶</button>
+  </div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 334 · 异常已确认</div>
+    <h2>三台风机，都对准了风。</h2>
+    <p>你一格一格地看着电量往上爬。风往左偏，你往左；风往右偏，你往右。到后来，你的手比风向计还快半拍。</p>
+    <p>并网的时候，值班室的记录上写着：这台风机今天发的电，恰好够点亮一盏灯——灯下坐着的人，正对着你这边。</p>
+    <span class="frag">FRAG-334 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), c = cv.getContext('2d');
+  var W = cv.width, H = cv.height, HX = 170, HY = 222, YAW = 92, TARGET = 80, TLIMIT = 40, RATE = 3.2, DEG = 180 / Math.PI;
+  var nac = 0, windTo = 0, t = 0, energy = 0, fails = 0, phase = 'run', done = false, dirL = false, dirR = false, blade = 0, flashBad = 0, flashGood = 0, windT = 0, windBase = 0;
+  var msgEl = $('msg'), leftBtn = $('left'), rightBtn = $('right'), last = 0, tt = 0;
+
+  function say(s, warn) { msgEl.textContent = s; msgEl.className = warn ? 'warn' : ''; }
+  function norm(a) { a = a % 360; if (a > 180) a -= 360; if (a < -180) a += 360; return a; }
+  function windToAt(tt2) { return windBase + 58 * Math.sin(tt2 * 0.42) + 22 * Math.sin(tt2 * 1.05 + 1.3); }
+  function err() { return norm(nac - (windTo + 180)); }   // 机舱应对着来风方向（风的来向 = windTo + 180）
+  function power() { var e = Math.abs(err()) * Math.PI / 180; return e >= Math.PI / 2 ? 0 : Math.pow(Math.cos(e), 3); }
+
+  function resetRun(msg, warn) {
+    nac = norm(windTo + 180 + 40); t = 0; energy = 0; phase = 'run'; dirL = dirR = false;
+    if (msg) say(msg, warn);
+  }
+  function newSession() { windBase = Math.random() * 360; windT = 0; windTo = windToAt(0); resetRun('新风场：先看风从哪边来，再转机舱。'); }
+
+  function step(dt) {
+    tt += dt;
+    if (phase !== 'run' || done) return;
+    var dir = (dirL ? -1 : 0) + (dirR ? 1 : 0);
+    nac = norm(nac + dir * YAW * dt);
+    windT += dt; t += dt;
+    windTo = windToAt(windT);
+    var p = power();
+    energy += p * RATE * dt;
+    blade += (0.6 + p * 16) * dt;
+    if (energy >= TARGET) {
+      phase = 'wait'; energy = TARGET; flashGood = 1;
+      say('并网成功！40 秒内发出 80 格电，最后 3 秒功率 ' + Math.round(p * 100) + '%。下一台风机的风更刁。', false);
+      setTimeout(function () { if (done) return; windBase = Math.random() * 360; windT = 0; windTo = windToAt(0); resetRun('第二台风机：风换了方向，重新对。'); }, 1300);
+      return;
+    }
+    if (t >= TLIMIT) {
+      fails++; flashBad = 1;
+      if (fails >= 3) {
+        phase = 'wait'; fails = 0; $('fl').textContent = 0;
+        say('连续三轮发电不够，风场今天收工。明早重新上班，风从另一个方向来。', true);
+        setTimeout(function () { if (done) return; newSession(); }, 1500);
+      } else {
+        say('40 秒到了，只发了 ' + Math.round(energy) + ' 格（要 80）。风停，这一轮重来。', true);
+        windBase = norm(windBase + 60); windT = 0; windTo = windToAt(0); resetRun('');
+        say('新一轮：风换了方向（跳闸 ' + fails + '/3），重新对准。', true);
+      }
+    }
+    if (flashBad > 0) flashBad = Math.max(0, flashBad - dt * 1.4);
+    if (flashGood > 0) flashGood = Math.max(0, flashGood - dt * 1.2);
+  }
+
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#12283c'); bg.addColorStop(.7, '#0c1b2a'); bg.addColorStop(1, '#07101a');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // ground rings
+    c.strokeStyle = 'rgba(120,170,210,.09)'; c.lineWidth = 1;
+    for (var r = 50; r <= 200; r += 50) { c.beginPath(); c.arc(HX, HY, r, 0, 6.3); c.stroke(); }
+    // wind direction arrow (from the upwind side to the downwind side)
+    var wAng = windTo * Math.PI / 180;
+    var dx = Math.cos(wAng), dy = Math.sin(wAng);
+    var sx0 = HX - dx * 128, sy0 = HY - dy * 128, sx1 = HX + dx * 128, sy1 = HY + dy * 128;
+    c.strokeStyle = 'rgba(159,220,255,.35)'; c.lineWidth = 2; c.setLineDash([8, 7]);
+    c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx1, sy1); c.stroke(); c.setLineDash([]);
+    for (var k = 0; k < 5; k++) {
+      var u = ((tt * 0.22 + k / 5) % 1);
+      var ax = sx0 + (sx1 - sx0) * u, ay = sy0 + (sy1 - sy0) * u;
+      c.fillStyle = 'rgba(159,220,255,.6)';
+      c.beginPath();
+      c.moveTo(ax + dx * 12, ay + dy * 12);
+      c.lineTo(ax - dx * 8 - dy * 6, ay - dy * 8 + dx * 6);
+      c.lineTo(ax - dx * 8 + dy * 6, ay - dy * 8 - dx * 6);
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = 'rgba(159,220,255,.7)'; c.font = '10px "PingFang SC",sans-serif';
+    c.fillText('风', Math.max(6, Math.min(W - 20, sx0 - 6)), Math.max(16, Math.min(H - 8, sy0 + 4)));
+    // incoming wind label at upwind side
+    var ux = HX - dx * 112, uy = HY - dy * 112;
+    c.fillText('来风', Math.max(6, Math.min(W - 30, ux - 10)), uy + 22);
+    // turbine tower
+    c.fillStyle = '#2c4258'; c.beginPath(); c.arc(HX, HY, 18, 0, 6.3); c.fill();
+    c.fillStyle = '#3f5c78'; c.beginPath(); c.arc(HX, HY, 9, 0, 6.3); c.fill();
+    // nacelle arm (points along nac)
+    var nAng = nac * Math.PI / 180;
+    c.save(); c.translate(HX, HY); c.rotate(nAng);
+    c.fillStyle = '#dbe6f0'; c.fillRect(0, -7, 104, 14);
+    c.fillStyle = '#9fb6c9'; c.fillRect(70, -9, 38, 18);
+    c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(104, -9); c.lineTo(116, 0); c.lineTo(104, 9); c.closePath(); c.fill();
+    // rotor
+    c.translate(84, 0);
+    for (var b = 0; b < 3; b++) {
+      c.save(); c.rotate(blade + b * Math.PI * 2 / 3);
+      c.fillStyle = 'rgba(230,240,250,.85)';
+      c.beginPath(); c.moveTo(0, -3.5); c.quadraticCurveTo(30, -9, 58, -2); c.lineTo(58, 2); c.quadraticCurveTo(30, 4, 0, 3.5); c.closePath(); c.fill();
+      c.restore();
+    }
+    c.fillStyle = '#ffd166'; c.beginPath(); c.arc(0, 0, 5, 0, 6.3); c.fill();
+    c.restore();
+    // alignment ring on the hub
+    c.strokeStyle = 'rgba(159,220,255,.25)'; c.lineWidth = 1.5; c.beginPath(); c.arc(HX, HY, 30, 0, 6.3); c.stroke();
+    // error indicator
+    var e = err();
+    c.strokeStyle = Math.abs(e) < 20 ? '#8fe6b0' : (Math.abs(e) < 55 ? '#ffd166' : '#ff8f76');
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(HX, HY, 30, -Math.PI / 2 - Math.abs(e) * Math.PI / 180, -Math.PI / 2 + (e > 0 ? 0 : 0)); c.stroke();
+    // HUD card
+    c.fillStyle = 'rgba(6,14,24,.78)'; c.fillRect(10, 10, 196, 52);
+    c.strokeStyle = 'rgba(110,150,190,.4)'; c.strokeRect(10, 10, 196, 52);
+    c.fillStyle = '#8fd8ff'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText('Δθ = ' + Math.round(Math.abs(e)) + '°', 18, 28);
+    c.fillStyle = power() > 0.6 ? '#8fe6b0' : '#ffd166';
+    c.fillText('P = cos³Δθ = ' + Math.round(power() * 100) + '%', 90, 28);
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(18, 38, 180, 12);
+    c.fillStyle = '#8fd8ff'; c.fillRect(18, 38, 180 * Math.min(1, energy / TARGET), 12);
+    c.fillStyle = '#04202e'; c.font = '700 10px ui-monospace,Menlo,monospace';
+    c.fillText('发电 ' + Math.round(energy) + ' / ' + TARGET, 24, 48);
+    // time ring
+    c.fillStyle = 'rgba(6,14,24,.78)'; c.fillRect(250, 10, 80, 30);
+    c.strokeStyle = 'rgba(110,150,190,.4)'; c.strokeRect(250, 10, 80, 30);
+    c.fillStyle = t > TLIMIT - 10 ? '#ff9c82' : '#c3d6e6'; c.font = '700 12px ui-monospace,Menlo,monospace';
+    c.fillText(Math.max(0, TLIMIT - t).toFixed(1) + ' s', 262, 30);
+    c.fillStyle = 'rgba(195,214,230,.55)'; c.font = '10px ui-monospace,Menlo,monospace';
+    c.fillText('机舱 ' + Math.round(nac) + '° · 风 ' + Math.round(windTo) + '°', 12, H - 14);
+    if (flashBad > 0) { c.fillStyle = 'rgba(255,110,80,' + flashBad * 0.26 + ')'; c.fillRect(0, 0, W, H); }
+    if (flashGood > 0) { c.fillStyle = 'rgba(140,240,180,' + flashGood * 0.22 + ')'; c.fillRect(0, 0, W, H); }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts;
+    step(dt);
+    $('en').textContent = Math.round(energy); $('tm').textContent = Math.max(0, TLIMIT - t).toFixed(1);
+    $('pw').textContent = Math.round(power() * 100) + '%'; $('fl').textContent = fails;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; phase = 'done';
+    try {
+      var k = 'gameArchiveFrag';
+      var a = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf('FRAG-334') < 0) { a.push('FRAG-334'); localStorage.setItem(k, JSON.stringify(a)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function bind(btn, set) {
+    btn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); set(true); btn.classList.add('held'); });
+    function off() { set(false); btn.classList.remove('held'); }
+    btn.addEventListener('pointerup', off); btn.addEventListener('pointercancel', off); btn.addEventListener('pointerleave', off);
+  }
+  bind(leftBtn, function (v) { dirL = v; });
+  bind(rightBtn, function (v) { dirR = v; });
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.cancelable) e.preventDefault();
+    var r = cv.getBoundingClientRect();
+    if (e.clientX - r.left < r.width / 2) dirL = true; else dirR = true;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointerup', function () { dirL = false; dirR = false; });
+  cv.addEventListener('pointercancel', function () { dirL = false; dirR = false; });
+  document.addEventListener('keydown', function (e) { if (e.code === 'ArrowLeft') dirL = true; if (e.code === 'ArrowRight') dirR = true; });
+  document.addEventListener('keyup', function (e) { if (e.code === 'ArrowLeft') dirL = false; if (e.code === 'ArrowRight') dirR = false; });
+  $('again').addEventListener('click', function () { location.reload(); });
+  newSession();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

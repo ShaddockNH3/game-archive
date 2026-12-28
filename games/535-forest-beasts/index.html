@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="林间兽棋">
+<meta name="ga:tagline" content="大象怕老鼠，这是林子里唯一的规矩；其余的，全靠谁先把谁吃掉。">
+<meta name="ga:category" content="puzzle">
+<title>林间兽棋 · 档案 535</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#101a12;color:#eef3e2;font-family:"Kaiti SC","STKaiti","PingFang SC",serif}
+.wrap{width:min(100%,540px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#a6d96a;text-decoration:none}
+.badge{color:#6f8560}
+h1{margin:16px 0 4px;font-size:30px;letter-spacing:.14em}
+.lead{font-size:13px;line-height:1.75;color:#a9bb96;margin:0 0 10px}
+.lead b{color:#d7f09c}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#d7f09c;min-height:20px;margin-bottom:10px}
+#board{width:min(100%,380px);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#243a26;padding:8px;border-radius:10px;border:2px solid #3f603f}
+.cell{aspect-ratio:1;border-radius:8px;background:#31502f;border:1px solid #3f643f;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,7vw,30px);font-weight:700;padding:0;cursor:default;color:#f2b0a0}
+.cell.p{color:#ffc4b0;background:#4b2b24;border-color:#7a3f33;cursor:pointer}
+.cell.a{color:#a9d3ff;background:#1f3350;border-color:#34537e}
+.cell.sel{box-shadow:0 0 0 3px #f5e08a inset}
+.cell.can{background:#5c6b2c;border-color:#b7cf5a;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#182618;border:1px solid #3f603f;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#a6d96a}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#a9bb96;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#d7f09c;border:1px dashed #3f603f;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #3f603f;background:#22371f;color:#eef3e2;text-decoration:none;cursor:pointer}
+.acts button{background:#4f7a2e;border-color:#6a9c44}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.535 / FOREST-BEASTS</span></div>
+  <h1>林间兽棋</h1>
+  <p class="lead">4×5 林地，双方各八兽：象8、狮7、虎6、豹5、狼4、狗3、猫2、鼠1。你执<b>红</b>居下方。每回合沿上下左右走一格，可吃等级不高于自己的敌兽；但<b>鼠能吃象，象吃不了鼠</b>。吃掉对方的象即胜。</p>
+  <div id="status">轮到你（红）· 点一枚己方兽</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 535 · 异常已确认</div>
+    <h2 id="ovTitle">象落林中，残局归档</h2>
+    <p id="ovText">对方的象倒在地上，剩余的兽四散退回了林子深处。</p>
+    <span class="frag">FRAG-535 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var COLS=4,ROWS=5;
+  var NAMES={8:'象',7:'狮',6:'虎',5:'豹',4:'狼',3:'狗',2:'猫',1:'鼠'};
+  var D=[[-1,0],[1,0],[0,-1],[0,1]];
+  var bd,turn,over,sel,busy;
+  function $(i){return document.getElementById(i)}
+  function piece(r,c){return r<0||r>=ROWS||c<0||c>=COLS?null:bd[r][c]}
+  function init(){
+    bd=[];for(var r=0;r<ROWS;r++){var row=[];for(var c=0;c<COLS;c++)row.push(null);bd.push(row)}
+    var order=[8,7,6,5,4,3,2,1];
+    for(var c=0;c<COLS;c++){bd[0][c]={rank:order[c],side:'A'};bd[1][c]={rank:order[c+4],side:'A'};bd[3][c]={rank:order[c+4],side:'R'};bd[4][c]={rank:order[c],side:'R'}}
+    turn='R';over=false;sel=null;busy=false;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你（红）· 点一枚己方兽';
+    render();
+  }
+  function canEat(me,foe){
+    if(me===1&&foe===8)return true;
+    if(me===8&&foe===1)return false;
+    return me>=foe;
+  }
+  function movesFrom(r,c){
+    var p=bd[r][c],out=[];
+    if(!p)return out;
+    for(var i=0;i<4;i++){
+      var y=r+D[i][0],x=c+D[i][1],q=piece(y,x);
+      if(y<0||y>=ROWS||x<0||x>=COLS)continue;
+      if(!q)out.push([y,x]);
+      else if(q.side!==p.side&&canEat(p.rank,q.rank))out.push([y,x]);
+    }
+    return out;
+  }
+  function allMoves(side){
+    var out=[];
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var p=bd[r][c];if(p&&p.side===side){var m=movesFrom(r,c);for(var k=0;k<m.length;k++)out.push({from:[r,c],to:m[k]})}}
+    return out;
+  }
+  function hasElephant(side){
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var p=bd[r][c];if(p&&p.side===side&&p.rank===8)return true}
+    return false;
+  }
+  function render(){
+    var can={};
+    if(sel&&turn==='R'&&!over){var ms=movesFrom(sel[0],sel[1]);for(var i=0;i<ms.length;i++)can[ms[i][0]+','+ms[i][1]]=1}
+    var b=$('board');b.innerHTML='';
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      var p=bd[r][c],el=document.createElement('button');el.type='button';
+      el.className='cell'+(p?' '+(p.side==='R'?'p':'a'):'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'')+(can[r+','+c]?' can':'');
+      el.textContent=p?NAMES[p.rank]:'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over||turn!=='R'||busy)return;
+    var p=bd[r][c];
+    if(p&&p.side==='R'){sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return}
+    if(!sel)return;
+    var ms=movesFrom(sel[0],sel[1]);
+    for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c){
+      var from=sel;sel=null;doMove(from,[r,c],bd[from[0]][from[1]]);return;
+    }
+  }
+  function doMove(from,to,who){
+    var target=bd[to[0]][to[1]];
+    bd[to[0]][to[1]]=bd[from[0]][from[1]];bd[from[0]][from[1]]=null;
+    render();
+    var killedElephant=target&&target.rank===8;
+    if(who.side==='R'){
+      if(killedElephant)return end(true,'你吃掉了对方的象。林子安静下来，剩下的兽各自退回了阴影里。');
+      if(!hasElephant('A')||!allMoves('A').length)return end(true,'对方既无象可守，也无路可走。');
+      turn='A';busy=true;$('status').textContent='对手的兽在草丛里移动……';
+      setTimeout(aiTurn,260);
+    }else{
+      if(killedElephant)return end(false,'你的象被吃掉了。林间只剩下一串不属于你的脚印。');
+      if(!hasElephant('R')||!allMoves('R').length)return end(false,'你的兽群被逼得无路可走。');
+      turn='R';busy=false;$('status').textContent='轮到你（红）· 点一枚己方兽';
+    }
+  }
+  function distToElephant(r,c,side){
+    for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){var p=bd[y][x];if(p&&p.side===side&&p.rank===8)return Math.abs(y-r)+Math.abs(x-c)}
+    return 99;
+  }
+  function aiTurn(){
+    if(over)return;
+    var ms=allMoves('A');
+    if(!ms.length){busy=false;return end(true,'对方无路可走，兽群被困在了棋盘边上。')}
+    var best=ms[0],bs=-1e9;
+    for(var i=0;i<ms.length;i++){
+      var mv=ms[i],p=bd[mv.from[0]][mv.from[1]],q=bd[mv.to[0]][mv.to[1]];
+      var s=0;
+      if(q)s+=(q.rank===8?5000:40*q.rank);
+      s+=(distToElephant(mv.from[0],mv.from[1],'R')-distToElephant(mv.to[0],mv.to[1],'R'))*3;
+      // 试走：看落点是否会被红方立刻吃掉
+      bd[mv.to[0]][mv.to[1]]=p;bd[mv.from[0]][mv.from[1]]=null;
+      var danger=0,rm=allMoves('R');
+      for(var k=0;k<rm.length;k++)if(rm[k].to[0]===mv.to[0]&&rm[k].to[1]===mv.to[1]){
+        var t=bd[mv.to[0]][mv.to[1]];danger=t.rank===8?3000:t.rank===1?18:t.rank*7;
+      }
+      bd[mv.from[0]][mv.from[1]]=p;bd[mv.to[0]][mv.to[1]]=q;
+      s-=danger;
+      if(p.rank===8)s-=2;
+      if(s>bs){bs=s;best=mv}
+    }
+    doMove(best.from,best.to,bd[best.from[0]][best.from[1]]);
+  }
+  function end(win,msg){
+    over=true;sel=null;
+    $('ovTitle').textContent=win?'象落林中，残局归档':'你的象倒在了林间';
+    $('ovText').textContent=msg;
+    finish();
+  }
+  function finish(){
+    var a;try{a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){a=[]}
+    if(!Array.isArray(a))a=[];
+    if(a.indexOf('FRAG-535')<0)a.push('FRAG-535');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

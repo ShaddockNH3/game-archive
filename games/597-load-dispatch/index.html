@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="峰谷调度">
+<meta name="ga:tagline" content="基荷永远温顺，调峰每秒钟都在吃油，而晚高峰只等你迟疑两秒。">
+<meta name="ga:category" content="classic">
+<title>峰谷调度 · 档案 597</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0b1220;color:#dbe7ff;font-family:ui-monospace,Menlo,"PingFang SC",monospace;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-family:"PingFang SC",sans-serif;background:#060b15;border-bottom:1px solid #1c2a44}
+.back{color:#7fb3ff;text-decoration:none}
+.no{font-size:10px;color:#5d7396;text-align:right;word-break:break-all}
+.wrap{width:min(100%,600px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:25px;letter-spacing:3px;color:#ffd166}
+.lead{font-size:13px;line-height:1.75;color:#8ea4c4;margin:0 0 12px;font-family:"PingFang SC",sans-serif}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.g{background:#111c30;border:1px solid #1f3150;border-radius:6px;padding:8px}
+.g span{display:block;font-size:11px;color:#7e95b8;font-family:"PingFang SC",sans-serif}
+.g b{display:block;font-size:19px;color:#ffd166;margin:2px 0 5px}
+.gbar{height:8px;background:#0a1322;border-radius:4px;overflow:hidden}
+.gbar i{display:block;height:100%;background:#4cc2ff;transition:width .1s linear}
+.gbar.f i{background:#ff9f43}
+.gbar.b i{background:#ff5d5d}
+.demand{background:#111c30;border:1px solid #1f3150;border-radius:6px;padding:10px 10px 8px;margin-bottom:10px}
+.dt{font-size:11px;color:#7e95b8;font-family:"PingFang SC",sans-serif;margin-bottom:6px}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:96px}
+.db{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.db .fill{width:100%;border-radius:3px 3px 0 0;background:#2f4a75;transition:height .15s linear}
+.db.now .fill{background:#ffd166}
+.db.over .fill{background:#ff5d5d}
+.db .lb{font-size:10px;color:#6d84a8}
+.toggle{width:100%;padding:18px;font-size:19px;letter-spacing:3px;font-family:"PingFang SC",sans-serif;font-weight:700;background:#1b2b47;color:#dbe7ff;border:2px solid #3d5a8c;border-radius:10px;cursor:pointer;margin-bottom:8px}
+.toggle.on{background:#ffd166;color:#1a1204;border-color:#ffd166}
+.toggle:disabled{opacity:.4}
+#msg{min-height:40px;font-size:13px;line-height:1.7;color:#ffd166;font-family:"PingFang SC",sans-serif;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:"PingFang SC",sans-serif;background:#ff5d5d;color:#1a0505;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(4,7,12,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#e8eefb;color:#0e1828;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #e0a51c;font-family:"PingFang SC",sans-serif}
+.cno{font-size:10px;letter-spacing:2px;color:#8a6410;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#44546e;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #8a6410;color:#8a6410;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#0e1828;color:#e8eefb}
+.acts button{background:transparent;border:1px solid #0e1828;color:#0e1828}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.597 / LOAD-DISPATCH</span>
+</header>
+<main class="wrap">
+  <h1>峰谷调度</h1>
+  <p class="lead">基荷固定供 5 格电，免费。用电尖峰会超过 5 格，必须点「启动调峰」加 5 格电——它每秒烧 2.5 格油，油只有 68 格。撑满 45 秒，累计缺电不超过 3 秒。</p>
+  <div class="gauges">
+    <div class="g"><span>时间</span><b id="t">0.0</b><div class="gbar"><i id="bt" style="width:0%"></i></div></div>
+    <div class="g"><span>调峰燃油</span><b id="fuel">68</b><div class="gbar f"><i id="bf" style="width:100%"></i></div></div>
+    <div class="g"><span>累计缺电</span><b id="bo">0.0</b><div class="gbar b"><i id="bb" style="width:0%"></i></div></div>
+  </div>
+  <div class="demand">
+    <div class="dt">用电需求（每格 2 秒，当前格在左；超过 5 就必须开调峰）</div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <button id="toggle" class="toggle" type="button">启动调峰</button>
+  <div id="msg">基荷在跑，等待尖峰。</div>
+  <button id="restart" class="restart" type="button">重新并网</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 597 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-597 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var DEM=[4,4,6,8,9,7,5,4,5,6,9,10,8,6,4,3,4,6,8,7,5,4];
+  var BASE=5,BOOST=5,SLOT=2,DUR=45,FUEL0=68,MAXOUT=3.0,DRAIN=2.5;
+  var st={t:0,boost:false,fuel:FUEL0,out:0,over:false};
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var si=Math.floor(st.t/SLOT);
+    var h='';
+    for(var i=0;i<6;i++){
+      var d=DEM[si+i]||0;
+      var cls=(i===0?'now ':'')+(d>BASE?'over':'');
+      h+='<div class="db '+cls+'"><div class="fill" style="height:'+(d/10*100)+'%"></div><div class="lb">'+(i===0?'现在':(si+i)*SLOT+'s')+'</div></div>';
+    }
+    $('bars').innerHTML=h;
+    $('t').textContent=Math.min(DUR,st.t).toFixed(1);
+    $('bt').style.width=Math.min(100,st.t/DUR*100)+'%';
+    $('fuel').textContent=st.fuel.toFixed(1);
+    $('bf').style.width=(st.fuel/FUEL0*100)+'%';
+    $('bo').textContent=st.out.toFixed(1);
+    $('bb').style.width=(st.out/MAXOUT*100)+'%';
+    var tg=$('toggle');
+    tg.classList.toggle('on',st.boost);
+    tg.textContent=st.boost?'调峰运行中 · 点此停机':'启动调峰';
+    tg.disabled=st.over;
+  }
+  function stop(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+    draw();
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-597')<0){ a.push('FRAG-597'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('toggle').addEventListener('click',function(){
+    if(st.over)return;
+    if(!st.boost&&st.fuel<=0){ $('msg').textContent='油箱见底，调峰起不来。'; return; }
+    st.boost=!st.boost;
+    draw();
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  var last=Date.now();
+  setInterval(function(){
+    var now=Date.now();
+    var dt=Math.min(0.3,(now-last)/1000); last=now;
+    if(st.over)return;
+    st.t+=dt;
+    var si=Math.floor(st.t/SLOT);
+    var dem=DEM[si]||0;
+    if(st.boost){
+      st.fuel-=DRAIN*dt;
+      if(st.fuel<=0){ st.fuel=0; st.boost=false; $('msg').textContent='燃油烧干，调峰自动退出。'; }
+    }
+    var supply=BASE+(st.boost?BOOST:0);
+    if(supply<dem){
+      st.out+=dt;
+      if(st.out>MAXOUT){ stop('累计缺电超过 3 秒，线路跳闸。'); return; }
+    }
+    if(st.t>=DUR){
+      if(st.out<=MAXOUT) finish('45 秒平稳度过，累计缺电 '+st.out.toFixed(1)+' 秒。','调度屏上，所有曲线在 18:00 整同时走平，值班表却没有记录这一分钟。');
+      else stop('45 秒到了，但累计缺电 '+st.out.toFixed(1)+' 秒。');
+      return;
+    }
+    draw();
+  },100);
+  draw();
+})();
+</script>
+</body>
+</html>

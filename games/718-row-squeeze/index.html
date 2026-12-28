@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="挤压合并">
+<meta name="ga:tagline" content="同色挤到一块儿就变重，重到四格的份量，它自己炸开。">
+<meta name="ga:category" content="puzzle">
+<title>挤压合并 · 档案 718</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1b1420;color:#f1e6f5;font-family:"Verdana","PingFang SC",system-ui,sans-serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#a58bb5;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#93789f;font-size:11px;letter-spacing:1px}
+main{width:min(100%,430px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px;color:#ffd166}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#c3aed1}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.meter{background:#2a1f35;border:1px solid #43304f;border-radius:5px;padding:4px 11px}
+.meter b{color:#ffd166}
+#row{display:flex;gap:4px;align-items:stretch;height:64px;padding:8px;background:#241a2e;border:1px solid #3d2c48;border-radius:10px;margin-bottom:6px}
+.block{flex:1 1 0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#1d1226;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.block:active{transform:scale(.94)}
+.block.sel{outline:3px solid #fff3b0;outline-offset:1px}
+.block.heavy{color:#fff8e0;text-shadow:0 1px 2px #000}
+.scale{font-size:11px;color:#8b7599;margin-bottom:12px;letter-spacing:1px}
+.msg{min-height:20px;margin-top:8px;font-size:12px;color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#2a1f35;border:1px solid #4a3558;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#a58bb5}
+.card h2{margin:12px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#c3aed1}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #6d5380;color:#ffe3a3}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #4a3558;background:#352743;color:#f1e6f5;text-decoration:none;cursor:pointer}
+.acts button{background:#ffd166;color:#2c1e08;border-color:#ffd166}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.718 / ROW-SQUEEZE</div>
+<main>
+<h1>挤压合并</h1>
+<p class="tip">一排 16 块积木，四种颜色。点两块相邻的同色积木，它们就挤成一块，份量相加；挤到 4 份的积木当场炸掉并计一次。每挤一下算一步，10 步内挤炸 3 块即通关；挤不动又没炸够就失败。</p>
+<div class="hud">
+  <span class="meter">已炸 <b id="hBurst">0</b>/3</span>
+  <span class="meter">可挤 <b id="hMove">10</b> 步</span>
+</div>
+<div id="row"></div>
+<div class="scale">积木上的数字是它的份量，一块占一份，越挤越宽。</div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 718 · 异常已确认</div>
+    <h2>挤到最后，剩下那块比整排还宽</h2>
+    <p>你炸掉三块，卷尺却量出它比原来的一排还长。积木不承认自己被挤过，只肯承认自己一直这么重。</p>
+    <span class="frag">FRAG-718 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff6b6b','#4dabf7','#ffd43b','#69db7c'];
+  var GROUPS=4, PER=4, MOVES=10, GOAL=3;
+  var row, moves, bursts, sel, ended;
+  var rowEl=document.getElementById('row');
+  var hBurst=document.getElementById('hBurst');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function start(){
+    var order=[0,1,2,3];
+    for(var i=order.length-1;i>0;i--){ var j=rnd(i+1); var t=order[i]; order[i]=order[j]; order[j]=t; }
+    row=[];
+    order.forEach(function(c){ for(var k=0;k<PER;k++) row.push({c:c,w:1}); });
+    moves=MOVES; bursts=0; sel=-1; ended=false;
+    msg.textContent='先点一块，再点它左边或右边相邻的同色块。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    row.forEach(function(b,i){
+      h+='<div class="block'+(i===sel?' sel':'')+(b.w>=3?' heavy':'')+'" data-i="'+i+'" style="flex-grow:'+b.w+';background:'+TONE[b.c]+'">'+b.w+'</div>';
+    });
+    rowEl.innerHTML=h;
+    hBurst.textContent=bursts;
+    hMove.textContent=moves;
+  }
+  function pairable(){
+    for(var i=0;i<row.length-1;i++) if(row[i].c===row[i+1].c) return true;
+    return false;
+  }
+  function squeeze(a,b){
+    var x=Math.min(a,b), y=Math.max(a,b);
+    if(y-x!==1 || row[x].c!==row[y].c){
+      sel=-1; paint();
+      msg.textContent='只能挤紧挨着的两块同色积木。';
+      return;
+    }
+    var sum=row[x].w+row[y].w;
+    row.splice(x,2,{c:row[x].c,w:sum});
+    moves--; sel=-1;
+    if(sum>=4){
+      row.splice(x,1); bursts++;
+      msg.textContent='份量到 4，炸了一块。';
+    } else {
+      msg.textContent='挤成 '+sum+' 份。';
+    }
+    paint();
+    if(bursts>=GOAL){ finish(); return; }
+    if(moves<=0){ fail('步数挤完了，剩下的积木还站着。'); return; }
+    if(!pairable()) fail('没有同色相邻的积木了，整排卡死。');
+  }
+  function tap(i){
+    if(ended) return;
+    if(sel<0){ sel=i; paint(); return; }
+    if(sel===i){ sel=-1; paint(); return; }
+    if(Math.abs(sel-i)===1){ var from=sel; sel=-1; squeeze(from,i); }
+    else { sel=i; paint(); }
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-718')===-1){ got.push('FRAG-718'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  rowEl.addEventListener('click', function(ev){
+    var b=ev.target.closest('.block[data-i]');
+    if(b) tap(Number(b.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='挤到最后，剩下那块比整排还宽';
+    start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>

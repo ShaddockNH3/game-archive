@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等它转到缺口 · 档案 248</title>
+<meta name="ga:title" content="等它转到缺口">
+<meta name="ga:tagline" content="它每一圈都会经过那里，可只有这个缺口记得它。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#07111f;color:#dce9f7;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 30%,#12263f 0,#07111f 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#cfe3f7;text-decoration:none;font-size:12px;
+  background:#0e1e33;border:1px solid #23405f;border-radius:20px;padding:5px 11px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.1em;color:#6f93b5;
+  border:1px solid #1d3550;border-radius:20px;padding:5px 9px;background:#091728;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,470px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:8px 0 8px;letter-spacing:.1em;font-weight:600;color:#eef6ff}
+h1 i{font-style:normal;color:#ffb347}
+.rule{font-size:13px;line-height:1.85;color:#93b0cc;margin:0 0 12px;text-align:left}
+.stage{position:relative;width:min(100%,330px);margin:0 auto}
+canvas{display:block;width:100%;max-width:330px;height:auto;margin:0 auto}
+.dockbtn{display:block;margin:12px auto 0;width:min(100%,240px);font:inherit;font-size:17px;font-weight:700;letter-spacing:.26em;
+  padding:14px 0;border-radius:14px;border:1px solid #ffb347;background:#ffb347;color:#1a1204;cursor:pointer;
+  box-shadow:0 0 24px rgba(255,179,71,.35)}
+.dockbtn:active{transform:scale(.98)}
+.dockbtn:disabled{opacity:.35;cursor:default}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#0e1e33;border:1px solid #23405f;color:#93b0cc;font-variant-numeric:tabular-nums}
+.hud b{color:#ffb347}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#ffb347}
+.msg.ok{color:#6ee7b0}
+.msg.err{color:#ff8d85}
+.row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.row button{font:inherit;font-size:12px;padding:7px 14px;border-radius:16px;border:1px solid #23405f;background:transparent;color:#93b0cc;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#0f2036;color:#dce9f7;border:1px solid #2a4a6b;border-radius:16px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:5px solid #ffb347;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#ffb347;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#93b0cc}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#1c3450;color:#cfe3f7;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:14px;text-decoration:none;cursor:pointer}
+.acts a{background:#ffb347;color:#1a1204;border:1px solid #ffb347}
+.acts button{background:transparent;color:#cfe3f7;border:1px solid #2a4a6b}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.248 / ORBIT-DOCK-TIMING</div>
+<main>
+  <h1>等它转到<i>缺口</i></h1>
+  <p class="rule">卫星绕着轨道一直转，顶部有一个缺口。当它正好经过缺口（橙色那一段）的时候按「对接」。成功三次就算接上；按早了、按晚了都算脱靶，脱靶三次卫星就飞走了。每接上一次，它转得更快。</p>
+  <div class="stage"><canvas id="cv" width="330" height="330"></canvas></div>
+  <button class="dockbtn" id="dock" type="button">对 接</button>
+  <div class="hud">
+    <span>对接 <b id="hHit">0</b> / 3</span>
+    <span>脱靶 <b id="hMiss">0</b> / 3</span>
+    <span>转速 <b id="hSpd">110</b>°/秒</span>
+  </div>
+  <div class="msg" id="msg">盯住顶部那道橙色缺口。</div>
+  <div class="row"><button id="reset" type="button">重新入轨</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 248 · 异常已确认</div>
+    <h2>接上三次以后，轨道上多了第四颗卫星</h2>
+    <p>你每次都在它经过缺口的同一瞬间按下对接，三次全中。第三次接上时，缺口没有合拢——它跟着卫星一起转走了，现在天上绕着三颗卫星在等一个已经不在原地的洞。</p>
+    <span class="frag">FRAG-248 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-248';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 330, CX = 165, CY = 165, R = 118, WIN = 13;
+  var angle = 0, speed = 110, hits = 0, misses = 0, ended = false, last = 0, flash = 0, flashColor = '#ffb347';
+  var msgEl = document.getElementById('msg');
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function begin() {
+    hits = 0; misses = 0; ended = false; speed = 110; flash = 0;
+    angle = Math.random() * 360;
+    document.getElementById('hHit').textContent = hits;
+    document.getElementById('hMiss').textContent = misses;
+    document.getElementById('hSpd').textContent = Math.round(speed);
+    document.getElementById('dock').disabled = false;
+    say('盯住顶部那道橙色缺口。', '');
+  }
+
+  function posOf(deg, r) {
+    var a = deg * Math.PI / 180;
+    return [CX + Math.sin(a) * r, CY - Math.cos(a) * r];
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    // 星空
+    g.fillStyle = '#07111f'; g.fillRect(0, 0, W, W);
+    for (var s = 0; s < 26; s++) {
+      var sx = (s * 97) % W, sy = (s * 53 + 17) % W;
+      g.fillStyle = 'rgba(180,210,240,' + (0.12 + (s % 4) * 0.07) + ')';
+      g.fillRect(sx, sy, 1.6, 1.6);
+    }
+    // 轨道底盘
+    g.strokeStyle = '#17314c'; g.lineWidth = 16;
+    g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.stroke();
+    // 内圈刻度
+    g.strokeStyle = '#1d3a58'; g.lineWidth = 1;
+    for (var t = 0; t < 360; t += 15) {
+      var p1 = posOf(t, R - 26), p2 = posOf(t, R - 34);
+      g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+    }
+    g.beginPath(); g.arc(CX, CY, R - 30, 0, Math.PI * 2); g.strokeStyle = '#14293f'; g.stroke();
+
+    // 缺口（顶部）
+    g.strokeStyle = 'rgba(255,179,71,.32)'; g.lineWidth = 16;
+    g.beginPath(); g.arc(CX, CY, R, -Math.PI / 2 - WIN * Math.PI / 180, -Math.PI / 2 + WIN * Math.PI / 180); g.stroke();
+    // 缺口两侧的卡口
+    g.strokeStyle = '#ffb347'; g.lineWidth = 3;
+    [-WIN, WIN].forEach(function (d) {
+      var a = d * Math.PI / 180;
+      var ux = Math.sin(a), uy = -Math.cos(a);
+      g.beginPath();
+      g.moveTo(CX + ux * (R - 11), CY + uy * (R - 11));
+      g.lineTo(CX + ux * (R + 11), CY + uy * (R + 11));
+      g.stroke();
+    });
+
+    // 卫星拖尾
+    for (var k = 1; k <= 6; k++) {
+      var tp = posOf(angle - k * (4 + speed * 0.02), R);
+      g.fillStyle = 'rgba(255,179,71,' + (0.26 - k * 0.035) + ')';
+      g.beginPath(); g.arc(tp[0], tp[1], 9 - k, 0, Math.PI * 2); g.fill();
+    }
+    // 卫星
+    var sp = posOf(angle, R);
+    g.shadowColor = '#ffb347'; g.shadowBlur = 16;
+    g.fillStyle = '#ffd58a';
+    g.beginPath(); g.arc(sp[0], sp[1], 9, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0;
+    g.fillStyle = '#1a1204';
+    g.beginPath(); g.arc(sp[0], sp[1], 3, 0, Math.PI * 2); g.fill();
+    // 对接口
+    g.fillStyle = '#07111f';
+    g.beginPath(); g.arc(CX, CY, 44, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#23405f'; g.lineWidth = 2;
+    g.beginPath(); g.arc(CX, CY, 44, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#6f93b5'; g.font = '11px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+    g.fillText('DOCK', CX, CY + 4);
+    // 顶部提示
+    g.fillStyle = 'rgba(255,179,71,.8)'; g.font = '11px ui-monospace,Menlo,monospace';
+    g.fillText('缺口', CX, 18);
+
+    if (flash > 0) {
+      g.strokeStyle = flashColor; g.globalAlpha = flash; g.lineWidth = 5;
+      g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.stroke();
+      g.globalAlpha = 1;
+    }
+  }
+
+  function gapDistance() {
+    var d = Math.abs(((angle + 180) % 360) - 180);
+    return Math.min(d, 360 - d);
+  }
+
+  document.getElementById('dock').addEventListener('click', function () {
+    if (ended) return;
+    var d = gapDistance();
+    if (d <= WIN) {
+      hits++;
+      flash = 0.9; flashColor = '#6ee7b0';
+      document.getElementById('hHit').textContent = hits;
+      if (hits >= 3) {
+        ended = true;
+        this.disabled = true;
+        say('三次全部接上。它停在缺口里，不转了。', 'ok');
+        finish();
+        return;
+      }
+      speed += 48;
+      document.getElementById('hSpd').textContent = Math.round(speed);
+      say('接上了！下一圈它会更快。', 'ok');
+      return;
+    }
+    misses++;
+    flash = 0.9; flashColor = '#ff8d85';
+    document.getElementById('hMiss').textContent = misses;
+    var early = angle < 180 ? '按早了 ' : '按晚了 ';
+    if (misses >= 3) {
+      ended = true;
+      this.disabled = true;
+      say('脱靶三次，卫星甩出了轨道。点「重新入轨」。', 'err');
+      return;
+    }
+    say(early + Math.round(d) + '°，它离缺口还有一段。还剩 ' + (3 - misses) + ' 次机会。', 'err');
+  });
+
+  document.getElementById('reset').addEventListener('click', begin);
+
+  function frame(ts) {
+    if (!last) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000);
+    last = ts;
+    if (!ended) angle = (angle + speed * dt) % 360;
+    if (flash > 0) flash = Math.max(0, flash - dt * 1.8);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    try {
+      var store = 'gameArchiveFrag';
+      var list = JSON.parse(localStorage.getItem(store) || '[]');
+      if (!Array.isArray(list)) list = [];
+      if (list.indexOf(TAG) === -1) { list.push(TAG); localStorage.setItem(store, JSON.stringify(list)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    begin();
+  });
+
+  begin();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

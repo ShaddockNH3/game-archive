@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="细胞吞噬">
+<meta name="ga:tagline" content="比它小的都能吃，比它大的都在等你靠过去。">
+<meta name="ga:category" content="classic">
+<title>细胞吞噬 · 档案 719</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#05121a;color:#d8f3f7;font-family:"PingFang SC","Helvetica Neue",system-ui,sans-serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#6f9eb0;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#5f8a9c;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px;color:#7ee8d8}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#8dbbc9}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}
+.gauge{background:#0c2a36;border:1px solid #1a4c5e;border-radius:18px;padding:4px 12px}
+.gauge b{color:#7ee8d8}
+#cv{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:16px;border:1px solid #1a4557;background:#07161f;touch-action:none;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#7ba6b6;margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.msg{min-height:20px;margin-top:8px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#0c2734;border:1px solid #1e5165;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#6f9eb0}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7ee8d8}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#9fc5d2}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #2d6d82;color:#a6ecdf}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:12px;border:1px solid #1e5165;background:#113a4c;color:#d8f3f7;text-decoration:none;cursor:pointer}
+.acts button{background:#7ee8d8;color:#052028;border-color:#7ee8d8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.719 / CELL-ENGULF</div>
+<main>
+<h1>细胞吞噬</h1>
+<p class="tip">按住画布拖动，你的细胞会跟过去。绿点比你小，碰到就吃、体型变大；红核比你大，碰到就死；灰点是中间体型，暂时谁也不理谁。24 秒内把体型从 11 吃到 24 即通关。</p>
+<div class="hud">
+  <span class="gauge">体型 <b id="hSize">11.0</b>/24</span>
+  <span class="gauge">时间 <b id="hTime">24.0</b>s</span>
+</div>
+<canvas id="cv" width="360" height="480"></canvas>
+<div class="legend"><span><i style="background:#6ee7a8"></i>可吃</span><span><i style="background:#8aa0b3"></i>孢子</span><span><i style="background:#ff5d6c"></i>会吃你</span></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 719 · 异常已确认</div>
+    <h2>它吃撑了，开始数自己身上有几个核</h2>
+    <p>体型量到 24 就停表了，可你的细胞还在长。培养皿边上有人拿铅笔添了一道刻度，写着 25，笔迹是你的。</p>
+    <span class="frag">FRAG-719 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('cv');
+  var ctx=cv.getContext('2d');
+  var W=360, H=480, GOAL=24, TIME=24;
+  var P, blobs, timeLeft, done, last, started;
+  var hSize=document.getElementById('hSize');
+  var hTime=document.getElementById('hTime');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rr(a,b){ return a+Math.random()*(b-a); }
+  function spawn(){
+    var r;
+    var dice=Math.random();
+    if(dice<0.46) r=rr(5,9.5);
+    else if(dice<0.84) r=rr(11.5,16);
+    else r=rr(20,28);
+    var x,y,tries=0;
+    do{
+      x=rr(r+6,W-r-6); y=rr(r+6,H-r-6); tries++;
+    }while(Math.hypot(x-P.x,y-P.y)<105 && tries<40);
+    var ang=rr(0,Math.PI*2), sp=rr(14,42);
+    return {x:x,y:y,r:r,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp};
+  }
+  function reset(){
+    P={x:W/2,y:H/2,r:11,tx:W/2,ty:H/2};
+    blobs=[];
+    for(var i=0;i<15;i++) blobs.push(spawn());
+    timeLeft=TIME; done=false; last=0; started=false;
+    msg.textContent='拖动手指，先去吃最绿的几颗。';
+    hud();
+  }
+  function hud(){
+    hSize.textContent=P.r.toFixed(1);
+    hTime.textContent=Math.max(0,timeLeft).toFixed(1);
+  }
+  function endGame(win, note){
+    if(done) return;
+    done=true;
+    if(win){
+      msg.textContent='体型达标，培养皿的灯灭了。';
+      finish();
+    } else {
+      msg.textContent=note||'时间到了，细胞还差一点。';
+      headline.textContent=note==='被红核吞掉了。' ? '你长到了它的嘴边' : '二十四秒到，刻度停在半路';
+      overlay.classList.add('on');
+    }
+  }
+  function finish(){
+    done=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-719')<=-1){ arr.push('FRAG-719'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  function step(dt){
+    P.x += (P.tx-P.x)*Math.min(1,dt*7);
+    P.y += (P.ty-P.y)*Math.min(1,dt*7);
+    for(var i=0;i<blobs.length;i++){
+      var b=blobs[i];
+      b.x+=b.vx*dt; b.y+=b.vy*dt;
+      if(b.x<b.r){ b.x=b.r; b.vx=Math.abs(b.vx); }
+      if(b.x>W-b.r){ b.x=W-b.r; b.vx=-Math.abs(b.vx); }
+      if(b.y<b.r){ b.y=b.r; b.vy=Math.abs(b.vy); }
+      if(b.y>H-b.r){ b.y=H-b.r; b.vy=-Math.abs(b.vy); }
+      var d=Math.hypot(b.x-P.x,b.y-P.y);
+      if(d < P.r + b.r*0.7){
+        if(b.r <= P.r*0.98){
+          P.r=Math.sqrt(P.r*P.r + b.r*b.r*0.85);
+          blobs[i]=spawn();
+          msg.textContent='吃掉一颗，体型 '+P.r.toFixed(1)+'。';
+          if(P.r>=GOAL){ endGame(true); return; }
+        } else if(b.r >= P.r*1.28){
+          endGame(false,'被红核吞掉了。');
+          return;
+        }
+      }
+    }
+    timeLeft-=dt;
+    if(timeLeft<=0){ timeLeft=0; endGame(false); }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#07161f'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(120,200,220,.07)'; ctx.lineWidth=1;
+    for(var gx=30;gx<W;gx+=30){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+    for(var gy=30;gy<H;gy+=30){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+    // goal ring
+    ctx.strokeStyle='rgba(126,232,216,.22)'; ctx.setLineDash([5,6]);
+    ctx.beginPath(); ctx.arc(P.x,P.y,GOAL,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    // blobs
+    for(var i=0;i<blobs.length;i++){
+      var b=blobs[i];
+      var col = b.r<=P.r*0.98 ? '#6ee7a8' : (b.r>=P.r*1.28 ? '#ff5d6c' : '#8aa0b3');
+      var g=ctx.createRadialGradient(b.x-b.r*0.35,b.y-b.r*0.35,b.r*0.1,b.x,b.y,b.r);
+      g.addColorStop(0,'rgba(255,255,255,.75)'); g.addColorStop(0.35,col); g.addColorStop(1,'rgba(0,0,0,.35)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1; ctx.stroke();
+    }
+    // player cell
+    var pg=ctx.createRadialGradient(P.x-P.r*0.3,P.y-P.r*0.3,1,P.x,P.y,P.r);
+    pg.addColorStop(0,'#e9fffb'); pg.addColorStop(0.5,'#59d6e8'); pg.addColorStop(1,'#1d7fa3');
+    ctx.fillStyle=pg;
+    ctx.beginPath(); ctx.arc(P.x,P.y,P.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#e9fffb'; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.fillStyle='rgba(6,40,52,.8)';
+    ctx.beginPath(); ctx.arc(P.x+P.r*0.16,P.y-P.r*0.1,P.r*0.26,0,Math.PI*2); ctx.fill();
+  }
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(!last) last=ts;
+    var dt=Math.min(0.05,(ts-last)/1000);
+    last=ts;
+    if(started && !done){ step(dt); hud(); }
+    draw();
+  }
+  function aim(ev){
+    var box=cv.getBoundingClientRect();
+    var x=(ev.clientX-box.left)*W/box.width;
+    var y=(ev.clientY-box.top)*H/box.height;
+    P.tx=Math.max(8,Math.min(W-8,x));
+    P.ty=Math.max(8,Math.min(H-8,y));
+    started=true;
+  }
+  cv.addEventListener('pointerdown', function(ev){ ev.preventDefault(); aim(ev); }, {passive:false});
+  cv.addEventListener('pointermove', function(ev){ if(ev.buttons||ev.pointerType==='touch'){ ev.preventDefault(); aim(ev); } }, {passive:false});
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='它吃撑了，开始数自己身上有几个核';
+    reset();
+  });
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

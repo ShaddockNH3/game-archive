@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八音盒上弦 · 档案 987</title>
+<meta name="ga:title" content="八音盒上弦">
+<meta name="ga:tagline" content="发条太松它就不唱，上得太满弹簧会崩；十四小节的曲子，你得一直托着它。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(500px 320px at 50% 0,#2a1d2c,#110b10 74%);color:#f3e6ef;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#a38098;text-decoration:none;z-index:30}
+.back:hover{color:#ffc2e0}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6b4f62;z-index:30}
+.wrap{width:100%;max-width:450px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#fff0f8}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#b394a8}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #3d2a38;border-radius:6px;background:#1c1218;font:10px/1.4 ui-monospace,Menlo,monospace;color:#a38098}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffc2e0}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 8px;border:1px solid #3d2a38;border-radius:12px;background:#120b10}
+.wind{width:100%;min-height:68px;border-radius:14px;border:1px solid #5a3d52;background:linear-gradient(180deg,#38233a,#201320);color:#ffe3f1;font:800 17px/1.3 "PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer;margin-bottom:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wind:active,.wind.hold{background:#ffc2e0;color:#2a0f1c;border-color:#ffd9ec}
+.msg{min-height:20px;font-size:12.5px;color:#b394a8;margin:0 0 10px}
+.msg.ok{color:#9fe8b0}.msg.bad{color:#ff9a86}
+.row button{width:100%;min-height:46px;border-radius:8px;border:1px solid #4a3142;background:#2a1826;color:#f3e6ef;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button.primary{background:#ffc2e0;border-color:#c083a4;color:#260c18}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#1c1218;border:1px solid #4a3142;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a38098}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#fff0f8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#b394a8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #9a6a8a;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffc2e0;background:#2a1622}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#fff0f8;background:#2a1826;border:1px solid #4a3142;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.987 / musicbox-wind</div>
+<main class="wrap">
+  <h1>八音盒上弦</h1>
+  <p class="rule">按住「上弦」发条就紧，松手就慢慢回松。发条太松（低于 8）八音盒立刻停转，太紧（高于 96）弹簧当场崩断——两种都算一次事故。让曲子把 14 个小节唱完，按「开始」后有 1 秒准备。三次事故，八音盒就锁进柜子。</p>
+  <div class="hud"><span>已唱小节<b id="hNote">0 / 14</b></span><span>事故<b id="hLife">0 / 3</b></span><span>发条<b id="hTen">45</b></span></div>
+  <canvas id="box" width="420" height="190"></canvas>
+  <button class="wind" id="wind" type="button">按 住 上 弦</button>
+  <p class="msg" id="msg">按「开始」让八音盒唱起来，然后托住发条。</p>
+  <div class="row"><button id="go" class="primary" type="button">开始上弦（1 秒准备）</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 987 · 异常已确认</div>
+    <h2 id="ctitle">十四小节，一句没断</h2>
+    <p id="ctext">最后一个音落下，发条刚好回松到一半。八音盒把盖子自己合上了，梳齿还在轻轻震，像一个小人在里面点了点头。</p>
+    <span class="frag" id="cfrag">FRAG-987 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TUNE=[1,1,5,5,6,6,5,4,4,3,3,2,2,1];
+  var FREQ=[523.25,587.33,659.25,698.46,783.99,880,987.77];
+  var NOTES=TUNE.length, MAXLIFE=3, NOTE_MS=1050, LEAD=1000;
+  var tension=45, holding=false, running=false, dead=false, life=0, played=0, nextNoteAt=0, raf=0, last=0, ac=null, pins=0;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('box'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function tine(i,at,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, f=FREQ[i-1], o=c.createOscillator(), o2=c.createOscillator(), gn=c.createGain(), gn2=c.createGain();
+    o.type='sine'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f*2.01;
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.008); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+    gn2.gain.setValueAtTime(0.0001,t); gn2.gain.exponentialRampToValueAtTime(vol*0.3,t+0.008); gn2.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(gn); gn.connect(c.destination); o2.connect(gn2); gn2.connect(c.destination);
+    o.start(t); o.stop(t+0.85); o2.start(t); o2.stop(t+0.32);
+  }
+  function tensionColor(v){ return v<10||v>94?'#ff7a6a':(v<22||v>84?'#ffd166':'#ffc2e0'); }
+  function paint(){
+    g.fillStyle='#120b10'; g.fillRect(0,0,cv.width,cv.height);
+    var cx=62, cy=100, r=38;
+    g.strokeStyle='#2f1f2c'; g.lineWidth=8; g.beginPath(); g.arc(cx,cy,r,Math.PI*0.78,Math.PI*2.22); g.stroke();
+    g.strokeStyle=tensionColor(tension); g.lineWidth=8; g.lineCap='round';
+    g.beginPath(); g.arc(cx,cy,r,Math.PI*0.78,Math.PI*0.78+Math.PI*1.44*(tension/100)); g.stroke();
+    g.fillStyle='#b394a8'; g.font='10px ui-monospace,Menlo,monospace'; g.textAlign='center';
+    g.fillText('发条 '+Math.round(tension),cx,cy+4);
+    g.fillStyle='#6b4f62'; g.font='9px ui-monospace,Menlo,monospace';
+    g.fillText('松',cx-46,cy+43); g.fillText('紧',cx+46,cy+43);
+    pins+=(running?0.09:0.012);
+    var dx=205, dy=100, dr=42;
+    g.fillStyle='#231622'; g.beginPath(); g.arc(dx,dy,dr,0,Math.PI*2); g.fill();
+    g.strokeStyle='#4a3142'; g.lineWidth=2; g.beginPath(); g.arc(dx,dy,dr,0,Math.PI*2); g.stroke();
+    for(var i=0;i<14;i++){
+      var a=pins+i*(Math.PI*2/14), px=dx+Math.cos(a)*dr*0.72, py=dy+Math.sin(a)*dr*0.72;
+      g.fillStyle=i<played?'#6b4f62':'#ffc2e0';
+      g.beginPath(); g.arc(px,py,3,0,Math.PI*2); g.fill();
+    }
+    g.fillStyle='#b394a8'; g.font='10px ui-monospace,Menlo,monospace';
+    g.fillText('滚筒',dx,dy+4);
+    var bx=282, by=44;
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#6b4f62'; g.textAlign='left'; g.fillText('十四小节',bx,by-14);
+    for(var k=0;k<NOTES;k++){
+      var col=k%7, row=Math.floor(k/7);
+      var x=bx+col*19, y=by+row*22;
+      g.fillStyle=k<played?'#ffc2e0':'#2f1f2c';
+      g.beginPath(); g.arc(x,y,5.5,0,Math.PI*2); g.fill();
+      if(k<played){ g.strokeStyle='#ffd9ec'; g.lineWidth=1; g.beginPath(); g.arc(x,y,7.5,0,Math.PI*2); g.stroke(); }
+    }
+    if(running && played<NOTES){
+      g.fillStyle='#ffc2e0'; g.font='700 26px Georgia,serif'; g.textAlign='center';
+      g.fillText(String(TUNE[played]),282+57,126);
+      g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#6b4f62';
+      g.fillText('下一个音',282+57,146);
+    }
+    g.textAlign='left';
+  }
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(running){
+      if(holding) tension+=(50-tension*0.1)*dt;
+      else tension-=(13+tension*0.15)*dt;
+      if(tension<8 || tension>96){
+        var why = tension<8 ? '发条松了，八音盒停了。' : '上得太满，弹簧崩了。';
+        tension = tension<8 ? 8 : 96;
+        failAttempt(why);
+      }else if(played<NOTES && now>=nextNoteAt){
+        tine(TUNE[played],0,0.14);
+        played++; nextNoteAt+=NOTE_MS;
+        $('hNote').textContent=played+' / '+NOTES;
+        if(played>=NOTES) winRun();
+      }
+    }else{
+      tension=Math.max(0,Math.min(100,tension-dt*2));
+    }
+    $('hTen').textContent=String(Math.round(tension));
+    paint();
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){
+    if(running||dead) return;
+    running=true; played=0; tension=45; $('hNote').textContent='0 / '+NOTES;
+    $('go').disabled=true;
+    nextNoteAt=performance.now()+LEAD;
+    $('msg').textContent='预备……开始后记得按住「上弦」，别让它松，也别上满。'; $('msg').className='msg';
+    var c=audio(); if(c) tine(1,LEAD/1000,0.1);
+  }
+  function winRun(){
+    running=false; holding=false; dead=true;
+    $('wind').classList.remove('hold');
+    $('msg').textContent='十四小节唱完了，八音盒完好。'; $('msg').className='msg ok';
+    paint();
+    setTimeout(finish,700);
+  }
+  function failAttempt(msg){
+    running=false; holding=false;
+    $('wind').classList.remove('hold');
+    life++; $('hLife').textContent=life+' / '+MAXLIFE;
+    $('msg').textContent=msg+(life<MAXLIFE?' 再来一次。':' 三次事故，锁进柜子。'); $('msg').className='msg bad';
+    $('go').disabled=false;
+    if(life>=MAXLIFE){ dead=true; setTimeout(fail,600); }
+  }
+  function resetAll(){
+    running=false; holding=false; dead=false; life=0; played=0; tension=45;
+    $('hNote').textContent='0 / '+NOTES; $('hLife').textContent='0 / '+MAXLIFE; $('hTen').textContent='45';
+    $('go').disabled=false; $('wind').classList.remove('hold');
+    ov.classList.remove('on');
+    setCard('ARCHIVE 987 · 异常已确认','十四小节，一句没断','最后一个音落下，发条刚好回松到一半。八音盒把盖子自己合上了，梳齿还在轻轻震，像一个小人在里面点了点头。','FRAG-987 · 已收入');
+    $('msg').textContent='按「开始」让八音盒唱起来，然后托住发条。'; $('msg').className='msg';
+    paint();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 987 · 锁进柜子','八音盒不唱了','三次事故之后，发条被取下来放进小抽屉。八音盒安安静静地待在玻璃柜里，滚筒上的钉子还闪着光。','FRAG-987 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-987')<0){ arr.push('FRAG-987'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 987 · 异常已确认','十四小节，一句没断','最后一个音落下，发条刚好回松到一半。八音盒把盖子自己合上了，梳齿还在轻轻震，像一个小人在里面点了点头。','FRAG-987 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  function holdOn(e){ if(e && e.preventDefault) e.preventDefault(); if(!running||dead) return; holding=true; $('wind').classList.add('hold'); }
+  function holdOff(e){ if(e && e.preventDefault) e.preventDefault(); holding=false; $('wind').classList.remove('hold'); }
+  $('wind').addEventListener('pointerdown',holdOn);
+  $('wind').addEventListener('pointerup',holdOff);
+  $('wind').addEventListener('pointercancel',holdOff);
+  $('wind').addEventListener('pointerleave',holdOff);
+  window.addEventListener('keydown',function(e){ if(e.code==='Space'&&!e.repeat){ e.preventDefault(); holdOn(null); } });
+  window.addEventListener('keyup',function(e){ if(e.code==='Space'){ e.preventDefault(); holdOff(null); } });
+  $('go').addEventListener('click',start);
+  $('again').addEventListener('click',resetAll);
+
+  last=performance.now();
+  raf=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

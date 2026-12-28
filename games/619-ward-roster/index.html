@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="排班表">
+<meta name="ga:tagline" content="张护士说她这周只想休周三，可整张表没有一格是能随便松口的。">
+<meta name="ga:category" content="meta">
+<title>排班表 · 档案 619</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f1f4f8;color:#1b2a3a;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d7e0ea;border-bottom:2px solid #8ea5bb}
+.back{color:#134263;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5a738a;text-align:right;word-break:break-all}
+.wrap{width:min(100%,600px);margin:0 auto;padding:14px 10px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#134263}
+.lead{font-size:13px;line-height:1.75;color:#456078;margin:0 0 10px}
+.rules{font-size:12px;line-height:1.7;background:#fff;border-left:4px solid #134263;border-radius:4px;padding:8px 10px;margin-bottom:10px;color:#3d566e}
+.board{overflow-x:auto;background:#fff;border:1px solid #c3d0dd;border-radius:8px;padding:8px;margin-bottom:8px}
+table{border-collapse:separate;border-spacing:4px;width:100%;min-width:300px}
+th{font-size:11px;color:#5a738a;font-weight:400;padding:2px 0}
+th.nm{text-align:left;padding-left:4px}
+td{padding:0;text-align:center}
+.shift{width:100%;min-height:36px;border-radius:5px;border:1px solid #b9c8d6;background:#eef3f8;color:#5a738a;font-family:inherit;font-size:13px;cursor:pointer}
+.shift.on{background:#2f6fb0;border-color:#2f6fb0;color:#fff;font-weight:700}
+.rsum{font-size:11px;font-family:ui-monospace,Menlo,monospace;color:#5a738a;padding-left:4px}
+.rsum.ok{color:#1f7a3d;font-weight:700}
+.rsum.bad{color:#c4241c}
+.csum{font-size:11px;font-family:ui-monospace,Menlo,monospace;color:#5a738a;padding-top:3px}
+.csum.ok{color:#1f7a3d;font-weight:700}
+.csum.bad{color:#c4241c}
+.viol{font-size:12px;line-height:1.8;color:#c4241c;min-height:22px;margin-bottom:6px}
+.viol.ok{color:#1f7a3d}
+.btn{display:block;width:100%;padding:13px;font-size:16px;letter-spacing:3px;background:#134263;color:#f2f6fa;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:700}
+.btn:disabled{background:#9fb2c4}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2f6fa;color:#132a3d;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #2f6fb0}
+.cno{font-size:10px;letter-spacing:2px;color:#1f5d8a;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#456078;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #1f5d8a;color:#1f5d8a;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#132a3d;color:#f2f6fa}
+.acts button{background:transparent;border:1px solid #132a3d;color:#132a3d}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.619 / WARD-ROSTER</span>
+</header>
+<main class="wrap">
+  <h1>排班表</h1>
+  <p class="lead">点格子切换「班／休」。排一张七天的护士班表：每人正好上 5 天班（休 2 天），每天当班 3 到 5 人，任何人连续上班不超过 3 天。三条全绿就交表。</p>
+  <div class="rules">护士 A–F 六人，周一至周日。相邻两天不许出现「班班班班」四连班。</div>
+  <div class="board" id="board"></div>
+  <div class="viol" id="viol"></div>
+  <button id="submit" class="btn" type="button">交排班表</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 619 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-619 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var RN=['A','B','C','D','E','F'],DAYS=['一','二','三','四','五','六','日'];
+  var NEED=5,MINW=3,MAXW=5,MAXRUN=3;
+  function $(id){return document.getElementById(id);}
+  var st={g:[]};
+  for(var r=0;r<RN.length;r++){ var row=[]; for(var c=0;c<7;c++)row.push(c<5); st.g.push(row); }
+  function rowCount(r){var n=0;for(var c=0;c<7;c++)if(st.g[r][c])n++;return n;}
+  function colCount(c){var n=0;for(var r=0;r<RN.length;r++)if(st.g[r][c])n++;return n;}
+  function maxRun(r){var m=0,cur=0;for(var c=0;c<7;c++){ if(st.g[r][c]){cur++;if(cur>m)m=cur;}else cur=0; }return m;}
+  function check(){
+    var errs=[];
+    for(var r=0;r<RN.length;r++){
+      var n=rowCount(r);
+      if(n!==NEED)errs.push('护士 '+RN[r]+' 上了 '+n+' 天班（要 5 天）');
+      if(maxRun(r)>MAXRUN)errs.push('护士 '+RN[r]+' 连续上了 '+maxRun(r)+' 天（最多 3 天）');
+    }
+    for(var c=0;c<7;c++){
+      var m=colCount(c);
+      if(m<MINW||m>MAXW)errs.push('周'+DAYS[c]+' 当班 '+m+' 人（要 3–5 人）');
+    }
+    return errs;
+  }
+  function draw(){
+    var h='<table><tr><th class="nm">护士</th>';
+    for(var c=0;c<7;c++)h+='<th>周'+DAYS[c]+'</th>';
+    h+='<th></th></tr>';
+    for(var r=0;r<RN.length;r++){
+      h+='<tr><th class="nm">'+RN[r]+'</th>';
+      for(c=0;c<7;c++)h+='<td><button type="button" class="shift'+(st.g[r][c]?' on':'')+'" data-r="'+r+'" data-c="'+c+'">'+(st.g[r][c]?'班':'休')+'</button></td>';
+      var n=rowCount(r),rk=(n===NEED&&maxRun(r)<=MAXRUN)?'ok':'bad';
+      h+='<td class="rsum '+rk+'">'+n+'/5</td></tr>';
+    }
+    h+='<tr><td></td>';
+    for(c=0;c<7;c++){ var m=colCount(c); h+='<td class="csum '+((m>=MINW&&m<=MAXW)?'ok':'bad')+'">'+m+' 人</td>'; }
+    h+='<td></td></tr></table>';
+    $('board').innerHTML=h;
+    var errs=check();
+    if(errs.length){ $('viol').className='viol'; $('viol').textContent='还差：'+errs.slice(0,4).join('；')+(errs.length>4?' 等 '+errs.length+' 处。':'。'); }
+    else { $('viol').className='viol ok'; $('viol').textContent='三项全过，可以交表了。'; }
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-619')<0){ a.push('FRAG-619'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('board').addEventListener('click',function(e){
+    var b=e.target.closest('.shift'); if(!b)return;
+    var r=+b.getAttribute('data-r'),c=+b.getAttribute('data-c');
+    st.g[r][c]=!st.g[r][c];
+    draw();
+  });
+  $('submit').addEventListener('click',function(){
+    var errs=check();
+    if(errs.length){ $('viol').className='viol'; $('viol').textContent='还不能交：'+errs.slice(0,3).join('；')+'。'; return; }
+    $('submit').disabled=true;
+    finish('班表贴上墙，每格都刚刚好。','排班表打印了六份，第七份不知被谁抽走——那一份的签名栏上，六个名字都在同一天休息。');
+  });
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+})();
+</script>
+</body>
+</html>

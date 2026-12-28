@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语序列车 · 车厢挂反了，句子就开不动 · 档案 183</title>
+<meta name="ga:title" content="语序列车">
+<meta name="ga:tagline" content="词块是散装车厢，挂错一节，整句话都开不到站。挂三次错车，今天停运。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#12343b,#0c2529 62%,#081a1d);color:#f2e9d0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 44px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8fb3b8;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#56797e;z-index:40}
+.wrap{width:min(100%,600px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.14em;color:#f2c14e}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8fb3b8}
+.hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;padding:8px 12px;background:#0e2a2f;border:1px solid #1f4a52;border-radius:6px;font:11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8fb3b8}
+.hud b{color:#f2c14e}
+.rail{position:relative;padding:16px 10px 26px;margin-bottom:12px;background:repeating-linear-gradient(180deg,#0e2a2f 0 22px,#0c2529 22px 24px);border:1px solid #1f4a52;border-radius:8px}
+.rail::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:3px;background:#3a6a72;box-shadow:0 6px 0 #1f4a52}
+.train{display:flex;flex-wrap:wrap;gap:7px;position:relative;z-index:1;min-height:52px}
+.car{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:46px;padding:8px 11px;font-size:15px;letter-spacing:.02em;border-radius:7px 7px 5px 5px;position:relative;transition:transform .12s,background .15s}
+.car.empty{background:#0a2024;border:1.5px dashed #2c5a62;color:#3f6c73;font-size:12px}
+.car.full{background:linear-gradient(180deg,#f2c14e,#d99a1e);color:#2a1c00;border:1px solid #f8dd8f;cursor:pointer;box-shadow:0 3px 0 #8a6208}
+.car.full::before,.car.full::after{content:"";position:absolute;bottom:-7px;width:9px;height:9px;border-radius:50%;background:#0c2529;border:2px solid #6f9aa0}
+.car.full::before{left:10px}
+.car.full::after{right:10px}
+.car.full:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6208}
+.car.full.bad{background:linear-gradient(180deg,#f08a72,#c94a33);border-color:#ffb4a6;color:#3a0d06;animation:derail .32s}
+@keyframes derail{28%{transform:translateY(-5px) rotate(-2deg)}62%{transform:translateY(2px) rotate(1deg)}100%{transform:none}}
+.tickets{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#0e2a2f;border:1px solid #1f4a52;border-radius:8px;min-height:60px}
+.ticket{position:relative;min-height:44px;padding:8px 12px;font-family:inherit;font-size:15px;color:#f2e9d0;background:#16393f;border:1px dashed #3f757e;border-radius:3px 8px 8px 3px;cursor:pointer;transition:transform .1s,background .12s,border-color .15s}
+.ticket:hover{background:#1d474e;border-color:#f2c14e}
+.ticket:active{transform:scale(.96)}
+.ticket.gone{display:none}
+.msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:12.5px;color:#8fb3b8}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#0e2a2f;border:1px solid #3f757e;border-radius:8px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#f2c14e;letter-spacing:.06em}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#8fb3b8;line-height:1.8}
+.fail button{padding:11px 24px;border:0;border-radius:6px;background:#f2c14e;color:#2a1c00;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(4,12,14,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,430px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#14383f,#0c2529);border:1px solid #3f757e;border-radius:10px;padding:24px 22px 20px;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f2c14e}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.06em;color:#f8edd3}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#a9c6ca}
+.card em{font-style:normal;color:#f2c14e}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#f2c14e;border:1px solid #7d6a2c;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:6px;cursor:pointer}
+.acts a{background:#f2c14e;color:#2a1c00;border:0;font-weight:700}
+.acts button{background:transparent;color:#f2e9d0;border:1px solid #3f757e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.183 / WORD-ORDER-TRAIN</div>
+<div class="wrap">
+  <h1>语序列车</h1>
+  <p class="sub">六节车厢被摘下来堆在站台上。按正确的语序一节一节挂上去——点站台上的词块挂车，点已挂的车厢可以摘回来。全部挂满自动发车检验，挂错三次今天停运。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/6 列</span><span>挂错 <b id="miss">0</b>/3</span><span>已发车 <b id="ok">0</b></span></div>
+  <div class="rail"><div class="train" id="train"></div></div>
+  <div class="tickets" id="tickets"></div>
+  <p class="msg" id="msg">先点站台上任意一个词块。</p>
+  <div class="fail" id="fail">
+    <h2>今日停运</h2>
+    <p>站长把时刻表拍在桌上：「先找主语，再找时间地点，最后才是干什么。重来！」</p>
+    <button id="retry" type="button">恢复通车</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 183 · 异常已确认</div>
+    <h2>六列列车，全部准点</h2>
+    <p>末班车开走后，站台广播响了一声，念的却不是站名：<em>「下一班，开往你昨天在图书馆看了一本有趣的书。」</em></p>
+    <p>你回头，铁轨上什么也没有。</p>
+    <span class="frag">FRAG-183 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LINES=[
+    ['我','昨天','在图书馆','看了一本','有趣的书'],
+    ['妈妈','早上','去菜市场','买了','新鲜的蔬菜'],
+    ['小明','放学后','和同学','一起','打篮球'],
+    ['爷爷','每天','早晨','都','到河边','散步'],
+    ['一只','小猫','悄悄','溜进了','厨房'],
+    ['弟弟','把','积木','搭成了','一座','城堡']
+  ];
+  var s={i:0,lives:3,ok:0,pool:[],slots:[],lock:false,end:0};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function load(){
+    if(s.i>=LINES.length){finish();return}
+    s.lock=false;s.slots=[];s.pool=shuffle(LINES[s.i].slice());
+    $('rd').textContent=s.i+1;
+    $('miss').textContent=3-s.lives;
+    $('ok').textContent=s.ok;
+    $('msg').textContent='按语序挂车厢：谁，什么时候，在哪里，做了什么。';
+    paint();
+  }
+  function paint(){
+    var total=s.pool.length+s.slots.length,t='';
+    for(var i=0;i<total;i++){
+      if(i<s.slots.length)t+='<div class="car full" data-s="'+i+'">'+s.slots[i]+'</div>';
+      else t+='<div class="car empty">空位</div>';
+    }
+    $('train').innerHTML=t;
+    var p='';
+    for(var k=0;k<s.pool.length;k++)p+='<button type="button" class="ticket" data-p="'+k+'">'+s.pool[k]+'</button>';
+    $('tickets').innerHTML=p;
+  }
+  function hang(idx){
+    if(s.lock||s.end)return;
+    s.slots.push(s.pool[idx]);
+    s.pool.splice(idx,1);
+    paint();
+    if(s.pool.length===0)check();
+  }
+  function drop(idx){
+    if(s.lock||s.end)return;
+    if(idx!==s.slots.length-1){
+      $('msg').textContent='只能摘最后一节车厢。';
+      return;
+    }
+    s.pool.push(s.slots.pop());
+    paint();
+  }
+  function check(){
+    var guess=s.slots.join(''),answer=LINES[s.i].join('');
+    if(guess===answer){
+      s.lock=true;s.ok++;
+      $('ok').textContent=s.ok;
+      $('msg').textContent='发车：'+guess+'。';
+      var cars=$('train').querySelectorAll('.car');
+      for(var i=0;i<cars.length;i++){cars[i].style.background='linear-gradient(180deg,#9fe0b0,#3f9a63)';cars[i].style.color='#0b2a17'}
+      s.i++;
+      setTimeout(load,820);
+    }else{
+      s.lives--;
+      $('miss').textContent=3-s.lives;
+      var cars2=$('train').querySelectorAll('.car');
+      for(var j=0;j<cars2.length;j++)cars2[j].classList.add('bad');
+      $('msg').textContent=s.lives>0?'挂错了：念一遍顺不顺？「'+guess+'」不对。':'三列都挂错了，停运。';
+      s.lock=true;
+      setTimeout(function(){
+        if(s.lives<=0){s.end=1;$('train').style.display='none';$('tickets').style.display='none';$('fail').classList.add('on');return}
+        s.pool=shuffle(s.pool.concat(s.slots));
+        s.slots=[];s.lock=false;
+        paint();
+        $('msg').textContent='全部摘下来了。先想想：谁？什么时候？做什么？';
+      },760);
+    }
+  }
+  function reset(){
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    $('train').style.display='';
+    $('tickets').style.display='';
+    s={i:0,lives:3,ok:0,pool:[],slots:[],lock:false,end:0};
+    load();
+  }
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-183')<0){a.push('FRAG-183');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('tickets').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.ticket'):null;
+    if(b)hang(Number(b.getAttribute('data-p')));
+  });
+  $('train').addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('.car.full'):null;
+    if(c)drop(Number(c.getAttribute('data-s')));
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  load();
+})();
+</script>
+</body>
+</html>

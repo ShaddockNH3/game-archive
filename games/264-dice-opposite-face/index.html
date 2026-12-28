@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骰子藏起来的那面 · 档案 264</title>
+<meta name="ga:title" content="骰子藏起来的那面">
+<meta name="ga:tagline" content="标准骰子相对两面加起来是七，可桌上这颗多出来的那一面，谁也没见过。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#2a0b12;color:#f7e9dc;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 20%,#4a1420 0,transparent 62%),repeating-linear-gradient(45deg,rgba(255,220,180,.02) 0 2px,transparent 2px 14px);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#f7e9dc;text-decoration:none;font-size:12px;
+  background:#3d111c;border:1px solid #6b2434;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#c78b98;
+  border:1px solid #5a1e2c;border-radius:4px;padding:5px 7px;background:#330e18;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:6px 0 6px;letter-spacing:.08em;color:#fdf1e6;font-weight:700}
+h1 em{font-style:normal;color:#ffc857}
+.rule{font-size:13px;line-height:1.85;color:#d9b8bd;margin:0 0 10px;text-align:left}
+.stage{background:#1e070d;border:1px solid #5a1e2c;border-radius:14px;padding:6px;box-shadow:inset 0 0 50px rgba(0,0,0,.6)}
+canvas{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.q{font-size:15px;line-height:1.6;color:#fdf1e6;margin:12px 0 10px;font-weight:600}
+.q b{color:#ffc857;font-family:ui-monospace,Menlo,monospace}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{font:inherit;font-size:22px;font-weight:700;padding:12px 0;border-radius:10px;border:2px solid #6b2434;background:#3d111c;color:#fdf1e6;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.opt:hover{border-color:#ffc857}
+.opt.right{background:#1f7a4c;border-color:#1f7a4c}
+.opt.wrong{background:#b03a2a;border-color:#b03a2a;animation:no .24s linear}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#3d111c;border:1px solid #5a1e2c;color:#d9b8bd;font-variant-numeric:tabular-nums}
+.hud b{color:#ffc857}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#ffc857}
+.msg.ok{color:#8fe0ad}
+.msg.err{color:#ff9d8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+button.plain{font:inherit;font-size:12px;padding:7px 14px;border-radius:14px;border:1px solid #5a1e2c;background:#3d111c;color:#d9b8bd;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fdf1e6;color:#2a0b12;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #b03a2a;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#9a6a73;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#6b4049}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2a0b12;color:#fdf1e6;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a0b12;color:#fdf1e6;border:1px solid #2a0b12}
+.acts button{background:transparent;color:#2a0b12;border:1px solid #d7b3ba}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.264 / DICE-OPPOSITE-FACE</div>
+<main>
+  <h1>骰子藏起来的<em>那面</em></h1>
+  <p class="rule">一颗标准骰子：相对的两个面，点数加起来是 7。现在你只能看到它的上面、正面和右面，下面、背面、左面藏在阴影里。题目会问其中一个，从四个数字里挑出来。四题，错三次，骰子就被收走了。</p>
+  <div class="stage"><canvas id="cv" width="320" height="286"></canvas></div>
+  <div class="q" id="q">下面那面是几？</div>
+  <div class="opts" id="opts"></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">看不见的那面，和你看得见的那面加起来是 7。</div>
+  <div class="row"><button class="plain" id="reset" type="button">换一颗骰子</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 264 · 异常已确认</div>
+    <h2>四题都答对了，可这颗骰子有第七个面</h2>
+    <p>上面 3，下面 4，加起来 7；正面 5，背面 2；右面 1，左面 6。六个面一对不差。可当你把它翻过来，朝下的那面写着 7——它一直贴着桌面，你从来没看到过。</p>
+    <span class="frag">FRAG-264 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var MARK = 'FRAG-264';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 320, H = 286;
+  var ROUNDS = 4, MAXLIFE = 3;
+  var TYPES = [
+    { key: 'bottom', label: '下面（贴着桌面的那面）', from: 'top' },
+    { key: 'back', label: '背面（躲在后面的那面）', from: 'front' },
+    { key: 'left', label: '左面（背对阴影的那面）', from: 'right' }
+  ];
+  var round = 0, lives = MAXLIFE, ended = false, locked = false;
+  var cur = null, order = [], qType = null;
+  var msgEl = document.getElementById('msg'), optsEl = document.getElementById('opts');
+
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function makeDie() {
+    var top = ri(1, 6);
+    var front, right;
+    do { front = ri(1, 6); } while (front === top || front === 7 - top);
+    do { right = ri(1, 6); } while (right === top || right === 7 - top || right === front || right === 7 - front);
+    return { top: top, front: front, right: right, bottom: 7 - top, back: 7 - front, left: 7 - right };
+  }
+
+  function start() {
+    order = [0, 1, 2, 3].map(function () { return TYPES[ri(0, 2)]; });
+    // 让四题里三种类型都出现
+    order[0] = TYPES[0]; order[1] = TYPES[1]; order[2] = TYPES[2];
+    order[3] = TYPES[ri(0, 2)];
+    for (var i = order.length - 1; i > 0; i--) { var j = ri(0, i); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    locked = false;
+    cur = makeDie();
+    qType = order[round];
+    var ans = cur[qType.key];
+    var pool = [];
+    for (var v = 1; v <= 6; v++) if (v !== ans) pool.push(v);
+    for (var k = pool.length - 1; k > 0; k--) { var j = ri(0, k); var t = pool[k]; pool[k] = pool[j]; pool[j] = t; }
+    var opts = [ans, pool[0], pool[1], pool[2]];
+    for (var m = opts.length - 1; m > 0; m--) { var j2 = ri(0, m); var t2 = opts[m]; opts[m] = opts[j2]; opts[j2] = t2; }
+    var html = '';
+    opts.forEach(function (v) { html += '<button type="button" class="opt" data-v="' + v + '">' + v + '</button>'; });
+    optsEl.innerHTML = html;
+    document.getElementById('q').innerHTML = '骰子上面是 <b>' + cur.top + '</b>，正面是 <b>' + cur.front + '</b>，右面是 <b>' + cur.right + '</b>。<br>' + qType.label + '是几？';
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('看不见的那面，和你看得见的那面加起来是 7。', '');
+    draw();
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#1e070d'; g.fillRect(0, 0, W, H);
+    var T = [160, 30], R = [278, 86], Cc = [160, 142], L = [42, 86];
+    var LB = [42, 196], CB = [160, 252], RB = [278, 196];
+    // 投影
+    g.fillStyle = 'rgba(0,0,0,.45)';
+    g.beginPath(); g.ellipse(160, 250, 130, 22, 0, 0, Math.PI * 2); g.fill();
+    // 顶面
+    g.fillStyle = '#f6ecd9';
+    g.beginPath(); g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(L[0], L[1]); g.closePath(); g.fill();
+    // 左面（暗）
+    g.fillStyle = '#8f8371';
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(CB[0], CB[1]); g.lineTo(LB[0], LB[1]); g.closePath(); g.fill();
+    // 右面
+    g.fillStyle = '#c9bca6';
+    g.beginPath(); g.moveTo(Cc[0], Cc[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(CB[0], CB[1]); g.closePath(); g.fill();
+    // 棱
+    g.strokeStyle = '#3b2f22'; g.lineWidth = 2; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(RB[0], RB[1]); g.lineTo(CB[0], CB[1]); g.lineTo(LB[0], LB[1]); g.lineTo(L[0], L[1]); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(R[0], R[1]); g.stroke();
+    g.beginPath(); g.moveTo(Cc[0], Cc[1]); g.lineTo(CB[0], CB[1]); g.stroke();
+
+    // 点数用数字表示
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#2a1a10'; g.font = 'bold 44px "Helvetica Neue",Arial,sans-serif';
+    g.fillText(String(cur.top), 160, 98);
+    g.fillText(String(cur.right), 214, 182);
+    g.fillStyle = '#1c130a';
+    g.fillText(String(cur.front), 106, 182);
+    g.textBaseline = 'alphabetic';
+    g.font = '11px "PingFang SC",sans-serif'; g.fillStyle = '#c78b98';
+    g.fillText('上', 160, 26); g.fillText('正', 106, 232); g.fillText('右', 222, 232);
+  }
+
+  optsEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.opt');
+    if (!btn || ended || locked) return;
+    var v = Number(btn.getAttribute('data-v'));
+    if (v === cur[qType.key]) {
+      locked = true;
+      btn.classList.add('right');
+      say('对：' + qType.label.replace(/（.*）/, '') + '是 ' + v + '，' + (7 - v) + ' + ' + v + ' = 7。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四题全对，骰子被你摸透了。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 850);
+      return;
+    }
+    lives--;
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 480);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('三次都记错了。口诀只有一句：相对两面加起来是 7。点「换一颗骰子」。', 'err');
+    } else {
+      say('不对。' + qType.label.replace(/（.*）/, '') + '对着的那一面，就是数字 7 减去它。还剩 ' + lives + ' 次。', 'err');
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(MARK) < 0) { arr.push(MARK); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>撤销你的撤销 · 档案 873</title>
+<meta name="ga:title" content="撤销你的撤销">
+<meta name="ga:tagline" content="你按撤销，它按重做。文档在两个版本之间来回，谁也不让谁落地。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#f1f2f5;color:#1b2130;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#57627a;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8994ac;z-index:70}
+.wrap{width:min(100%,480px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#4f5b74;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#fff;border:1px solid #d3d9e4;text-align:center;font-size:11px;color:#4f5b74}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#1b2130}
+.doc{background:#fff;border:1px solid #d3d9e4;border-radius:14px;padding:14px;box-shadow:0 14px 30px rgba(50,65,105,.1)}
+.doc .hd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8994ac;margin-bottom:10px}
+.doc .hd .dot{width:8px;height:8px;border-radius:50%;background:#3aa76d}
+.doc .hd .who{margin-left:auto;display:flex;align-items:center;gap:5px}
+.doc .hd .who i{font-style:normal;font-size:12px}
+.doc .hd .who b{font-size:11.5px;color:#c0392b;font-weight:600}
+.line{font-size:16.5px;line-height:2.2;padding:6px 2px 8px;word-break:break-all}
+.tok{display:inline-block;padding:1px 7px;margin:2px 3px;border-radius:7px;background:#eef4ff;color:#1c3f7c;font-weight:600;transition:background .15s,color .15s}
+.tok.bad{background:#ffe9e5;color:#b02a1c;text-decoration:line-through;text-decoration-color:#e0574a}
+.tok.hit{box-shadow:0 0 0 2px #6c9cf0}
+.stack{margin-top:10px;padding:9px 11px;border-radius:10px;background:#f7f8fb;border:1px dashed #cdd4e0;font-size:11.5px;line-height:1.7;color:#57627a;min-height:44px}
+.stack b{color:#1b2130}
+.bar{display:flex;gap:10px;margin-top:12px}
+.bar button{flex:1;padding:15px 8px;border-radius:12px;border:0;font:800 15px/1.2 inherit;cursor:pointer}
+#undo{background:linear-gradient(180deg,#3d8bff,#1f66de);color:#fff;box-shadow:0 4px 0 #14489f}
+#undo:active{transform:translateY(2px);box-shadow:0 2px 0 #14489f}
+#manual{flex:.7;background:#e6e9f1;color:#39445a}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #d3d9e4;font-size:12.5px;line-height:1.7;color:#4f5b74;min-height:46px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#1f66de;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(8,11,18,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 22px;color:#1b2130;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#1f66de}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:#4f5b74}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #b9cdf0;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#1f66de;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #d3d9e4;background:#eef3fb;color:#1b2130;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.873 / UNDO-TUG</span>
+
+<main class="wrap">
+  <h1>撤销你的撤销</h1>
+  <p class="sub">共享文档正被另一个协作者改字。每 0.85 秒它改歪一个词（变成红色），你点「撤销」就能撤回最近一次改动；可它每隔 2.6 秒会「撤销你的撤销」，把你刚修好的又改回去。把 6 个词同时恢复成蓝色即通过；全部被改歪或 30 秒内没搞定，文档就被覆盖了。</p>
+  <div class="hud">
+    <span>正常词<b id="ok">6 / 6</b></span>
+    <span>被改歪<b id="bad">0</b></span>
+    <span>剩余时间<b id="time">30</b></span>
+  </div>
+  <div class="doc">
+    <div class="hd"><span class="dot"></span><span>周报-终稿.docx · 已自动保存</span><span class="who"><i>🟠</i><b>协作者 用户_8823 正在编辑</b></span></div>
+    <div class="line" id="line"></div>
+    <div class="stack" id="stack">操作记录：（空）</div>
+  </div>
+  <div class="bar">
+    <button id="undo" type="button">撤销 ⌘Z</button>
+    <button id="manual" type="button">自己改</button>
+  </div>
+  <div class="msg" id="msg">先按「撤销」，把被改歪的词一个个改回来。</div>
+  <button class="retry" id="retry" type="button">回到上一个历史版本，重新来</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 873 · 异常已确认</div>
+    <h2>你赢了。它按下了「接受所有修订」。</h2>
+    <p>六个词同时变回蓝色。你手速够快，在它下一次改回来之前，抢先按下了保存。</p>
+    <p>文档提示：<em>「已保存。协作者 用户_8823 已接受所有修订（共 7 处）。」</em> 而你的撤销记录里，只剩一行：<em>「已撤销：你自己」</em>。</p>
+    <p>光标闪了两下，开始自己往第一行打字。打出来的第一个词，是你刚才改回去的那个。</p>
+    <span class="frag">FRAG-873 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-873';
+  var TOKENS = [
+    ['周报', '月报'],
+    ['已发送', '未发送'],
+    ['王总', '王总（未确认）'],
+    ['三页', '三十页'],
+    ['附件', '抄送'],
+    ['请查收', '请勿查收']
+  ];
+  var MAXT = 30, TICK = 100;
+  var bad = [0, 0, 0, 0, 0, 0], ops = [], ended = false, dead = false, left = MAXT, corruptAcc = 0, redoAcc = 0, timer = null, loop = null, lastUndo = -1, hitIdx = -1;
+  function $(id) { return document.getElementById(id); }
+  function storeFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAG) < 0) { arr.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (timer) clearInterval(timer);
+    if (loop) clearInterval(loop);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function render() {
+    var line = $('line'); line.innerHTML = '';
+    var ok = 0;
+    for (var i = 0; i < TOKENS.length; i++) {
+      var s = document.createElement('span');
+      s.className = 'tok' + (bad[i] ? ' bad' : '') + (i === hitIdx ? ' hit' : '');
+      s.textContent = bad[i] ? TOKENS[i][1] : TOKENS[i][0];
+      line.appendChild(s);
+      if (!bad[i]) ok++;
+    }
+    $('ok').textContent = ok + ' / 6';
+    $('bad').textContent = String(6 - ok);
+    var top = ops.slice(-4).map(function (o, k) { return (ops.length - Math.min(4, ops.length) + k + 1) + '. ' + (o.by === 'me' ? '你撤销了「' + TOKENS[o.i][1] + '」' : '用户_8823 改动了「' + TOKENS[o.i][0] + '」'); });
+    $('stack').innerHTML = ops.length ? '操作记录：<br>' + top.join('<br>') : '操作记录：（空）';
+  }
+  function corrupt(i, by) {
+    if (bad[i]) return false;
+    bad[i] = 1;
+    ops.push({ i: i, by: 'them' });
+    hitIdx = i;
+    return true;
+  }
+  function undo() {
+    if (ended || dead) return;
+    if (!ops.length) { $('msg').textContent = '没有可以撤销的操作。协作者说：那正好，我来改一个。'; return; }
+    var o = ops.pop();
+    bad[o.i] = 0;
+    lastUndo = o.i;
+    hitIdx = o.i;
+    $('msg').textContent = '已撤销：把「' + TOKENS[o.i][1] + '」改回「' + TOKENS[o.i][0] + '」。';
+    render();
+    if (countOk() === 6) { $('msg').textContent = '六个词全是蓝的，保存成功！'; finish(); }
+  }
+  function countOk() { var n = 0; for (var i = 0; i < 6; i++) if (!bad[i]) n++; return n; }
+  function tick() {
+    if (ended || dead) return;
+    left--;
+    $('time').textContent = left;
+    if (left <= 0) {
+      dead = true;
+      if (timer) clearInterval(timer);
+      if (loop) clearInterval(loop);
+      $('msg').textContent = '30 秒到了，协作者把整篇覆盖成了它的版本。点下方按钮重来。';
+      $('retry').classList.add('on');
+    }
+  }
+  function step() {
+    if (ended || dead) return;
+    corruptAcc += TICK;
+    redoAcc += TICK;
+    if (corruptAcc >= 850) {
+      corruptAcc = 0;
+      var cand = [];
+      for (var i = 0; i < 6; i++) if (!bad[i]) cand.push(i);
+      if (cand.length) {
+        var pick = cand[Math.floor(Math.random() * cand.length)];
+        corrupt(pick);
+        render();
+        if (countOk() === 0) {
+          dead = true;
+          if (timer) clearInterval(timer);
+          if (loop) clearInterval(loop);
+          $('msg').textContent = '六个词全被改歪了，文档内容已不再属于你。点下方按钮回到上一个历史版本。';
+          $('retry').classList.add('on');
+          return;
+        }
+      }
+    }
+    if (redoAcc >= 2600) {
+      redoAcc = 0;
+      if (lastUndo >= 0 && !bad[lastUndo]) {
+        corrupt(lastUndo);
+        $('msg').textContent = '用户_8823「撤销了你的撤销」：刚才那个词又被改回去了。';
+        render();
+      }
+    }
+  }
+  $('undo').addEventListener('click', undo);
+  $('manual').addEventListener('click', function () {
+    if (ended || dead) return;
+    $('msg').textContent = '「自己改」需要申请编辑权限，审批人：用户_8823（审批中…永不通过）。还是按撤销吧。';
+  });
+  $('retry').addEventListener('click', function () {
+    dead = false; bad = [0, 0, 0, 0, 0, 0]; ops = []; left = MAXT; corruptAcc = 0; redoAcc = 0; lastUndo = -1; hitIdx = -1;
+    $('time').textContent = String(MAXT);
+    $('retry').classList.remove('on');
+    $('msg').textContent = '历史版本恢复好了。协作者也回来了，手速和刚才一样。';
+    render();
+    if (timer) clearInterval(timer);
+    if (loop) clearInterval(loop);
+    timer = setInterval(tick, 1000);
+    loop = setInterval(step, TICK);
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  render();
+  timer = setInterval(tick, 1000);
+  loop = setInterval(step, TICK);
+})();
+</script>
+</body>
+</html>

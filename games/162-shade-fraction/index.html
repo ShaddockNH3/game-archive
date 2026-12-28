@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="涂出分数">
+<meta name="ga:tagline" content="在 4×4 的格子里正好涂满 3/4，多一格少一格都不算。">
+<meta name="ga:category" content="puzzle">
+<title>涂出分数 · 档案 162</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(170deg,#eef1f9,#cdd4e6);color:#1e2538;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5f6b8a;text-decoration:none}
+.back:hover{color:#2f5fd0}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#76819c}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;color:#1a2136}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#4f5b7a}
+.sub em{font-style:normal;color:#2f5fd0}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#4f5b7a}
+.hud span{flex:1;padding:8px 4px;border:1px solid #aab4cf;background:#f8faff;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#2f5fd0;font-size:13px}
+.target{width:min(100%,300px);margin:0 auto 12px;padding:10px 14px;border:1px solid #aab4cf;border-radius:12px;background:linear-gradient(180deg,#ffffff,#eef2fb);box-shadow:0 8px 18px rgba(40,60,110,.12);display:flex;align-items:center;justify-content:center;gap:14px}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac b{font:700 34px/1 ui-monospace,Menlo,monospace;color:#2f5fd0}
+.frac i{display:block;width:44px;height:3px;margin:5px 0;border-radius:2px;background:#2f5fd0}
+.target .tl{font-size:12px;color:#4f5b7a;text-align:left;line-height:1.7}
+.target .tl b{display:block;font-size:14px;color:#1a2136}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,344px);margin:0 auto;padding:10px;border:1px solid #aab4cf;border-radius:12px;background:linear-gradient(180deg,#ffffff,#e7ecf8);box-shadow:0 12px 26px rgba(40,60,110,.16)}
+.cell{aspect-ratio:1/1;border-radius:7px;border:1px solid #b7c1da;background:#fff;cursor:pointer;padding:0;transition:background .1s,transform .06s,border-color .1s}
+.cell:hover{border-color:#2f5fd0}
+.cell:active{transform:scale(.93)}
+.cell.on{background:linear-gradient(180deg,#5f8df0,#2f5fd0);border-color:#2449a8;box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.cell.no{background:#f7d3cc;border-color:#c0504a}
+.cell:disabled{opacity:.55;cursor:default}
+.prog{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#4f5b7a}
+.prog b{font:700 22px/1 ui-monospace,Menlo,monospace;color:#2f5fd0}
+.bar{width:min(100%,330px);height:6px;margin:8px auto 0;border-radius:3px;background:#c3cce2;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5f8df0,#2f5fd0);transition:width .12s linear}
+.say{max-width:410px;margin:14px auto 0;min-height:46px;font-size:12.5px;line-height:1.8;color:#4f5b7a}
+.say em{font-style:normal;color:#2f5fd0}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #aab4cf;border-radius:3px;background:#f8faff;color:#5f6b8a;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#2f5fd0}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#ffffff,#dde4f3);border:1px solid #aab4cf;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#2f5fd0}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#1a2136}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#47536f}
+.card p em{font-style:normal;color:#2f5fd0}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(47,95,208,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f5fd0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #aab4cf;border-radius:3px;background:#f8faff;color:#1e2538;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#2f5fd0;border-color:#2f5fd0;color:#f4f7ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.162 / SHADE-FRACTION</span>
+
+<main class="wrap">
+  <h1>涂出分数</h1>
+  <p class="sub">下面是一个方格阵列，点格子把它涂蓝。<em>涂蓝的格数要正好占全部的指定分数</em>（例如 3/4，就是全部格子 × 3 ÷ 4），涂对就过。每轮落笔次数有限，用完或错 3 次就收本子。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 轮</span>
+    <span>落笔 <b id="moves">12</b></span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+  </div>
+  <div class="target">
+    <div class="frac"><b id="fn">3</b><i></i><b id="fd">4</b></div>
+    <div class="tl">涂出全部的<b>几分之几</b></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="prog">已涂 <b id="onCount">0</b> 格 / 共 <b id="allCount">16</b> 格</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="say" id="say">先算：总格数 ÷ 分母，再乘分子，就是该涂的格数。</div>
+  <button class="mini" id="againTop" type="button">换 一 张 方 格</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 162 · 异常已确认</div>
+    <h2 id="h2">六次涂色，每一格都涂得刚刚好。</h2>
+    <p id="msg">最后一张方格涂满的时候，你说不清是蓝色的格子占了多少，还是没涂的占了多少——只记得它们正好差那么一点。</p>
+    <p><em>「分数不是一个数，」</em>方格说，「是两堆东西在比谁多。你把分母遮住，剩下的全是分子。」</p>
+    <span class="frag" id="frag">FRAG-162 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再涂一张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FRACS = {
+    12: [[1, 3], [2, 3], [1, 4], [3, 4], [5, 6], [1, 6]],
+    16: [[1, 2], [3, 4], [1, 4], [3, 8], [5, 8], [7, 8]],
+    20: [[1, 2], [3, 4], [2, 5], [3, 5], [7, 10], [9, 10]]
+  };
+  var SIZES = [12, 16, 20];
+  var TOTAL = 6, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, n = 16, p = 3, q = 4, want = 12, onCount = 0, moves = 0, cells = [], state = [], lock = false, over = false, t1 = null, used = {};
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = window.AudioContext ? new (window.AudioContext || window.webkitAudioContext)() : null);
+      if (!ac) return;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('moves').textContent = String(Math.max(0, moves));
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+    $('onCount').textContent = String(onCount);
+    $('allCount').textContent = String(n);
+    $('bar').style.width = Math.max(0, Math.min(100, onCount / n * 100)) + '%';
+  }
+  function nextRound() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    var size, pair, key, tries = 0;
+    do {
+      size = SIZES[rnd(0, SIZES.length - 1)];
+      pair = FRACS[size][rnd(0, FRACS[size].length - 1)];
+      key = size + ':' + pair[0] + '/' + pair[1];
+      tries++;
+    } while (used[key] && tries < 50);
+    used[key] = 1;
+    n = size; p = pair[0]; q = pair[1];
+    want = n * p / q;
+    moves = want + 4; onCount = 0;
+    $('fn').textContent = String(p); $('fd').textContent = String(q);
+    state = []; cells = [];
+    var g = $('grid'); g.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      state.push(false);
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cell';
+        b.addEventListener('click', function () { tap(idx, b); });
+        g.appendChild(b); cells.push(b);
+      })(i);
+    }
+    lock = false;
+    drawHud();
+    $('say').innerHTML = '一共 <em>' + n + '</em> 格，要涂出 <em>' + p + '/' + q + '</em>。先算 ' + n + ' ÷ ' + q + '，再乘 ' + p + '。';
+  }
+  function tap(i, el) {
+    if (lock || over || moves <= 0) return;
+    state[i] = !state[i];
+    onCount += state[i] ? 1 : -1;
+    moves--;
+    el.classList.toggle('on', state[i]);
+    beep(state[i] ? 460 : 300, 0.035, 'triangle', 0.024);
+    drawHud();
+    if (onCount === want) {
+      lock = true; score++;
+      beep(640, 0.08, 'triangle', 0.035); beep(840, 0.1, 'triangle', 0.03);
+      $('say').innerHTML = '涂对了：<em>' + n + ' × ' + p + ' ÷ ' + q + ' = ' + want + ' 格</em>，一格不多，一格不少。下一张。';
+      for (var k = 0; k < cells.length; k++) cells[k].disabled = true;
+      drawHud();
+      t1 = setTimeout(function () { round++; nextRound(); }, 780);
+      return;
+    }
+    if (moves <= 0) {
+      lock = true; hearts--;
+      beep(150, 0.15, 'square', 0.035);
+      $('say').innerHTML = '落笔用完了，你涂了 ' + onCount + ' 格。正确的格数应该是 <em>' + want + '</em>（' + n + ' × ' + p + ' ÷ ' + q + '）。';
+      drawHud();
+      for (var j = 0; j < cells.length; j++) {
+        cells[j].disabled = true;
+        if (j < want && !state[j]) cells[j].classList.add('no');
+      }
+      if (hearts <= 0) { lose(); return; }
+      t1 = setTimeout(function () { round++; nextRound(); }, 1500);
+      return;
+    }
+    if (onCount > want) $('say').innerHTML = '涂多了：已经 <em>' + onCount + '</em> 格，超过目标了。再点一下格子就能取消。';
+    else if (onCount === want - 1) $('say').innerHTML = '已涂 <em>' + onCount + '</em> 格——就差最后一格了，确定还要再涂吗？';
+    else $('say').innerHTML = '已涂 <em>' + onCount + '</em> 格，还要涂多少？';
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-162') < 0) { arr.push('FRAG-162'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 162 · 收本子';
+    $('h2').textContent = '三次没涂对，方格本被抽走了。';
+    $('msg').textContent = '最后一张：一共 ' + n + ' 格，要涂 ' + p + '/' + q + '，也就是 ' + n + ' × ' + p + ' ÷ ' + q + ' = ' + want + ' 格。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextRound();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>它跟着你的光标 · 档案 398</title>
+<meta name="ga:title" content="它跟着你的光标">
+<meta name="ga:tagline" content="你停下来的那一刻，它就到你身后了。它越追越快，还学会了猜你要往哪跑。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a0714;color:#eae4ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#c9a7ff;text-decoration:none;font-size:13px;background:rgba(10,7,20,.9);padding:6px 10px;border:1px solid #261d42;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#4c3f7a;z-index:10}
+.wrap{width:min(100%,460px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:23px;margin:0 0 6px;letter-spacing:3px}
+.sub{font-size:13px;color:#9a8fc4;line-height:1.72;margin:0 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#9a8fc4;margin-bottom:8px}
+.hud b{color:#c9a7ff}
+.tbar{height:6px;background:#120d24;border-radius:3px;overflow:hidden;margin-bottom:10px}
+.tfill{height:100%;width:0%;background:linear-gradient(90deg,#8f6be0,#c9a7ff)}
+.frame{border-radius:14px;overflow:hidden;border:1px solid #261d42;background:#070512}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#9a8fc4;margin-top:10px;line-height:1.5}
+.msg.ok{color:#8dffc0}
+.msg.no{color:#ff8f8f}
+.tip{font-size:12px;color:#584a8a;text-align:center;margin-top:9px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#151028;border:1px solid #261d42;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5c4f8e;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f2edff}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#a99dd1}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#c9a7ff;border:1px dashed #332859;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1d1636;color:#e3dbff;border:1px solid #332859}
+.acts button{background:#c9a7ff;color:#150a2e;border:1px solid #c9a7ff;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.398 / chaser-cursor</div>
+<div class="wrap">
+<h1>它跟着你的光标</h1>
+<p class="sub">红点会一直追着你的光标跑，越追越快，还会预判你的方向。在框里不停移动鼠标或手指，别让它碰到你的蓝点。被碰到掉一格血（共 3 格），撑满 15 秒即通过。</p>
+<div class="hud"><span>撑住 <b id="tm">0.0</b> / 15s</span><span>血 <b id="life">3</b></span></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="frame"><canvas id="cv" width="340" height="310"></canvas></div>
+<div class="msg" id="msg">把光标放进框里。它来了就跑。</div>
+<div class="tip">鼠标移动 / 手指按住滑动 · 别停在原地</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 398 · 异常已确认</div>
+<h2 id="oh">撑满十五秒</h2>
+<p id="op"></p>
+<span class="frag">FRAG-398 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-398';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=cv.width, H=cv.height, R=18, LIVES=3, DUR=15, CATCH=19;
+var elTm=document.getElementById('tm'), elLife=document.getElementById('life'), tfill=document.getElementById('tfill'), msg=document.getElementById('msg');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var px=W/2, py=H/2, tx=W/2, ty=H/2, pvx=0, pvy=0, moved=false;
+var ex=W*0.85, ey=40, evx=0, evy=0, trail=[];
+var lives=LIVES, t=0, inv=1.0, dashT=1.6, dashLeft=0, dashVx=0, dashVy=0, hitFlash=0, over=false, last=0, raf=0;
+function resetVars(){
+tx=W/2; ty=H/2; px=W/2; py=H/2; pvx=0; pvy=0; moved=false;
+ex=W*0.85; ey=40; evx=0; evy=0; trail=[]; lives=LIVES; t=0; inv=1.0; dashT=1.6; dashLeft=0; dashVx=0; dashVy=0; hitFlash=0; over=false; last=0;
+}
+function paintHud(){
+elTm.textContent=Math.min(DUR,t).toFixed(1);
+elLife.textContent=lives;
+tfill.style.width=Math.min(100,t/DUR*100)+'%';
+}
+function aim(e){
+var r=cv.getBoundingClientRect();
+if(!r.width) return;
+tx=Math.max(8,Math.min(W-8,(e.clientX-r.left)/r.width*W));
+ty=Math.max(8,Math.min(H-8,(e.clientY-r.top)/r.height*H));
+moved=true;
+}
+function end(won){
+if(over) return;
+over=true;
+cancelAnimationFrame(raf);
+oh.textContent=won?'撑满十五秒':'被追上了';
+op.textContent=won
+? '十五秒，红点一次都没碰上你。时间到的那一刻它忽然停住了，慢慢缩成一个普通的红点——和你光标旁边那个「录制中」的小圆点，一模一样。'
+: '你只是犹豫了半秒。红点贴上来的时候没有声音、没有痛感，只是屏幕上的蓝点暗了一下——然后红点开始亮，亮得和原来的蓝点一样。';
+finish();
+}
+function loop(now){
+if(over) return;
+raf=requestAnimationFrame(loop);
+if(!last) last=now;
+var dt=Math.min(0.045,(now-last)/1000);
+last=now;
+t+=dt;
+if(inv>0) inv-=dt;
+if(hitFlash>0) hitFlash-=dt;
+// player dot follows pointer with slight ease; velocity tracked for lead prediction
+var nx=px+(tx-px)*Math.min(1,dt*22);
+var ny=py+(ty-py)*Math.min(1,dt*22);
+pvx=(nx-px)/Math.max(dt,0.001); pvy=(ny-py)/Math.max(dt,0.001);
+px=nx; py=ny;
+// chaser
+var speed=96+t*13.5;
+dashT-=dt;
+if(dashT<=0 && t>1.4){
+dashT=1.9+Math.random()*1.2;
+var ddx=px-ex+(pvx*0.22), ddy=py-ey+(pvy*0.22);
+var dl=Math.sqrt(ddx*ddx+ddy*ddy)||1;
+dashLeft=0.26; dashVx=ddx/dl*540; dashVy=ddy/dl*540;
+}
+if(dashLeft>0){
+dashLeft-=dt;
+ex+=dashVx*dt; ey+=dashVy*dt;
+}else{
+var ax=px+(pvx*0.26)-ex, ay=py+(pvy*0.26)-ey;
+var al=Math.sqrt(ax*ax+ay*ay)||1;
+var acc=Math.min(1,dt*5);
+evx+=((ax/al*speed)-evx)*acc;
+evy+=((ay/al*speed)-evy)*acc;
+ex+=evx*dt; ey+=evy*dt;
+}
+ex=Math.max(12,Math.min(W-12,ex)); ey=Math.max(12,Math.min(H-12,ey));
+trail.push({x:ex,y:ey});
+if(trail.length>16) trail.shift();
+var ddx2=px-ex, ddy2=py-ey;
+var dist=Math.sqrt(ddx2*ddx2+ddy2*ddy2);
+if(dist<CATCH && inv<=0){
+lives--;
+inv=1.1;
+hitFlash=0.35;
+// respawn chaser away from player
+ex=px>W/2?30:W-30; ey=py>H/2?30:H-30;
+evx=0; evy=0; trail=[]; dashT=1.6; dashLeft=0;
+msg.className='msg no';
+msg.textContent='碰到了！它退开了——别停，继续跑。';
+paintHud();
+if(lives<=0){ end(false); return; }
+}
+if(t>=DUR){ t=DUR; paintHud(); end(true); return; }
+paintHud();
+draw(now,dist);
+}
+function draw(now,dist){
+var g=ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,W*0.75);
+g.addColorStop(0,'#1a1236'); g.addColorStop(1,'#070512');
+ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(160,140,255,.06)';
+for(var gx=0;gx<W;gx+=30){ ctx.beginPath(); ctx.moveTo(gx+0.5,0); ctx.lineTo(gx+0.5,H); ctx.stroke(); }
+for(var gy=0;gy<H;gy+=30){ ctx.beginPath(); ctx.moveTo(0,gy+0.5); ctx.lineTo(W,gy+0.5); ctx.stroke(); }
+// trail
+for(var i=0;i<trail.length;i++){
+var p=trail[i], a=(i+1)/trail.length;
+ctx.globalAlpha=a*0.35;
+ctx.fillStyle='#ff4d6d';
+ctx.beginPath(); ctx.arc(p.x,p.y,3+a*8,0,6.283); ctx.fill();
+}
+ctx.globalAlpha=1;
+// threat ring when close
+if(dist<70){
+ctx.beginPath(); ctx.arc(px,py,22+(70-dist)*0.25,0,6.283);
+ctx.strokeStyle='rgba(255,77,109,'+(0.5*(1-dist/70)).toFixed(2)+')'; ctx.lineWidth=2; ctx.stroke();
+}
+// chaser
+ctx.save();
+ctx.shadowColor='#ff4d6d'; ctx.shadowBlur=dashLeft>0?30:20;
+ctx.fillStyle=dashLeft>0?'#ffd0d8':'#ff4d6d';
+ctx.beginPath();
+for(var k=0;k<10;k++){
+var ang=k/10*6.283+now/280;
+var rad=(k%2===0?1:0.72)*(dashLeft>0?15:13);
+var x=ex+Math.cos(ang)*rad, y=ey+Math.sin(ang)*rad;
+if(k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+}
+ctx.closePath(); ctx.fill();
+ctx.restore();
+ctx.fillStyle='rgba(255,255,255,.85)';
+ctx.beginPath(); ctx.arc(ex-4,ey-3,2.5,0,6.283); ctx.fill();
+ctx.beginPath(); ctx.arc(ex+4,ey-3,2.5,0,6.283); ctx.fill();
+// player
+ctx.save();
+if(inv>0 && Math.floor(inv*16)%2===0) ctx.globalAlpha=0.4;
+ctx.shadowColor='#7fd3ff'; ctx.shadowBlur=22;
+ctx.fillStyle='#9fe3ff';
+ctx.beginPath(); ctx.arc(px,py,8,0,6.283); ctx.fill();
+ctx.restore();
+ctx.globalAlpha=1;
+ctx.strokeStyle='rgba(159,227,255,.55)'; ctx.lineWidth=1.6;
+ctx.beginPath(); ctx.arc(px,py,15+Math.sin(now/140)*2,0,6.283); ctx.stroke();
+if(hitFlash>0){
+ctx.fillStyle='rgba(255,60,90,'+(hitFlash*1.2).toFixed(2)+')';
+ctx.fillRect(0,0,W,H);
+}
+if(!moved){
+ctx.fillStyle='rgba(200,190,255,.75)'; ctx.font='13px sans-serif'; ctx.textAlign='center';
+ctx.fillText('把光标移进这个框', W/2, H-22);
+}
+}
+function reset(){
+overlay.classList.remove('on');
+resetVars();
+msg.className='msg';
+msg.textContent='把光标放进框里。它来了就跑。';
+paintHud();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(loop);
+}
+cv.addEventListener('pointermove', function(e){ e.preventDefault(); aim(e); });
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); aim(e); try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+cv.addEventListener('pointerenter', function(e){ aim(e); });
+again.addEventListener('click', reset);
+paintHud();
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

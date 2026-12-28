@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡更路线 · 档案 496</title>
+<meta name="ga:title" content="巡更路线">
+<meta name="ga:tagline" content="墙上贴着 1 到 5 的巡更点，路线是定好的，迟到一分钟都不算巡完">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0f1412;color:#e3eee8;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#86a596;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#48604f;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.14em;color:#8be3b0}
+.sub{font-size:12.5px;color:#93b2a3;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#8be3b0;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;width:min(100%,362px);margin:0 auto;background:#1a2620;padding:4px;border-radius:8px}
+.c{aspect-ratio:1;background:#121b17;border-radius:1px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#1a1206;min-width:0}
+.c.open{background:#24382e}
+.c.exit{background:#5b7a5d;color:#dff5e6}
+.c.cp{background:#ffd166}
+.c.done{background:#3d6b4f;color:#8be3b0}
+.c.me{background:#6fb7ff;box-shadow:0 0 6px #6fb7ff;color:#0d1a2a}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:8px;border:1px solid #33503f;background:#18261f;color:#e3eee8;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8ba799}
+.overlay{position:fixed;inset:0;background:rgba(4,8,6,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#141f19;border:1px solid #33503f;border-radius:8px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8be3b0}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a4c1b2}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#22362b;color:#e3eee8}
+.acts button{background:#8be3b0;color:#07130d;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.496 / patrol-route</span>
+<h1>巡更路线</h1>
+<p class="sub">从左上角出发，必须按 1 → 2 → 3 → 4 → 5 的顺序打卡（早到或跳过的点不算），五个点全部打完后走到右下角出口。步数上限是「最优巡更总步数 + 4」，绕一次远路就可能来不及。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 496 · 异常已确认</div>
+    <h2>五个点都打完了</h2>
+    <p>签到时机器多吐了一张卡，上面印着第 6 个巡更点：位置在起点，时间是现在。你刚才就是从那儿出发的。</p>
+    <span class="frag">FRAG-496 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=11,KEY='gameArchiveFrag',FRAG='FRAG-496';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var open=[],cps=[],done=0,pr=1,pc=1,mv=0,limit=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function bfs(sr,sc,tr,tc){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[sr*N+sc]=0;var q=[sr*N+sc],head=0;
+    while(head<q.length){
+      var s=q[head++];
+      if(s===tr*N+tc)return d[s];
+      var r=Math.floor(s/N),c=s%N;
+      for(var k=0;k<4;k++){
+        var nr=r+DR[k],nc=c+DC[k];
+        if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]||d[nr*N+nc]>=0)continue;
+        d[nr*N+nc]=d[s]+1;q.push(nr*N+nc);
+      }
+    }
+    return 999;
+  }
+  function build(){
+    var r,c,i,opt,nr,nc,d;
+    open=[];for(r=0;r<N;r++){open.push([]);for(c=0;c<N;c++)open[r].push(r%2===1&&c%2===1);}
+    var vis={'1,1':1},stack=[[1,1]];
+    while(stack.length){
+      var cur=stack[stack.length-1];r=cur[0];c=cur[1];
+      opt=[];var st=[[-2,0],[2,0],[0,-2],[0,2]];
+      for(i=0;i<4;i++){nr=r+st[i][0];nc=c+st[i][1];if(nr>=1&&nc>=1&&nr<N&&nc<N&&!vis[nr+','+nc])opt.push([nr,nc,(r+nr)>>1,(c+nc)>>1]);}
+      if(!opt.length){stack.pop();continue;}
+      d=opt[rnd(opt.length)];vis[d[0]+','+d[1]]=1;open[d[2]][d[3]]=true;stack.push([d[0],d[1]]);
+    }
+    var spots=[];
+    for(r=1;r<N-1;r+=2)for(c=1;c<N-1;c+=2)if(!(r===1&&c===1)&&!(r===N-2&&c===N-2))spots.push([r,c]);
+    for(i=spots.length-1;i>0;i--){var j=rnd(i+1),t=spots[i];spots[i]=spots[j];spots[j]=t;}
+    cps=spots.slice(0,5);
+    var total=0,sr=1,sc=1;
+    for(i=0;i<5;i++){total+=bfs(sr,sc,cps[i][0],cps[i][1]);sr=cps[i][0];sc=cps[i][1];}
+    total+=bfs(sr,sc,N-2,N-2);
+    limit=total+4;pr=1;pc=1;mv=0;done=0;ended=false;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c',txt='';
+      if(open[r][c]){
+        cls+=' open';
+        if(r===N-2&&c===N-2){cls+=' exit';txt='出';}
+        for(var i=0;i<5;i++)if(cps[i][0]===r&&cps[i][1]===c){
+          cls+=i<done?' done':' cp';txt=i<done?'✓':String(i+1);
+        }
+        if(r===pr&&c===pc){cls+=' me';txt='人';}
+      }
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+limit+'　已打卡 '+done+' / 5'+(done<5?'　下一站：'+(done+1):'　下一站：出口');
+  }
+  function step(d){
+    if(ended)return;
+    var nr=pr+DR[d],nc=pc+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||!open[nr][nc]){say('死胡同，那边没有路。');return;}
+    pr=nr;pc=nc;mv++;
+    var note='';
+    if(done<5&&pr===cps[done][0]&&pc===cps[done][1]){done++;note='第 '+done+' 个点打上卡了。';}
+    if(pr===N-2&&pc===N-2&&done===5){ended=true;paint();say('巡更完成。');finish();return;}
+    paint();
+    if(mv>=limit){ended=true;say(pr===N-2&&pc===N-2?'到了出口，可还有巡更点没打卡。点「再来一次」重来。':'步数用尽，这班岗没巡完。点「再来一次」重来。');return;}
+    say(note||(mv>=limit-1?'只剩最后一步了，必须马上到下一站。':''));
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('先在心里把 1 到 5 的先后顺序排成一条最顺的路。');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移动平台 · 档案 658</title>
+<meta name="ga:title" content="移动平台">
+<meta name="ga:tagline" content="渡桥没有桥，只有几块不肯停的钢板；它们把你送过去，也把你送回原地。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#e7f4ff;background:radial-gradient(700px 360px at 30% 0%,#16324e,#0a1a2b 58%,#050d16);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#7fb6dd;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#4f7d9d;z-index:9}
+.wrap{width:min(100%,500px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.1em;color:#cfeaff}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.78;color:#8fb0c7}
+.tip b{color:#7fd3ff;font-weight:600}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9fd3f2;background:#0d2235;border:1px solid #1d3f5a;border-radius:5px}
+canvas{display:block;width:100%;height:auto;border:1px solid #1d3f5a;border-radius:6px;background:#071420}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 4px;border:0;border-radius:5px;font-family:inherit;font-weight:800;font-size:13px;color:#06131f;background:linear-gradient(#a8e2ff,#4aa8e0);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.jmp{flex:1.4;background:linear-gradient(#eaf8ff,#7fd3ff)}
+.pad button.dim{flex:0 0 68px;background:#12293d;color:#9fd3f2;border:1px solid #1d3f5a;font-weight:600}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#0d1e2e;border:1px solid #1d3f5a;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#4a9cc9}
+.card h2{margin:12px 0 8px;font-size:20px;color:#cfeaff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#8fb0c7}
+.frag{display:inline-block;padding:7px 14px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#06131f;background:#7fd3ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border-radius:5px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#9fd3f2;background:#12293d;border:1px solid #1d3f5a}
+.acts button{color:#06131f;background:#7fd3ff;border-color:#7fd3ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.658 / MOVING-PLATFORM-HOP</span>
+<main class="wrap">
+  <h1>移动平台</h1>
+  <p class="tip">← → 走，<b>跳</b>越过水面。四块钢板一直在动：站上去它会带着你走，等它靠得够近再跳。<b>走到最右边的岸</b>就结束。</p>
+  <div class="hud"><span id="a">平台 1 / 6</span><span id="b">落水 0</span><span id="c">起跳 0</span></div>
+  <canvas id="cv" width="420" height="260"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">←</button>
+    <button id="br" type="button">→</button>
+    <button id="bj" class="jmp" type="button">跳</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 658 · 异常已确认</div>
+    <h2>对岸的工牌上印着你的名字</h2>
+    <p>你趟过四块不肯停的钢板，回头一看，它们还在往返，速度、节奏、连倾斜的角度都没变——像根本没人上过。</p>
+    <span class="frag">FRAG-658 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=260,WORLD=880,GRAV=820,WATER=236;
+  var surf=[
+    {x:0,w:112,y:200,stat:true},
+    {x:140,w:72,y:170,a:140,b:252,f:.95,ph:0},
+    {x:310,w:72,y:130,a:128,b:200,axis:'v',f:1.1,ph:1.0},
+    {x:440,w:72,y:160,a:440,b:542,f:.9,ph:2.0},
+    {x:600,w:72,y:138,a:138,b:200,axis:'v',f:1.25,ph:.4},
+    {x:722,w:150,y:188,stat:true,goal:true}
+  ];
+  var P={x:56,y:200,vy:0},si=0,falls=0,jumps=0,over=false,cam=0,shake=0,fl=0,dirL=false,dirR=false,jq=false,tt=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function layout(t){
+    for(var i=0;i<surf.length;i++){
+      var s=surf[i];
+      if(s.stat){s.cx=s.x;s.cy=s.y;s.vx=0;s.vy=0;continue;}
+      var u=t*s.f*1.9+s.ph, w=.5-.5*Math.cos(u), dw=.5*Math.sin(u)*s.f*1.9;
+      if(s.axis==='v'){s.cx=s.x;s.cy=s.a+(s.b-s.a)*w;s.vx=0;s.vy=(s.b-s.a)*dw;}
+      else{s.cx=s.a+(s.b-s.a)*w;s.cy=s.y;s.vx=(s.b-s.a)*dw;s.vy=0;}
+    }
+  }
+  function step(dt){
+    if(over)return;
+    layout(tt);
+    var dir=(dirR?1:0)-(dirL?1:0);
+    if(jq){
+      jq=false;
+      if(si>=0){P.vy=-338;si=-1;jumps++;}
+    }
+    if(si>=0){
+      P.x+=(dir*98+surf[si].vx)*dt;
+      P.y=surf[si].cy;
+      var s=surf[si];
+      if(P.x<s.cx+7||P.x>s.cx+s.w-7){si=-1;P.vy=0;}
+      else if(s.goal){over=true;finish();return;}
+    }else{
+      P.vy+=GRAV*dt;
+      P.x+=dir*150*dt;
+      var py=P.y;
+      P.y+=P.vy*dt;
+      if(P.x<10)P.x=10;if(P.x>WORLD-10){P.x=WORLD-10;if(si>=0)si=0;}
+      if(P.vy>0){
+        for(var i=0;i<surf.length;i++){
+          var sf=surf[i];
+          if(P.x>=sf.cx-1&&P.x<=sf.cx+sf.w+1&&py<=sf.cy+2&&P.y>=sf.cy){
+            P.y=sf.cy;P.vy=0;si=i;shake=4;fl=.14;
+            if(sf.goal){over=true;finish();return;}
+            break;
+          }
+        }
+      }
+      if(P.y>H+90){falls++;si=0;P.x=56;P.y=200;P.vy=0;shake=9;fl=.3;}
+    }
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-170));
+    cam+=(tc-cam)*.14;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var sky=gl.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#0b2136');sky.addColorStop(.55,'#123a58');sky.addColorStop(1,'#0a2237');
+    gl.fillStyle=sky;gl.fillRect(-10,-10,W+20,H+20);
+    // far mountains
+    gl.fillStyle='rgba(20,56,84,.9)';
+    for(var m=0;m<10;m++){
+      var mx=m*130-cam*.25, mh=70+30*Math.abs(Math.sin(m*1.9));
+      gl.beginPath();gl.moveTo(mx-70,WATER);gl.lineTo(mx,WATER-mh);gl.lineTo(mx+70,WATER);gl.fill();
+    }
+    // water
+    var wg=gl.createLinearGradient(0,WATER,0,H);
+    wg.addColorStop(0,'#16557a');wg.addColorStop(1,'#082033');
+    gl.fillStyle=wg;gl.fillRect(-10,WATER,W+20,H-WATER+10);
+    gl.fillStyle='rgba(160,225,255,.22)';
+    for(var wx=0;wx<W+20;wx+=22){
+      var wy=WATER+4+Math.sin((wx+cam*.8)*.05+t*2)*2.2;
+      gl.fillRect(wx-cam*.8%22,wy,12,2);
+    }
+    gl.fillStyle='rgba(160,225,255,.1)';
+    for(var wy2=WATER+18;wy2<H;wy2+=14){gl.fillRect(0,wy2,W,1);}
+    // platforms
+    for(var i=0;i<surf.length;i++){
+      var s=surf[i],sx=s.cx-cam;
+      if(sx>W+40||sx+s.w<-40)continue;
+      gl.fillStyle='rgba(0,0,0,.35)';gl.fillRect(sx+4,s.cy+10,s.w,6);
+      gl.fillStyle=s.goal?'#2a6b56':'#1f4a68';gl.fillRect(sx,s.cy,s.w,13);
+      gl.fillStyle=s.goal?'#7ef0c0':'#6fc7f2';gl.fillRect(sx,s.cy,s.w,3);
+      gl.fillStyle='rgba(10,25,40,.5)';
+      for(var r=0;r<s.w-10;r+=14)gl.fillRect(sx+6+r,s.cy+6,8,2);
+      if(!s.stat){
+        gl.fillStyle='rgba(127,211,255,.26)';
+        for(var b=0;b<3;b++){
+          var ph=(t*2+b*.33)%1;
+          gl.fillRect(sx+s.w/2-2,s.cy+13+ph*18,4,7*(1-ph));
+        }
+      }
+      if(s.goal){
+        gl.fillStyle='#7ef0c0';gl.fillRect(sx+s.w-30,s.cy-46,4,46);
+        gl.beginPath();gl.moveTo(sx+s.w-28,s.cy-44);gl.lineTo(sx+s.w-4,s.cy-36);gl.lineTo(sx+s.w-28,s.cy-28);gl.closePath();gl.fill();
+      }
+    }
+    // player
+    var px=P.x-cam;
+    gl.fillStyle='rgba(0,0,0,.28)';gl.beginPath();gl.ellipse(px,P.y+2,7,2.4,0,0,6.3);gl.fill();
+    gl.fillStyle='#e9f8ff';
+    rr(px-7,P.y-22,14,22,5);gl.fill();
+    gl.fillStyle='#12374f';gl.beginPath();gl.arc(px+2.4,P.y-16,1.8,0,6.3);gl.fill();
+    gl.fillStyle='#7fd3ff';gl.fillRect(px-8,P.y-24,16,4);
+    if(fl>0){gl.fillStyle='rgba(160,230,255,'+fl*1.4+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='平台 '+(si>=0?si+1:1)+' / 6';
+    eb.textContent='落水 '+falls;
+    ec.textContent='起跳 '+jumps;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    tt+=dt;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*42);
+    if(fl>0)fl-=dt*1.8;
+    draw(tt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){dirL=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){dirR=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')dirL=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')dirR=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){dirL=v;});
+  hold('br',function(v){dirR=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;falls=0;jumps=0;shake=0;fl=0;dirL=false;dirR=false;jq=false;si=0;
+    P.x=56;P.y=200;P.vy=0;cam=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-658')<0){a.push('FRAG-658');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

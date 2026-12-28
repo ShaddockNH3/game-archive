@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音栓风琴 · 档案 993</title>
+<meta name="ga:title" content="音栓风琴">
+<meta name="ga:tagline" content="五根音栓各有各的泛音，拉住哪几根，频谱柱自己会说出答案。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:linear-gradient(180deg,#1d1712,#0f0b08 74%);color:#f2e7d6;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#9c8462;text-decoration:none;z-index:30}
+.back:hover{color:#ffc98a}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6b5b43;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#fff3e2}
+.rule{margin:0 auto 12px;max-width:430px;font-size:12.5px;line-height:1.85;color:#b5a184}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #40321f;border-radius:6px;background:#1d160e;font:10px/1.4 ui-monospace,Menlo,monospace;color:#9c8462}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffc98a}
+.spec{border:1px solid #40321f;border-radius:10px;background:#17110b;padding:10px 8px 6px;margin-bottom:10px}
+.spec .cap{display:flex;justify-content:space-between;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#9c8462;margin-bottom:8px;padding:0 4px}
+.bins{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:136px}
+.bin{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+.bar{width:100%;max-width:34px;border-radius:4px 4px 0 0;min-height:3px;transition:height .15s}
+.bar.t{background:#5f5545}
+.bar.p{background:#ffc98a}
+.bin .lab{font:9px/1 ui-monospace,Menlo,monospace;color:#8a7352}
+.bin .val{font:9px/1 ui-monospace,Menlo,monospace;color:#c9b28e}
+.bin .val.diff{color:#ff9a86}
+.stops{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+.stop{border:1px solid #40321f;border-radius:9px;background:#1a140d;color:#e8d8c0;cursor:pointer;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px}
+.stop .knob{width:26px;height:26px;border-radius:50%;border:2px solid #6b5334;background:#241a10;transition:background .12s,box-shadow .12s}
+.stop .ft{font:800 15px/1 Georgia,"Times New Roman",serif;color:#f2e7d6}
+.stop .hint{font:9px/1.4 ui-monospace,Menlo,monospace;color:#8a7352;text-align:center}
+.stop.on{border-color:#ffc98a;background:#2a1f12}
+.stop.on .knob{background:#ffc98a;box-shadow:0 0 10px rgba(255,201,138,.55)}
+.stop:disabled{opacity:.45;cursor:default}
+.legend{font:9px/1.7 ui-monospace,Menlo,monospace;color:#8a7352;text-align:left;padding:0 4px;line-height:1.8}
+.msg{min-height:20px;font-size:12.5px;color:#b5a184;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #53402a;background:#241b11;color:#f2e7d6;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer;padding:8px 4px}
+.row button.primary{background:#ffc98a;border-color:#b8903c;color:#1d1305}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#1d160e;border:1px solid #53402a;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9c8462}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#fff3e2}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#b5a184}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #9a7028;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffc98a;background:#2a2110}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f2e7d6;background:#2a2015;border:1px solid #53402a;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.993 / organ-stops</div>
+<main class="wrap">
+  <h1>音栓风琴</h1>
+  <p class="rule">五根音栓各自贡献固定的泛音（见每根下面的小字）。深色柱是目标音色，亮色柱是你拉出来的。拉下合适的音栓，让七根泛音柱（0.5× 到 8×）的数值和深色柱完全一致，按「校音」。四组音色，校错两次，琴房锁门。</p>
+  <div class="hud"><span>第几组<b id="hNo">1 / 4</b></span><span>校音成功<b id="hOk">0</b></span><span>校错<b id="hBad">0 / 2</b></span></div>
+  <div class="spec">
+    <div class="cap"><span>泛音频谱 · 深色=目标 亮色=你的风琴</span><span>数值</span></div>
+    <div class="bins" id="bins"></div>
+  </div>
+  <div class="stops" id="stops"></div>
+  <p class="msg" id="msg">对照深色柱，一根一根试。</p>
+  <div class="row">
+    <button id="hear" type="button">▶ 试听音色</button>
+    <button id="check" class="primary" type="button">校音</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 993 · 异常已确认</div>
+    <h2 id="ctitle">四组音色，泛音齐全</h2>
+    <p id="ctext">四组音色都对上了。风琴停在最后一个和弦上，空气还在管子里来回走——它好像在等下一根音栓被拉出来。</p>
+    <span class="frag" id="cfrag">FRAG-993 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PARTIALS=[0.5,1,2,3,4,6,8];
+  var STOPS=[
+    {ft:"16′", nm:'低八度', add:[[0.5,10]], hint:'0.5× 加 10'},
+    {ft:"8′", nm:'主音', add:[[1,20],[2,6]], hint:'1× 加 20<br>2× 加 6'},
+    {ft:"4′", nm:'高八度', add:[[2,14],[4,4]], hint:'2× 加 14<br>4× 加 4'},
+    {ft:"2⅔′", nm:'十二度', add:[[3,12],[6,3]], hint:'3× 加 12<br>6× 加 3'},
+    {ft:"2′", nm:'十五度', add:[[4,10],[8,2]], hint:'4× 加 10<br>8× 加 2'}
+  ];
+  var TARGETS=[
+    [1,2],       // 8' + 4'
+    [0,1,4],     // 16' + 8' + 2'
+    [1,3],       // 8' + 2⅔'
+    [0,2,3]      // 16' + 4' + 2⅔'
+  ];
+  var TOTAL=TARGETS.length, MAXBAD=2;
+  var round=0, ok=0, bad=0, on=[false,false,false,false,false], dead=false, ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function sum(list){
+    var o={}; PARTIALS.forEach(function(p){ o[p]=0; });
+    list.forEach(function(si){ STOPS[si].add.forEach(function(a){ o[a[0]]+=a[1]; }); });
+    return o;
+  }
+  function targetSum(){ return sum(TARGETS[round]); }
+  function mineSum(){ var l=[]; on.forEach(function(v,i){ if(v) l.push(i); }); return sum(l); }
+  function hear(list){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime, base=130.81;
+    PARTIALS.forEach(function(p){
+      var v=0;
+      list.forEach(function(si){ STOPS[si].add.forEach(function(a){ if(a[0]===p) v+=a[1]; }); });
+      if(v<=0) return;
+      var o=c.createOscillator(), gn=c.createGain();
+      o.type='sine'; o.frequency.value=base*p;
+      gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(0.018*v,t+0.05);
+      gn.gain.setValueAtTime(0.018*v,t+0.9); gn.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+      o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+1.15);
+    });
+  }
+  function render(){
+    var T=targetSum(), M=mineSum(), maxV=20;
+    PARTIALS.forEach(function(p){ if(T[p]>maxV) maxV=T[p]; if(M[p]>maxV) maxV=M[p]; });
+    var box=$('bins'); box.innerHTML='';
+    PARTIALS.forEach(function(p){
+      var d=document.createElement('div'); d.className='bin';
+      var diff=T[p]!==M[p];
+      d.innerHTML='<span class="val'+(diff?' diff':'')+'">'+(diff?M[p]+'/'+T[p]:String(T[p]))+'</span>'+
+        '<span class="bar p" style="height:'+(M[p]/maxV*84)+'px"></span>'+
+        '<span class="bar t" style="height:'+(T[p]/maxV*84)+'px"></span>'+
+        '<span class="lab">'+(p===0.5?'0.5':String(p))+'×</span>';
+      box.appendChild(d);
+    });
+    $('hNo').textContent=(round+1)+' / '+TOTAL;
+    var sbox=$('stops'); sbox.innerHTML='';
+    STOPS.forEach(function(s,i){
+      var b=document.createElement('button'); b.type='button'; b.className='stop'+(on[i]?' on':'');
+      b.innerHTML='<span class="knob"></span><span class="ft">'+s.ft+'</span><span class="hint">'+s.hint+'</span>';
+      b.setAttribute('aria-label',s.ft+' 音栓');
+      b.addEventListener('click',function(){
+        if(dead) return;
+        on[i]=!on[i];
+        if(on[i]) hear([i]);
+        render();
+        $('msg').textContent=on[i]?('拉下了 '+s.ft+' 音栓（'+s.nm+'）。'):('推回了 '+s.ft+' 音栓。'); $('msg').className='msg';
+      });
+      sbox.appendChild(b);
+    });
+  }
+  function check(){
+    if(dead) return;
+    var T=targetSum(), M=mineSum(), badList=[];
+    PARTIALS.forEach(function(p){ if(T[p]!==M[p]) badList.push(p); });
+    if(badList.length===0){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='校音成功：七根泛音柱一根不差。'; $('msg').className='msg ok';
+      hear(TARGETS[round].slice());
+      if(ok>=TOTAL){ dead=true; setTimeout(finish,1200); return; }
+      round++;
+      setTimeout(function(){
+        if(dead) return;
+        on=[false,false,false,false,false];
+        render();
+        $('msg').textContent='下一组音色。先看深色柱上的数字。'; $('msg').className='msg';
+      },1250);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='还不对：'+(badList.length>2?'有几根泛音柱':'第 '+badList.join('×、')+'× 那根')+'的数值和深色柱不一样。'; $('msg').className='msg bad';
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,700); }
+    }
+  }
+  function resetAll(){
+    round=0; ok=0; bad=0; dead=false; on=[false,false,false,false,false];
+    $('hOk').textContent='0'; $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 993 · 异常已确认','四组音色，泛音齐全','四组音色都对上了。风琴停在最后一个和弦上，空气还在管子里来回走——它好像在等下一根音栓被拉出来。','FRAG-993 · 已收入');
+    render();
+    $('msg').textContent='对照深色柱，一根一根试。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 993 · 琴房锁门','音色没校成','两次都没对上。风琴的管门被一把锁锁住，钥匙挂在墙上，旁边贴着一张泛音表。','FRAG-993 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-993')<0){ arr.push('FRAG-993'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 993 · 异常已确认','四组音色，泛音齐全','四组音色都对上了。风琴停在最后一个和弦上，空气还在管子里来回走——它好像在等下一根音栓被拉出来。','FRAG-993 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('hear').addEventListener('click',function(){
+    if(dead) return;
+    var l=[]; on.forEach(function(v,i){ if(v) l.push(i); });
+    if(!l.length){ $('msg').textContent='一根音栓都没拉，风琴不响。'; $('msg').className='msg bad'; return; }
+    hear(l);
+    $('msg').textContent='试听当前拉下的音栓（亮色柱的组合）。'; $('msg').className='msg';
+  });
+  $('check').addEventListener('click',check);
+  $('again').addEventListener('click',resetAll);
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="六步压印">
+<meta name="ga:tagline" content="印泥落到纸上的那一块会一并消失，连你不想带走的那格也是。">
+<meta name="ga:category" content="puzzle">
+<title>六步压印 · 档案 715</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f4ecd9;color:#3a2216;font-family:"Songti SC","Noto Serif SC",Georgia,serif;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8a6a4e;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#9a7b5e;font-size:11px;letter-spacing:1px}
+main{width:min(100%,420px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 4px;font-size:23px;letter-spacing:5px;color:#7d2318}
+.tip{margin:0 0 14px;font-size:13px;line-height:1.8;color:#6b4a33}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.seal{border:1px solid #c7a383;background:#fbf5e6;border-radius:3px;padding:4px 10px;color:#6b4a33}
+.seal b{color:#7d2318}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:10px;background:#e8dcc3;border:1px solid #c7a383;border-radius:4px;box-shadow:inset 0 0 0 5px #f4ecd9,inset 0 0 0 6px #c7a383}
+.cell{aspect-ratio:1;border-radius:2px;position:relative;background:radial-gradient(circle at 30% 25%,#c9483a,#8f2a20 70%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cell:active{transform:scale(.94)}
+.cell.ash{background:repeating-linear-gradient(45deg,#d9ccb2 0 5px,#cfc1a5 5px 10px);box-shadow:none;cursor:default}
+.cell.tape{background:repeating-linear-gradient(-45deg,#2f2a22 0 6px,#e8b93a 6px 12px);box-shadow:none;cursor:pointer}
+.cell.tape::after{content:"封";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-shadow:0 0 3px #000}
+.msg{min-height:20px;margin-top:10px;font-size:12px;font-family:system-ui,sans-serif;color:#7d2318}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fbf5e6;border:1px solid #c7a383;border-radius:4px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#9a7b5e}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7d2318}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#6b4a33}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #b3916f;color:#7d4a24}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:3px;border:1px solid #c7a383;background:#f4ecd9;color:#3a2216;text-decoration:none;cursor:pointer;font-family:system-ui,sans-serif}
+.acts button{background:#7d2318;color:#fbf5e6;border-color:#7d2318}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.715 / STAMP-SIX</div>
+<main>
+<h1>六步压印</h1>
+<p class="tip">棋盘 6×6，你只有 4 次压印机会：点哪一格，就以它为中心盖一个 3×3 的方印，印住的红格全部清掉。画着「封」字的封条格盖不掉，标着斜纹的灰格已经废了。把 24 个以上的红格印掉即通关，印完 4 次不够数就失败。</p>
+<div class="hud">
+  <span class="seal">已印 <b id="hClear">0</b>/24</span>
+  <span class="seal">剩余印 <b id="hStamp">4</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 715 · 异常已确认</div>
+    <h2>印泥用干了，纸上多出一块没盖过的印</h2>
+    <p>你只按了四次，纸上却留着五块印痕。封条底下的那块，红得像是自己长出来的，没人敢揭开看。</p>
+    <span class="frag">FRAG-715 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6, GOAL=24, STAMPS=4;
+  // 0 = 红格, 1 = 灰烬, 2 = 封条
+  var cells, cleared, left, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hStamp=document.getElementById('hStamp');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function ri(n){ return Math.floor(Math.random()*n); }
+  function start(){
+    cells=[];
+    for(var i=0;i<N*N;i++) cells.push(0);
+    var tr=ri(N-1), tc=ri(N-1);
+    cells[tr*N+tc]=2; cells[tr*N+tc+1]=2; cells[(tr+1)*N+tc]=2; cells[(tr+1)*N+tc+1]=2;
+    cleared=0; left=STAMPS; ended=false;
+    msg.textContent='选一个中心，一印下去清掉 3×3。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=cells[i];
+      h+='<div class="cell'+(v===1?' ash':v===2?' tape':'')+'" data-i="'+i+'"></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hStamp.textContent=left;
+  }
+  function stamp(i){
+    if(ended) return;
+    if(cells[i]===2){ msg.textContent='封条格盖不得，换一处下印。'; return; }
+    if(left<=0) return;
+    var cr=Math.floor(i/N), cc=i%N, n=0;
+    left--;
+    for(var r=cr-1;r<=cr+1;r++){
+      for(var c=cc-1;c<=cc+1;c++){
+        if(r<0||r>=N||c<0||c>=N) continue;
+        var k=r*N+c;
+        if(cells[k]===0){ cells[k]=1; n++; }
+      }
+    }
+    cleared+=n;
+    msg.textContent='一印下去，清掉 '+n+' 格红。';
+    paint();
+    if(cleared>=GOAL){ finish(); return; }
+    if(left<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='四印盖完，纸上还留着没被碰过的红';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag';
+      var cur=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(cur)) cur=[];
+      if(cur.indexOf('FRAG-715')<0){ cur.push('FRAG-715'); localStorage.setItem(k,JSON.stringify(cur)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) stamp(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='印泥用干了，纸上多出一块没盖过的印';
+    start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>

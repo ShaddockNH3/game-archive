@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓库搬运 · 档案 478</title>
+<meta name="ga:title" content="仓库搬运">
+<meta name="ga:tagline" content="三只货箱，三个卸货点，仓库的柱子每天自己换一次位置">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1a1712;color:#f1e7d3;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#a3927a;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#6f6250;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.12em;color:#e8c06a}
+.sub{font-size:12px;color:#b3a48c;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#e8c06a;margin:0 0 10px;letter-spacing:.05em}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(92vw,350px);margin:0 auto;background:#2a241b;padding:5px;border-radius:6px}
+.c{aspect-ratio:1;border-radius:3px;background:#3b3327;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#1a1712}
+.c.pillar{background:#14110d;box-shadow:inset 0 0 0 2px #3a3021;color:#5b4c35}
+.c.target{background:#3b3327;box-shadow:inset 0 0 0 2px #e8c06a;color:#e8c06a}
+.c.crate{background:#c98b4b;box-shadow:inset 0 -4px 0 #8e5d2c;color:#2a1a08}
+.c.done{background:#7fd08a;box-shadow:inset 0 -4px 0 #3f8a4c}
+.c.me{background:#6fa8ff;box-shadow:0 0 8px #6fa8ff;color:#0e1a30}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:6px;border:1px solid #514432;background:#2a241b;color:#f1e7d3;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#a3927a}
+.overlay{position:fixed;inset:0;background:rgba(8,6,4,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#221c14;border:1px solid #514432;border-radius:8px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#e8c06a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#bdaf98}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7fd08a;border:1px solid #3f7a4a;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:6px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#3a3024;color:#f1e7d3}
+.acts button{background:#e8c06a;color:#2a1c08;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.478 / crate-warehouse</span>
+<h1>仓库搬运</h1>
+<p class="sub">你推着货箱走：朝货箱那一格迈步，箱子就被顶到下一格，顶不动就推不了。把橙色货箱推到金色框里，连续送完 3 只。箱子被推进死角或贴上外墙就整单作废。走过 80 步也会下班。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 478 · 异常已确认</div>
+    <h2>第三只货箱也进了框</h2>
+    <p>你抬头去拿签收单，发现四根柱子挪了位置——和第一箱时一模一样的位置。单子上的日期是明天。</p>
+    <span class="frag">FRAG-478 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,MAXMOVE=80,KEY='gameArchiveFrag',FRAG='FRAG-478';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var pillar={},crate=0,target=0,pl=0,round=1,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function innerCell(){
+    var r=1+rnd(5),c=1+rnd(5);return r*N+c;
+  }
+  function okCell(k){return k>=0&&k<N*N&&!pillar[k];}
+  // 单箱推箱子可行性：状态 = 箱子格*49 + 玩家格
+  function solvable(cr,player,tg){
+    var start=cr*N*N+player,seen={};
+    seen[start]=1;var q=[start],h=0;
+    while(h<q.length){
+      var s=q[h++],c1=Math.floor(s/(N*N)),p1=s%(N*N);
+      if(c1===tg)return true;
+      var r=Math.floor(p1/N),c=p1%N;
+      for(var d=0;d<4;d++){
+        var nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var np=nr*N+nc;if(pillar[np])continue;
+        var ncp=c1;
+        if(np===c1){
+          var tr=Math.floor(c1/N)+DR[d],tc=c1%N+DC[d];
+          if(tr<0||tc<0||tr>=N||tc>=N)continue;
+          var nk=tr*N+tc;if(pillar[nk])continue;
+          ncp=nk;
+        }
+        var ns=ncp*N*N+np;
+        if(!seen[ns]){seen[ns]=1;q.push(ns);}
+      }
+    }
+    return false;
+  }
+  function newRound(){
+    for(var t=0;t<300;t++){
+      var a=innerCell(),b=innerCell();
+      if(a===b)continue;
+      if(solvable(a,(N-1)*N+1,b)){crate=a;target=b;break;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var k=0;k<N*N;k++){
+      var cls='c',txt='';
+      if(pillar[k]){cls+=' pillar';txt='▩';}
+      else{
+        if(k===target){cls+=' target';txt='◎';}
+        if(k===crate){cls+=crate===target?' done':' crate';txt='箱';}
+        if(k===pl){cls+=' me';txt='你';}
+      }
+      h+='<div class="'+cls+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='第 '+round+' / 3 箱　步数 '+mv+' / '+MAXMOVE;
+  }
+  function step(d){
+    if(ended)return;
+    var r=Math.floor(pl/N),c=pl%N,nr=r+DR[d],nc=c+DC[d];
+    if(nr<0||nc<0||nr>=N||nc>=N||pillar[nr*N+nc]){say('柱子或者墙，过不去。');return;}
+    var np=nr*N+nc,ms='';
+    if(np===crate){
+      var tr=nr+DR[d],tc=nc+DC[d];
+      if(tr<0||tc<0||tr>=N||tc>=N||pillar[tr*N+tc]){say('货箱顶不动了。');return;}
+      crate=tr*N+tc;ms='货箱挪了一格。';
+    }
+    pl=np;mv++;
+    if(crate===target){
+      if(round===3){ended=true;paint();finish();return;}
+      round++;newRound();pl=(N-1)*N+1;paint();
+      say('这一箱入框了。下一箱已经摆好了。');
+      if(mv>=MAXMOVE){ended=true;say('步数用完了，仓库锁了门。点「再来一次」重来。');}
+      return;
+    }
+    paint();
+    if(!solvable(crate,pl,target)){ended=true;say('货箱被推进了死角，这一单送不到了。点「再来一次」重来。');return;}
+    if(mv>=MAXMOVE){ended=true;say('步数用完了，仓库锁了门。点「再来一次」重来。');return;}
+    say(ms||'你挪了一步。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  pillar['3,1']=1;pillar['3,5']=1;pillar['1,3']=1;pillar['5,3']=1;
+  newRound();pl=(N-1)*N+1;paint();
+  say('绕着箱子走，站到它背后再推。');
+})();
+</script>
+</body>
+</html>

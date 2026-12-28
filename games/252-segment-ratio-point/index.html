@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线段上的点 · 档案 252</title>
+<meta name="ga:title" content="线段上的点">
+<meta name="ga:tagline" content="A 到 B 一共十二格，你只负责找到那个不多不少的位置。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Courier New",ui-monospace,"PingFang SC","Hiragino Sans GB",monospace;
+  background:#fdfaf1;color:#1f3352;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(rgba(60,100,150,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(60,100,150,.08) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#1f3352;text-decoration:none;font-size:12px;font-family:"PingFang SC",sans-serif;
+  background:#fffdf6;border:1px solid #b8c6da;border-radius:3px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#6c809c;
+  border:1px solid #b8c6da;border-radius:3px;padding:5px 7px;background:#fffdf6}
+main{width:min(100%,540px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.06em;color:#16304f;font-family:"Songti SC","STSong",serif;font-weight:700}
+h1 u{text-decoration:none;color:#c4452f;border-bottom:3px solid #c4452f}
+.rule{font-size:13px;line-height:1.9;color:#40536d;margin:0 0 12px;font-family:"PingFang SC",sans-serif}
+.task{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#fffdf6;border:1px solid #b8c6da;border-left:5px solid #c4452f;border-radius:4px;padding:10px 14px;margin-bottom:10px}
+.task .lbl{font-size:11px;letter-spacing:.14em;color:#6c809c;font-family:"PingFang SC",sans-serif}
+.task .expr{font-size:22px;font-weight:700;color:#16304f;letter-spacing:.04em}
+.task .expr b{color:#c4452f}
+.stage{background:#fffdf6;border:1px solid #b8c6da;border-radius:6px;padding:6px;box-shadow:0 8px 22px rgba(50,80,120,.12)}
+canvas{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hud span{font-size:12px;padding:4px 11px;border-radius:3px;background:#fffdf6;border:1px solid #b8c6da;color:#40536d;font-family:"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.hud b{color:#c4452f}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;color:#1f5f9c;font-family:"PingFang SC",sans-serif}
+.msg.ok{color:#1d7a4c}
+.msg.err{color:#c4452f}
+.row{display:flex;gap:8px;margin-top:10px}
+button{font-family:"PingFang SC",sans-serif;font-size:12.5px;padding:8px 16px;border-radius:3px;border:1px solid #b8c6da;background:#fffdf6;color:#40536d;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffdf6;color:#1f3352;border-radius:6px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:5px solid #c4452f;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6c809c;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.45;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#40536d;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#16304f;color:#fffdf6;border-radius:3px;padding:4px 9px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font-family:"PingFang SC",sans-serif;font-size:13px;padding:10px 12px;border-radius:3px;text-decoration:none;cursor:pointer}
+.acts a{background:#16304f;color:#fffdf6;border:1px solid #16304f}
+.acts button{background:transparent;color:#16304f;border:1px solid #b8c6da}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.252 / SEGMENT-RATIO-POINT</div>
+<main>
+  <h1>线段上的<u>点</u></h1>
+  <p class="rule">一条线段 A——B，长 12 格，下面画着刻度。题目会给出一个比，比如 AP : PB = 2 : 1。请直接在线段上点一下，把点 P 放在正确的位置。误差超过小半格就算错，错三次换一张卷子。一共三题。</p>
+  <div class="task"><span class="lbl">求点 P</span><span class="expr" id="expr">AP : PB = <b>2</b> : 1</span></div>
+  <div class="stage"><canvas id="cv" width="480" height="220"></canvas></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">先把它换算成「从 A 往右走几格」。</div>
+  <div class="row"><button id="reset" type="button">换一张卷子</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 252 · 异常已确认</div>
+    <h2>三个点都点准了，尺子说还剩 0.3 格</h2>
+    <p>你把 P 放在刻度上，两边格数加起来正好 12。可卷子背面用红笔写着：AP 比 PB 少 0.3 格——那 0.3 格不在纸上，它卡在你落笔的那一下犹豫里。</p>
+    <span class="frag">FRAG-252 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ID = 'FRAG-252';
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 480, H = 220, AX = 46, BX = 434, LY = 128, TOTAL = 12;
+  var RATIOS = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [1, 5], [5, 1], [3, 5], [5, 3], [1, 1], [2, 5]];
+  var ROUNDS = 3, TOL = 0.42;
+  var tasks = [], round = 0, lives = 3, ended = false, mark = null, locked = false;
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function say(t, cls) { var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ux(u) { return AX + (BX - AX) * u / TOTAL; }
+
+  function start() {
+    tasks = shuffle(RATIOS.slice()).slice(0, ROUNDS);
+    round = 0; lives = 3; ended = false;
+    load();
+  }
+
+  function load() {
+    mark = null; locked = false;
+    var t = tasks[round];
+    document.getElementById('expr').innerHTML = 'AP : PB = <b>' + t[0] + '</b> : ' + t[1];
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先把它换算成「从 A 往右走几格」。', '');
+    draw();
+  }
+
+  function targetUnits() {
+    var t = tasks[round];
+    return t[0] / (t[0] + t[1]) * TOTAL;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, W, H);
+    // 线段
+    ctx.strokeStyle = '#16304f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(AX, LY); ctx.lineTo(BX, LY); ctx.stroke();
+    // 端点
+    ctx.fillStyle = '#16304f';
+    ctx.beginPath(); ctx.arc(AX, LY, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(BX, LY, 6, 0, Math.PI * 2); ctx.fill();
+    // 刻度
+    ctx.font = '11px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'center';
+    for (var i = 0; i <= TOTAL; i++) {
+      var x = ux(i);
+      var big = i % 2 === 0;
+      ctx.strokeStyle = big ? '#40536d' : '#9fb0c6';
+      ctx.lineWidth = big ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(x, LY + 8); ctx.lineTo(x, LY + (big ? 20 : 14)); ctx.stroke();
+      if (big) { ctx.fillStyle = '#6c809c'; ctx.fillText(String(i), x, LY + 34); }
+    }
+    // 标签
+    ctx.fillStyle = '#16304f';
+    ctx.font = 'bold 17px "Songti SC",serif';
+    ctx.fillText('A', AX, LY - 20);
+    ctx.fillText('B', BX, LY - 20);
+    ctx.font = '12px "PingFang SC",sans-serif';
+    ctx.fillStyle = '#6c809c';
+    ctx.fillText('12 格', (AX + BX) / 2, LY - 22);
+    // 尺寸线
+    ctx.strokeStyle = '#c7d3e3'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(AX, LY - 12); ctx.lineTo(BX, LY - 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(AX, LY - 17); ctx.lineTo(AX, LY - 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX, LY - 17); ctx.lineTo(BX, LY - 7); ctx.stroke();
+
+    // 已落下的点
+    if (mark) {
+      var mx = ux(mark.u);
+      var good = mark.ok;
+      ctx.strokeStyle = good ? '#1d7a4c' : '#c4452f';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mx, LY - 26); ctx.lineTo(mx, LY + 26); ctx.stroke();
+      ctx.fillStyle = good ? '#1d7a4c' : '#c4452f';
+      ctx.beginPath(); ctx.arc(mx, LY, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 14px ui-monospace,Menlo,monospace';
+      ctx.fillText('P', mx, LY - 36);
+      // 分段格数
+      ctx.font = '11px "PingFang SC",sans-serif';
+      ctx.fillStyle = good ? '#1d7a4c' : '#c4452f';
+      var left = mark.u, right = TOTAL - mark.u;
+      ctx.fillText(left.toFixed(1) + ' 格', (AX + mx) / 2, LY + 54);
+      ctx.fillText(right.toFixed(1) + ' 格', (mx + BX) / 2, LY + 54);
+      ctx.strokeStyle = good ? '#1d7a4c' : '#c4452f';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(AX + 6, LY + 42); ctx.lineTo(mx, LY + 42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx, LY + 42); ctx.lineTo(BX - 6, LY + 42); ctx.stroke();
+    }
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (ended || locked) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var u = (x - AX) / (BX - AX) * TOTAL;
+    if (u < 0.05 || u > TOTAL - 0.05) { say('要点在线段上，A 到 B 之间。', ''); return; }
+    var want = targetUnits();
+    var diff = Math.abs(u - want);
+    if (diff <= TOL) {
+      mark = { u: Math.round(want * 100) / 100, ok: true };
+      locked = true;
+      draw();
+      say('正好！AP = ' + mark.u.toFixed(1) + ' 格，PB = ' + (TOTAL - mark.u).toFixed(1) + ' 格。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('三题全准，尺子没意见了。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 900);
+      return;
+    }
+    lives--;
+    mark = { u: Math.round(u * 100) / 100, ok: false };
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('你点在了 ' + u.toFixed(1) + ' 格处，正确位置是 ' + want.toFixed(1) + ' 格。三次都偏，卷子收走了。点「换一张卷子」。', 'err');
+      draw();
+      return;
+    }
+    say('点在 ' + u.toFixed(1) + ' 格处，正确位置是 ' + want.toFixed(1) + ' 格（' + tasks[round][0] + ' 份对 ' + tasks[round][1] + ' 份）。再试一次。', 'err');
+    draw();
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(ID) === -1) { arr.push(ID); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

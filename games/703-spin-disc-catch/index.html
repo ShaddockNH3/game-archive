@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转圆盘 · 档案 703</title>
+<meta name="ga:title" content="旋转圆盘">
+<meta name="ga:tagline" content="盘上的珠子只经过正上方那一点；你只能在那里等它，早一瞬晚一瞬都不算数。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#2a1e08;background:radial-gradient(700px 420px at 50% 30%,#f2dcae,#c9a660 60%,#8a6a34);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#4a3410;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#6b5222;z-index:9}
+.wrap{width:min(100%,460px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.2em;color:#33230a}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#5a4318}
+.tip b{color:#8a3a10;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#33230a;background:rgba(255,250,232,.7);border:1px solid #b08a44;border-radius:99px}
+canvas{display:block;width:100%;height:auto;border:2px solid #5a4318;border-radius:14px;background:#2a1c08}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:16px 6px;border:0;border-radius:99px;font-family:inherit;font-weight:800;font-size:15px;letter-spacing:.14em;color:#2a1e08;background:linear-gradient(#ffe9b8,#e0b055);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.gr{flex:2.2;background:linear-gradient(#fff6d8,#ffc94d);box-shadow:0 0 20px rgba(255,200,74,.4)}
+.pad button.dim{flex:0 0 62px;background:#3a2a10;color:#e0b055;border:1px solid #6b5222;font-weight:600;font-size:13px;letter-spacing:.04em}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#f6e8c4;border:2px solid #5a4318;border-radius:14px;box-shadow:8px 8px 0 #5a4318}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#8a3a10}
+.card h2{margin:12px 0 8px;font-size:20px;color:#33230a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5a4318}
+.frag{display:inline-block;padding:7px 14px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#f6e8c4;background:#3a2a10}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border:2px solid #5a4318;border-radius:4px;font-family:inherit;font-weight:800;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#33230a;background:#f6e8c4}
+.acts button{background:#ffc94d}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.703 / SPIN-DISC-CATCH</span>
+<main class="wrap">
+  <h1>旋转圆盘</h1>
+  <p class="tip">黄铜圆盘一直在转，五颗宝石跟着它走，越转越快。只有转进<b>正上方的缺口</b>那一瞬才抓得住：宝石进了顶部亮着的扇区，就按<b>抓取</b>（或空格）。空抓 4 次整盘重置。</p>
+  <div class="hud"><span id="a">宝石 0 / 5</span><span id="b">转速 1.4</span><span id="c">空抓 0</span></div>
+  <canvas id="cv" width="420" height="320"></canvas>
+  <div class="pad">
+    <button id="bg" class="gr" type="button">抓 取</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 703 · 异常已确认</div>
+    <h2>缺口里没有宝石，只有一个和缺口一样大的印子</h2>
+    <p>你抓了五颗，一颗没掉。盘底的刻字说这盘是手摇的，摇柄上却缠着五圈新线——每一圈的长度，都正好等于圆盘转一整圈。</p>
+    <span class="frag">FRAG-703 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=320,CX=210,CY=170,R=118,HALF=0.2;
+  var gems=[{a:0.35,got:false},{a:1.75,got:false},{a:3.05,got:false},{a:4.5,got:false},{a:5.55,got:false}];
+  var disc=0,spd=1.4,got=0,miss=0,over=false,fl=0,shk=0,gq=false,ring=0,resets=0,combo=0,best=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function norm(a){while(a<0)a+=6.283185;while(a>=6.283185)a-=6.283185;return a;}
+  function grab(){
+    if(over)return;
+    var found=-1;
+    for(var i=0;i<gems.length;i++){
+      if(gems[i].got)continue;
+      var wa=norm(disc+gems[i].a);
+      var d=Math.abs(wa-4.712389);
+      if(d>Math.PI)d=6.283185-d;
+      if(d<=HALF){found=i;break;}
+    }
+    if(found>=0){
+      gems[found].got=true;got++;fl=.16;ring=.3;combo++;if(combo>best)best=combo;
+      spd=Math.min(3.0,spd+0.14);
+      if(got>=gems.length){over=true;finish();}
+    }else{
+      miss++;combo=0;shk=6;fl=.12;
+      if(miss>=4){
+        miss=0;resets++;disc=0;spd=1.4;
+        for(var k=0;k<gems.length;k++)gems[k].got=false;
+        got=0;
+      }
+    }
+  }
+  function step(dt){
+    if(over)return;
+    disc=norm(disc+spd*dt);
+    if(gq){gq=false;grab();}
+  }
+  function draw(t){
+    gl.save();
+    if(shk>0)gl.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
+    var bg=gl.createRadialGradient(CX,CY,30,CX,CY,300);
+    bg.addColorStop(0,'#4a3414');bg.addColorStop(.6,'#2c1e0a');bg.addColorStop(1,'#150d04');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // disc body
+    gl.fillStyle='#3a2a12';gl.beginPath();gl.arc(CX,CY,R+18,0,6.3);gl.fill();
+    gl.strokeStyle='#8a6a34';gl.lineWidth=3;gl.beginPath();gl.arc(CX,CY,R+18,0,6.3);gl.stroke();
+    var dg=gl.createRadialGradient(CX-30,CY-40,20,CX,CY,R);
+    dg.addColorStop(0,'#d9b264');dg.addColorStop(.7,'#a8822f');dg.addColorStop(1,'#6b5020');
+    gl.fillStyle=dg;gl.beginPath();gl.arc(CX,CY,R,0,6.3);gl.fill();
+    // grooves rotating
+    gl.strokeStyle='rgba(60,40,10,.28)';gl.lineWidth=1.4;
+    for(var g=0;g<24;g++){
+      var a=disc+g*Math.PI/12;
+      gl.beginPath();gl.moveTo(CX+Math.cos(a)*40,CY+Math.sin(a)*40);gl.lineTo(CX+Math.cos(a)*R,CY+Math.sin(a)*R);gl.stroke();
+    }
+    gl.strokeStyle='rgba(255,240,200,.22)';gl.lineWidth=2;
+    gl.beginPath();gl.arc(CX,CY,R-8,0,6.3);gl.stroke();
+    gl.beginPath();gl.arc(CX,CY,40,0,6.3);gl.stroke();
+    // top catch sector
+    var pa=-Math.PI/2;
+    gl.fillStyle='rgba(255,220,120,.22)';
+    gl.beginPath();gl.moveTo(CX,CY);gl.arc(CX,CY,R+6,pa-HALF,pa+HALF);gl.closePath();gl.fill();
+    gl.strokeStyle='rgba(255,240,180,.9)';gl.lineWidth=2.4;
+    gl.beginPath();gl.moveTo(CX,CY);gl.arc(CX,CY,R+2,pa-HALF,pa+HALF);gl.closePath();gl.stroke();
+    gl.fillStyle='rgba(40,26,6,.75)';
+    gl.beginPath();gl.arc(CX+Math.cos(pa-HALF)*(R+20),CY+Math.sin(pa-HALF)*(R+20),5,0,6.3);gl.fill();
+    gl.beginPath();gl.arc(CX+Math.cos(pa+HALF)*(R+20),CY+Math.sin(pa+HALF)*(R+20),5,0,6.3);gl.fill();
+    gl.fillStyle='#ffe9a8';gl.font='700 11px ui-monospace,Menlo,monospace';gl.textAlign='center';
+    gl.fillText('抓 取 区',CX,CY-R-30);
+    // gems
+    for(var i=0;i<gems.length;i++){
+      var gm=gems[i];
+      if(gm.got)continue;
+      var wa2=disc+gm.a;
+      var gx=CX+Math.cos(wa2)*R*0.74,gy=CY+Math.sin(wa2)*R*0.74;
+      gl.save();gl.translate(gx,gy);gl.rotate(wa2+Math.PI/4);
+      gl.fillStyle='rgba(255,120,90,.25)';gl.fillRect(-15,-15,30,30);
+      gl.fillStyle='#e0503a';gl.fillRect(-9,-9,18,18);
+      gl.fillStyle='#ffb8a8';gl.fillRect(-4,-4,8,8);
+      gl.restore();
+    }
+    // hub
+    gl.fillStyle='#5a4318';gl.beginPath();gl.arc(CX,CY,13,0,6.3);gl.fill();
+    gl.fillStyle='#d9b264';gl.beginPath();gl.arc(CX,CY,7,0,6.3);gl.fill();
+    if(ring>0){
+      gl.strokeStyle='rgba(255,240,170,'+ring*3+')';gl.lineWidth=3;
+      gl.beginPath();gl.arc(CX,CY,R+8+(0.3-ring)*30,0,6.3);gl.stroke();
+    }
+    if(fl>0){gl.fillStyle='rgba(255,230,150,'+fl*1.2+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='宝石 '+got+' / 5';
+    eb.textContent='转速 '+spd.toFixed(2);
+    ec.textContent='空抓 '+miss+' / 4';
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(fl>0)fl-=dt*1.6;
+    if(shk>0)shk=Math.max(0,shk-dt*40);
+    if(ring>0)ring-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'||e.code==='KeyE'){e.preventDefault();if(!e.repeat)gq=true;}
+  });
+  document.getElementById('bg').addEventListener('pointerdown',function(e){e.preventDefault();gq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;disc=0;spd=1.4;got=0;miss=0;fl=0;shk=0;gq=false;ring=0;resets=0;combo=0;
+    for(var i=0;i<gems.length;i++)gems[i].got=false;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-703')<0){a.push('FRAG-703');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

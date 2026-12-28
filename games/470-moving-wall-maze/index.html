@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移动墙迷宫 · 档案 470</title>
+<meta name="ga:title" content="移动墙迷宫">
+<meta name="ga:tagline" content="这迷宫的墙每过一步就向右搬一次家，从不问里面还有没有人">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0d1016;color:#dfe6ee;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#8b96a5;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5c6a7d;z-index:5}
+h1{font-size:22px;margin:0 0 8px;letter-spacing:.06em}
+.sub{font-size:13px;color:#93a1b3;margin:0 auto 12px;max-width:420px;line-height:1.7}
+.hud{font:13px/1.5 ui-monospace,Menlo,monospace;color:#f0c674;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(92vw,356px);margin:0 auto;background:#1a2230;padding:5px;border-radius:9px}
+.c{aspect-ratio:1;border-radius:4px;background:#232d3c;display:flex;align-items:center;justify-content:center;font-size:13px;color:#0d1016;font-weight:700}
+.c.x{background:#f0c674;color:#1a1a1a}
+.c.w{background:#c0504d;box-shadow:inset 0 -3px 0 #7d2f2c}
+.c.p{background:#3f8cff;box-shadow:0 0 10px #3f8cff;color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:44px;border-radius:8px;border:1px solid #33405a;background:#1d2636;color:#dfe6ee;font-size:18px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fa0b5}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#141b26;border:1px solid #2c3a50;border-radius:12px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#f0c674}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a9b6c8}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#7ee0a8;border:1px solid #2f6f4d;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a3a55;color:#dfe6ee}
+.acts button{background:#f0c674;color:#1a1a1a;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.470 / moving-wall-maze</span>
+<h1>移动墙迷宫</h1>
+<p class="sub">用方向键或下方按钮移动。每走一步，所有红色墙块向右滑一格，到最右边就从最左边绕回来。30 步内站上右下角的黄色出口；被墙压住或步数用尽都算失败。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 470 · 异常已确认</div>
+    <h2>你走出来了，墙还在搬</h2>
+    <p>出口外没有走廊，只有下一间一模一样的房间。它们排成一列，正缓慢地向右平移。</p>
+    <span class="frag">FRAG-470 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=8,LIMIT=30,KEY='gameArchiveFrag',FRAG='FRAG-470';
+  var walls={},pr=0,pc=0,mv=0,state='play';
+  var dirs=[[-1,0],[0,1],[1,0],[0,-1]];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function render(){
+    var b=document.getElementById('board'),h='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var cls='c';
+      if(r===N-1&&c===N-1)cls+=' x';
+      if(walls[r+','+c])cls+=' w';
+      if(r===pr&&c===pc)cls+=' p';
+      h+='<div class="'+cls+'">'+(r===pr&&c===pc?'你':((r===N-1&&c===N-1&&!walls['7,7'])?'出':''))+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='步数 '+mv+' / '+LIMIT+'　墙每步右移一格';
+  }
+  function setup(){
+    walls={};
+    while(Object.keys(walls).length<11){
+      var r=rnd(N),c=rnd(N);
+      if((r===0&&c===0)||(r===N-1&&c===N-1))continue;
+      walls[r+','+c]=1;
+    }
+    pr=0;pc=0;mv=0;state='play';
+    render();say('墙还在原位。趁现在走。');
+  }
+  function move(k){
+    if(state!=='play')return;
+    var nr=pr+dirs[k][0],nc=pc+dirs[k][1];
+    if(nr<0||nc<0||nr>=N||nc>=N){say('再往前是边界，这步不算。');return;}
+    if(walls[nr+','+nc]){say('那格现在是墙，换条路。');return;}
+    pr=nr;pc=nc;mv++;
+    if(pr===N-1&&pc===N-1){state='win';render();say('你从墙缝里钻了出去。');finish();return;}
+    var nw={};
+    for(var kk in walls){var a=kk.split(','),rr=+a[0],cc=+a[1];nw[rr+','+((cc+1)%N)]=1;}
+    walls=nw;
+    render();
+    if(walls[pr+','+pc]){state='lose';say('墙块从这一格上碾了过去。点「再来一次」重开一局。');return;}
+    if(mv>=LIMIT){state='lose';say('步数用尽，出口的门在你面前合上了。点「再来一次」重开一局。');return;}
+    say('墙向右挪了一格。');
+  }
+  function finish(){
+    state='win';
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){move(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();move(m);}
+  });
+  setup();
+})();
+</script>
+</body>
+</html>

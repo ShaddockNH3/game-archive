@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="限步采色">
+<meta name="ga:tagline" content="指令牌只认一种颜色，你每走一步都算数，走错一步也照样扣。">
+<meta name="ga:category" content="classic">
+<title>限步采色 · 档案 749</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0e1c17;color:#e2f5ec;font-family:"Consolas","Courier New",monospace;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7fae99;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6f9e89;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:2px;color:#78e8b6}
+.tip{margin:0 0 12px;font-size:12px;line-height:1.8;color:#9cc9b5}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.chip{background:#143029;border:1px solid #235449;border-radius:6px;padding:4px 11px;color:#b6dccd}
+.chip b{color:#78e8b6}
+#targetBox{display:inline-flex;align-items:center;gap:6px;background:#143029;border:1px dashed #78e8b6;border-radius:6px;padding:3px 11px;margin-left:auto}
+#targetDot{width:16px;height:16px;border-radius:4px;display:inline-block}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:9px;background:#11261f;border:1px solid #1f463b;border-radius:12px}
+.tile{aspect-ratio:1;border-radius:7px;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
+.tile.empty{background:repeating-linear-gradient(45deg,#0f231d 0 5px,#132a23 5px 10px)!important;box-shadow:none;cursor:default}
+.tile.here::after{content:"◆";position:absolute;font-size:17px;color:#fff;text-shadow:0 0 8px #000}
+.tile.adj{outline:1px dashed #78e8b6;outline-offset:-3px}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#143029;border:1px solid #2a6052;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7fae99;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:19px;color:#78e8b6}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#9cc9b5}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #356f60;color:#bff5e2;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #2a6052;background:#1a4036;color:#e2f5ec;text-decoration:none;cursor:pointer}
+.acts button{background:#78e8b6;color:#0a231b;border-color:#78e8b6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.749 / WALK-COLLECT</div>
+<main>
+<h1>限步采色</h1>
+<p class="tip">你是盘上那颗 ◆。每走一步只能走到上下左右相邻的格子，走一步就扣一步。踩到的东西如果正好是指令牌上的颜色，就采走一格并换下一种指令色；颜色不对就只是白走。16 步内采够 8 格即通关。</p>
+<div class="hud">
+  <span class="chip">已采 <b id="hGot">0</b>/8</span>
+  <span class="chip">剩余步数 <b id="hStep">16</b> 步</span>
+  <span id="targetBox">指令 <i id="targetDot"></i></span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 749 · 异常已确认</div>
+    <h2>十六步走完，多出来的一步没人认领</h2>
+    <p>脚印在盘上排成一条直线，每一步都在格子里。只有最后那一个，落在两格之间，踩空的地方还留着一点鞋底的灰。</p>
+    <span class="frag">FRAG-749 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff8a7a','#7fc8ff','#ffd166','#a8f08a'];
+  var N=5, GOAL=8, STEPS=16;
+  var board, me, target, got, steps, ended;
+  var grid=document.getElementById('grid');
+  var hGot=document.getElementById('hGot');
+  var hStep=document.getElementById('hStep');
+  var targetDot=document.getElementById('targetDot');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    me=12; got=0; steps=STEPS; ended=false;
+    target=irand(TONE.length);
+    msg.textContent='踩到指令色就会采走，踩错只是白走。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    var mr=Math.floor(me/N), mc=me%N;
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      var adj=Math.abs(Math.floor(i/N)-mr)+Math.abs(i%N-mc)===1;
+      h+='<div class="tile'+(v<0?' empty':'')+(i===me?' here':'')+(adj&&v>=0?' adj':'')+'" data-i="'+i+'"'+
+        (v>=0?' style="background:'+TONE[v]+'"':'')+'></div>';
+    }
+    grid.innerHTML=h;
+    hGot.textContent=got;
+    hStep.textContent=steps;
+    targetDot.style.background=TONE[target];
+  }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function step(i){
+    if(ended||steps<=0) return;
+    if(near(me).indexOf(i)<0){ msg.textContent='只能走到上下左右相邻的格子。'; return; }
+    steps--;
+    me=i;
+    if(board[i]===target){
+      board[i]=-1; got++;
+      msg.textContent='踩中指令色，采走一格，指令换成下一种颜色。';
+      var next=target;
+      while(next===target) next=irand(TONE.length);
+      target=next;
+    } else if(board[i]<0){
+      msg.textContent='这格已经采空了，只是走过来。';
+    } else {
+      msg.textContent='颜色不对，这一步白走了。';
+    }
+    paint();
+    if(got>=GOAL){ finish(); return; }
+    if(steps<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='步数用完，指令色还剩好几格';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-749')===-1){ arr.push('FRAG-749'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) step(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='十六步走完，多出来的一步没人认领';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

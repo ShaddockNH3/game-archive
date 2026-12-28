@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="九点前的拉花">
+<meta name="ga:tagline" content="奶泡只够两次机会，顾客的眼睛比奶缸还满。">
+<meta name="ga:category" content="ad">
+<title>九点前的拉花 · 档案 599</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#2b1a12;color:#f4e3cf;font-family:Georgia,"Songti SC",serif;min-height:100vh;background-image:radial-gradient(circle at 15% 10%,rgba(214,150,86,.22),transparent 50%)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#1d110b;border-bottom:1px solid #3f2618}
+.back{color:#f0b97c;text-decoration:none}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#9c7556;text-align:right;word-break:break-all}
+.wrap{width:min(100%,520px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:25px;letter-spacing:3px;color:#f6c48b}
+.lead{font-size:13px;line-height:1.8;color:#c9a98b;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#3a2418;border:1px solid #5c3a25;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#ffd166;font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.stage{position:relative;width:100%;max-width:360px;margin:0 auto 8px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:#4a2d1d;touch-action:none;cursor:crosshair}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#ffd166;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#e08a2e;color:#241206;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f8ecdc;color:#3a2212;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #b06a2c}
+.cno{font-size:10px;letter-spacing:2px;color:#a05a20;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#6b4a33;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #a05a20;color:#a05a20;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#3a2212;color:#f8ecdc}
+.acts button{background:transparent;border:1px solid #3a2212;color:#3a2212}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.599 / LATTE-TRACE</span>
+</header>
+<main class="wrap">
+  <h1>九点前的拉花</h1>
+  <p class="lead">按住鼠标（或手指）从起笔圈出发，沿着虚线轨迹一路描到终点，奶流会跟着走。手指离轨迹太远会溢奶：两次图案都描完、溢奶不超过 2 次即过关。</p>
+  <div class="hud">
+    <span id="pat">图案 <b>1</b>/2</span>
+    <span>进度 <b id="prog">0</b>%</span>
+    <span>奶量 <b id="milk">100</b></span>
+    <span>溢奶 <b id="spill">0</b>/2</span>
+  </div>
+  <div class="stage"><canvas id="c" width="360" height="300"></canvas></div>
+  <div id="msg">从白圈处按下，沿虚线慢慢走。</div>
+  <button id="restart" class="restart" type="button">重新打奶</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 599 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-599 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var W=360,H=300,N=64;
+  function build(i){
+    var pts=[],k,t;
+    for(k=0;k<N;k++){
+      t=k/(N-1);
+      if(i===0){
+        var ang=t*Math.PI*4.2,rad=12+106*t;
+        pts.push([180+rad*Math.cos(ang),158+rad*Math.sin(ang)*0.64]);
+      } else {
+        pts.push([180+Math.sin(t*Math.PI*3)*88*Math.sin(t*Math.PI),262-218*t]);
+      }
+    }
+    return pts;
+  }
+  var st={p:0,idx:0,path:build(0),milk:100,spill:0,down:false,over:false,last:0,px:180,py:160,spillAt:0};
+  function $(id){return document.getElementById(id);}
+  function dist(a,b,c,d){var x=a-c,y=b-d;return Math.sqrt(x*x+y*y);}
+  function hud(){
+    $('pat').innerHTML='图案 <b>'+(st.p+1)+'</b>/2';
+    $('prog').textContent=Math.round(st.idx/(N-1)*100);
+    $('milk').textContent=st.milk;
+    $('spill').textContent=st.spill;
+  }
+  function render(){
+    ctx.clearRect(0,0,W,H);
+    /* cup */
+    ctx.fillStyle='#f1e2cd';
+    ctx.beginPath();ctx.ellipse(180,150,150,128,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c98f5a';
+    ctx.beginPath();ctx.ellipse(180,150,132,110,0,0,Math.PI*2);ctx.fill();
+    /* whole target path as dashed */
+    var i;
+    ctx.strokeStyle='rgba(255,246,226,.55)';
+    ctx.lineWidth=6;ctx.lineCap='round';ctx.setLineDash([5,8]);
+    ctx.beginPath();
+    for(i=0;i<N;i++){ if(i===0)ctx.moveTo(st.path[i][0],st.path[i][1]); else ctx.lineTo(st.path[i][0],st.path[i][1]); }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* traced part */
+    ctx.strokeStyle='#6b3413';ctx.lineWidth=10;
+    ctx.beginPath();
+    for(i=0;i<st.idx&&i<N;i++){ if(i===0)ctx.moveTo(st.path[i][0],st.path[i][1]); else ctx.lineTo(st.path[i][0],st.path[i][1]); }
+    ctx.stroke();
+    /* start ring */
+    if(st.idx===0){
+      ctx.strokeStyle='#fff6e2';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(st.path[0][0],st.path[0][1],13,0,Math.PI*2);ctx.stroke();
+    }
+    /* next target */
+    if(st.idx<N){
+      var tp=st.path[Math.min(st.idx,N-1)];
+      ctx.fillStyle='#fff6e2';
+      ctx.beginPath();ctx.arc(tp[0],tp[1],5,0,Math.PI*2);ctx.fill();
+    }
+    /* pointer */
+    ctx.fillStyle=st.down?'#ffd166':'rgba(255,209,102,.5)';
+    ctx.beginPath();ctx.arc(st.px,st.py,8,0,Math.PI*2);ctx.fill();
+  }
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];
+  }
+  function fail(msg){
+    st.over=true;st.down=false;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+    render();
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-599')<0){ a.push('FRAG-599'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  cv.addEventListener('pointerdown',function(e){
+    if(st.over)return;
+    e.preventDefault();
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+    var p=pos(e);st.px=p[0];st.py=p[1];st.down=true;
+    $('msg').textContent='稳住，沿虚线走。';
+    render();
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!st.down||st.over)return;
+    var p=pos(e);st.px=p[0];st.py=p[1];
+    var best=st.idx;
+    for(var j=st.idx;j<Math.min(N,st.idx+16);j++){
+      if(dist(p[0],p[1],st.path[j][0],st.path[j][1])<=28){best=Math.max(best,j);}
+    }
+    if(best>st.idx)st.idx=best+1;
+    else if(st.idx===N-1&&dist(p[0],p[1],st.path[N-1][0],st.path[N-1][1])<=28)st.idx=N;
+    if(st.idx>=N){
+      st.down=false;
+      st.p++;
+      if(st.p>=2){
+        st.over=true;hud();render();
+        finish('两杯拉花完成，剩奶 '+st.milk+'。','端上桌时，杯口的叶子多出一瓣，客人却说你画的就是他梦里的那杯。');
+        return;
+      }
+      st.path=build(1);st.idx=0;
+      $('msg').textContent='第一杯成了。图案二：叶子。';
+      hud();render();return;
+    }
+    var near=st.path[Math.min(st.idx,N-1)];
+    if(dist(p[0],p[1],near[0],near[1])>64){
+      var now=Date.now();
+      if(now-st.spillAt>900){
+        st.spillAt=now;st.spill++;st.milk=Math.max(0,st.milk-14);
+        $('msg').textContent='手偏了，奶溢出来一点。';
+        if(st.spill>2||st.milk<=0){ fail('溢奶 '+st.spill+' 次，这杯只能倒掉重打。'); return; }
+      }
+    }
+    hud();render();
+  });
+  window.addEventListener('pointerup',function(){
+    if(st.down){st.down=false;$('msg').textContent='松手了。要按住不放，沿着虚线走完。';render();}
+  });
+  hud();render();
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

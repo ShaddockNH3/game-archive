@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="填满一行">
+<meta name="ga:tagline" content="一行六个格子填满就整行消失，剩下的形状会记得你刚刚摆过什么。">
+<meta name="ga:category" content="ad">
+<title>填满一行 · 档案 734</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#101823;color:#dbe9f7;font-family:"Segoe UI","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(70,140,220,.25),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7f9dbd;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6f8dac;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px;color:#7ec8ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9db6cf}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.stat{background:#162436;border:1px solid #26405c;border-radius:6px;padding:4px 11px;color:#b8cee4}
+.stat b{color:#7ec8ff}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;background:#132132;border:1px solid #24405c;border-radius:12px}
+.cell{aspect-ratio:1;border-radius:4px;background:#0e1a29;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cell:active{filter:brightness(1.3)}
+.block{animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:.5}to{transform:scale(1);opacity:1}}
+#tray{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:14px;min-height:76px;background:#132132;border:1px solid #24405c;border-radius:12px;padding:8px}
+.piece{width:70px;height:64px;display:grid;place-items:center;cursor:pointer;border-radius:8px;padding:4px;-webkit-tap-highlight-color:transparent}
+.piece.sel{background:#1f3b57;outline:2px solid #7ec8ff}
+.piece.used{opacity:.22;pointer-events:none}
+.mini{display:grid;gap:3px}
+.mini i{display:block;width:15px;height:15px;border-radius:3px;background:transparent}
+.mini i.on{background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#162436;border:1px solid #2b496b;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7f9dbd}
+.card h2{margin:12px 0 8px;font-size:20px;color:#7ec8ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#9db6cf}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #3d6390;color:#bfe2ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #2b496b;background:#1c3049;color:#dbe9f7;text-decoration:none;cursor:pointer}
+.acts button{background:#7ec8ff;color:#0a2138;border-color:#7ec8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.734 / ROW-FILL</div>
+<main>
+<h1>填满一行</h1>
+<p class="tip">下面托盘里一次给三块形状。先点一块形状，再点棋盘上的一格放下它（形状的最左上角对准你点的格子）。凑满一整行或一整列，就会消掉。14 次放置内消掉 3 行或列即通关；三块都放不下就失败。</p>
+<div class="hud">
+  <span class="stat">已消 <b id="hLine">0</b>/3 行</span>
+  <span class="stat">剩余放置 <b id="hPut">14</b> 次</span>
+</div>
+<div id="grid"></div>
+<div id="tray"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 734 · 异常已确认</div>
+    <h2>消掉的九行没有留下空位，托盘却空了一格</h2>
+    <p>你放下的形状一共占了那么多格，账对得上。只是每次消行时，都有一小块颜色沉到棋盘底下，再也捞不出来。</p>
+    <span class="frag">FRAG-734 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#6cc3ff','#ffb86b','#8ee6a8','#d9a3ff'];
+  var N=6, GOAL=3, PUTS=14;
+  var SHAPES=[
+    [[0,0]],
+    [[0,0],[0,1]],
+    [[0,0],[1,0]],
+    [[0,0],[0,1],[0,2]],
+    [[0,0],[1,0],[2,0]],
+    [[0,0],[0,1],[1,0],[1,1]],
+    [[0,0],[0,1],[1,1]]
+  ];
+  var board, tray, sel, lines, puts, ended;
+  var grid=document.getElementById('grid');
+  var trayEl=document.getElementById('tray');
+  var hLine=document.getElementById('hLine');
+  var hPut=document.getElementById('hPut');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function rollTray(){
+    tray=[];
+    for(var k=0;k<3;k++) tray.push({shape:SHAPES[irand(SHAPES.length)], color:irand(TONE.length), used:false});
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(-1);
+    rollTray();
+    sel=-1; lines=0; puts=PUTS; ended=false;
+    msg.textContent='先选下面的形状，再点棋盘落子。';
+    paint();
+  }
+  function fit(shape, r, c){
+    for(var k=0;k<shape.length;k++){
+      var rr=r+shape[k][0], cc=c+shape[k][1];
+      if(rr<0||rr>=N||cc<0||cc>=N) return false;
+      if(board[rr*N+cc]>=0) return false;
+    }
+    return true;
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      h+='<div class="cell"'+(v>=0?' style="background:'+TONE[v]+'"':'')+' data-i="'+i+'"></div>';
+    }
+    grid.innerHTML=h;
+    var t='';
+    for(var k=0;k<tray.length;k++){
+      var p=tray[k], maxr=0, maxc=0;
+      p.shape.forEach(function(o){ if(o[0]>maxr) maxr=o[0]; if(o[1]>maxc) maxc=o[1]; });
+      t+='<div class="piece'+(k===sel?' sel':'')+(p.used?' used':'')+'" data-k="'+k+'"><div class="mini" style="--c:'+TONE[p.color]+';grid-template-columns:repeat('+(maxc+1)+',15px)">';
+      for(var r=0;r<=maxr;r++){
+        for(var c=0;c<=maxc;c++){
+          var has=false;
+          p.shape.forEach(function(o){ if(o[0]===r&&o[1]===c) has=true; });
+          t+='<i class="'+(has?'on':'')+'"></i>';
+        }
+      }
+      t+='</div></div>';
+    }
+    trayEl.innerHTML=t;
+    hLine.textContent=lines;
+    hPut.textContent=puts;
+  }
+  function anyFit(){
+    for(var k=0;k<tray.length;k++){
+      if(tray[k].used) continue;
+      for(var r=0;r<N;r++) for(var c=0;c<N;c++) if(fit(tray[k].shape, r, c)) return true;
+    }
+    return false;
+  }
+  function place(r,c){
+    if(ended) return;
+    if(sel<0){ msg.textContent='先在托盘里点一块形状。'; return; }
+    var piece=tray[sel];
+    if(!fit(piece.shape, r, c)){ msg.textContent='这里放不下，换个位置。'; return; }
+    piece.shape.forEach(function(o){ board[(r+o[0])*N+(c+o[1])]=piece.color; });
+    piece.used=true; sel=-1; puts--;
+    var clearedLines=0, rowsHit=[], colsHit=[];
+    for(var rr=0;rr<N;rr++){
+      var full=true;
+      for(var cc=0;cc<N;cc++) if(board[rr*N+cc]<0) full=false;
+      if(full){ rowsHit.push(rr); clearedLines++; }
+    }
+    for(var c2=0;c2<N;c2++){
+      var full2=true;
+      for(var r2=0;r2<N;r2++) if(board[r2*N+c2]<0) full2=false;
+      if(full2){ colsHit.push(c2); clearedLines++; }
+    }
+    rowsHit.forEach(function(row){ for(var k=0;k<N;k++) board[row*N+k]=-1; });
+    colsHit.forEach(function(col){ for(var k2=0;k2<N;k2++) board[k2*N+col]=-1; });
+    lines+=clearedLines;
+    msg.textContent= clearedLines? ('填满了，消掉 '+clearedLines+' 行/列！') : '放下去了。';
+    if(tray.every(function(p){ return p.used; })) rollTray();
+    paint();
+    if(lines>=GOAL){ finish(); return; }
+    if(puts<=0){ fail('放置次数用完了，还没填满够数。'); return; }
+    if(!anyFit()) fail('剩下的形状都放不下了，棋盘卡住。');
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', got=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-734')===-1){ got.push('FRAG-734'); localStorage.setItem(k,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(!c) return;
+    var i=Number(c.getAttribute('data-i'));
+    place(Math.floor(i/N), i%N);
+  });
+  trayEl.addEventListener('click', function(ev){
+    if(ended) return;
+    var p=ev.target.closest('.piece[data-k]');
+    if(!p) return;
+    sel=Number(p.getAttribute('data-k'));
+    paint();
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='消掉的九行没有留下空位，托盘却空了一格';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

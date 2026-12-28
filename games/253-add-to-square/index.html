@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>补成正方形 · 档案 253</title>
+<meta name="ga:title" content="补成正方形">
+<meta name="ga:tagline" content="它缺了几个角，你补上的每一格都在把它往正方形里推。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#1b2a1f;color:#e9f0e2;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 80% 10%,#27402f 0,transparent 55%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e9f0e2;text-decoration:none;font-size:12px;
+  background:#24382a;border:1px solid #3c5a45;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8fae95;
+  border:1px solid #34503d;border-radius:4px;padding:5px 7px;background:#203226;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.08em;color:#f3f8ee}
+h1 em{font-style:normal;color:#8fd08a}
+.rule{font-size:13px;line-height:1.85;color:#b3c8b4;margin:0 0 12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:4px;background:#24382a;border:1px solid #3c5a45;color:#b3c8b4;font-variant-numeric:tabular-nums}
+.hud b{color:#8fd08a}
+.stage{background:#223528;border:1px solid #3c5a45;border-radius:10px;padding:12px;width:min(100%,340px);margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:100%;aspect-ratio:1;touch-action:manipulation}
+#grid i{aspect-ratio:1;background:#1a2a1f;border:1px solid #2c4433;border-radius:3px;cursor:pointer}
+#grid i:hover{background:#2a4231}
+#grid i.fixed{background:#c9a94a;border-color:#9a7e2c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);cursor:default}
+#grid i.add{background:#8fd08a;border-color:#5f9a5c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+#grid i.bad{animation:no .26s linear}
+@keyframes no{50%{background:#c0563f;border-color:#c0563f}}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+button{font:inherit;font-size:13px;padding:9px 16px;border-radius:5px;border:1px solid #3c5a45;background:#24382a;color:#dcebd9;cursor:pointer}
+button.go{background:#8fd08a;border-color:#8fd08a;color:#12210f;font-weight:700}
+button:active{transform:translateY(1px)}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;text-align:center;color:#e0c060}
+.msg.ok{color:#8fd08a}
+.msg.err{color:#f09a7e}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#eef3e8;color:#1c2a1f;border-radius:10px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #5f9a5c;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6d846f;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45;color:#1c2a1f}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#46584a}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#1c2a1f;color:#eef3e8;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:5px;text-decoration:none;cursor:pointer}
+.acts a{background:#1c2a1f;color:#eef3e8;border:1px solid #1c2a1f}
+.acts button{background:transparent;color:#1c2a1f;border:1px solid #a9bca9}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.253 / ADD-TO-SQUARE</div>
+<main>
+  <h1>补成<em>正方形</em></h1>
+  <p class="rule">金色的格子拼成一块破破烂烂的形状。点空格子往上面添砖（再点一次可以拿掉），把它补成一个实心正方形，而且要补得最少——用的格子刚刚好。按「交工」验收；补多了或没补成方形都算不合格，三次退工。一共两关。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 2 关</span>
+    <span>已补 <b id="hAdd">0</b> 格</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><div id="grid"></div></div>
+  <div class="stats">
+    <button class="go" id="submit" type="button">交工</button>
+    <button id="reset" type="button">重来</button>
+  </div>
+  <div class="msg" id="msg">先把已有的格子框在一个最小的正方形里。</div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 253 · 异常已确认</div>
+    <h2>正方形补好了，面积却比格子多一格</h2>
+    <p>你数过每一块砖，横是 4 格，竖也是 4 格。可交工单上的面积写着 17——多出来的那一格，正是你最后犹豫要不要放下去、手停在半空的那一格。</p>
+    <span class="frag">FRAG-253 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'FRAG-253';
+  var N = 6, ROUNDS = 2;
+  var gridEl = document.getElementById('grid'), msgEl = document.getElementById('msg');
+  var base = [], added = [], box = { r: 0, c: 0, k: 4 }, given = 0, round = 0, lives = 3, ended = false, locked = false;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function makeBlob(k, target) {
+    for (var attempt = 0; attempt < 120; attempt++) {
+      var set = {}, list = [];
+      var sr = ri(k), sc = ri(k);
+      set[sr + ',' + sc] = 1; list.push([sr, sc]);
+      var guard = 0;
+      while (list.length < target && guard < 300) {
+        guard++;
+        var cands = [];
+        list.forEach(function (p) {
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
+            var r = p[0] + d[0], c = p[1] + d[1];
+            if (r < 0 || r >= k || c < 0 || c >= k || set[r + ',' + c]) return;
+            cands.push([r, c]);
+          });
+        });
+        if (!cands.length) break;
+        var pick = cands[ri(cands.length)];
+        set[pick[0] + ',' + pick[1]] = 1; list.push(pick);
+      }
+      if (list.length !== target) continue;
+      var top = false, bot = false, lef = false, rig = false;
+      list.forEach(function (p) {
+        if (p[0] === 0) top = true;
+        if (p[0] === k - 1) bot = true;
+        if (p[1] === 0) lef = true;
+        if (p[1] === k - 1) rig = true;
+      });
+      if (!(top && bot && lef && rig)) continue;
+      return list;
+    }
+    return null;
+  }
+
+  function makePuzzle() {
+    for (var t = 0; t < 40; t++) {
+      var k = 3 + ri(3), area = k * k, target = area - 2 - ri(3);
+      var blob = makeBlob(k, target);
+      if (blob) return { k: k, blob: blob, r0: ri(N - k + 1), c0: ri(N - k + 1) };
+    }
+    return { k: 3, blob: [[0,1],[1,1],[2,1],[2,0],[2,2]], r0: 1, c0: 1 };
+  }
+
+  function start() {
+    round = 0; lives = 3; ended = false;
+    load();
+  }
+
+  function load() {
+    var p = makePuzzle();
+    box = { r: p.r0, c: p.c0, k: p.k };
+    base = [];
+    for (var i = 0; i < N * N; i++) base.push(0);
+    p.blob.forEach(function (q) { base[(q[0] + p.r0) * N + (q[1] + p.c0)] = 1; });
+    added = [];
+    for (var j = 0; j < N * N; j++) added.push(0);
+    given = p.blob.length;
+    locked = false;
+    say('先把已有的格子框在一个最小的正方形里。', '');
+    paint();
+  }
+
+  function paint() {
+    var html = '';
+    for (var i = 0; i < N * N; i++) {
+      var cls = '';
+      if (base[i]) cls = 'fixed';
+      else if (added[i]) cls = 'add';
+      html += '<i class="' + cls + '" data-i="' + i + '"></i>';
+    }
+    gridEl.innerHTML = html;
+    var n = 0;
+    added.forEach(function (v) { n += v; });
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hAdd').textContent = n;
+    document.getElementById('hLife').textContent = lives;
+  }
+
+  gridEl.addEventListener('click', function (ev) {
+    var el = ev.target.closest('i');
+    if (!el || ended || locked) return;
+    var i = Number(el.getAttribute('data-i'));
+    if (base[i]) return;
+    added[i] = added[i] ? 0 : 1;
+    paint();
+  });
+
+  document.getElementById('submit').addEventListener('click', function () {
+    if (ended || locked) return;
+    var r0 = N, r1 = -1, c0 = N, c1 = -1, count = 0, addN = 0;
+    for (var i = 0; i < N * N; i++) {
+      if (base[i] || added[i]) {
+        var r = Math.floor(i / N), c = i % N;
+        r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c);
+        count++;
+        if (added[i]) addN++;
+      }
+    }
+    var h = r1 - r0 + 1, w = c1 - c0 + 1;
+    var need = box.k * box.k - given;
+    if (h === w && count === h * w && addN === need) {
+      locked = true;
+      say('补得刚刚好：' + h + '×' + h + ' 的正方形，多一格都没有。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('两关都补成了，砖一块不多一块不少。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 820);
+      return;
+    }
+    lives--;
+    document.getElementById('hLife').textContent = lives;
+    var why;
+    if (h !== w || count !== h * w) {
+      why = '现在补出来的外框是 ' + h + '×' + w + '，还不是实心的正方形。';
+    } else if (addN < need) {
+      why = '补得太少：这个 ' + h + '×' + h + ' 还缺 ' + (h * h - count) + ' 格。';
+    } else {
+      why = '补多了 ' + (addN - need) + ' 格，正方形被你撑大了。';
+    }
+    if (lives <= 0) {
+      ended = true;
+      say(why + ' 三次退工，工地封了。点「重来」。', 'err');
+    } else {
+      say(why + ' 还剩 ' + lives + ' 次机会。', 'err');
+    }
+    var cells = gridEl.querySelectorAll('i');
+    for (var k = 0; k < cells.length; k++) {
+      if (added[k]) {
+        cells[k].classList.add('bad');
+        setTimeout(function (el) { el.classList.remove('bad'); }, 380, cells[k]);
+      }
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    round = 0; lives = 3; ended = false;
+    load();
+  });
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(KEY) < 0) { arr.push(KEY); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

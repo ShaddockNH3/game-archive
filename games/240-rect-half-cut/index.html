@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一刀切半 · 档案 240</title>
+<meta name="ga:title" content="一刀切半">
+<meta name="ga:tagline" content="整块地要正正好好分一半，可尺子只认长方形。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#e8f0e4;color:#1f3026;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(rgba(60,110,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,110,80,.07) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#23402f;text-decoration:none;font-size:12px;
+  background:#f6faf3;border:1px solid #a9c2b0;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#5c7a66;
+  border:1px solid #a9c2b0;border-radius:4px;padding:5px 7px;background:#f6faf3;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,520px);margin:0 auto}
+h1{font-size:24px;margin:6px 0 8px;letter-spacing:.1em;color:#173a28;font-weight:800}
+h1 span{color:#1f7a4d}
+.rule{font-size:13px;line-height:1.85;color:#3d5a49;margin:0 0 12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hud span{font-size:12px;padding:5px 11px;border-radius:20px;background:#f6faf3;border:1px solid #a9c2b0;color:#3d5a49;font-variant-numeric:tabular-nums}
+.hud b{color:#1f7a4d}
+.frame{background:#f6faf3;border:1px solid #a9c2b0;border-radius:8px;padding:10px;width:min(100%,350px);margin:0 auto;box-shadow:0 10px 24px rgba(40,80,55,.14)}
+#board{display:grid;gap:2px;width:100%;touch-action:manipulation}
+.cell{aspect-ratio:1;background:#e3efe2;border:1px solid #c3d8c8;border-radius:2px;cursor:pointer;transition:background .1s}
+.cell:hover{background:#d4e8d6}
+.cell.first{background:#1f7a4d;border-color:#14532f}
+.cell.preview{background:#a8dcb9}
+.cell.good{background:#1f7a4d}
+.cell.bad{background:#e08b7a;border-color:#b8563f}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;color:#1f7a4d;text-align:center}
+.msg.err{color:#b0492f}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:8px 16px;border-radius:20px;border:1px solid #a9c2b0;background:#f6faf3;color:#2d5040;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f6faf3;color:#1f3026;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #1f7a4d;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6c8a76;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45;color:#173a28}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#3d5a49}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#173a28;color:#f6faf3;border-radius:20px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:20px;text-decoration:none;cursor:pointer}
+.acts a{background:#173a28;color:#f6faf3;border:1px solid #173a28}
+.acts button{background:transparent;color:#173a28;border:1px solid #a9c2b0}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.240 / RECT-HALF-CUT</div>
+<main>
+  <h1>一刀<span>切半</span></h1>
+  <p class="rule">整块地要分出去一半，切口只准是横平竖直的长方形。点两个格子，让它们成为这个长方形的对角，框出来的格数必须刚好是总数的一半。切错三次，这块地就不归你了。一共三块地。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 块地</span>
+    <span>这块地 <b id="hTotal">24</b> 格，要切出 <b id="hNeed">12</b> 格</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="frame"><div id="board"></div></div>
+  <div class="msg" id="msg">先点长方形的一个角。</div>
+  <div class="row"><button id="reset" type="button">重新丈量</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 240 · 异常已确认</div>
+    <h2>三块地都切走了一半，剩下的却还是整块</h2>
+    <p>你亲手框出的三个长方形，面积分毫不差。可把切下来的那半挪到一边，地上那一半又自己长回了原来的尺寸，连草都没少一棵。</p>
+    <span class="frag">FRAG-240 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var SIGN = 'FRAG-240';
+  var BOARDS = [{ w: 6, h: 4 }, { w: 8, h: 3 }, { w: 5, h: 4 }, { w: 7, h: 4 }, { w: 6, h: 5 }];
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var cols = 6, rows = 4, total = 24, need = 12;
+  var rounds = [], round = 0, lives = 3, corner = null, busy = false, ended = false;
+
+  function pickBoards() {
+    var pool = BOARDS.slice();
+    var out = [];
+    while (out.length < 3) {
+      var i = Math.floor(Math.random() * pool.length);
+      out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
+  }
+
+  function loadRound() {
+    var b = rounds[round];
+    cols = b.w; rows = b.h; total = cols * rows; need = total / 2;
+    corner = null; busy = false;
+    msgEl.textContent = '先点长方形的一个角。';
+    msgEl.className = 'msg';
+    draw();
+  }
+
+  function start() {
+    rounds = pickBoards(); round = 0; lives = 3; ended = false;
+    loadRound();
+  }
+
+  function draw() {
+    boardEl.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    boardEl.style.maxWidth = Math.min(cols * 42, 330) + 'px';
+    var html = '';
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var cls = 'cell';
+      if (corner && corner.r === r && corner.c === c) cls += ' first';
+      html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '"></div>';
+    }
+    boardEl.innerHTML = html;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hTotal').textContent = total;
+    document.getElementById('hNeed').textContent = need;
+    document.getElementById('hLife').textContent = lives;
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var cell = ev.target.closest('.cell');
+    if (!cell || busy || ended) return;
+    var r = Number(cell.getAttribute('data-r')), c = Number(cell.getAttribute('data-c'));
+    if (!corner) {
+      corner = { r: r, c: c };
+      draw();
+      msgEl.textContent = '再点另一个角，围成长方形。';
+      msgEl.className = 'msg';
+      return;
+    }
+    var r0 = Math.min(corner.r, r), r1 = Math.max(corner.r, r), c0 = Math.min(corner.c, c), c1 = Math.max(corner.c, c);
+    var area = (r1 - r0 + 1) * (c1 - c0 + 1);
+    var picked = [];
+    for (var rr = r0; rr <= r1; rr++) for (var cc = c0; cc <= c1; cc++) picked.push([rr, cc]);
+    if (area === need) {
+      picked.forEach(function (p) {
+        var el = boardEl.querySelector('[data-r="' + p[0] + '"][data-c="' + p[1] + '"]');
+        if (el) el.classList.add('good');
+      });
+      busy = true;
+      msgEl.textContent = '正好 ' + area + ' 格，一半。';
+      msgEl.className = 'msg';
+      setTimeout(function () {
+        round++;
+        if (round >= 3) {
+          ended = true;
+          msgEl.textContent = '三块地，三刀，刀刀见半。';
+          finish();
+        } else {
+          loadRound();
+        }
+      }, 640);
+      return;
+    }
+    lives--;
+    picked.forEach(function (p) {
+      var el = boardEl.querySelector('[data-r="' + p[0] + '"][data-c="' + p[1] + '"]');
+      if (el) el.classList.add('bad');
+    });
+    if (lives <= 0) {
+      ended = true;
+      busy = true;
+      msgEl.textContent = '这块地框出来是 ' + area + ' 格，不是 ' + need + ' 格。三次都切偏，地没了。点「重新丈量」。';
+      msgEl.className = 'msg err';
+      document.getElementById('hLife').textContent = lives;
+      return;
+    }
+    var snap = corner; corner = null;
+    msgEl.textContent = '框出来是 ' + area + ' 格，不是一半的 ' + need + ' 格。机会少一次。';
+    msgEl.className = 'msg err';
+    document.getElementById('hLife').textContent = lives;
+    setTimeout(function () { draw(); }, 420);
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(SIGN) < 0) { arr.push(SIGN); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

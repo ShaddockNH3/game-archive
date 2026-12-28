@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叠影 · 档案 440</title>
+<meta name="ga:title" content="叠影">
+<meta name="ga:tagline" content="两个图形叠在一起只给你看两秒半，分开以后，你得说出它们分别是谁。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#1d2440,#0e1226 68%,#070a16);color:#e9e6ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#98a0d6;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7f87bc}
+main{width:min(100%,390px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:27px;letter-spacing:.3em;color:#ffd6f0;text-shadow:0 0 24px rgba(255,120,220,.35)}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#98a0d6}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#98a0d6;margin-bottom:10px}
+.stage{position:relative;height:246px;border-radius:18px;background:radial-gradient(circle,#151a36,#0b0e20 78%);border:1px solid #2f3866;box-shadow:inset 0 0 44px rgba(0,0,0,.6);overflow:hidden;margin-bottom:10px}
+.big{position:absolute;font-size:138px;line-height:1;transform:translate(-50%,-50%);opacity:.8;mix-blend-mode:screen;text-shadow:0 0 26px currentColor;animation:blend .5s ease both}
+@keyframes blend{from{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+.ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 46px/1 ui-monospace,Menlo,monospace;color:#2f3866;letter-spacing:.2em}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#ffd6f0}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:60px}
+.opt{height:60px;border-radius:12px;border:1px solid #2f3866;background:linear-gradient(#1a2044,#121632);font-size:30px;line-height:1;cursor:pointer;padding:0}
+.opt.sel{box-shadow:0 0 0 3px #ffd6f0,0 0 18px rgba(255,214,240,.4);border-color:#ffd6f0}
+.opt.ok{background:#173a2c;border-color:#6fdc9a}
+.opt.no{background:#3c1e26;border-color:#e0708a}
+.opt:disabled{cursor:default}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #2f3866;border-radius:12px;font-size:13px;line-height:1.7;color:#b9bfe8}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #2f3866;background:#141a38;color:#ffd6f0;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#111533;border:1px solid #2f3866;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7f87bc;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffd6f0;letter-spacing:.1em}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#98a0d6}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #2f3866;color:#ffd6f0;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #2f3866;background:#141a38;color:#e9e6ff;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffd6f0;color:#2a0c22;border-color:#ffd6f0}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.440 / DOUBLE-EXPOSURE</div>
+<main>
+  <h1>叠影</h1>
+  <p class="sub">两个半透明图形重叠着亮 2.6 秒，随后一起消失。从六个图形里依次点出刚才叠在一起的那两个（顺序不限）。四轮认对三轮即过关。</p>
+  <div class="hud"><span id="round">第 1 / 4 轮</span><span id="score">认对 0</span></div>
+  <div class="stage" id="stage"></div>
+  <div class="say" id="say">看清叠在一起的是哪两个图形……</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 440 · 异常已确认</div>
+    <h2>你把它们重新分开了</h2>
+    <p>这张底片拍的是档案室的天花板，可灯早就拆了。两个图形分开以后，天花板上又慢慢浮出第三个，薄得像没干透的墨。</p>
+    <span class="frag">FRAG-440 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SHAPES=['▲','●','■','◆','★','✚','♥'];
+  var COLS=['#ff7a59','#59c3ff','#8be28b','#f2d15c','#c58bff','#ff8fc7'];
+  var ROUNDS=4, NEED=3, SHOW=2600;
+  var say=document.getElementById('say'), opts=document.getElementById('opts'),
+      roundEl=document.getElementById('round'), scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt'), stageEl=document.getElementById('stage');
+  var rnd=0, score=0, pair=[], picks=[], optionGlyphs=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-440')<0){ s.push('FRAG-440'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; picks=[]; phase='show';
+    roundEl.textContent='第 '+rnd+' / '+ROUNDS+' 轮'; scoreEl.textContent='认对 '+score;
+    opts.innerHTML='';
+    pair=shuffle(SHAPES).slice(2);
+    var cols=shuffle(COLS);
+    stageEl.innerHTML='';
+    var a=document.createElement('span'); a.className='big'; a.textContent=pair[0];
+    a.style.left='42%'; a.style.top='45%'; a.style.color=cols[0]; a.style.animationDelay='0s';
+    var b=document.createElement('span'); b.className='big'; b.textContent=pair[1];
+    b.style.left='60%'; b.style.top='56%'; b.style.color=cols[1]; b.style.animationDelay='.12s';
+    stageEl.appendChild(a); stageEl.appendChild(b);
+    say.textContent='看清叠在一起的是哪两个图形……';
+    later(SHOW,function(){
+      stageEl.innerHTML='<div class="ghost">· · ·</div>'; phase='pick';
+      say.textContent='刚才叠在一起的是哪两个？依次点出来。';
+      optionGlyphs=shuffle(pair.concat(shuffle(SHAPES.filter(function(g){ return pair.indexOf(g)<0; })).slice(0,4)));
+      opts.innerHTML='';
+      optionGlyphs.forEach(function(g,i){
+        var btn=document.createElement('button'); btn.type='button'; btn.className='opt'; btn.textContent=g;
+        btn.addEventListener('click',function(){ choose(i,btn); });
+        opts.appendChild(btn);
+      });
+    });
+  }
+  function choose(i,btn){
+    if(phase!=='pick'||over||picks.indexOf(i)>=0) return;
+    picks.push(i); btn.classList.add('sel');
+    if(picks.length<2){ say.textContent='再点一个。'; return; }
+    phase='done';
+    var chosen=[optionGlyphs[picks[0]],optionGlyphs[picks[1]]];
+    var ok=pair.indexOf(chosen[0])>=0 && pair.indexOf(chosen[1])>=0;
+    Array.prototype.forEach.call(opts.children,function(b,k){
+      b.disabled=true;
+      if(pair.indexOf(optionGlyphs[k])>=0) b.classList.add('ok');
+      else if(b.classList.contains('sel')) b.classList.add('no');
+    });
+    if(ok){ score++; say.textContent='对，是 '+pair[0]+' 和 '+pair[1]+'。'; }
+    else{ say.textContent='叠在一起的是 '+pair[0]+' 和 '+pair[1]+'。'; }
+    scoreEl.textContent='认对 '+score;
+    later(1400,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四轮里只认对 '+score+' 轮（至少 '+NEED+' 轮）。底片又重新曝光了一次。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; picks=[]; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    stageEl.innerHTML='<div class="ghost">· · ·</div>';
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

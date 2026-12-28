@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑翔 · 档案 665</title>
+<meta name="ga:title" content="滑翔">
+<meta name="ga:tagline" content="风柱只会往上吹，不会往上送；你得自己决定什么时候收翅，什么时候扑下去。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#1d2b3a;background:linear-gradient(180deg,#cfe9ff,#9fcdf2 46%,#6e9ec9);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#20476b;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#3f6790;z-index:9}
+.wrap{width:min(100%,500px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.18em;color:#12314e}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#2d4d6c}
+.tip b{color:#0b5fa8;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#12314e;background:rgba(255,255,255,.6);border:1px solid rgba(18,49,78,.2);border-radius:10px}
+canvas{display:block;width:100%;height:auto;border:2px solid #fff;border-radius:14px;box-shadow:0 16px 34px rgba(20,60,100,.25);background:#8fc4ee}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:14px 6px;border:0;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;color:#0c2036;background:rgba(255,255,255,.88);box-shadow:0 3px 0 rgba(18,49,78,.26);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.gl{flex:1.7;background:linear-gradient(#eaf7ff,#7fc0f0)}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#f2f9ff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#0b5fa8}
+.card h2{margin:12px 0 8px;font-size:20px;color:#12314e}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#2d4d6c}
+.frag{display:inline-block;padding:7px 14px;border-radius:99px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#f2f9ff;background:#1d6fb8}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 18px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#12314e;background:#dceeff;border:1px solid #a8cfee}
+.acts button{color:#f2f9ff;background:#1d6fb8;border-color:#1d6fb8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.665 / GLIDE-THERMALS</span>
+<main class="wrap">
+  <h1>滑翔</h1>
+  <p class="tip">纸翼会一直往前飞。<b>按住</b>（或空格）收着翅膀滑翔；在橙色的<b>上升气流</b>里按住会被托着往上走；<b>松开</b>就俯冲。穿过圆环，飞够 144 米再松手落到最右边的灰色跑道上。</p>
+  <div class="hud"><span id="a">圆环 0 / 7</span><span id="b">重飞 0</span><span id="c">0 / 172 m</span></div>
+  <canvas id="cv" width="440" height="250"></canvas>
+  <div class="pad">
+    <button id="bg" class="gl" type="button">按住 · 滑翔 / 借气流</button>
+    <button id="rs" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 665 · 异常已确认</div>
+    <h2>跑道尽头没有山，只有另一段跑道</h2>
+    <p>你刚才掠过的那三股气流，还在原来的高度上吹着，方向、温度、连绕圈的姿势都没变。它们像是专门为你排好的三口气。</p>
+    <span class="frag">FRAG-665 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=440,H=250,GY=226,WORLD=1760,GOAL=1440,END=1740;
+  var up=[{x:150,w:80},{x:520,w:80},{x:1040,w:80}];
+  var pillars=[{x:700,w:28,top:132},{x:1180,w:28,top:126}];
+  var rings=[{x:110,y:208},{x:190,y:166},{x:400,y:152},{x:560,y:126},{x:660,y:100},{x:1066,y:143},{x:1380,y:118}];
+  var P={x:30,y:198,vx:96,vy:0},held=false,over=false,cam=0,shake=0,fl=0,crashN=0,ringN=0,tilt=0,lastY=198;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function inThermal(x){for(var i=0;i<up.length;i++){if(x>=up[i].x&&x<=up[i].x+up[i].w)return true;}return false;}
+  function reset(){P.x=30;P.y=198;P.vx=96;P.vy=0;tilt=0;crashN++;shake=10;fl=.26;}
+  function step(dt){
+    if(over)return;
+    var th=inThermal(P.x);
+    var tvy=held?(th?-152:16):228;
+    var tvx=held?96:130;
+    P.vy+=(tvy-P.vy)*Math.min(1,dt*4.6);
+    P.vx+=(tvx-P.vx)*Math.min(1,dt*4.6);
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(P.y<26){P.y=26;if(P.vy<0)P.vy=0;}
+    tilt+=(Math.max(-.5,Math.min(.7,P.vy/380))-tilt)*Math.min(1,dt*6);
+    for(var i=0;i<pillars.length;i++){
+      var p=pillars[i];
+      if(P.x+9>p.x&&P.x-9<p.x+p.w&&P.y+9>p.top){reset();return;}
+    }
+    if(P.y>=GY-1){
+      P.y=GY-1;
+      if(P.x>=GOAL&&P.x<=END){over=true;finish();return;}
+      if(P.x<GOAL){reset();return;}
+    }
+    if(P.x>END){reset();return;}
+    for(var r=0;r<rings.length;r++){
+      var rg=rings[r];
+      if(!rg.got&&Math.abs(P.x-rg.x)<20&&Math.abs(P.y-rg.y)<22){rg.got=true;ringN++;fl=.16;}
+    }
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-130));
+    cam+=(tc-cam)*.2;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var sky=gl.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#b9dcff');sky.addColorStop(.55,'#8ec4ee');sky.addColorStop(1,'#6aa3d4');
+    gl.fillStyle=sky;gl.fillRect(-10,-10,W+20,H+20);
+    // clouds
+    for(var c=0;c<7;c++){
+      var cx=c*260-cam*.35,cy=40+((c*61)%80);
+      cx=((cx%(WORLD)));if(cx<-80)continue;
+      gl.fillStyle='rgba(255,255,255,.5)';
+      gl.beginPath();gl.ellipse(cx,cy,44,14,0,0,6.3);gl.ellipse(cx+30,cy-8,30,12,0,0,6.3);gl.fill();
+    }
+    // far hills
+    gl.fillStyle='rgba(70,120,170,.5)';
+    for(var m=0;m<14;m++){
+      var mx=m*150-cam*.4, mh=90+40*Math.abs(Math.sin(m*1.7));
+      gl.beginPath();gl.moveTo(mx-90,H);gl.lineTo(mx,H-mh);gl.lineTo(mx+90,H);gl.fill();
+    }
+    // thermals
+    for(var u=0;u<up.length;u++){
+      var th=up[u],sx=th.x-cam;
+      if(sx>W+40||sx+th.w<-40)continue;
+      var tg=gl.createLinearGradient(0,GY,0,40);
+      tg.addColorStop(0,'rgba(255,190,90,.5)');tg.addColorStop(1,'rgba(255,190,90,0)');
+      gl.fillStyle=tg;gl.fillRect(sx,20,th.w,GY-20);
+      gl.strokeStyle='rgba(255,220,150,.75)';gl.lineWidth=2;
+      for(var k=0;k<4;k++){
+        var ox=sx+14+k*(th.w-28)/3;
+        for(var seg=0;seg<5;seg++){
+          var y0=GY-seg*44-((t*70+k*23)%38);
+          gl.beginPath();gl.moveTo(ox,y0);gl.lineTo(ox+Math.sin(t*3+seg+k)*5,y0-16);gl.stroke();
+        }
+      }
+    }
+    // ground
+    gl.fillStyle='#3f6d52';gl.fillRect(0,GY,W,H-GY);
+    gl.fillStyle='#5a9470';gl.fillRect(0,GY,W,3);
+    // runway
+    var rx=GOAL-cam;
+    if(rx<W+40&&rx+300>0){
+      gl.fillStyle='#5b6570';gl.fillRect(rx,GY-2,300,16);
+      gl.fillStyle='#cfd8e2';
+      for(var d=0;d<300;d+=26)gl.fillRect(rx+d+6,GY+5,14,3);
+      gl.fillStyle='#e8eef5';gl.fillRect(rx,GY-30,3,30);gl.fillRect(rx+200,GY-30,3,30);gl.fillRect(rx,GY-30,203,3);
+      gl.fillStyle='#0d2a44';gl.font='700 10px ui-monospace,Menlo,monospace';gl.textAlign='center';gl.fillText('降落跑道',rx+100,GY-38);
+    }
+    // pillars
+    for(var p=0;p<pillars.length;p++){
+      var pl=pillars[p],px=pl.x-cam;
+      if(px>W+40||px+pl.w<-40)continue;
+      gl.fillStyle='#3a4a5c';gl.fillRect(px,pl.top,pl.w,H-pl.top);
+      gl.fillStyle='#55708a';gl.fillRect(px,pl.top,pl.w,3);
+      gl.fillStyle='rgba(255,255,255,.12)';
+      for(var py=pl.top+12;py<GY;py+=18)gl.fillRect(px+5,py,pl.w-10,2);
+    }
+    // rings
+    for(var r=0;r<rings.length;r++){
+      var rg=rings[r];
+      if(rg.got)continue;
+      var rgx=rg.x-cam;
+      if(rgx<-30||rgx>W+30)continue;
+      gl.strokeStyle='rgba(255,255,255,.9)';gl.lineWidth=3;
+      gl.beginPath();gl.arc(rgx,rg.y,15,0,6.3);gl.stroke();
+      gl.strokeStyle='rgba(255,210,120,.75)';gl.lineWidth=6;
+      gl.beginPath();gl.arc(rgx,rg.y,15,0.4+t*1.2,2.4+t*1.2);gl.stroke();
+    }
+    // glider
+    var px=P.x-cam;
+    gl.save();gl.translate(px,P.y);gl.rotate(tilt);
+    gl.fillStyle='rgba(0,0,0,.16)';gl.fillRect(-20,10,40,3);
+    gl.fillStyle='#fffdf6';
+    gl.beginPath();gl.moveTo(-23,0);gl.lineTo(0,-9);gl.lineTo(23,0);gl.lineTo(0,5);gl.closePath();gl.fill();
+    gl.fillStyle='#d8e6f5';
+    gl.beginPath();gl.moveTo(-23,0);gl.lineTo(0,5);gl.lineTo(0,0);gl.closePath();gl.fill();
+    gl.fillStyle='#1d6fb8';gl.beginPath();gl.arc(0,-3,3,0,6.3);gl.fill();
+    if(!held&&P.vy>80){
+      gl.strokeStyle='rgba(255,255,255,.5)';gl.lineWidth=1.4;
+      gl.beginPath();gl.moveTo(-16,-14);gl.lineTo(-8,-22);gl.moveTo(-6,-16);gl.lineTo(2,-26);gl.stroke();
+    }
+    gl.restore();
+    if(fl>0){gl.fillStyle='rgba(255,255,255,'+fl*1.6+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='圆环 '+ringN+' / 7';
+    eb.textContent='重飞 '+crashN;
+    ec.textContent=Math.round(Math.min(P.x,END)/10)+' / 172 m';
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*44);
+    if(fl>0)fl-=dt*1.6;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();held=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')held=false;
+  });
+  var bg=document.getElementById('bg');
+  bg.addEventListener('pointerdown',function(e){e.preventDefault();held=true;});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){bg.addEventListener(ev,function(e){e.preventDefault();held=false;});});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;crashN=0;ringN=0;shake=0;fl=0;held=false;tilt=0;
+    P.x=30;P.y=198;P.vx=96;P.vy=0;cam=0;
+    for(var i=0;i<rings.length;i++)rings[i].got=false;
+  });
+
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-665')<0){a.push('FRAG-665');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

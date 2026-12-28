@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="拇指摔跤：它压过来你就推回去">
+<meta name="ga:tagline" content="同桌的拇指总能在你出手之前先动，而且每次都朝同一个方向。">
+<meta name="ga:category" content="classic">
+<title>拇指摔跤：它压过来你就推回去 · 档案 926</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#fff3d6;background-image:radial-gradient(#f5dfae 1.5px,transparent 1.5px);background-size:22px 22px;color:#3a2a10;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#c2410c;text-decoration:none;background:#fff9ec;border:2px solid #e7b97a;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#9a6a36;font-family:ui-monospace,monospace;background:#fff9ec;border:2px solid #e7b97a;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#6b4a20;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fff9ec;border:2px solid #e7b97a;border-radius:14px;padding:2px 10px}
+.stage{background:#fff9ec;border:3px solid #c2410c;border-radius:14px;padding:4px;box-shadow:0 6px 0 #e7b97a}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:10px 22px;border-radius:22px;border:2px solid #3a2a10;background:#ffd166;color:#3a2a10;cursor:pointer;box-shadow:0 3px 0 #3a2a10}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2a10}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff9ec;color:#3a2a10;border:2px solid #e7b97a;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b4a20;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#3a2a10;color:#ffd166;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#c2410c;border:2px solid #e7b97a;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.926 / thumb-war</span>
+<main>
+<h1>拇指摔跤：它压过来你就推回去</h1>
+<p class="desc">同桌的拇指会突然从左边或右边压过来，画面出现大箭头。立刻朝箭头方向在画面上划过一段（或按键盘 ← →），就能把它按倒。按对方向 5 次过关；按错、按慢或没按，丢 1 分，丢 3 分失败。越往后它压得越快。</p>
+<div class="hud"><span>按倒 <b id="pn">0</b> / 5</span><span>被压 <b id="ms">0</b> / 3</span></div>
+<div class="stage"><canvas id="cv" width="300" height="320"></canvas></div>
+<div class="row"><button id="re">重新开战</button></div>
+<div class="msg" id="msg">等它压过来——看清箭头方向再推回去。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 926 · 异常已确认</div>
+<h2>按倒五次，它却从桌子对面伸了过来</h2>
+<p>你抬头，同桌正低头写作业，两只手都在纸上。桌子底下，有什么东西轻轻碰了碰你的膝盖——还是那个方向。</p>
+<span class="frag">FRAG-926 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=320;
+var pnEl=document.getElementById('pn'),msEl=document.getElementById('ms'),msgEl=document.getElementById('msg');
+var NEED=5,MAXMISS=3;
+var pins,misses,state,dir,nextAt,deadline,winDur,swipe,last,pinT,missT,down,downX,downT,flash,flashCol,idleAt;
+function reset(){
+  pins=0;misses=0;state='idle';dir=1;nextAt=performance.now()+900;deadline=0;winDur=0.72;swipe=null;pinT=0;missT=0;down=false;flash=0;
+  msgEl.textContent='等它压过来——看清箭头方向再推回去。';upd();
+}
+function upd(){pnEl.textContent=pins;msEl.textContent=misses;}
+function attack(now){
+  dir=Math.random()<0.5?-1:1;
+  winDur=Math.max(0.46,0.74-pins*0.055);
+  state='attack';deadline=now+winDur*1000;
+  msgEl.textContent=dir<0?'它从右边压过来——往左划！':'它从左边压过来——往右划！';
+}
+function judge(ok,now){
+  if(state!=='attack')return;
+  if(ok){
+    pins++;state='pin';pinT=now;flash=1;flashCol='#2a9d8f';
+    msgEl.textContent='按倒一次！还差 '+(NEED-pins)+' 次。';
+    upd();
+    if(pins>=NEED){state='won';msgEl.textContent='五次全按倒，赢了！';finish();}
+  }else{
+    misses++;state='miss';missT=now;flash=1;flashCol='#e63946';
+    msgEl.textContent=ok===null?'反应慢了，被它压住！':'方向反了，被它压住！';
+    upd();
+    if(misses>=MAXMISS){state='lose';msgEl.textContent='被压住 3 次，输了。点「重新开战」再来。';}
+  }
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();down=true;downX=(e.clientX-cv.getBoundingClientRect().left);downT=performance.now();
+});
+cv.addEventListener('pointermove',function(e){
+  if(!down)return;e.preventDefault();
+  var x=e.clientX-cv.getBoundingClientRect().left,dx=x-downX;
+  if(Math.abs(dx)>42){
+    var d=dx>0?1:-1;down=false;
+    if(state==='attack')judge(d===dir,performance.now());
+  }
+});
+cv.addEventListener('pointerup',function(){down=false;});
+cv.addEventListener('pointercancel',function(){down=false;});
+window.addEventListener('keydown',function(e){
+  if(state!=='attack')return;
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();judge(dir===-1,performance.now());}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();judge(dir===1,performance.now());}
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-926')<0)a.push('FRAG-926');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function hand(x,y,flip,col,col2,thumbDx,scale){
+  g.save();g.translate(x,y);g.scale(flip*(scale||1),(scale||1));
+  // fist
+  g.fillStyle=col;g.strokeStyle=col2;g.lineWidth=3;
+  g.beginPath();
+  if(g.roundRect){g.roundRect(-58,0,116,86,26);}else{g.rect(-58,0,116,86);}
+  g.fill();g.stroke();
+  // knuckles
+  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=2;
+  for(var k=0;k<3;k++){g.beginPath();g.moveTo(-34+k*24,8);g.lineTo(-34+k*24,34);g.stroke();}
+  // thumb
+  g.save();g.translate(thumbDx||0,0);
+  g.fillStyle=col;g.strokeStyle=col2;g.lineWidth=3;
+  g.beginPath();g.ellipse(0,-30,20,36,0,0,6.3);g.fill();g.stroke();
+  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(-6,-40,6,12,-0.2,0,6.3);g.fill();
+  // nail
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.5;g.beginPath();g.arc(0,-52,9,Math.PI*1.15,Math.PI*1.85);g.stroke();
+  g.restore();
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(state==='idle'&&now>=nextAt){attack(now);}
+  if(state==='attack'&&now>=deadline){judge(null,now);}
+  if(state==='pin'&&now-pinT>650){state='idle';nextAt=now+500+Math.random()*500;}
+  if(state==='miss'&&now-missT>750){state='idle';nextAt=now+500+Math.random()*500;}
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fff6e2');bg.addColorStop(1,'#f5dfb8');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk edge line
+  g.strokeStyle='rgba(150,100,40,.25)';g.lineWidth=2;
+  for(var yy=40;yy<H;yy+=40){g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke();}
+  // alert banner
+  g.fillStyle='rgba(58,42,16,.85)';g.font='bold 13px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('同桌的拇指',W/2,26);
+  // rival hand comes from top, pushes toward player according to dir
+  var atk=0,push=0;
+  if(state==='attack'){
+    atk=1;push=Math.min(1,(now-(deadline-winDur*1000))/(winDur*260));
+  }else if(state==='pin'){
+    push=0.15;atk=1;
+  }else if(state==='miss'){
+    push=1.25;atk=1;
+  }
+  var sway=Math.sin(now/300)*4;
+  if(state==='attack'||state==='pin'||state==='miss'){
+    var rx=150+dir*push*40+sway,ry=48+push*70;
+    hand(rx,ry,dir>0?-1:1,'#e8a06a','#8a4a20',dir*10*(state==='attack'?push:0),1.05);
+  }
+  // arrow
+  if(state==='attack'){
+    var rem=(deadline-now)/(winDur*1000);
+    g.save();g.translate(W/2,196);
+    g.beginPath();g.moveTo(dir*58,0);g.lineTo(dir*18,-30);g.lineTo(dir*18,-12);g.lineTo(-dir*52,-12);g.lineTo(-dir*52,12);g.lineTo(dir*18,12);g.lineTo(dir*18,30);g.closePath();
+    g.fillStyle='#ffd166';g.fill();g.strokeStyle='#3a2a10';g.lineWidth=3;g.stroke();
+    g.restore();
+    // time bar
+    g.fillStyle='rgba(58,42,16,.2)';g.fillRect(60,246,W-120,8);
+    g.fillStyle=rem<0.35?'#e63946':'#2a9d8f';g.fillRect(60,246,(W-120)*rem,8);
+    g.fillStyle='#3a2a10';g.font='bold 13px ui-monospace,monospace';
+    g.fillText(dir<0?'往左划 ←':'→ 往右划',W/2,274);
+  }
+  // player's hand from bottom
+  var pdx=0;
+  if(state==='pin')pdx=(Math.random()-0.5)*10;
+  hand(150+pdx,H-26,1,'#f0c090','#a8642e',state==='attack'?Math.sin(now/60)*4:0,1.05);
+  // swipe trail
+  if(down){
+    g.fillStyle='rgba(42,157,143,.25)';g.beginPath();g.arc(downX,200,14,0,6.3);g.fill();
+  }
+  // pin / miss flash text
+  if(state==='pin'){g.fillStyle='#1d7a6e';g.font='bold 20px ui-monospace,monospace';g.fillText('按倒！',W/2,120);}
+  if(state==='miss'){g.fillStyle='#c0392b';g.font='bold 20px ui-monospace,monospace';g.fillText('被压住！',W/2,120);}
+  if(flash>0){g.fillStyle=flashCol==='#2a9d8f'?'rgba(42,157,143,'+(flash*.18)+')':'rgba(230,57,70,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

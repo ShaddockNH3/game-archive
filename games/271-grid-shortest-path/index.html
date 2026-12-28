@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最短路 · 档案 271</title>
+<meta name="ga:title" content="最短路">
+<meta name="ga:tagline" content="从绿格走到红格，绕过墙，一步都不能多——多一步墙就会知道你在犹豫。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#eef3f6;color:#182a3a;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(rgba(40,110,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(40,110,160,.05) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#182a3a;text-decoration:none;font-size:12px;
+  background:#fff;border:1px solid #bccfdd;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#6c8599;
+  border:1px solid #bccfdd;border-radius:4px;padding:5px 7px;background:#fff;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,520px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.08em;color:#12324a;font-weight:800}
+h1 span{color:#2f8fd0}
+.rule{font-size:13px;line-height:1.85;color:#456071;margin:0 0 10px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 11px;border-radius:4px;background:#fff;border:1px solid #bccfdd;color:#56718a;font-variant-numeric:tabular-nums}
+.hud b{color:#2f8fd0}
+.stage{background:#fff;border:1px solid #bccfdd;border-radius:10px;padding:8px;box-shadow:0 10px 26px rgba(40,80,120,.12);width:min(100%,360px);margin:0 auto}
+canvas{display:block;width:100%;max-width:344px;height:auto;margin:0 auto}
+.work{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.readout{background:#12324a;color:#e8f4fc;font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:700;border-radius:8px;padding:8px 14px;min-width:116px;min-height:54px;text-align:right}
+.readout.bad{background:#b03a2a;animation:no .22s linear}
+.readout.good{background:#1f8a5a}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pad{display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+.pad button{font:inherit;font-size:18px;font-weight:700;padding:8px 0;border-radius:6px;border:1px solid #bccfdd;background:#f5f9fc;color:#12324a;cursor:pointer}
+.pad button:active{transform:translateY(1px)}
+.pad button.wide{grid-column:span 2;font-size:13px}
+.pad button.go{grid-column:span 2;font-size:13px;background:#2f8fd0;color:#fff;border-color:#2f8fd0}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;text-align:center;color:#1f6ea8}
+.msg.ok{color:#1f8a5a}
+.msg.err{color:#b03a2a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.plain{font:inherit;font-size:12px;padding:7px 15px;border-radius:14px;border:1px solid #bccfdd;background:#fff;color:#56718a;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;color:#182a3a;border-radius:12px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #2f8fd0;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#7089a0;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#456071}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#12324a;color:#fff;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:5px;text-decoration:none;cursor:pointer}
+.acts a{background:#12324a;color:#fff;border:1px solid #12324a}
+.acts button{background:transparent;color:#12324a;border:1px solid #bccfdd}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.271 / GRID-SHORTEST-PATH</div>
+<main>
+  <h1>最<span>短路</span></h1>
+  <p class="rule">从绿色起点走到红色终点，只能上下左右一格一格走，不能进深色的墙。问题不是「能不能走到」，而是「最少要走几步」——把步数按在右边的数字键上（横穿 7 格的一行算 6 步），再按「确定」。三张图，错三次，路就被封了。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 张</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="344" height="344"></canvas></div>
+  <div class="work">
+    <div class="readout" id="show">—</div>
+    <div class="pad" id="pad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button><button type="button" data-k="0">0</button>
+      <button type="button" class="wide" data-k="del">删除</button>
+      <button type="button" class="go" data-k="ok">确定</button>
+    </div>
+  </div>
+  <div class="msg" id="msg">先数横着要走几格、竖着要走几格，再看看墙怎么挡。</div>
+  <div class="row"><button class="plain" id="reset" type="button">换一张图</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 271 · 异常已确认</div>
+    <h2>三张图都数对了，可最短的那条路自己走长了 1 步</h2>
+    <p>你标出的路绕过了每一堵墙，步数也一分不差。可当你沿着它走，走到一半，脚下的格子往旁边挪了一格——路还是那条路，墙还是那些墙，只是多出来的一步，谁也不知道踩在哪里。</p>
+    <span class="frag">FRAG-271 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ID = 'FRAG-271';
+  var N = 7, ROUNDS = 3, MAXLIFE = 3;
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 344, PAD = 10;
+  var msgEl = document.getElementById('msg'), showEl = document.getElementById('show');
+  var grid = [], dist = [], path = [], round = 0, lives = MAXLIFE, typed = '', ended = false, wait = false, answer = 0;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function bfs() {
+    dist = [];
+    for (var r = 0; r < N; r++) { dist.push([]); for (var c = 0; c < N; c++) dist[r].push(-1); }
+    var q = [[0, 0]];
+    dist[0][0] = 0;
+    var head = 0;
+    while (head < q.length) {
+      var cur = q[head++];
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var k = 0; k < 4; k++) {
+        var nr = cur[0] + dirs[k][0], nc = cur[1] + dirs[k][1];
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+        if (grid[nr][nc] === 1 || dist[nr][nc] >= 0) continue;
+        dist[nr][nc] = dist[cur[0]][cur[1]] + 1;
+        q.push([nr, nc]);
+      }
+    }
+    return dist[N - 1][N - 1];
+  }
+
+  function tracePath() {
+    path = [];
+    var r = N - 1, c = N - 1;
+    path.push([r, c]);
+    while (!(r === 0 && c === 0)) {
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var k = 0; k < 4; k++) {
+        var nr = r + dirs[k][0], nc = c + dirs[k][1];
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+        if (dist[nr][nc] === dist[r][c] - 1) { r = nr; c = nc; path.push([r, c]); break; }
+      }
+    }
+    path.reverse();
+  }
+
+  function makeGrid() {
+    for (var attempt = 0; attempt < 400; attempt++) {
+      grid = [];
+      for (var r = 0; r < N; r++) {
+        var row = [];
+        for (var c = 0; c < N; c++) {
+          var wall = Math.random() < 0.3 ? 1 : 0;
+          // 起终点周围留出生路
+          if ((r < 2 && c < 2) || (r > N - 3 && c > N - 3)) wall = 0;
+          row.push(wall);
+        }
+        grid.push(row);
+      }
+      var d = bfs();
+      if (d >= 8 && d <= 18) { answer = d; tracePath(); return; }
+    }
+    // 兜底
+    grid = [];
+    for (var r2 = 0; r2 < N; r2++) { grid.push([0,0,0,0,0,0,0]); }
+    grid[2][1] = 1; grid[2][2] = 1; grid[2][3] = 1; grid[4][3] = 1; grid[4][4] = 1; grid[4][5] = 1;
+    answer = bfs(); tracePath();
+  }
+
+  function start() {
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    makeGrid();
+    typed = ''; wait = false;
+    showEl.textContent = '—'; showEl.className = 'readout';
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先数横着要走几格、竖着要走几格，再看看墙怎么挡。', '');
+    draw(false);
+  }
+
+  function draw(reveal) {
+    g.clearRect(0, 0, W, W);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, W);
+    var cs = (W - PAD * 2) / N;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var x = PAD + c * cs, y = PAD + r * cs;
+      g.fillStyle = grid[r][c] === 1 ? '#22394d' : '#eef5fa';
+      g.fillRect(x, y, cs, cs);
+      g.strokeStyle = '#cfdeea'; g.lineWidth = 1;
+      g.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+    }
+    // 起点终点
+    function fillCell(r, c, color) {
+      g.fillStyle = color;
+      g.fillRect(PAD + c * cs + 4, PAD + r * cs + 4, cs - 8, cs - 8);
+    }
+    fillCell(0, 0, '#27a567');
+    fillCell(N - 1, N - 1, '#d9483b');
+    g.fillStyle = '#fff'; g.font = 'bold 13px "PingFang SC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('起', PAD + cs / 2, PAD + cs / 2 + 1);
+    g.fillText('终', PAD + (N - 0.5) * cs, PAD + (N - 0.5) * cs + 1);
+    g.textBaseline = 'alphabetic';
+    if (reveal && path.length) {
+      g.strokeStyle = '#2f8fd0'; g.lineWidth = Math.max(4, cs * 0.16); g.lineJoin = 'round'; g.lineCap = 'round';
+      g.beginPath();
+      path.forEach(function (p, i) {
+        var cx = PAD + (p[1] + 0.5) * cs, cy = PAD + (p[0] + 0.5) * cs;
+        if (i === 0) g.moveTo(cx, cy); else g.lineTo(cx, cy);
+      });
+      g.stroke();
+    }
+  }
+
+  function push(k) {
+    if (ended || wait) return;
+    if (k === 'del') typed = typed.slice(0, -1);
+    else if (k === 'ok') { submit(); return; }
+    else if (typed.length < 3) typed += k;
+    showEl.textContent = typed === '' ? '—' : typed;
+    showEl.className = 'readout';
+  }
+
+  function submit() {
+    if (typed === '') { say('还没按数字。', ''); return; }
+    var v = Number(typed);
+    if (v === answer) {
+      wait = true;
+      showEl.className = 'readout good';
+      draw(true);
+      say('对，最短 ' + answer + ' 步。蓝线就是其中一条最短路。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('三张图全对，你走的是最省力的那条。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 1500);
+      return;
+    }
+    lives--;
+    showEl.className = 'readout bad';
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      draw(true);
+      say('最短是 ' + answer + ' 步（蓝线）。三次都数错，路被封了。点「换一张图」。', 'err');
+      return;
+    }
+    say('不是 ' + v + ' 步。从起点往外一圈圈标步数，第一个写到终点的数就是答案。还剩 ' + lives + ' 次。', 'err');
+    setTimeout(function () { if (ended) return; typed = ''; showEl.textContent = '—'; showEl.className = 'readout'; }, 900);
+  }
+
+  document.getElementById('pad').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (b) push(b.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key >= '0' && ev.key <= '9') push(ev.key);
+    else if (ev.key === 'Backspace') push('del');
+    else if (ev.key === 'Enter') push('ok');
+  });
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(ID) < 0) { arr.push(ID); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="钥匙与锁">
+<meta name="ga:tagline" content="锁先被点到就算你手快；钥匙和锁颜色对不上，锁孔里会发出很轻的一声笑。">
+<meta name="ga:category" content="mystery">
+<title>钥匙与锁 · 档案 755</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#231a12;color:#f5ead8;font-family:"Optima","Songti SC",Georgia,serif;min-height:100vh;
+  background-image:radial-gradient(circle at 20% 10%,rgba(220,170,90,.2),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#b09472;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a08462;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#e8bd7a}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#c4a888}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.chip{background:#33261a;border:1px solid #55402a;border-radius:4px;padding:4px 11px;color:#e0cdb2}
+.chip b{color:#e8bd7a}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#1e1610;border:1px solid #43301f;border-radius:6px}
+.cell{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#231708;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);transition:transform .1s}
+.cell:active{transform:scale(.92)}
+.cell.sel{outline:3px solid #fff1d0;outline-offset:2px}
+.cell.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #43301f}
+.cell.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#e8bd7a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#33261a;border:1px solid #5c452c;border-radius:6px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#b09472;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#e8bd7a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#c4a888}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #7a5c34;color:#f5d9a8;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:5px;border:1px solid #5c452c;background:#432f1e;color:#f5ead8;text-decoration:none;cursor:pointer}
+.acts button{background:#e8bd7a;color:#2b1d0a;border-color:#e8bd7a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.755 / KEY-LOCK</div>
+<main>
+<h1>钥匙与锁</h1>
+<p class="tip">盘上有 8 把钥匙和 8 把锁，每种颜色各两对。先点一把钥匙，再点同色的锁，它们一起离开。锁先被点到、或者钥匙和锁的颜色对不上，都记一次「差错」。差错 3 次，或 22 次点击内没清完 8 对，就失败。</p>
+<div class="hud">
+  <span class="chip">已开 <b id="hPair">0</b>/8 对</span>
+  <span class="chip">差错 <b id="hWrong">0</b>/3</span>
+  <span class="chip">剩余点击 <b id="hTap">22</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 755 · 异常已确认</div>
+    <h2>八把锁全开了，抽屉里还压着一把没编号的钥匙</h2>
+    <p>它的齿形你认得，是你第一天来就丢在门口的那把。锁孔在抽屉背面，很小，一直没被人打开过。</p>
+    <span class="frag">FRAG-755 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#e0a45c','#7fb6d9','#d97f8f','#8fc98a'];
+  var N=5, PAIRS=8, MAXWRONG=3, TAPS=22;
+  var board, pairs, wrongs, taps, sel, ended;
+  var grid=document.getElementById('grid');
+  var hPair=document.getElementById('hPair');
+  var hWrong=document.getElementById('hWrong');
+  var hTap=document.getElementById('hTap');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(null);
+    var slots=[];
+    for(var k=0;k<N*N;k++) slots.push(k);
+    for(var s=slots.length-1;s>0;s--){ var j=irand(s+1); var t=slots[s]; slots[s]=slots[j]; slots[j]=t; }
+    var list=[];
+    for(var p=0;p<PAIRS;p++){
+      var col=p%TONE.length;
+      list.push({kind:'key',col:col});
+      list.push({kind:'lock',col:col});
+    }
+    for(var l=list.length-1;l>0;l--){ var m=irand(l+1); var tmp=list[l]; list[l]=list[m]; list[m]=tmp; }
+    for(var q=0;q<list.length;q++) board[slots[q]]=list[q];
+    pairs=0; wrongs=0; taps=TAPS; sel=-1; ended=false;
+    msg.textContent='先点一把钥匙。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var b=board[i];
+      if(!b) h+='<div class="cell void"></div>';
+      else h+='<div class="cell'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[b.col]+'">'+(b.kind==='key'?'钥':'锁')+'</div>';
+    }
+    grid.innerHTML=h;
+    hPair.textContent=pairs;
+    hWrong.textContent=wrongs;
+    hTap.textContent=taps;
+  }
+  function fail(text){
+    ended=true;
+    headline.textContent=text;
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-755')<0){ got.push('FRAG-755'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function tap(i){
+    if(ended) return;
+    var b=board[i];
+    if(!b) return;
+    taps--;
+    if(sel<0){
+      if(b.kind==='lock'){ wrongs++; msg.textContent='先点锁可不行——得先递上钥匙。'; }
+      else { sel=i; msg.textContent='选了'+(['金','蓝','红','绿'][b.col])+'色钥匙，去找同色的锁。'; }
+    } else {
+      var k=board[sel];
+      if(b.kind==='key'){ sel=i; msg.textContent='换了一把钥匙。'; }
+      else if(b.col===k.col){
+        board[sel]=null; board[i]=null; pairs++; sel=-1;
+        msg.textContent='同色钥匙配同色锁，一起离桌。';
+      } else {
+        wrongs++; sel=-1;
+        msg.textContent='颜色对不上，锁孔里轻轻响了一下。';
+      }
+    }
+    paint();
+    if(pairs>=PAIRS){ finish(); return; }
+    if(wrongs>=MAXWRONG){ fail('差错三次，钥匙被收走了。'); return; }
+    if(taps<=0) fail('点击用完，锁还没全开。');
+  }
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.cell[data-i]');
+    if(c) tap(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='八把锁全开了，抽屉里还压着一把没编号的钥匙';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

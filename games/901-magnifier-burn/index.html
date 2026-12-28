@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="放大镜：云飘过来就停手">
+<meta name="ga:tagline" content="作业本上那四个点不是印刷的，是上一节课的人标记好的焦点。">
+<meta name="ga:category" content="classic">
+<title>放大镜：云飘过来就停手 · 档案 901</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#fdf6e3;color:#3a2a10;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8a5a12;text-decoration:none;background:#fff9ec;border:1px solid #d9b46a;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a17a36;font-family:ui-monospace,monospace;background:#fff9ec;border:1px solid #d9b46a;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:19px;margin:0 0 6px;text-align:center;letter-spacing:.04em}
+.desc{font-size:12.5px;line-height:1.7;color:#6b5230;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 4px 6px;font-family:ui-monospace,monospace;color:#6b5230}
+.hud b{color:#c2410c}
+.paper{background:#fff9ec;border:1px solid #d9b46a;border-radius:10px;padding:5px;box-shadow:0 6px 0 #e6cfa0}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:6px;cursor:none}
+.row{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #c2410c;background:#fff9ec;color:#c2410c;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#c2410c;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff9ec;color:#3a2a10;border:1px solid #d9b46a;border-radius:10px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#c2410c;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b5230;margin:0 12px 12px 0}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#c2410c;color:#fff9ec;padding:4px 9px;border-radius:4px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#3a2a10;border:1px solid #d9b46a;border-radius:6px;padding:8px 12px}
+.acts button{background:#c2410c;color:#fff9ec;border-color:#c2410c}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.901 / magnifier-burn</span>
+<main>
+<h1>放大镜：云飘过来就停手</h1>
+<p class="desc">移动放大镜，把光斑对准作业本上的四个红点并停住加热。云飘过太阳时火力会变弱，热点凉得也快。30 秒内烧穿全部 4 个点过关；烧穿一个，下一个才会显出来。</p>
+<div class="hud"><span>已烧穿 <b id="ct">0</b> / 4</span><span>余时 <b id="tm">30</b>s</span><span>火力 <b id="pw">100%</b></span></div>
+<div class="paper"><canvas id="cv" width="340" height="360"></canvas></div>
+<div class="row"><button id="re">换一张纸</button></div>
+<div class="msg" id="msg">把放大镜移到红点上，停住别动。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 901 · 异常已确认</div>
+<h2>四个点烧穿了，纸背面透出第五个</h2>
+<p>你把纸翻过来。背面干干净净，什么都没有。再翻回去，第五个点已经烧到了正面，位置正好在纸的正中心——像一只闭着的眼。</p>
+<span class="frag">FRAG-901 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=360;
+var ctEl=document.getElementById('ct'),tmEl=document.getElementById('tm'),pwEl=document.getElementById('pw'),msgEl=document.getElementById('msg');
+var NEED=4,TIME=30,SPOT_R=15;
+var spots=[],lens=null,heat,burned,left,state,started,last,smoke,cloudOff;
+function reset(){
+  spots=[];burned=0;heat=0;left=TIME;state='play';started=false;lens=null;smoke=[];cloudOff=0;
+  var pts=[];
+  while(pts.length<NEED){
+    var p={x:46+Math.random()*(W-92),y:56+Math.random()*(H-110),h:0};
+    var ok=true;for(var i=0;i<pts.length;i++)if(Math.hypot(pts[i].x-p.x,pts[i].y-p.y)<78)ok=false;
+    if(ok)pts.push(p);
+  }
+  spots=pts;
+  msgEl.textContent='把放大镜移到红点上，停住别动。';upd();
+}
+function upd(){ctEl.textContent=burned;tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setLens(e){if(state!=='play')return;var p=ptr(e);lens={x:Math.max(30,Math.min(W-30,p.x)),y:Math.max(30,Math.min(H-30,p.y))};}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();started=true;setLens(e);});
+cv.addEventListener('pointermove',function(e){e.preventDefault();if(e.pointerType==='mouse'||e.buttons||true)setLens(e);});
+cv.addEventListener('pointerleave',function(){lens=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-901')<0)a.push('FRAG-901');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function cloudPower(now){
+  // cloud passes every 9s, lasts ~3.4s
+  var cyc=((now/1000)%9);
+  var c=Math.max(0,1-Math.abs(cyc-5.4)/1.9);
+  return {p:1-0.62*c,c:c};
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var cp=cloudPower(now);
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只烧穿了 '+burned+' 个点。点「换一张纸」再来。';}}
+    var target=-1;
+    if(lens){for(var i=0;i<NEED;i++){var s=spots[i];if(!s.done&&Math.hypot(lens.x-s.x,lens.y-s.y)<SPOT_R)touch=i;}}
+    var on=false;
+    for(var k=0;k<NEED;k++){
+      var sp=spots[k];if(sp.done)continue;
+      if(lens&&Math.hypot(lens.x-sp.x,lens.y-sp.y)<SPOT_R){
+        sp.h=Math.min(100,sp.h+dt*46*cp.p);on=true;
+        if(Math.random()<dt*22*cp.p)smoke.push({x:sp.x+(Math.random()-.5)*8,y:sp.y-4,vx:(Math.random()-.5)*14,vy:-22-Math.random()*18,a:1,r:2+Math.random()*3});
+        if(sp.h>=100&&!sp.done){
+          sp.done=true;burned++;upd();
+          if(burned>=NEED){msgEl.textContent='四个点全烧穿了！';finish();}
+          else msgEl.textContent='烧穿了！下一个红点显了出来。';
+        }
+      }else if(sp.h>0){sp.h=Math.max(0,sp.h-dt*70);}
+    }
+    pwEl.textContent=Math.round(cp.p*100)+'%';
+    pwEl.style.color=cp.p>0.75?'#c2410c':'#8a8a8a';
+    for(var m=smoke.length-1;m>=0;m--){var q=smoke[m];q.x+=q.vx*dt;q.y+=q.vy*dt;q.a-=dt*1.1;if(q.a<=0)smoke.splice(m,1);}
+  }
+  g.clearRect(0,0,W,H);
+  // paper
+  g.fillStyle='#f5ead2';g.fillRect(0,0,W,H);
+  for(var ly=26;ly<H;ly+=30){g.strokeStyle='rgba(120,150,190,.22)';g.lineWidth=1;g.beginPath();g.moveTo(0,ly);g.lineTo(W,ly);g.stroke();}
+  g.strokeStyle='rgba(200,90,80,.25)';g.beginPath();g.moveTo(42,0);g.lineTo(42,H);g.stroke();
+  // margin doodle
+  g.fillStyle='rgba(90,70,40,.25)';g.font='12px "Kaiti SC",serif';g.textAlign='left';
+  g.fillText('第 四 节 · 自 习',54,24);
+  // sun
+  g.save();g.translate(W-40,40);g.rotate(now/4000);
+  g.fillStyle=cp.c>0.4?'#f2c56b':'#ffb703';
+  g.beginPath();g.arc(0,0,15,0,6.3);g.fill();
+  for(var r=0;r<8;r++){g.rotate(Math.PI/4);g.fillRect(-2,-28,4,9);}
+  g.restore();
+  // cloud
+  if(cp.c>0.02){
+    var cx=W-30-((now/1000)%9)/5.4*40*(cp.c>0?1:0);
+    var cxx=W+60-((now/1000)%9)*46;
+    g.save();g.globalAlpha=Math.min(0.92,cp.c*1.1);
+    g.fillStyle='#e9e3d5';
+    g.beginPath();g.arc(cxx,44,22,0,6.3);g.arc(cxx+26,50,17,0,6.3);g.arc(cxx-24,52,15,0,6.3);g.arc(cxx+4,60,18,0,6.3);g.fill();
+    g.restore();
+  }
+  // spots
+  for(var s2=0;s2<NEED;s2++){
+    var sp2=spots[s2];
+    if(sp2.done){
+      g.beginPath();g.arc(sp2.x,sp2.y,SPOT_R*0.8,0,6.3);g.fillStyle='#2b1d0e';g.fill();
+      g.beginPath();g.arc(sp2.x,sp2.y,SPOT_R*0.8+3+Math.random()*2,0,6.3);g.strokeStyle='rgba(90,50,10,.45)';g.lineWidth=2;g.stroke();
+      continue;
+    }
+    var isNext=!spots.slice(0,s2).some(function(q){return !q.done;});
+    if(!isNext)continue;
+    g.beginPath();g.arc(sp2.x,sp2.y,SPOT_R,0,6.3);
+    g.strokeStyle='rgba(194,65,12,'+(0.55+0.25*Math.sin(now/200))+')';g.lineWidth=2;g.setLineDash([4,4]);g.stroke();g.setLineDash([]);
+    g.beginPath();g.arc(sp2.x,sp2.y,4,0,6.3);g.fillStyle='#c2410c';g.fill();
+    if(sp2.h>0){
+      g.beginPath();g.arc(sp2.x,sp2.y,SPOT_R,0,-Math.PI/2+sp2.h/100*Math.PI*2);
+      g.strokeStyle='#c2410c';g.lineWidth=4;g.stroke();
+      g.beginPath();g.arc(sp2.x,sp2.y,6+sp2.h*0.06,0,6.3);g.fillStyle='rgba(255,140,40,'+(sp2.h/160)+')';g.fill();
+    }
+  }
+  for(var sm=0;sm<smoke.length;sm++){var q2=smoke[sm];g.beginPath();g.arc(q2.x,q2.y,q2.r,0,6.3);g.fillStyle='rgba(120,110,100,'+(q2.a*0.5)+')';g.fill();}
+  // lens
+  if(lens){
+    g.save();g.translate(lens.x,lens.y);
+    // light beam from sun to lens
+    g.strokeStyle='rgba(255,210,90,'+(0.25+0.35*cp.p)+')';g.lineWidth=5;g.beginPath();g.moveTo(W-40-lens.x,40-lens.y);g.lineTo(0,0);g.stroke();
+    // lens glass
+    g.beginPath();g.arc(0,0,34,0,6.3);
+    var lg=g.createRadialGradient(-10,-10,4,0,0,34);lg.addColorStop(0,'rgba(255,255,255,.55)');lg.addColorStop(.6,'rgba(180,225,255,.25)');lg.addColorStop(1,'rgba(120,170,210,.45)');
+    g.fillStyle=lg;g.fill();g.strokeStyle='#6b4a1d';g.lineWidth=5;g.stroke();
+    g.beginPath();g.arc(0,0,38,0,6.3);g.strokeStyle='#8a6230';g.lineWidth=3;g.stroke();
+    // handle
+    g.strokeStyle='#8a5a22';g.lineWidth=8;g.lineCap='round';
+    g.beginPath();g.moveTo(28,28);g.lineTo(50,50);g.stroke();
+    // focus dot
+    g.beginPath();g.arc(0,0,7+4*cp.p,0,6.3);g.fillStyle='rgba(255,240,180,'+(0.55+0.4*cp.p)+')';g.fill();
+    g.beginPath();g.arc(0,0,2.5,0,6.3);g.fillStyle='#fff';g.fill();
+    g.restore();
+  }
+  // vignette top bar for hud readability
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

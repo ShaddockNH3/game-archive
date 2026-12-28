@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="吸管火箭：一口气穿墙">
+<meta name="ga:tagline" content="墙上那个洞每次都在你吹气之前挪半寸，像在躲你。">
+<meta name="ga:category" content="classic">
+<title>吸管火箭：一口气穿墙 · 档案 906</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#fdf1d6;background-image:repeating-linear-gradient(0deg,rgba(180,140,70,.08) 0 1px,transparent 1px 24px);color:#3a2b12;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8a5a12;text-decoration:none;background:#fff9ec;border:2px solid #d9b46a;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a17a36;font-family:ui-monospace,monospace;background:#fff9ec;border:2px solid #d9b46a;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#6b5230;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fff9ec;border:2px solid #d9b46a;border-radius:14px;padding:2px 10px}
+.box{background:#fff9ec;border:3px solid #8a5a12;border-radius:14px;padding:4px;box-shadow:0 6px 0 #d9b46a}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:crosshair}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:bold;padding:9px 24px;border-radius:22px;border:2px solid #3a2b12;background:#ffd166;color:#3a2b12;cursor:pointer;box-shadow:0 3px 0 #3a2b12}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2b12}
+button:disabled{opacity:.45}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff9ec;color:#3a2b12;border:2px solid #d9b46a;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b5230;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#3a2b12;color:#ffd166;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#3a2b12;border:2px solid #d9b46a;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.906 / straw-rocket</span>
+<main>
+<h1>吸管火箭：一口气穿墙</h1>
+<p class="desc">移动鼠标或手指，把吸管口对准墙上缺口的方向（左下角的吸管会跟着转），点「吹！」把纸火箭吹出去。火箭会往下坠一点，要稍微瞄高。一共 4 支火箭，穿过 3 支过关。</p>
+<div class="hud"><span>穿过 <b id="ok">0</b> / 3</span><span>剩余火箭 <b id="lf">4</b></span></div>
+<div class="box"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="row"><button id="blow">吹！</button><button id="re">重来</button></div>
+<div class="msg" id="msg">移动指针瞄准，然后吹。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 906 · 异常已确认</div>
+<h2>三支穿墙，第四支在墙那边停了没落</h2>
+<p>你走过去看，火箭悬在半空，尾端的纸翼还在轻轻抖。它不是停住了——是在等下一口气。</p>
+<span class="frag">FRAG-906 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340;
+var okEl=document.getElementById('ok'),lfEl=document.getElementById('lf'),msgEl=document.getElementById('msg'),blowBtn=document.getElementById('blow');
+var OX=46,OY=266,WALLX=252,GAP=24,SHOTS=4,NEED=3,SPEED=560,GRAV=320;
+var aim,gy,rocket,shots,passed,state,last,flash,flashT,hitAt;
+function reset(){
+  aim=-0.62;gy=90+Math.random()*140;rocket=null;shots=SHOTS;passed=0;state='aim';flash=0;
+  msgEl.textContent='移动指针瞄准，然后吹。';upd();
+}
+function upd(){okEl.textContent=passed;lfEl.textContent=shots;}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setAim(p){
+  var a=Math.atan2(p.y-OY,p.x-OX);
+  if(p.x<OX+10)return;
+  aim=Math.max(-1.38,Math.min(-0.1,a));
+}
+cv.addEventListener('pointermove',function(e){e.preventDefault();if(state==='aim')setAim(ptr(e));});
+cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state==='aim')setAim(ptr(e));});
+blowBtn.addEventListener('click',function(){
+  if(state!=='aim'||shots<=0)return;
+  shots--;state='fly';flash=1;flashT=performance.now();
+  rocket={x:OX+20,y:OY-4,vx:Math.cos(aim)*SPEED,vy:Math.sin(aim)*SPEED,rot:aim,alive:true,crossed:false};
+  upd();msgEl.textContent='';
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-906')<0)a.push('FRAG-906');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function endShot(now){
+  rocket=null;
+  if(passed>=NEED){finish();return;}
+  if(shots<=0){state='lose';msgEl.textContent='4 支火箭只穿过了 '+passed+' 支。点「重来」再试。';return;}
+  state='aim';gy=90+Math.random()*140;
+  msgEl.textContent='还差 '+(NEED-passed)+' 支，墙上的洞换位置了。';upd();
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(state==='fly'&&rocket){
+    var r=rocket;
+    r.vy+=GRAV*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot=Math.atan2(r.vy,r.vx);
+    if(!r.crossed&&r.x+6>=WALLX){
+      if(Math.abs(r.y-gy)<=GAP-3){r.crossed=true;passed++;upd();msgEl.textContent='穿过去了！';}
+      else{
+        // hit wall -> stick & fall
+        r.x=WALLX-8;r.vx=-r.vx*0.25;r.vy=Math.abs(r.vy)*0.2;r.hit=true;r.crossed=true;
+        passed=passed;msgEl.textContent='撞墙了。';
+        hitAt=now;
+      }
+    }
+    if(r.hit&&now-hitAt>380){endShot(now);}
+    else if(r.crossed&&!r.hit&&r.x>W+30){endShot(now);}
+    else if(r.y>H-20||r.x<-20){endShot(now);}
+  }
+  g.clearRect(0,0,W,H);
+  // room
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fdf6e3');bg.addColorStop(1,'#f0dfb8');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // floor
+  g.fillStyle='#c9a26a';g.fillRect(0,H-22,W,22);
+  g.fillStyle='rgba(255,255,255,.2)';g.fillRect(0,H-22,W,3);
+  // wall with gap
+  function wallSeg(y1,y2){
+    g.fillStyle='#b9c7d1';g.fillRect(WALLX,y1,20,y2-y1);
+    g.strokeStyle='#7d8f9c';g.lineWidth=2;g.strokeRect(WALLX,y1,20,y2-y1);
+    g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;
+    for(var yy=y1+8;yy<y2;yy+=14){g.beginPath();g.moveTo(WALLX+2,yy);g.lineTo(WALLX+18,yy);g.stroke();}
+  }
+  wallSeg(0,gy-GAP);wallSeg(gy+GAP,H-22);
+  // gap highlight
+  g.fillStyle='rgba(255,220,120,'+(0.25+0.15*Math.sin(now/250))+')';g.fillRect(WALLX-2,gy-GAP,24,GAP*2);
+  g.strokeStyle='#c98a1f';g.lineWidth=1.5;g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(WALLX-14,gy-GAP);g.lineTo(WALLX+30,gy-GAP);g.moveTo(WALLX-14,gy+GAP);g.lineTo(WALLX+30,gy+GAP);g.stroke();g.setLineDash([]);
+  // target marker far side
+  g.beginPath();g.arc(WALLX+56,gy,5,0,6.3);g.fillStyle='#c98a1f';g.fill();
+  // desk
+  g.fillStyle='#a9783e';g.fillRect(0,OY+14,OX+50,10);
+  // straw
+  g.save();g.translate(OX,OY);g.rotate(aim);
+  g.fillStyle='#2a9d8f';g.fillRect(0,-7,34,14);
+  for(var k=0;k<4;k++){g.fillStyle=k%2?'#f4f1e0':'#e76f51';g.fillRect(4+k*7,-7,4,14);}
+  g.strokeStyle='#1d6b62';g.lineWidth=2;g.strokeRect(0,-7,34,14);
+  g.restore();
+  // base grip
+  g.fillStyle='#3a2b12';g.beginPath();g.arc(OX,OY,12,0,6.3);g.fill();
+  // aim guide
+  if(state==='aim'){
+    g.strokeStyle='rgba(180,83,9,.55)';g.lineWidth=2;g.setLineDash([6,7]);
+    g.beginPath();g.moveTo(OX+Math.cos(aim)*38,OY+Math.sin(aim)*38);g.lineTo(OX+Math.cos(aim)*150,OY+Math.sin(aim)*150);g.stroke();g.setLineDash([]);
+    g.fillStyle='#3a2b12';g.font='bold 12px ui-monospace,monospace';g.textAlign='left';
+    g.fillText('角度 '+Math.round(-aim*180/Math.PI)+'°',OX-10,OY+44);
+    // rocket waiting at straw tip
+    g.save();g.translate(OX+Math.cos(aim)*22,OY+Math.sin(aim)*22);g.rotate(aim);
+    g.fillStyle='#e76f51';g.beginPath();g.moveTo(16,0);g.lineTo(-8,-7);g.lineTo(-4,0);g.lineTo(-8,7);g.closePath();g.fill();g.strokeStyle='#7a2a14';g.lineWidth=1.5;g.stroke();
+    g.restore();
+  }
+  if(rocket){
+    g.save();g.translate(rocket.x,rocket.y);g.rotate(rocket.rot);
+    g.fillStyle='#e76f51';g.beginPath();g.moveTo(16,0);g.lineTo(-8,-7);g.lineTo(-4,0);g.lineTo(-8,7);g.closePath();g.fill();g.strokeStyle='#7a2a14';g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#ffd166';g.beginPath();g.moveTo(-6,-4);g.lineTo(-14,-9);g.lineTo(-8,0);g.closePath();g.fill();
+    g.restore();
+  }
+  if(flash>0){g.fillStyle='rgba(255,240,200,'+(flash*.5)+')';g.fillRect(0,0,W,H);}
+  // puff marks
+  if(flash>0.1){for(var p=0;p<4;p++){g.beginPath();g.arc(OX-14-p*9,OY-4+Math.sin(p*2)*5,5-p,0,6.3);g.fillStyle='rgba(255,255,255,'+flash*.6+')';g.fill();}}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="滑撞消除">
+<meta name="ga:tagline" content="挑一块推出去，它一路滑到撞上别的东西为止；撞上同色，两块一起没。">
+<meta name="ga:category" content="ad">
+<title>滑撞消除 · 档案 739</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#161a2b;color:#e6e9f8;font-family:"Segoe UI","PingFang SC",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(120,130,255,.22),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8f97bd;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#7f87ad;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#aeb8ff}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a2aad0}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.stat{background:#1f2440;border:1px solid #333a68;border-radius:6px;padding:4px 11px;color:#c3c9ea}
+.stat b{color:#aeb8ff}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#1b2038;border:1px solid #2f3762;border-radius:14px}
+.tile{aspect-ratio:1;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);transition:transform .1s}
+.tile:active{transform:scale(.92)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #2f3762}
+.tile.void:active{transform:none}
+.tile.sel{outline:3px solid #ffffff;outline-offset:2px;transform:scale(.94)}
+.pad{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+.pad .mid{display:flex;gap:6px}
+.pad button{width:58px;height:48px;font-size:19px;border-radius:10px;border:1px solid #3a4375;background:#232a55;color:#d6dbf5;cursor:pointer}
+.pad button:active{background:#2f3872}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#ffd98a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#1f2440;border:1px solid #3a4375;border-radius:14px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#8f97bd}
+.card h2{margin:12px 0 8px;font-size:20px;color:#aeb8ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#a2aad0}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #4a5496;color:#cfd5ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #3a4375;background:#2a3163;color:#e6e9f8;text-decoration:none;cursor:pointer}
+.acts button{background:#aeb8ff;color:#161c3d;border-color:#aeb8ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.739 / SLIDE-POP</div>
+<main>
+<h1>滑撞消除</h1>
+<p class="tip">先点一块色块，再点下面的方向键推它。它会朝那个方向一直滑，直到撞上墙或别的色块；如果挡住它（或就在它旁边）的那块同色，两块一起消失。每次推挤算一次，9 次内消掉 12 块即通关。</p>
+<div class="hud">
+  <span class="stat">已消 <b id="hClear">0</b>/12 块</span>
+  <span class="stat">剩余推挤 <b id="hMove">9</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="pad">
+  <button type="button" data-d="U">↑</button>
+  <div class="mid">
+    <button type="button" data-d="L">←</button>
+    <button type="button" data-d="D">↓</button>
+    <button type="button" data-d="R">→</button>
+  </div>
+</div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 739 · 异常已确认</div>
+    <h2>滑出去的色块停在墙边，推挤记录却多了一次</h2>
+    <p>九次推挤，你记得清清楚楚。角落那块是自己滑回原位的，路线和你上一次推的完全一样，只是方向反了。</p>
+    <span class="frag">FRAG-739 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ff7b8a','#63d2ff','#ffd166','#8de08a'];
+  var N=5, GOAL=12, MOVES=9;
+  var board, cleared, moves, sel, ended;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMove=document.getElementById('hMove');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+  var DIRS={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]};
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(TONE.length));
+    cleared=0; moves=MOVES; sel=-1; ended=false;
+    msg.textContent='点一块色块，再按方向推它。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile'+(i===sel?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[v]+'"></div>';
+    }
+    grid.innerHTML=h;
+    hClear.textContent=cleared;
+    hMove.textContent=moves;
+  }
+  function push(dir){
+    if(ended) return;
+    if(sel<0){ msg.textContent='先点选一块要推的色块。'; return; }
+    if(moves<=0) return;
+    var d=DIRS[dir];
+    var r=Math.floor(sel/N), c=sel%N;
+    var v=board[sel];
+    var nr=r+d[0], nc=c+d[1];
+    // 如果第一步就被挡住，检查挡路者
+    if(nr<0||nr>=N||nc<0||nc>=N || board[nr*N+nc]>=0){
+      if(nr>=0&&nr<N&&nc>=0&&nc<N && board[nr*N+nc]===v){
+        board[sel]=-1; board[nr*N+nc]=-1; cleared+=2; moves--; sel=-1;
+        msg.textContent='一推就撞上同色，两块一起碎。';
+        paint(); check();
+      } else {
+        msg.textContent='那个方向被堵死了，推不动。';
+      }
+      return;
+    }
+    var cr=r, cc=c;
+    while(true){
+      var tr=cr+d[0], tc=cc+d[1];
+      if(tr<0||tr>=N||tc<0||tc>=N) break;
+      if(board[tr*N+tc]>=0) break;
+      cr=tr; cc=tc;
+    }
+    var blocker=-1;
+    var br=cr+d[0], bc=cc+d[1];
+    if(br>=0&&br<N&&bc>=0&&bc<N) blocker=br*N+bc;
+    board[sel]=-1; board[cr*N+cc]=v;
+    moves--;
+    if(blocker>=0 && board[blocker]===v){
+      board[cr*N+cc]=-1; board[blocker]=-1; cleared+=2;
+      msg.textContent='滑过去正好撞上同色，两块一起碎。';
+    } else if(blocker>=0){
+      msg.textContent='撞上了别的颜色，只是停住，什么事也没发生。';
+    } else {
+      msg.textContent='一路滑到墙边，什么也没撞到。';
+    }
+    sel=-1;
+    paint(); check();
+  }
+  function check(){
+    if(cleared>=GOAL){ finish(); return; }
+    if(moves<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='推挤次数用完，盘上还留着成堆的色块';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-739')===-1){ arr.push('FRAG-739'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    if(ended) return;
+    var t=ev.target.closest('.tile[data-i]');
+    if(!t) return;
+    var i=Number(t.getAttribute('data-i'));
+    if(board[i]<0) return;
+    sel = sel===i ? -1 : i;
+    paint();
+  });
+  document.querySelectorAll('.pad button').forEach(function(btn){
+    btn.addEventListener('click', function(){ push(btn.getAttribute('data-d')); });
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='滑出去的色块停在墙边，推挤记录却多了一次';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

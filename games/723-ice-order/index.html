@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="冰序敲击">
+<meta name="ga:tagline" content="你敲碎一块冰，旁边还好好的那几块会立刻冻厚一层。">
+<meta name="ga:category" content="puzzle">
+<title>冰序敲击 · 档案 723</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0a1c2c;color:#dff2ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 70% 5%,rgba(120,210,255,.26),transparent 55%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#7fb3d6;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6ea0c4;font-size:11px;letter-spacing:1px}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#a6e4ff;text-shadow:0 0 16px rgba(90,190,255,.5)}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#93bedb}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.cap{background:#0f2c44;border:1px solid #1e517a;border-radius:6px;padding:4px 11px;color:#b3d8f2}
+.cap b{color:#a6e4ff}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#0e2a41;border:1px solid #1d4f75;border-radius:12px}
+.ice{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .08s;border:1px solid rgba(190,235,255,.5);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 4px rgba(255,255,255,.45)}
+.ice:active{transform:scale(.92)}
+.ice.lv1{background:linear-gradient(150deg,#d8f3ff,#6fbce6);color:#0d3a57}
+.ice.lv2{background:linear-gradient(150deg,#8fd0ef,#3c7fae);color:#eaf8ff}
+.ice.lv3{background:linear-gradient(150deg,#4b86b3,#1d4663);color:#c9e9ff}
+.ice.lv4{background:linear-gradient(150deg,#23506f,#0e2a41);color:#9fc9e6;border-style:dashed}
+.ice.melt{background:repeating-linear-gradient(45deg,#0d2233 0 5px,#123048 5px 10px);border:1px dashed #1e4663;box-shadow:none;cursor:default;color:#3d6a88;font-size:12px}
+.ice.melt:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#ffe08a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#0f2c44;border:1px solid #23608e;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7fb3d6}
+.card h2{margin:12px 0 8px;font-size:20px;color:#a6e4ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#93bedb}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #2f7aaa;color:#bfe9ff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #23608e;background:#123e60;color:#dff2ff;text-decoration:none;cursor:pointer}
+.acts button{background:#a6e4ff;color:#082338;border-color:#a6e4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.723 / ICE-ORDER</div>
+<main>
+<h1>冰序敲击</h1>
+<p class="tip">每块冰的层数就是它还要敲几下。敲一块冰：它自己减一层，同时上下左右还完好的冰各冻厚一层。敲到 0 层就碎。别挨着敲，隔一块敲一块才快。15 次敲击内敲碎 13 块即通关，否则失败。</p>
+<div class="hud">
+  <span class="cap">已碎 <b id="hBreak">0</b>/13</span>
+  <span class="cap">剩余敲击 <b id="hTap">15</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 723 · 异常已确认</div>
+    <h2>碎掉的冰比原来的整块还多一层</h2>
+    <p>你敲下来的碎片在托盘里自己拼回去，层数还多了。池子边缘写着今天的日期，是明天。</p>
+    <span class="frag">FRAG-723 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5, GOAL=13, TAPS=15;
+  var ice, broken, taps, ended;
+  var grid=document.getElementById('grid');
+  var hBreak=document.getElementById('hBreak');
+  var hTap=document.getElementById('hTap');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function reset(){
+    ice=[];
+    for(var i=0;i<N*N;i++) ice.push(1);
+    broken=0; taps=TAPS; ended=false;
+    msg.textContent='试试隔一块敲一块。';
+    draw();
+  }
+  function draw(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=ice[i];
+      if(v<=0) h+='<div class="ice melt">化</div>';
+      else h+='<div class="ice lv'+Math.min(4,v)+'" data-i="'+i+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hBreak.textContent=broken;
+    hTap.textContent=taps;
+  }
+  function knock(i){
+    if(ended) return;
+    if(ice[i]<=0){ msg.textContent='那块已经化成水了。'; return; }
+    taps--;
+    ice[i]--;
+    var r=Math.floor(i/N), c=i%N;
+    var nb=[];
+    if(r>0) nb.push(i-N);
+    if(r<N-1) nb.push(i+N);
+    if(c>0) nb.push(i-1);
+    if(c<N-1) nb.push(i+1);
+    nb.forEach(function(j){ if(ice[j]>0) ice[j]++; });
+    if(ice[i]<=0){ broken++; msg.textContent='碎了一块，旁边完好的冰被冻厚了。'; }
+    else msg.textContent='它又厚了一点，还得再敲。';
+    draw();
+    if(broken>=GOAL){ finish(); return; }
+    if(taps<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='手敲酸了，冰面还是厚厚一层';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', got=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-723')<0){ got.push('FRAG-723'); localStorage.setItem(k,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var c=ev.target.closest('.ice[data-i]');
+    if(c) knock(Number(c.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='碎掉的冰比原来的整块还多一层';
+    reset();
+  });
+  reset();
+})();
+</script>
+</body>
+</html>

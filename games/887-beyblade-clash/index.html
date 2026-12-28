@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="陀螺对战：课桌斗技场">
+<meta name="ga:tagline" content="对手的陀螺每次被打停，都会自己换个方向重新转起来。">
+<meta name="ga:category" content="classic">
+<title>陀螺对战：课桌斗技场 · 档案 887</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#ffcf3f;background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 14px,transparent 14px 28px);font-family:"Arial Black","PingFang SC",sans-serif;color:#14213d;padding:12px 10px 28px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;font-weight:bold;color:#fff;text-decoration:none;background:#e63946;border:2px solid #14213d;border-radius:6px;padding:4px 8px;box-shadow:2px 2px 0 #14213d}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;font-weight:bold;color:#ffcf3f;font-family:ui-monospace,monospace;background:#14213d;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:21px;margin:0 0 4px;text-align:center;letter-spacing:.02em;text-shadow:2px 2px 0 #fff}
+.desc{font-size:12.5px;line-height:1.6;text-align:center;margin:0 0 8px;font-weight:normal}
+.score{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.score span{background:#fff;border:2px solid #14213d;border-radius:8px;padding:3px 10px}
+.arena{border:3px solid #14213d;border-radius:12px;overflow:hidden;box-shadow:0 6px 0 #14213d;background:#1d2b4f}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto}
+.acts2{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;font-weight:bold;padding:8px 18px;border-radius:8px;border:2px solid #14213d;background:#fff;color:#14213d;cursor:pointer;box-shadow:2px 2px 0 #14213d}
+#re{background:#ffcf3f}
+.tip{font-size:12.5px;text-align:center;margin-top:9px;font-weight:bold;min-height:18px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;color:#14213d;border:3px solid #14213d;border-radius:12px;box-shadow:6px 6px 0 #e63946;padding:20px 18px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.1em;color:#e63946;font-family:ui-monospace,monospace;font-weight:bold}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#3b4866;margin:0 0 12px;font-weight:normal;font-family:"PingFang SC",sans-serif}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#14213d;color:#ffcf3f;padding:4px 9px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{font-size:13px;text-decoration:none;font-weight:bold;color:#14213d;border:2px solid #14213d;border-radius:8px;padding:7px 12px;background:#fff;box-shadow:2px 2px 0 #14213d}
+.acts button{background:#e63946;color:#fff}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.887 / beyblade-clash</span>
+<main>
+<h1>陀螺对战：课桌斗技场</h1>
+<p class="desc">在圈内按住向后拉，松手把陀螺射出去撞击对手。每次碰撞都会削掉对方的转速，转速先归零的一方输。三局两胜。</p>
+<div class="score"><span id="rd">第 1 局</span><span id="sc">你 0 : 0 对手</span></div>
+<div class="arena"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="acts2"><button id="re">重新开局</button></div>
+<div class="tip" id="tip">按住并向后拉，松手发射。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 887 · 异常已确认</div>
+<h2>赢了，可场地中央多了一圈新划痕</h2>
+<p>你的陀螺停了。它的对手也停了。但划痕还在缓缓转，像有什么东西仍贴着桌面，不肯认输。</p>
+<span class="frag">FRAG-887 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=340,CX=170,CY=170,RAD=152,TR=19;
+var tip=document.getElementById('tip'),rdEl=document.getElementById('rd'),scEl=document.getElementById('sc');
+var me,foe,state,round,myWins,foeWins,drag,overAt,winner,last=0,flash=0;
+function mkTops(){
+  me={x:CX,y:278,vx:0,vy:0,spin:100,rot:0,max:100};
+  foe={x:CX,y:76,vx:0,vy:0,spin:72,rot:0,max:72};
+  drag=null;flash=0;
+}
+function startAll(){round=1;myWins=0;foeWins=0;state='aim';mkTops();tip.textContent='按住并向后拉，松手发射。';upd();}
+function upd(){rdEl.textContent='第 '+round+' 局';scEl.textContent='你 '+myWins+' : '+foeWins+' 对手';}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='aim')return;
+  var p=ptr(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function release(){
+  if(!drag||state!=='aim')return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+  drag=null;
+  if(len<14){tip.textContent='拉得再远一点。';return;}
+  var pw=Math.min(len,135)/135;
+  me.vx=dx/len*10.2*pw;me.vy=dy/len*10.2*pw;
+  state='battle';tip.textContent='撞它！';
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sawtooth';o.frequency.value=420;gn.gain.value=.05;o.connect(gn);gn.connect(window._ac.destination);o.start();o.frequency.exponentialRampToValueAtTime(120,window._ac.currentTime+.25);gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.3);o.stop(window._ac.currentTime+.32);}catch(e){}
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',startAll);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');startAll();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-887')<0)a.push('FRAG-887');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function edge(o){
+  var dx=o.x-CX,dy=o.y-CY,d=Math.hypot(dx,dy);
+  if(d>RAD-TR){
+    var nx=dx/d,ny=dy/d;
+    o.x=CX+nx*(RAD-TR);o.y=CY+ny*(RAD-TR);
+    var vn=o.vx*nx+o.vy*ny;
+    if(vn>0){o.vx-=1.7*vn*nx;o.vy-=1.7*vn*ny;}
+  }
+}
+function step(dt){
+  var k=Math.min(2.2,dt*60);
+  me.rot+=(0.25+me.spin/100*0.75)*0.42*k;
+  foe.rot-=(0.25+foe.spin/72*0.75)*0.42*k;
+  me.vx*=Math.pow(.991,k);me.vy*=Math.pow(.991,k);
+  // rival AI: home in, with a slight orbit
+  var dx=me.x-foe.x,dy=me.y-foe.y,d=Math.hypot(dx,dy)||1;
+  var ax=dx/d,ay=dy/d,ox=-ay,oy=ax;
+  var sp=Math.hypot(foe.vx,foe.vy);
+  foe.vx+=(ax*0.085+ox*0.035)*k;foe.vy+=(ay*0.085+oy*0.035)*k;
+  var fs=Math.hypot(foe.vx,foe.vy),maxS=2.5*(0.55+foe.spin/72*0.45);
+  if(fs>maxS){foe.vx*=maxS/fs;foe.vy*=maxS/fs;}
+  me.x+=me.vx*k;me.y+=me.vy*k;
+  foe.x+=foe.vx*k;foe.y+=foe.vy*k;
+  edge(me);edge(foe);
+  // collision
+  var cdx=me.x-foe.x,cdy=me.y-foe.y,cd=Math.hypot(cdx,cdy);
+  if(cd<TR*2&&cd>0.01){
+    var nx=cdx/cd,ny=cdy/cd,ov=TR*2-cd;
+    me.x+=nx*ov/2;me.y+=ny*ov/2;foe.x-=nx*ov/2;foe.y-=ny*ov/2;
+    var rel=(me.vx-foe.vx)*nx+(me.vy-foe.vy)*ny;
+    if(rel<0){
+      var j=-(1+0.95)*rel/2;
+      me.vx+=j*nx;me.vy+=j*ny;foe.vx-=j*nx;foe.vy-=j*ny;
+      var dmg=4.5+(-rel)*1.35;
+      foe.spin-=dmg;me.spin-=dmg*0.38;
+      flash=1;
+      try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='square';o.frequency.value=90+Math.random()*60;gn.gain.value=.08;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.12);o.stop(window._ac.currentTime+.14);}catch(e){}
+    }
+  }
+  me.spin=Math.max(0,me.spin);foe.spin=Math.max(0,foe.spin);
+  if(state==='battle'&&(me.spin<=0||foe.spin<=0)){
+    if(foe.spin<=0&&me.spin>0){myWins++;tip.textContent='你把对手撞停了！';}
+    else if(me.spin<=0&&foe.spin>0){foeWins++;tip.textContent='你的陀螺被撞停了。';}
+    else{myWins++;tip.textContent='同时停转，算你赢这一局。';}
+    state='over';overAt=performance.now();upd();
+  }
+}
+function drawTop(o,col,ex){
+  g.save();g.translate(o.x,o.y);g.rotate(o.rot);
+  g.beginPath();g.arc(0,0,TR,0,6.3);g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  for(var b=0;b<3;b++){
+    g.rotate(Math.PI*2/3);
+    g.beginPath();g.moveTo(0,-4);g.quadraticCurveTo(TR*0.9,-TR*0.75,TR*0.35,-TR*0.15);g.closePath();
+    g.fillStyle=col;g.fill();g.strokeStyle='#0b1428';g.lineWidth=1.5;g.stroke();
+  }
+  g.beginPath();g.arc(0,0,TR*0.42,0,6.3);g.fillStyle='#fff';g.fill();g.strokeStyle='#0b1428';g.lineWidth=2;g.stroke();
+  g.beginPath();g.arc(0,0,TR*0.16,0,6.3);g.fillStyle=ex;g.fill();
+  g.restore();
+}
+function bar(x,y,w,h,v,col){
+  g.fillStyle='rgba(255,255,255,.15)';g.fillRect(x,y,w,h);
+  g.fillStyle=col;g.fillRect(x,y,w*Math.max(0,Math.min(1,v)),h);
+  g.strokeStyle='#0b1428';g.lineWidth=1.5;g.strokeRect(x,y,w,h);
+}
+function loop(now){
+  var dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(state==='battle')step(dt);
+  if(state==='over'&&now-overAt>1300){
+    if(myWins>=2){state='done';finish();}
+    else if(foeWins>=2){state='lose';tip.textContent='0 比 2 输了。点「重新开局」再来。';}
+    else{round++;mkTops();state='aim';tip.textContent='第 '+round+' 局：按住向后拉，松手发射。';upd();}
+  }
+  if(flash>0)flash=Math.max(0,flash-dt*5);
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#1d2b4f';g.fillRect(0,0,W,H);
+  // arena
+  g.beginPath();g.arc(CX,CY,RAD,0,6.3);
+  g.fillStyle=flash>0?'#f3e7c9':'#e9dfc4';g.fill();
+  g.strokeStyle='#e63946';g.lineWidth=6;g.stroke();
+  g.beginPath();g.arc(CX,CY,RAD*0.62,0,6.3);g.strokeStyle='rgba(20,33,61,.25)';g.lineWidth=2;g.setLineDash([6,8]);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(CX,CY,10,0,6.3);g.fillStyle='#14213d';g.fill();
+  g.fillStyle='#14213d';g.beginPath();g.moveTo(CX,CY-10);g.lineTo(CX-8,CY+6);g.lineTo(CX+8,CY+6);g.closePath();g.fill();
+  // aim
+  if(state==='aim'&&drag){
+    var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy)||1,pw=Math.min(len,135)/135;
+    g.strokeStyle='#e63946';g.lineWidth=3;g.setLineDash([7,5]);
+    g.beginPath();g.moveTo(me.x,me.y);g.lineTo(me.x+dx/len*110*pw,me.y+dy/len*110*pw);g.stroke();g.setLineDash([]);
+    g.fillStyle='#14213d';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';
+    g.fillText('力度 '+Math.round(pw*100)+'%',CX,322);
+  }
+  if(state!=='over'||true){
+    if(foe.spin>0)drawTop(foe,'#e63946','#ffcf3f');
+    if(me.spin>0)drawTop(me,'#2ec4b6','#ffcf3f');
+  }
+  // spins
+  g.fillStyle='#fff';g.font='bold 11px ui-monospace,monospace';
+  g.textAlign='left';g.fillText('你',12,18);bar(28,10,130,8,me.spin/100,'#2ec4b6');
+  g.textAlign='right';g.fillText('对手',328,18);bar(182,10,120,8,foe.spin/72,'#e63946');
+  requestAnimationFrame(loop);
+}
+startAll();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>走调急救 · 档案 959</title>
+<meta name="ga:title" content="走调急救">
+<meta name="ga:tagline" content="六个音里有一个偷偷跑偏了，你的耳朵和旋钮只有十秒钟把它拽回来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:linear-gradient(180deg,#2a1014,#140709 72%);color:#ffe3d6;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#a86a66;text-decoration:none;z-index:30}
+.back:hover{color:#ffb199}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6e403f;z-index:30}
+.wrap{width:100%;max-width:460px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.18em;font-weight:800;color:#fff0e8}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#c99b94}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #4a2428;border-radius:6px;background:#1d0c0f;font:10px/1.4 ui-monospace,Menlo,monospace;color:#b07e79}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#ffb199}
+.board{position:relative;border:1px solid #4a2428;border-radius:10px;background:#120709;padding:10px 8px 6px;margin-bottom:10px}
+.board .cap{font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#a86a66;margin-bottom:4px;text-align:left}
+canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;cursor:pointer}
+.tune{border:1px solid #4a2428;border-radius:10px;background:#1d0c0f;padding:10px 12px 6px;margin-bottom:10px;text-align:left}
+.tune .top{display:flex;justify-content:space-between;font:10px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#b07e79}
+.tune .top b{color:#ffb199;font-size:12px}
+input[type=range]{width:100%;accent-color:#ff8f6b;height:28px;margin:2px 0 0}
+.msg{min-height:20px;font-size:12.5px;color:#c99b94;margin:0 0 10px}
+.msg.ok{color:#9fe0a4}.msg.bad{color:#ff8f7a}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #5a2c30;background:#2a1114;color:#ffe3d6;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer;padding:8px 4px}
+.row button.primary{background:#ff8f6b;border-color:#b85a3e;color:#2a0c05}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#1d0c0f;border:1px solid #5a2c30;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a86a66}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#fff0e8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#c99b94}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #9a4a3a;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffb199;background:#2a1410}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#ffe3d6;background:#2a1114;border:1px solid #5a2c30;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.959 / detune-rescue</div>
+<main class="wrap">
+  <h1>走调急救</h1>
+  <p class="rule">一段六音小旋律，其中恰有一个音偏了 35–55 音分。先把走调的音拽回正中线：点选那个歪掉的小点，再拖「微调」滑杆把它对回红线，按「校准」。三关，校准失败两次，录音带报废。</p>
+  <div class="hud"><span>第几关<b id="hNo">1 / 3</b></span><span>校准成功<b id="hOk">0</b></span><span>失败<b id="hBad">0 / 2</b></span></div>
+  <div class="board">
+    <div class="cap">音准卷帘 · 中线是准的</div>
+    <canvas id="chart" width="420" height="200"></canvas>
+  </div>
+  <div class="tune">
+    <div class="top"><span>微调（音分）</span><b id="cent">0</b></div>
+    <input type="range" id="trim" min="-80" max="80" step="1" value="0" aria-label="微调音分">
+  </div>
+  <p class="msg" id="msg">先点「播放」听一遍，或者直接看哪一个点歪了。</p>
+  <div class="row">
+    <button id="play" type="button">▶ 播放旋律</button>
+    <button id="fix" class="primary" type="button">校准</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 959 · 异常已确认</div>
+    <h2 id="ctitle">三关，一个音都没跑掉</h2>
+    <p id="ctext">三个走调的音都被你拽回了中线。录音棚里的人说，修过的声音总是太准了——准得能听出原来的主人是谁。</p>
+    <span class="frag" id="cfrag">FRAG-959 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SCALE=[0,2,4,5,7,9], BASE=261.63, NOTES=6, TOTAL=3, MAXBAD=2, TOL=6;
+  var offs=[0,0,0,0,0,0], badIdx=0, sel=-1, trim=0, round=1, ok=0, bad=0, locked=false, dead=false, ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('chart'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function tone(f,at,len,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+    o.type='sawtooth'; o.frequency.value=f;
+    var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800;
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.02);
+    gn.gain.setValueAtTime(vol,t+len-0.05); gn.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(lp); lp.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+len+0.05);
+  }
+  function freq(i){
+    var cents=offs[i]+(i===badIdx?trim:0);
+    return BASE*Math.pow(2,SCALE[i]/12)*Math.pow(2,cents/1200);
+  }
+  function paint(){
+    g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle='#120709'; g.fillRect(0,0,cv.width,cv.height);
+    var left=18, right=cv.width-10, top=14, bottom=cv.height-26, mid=(top+bottom)/2, half=(bottom-top)/2*0.82;
+    g.strokeStyle='#ff5a3c'; g.lineWidth=1.4; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(left,mid); g.lineTo(right,mid); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='#3a1c1f'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(left,mid-half); g.lineTo(right,mid-half); g.stroke();
+    g.beginPath(); g.moveTo(left,mid+half); g.lineTo(right,mid+half); g.stroke();
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#7a4a48';
+    g.fillText('+60',left,mid-half-4); g.fillText('-60',left,mid+half+10);
+    var step=(right-left)/NOTES;
+    for(var i=0;i<NOTES;i++){
+      var x=left+step*(i+0.5);
+      var dev=offs[i]+(i===badIdx?trim:0);
+      var y=mid-dev/60*half;
+      if(i===sel){
+        g.fillStyle='rgba(255,143,107,.1)'; g.fillRect(left+step*i+2,top-4,step-4,bottom-top+8);
+        g.strokeStyle='#ffb199'; g.lineWidth=1; g.strokeRect(left+step*i+2,top-4,step-4,bottom-top+8);
+      }
+      g.strokeStyle='#2e1518'; g.setLineDash([2,4]);
+      g.beginPath(); g.moveTo(x,mid-half); g.lineTo(x,mid+half); g.stroke(); g.setLineDash([]);
+      g.fillStyle= (Math.abs(dev)<=TOL && i===badIdx) ? '#7ee0a0' : (i===badIdx? '#ffd25c' : '#ff9c85');
+      g.beginPath(); g.arc(x,y,7,0,Math.PI*2); g.fill();
+      g.fillStyle='#7a4a48'; g.font='9px ui-monospace,Menlo,monospace'; g.textAlign='center';
+      g.fillText('音'+(i+1),x,bottom+16);
+      if(i===badIdx && sel===badIdx) g.fillText((dev>0?'+':'')+Math.round(dev)+'¢',x,y-12);
+    }
+    g.textAlign='left';
+  }
+  function newRound(){
+    badIdx=Math.floor(Math.random()*NOTES);
+    var mag=35+Math.floor(Math.random()*21);
+    offs=[0,0,0,0,0,0];
+    offs[badIdx]=Math.random()<0.5?-mag:mag;
+    sel=-1; trim=0; locked=false;
+    $('trim').value=0; $('cent').textContent='0';
+    $('hNo').textContent=round+' / '+TOTAL;
+    paint();
+    $('msg').textContent='第 '+round+' 关：哪个音歪了？点它，再把它拧回红线。'; $('msg').className='msg';
+  }
+  function play(){
+    if(dead) return;
+    for(var i=0;i<NOTES;i++) tone(freq(i), i*0.24, 0.2, 0.11);
+    $('msg').textContent='六音连奏。歪掉的那个听起来会「发酸」。'; $('msg').className='msg';
+  }
+  function fix(){
+    if(dead||locked) return;
+    if(sel<0){ $('msg').textContent='先点一下你要救的那个音。'; $('msg').className='msg bad'; return; }
+    locked=true;
+    var dev=offs[badIdx]+trim;
+    if(sel===badIdx && Math.abs(dev)<=TOL){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='救回来了，误差 '+Math.abs(Math.round(dev))+' 音分。'; $('msg').className='msg ok';
+      tone(freq(badIdx),0,0.24,0.13);
+      paint();
+      if(ok>=TOTAL){ dead=true; setTimeout(finish,700); return; }
+      round++;
+      setTimeout(function(){ if(!dead) newRound(); },1100);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent = sel!==badIdx ? '选错了：歪的不是它。' : ('没调准，还差 '+Math.round(Math.abs(dev))+' 音分。');
+      $('msg').className='msg bad';
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,700); }
+      else{ locked=false; }
+    }
+  }
+  function resetAll(){
+    round=1; ok=0; bad=0; dead=false; locked=false;
+    $('hOk').textContent='0'; $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 959 · 异常已确认','三关，一个音都没跑掉','三个走调的音都被你拽回了中线。录音棚里的人说，修过的声音总是太准了——准得能听出原来的主人是谁。','FRAG-959 · 已收入');
+    newRound();
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 959 · 校准失败','录音带报废','两次没校准。带子被剪下来贴在墙上，旁边写着：差 6 音分，就是差一个世界。','FRAG-959 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-959')<0){ arr.push('FRAG-959'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 959 · 异常已确认','三关，一个音都没跑掉','三个走调的音都被你拽回了中线。录音棚里的人说，修过的声音总是太准了——准得能听出原来的主人是谁。','FRAG-959 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  cv.addEventListener('click',function(e){
+    if(dead||locked) return;
+    var r=cv.getBoundingClientRect();
+    var px=(e.clientX-r.left)*(cv.width/r.width);
+    var left=18, right=cv.width-10, step=(right-left)/NOTES;
+    var idx=Math.floor((px-left)/step);
+    if(idx<0||idx>=NOTES) return;
+    sel=idx; paint();
+    tone(freq(idx),0,0.3,0.11);
+    $('msg').textContent='已选中 音'+(idx+1)+'。拖「微调」把它对回红线，再按校准。'; $('msg').className='msg';
+  });
+  $('trim').addEventListener('input',function(){
+    if(locked||dead) return;
+    trim=+this.value; $('cent').textContent=(trim>0?'+':'')+trim;
+    paint();
+  });
+  $('play').addEventListener('click',play);
+  $('fix').addEventListener('click',fix);
+  $('again').addEventListener('click',resetAll);
+
+  newRound();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="不倒翁：在最高点推它">
+<meta name="ga:tagline" content="它摇了一辈子都没倒，直到有人学会在它荡到最高点时轻轻补一下。">
+<meta name="ga:category" content="classic">
+<title>不倒翁：在最高点推它 · 档案 897</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f7e3d3;background-image:radial-gradient(#f0c8ae 2px,transparent 2px);background-size:26px 26px;color:#4a2a1e;font-family:"Kaiti SC","STKaiti","PingFang SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8a3d24;text-decoration:none;background:#fff6ee;border:1px solid #e2b69c;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#a86a50;font-family:ui-monospace,monospace;background:#fff6ee;border:1px solid #e2b69c;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:.06em;color:#8a3d24}
+.desc{font-size:13px;line-height:1.75;color:#7a4a36;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;color:#7a4a36}
+.hud b{color:#c2411f}
+.stage{background:#fff6ee;border:1px solid #e2b69c;border-radius:20px;padding:6px;box-shadow:0 8px 0 #e8c3ab}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;cursor:pointer;border-radius:14px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:14px;padding:8px 20px;border-radius:18px;border:1px solid #c2411f;background:#fff6ee;color:#c2411f;cursor:pointer}
+.msg{min-height:22px;font-size:13px;color:#c2411f;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff6ee;color:#4a2a1e;border:1px solid #e2b69c;border-radius:18px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#c2411f;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#7a4a36;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#c2411f;color:#fff6ee;padding:4px 10px;border-radius:14px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#8a3d24;border:1px solid #e2b69c;border-radius:16px;padding:8px 14px}
+.acts button{background:#c2411f;color:#fff6ee;border-color:#c2411f}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.897 / roly-poly</span>
+<main>
+<h1>不倒翁：在最高点推它</h1>
+<p class="desc">不倒翁自己来回摇。只有在它荡到某一侧最高点、将停未停的那一下，朝同一边点一下，才能把幅度推大；点早了或点反了，它会泄劲。30 秒内把它推过红线（歪倒）就过关。</p>
+<div class="hud"><span>摆幅 <b id="am">0°</b></span><span>成功推动 <b id="gd">0</b></span><span>余时 <b id="tm">30</b>s</span></div>
+<div class="stage"><canvas id="cv" width="320" height="340"></canvas></div>
+<div class="row"><button id="re">重来</button></div>
+<div class="msg" id="msg">盯住它荡到最高、快要停住的那一下。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 897 · 异常已确认</div>
+<h2>它终于倒了，可倒的方向不是你推的那边</h2>
+<p>你清楚地记得最后一次是往右补的劲。它现在脸朝左躺着，肚皮上的笑脸却慢慢转向你，嘴越咧越开。</p>
+<span class="frag">FRAG-897 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=340;
+var amEl=document.getElementById('am'),gdEl=document.getElementById('gd'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var G=7.2,DAMP=0.45,TIP=1.22,GOAL=30,KICK=0.66,PIVX=160,PIVY=286;
+var th,thv,good,left,state,started,last,flash,flashCol,overT,cooldown;
+function reset(){
+  th=0.2;thv=0.0;good=0;left=GOAL;state='play';started=false;flash=0;cooldown=0;overT=0;
+  msgEl.textContent='盯住它荡到最高、快要停住的那一下。';upd();
+}
+function upd(){amEl.textContent=Math.round(Math.abs(th)*180/Math.PI)+'°';gdEl.textContent=good;tmEl.textContent=Math.ceil(left);}
+function tap(){
+  if(state!=='play')return;
+  if(cooldown>0){msgEl.textContent='太急了，让它先荡起来。';flash=1;flashCol='#c2411f';return;}
+  if(!started)started=true;
+  var nearApex=Math.abs(th)>0.34&&Math.abs(thv)<0.95;
+  if(nearApex){
+    thv+=Math.sign(th)*KICK;good++;cooldown=0.22;flash=1;flashCol='#3f8f5a';
+    msgEl.textContent='推上了！幅度变大。';upd();
+    try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=300+good*40;gn.gain.value=.07;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.14);o.stop(window._ac.currentTime+.16);}catch(e){}
+  }else{
+    thv*=0.35;flash=1;flashCol='#c2411f';
+    msgEl.textContent=Math.abs(th)<=0.34?'它还没荡到高处，白点了。':'点早了，它正往回走，劲泄掉了。';
+  }
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();tap();});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-897')<0)a.push('FRAG-897');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(cooldown>0)cooldown-=dt;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(state==='play'){
+    var acc=-G*Math.sin(th)-DAMP*thv;
+    thv+=acc*dt;th+=thv*dt;
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，它还在晃。摆幅只有 '+Math.round(Math.abs(th)*57)+'°。点「重来」再试。';}}
+    if(Math.abs(th)>=TIP){state='tip';overT=now;th=TIP*Math.sign(th);msgEl.textContent='倒了！';finish();}
+    upd();
+  }
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fff6ee');bg.addColorStop(1,'#f3d7c4');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // tilt gauge
+  g.save();g.translate(PIVX,40);
+  g.strokeStyle='rgba(140,80,50,.2)';g.lineWidth=8;g.lineCap='round';
+  g.beginPath();g.arc(0,0,112,-Math.PI/2-1.22,-Math.PI/2-0.02);g.stroke();
+  g.beginPath();g.arc(0,0,112,-Math.PI/2+0.02,-Math.PI/2+1.22);g.stroke();
+  g.strokeStyle='rgba(194,65,31,.35)';g.lineWidth=2;g.setLineDash([4,5]);
+  for(var s=-1;s<=1;s+=2){g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(s*TIP)*112,Math.cos(s*TIP)*112);g.stroke();}
+  g.setLineDash([]);
+  var na=-Math.PI/2+Math.max(-1.45,Math.min(1.45,th));
+  g.strokeStyle='#c2411f';g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(na)*104,Math.sin(na)*104);g.stroke();
+  g.beginPath();g.arc(Math.cos(na)*104,Math.sin(na)*104,5,0,6.3);g.fillStyle='#c2411f';g.fill();
+  g.restore();
+  // ground
+  g.fillStyle='#e2b69c';g.fillRect(30,PIVY+2,W-60,8);
+  g.beginPath();g.ellipse(PIVX,PIVY+2,74,9,0,0,6.3);g.fillStyle='#d9a88a';g.fill();
+  // body
+  var wob=state==='tip'?Math.sin((now-overT)/60)*0.06*Math.max(0,1-(now-overT)/700):0;
+  var A2=th+wob;
+  g.save();g.translate(PIVX,PIVY);g.rotate(A2);
+  // shadow blob
+  g.beginPath();g.ellipse(0,0,54,10,0,0,6.3);g.fillStyle='rgba(120,60,30,.18)';g.fill();
+  // weighted bottom
+  g.beginPath();g.arc(0,-38,46,0,6.3);g.fillStyle='#c2411f';g.fill();
+  // body
+  g.beginPath();g.ellipse(0,-74,48,58,0,0,6.3);
+  var bgr=g.createRadialGradient(-16,-96,6,0,-74,70);bgr.addColorStop(0,'#ffd9b8');bgr.addColorStop(.55,'#f08b4b');bgr.addColorStop(1,'#c2411f');
+  g.fillStyle=bgr;g.fill();g.strokeStyle='#7c2c14';g.lineWidth=2.5;g.stroke();
+  // face
+  g.fillStyle='#4a1f10';
+  g.beginPath();g.arc(-15,-82,4.5,0,6.3);g.fill();g.beginPath();g.arc(15,-82,4.5,0,6.3);g.fill();
+  g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(-13,-84,1.5,0,6.3);g.fill();g.beginPath();g.arc(17,-84,1.5,0,6.3);g.fill();
+  g.strokeStyle='#4a1f10';g.lineWidth=2.5;g.lineCap='round';
+  g.beginPath();g.arc(0,-70,14,0.2,Math.PI-0.2);g.stroke();
+  g.fillStyle='rgba(255,120,100,.45)';g.beginPath();g.arc(-27,-70,7,0,6.3);g.fill();g.beginPath();g.arc(27,-70,7,0,6.3);g.fill();
+  // top knob
+  g.beginPath();g.arc(0,-132,6,0,6.3);g.fillStyle='#7c2c14';g.fill();
+  g.restore();
+  // apex hint marker
+  if(state==='play'&&Math.abs(th)>0.34&&Math.abs(thv)<0.95){
+    g.strokeStyle='rgba(63,143,90,'+(0.5+0.4*Math.sin(now/90))+')';g.lineWidth=4;
+    g.beginPath();g.arc(PIVX+Math.sin(th)*150,PIVY-Math.cos(th)*150,14,0,6.3);g.stroke();
+    g.fillStyle='#3f8f5a';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('点！',PIVX+Math.sin(th)*150+ (th>0?26:-26),PIVY-Math.cos(th)*150+4);
+  }
+  if(flash>0){g.fillStyle=flashCol==='#3f8f5a'?'rgba(63,143,90,'+(flash*.12)+')':'rgba(194,65,31,'+(flash*.12)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

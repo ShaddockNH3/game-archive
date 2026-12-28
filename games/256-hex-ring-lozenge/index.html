@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六边形拼块 · 档案 256</title>
+<meta name="ga:title" content="六边形拼块">
+<meta name="ga:tagline" content="蜂巢缺了两格，剩下的四格要拼成两块，可它们排着一圈等你数。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#1a130a;color:#f6ead0;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 22%,#3a2a12 0,transparent 58%),repeating-linear-gradient(60deg,rgba(255,200,90,.03) 0 2px,transparent 2px 26px);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#f6ead0;text-decoration:none;font-size:12px;
+  background:#2e2212;border:1px solid #5b4420;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#b3935d;
+  border:1px solid #4a381b;border-radius:4px;padding:5px 7px;background:#231a0d;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.1em;color:#fbf0d8}
+h1 em{font-style:normal;color:#f0b23c}
+.rule{font-size:13px;line-height:1.85;color:#c9b48c;margin:0 0 12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#2a1f10;border:1px solid #4a381b;color:#c9b48c;font-variant-numeric:tabular-nums}
+.hud b{color:#f0b23c}
+.stage{background:#231a0d;border:1px solid #4a381b;border-radius:14px;padding:10px;display:flex;justify-content:center;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+#hive{position:relative;width:176px;height:170px;touch-action:manipulation;user-select:none}
+.hex{position:absolute;width:48px;height:56px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:#3a2c16;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s,transform .1s}
+.hex span{font-size:11px;color:#a58a5b;pointer-events:none}
+.hex:hover{background:#54401f}
+.hex.center{background:#120c05;cursor:default;pointer-events:none}
+.hex.center::after{content:"";width:14px;height:14px;border-radius:50%;background:#f0b23c;box-shadow:0 0 12px rgba(240,178,60,.8)}
+.hex.blocked{background:#0f0a04;cursor:default;pointer-events:none}
+.hex.blocked::after{content:"蜡";font-size:11px;color:#5f4a26}
+.hex.pick{background:#8a6420;transform:scale(.9)}
+.hex.on{background:#f0b23c;transform:scale(.92)}
+.hex.on.a{background:#f0b23c}
+.hex.on.b{background:#7ad0a6}
+.hex.on.c{background:#d98bb8}
+.hex.bad{background:#b2452f}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;text-align:center;color:#f0b23c}
+.msg.ok{color:#8ee0b4}
+.msg.err{color:#ff9884}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:8px 16px;border-radius:16px;border:1px solid #5b4420;background:#2a1f10;color:#e8d5ac;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f8eed8;color:#2a1a08;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #f0b23c;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-size:10px;letter-spacing:.18em;color:#9a7c4a;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5c4526}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2a1a08;color:#f8eed8;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:16px;text-decoration:none;cursor:pointer}
+.acts a{background:#2a1a08;color:#f8eed8;border:1px solid #2a1a08}
+.acts button{background:transparent;color:#2a1a08;border:1px solid #cbb489}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.256 / HEX-RING-LOZENGE</div>
+<main>
+  <h1>六边形<em>拼块</em></h1>
+  <p class="rule">蜂巢中心不能用，外圈六个格子里有两格封了蜡，只剩四格。用两块「菱形拼块」把剩下四格盖满：点一格，再点它相邻的一格，两块就扣上了。两块不挨着就扣不上，扣歪三次，蜂巢就封了。一共三窝。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 3 窝</span>
+    <span>已封 <b id="hSeal">0</b> / 4 格</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="stage"><div id="hive"></div></div>
+  <div class="msg" id="msg">点一格，再点紧挨着它的那一格。</div>
+  <div class="row"><button id="reset" type="button">换一窝</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 256 · 异常已确认</div>
+    <h2>四格都盖上了，蜂巢里多出一格朝里的六边形</h2>
+    <p>你数过：中心不可用，外面六格封了两格，剩下四格刚好两块。可盖子合上的一瞬间，中心那个洞不是空的——里面还嵌着一小格，六条边整整齐齐，正贴着你的拼块往里长。</p>
+    <span class="frag">FRAG-256 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ID = 'FRAG-256';
+  var ROUNDS = 3, MAXLIFE = 3;
+  var hiveEl = document.getElementById('hive'), msgEl = document.getElementById('msg');
+  var W = 48, HH = 41.5;
+  var OFFS = [[W, 0], [W / 2, 0.75 * 56], [-W / 2, 0.75 * 56], [-W, 0], [-W / 2, -0.75 * 56], [W / 2, -0.75 * 56]];
+  var state = [], pick = -1, blocked = [], round = 0, lives = 3, ended = false, locked = false, placed = 0;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function start() {
+    round = 0; lives = MAXLIFE; ended = false;
+    newHive();
+  }
+
+  function newHive() {
+    pick = -1; locked = false; placed = 0;
+    var b = ri(6);
+    blocked = [b, (b + 1) % 6];
+    state = [];
+    for (var i = 0; i < 6; i++) state.push(blocked.indexOf(i) >= 0 ? 'blocked' : 'free');
+    say('点一格，再点紧挨着它的那一格。', '');
+    paint();
+  }
+
+  function paint() {
+    var cx = 88, cy = 85, html = '';
+    html += '<div class="hex center" style="left:' + (cx - 24) + 'px;top:' + (cy - 28) + 'px"></div>';
+    for (var i = 0; i < 6; i++) {
+      var x = cx + OFFS[i][0] - 24, y = cy + OFFS[i][1] - 28;
+      var cls = 'hex ' + state[i];
+      if (i === pick) cls += ' pick';
+      if (state[i] === 'placed') cls += (i < 3 ? ' a' : ' b');
+      html += '<div class="' + cls + '" data-i="' + i + '" style="left:' + x + 'px;top:' + y + 'px"><span>' + (state[i] === 'free' ? '' : '') + '</span></div>';
+    }
+    hiveEl.innerHTML = html;
+    var n = 0;
+    state.forEach(function (s) { if (s === 'placed') n++; });
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hSeal').textContent = n;
+    document.getElementById('hLife').textContent = lives;
+  }
+
+  function adjacent(a, b) {
+    var d = Math.abs(a - b);
+    return d === 1 || d === 5;
+  }
+
+  hiveEl.addEventListener('click', function (ev) {
+    var el = ev.target.closest('.hex');
+    if (!el || ended || locked) return;
+    var i = Number(el.getAttribute('data-i'));
+    if (isNaN(i) || state[i] !== 'free') return;
+    if (pick < 0) { pick = i; paint(); say('再点它旁边的一格。', ''); return; }
+    if (pick === i) { pick = -1; paint(); return; }
+    if (!adjacent(pick, i)) {
+      var a = pick;
+      pick = -1;
+      lives--;
+      paint();
+      if (lives <= 0) {
+        ended = true;
+        say('三次都拿不挨着的两格硬扣，榫头断了，蜂巢封死。点「换一窝」。', 'err');
+      } else {
+        say('第 ' + (a + 1) + ' 格和第 ' + (i + 1) + ' 格不挨着，扣不上。还剩 ' + lives + ' 次机会。', 'err');
+      }
+      return;
+    }
+    state[pick] = 'placed'; state[i] = 'placed';
+    pick = -1;
+    paint();
+    var left = 0;
+    state.forEach(function (s) { if (s === 'free') left++; });
+    if (left === 0) {
+      locked = true;
+      say('两块正好扣满，严丝合缝。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('三窝都封好了，蜂蜜一滴没漏。', 'ok');
+          finish();
+        } else {
+          newHive();
+        }
+      }, 760);
+      return;
+    }
+    say('扣上一块，还剩 ' + left + ' 格。', 'ok');
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    round = 0; lives = MAXLIFE; ended = false;
+    newHive();
+  });
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(ID) < 0) { arr.push(ID); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

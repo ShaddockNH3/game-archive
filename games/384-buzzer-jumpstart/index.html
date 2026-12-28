@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抢答器 · 档案 384</title>
+<meta name="ga:title" content="抢答器">
+<meta name="ga:tagline" content="灯没亮之前，谁先按谁就算输。可灯亮了之后，你只有半秒。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0e1210;color:#eef7f0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#6dff9e;text-decoration:none;font-size:13px;background:rgba(14,18,16,.9);padding:6px 10px;border:1px solid #23332a;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#4d6a58;z-index:10}
+.wrap{width:min(100%,450px);margin:0 auto;padding:62px 14px 28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:5px}
+.sub{font-size:13px;color:#8fae9c;line-height:1.75;margin:0 0 12px}
+.box{background:#141d18;border:1px solid #23332a;border-radius:16px;padding:14px 13px 16px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#8fae9c;margin-bottom:10px}
+.hud b{color:#6dff9e}
+.lamps{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.lamps i{width:16px;height:16px;border-radius:50%;background:#1e2b24;border:1px solid #2c4034}
+.lamps i.win{background:#6dff9e;box-shadow:0 0 10px rgba(109,255,158,.5)}
+.lamps i.lose{background:#ff5d5d;box-shadow:0 0 10px rgba(255,93,93,.5)}
+.board{background:#0a0f0c;border:1px solid #1d2b23;border-radius:12px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:14px;transition:background .06s;text-align:center;padding:8px}
+.board.signal{background:#0f3a22;border-color:#6dff9e}
+.board.foul{background:#3a1010;border-color:#ff5d5d}
+.board .st{font-size:13px;letter-spacing:3px;color:#7f9c8b}
+.board .big{font-size:54px;font-weight:800;letter-spacing:8px;line-height:1.1;margin-top:6px;color:#cfe3d6}
+.board.signal .st{color:#9dffc0}
+.board.signal .big{color:#6dff9e;text-shadow:0 0 26px rgba(109,255,158,.6)}
+.board.foul .st{color:#ffb3b3}
+.board.foul .big{color:#ff5d5d}
+.buzz{display:block;width:100%;padding:26px;border-radius:50%;border:4px solid #2c4034;background:radial-gradient(circle at 50% 35%,#233a2d,#14241b);color:#cfe3d6;font-size:23px;font-weight:800;letter-spacing:8px;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.buzz:active{transform:scale(.97)}
+.buzz.hot{border-color:#6dff9e;color:#6dff9e;box-shadow:0 0 30px rgba(109,255,158,.28)}
+.msg{min-height:22px;text-align:center;font-size:13px;color:#8fae9c;margin-top:12px;line-height:1.5}
+.msg.ok{color:#6dff9e}
+.msg.no{color:#ff9a9a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#141d18;border:1px solid #23332a;border-radius:16px;padding:22px 20px}
+.cno{font:11px ui-monospace,monospace;color:#5c7d69;letter-spacing:1px}
+.card h2{margin:8px 0;font-size:21px;color:#f0faf3}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#9cb5a5}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#6dff9e;border:1px dashed #2c4034;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c2b23;color:#e0f2e7;border:1px solid #2c4034}
+.acts button{background:#6dff9e;color:#04230f;border:1px solid #6dff9e;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.384 / buzzer-jumpstart</div>
+<div class="wrap">
+<h1>抢答器</h1>
+<p class="sub">共 8 题。屏幕上先出现「准备…」，这时候按就算抢跑，直接记失误；等它变成绿色的「哔！」再按「抢答」（或空格），0.6 秒内按下算抢到。失误满 3 次结束，答完 8 题且没被罚下即通过。</p>
+<div class="box">
+<div class="hud"><span>第 <b id="rd">1 / 8</b> 题</span><span>抢到 <b id="ok">0</b></span><span>失误 <b id="miss">0 / 3</b></span></div>
+<div class="lamps" id="lamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="board" id="board">
+<div class="st" id="st">READY</div>
+<div class="big" id="big">准备…</div>
+</div>
+<button class="buzz" id="buzz" type="button">抢 答</button>
+<div class="msg" id="msg">等它变绿。别抢。</div>
+</div>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 384 · 异常已确认</div>
+<h2 id="oh">抢答结束</h2>
+<p id="op"></p>
+<span class="frag">FRAG-384 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-384';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var TOTAL=8, MAXMISS=3, WINDOW=0.62;
+var board=document.getElementById('board'), st=document.getElementById('st'), big=document.getElementById('big');
+var buzz=document.getElementById('buzz'), msg=document.getElementById('msg'), lamps=document.getElementById('lamps');
+var elRd=document.getElementById('rd'), elOk=document.getElementById('ok'), elMiss=document.getElementById('miss');
+var oh=document.getElementById('oh'), op=document.getElementById('op'), again=document.getElementById('again');
+var round=0, hits=0, misses=0, phase='ready', waitLeft=0, sigLeft=0, waitT=0, last=0, raf=0, results=[];
+var lampEls=lamps.querySelectorAll('i');
+function paintHud(){
+elRd.textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+elOk.textContent=hits;
+elMiss.textContent=misses+' / '+MAXMISS;
+}
+function setBoard(cls, small, label){
+board.className='board'+(cls?' '+cls:'');
+st.textContent=small;
+big.textContent=label;
+}
+function startRound(){
+if(round>=TOTAL){ end(true); return; }
+phase='ready';
+waitLeft=0.75+Math.random()*1.85;
+setBoard('','HOLD','准备…');
+buzz.classList.remove('hot');
+msg.className='msg';
+msg.textContent='等它变绿。别抢。';
+paintHud();
+last=0;
+}
+function signal(){
+phase='signal';
+sigLeft=WINDOW;
+setBoard('signal','哔！','按！');
+buzz.classList.add('hot');
+msg.className='msg';
+msg.textContent='就是现在，按！';
+last=0;
+}
+function judge(ok, text){
+phase='pause';
+buzz.classList.remove('hot');
+results.push(ok?1:0);
+if(ok){
+hits++;
+setBoard('signal','抢到！','✓');
+msg.className='msg ok';
+msg.textContent=text;
+}else{
+misses++;
+setBoard('foul','犯规','×');
+msg.className='msg no';
+msg.textContent=text;
+}
+paintHud();
+for(var i=0;i<lampEls.length;i++){
+lampEls[i].className=i>=results.length?'':(results[i]?'win':'lose');
+}
+round++;
+if(misses>=MAXMISS){ phase='end'; setTimeout(function(){ end(false); },700); return; }
+if(round>=TOTAL){ phase='end'; setTimeout(function(){ end(true); },700); return; }
+waitT=780;
+}
+function hit(){
+if(phase==='ready'){ judge(false,'抢跑了！灯还没亮呢。'); return; }
+if(phase==='signal'){
+var rt=(WINDOW-sigLeft)*1000;
+judge(true,'抢到！反应 '+Math.round(rt)+' 毫秒。');
+}
+}
+function tick(t){
+raf=requestAnimationFrame(tick);
+if(phase==='end') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+if(phase==='ready'){
+waitLeft-=dt;
+if(waitLeft<=0) signal();
+}else if(phase==='signal'){
+sigLeft-=dt;
+if(sigLeft<=0) judge(false,'慢了，灯亮过 0.6 秒你都没按。');
+}else if(phase==='pause' && waitT>0){
+waitT-=dt*1000;
+if(waitT<=0){ waitT=0; startRound(); }
+}
+buzz.classList.toggle('hot',phase==='signal');
+}
+function end(won){
+phase='end';
+cancelAnimationFrame(raf);
+oh.textContent=won?'答完八题':'被罚下场';
+op.textContent=won
+? '八题，抢跑一次都没有，绿灯一亮手就到了。裁判翻着记录说：你的反应时间平均 0.19 秒——「比灯还快一点，我们得重新校一下这个抢答器。」'
+: '又抢跑了。裁判把手往下一按，抢答器「嘀」了一声长音。灯光暗下去时，你看见屏幕上还留着下一题——只是那道题，永远不会亮了。';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+round=0; hits=0; misses=0; waitT=0; last=0; results=[];
+for(var i=0;i<lampEls.length;i++) lampEls[i].className='';
+startRound();
+cancelAnimationFrame(raf);
+raf=requestAnimationFrame(tick);
+}
+buzz.addEventListener('pointerdown', function(e){ e.preventDefault(); hit(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) hit(); }
+});
+again.addEventListener('click', reset);
+startRound();
+raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

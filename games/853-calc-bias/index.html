@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>它有它自己的算法 · 档案 853</title>
+<meta name="ga:title" content="它有它自己的算法">
+<meta name="ga:tagline" content="这台计算器不撒谎，它只是每个结果都偷偷偏了一点。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#1c1e26,#0e1015 70%);color:#eef0f6;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7f8698;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#596070;z-index:70}
+.wrap{width:min(100%,400px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:24px;letter-spacing:.03em}
+.sub{margin:0 0 12px;color:#8b91a3;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#181b24;border:1px solid #282c38;text-align:center;font-size:11px;color:#7f8698}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#eef0f6}
+.want{padding:10px 13px;border-radius:12px;background:#1f2a1a;border:1px solid #3f5c2e;color:#c8f09a;font-size:13px;line-height:1.7;margin-bottom:10px}
+.want b{font-size:16px;color:#e6ffc4}
+.calc{background:#171a22;border:1px solid #2a2f3c;border-radius:18px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.disp{background:#0c0e13;border-radius:12px;padding:12px 14px;text-align:right;border:1px solid #232833}
+.disp .hist{font:11px/1.4 ui-monospace,Menlo,monospace;color:#6d7486;min-height:16px;overflow:hidden;white-space:nowrap}
+.disp .val{font:800 40px/1.1 ui-monospace,Menlo,monospace;color:#fff;word-break:break-all}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pad button{padding:14px 0;border-radius:12px;border:1px solid #2d3341;background:#20242f;color:#eef0f6;font:700 18px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.pad button:active{background:#171a22}
+.pad button.op{background:#243046;border-color:#33455f;color:#9fc6ff}
+.pad button.eq{background:linear-gradient(180deg,#ffb74a,#e08e16);border-color:#e08e16;color:#241703}
+.pad button.cl{background:#3a2328;border-color:#5a3038;color:#ffb2b2}
+.log{margin-top:10px;font:11px/1.6 ui-monospace,Menlo,monospace;color:#6d7486;min-height:34px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#171a22;border:1px solid #2a2f3c;font-size:12.5px;line-height:1.7;color:#8b91a3;min-height:44px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#4b7bff;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#171a22;border:1px solid #2c3140;border-radius:16px;padding:24px 22px;color:#eef0f6;text-align:left}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#ffb74a}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.9;color:#98a0b4}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #6b5426;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#f0bd5a;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #333944;background:#242831;color:#eef0f6;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.853 / CALC-BIAS</span>
+
+<main class="wrap">
+  <h1>它有它自己的算法</h1>
+  <p class="sub">这台计算器按 = 时，结果总会偏那么一点点（每道题偏法固定，但不会告诉你）。用「数 运算符 数 =」试探两三次，摸清它的脾气，再凑出让屏幕显示目标数字的算式。3 题都命中通过；70 秒内没算完它会没电。</p>
+  <div class="hud">
+    <span>第几题<b id="rd">1 / 3</b></span>
+    <span>剩余时间<b id="time">70</b></span>
+    <span>已按 = 次数<b id="press">0</b></span>
+  </div>
+  <div class="want" id="want">让它显示：<b>42</b></div>
+  <div class="calc">
+    <div class="disp"><div class="hist" id="hist">输入算式，例如 12 + 5 =</div><div class="val" id="val">0</div></div>
+    <div class="pad" id="pad">
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="op" data-k="÷">÷</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="op" data-k="×">×</button>
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="op" data-k="−">−</button>
+      <button type="button" class="cl" data-k="C">C</button><button type="button" data-k="0">0</button><button type="button" class="eq" data-k="=">=</button><button type="button" class="op" data-k="+">+</button>
+    </div>
+    <div class="log" id="log">最近几次：</div>
+  </div>
+  <div class="msg" id="msg">先随便算一个，看看它偏多少、往哪偏。</div>
+  <button class="retry" id="retry" type="button">换块电池，再来一次</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 853 · 异常已确认</div>
+    <h2>42、100、7。它一个不差地给了你。</h2>
+    <p>你摸清了它的脾气：每道题它只偏那么一点点，稳定、诚实、可预测。你凑出了它愿意说出口的三个数。</p>
+    <p>然后你在屏幕角落看见一行小字：<em>「本机结果 = 标准结果 的 修正值。修正人：你。」</em></p>
+    <p>你试着按了一下 1 + 1。它显示：<em>「你想让它显示几？」</em></p>
+    <span class="frag">FRAG-853 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-853';
+  var GOALS = [
+    { target: 42, bias: function (r) { return r + 1; }, hint: '它比正确答案多 1' },
+    { target: 100, bias: function (r) { return r * 2; }, hint: '它的结果是正确答案的两倍' },
+    { target: 7, bias: function (r) { return r - 3; }, hint: '它比正确答案少 3' }
+  ];
+  var MAXT = 70;
+  var rd = 0, cur = '', a = null, op = null, presses = 0, left = MAXT, ended = false, dead = false, logs = [], timer = null, fresh = false;
+  function $(id) { return document.getElementById(id); }
+  function storeFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAG) < 0) { arr.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (timer) clearInterval(timer);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function fmt(n) {
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(Math.round(n * 100) / 100);
+  }
+  function paint() {
+    $('val').textContent = cur === '' ? '0' : cur;
+    if (a !== null && op) $('hist').textContent = fmt(a) + ' ' + op + ' ' + (cur === '' ? '…' : cur);
+    else if (cur !== '') $('hist').textContent = '输入中…';
+    else $('hist').textContent = '输入算式，例如 12 + 5 =';
+  }
+  function loadRound() {
+    cur = ''; a = null; op = null;
+    $('want').innerHTML = '让它显示：<b>' + GOALS[rd].target + '</b>　<span style="opacity:.7">（第 ' + (rd + 1) + ' 题）</span>';
+    $('rd').textContent = (rd + 1) + ' / 3';
+    paint();
+  }
+  function digit(d) {
+    if (fresh) { cur = ''; fresh = false; }
+    if (cur.length >= 6) return;
+    if (cur === '0') cur = d; else cur = cur + d;
+    paint();
+  }
+  function setOp(o) {
+    if (a !== null) { $('msg').textContent = '一次只能算一步：先按 = 出结果，再算下一步。'; return; }
+    if (cur === '') { $('msg').textContent = '先输一个数，再选运算符。'; return; }
+    a = parseFloat(cur); op = o; cur = ''; fresh = false;
+    paint();
+  }
+  function compute(x, o, y) {
+    if (o === '+') return x + y;
+    if (o === '−') return x - y;
+    if (o === '×') return x * y;
+    if (o === '÷') return y === 0 ? NaN : Math.round(x / y * 100) / 100;
+    return NaN;
+  }
+  function equals() {
+    if (ended || dead) return;
+    if (a === null || !op || cur === '') { $('msg').textContent = '算式还不完整：数、运算符、数，缺一不可。'; return; }
+    var raw = compute(a, op, parseFloat(cur));
+    if (isNaN(raw)) { $('msg').textContent = '它拒绝了这个算式（÷0 它不敢算）。'; a = null; op = null; cur = ''; paint(); return; }
+    var shown = GOALS[rd].bias(raw);
+    presses++;
+    $('press').textContent = String(presses);
+    logs.unshift(fmt(a) + ' ' + op + ' ' + cur + ' = ' + fmt(shown));
+    if (logs.length > 4) logs.pop();
+    $('log').textContent = '最近几次：' + logs.join('　|　');
+    a = null; op = null; cur = fmt(shown); fresh = true;
+    paint();
+    if (Math.abs(shown - GOALS[rd].target) < 1e-9) {
+      if (rd >= GOALS.length - 1) { $('msg').textContent = '第三题也命中了。三题全中。'; finish(); return; }
+      rd++;
+      $('msg').textContent = '命中目标！下一题的偏法换了，重新摸。';
+      setTimeout(function () { if (!ended && !dead) loadRound(); }, 650);
+    } else {
+      $('msg').textContent = '屏幕显示 ' + fmt(shown) + '，不是 ' + GOALS[rd].target + '。看看它比正确答案偏了多少。';
+    }
+  }
+  function press(k) {
+    if (ended || dead) return;
+    if (k === 'C') { cur = ''; a = null; op = null; paint(); $('msg').textContent = '清空了，重来。'; return; }
+    if (k === '=') { equals(); return; }
+    if (k === '+' || k === '−' || k === '×' || k === '÷') { setOp(k); return; }
+    digit(k);
+  }
+  var btns = $('pad').querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) {
+    (function (b) {
+      b.addEventListener('click', function () { press(b.getAttribute('data-k')); });
+    })(btns[i]);
+  }
+  function tick() {
+    if (ended || dead) return;
+    left--;
+    $('time').textContent = left;
+    if (left <= 0) {
+      dead = true;
+      if (timer) clearInterval(timer);
+      $('msg').textContent = '70 秒到了，计算器没电了，屏幕慢慢暗下去。点下方按钮换块电池重来。';
+      $('retry').classList.add('on');
+    }
+  }
+  $('retry').addEventListener('click', function () {
+    dead = false; rd = 0; presses = 0; left = MAXT; logs = []; cur = ''; a = null; op = null;
+    $('time').textContent = String(MAXT); $('press').textContent = '0';
+    $('log').textContent = '最近几次：';
+    $('retry').classList.remove('on');
+    $('msg').textContent = '换好电池了。第一题又从 42 开始。';
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 1000);
+    loadRound();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  loadRound();
+  timer = setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

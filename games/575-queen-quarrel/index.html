@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="皇后棋局">
+<meta name="ga:tagline" content="每放一位皇后，她就封死一整行、一整列和两条斜线；先把棋盘坐满的人，反而先无路可走。">
+<meta name="ga:category" content="puzzle">
+<title>皇后棋局 · 档案 575</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#1a1020;color:#f6e9f4;font-family:"Palatino Linotype",Georgia,"Songti SC",serif}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#f0a6d8;text-decoration:none}
+.badge{color:#8a6e86}
+h1{margin:18px 0 4px;font-size:29px;letter-spacing:.16em}
+.lead{font-size:13px;line-height:1.75;color:#c0a8bd;margin:0 0 10px}
+.lead b{color:#ffc7ea}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:13px}
+.hud span{background:#2a1c33;border:1px solid #4a3058;padding:5px 10px;border-radius:6px;color:#ffc7ea}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#ffc7ea;min-height:20px;margin-bottom:8px}
+#board{width:min(100%,360px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#2a1c33;padding:8px;border-radius:12px;border:1px solid #4a3058}
+.cell{aspect-ratio:1;border-radius:6px;border:1px solid #3d2a4a;background:#22152a;color:#6e567c;font-size:clamp(16px,5.6vw,28px);padding:0;cursor:default;display:flex;align-items:center;justify-content:center;line-height:1}
+.cell.ok{background:#3a2450;color:#d9a6f0;cursor:pointer}
+.cell.ok:hover{background:#52326e;color:#ffe3ff}
+.cell.q{background:#7a2f68;border-color:#c25aa8;color:#ffe6fb;cursor:default}
+.cell.q.a{background:#2f3f7a;border-color:#5a6fc2}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#251830;border:1px solid #4a3058;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:10px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#f0a6d8}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#c0a8bd;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#ffc7ea;border:1px dashed #4a3058;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #4a3058;background:#32203e;color:#f6e9f4;text-decoration:none;cursor:pointer}
+.acts button{background:#a64a90;border-color:#cc6cb4;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.575 / QUEEN-QUARREL</span></div>
+  <h1>皇后棋局</h1>
+  <p class="lead">6×6 棋盘。双方轮流放一位皇后，落点不能被任何已放的皇后<b>横、竖、斜</b>攻击到（也不能压在已有棋子上）。你先手。轮到谁时无格可放，谁就输。亮起的格子就是现在能放的位置。</p>
+  <div class="hud"><span id="hYou">你的皇后 0</span><span id="hFoe">对手皇后 0</span><span id="hLeft">可落点 36</span></div>
+  <div id="status">轮到你 · 点一个亮起的格子放皇后</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 575 · 异常已确认</div>
+    <h2 id="ovTitle">无格可放，棋局归档</h2>
+    <p id="ovText">棋盘被皇后们的视线切得七零八落，轮到对手时，已没有一个格子容得下她。</p>
+    <span class="frag">FRAG-575 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,TOT=36;
+  var queens,turn,over,last;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    queens=[];turn='P';over=false;last=-1;
+    $('overlay').classList.remove('on');
+    $('status').textContent='轮到你 · 点一个亮起的格子放皇后';
+    render();
+  }
+  function attackedBy(q,r,c){
+    var qr=Math.floor(q/N),qc=q%N;
+    return qr===r||qc===c||Math.abs(qr-r)===Math.abs(qc-c);
+  }
+  function legal(qs){
+    var out=[];
+    for(var k=0;k<TOT;k++){
+      var r=Math.floor(k/N),c=k%N,ok=true;
+      for(var i=0;i<qs.length;i++){if(attackedBy(qs[i],r,c)){ok=false;break}}
+      if(ok)out.push(k);
+    }
+    return out;
+  }
+  function render(){
+    var lp=0,lq=0;
+    for(var i=0;i<queens.length;i++){if(queens[i].s==='P')lp++;else lq++}
+    var lg=legal(queens.map(function(x){return x.k}));
+    $('hYou').textContent='你的皇后 '+lp;
+    $('hFoe').textContent='对手皇后 '+lq;
+    $('hLeft').textContent='可落点 '+lg.length;
+    var okSet={};if(turn==='P'&&!over)for(i=0;i<lg.length;i++)okSet[lg[i]]=1;
+    var qMap={};for(i=0;i<queens.length;i++)qMap[queens[i].k]=queens[i].s;
+    var b=$('board');b.innerHTML='';
+    for(var k=0;k<TOT;k++){
+      var el=document.createElement('button');el.type='button';
+      var cls='cell';
+      if(qMap[k])cls+=' q'+(qMap[k]==='A'?' a':'');
+      else if(okSet[k])cls+=' ok';
+      if(k===last)cls+=' last';
+      el.className=cls;
+      el.textContent=qMap[k]?'♛':'·';
+      el.disabled=!okSet[k];
+      el.setAttribute('aria-label','第'+(Math.floor(k/N)+1)+'行第'+(k%N+1)+'列');
+      el.onclick=(function(kk){return function(){place(kk,'P')}})(k);
+      b.appendChild(el);
+    }
+  }
+  function place(k,who){
+    if(over)return;
+    queens.push({k:k,s:who});last=k;
+    render();
+    if(who==='P'){
+      var lg=legal(queens.map(function(x){return x.k}));
+      if(!lg.length)return end(true);
+      turn='A';$('status').textContent='对手正在推演皇后的视线……';
+      setTimeout(aiTurn,320);
+    }else{
+      var lg2=legal(queens.map(function(x){return x.k}));
+      if(!lg2.length)return end(false);
+      turn='P';render();
+      $('status').textContent='轮到你 · 点一个亮起的格子放皇后';
+    }
+  }
+  function aiTurn(){
+    if(over)return;
+    var cur=queens.map(function(x){return x.k});
+    var lg=legal(cur);
+    if(!lg.length)return end(true);
+    var best=lg[0],bs=-1e9;
+    for(var i=0;i<lg.length;i++){
+      var cand=cur.concat([lg[i]]);
+      var pl=legal(cand);
+      var s;
+      if(!pl.length){s=100000}
+      else{
+        // 对手会挑一个让我下一步可落点最少的位置
+        var worst=1e9;
+        for(var j=0;j<pl.length;j++){
+          var after=legal(cand.concat([pl[j]]));
+          var v=after.length;
+          if(v<worst)worst=v;
+        }
+        s=worst;
+        // 对手可落点越少，对我越有利
+        s-=pl.length*0.01;
+      }
+      var r=Math.floor(lg[i]/N),c=lg[i]%N;
+      s+=-(Math.abs(r-2.5)+Math.abs(c-2.5))*0.02;
+      if(s>bs){bs=s;best=lg[i]}
+    }
+    place(best,'A');
+  }
+  function end(win){
+    over=true;turn='';
+    render();
+    $('ovTitle').textContent=win?'无格可放，棋局归档':'你先无路可放';
+    var cnt=queens.length;
+    $('ovText').textContent='棋盘上共有 '+cnt+' 位皇后。'+(win?'棋盘被皇后们的视线切得七零八落，轮到对手时，已没有一个格子容得下她。':'轮到你时，剩下的空格全在皇后们的视线里。你先无路可放。');
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-575')===-1)arr.push('FRAG-575');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var o=document.getElementById('overlay');if(o)o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

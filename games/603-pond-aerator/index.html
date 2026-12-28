@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="鱼塘增氧">
+<meta name="ga:tagline" content="一台增氧机，四口塘，每口塘都在悄悄喘。">
+<meta name="ga:category" content="classic">
+<title>鱼塘增氧 · 档案 603</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#062a30;color:#d6f4ef;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#042026;border-bottom:1px solid #0d4a52}
+.back{color:#7fe0d2;text-decoration:none}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#3f8a85;text-align:right;word-break:break-all}
+.wrap{width:min(100%,560px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#9df0e2}
+.lead{font-size:13px;line-height:1.75;color:#8cc4bb;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#0a343b;border:1px solid #125660;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#ffd166;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.ponds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pond{background:#0b3a42;border:2px solid #155e68;border-radius:12px;padding:10px;cursor:pointer;user-select:none;position:relative}
+.pond.on{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25)}
+.pond.dead{border-color:#c4453a}
+.pond .pn{font-size:15px;font-weight:700;color:#bff3e8}
+.pond .tag{font-size:10px;color:#7fb8b0;display:block;margin-bottom:6px}
+.pond .ox{font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#ffd166}
+.pond .ox small{font-size:11px;color:#7fb8b0}
+.meter{height:12px;background:#04252a;border-radius:6px;overflow:hidden;margin-top:6px;border:1px solid #15525a}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#3aa0c9,#6ee7d3);transition:width .1s linear}
+.pond.on .meter i{background:linear-gradient(90deg,#8fd94a,#ffd166)}
+.pond .rate{font-size:10px;color:#7fb8b0;margin-top:4px;display:block}
+.fan{position:absolute;top:8px;right:10px;font-size:11px;background:#ffd166;color:#1a1204;border-radius:10px;padding:1px 7px;font-weight:700;display:none}
+.pond.on .fan{display:block}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#ffd166;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#e08a2e;color:#1a1006;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(3,8,10,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#e8f7f4;color:#0d2f2b;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #1a8f84}
+.cno{font-size:10px;letter-spacing:2px;color:#156f66;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#35605a;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #156f66;color:#156f66;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#0d2f2b;color:#e8f7f4}
+.acts button{background:transparent;border:1px solid #0d2f2b;color:#0d2f2b}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.603 / POND-AERATOR</span>
+</header>
+<main class="wrap">
+  <h1>鱼塘增氧</h1>
+  <p class="lead">四口塘溶氧各自往外掉，增氧机一次只能给一口塘 +8/秒，挪机器要 0.5 秒才会出水。撑过 45 秒、翻塘不超过 2 次即过关；塘泛到 0 就死一池鱼。</p>
+  <div class="hud">
+    <span>时间 <b id="t">0.0</b>/45 秒</span>
+    <span>翻塘 <b id="dead">0</b>/3</span>
+    <span>增氧机 <b id="where">1 号塘</b></span>
+  </div>
+  <div class="ponds" id="ponds"></div>
+  <div id="msg">点一口塘，把增氧机推过去。</div>
+  <button id="restart" class="restart" type="button">重新放苗</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 603 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-603 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var NAMES=['1 号塘','2 号塘','3 号塘','4 号塘'];
+  var DECAY=[2.0,2.4,1.8,2.6],NATURE=['慢','较快','最慢','最快'];
+  var DUR=45,MAXDEAD=3,SHIFT=0.5,AER=8;
+  var st={ox:[70,60,75,55],cur:0,cooling:0,t:0,dead:0,over:false};
+  function $(id){return document.getElementById(id);}
+  function draw(){
+    var h='';
+    for(var i=0;i<4;i++){
+      var v=Math.max(0,Math.round(st.ox[i]));
+      h+='<div class="pond'+(i===st.cur?' on':'')+'" data-p="'+i+'"><span class="fan">增氧中</span><span class="pn">'+NAMES[i]+'</span><span class="tag">掉氧'+NATURE[i]+' · −'+DECAY[i]+'/秒</span><span class="ox">'+v+'<small>%</small></span><div class="meter"><i style="width:'+Math.min(100,v)+'%"></i></div></div>';
+    }
+    $('ponds').innerHTML=h;
+    $('t').textContent=Math.min(DUR,st.t).toFixed(1);
+    $('dead').textContent=st.dead;
+    $('where').textContent=NAMES[st.cur]+(st.cooling>0?'（挪机中）':'');
+  }
+  function fail(msg){
+    st.over=true;
+    $('msg').textContent=msg;
+    $('restart').classList.add('on');
+    draw();
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-603')<0){ a.push('FRAG-603'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('ponds').addEventListener('click',function(e){
+    var el=e.target.closest('.pond'); if(!el||st.over)return;
+    var i=+el.getAttribute('data-p');
+    if(i===st.cur){ $('msg').textContent='增氧机已经在这口塘里。'; return; }
+    st.cur=i; st.cooling=SHIFT;
+    $('msg').textContent='增氧机正挪向 '+NAMES[i]+'，0.5 秒后出水。';
+    draw();
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  var last=Date.now();
+  setInterval(function(){
+    var now=Date.now(),dt=Math.min(0.25,(now-last)/1000); last=now;
+    if(st.over)return;
+    st.t+=dt;
+    var aerating=st.cooling<=0;
+    if(st.cooling>0)st.cooling-=dt;
+    for(var i=0;i<4;i++){
+      st.ox[i]-=DECAY[i]*dt;
+      if(aerating&&i===st.cur)st.ox[i]+=AER*dt;
+      if(st.ox[i]>100)st.ox[i]=100;
+      if(st.ox[i]<=0){
+        st.ox[i]=42; st.dead++;
+        $('msg').textContent=NAMES[i]+' 泛塘了！死了 '+st.dead+' 池鱼。';
+        if(st.dead>=MAXDEAD){ fail('翻塘 3 次，这季鱼苗全赔了。'); return; }
+      }
+    }
+    if(st.t>=DUR){
+      if(st.dead<MAXDEAD) finish('45 秒熬过去，翻塘 '+st.dead+' 次。','天亮时四口塘都静下来，水面上浮着一层细密的泡，像是谁在下面均匀地呼吸。');
+      else fail('时间到，翻塘 '+st.dead+' 次。');
+      return;
+    }
+    draw();
+  },100);
+  draw();
+})();
+</script>
+</body>
+</html>

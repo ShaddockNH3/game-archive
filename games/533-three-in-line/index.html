@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="三子成行">
+<meta name="ga:tagline" content="摆三枚、挪三枚，四路棋盘窄得刚好容不下一点侥幸。">
+<meta name="ga:category" content="puzzle">
+<title>三子成行 · 档案 533</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;background:#f2ead9;color:#2b2417;font-family:"Kaiti SC","STKaiti","Songti SC",serif}
+.wrap{width:min(100%,520px);margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.back{color:#8a4b1f;text-decoration:none}
+.badge{color:#9c8a6a}
+h1{margin:16px 0 4px;font-size:30px;letter-spacing:.2em}
+.lead{font-size:13px;line-height:1.75;color:#6b5b42;margin:0 0 10px}
+.lead b{color:#8a4b1f}
+#status{font-family:ui-monospace,monospace;font-size:13px;color:#8a4b1f;min-height:20px;margin-bottom:10px}
+#board{width:min(100%,340px);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#d9c9a8;padding:10px;border-radius:6px;border:2px solid #b49a6c}
+.cell{aspect-ratio:1;border-radius:50%;background:#f7f1e2;border:1px solid #c9b58d;padding:0;font-size:clamp(16px,6vw,28px);line-height:1;cursor:pointer;color:#8a2b1f;font-family:serif}
+.cell.a{color:#1f3557}
+.cell.sel{box-shadow:0 0 0 3px #c7872b inset;background:#ffe9bd}
+.cell.can{background:#d7ecc9;border-color:#7aa860}
+.cell:hover:not(.p):not(.a){background:#efe2c4}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f7f1e2;border:1px solid #b49a6c;max-width:400px;width:100%;max-height:90vh;overflow:auto;padding:22px;border-radius:8px}
+.cno{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#8a4b1f}
+.card h2{margin:8px 0 6px;font-size:22px}
+.card p{font-size:14px;line-height:1.7;color:#6b5b42;margin:6px 0 12px}
+.frag{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;color:#8a4b1f;border:1px dashed #b49a6c;padding:4px 8px;border-radius:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts a,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #b49a6c;background:#efe4cb;color:#2b2417;text-decoration:none;cursor:pointer}
+.acts button{background:#8a4b1f;color:#fff6e6;border-color:#8a4b1f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../../index.html">← 游戏档案</a><span class="badge">No.533 / THREE-IN-LINE</span></div>
+  <h1>三子成行</h1>
+  <p class="lead">4×4 棋盘。你执<b>红</b>。先在空位轮流摆下三枚棋子，之后每回合沿上下左右挪一格。谁先让三枚棋子连成一条横线、竖线或斜线谁赢；无路可走也算输。</p>
+  <div id="status">布子阶段 · 轮到你（红）</div>
+  <div id="board"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 533 · 异常已确认</div>
+    <h2 id="ovTitle">三子成行，残局归档</h2>
+    <p id="ovText">三枚棋子并排躺着，第四枚始终没找到该放的位置。</p>
+    <span class="frag">FRAG-533 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=4,TRIPLES=[];
+  (function(){
+    var r,c;
+    for(r=0;r<N;r++)for(c=0;c<=1;c++)TRIPLES.push([[r,c],[r,c+1],[r,c+2]]);
+    for(c=0;c<N;c++)for(r=0;r<=1;r++)TRIPLES.push([[r,c],[r+1,c],[r+2,c]]);
+    for(r=0;r<=1;r++)for(c=0;c<=1;c++)TRIPLES.push([[r,c],[r+1,c+1],[r+2,c+2]]);
+    for(r=0;r<=1;r++)for(c=0;c<=1;c++)TRIPLES.push([[r,c+2],[r+1,c+1],[r+2,c]]);
+  })();
+  var bd,phase,turn,placed,sel,over,ply;
+  function $(i){return document.getElementById(i)}
+  function init(){
+    bd=[];for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push('');bd.push(row)}
+    phase='place';turn='R';placed={R:0,A:0};sel=null;over=false;ply=0;
+    $('overlay').classList.remove('on');
+    $('status').textContent='布子阶段 · 轮到你（红）';
+    render();
+  }
+  function hasTriple(p){
+    for(var i=0;i<TRIPLES.length;i++){
+      var t=TRIPLES[i];
+      if(bd[t[0][0]][t[0][1]]===p&&bd[t[1][0]][t[1][1]]===p&&bd[t[2][0]][t[2][1]]===p)return t;
+    }
+    return null;
+  }
+  function countP(p){var n=0;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(bd[r][c]===p)n++;return n}
+  function pieceMoves(p,r,c){
+    var out=[],D=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var i=0;i<4;i++){var y=r+D[i][0],x=c+D[i][1];if(y>=0&&y<N&&x>=0&&x<N&&!bd[y][x])out.push([y,x])}
+    return out;
+  }
+  function allMoves(p){
+    var out=[];
+    if(phase==='place'){
+      if(placed[p]<3){for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(!bd[r][c])out.push({from:null,to:[r,c]})}
+    }else{
+      for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(bd[y][x]===p){
+        var ms=pieceMoves(p,y,x);for(var k=0;k<ms.length;k++)out.push({from:[y,x],to:ms[k]});
+      }
+    }
+    return out;
+  }
+  function apply(mv,p){
+    if(mv.from)bd[mv.from[0]][mv.from[1]]='';
+    bd[mv.to[0]][mv.to[1]]=p;
+  }
+  function undo(mv,p){
+    bd[mv.to[0]][mv.to[1]]='';
+    if(mv.from)bd[mv.from[0]][mv.from[1]]=p;
+  }
+  function render(){
+    var b=$('board');b.innerHTML='';
+    var canSet={};
+    if(!over&&turn==='R'){
+      if(phase==='move'&&sel){
+        var ms=pieceMoves('R',sel[0],sel[1]);
+        for(var i=0;i<ms.length;i++)canSet[ms[i][0]+','+ms[i][1]]=1;
+      }
+    }
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var el=document.createElement('button');el.type='button';
+      var p=bd[r][c];
+      el.className='cell'+(p==='R'?' p':'')+(p==='A'?' a':'')+((sel&&sel[0]===r&&sel[1]===c)?' sel':'')+(canSet[r+','+c]?' can':'');
+      el.textContent=p==='R'?'●':p==='A'?'○':'';
+      el.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');
+      el.onclick=(function(rr,cc){return function(){tap(rr,cc)}})(r,c);
+      b.appendChild(el);
+    }
+  }
+  function tap(r,c){
+    if(over||turn!=='R')return;
+    if(phase==='place'){
+      if(placed.R>=3||bd[r][c])return;
+      doMove({from:null,to:[r,c]},'R');
+    }else{
+      if(bd[r][c]==='R'){
+        if(placed.R<3)return;
+        sel=(sel&&sel[0]===r&&sel[1]===c)?null:[r,c];render();return;
+      }
+      if(sel&&canSetHas(r,c)){
+        var from=sel;sel=null;doMove({from:from,to:[r,c]},'R');
+      }
+    }
+  }
+  function canSetHas(r,c){
+    if(!sel)return false;
+    var ms=pieceMoves('R',sel[0],sel[1]);
+    for(var i=0;i<ms.length;i++)if(ms[i][0]===r&&ms[i][1]===c)return true;
+    return false;
+  }
+  function doMove(mv,p){
+    if(!mv.from&&phase==='place')placed[p]++;
+    apply(mv,p);ply++;
+    var t=hasTriple(p);
+    render();
+    if(t)return end(p==='R');
+    if(phase==='place'&&placed.R===3&&placed.A===3){phase='move';sel=null}
+    if(phase==='move'){
+      var opp=p==='R'?'A':'R';
+      if(!allMoves(opp).length)return end(p==='R');
+    }
+    if(ply>=60){render();return end(null)}
+    turn=p==='R'?'A':'R';render();
+    if(turn==='A'){
+      $('status').textContent=(phase==='place'?'布子阶段':'走子阶段')+' · 对手正在推演……';
+      setTimeout(aiTurn,260);
+    }else{
+      $('status').textContent=(phase==='place'?'布子阶段':'走子阶段')+' · 轮到你（红）';
+    }
+  }
+  function tripleScore(p){
+    var s=0;
+    for(var i=0;i<TRIPLES.length;i++){
+      var t=TRIPLES[i],me=0,op=0;
+      for(var k=0;k<3;k++){var v=bd[t[k][0]][t[k][1]];if(v===p)me++;else if(v)op++}
+      if(me&&!op)s+=me===3?100:me===2?12:2;
+    }
+    return s;
+  }
+  function aiTurn(){
+    if(over)return;
+    var moves=allMoves('A');if(!moves.length)return end(true);
+    var best=moves[0],bs=-1e9;
+    for(var i=0;i<moves.length;i++){
+      var mv=moves[i];
+      if(!mv.from&&phase==='place')placed.A++;
+      apply(mv,'A');
+      var s;
+      if(hasTriple('A'))s=100000;
+      else{
+        var oppMoves=allMoves('R');
+        var blockDanger=0;
+        // 试探对手是否有立即成三的走法
+        for(var j=0;j<oppMoves.length;j++){
+          var om=oppMoves[j];
+          if(!om.from&&phase==='place')placed.R++;
+          apply(om,'R');
+          if(hasTriple('R'))blockDanger++;
+          undo(om,'R');
+          if(!om.from&&phase==='place')placed.R--;
+        }
+        s=tripleScore('A')*1.1-tripleScore('R')*1.3-blockDanger*18+(moves.length*0);
+        s+=(phase==='place'?-(Math.abs(mv.to[0]-1.5)+Math.abs(mv.to[1]-1.5))*0.6:0);
+      }
+      undo(mv,'A');
+      if(!mv.from&&phase==='place')placed.A--;
+      if(s>bs){bs=s;best=mv}
+    }
+    doMove(best,'A');
+  }
+  function end(win){
+    over=true;
+    $('ovTitle').textContent=win===true?'三子成行，残局归档':win===false?'被对手先排成一线':'棋盘上谁也没连成三子';
+    $('ovText').textContent=win===true?'你只用了三枚棋子，就把整条线占满了。第四枚一直没派上用场。':win===false?'对手的三枚棋子并排站着，像早就商量好了。':'六十手过去，谁都没能成线。和局收场。';
+    finish();
+  }
+  function finish(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.indexOf('FRAG-533')===-1)arr.push('FRAG-533');
+    try{localStorage.setItem('gameArchiveFrag',JSON.stringify(arr))}catch(e){}
+    var ov=document.getElementById('overlay');if(ov)ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').onclick=init;
+  init();
+})();
+</script>
+</body>
+</html>

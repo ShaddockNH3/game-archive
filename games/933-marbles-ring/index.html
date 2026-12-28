@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="弹珠：把四颗都请出圈">
+<meta name="ga:tagline" content="粉笔圈里本来只有四颗别人的弹珠，你弹完一轮，圈里多了一颗和你的一模一样的。">
+<meta name="ga:category" content="classic">
+<title>弹珠：把四颗都请出圈 · 档案 933</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#d9c9a8;color:#2e2313;font-family:"Comic Sans MS","PingFang SC",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#6b4a1c;text-decoration:none;background:#fbf3e4;border:2px solid #b8965e;border-radius:20px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#8a6a3a;font-family:ui-monospace,monospace;background:#fbf3e4;border:2px solid #b8965e;border-radius:20px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#57431f;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin:0 4px 6px}
+.hud span{background:#fbf3e4;border:2px solid #b8965e;border-radius:14px;padding:2px 10px}
+.stage{background:#fbf3e4;border:3px solid #6b4a1c;border-radius:14px;padding:4px;box-shadow:0 6px 0 #b8965e}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto;border-radius:9px;cursor:grab}
+.row{display:flex;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 20px;border-radius:20px;border:2px solid #6b4a1c;background:#ffd166;color:#2e2313;cursor:pointer;box-shadow:0 3px 0 #6b4a1c}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf3e4;color:#2e2313;border:2px solid #b8965e;border-radius:14px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.1em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#57431f;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#6b4a1c;color:#ffd166;padding:4px 10px;border-radius:10px;margin-bottom:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#6b4a1c;border:2px solid #b8965e;border-radius:20px;padding:7px 13px}
+.acts button{background:#ffd166;box-shadow:none}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.933 / marbles-ring</span>
+<main>
+<h1>弹珠：把四颗都请出圈</h1>
+<p class="desc">粉笔圈里停着四颗别人的弹珠。按住自己的弹珠往后拉，松手弹出去，把圈里的弹珠撞出白圈。自己的弹珠每弹一次回到起点，共 5 次机会，撞出全部 4 颗过关。</p>
+<div class="hud"><span>撞出 <b id="ko">0</b> / 4 颗</span><span>剩余机会 <b id="lf">5</b></span></div>
+<div class="stage"><canvas id="cv" width="320" height="330"></canvas></div>
+<div class="row"><button id="re">重新摆弹珠</button></div>
+<div class="msg" id="msg">按住自己的弹珠，往后拉再松手。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 933 · 异常已确认</div>
+<h2>四颗都出了圈，白圈里还剩一颗</h2>
+<p>你把四颗别人的弹珠收进口袋，回头一看，白圈正中安安静静躺着一颗玻璃珠，花纹和你手里那颗一模一样——而你手里那颗，还在。</p>
+<span class="frag">FRAG-933 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=330;
+var koEl=document.getElementById('ko'),lfEl=document.getElementById('lf'),msgEl=document.getElementById('msg');
+var CX=172,CY=148,RING=106,MR=10,SHOTS=5,FRIC=1.85;
+var SX=42,SY=286;
+var marbles,shooter,knocked,shots,state,drag,last,flash,flashCol,trail,startT;
+var COLS=['#e76f51','#2a9d8f','#9b5de5','#f4a261'];
+function reset(){
+  knocked=0;shots=0;state='aim';drag=null;flash=0;trail=[];
+  marbles=[];
+  var angs=[-0.55,0.95,2.25,3.65];
+  for(var i=0;i<4;i++){
+    var a=angs[i]+(Math.random()-0.5)*0.3,r=54+Math.random()*12;
+    marbles.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,vx:0,vy:0,out:false,col:COLS[i]});
+  }
+  shooter={x:SX,y:SY,vx:0,vy:0};
+  msgEl.textContent='按住自己的弹珠，往后拉再松手。';upd();
+}
+function upd(){koEl.textContent=knocked;lfEl.textContent=Math.max(0,SHOTS-shots);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='aim')return;
+  var p=ptr(e);
+  if(Math.hypot(p.x-shooter.x,p.y-shooter.y)>44)return;
+  drag={x0:p.x,y0:p.y,x:p.x,y:p.y};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;var p=ptr(e);drag.x=p.x;drag.y=p.y;
+});
+function release(){
+  if(!drag||state!=='aim')return;
+  var dx=drag.x0-drag.x,dy=drag.y0-drag.y;drag=null;
+  var raw=Math.hypot(dx,dy);
+  if(raw<10){msgEl.textContent='再往后拉一点。';return;}
+  var len=Math.min(raw,105);
+  shooter.vx=dx/raw*len*6.3;shooter.vy=dy/raw*len*6.3;
+  shots++;state='move';startT=performance.now();upd();msgEl.textContent='';
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='triangle';o.frequency.value=700;gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.frequency.exponentialRampToValueAtTime(280,window._ac.currentTime+.15);gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.2);o.stop(window._ac.currentTime+.22);}catch(err){}
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',function(){drag=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-933')<0)a.push('FRAG-933');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function endShot(){
+  if(knocked>=4){msgEl.textContent='四颗全撞出圈了！';finish();return;}
+  if(shots>=SHOTS){state='lose';msgEl.textContent='5 次机会用完了，只撞出 '+knocked+' 颗。点「重新摆弹珠」再来。';return;}
+  shooter.x=SX;shooter.y=SY;shooter.vx=0;shooter.vy=0;state='aim';drag=null;
+  msgEl.textContent='撞出了 '+knocked+' 颗，还剩 '+(SHOTS-shots)+' 次。';
+}
+function collideAll(){
+  var all=[shooter].concat(marbles.filter(function(m){return !m.out;}));
+  for(var i=0;i<all.length;i++)for(var j=i+1;j<all.length;j++){
+    var a=all[i],b=all[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+    if(d<MR*2&&d>0.01){
+      var nx=dx/d,ny=dy/d,ov=MR*2-d;
+      a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;
+      var rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(rel<0){
+        var imp=-(1+0.96)*rel/2;
+        a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;
+        flashHit(nx,ny,a,b);
+      }
+    }
+  }
+}
+function flashHit(nx,ny){
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=520+Math.random()*300;gn.gain.value=.05;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.08);o.stop(window._ac.currentTime+.1);}catch(e){}
+}
+function loop(now){
+  var dt=Math.min(.03,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*3);
+  if(state==='move'){
+    var sub=4,sdt=dt/sub;
+    for(var s=0;s<sub;s++){
+      var list=[shooter].concat(marbles.filter(function(m){return !m.out;}));
+      for(var k=0;k<list.length;k++){
+        var m=list[k];
+        var f=Math.exp(-FRIC*sdt);m.vx*=f;m.vy*=f;
+        m.x+=m.vx*sdt;m.y+=m.vy*sdt;
+        // walls
+        if(m.x<MR+6){m.x=MR+6;m.vx=Math.abs(m.vx)*.7;}
+        if(m.x>W-MR-6){m.x=W-MR-6;m.vx=-Math.abs(m.vx)*.7;}
+        if(m.y<MR+6){m.y=MR+6;m.vy=Math.abs(m.vy)*.7;}
+        if(m.y>H-MR-6){m.y=H-MR-6;m.vy=-Math.abs(m.vy)*.7;}
+      }
+      collideAll();
+    }
+    // check knock-outs
+    for(var i=0;i<marbles.length;i++){
+      var mm=marbles[i];if(mm.out)continue;
+      if(Math.hypot(mm.x-CX,mm.y-CY)>RING+MR*0.6){
+        mm.out=true;knocked++;upd();flash=1;flashCol='#2a9d8f';
+        msgEl.textContent='撞出一颗！还差 '+(4-knocked)+' 颗。';
+      }
+    }
+    // end conditions
+    var maxV=Math.hypot(shooter.vx,shooter.vy);
+    for(var j=0;j<marbles.length;j++){var q=marbles[j];if(!q.out)maxV=Math.max(maxV,Math.hypot(q.vx,q.vy));}
+    if(maxV<7||now-startT>7000){endShot();}
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#e9d3a8');bg.addColorStop(1,'#cdb283');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk bg
+  g.fillStyle='rgba(120,85,40,.05)';g.fillRect(0,0,W,H);
+  // chalk ring
+  g.save();
+  g.beginPath();g.arc(CX,CY,RING,0,6.3);
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;g.setLineDash([14,4,20,5,10,3]);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(CX,CY,RING-7,0,6.3);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.stroke();
+  g.restore();
+  // start mark
+  g.fillStyle='rgba(107,74,28,.6)';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';g.fillText('起点',SX,SY+34);
+  // marbles
+  function drawMarble(x,y,r,col,shine){
+    g.beginPath();g.arc(x+2,y+3,r,0,6.3);g.fillStyle='rgba(40,25,5,.25)';g.fill();
+    g.beginPath();g.arc(x,y,r,0,6.3);
+    var gr=g.createRadialGradient(x-r*0.35,y-r*0.35,r*0.1,x,y,r);
+    gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,col);gr.addColorStop(1,'#2a1a0e');
+    g.fillStyle=gr;g.fill();
+    g.strokeStyle='rgba(40,25,10,.7)';g.lineWidth=1.5;g.stroke();
+    g.save();g.beginPath();g.arc(x,y,r-1,0,6.3);g.clip();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;
+    g.beginPath();g.arc(x-r*0.4,y+r*0.2,r*0.9,0.6,2.2);g.stroke();
+    g.beginPath();g.arc(x+r*0.4,y-r*0.2,r*0.9+0.2,0.6,2.2);g.stroke();
+    g.restore();
+    g.beginPath();g.arc(x-r*0.35,y-r*0.38,r*0.28,0,6.3);g.fillStyle='rgba(255,255,255,.85)';g.fill();
+  }
+  for(var i2=0;i2<marbles.length;i2++){var m2=marbles[i2];if(!m2.out)drawMarble(m2.x,m2.y,MR,m2.col);}
+  drawMarble(shooter.x,shooter.y,MR+0.5,'#ffd166');
+  // aim
+  if(state==='aim'&&drag){
+    var dx=drag.x0-drag.x,dy=drag.y0-drag.y,len=Math.hypot(dx,dy);
+    if(len>2){
+      var pl=Math.min(len,105);
+      g.strokeStyle='#b45309';g.lineWidth=3;g.setLineDash([6,5]);
+      g.beginPath();g.moveTo(shooter.x,shooter.y);g.lineTo(shooter.x+dx/len*pl,shooter.y+dy/len*pl);g.stroke();g.setLineDash([]);
+      g.beginPath();g.arc(shooter.x+dx/len*pl,shooter.y+dy/len*pl,5,0,6.3);g.fillStyle='#b45309';g.fill();
+    }
+  }
+  // labels
+  g.fillStyle='rgba(46,35,19,.65)';g.font='bold 11px ui-monospace,monospace';g.textAlign='left';
+  g.fillText('圈里还剩 '+marbles.filter(function(m){return !m.out;}).length+' 颗',10,18);
+  g.textAlign='right';g.fillText('机会 '+Math.max(0,SHOTS-shots)+' / '+SHOTS,W-10,18);
+  if(flash>0){g.fillStyle=flashCol==='#2a9d8f'?'rgba(42,157,143,'+(flash*.18)+')':'rgba(248,113,113,'+(flash*.2)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

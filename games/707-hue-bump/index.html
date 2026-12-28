@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="同色撞球">
+<meta name="ga:tagline" content="撞错颜色时它不会碎，只会把你的撞锤染成对方的颜色。">
+<meta name="ga:category" content="puzzle">
+<title>同色撞球 · 档案 707</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#101015;color:#e9e6dd;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:100vh}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8e897b;text-decoration:none;font-size:12px}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#6e695d;font-size:11px;letter-spacing:1px}
+main{width:min(100%,420px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:3px}
+.tip{margin:0 0 14px;font-size:12px;line-height:1.7;color:#9a9486}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:#c8c2b2}
+.pill{border:1px solid #2d2d3a;background:#191921;border-radius:18px;padding:4px 11px}
+.lamp{width:24px;height:24px;border-radius:50%;margin-left:auto;border:2px solid rgba(255,255,255,.25)}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;background:#16161d;border:1px solid #262631;border-radius:16px}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.orb{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 33% 28%,rgba(255,255,255,.55),transparent 44%),var(--c);box-shadow:0 3px 0 #0008,0 0 14px -3px var(--c);transition:transform .12s}
+.cell:active .orb{transform:scale(.88)}
+.cell.gone::after{content:"";width:18%;height:18%;border-radius:50%;background:#2b2b36}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#d2a85f}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#16161e;border:1px solid #30303e;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#7d7768}
+.card h2{margin:12px 0 8px;font-size:20px;color:#f4e9cf}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.7;color:#a9a393}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #6b6452;color:#c9b27a}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #3a3a4a;background:#1f1f2a;color:#e4e0d4;text-decoration:none;cursor:pointer}
+.acts button{background:#c9a86a;color:#17140e;border-color:#c9a86a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.707 / HUE-BUMP</div>
+<main>
+<h1>同色撞球</h1>
+<p class="tip">点任意一列，从下方发射撞锤。撞上同色球，两清；撞上异色球，它不碎，只把你的撞锤染成它的颜色。清掉 14 颗同色球即通关，失手 6 次则失败。</p>
+<div class="hud">
+  <span class="pill">清除 <b id="hClear">0/14</b></span>
+  <span class="pill">失手 <b id="hMiss">0/6</b></span>
+  <span class="lamp" id="lamp"></span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 707 · 异常已确认</div>
+    <h2>球台上没有颜色，只有误会</h2>
+    <p>最后一颗球被撞对了颜色。它碎之前看了你一眼，好像在说：你终于记住了我的颜色。</p>
+    <span class="frag">FRAG-707 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PAL=['#ff5f6d','#3fd0c9','#f7c548','#8e7dff'];
+  var N=5, GOAL=14, LIMIT=6;
+  var board, hammer, cleared, misses, ended, gen=0;
+  var grid=document.getElementById('grid');
+  var hClear=document.getElementById('hClear');
+  var hMiss=document.getElementById('hMiss');
+  var lamp=document.getElementById('lamp');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function colorsLeft(){
+    var seen={}, out=[];
+    for(var i=0;i<board.length;i++){ if(board[i]>=0 && !seen[board[i]]){ seen[board[i]]=1; out.push(board[i]); } }
+    return out;
+  }
+  function build(){
+    gen++;
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(rnd(PAL.length));
+    hammer=rnd(PAL.length); cleared=0; misses=0; ended=false;
+    msg.textContent=''; paint();
+  }
+  function paint(){
+    var html='';
+    for(var r=0;r<N;r++){
+      for(var c=0;c<N;c++){
+        var v=board[r*N+c];
+        html+='<div class="cell'+(v<0?' gone':'')+'" data-c="'+c+'">'+
+          (v<0?'':'<div class="orb" style="--c:'+PAL[v]+'"></div>')+'</div>';
+      }
+    }
+    grid.innerHTML=html;
+    hClear.textContent=cleared+'/'+GOAL;
+    hMiss.textContent=misses+'/'+LIMIT;
+    lamp.style.background=PAL[hammer];
+    lamp.style.boxShadow='0 0 12px '+PAL[hammer];
+  }
+  function fire(col){
+    if(ended) return;
+    var hit=-1;
+    for(var r=N-1;r>=0;r--){ var idx=r*N+col; if(board[idx]>=0){ hit=idx; break; } }
+    if(hit<0){ msg.textContent='第 '+(col+1)+' 列已经空了，换一列。'; return; }
+    if(board[hit]===hammer){
+      board[hit]=-1; cleared++;
+      msg.textContent='正中 ✓ 同色相消';
+      if(cleared>=GOAL){ paint(); finish(); return; }
+      var left=colorsLeft();
+      hammer=left.length?left[rnd(left.length)]:rnd(PAL.length);
+      paint();
+    } else {
+      hammer=board[hit]; misses++;
+      msg.textContent='撞歪了 —— 撞锤被染成了对方的颜色，再撞它一次。';
+      if(misses>=LIMIT){ paint(); showLose(); return; }
+      paint();
+    }
+  }
+  function showLose(){
+    ended=true;
+    headline.textContent='撞锤被染得认不出自己';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag';
+      var arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-707')===-1){ arr.push('FRAG-707'); localStorage.setItem(key,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var cell=ev.target.closest('.cell');
+    if(cell) fire(Number(cell.getAttribute('data-c')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='球台上没有颜色，只有误会';
+    build();
+  });
+  build();
+})();
+</script>
+</body>
+</html>

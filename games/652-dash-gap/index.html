@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冲刺 · 档案 652</title>
+<meta name="ga:title" content="冲刺">
+<meta name="ga:tagline" content="桥断成三截，激光每两秒眨一次眼；你唯一能踩的，是自己那一瞬间的加速度。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#c9f6ff;background:radial-gradient(700px 340px at 50% -10%,#0f2a3a,#050c13 62%,#03070b);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.06em;color:#4fb6d8;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#3a7f99;z-index:9}
+.wrap{width:min(100%,500px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.6vw,29px);letter-spacing:.14em;color:#9ff0ff;text-shadow:0 0 18px rgba(80,220,255,.45)}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#7fa8b8}
+.tip b{color:#5fe4ff;font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud span{flex:1;padding:7px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7fe0f5;background:#081722;border:1px solid #14384c;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:1px solid #14384c;border-radius:4px;background:#04090e}
+.pad{display:flex;gap:6px;margin-top:10px}
+.pad button{flex:1;padding:14px 6px;border:1px solid #1b4c66;border-radius:4px;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:.05em;color:#8fe6ff;background:#0a1e2c;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.dash{flex:1.5;color:#031018;background:linear-gradient(#6ff0ff,#1fb4e0);border-color:#6ff0ff}
+.pad button:active{background:#12405a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#08161f;border:1px solid #1b4c66;border-radius:4px;box-shadow:0 0 60px rgba(40,180,230,.2)}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.18em;color:#2f9cc2}
+.card h2{margin:12px 0 8px;font-size:20px;color:#9ff0ff}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#7fa8b8}
+.frag{display:inline-block;padding:7px 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#031018;background:#5fe4ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;font-family:inherit;font-weight:600;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#8fe6ff;background:#0a1e2c;border:1px solid #1b4c66}
+.acts button{color:#031018;background:#5fe4ff;border-color:#5fe4ff}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.652 / DASH-GAP</span>
+<main class="wrap">
+  <h1>冲刺</h1>
+  <p class="tip">← → 走，<b>冲刺</b>键让身体变成一道瞬间的直线：能越过断桥、也能穿过激光（冲刺中无敌）。落地后冲刺要 0.5 秒冷却，看准节奏。</p>
+  <div class="hud"><span id="a">0 / 150 m</span><span id="b">冲刺 就绪</span><span id="c">护盾 3</span></div>
+  <canvas id="cv" width="420" height="240"></canvas>
+  <div class="pad">
+    <button id="bl" type="button">← 左</button>
+    <button id="br" type="button">右 →</button>
+    <button id="bd" class="dash" type="button">冲刺</button>
+    <button id="rs" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 652 · 异常已确认</div>
+    <h2>出口是同一扇门，只是角度变了</h2>
+    <p>你数过，一共冲刺了十一次。可门框上刻着十二道划痕，最后一道还很新，像是你下一次会留下的。</p>
+    <span class="frag">FRAG-652 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=420,H=240,GY=186,WORLD=1640,GOAL=1490;
+  var segs=[[0,300],[366,700],[806,1010],[1116,1560]];
+  var beams=[{x:468,p:2.0,ph:0},{x:566,p:2.4,ph:1.3},{x:880,p:2.0,ph:.7},{x:1226,p:2.6,ph:.2},{x:1330,p:2.0,ph:1.1}];
+  var CP=[0,384,830,1140];
+  var P={x:40,y:GY,vx:0,vy:0,on:true},face=1,dashT=0,cd=0,hearts=3,inv=0,over=false,cam=0,shake=0,flash=0,dashes=0;
+  var L=false,R=false,dq=false,cpIdx=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function groundAt(x){for(var i=0;i<segs.length;i++){if(x>=segs[i][0]&&x<=segs[i][1])return true;}return false;}
+  function respawn(){
+    var cx=0,ci=0;
+    for(var i=0;i<CP.length;i++){if(CP[i]<=P.x+30){cx=CP[i];ci=i;}}
+    if(ci<cpIdx)cx=CP[cpIdx];else cpIdx=ci;
+    P.x=cx;P.y=GY;P.vx=0;P.vy=0;P.on=true;dashT=0;cd=0;inv=1.1;flash=.32;shake=10;
+  }
+  function hurt(){
+    if(inv>0||dashT>0||over)return;
+    hearts--;if(hearts<=0)hearts=3;
+    respawn();
+  }
+  function tryDash(){
+    if(over||dashT>0||cd>0)return;
+    var d=(R?1:0)-(L?1:0);d=d||face;
+    face=d;dashT=.22;cd=.5;dashes++;P.vx=d*520;P.vy=0;
+  }
+  function step(dt,t){
+    if(over)return;
+    if(dq){dq=false;tryDash();}
+    var dir=(R?1:0)-(L?1:0);
+    if(dashT>0){
+      dashT-=dt;
+      P.x+=P.vx*dt;P.vy=0;
+      if(dashT<=0){P.vx=dir*140;P.vy=0;}
+    }else{
+      if(cd>0)cd-=dt;
+      if(P.on){
+        P.vx=dir*140;if(dir)face=dir;
+        P.x+=P.vx*dt;P.y=GY;
+        if(!groundAt(P.x)){P.on=false;P.vy=0;}
+        if(P.x<-10)P.x=-10;
+      }else{
+        P.vy+=820*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
+        if(dir)P.vx+=dir*500*dt;
+        P.vx=Math.max(-170,Math.min(170,P.vx));
+        if(P.vy>0&&P.y>=GY&&groundAt(P.x)){P.y=GY;P.vy=0;P.on=true;}
+        if(P.y>H+70){hurt();}
+      }
+    }
+    // beam collision
+    if(dashT<=0&&inv<=0){
+      for(var i=0;i<beams.length;i++){
+        var b=beams[i];
+        if(((t+b.ph)%b.p)<b.p*.5){
+          if(Math.abs(P.x-b.x)<8&&P.y>GY-70){hurt();break;}
+        }
+      }
+    }
+    if(P.x>=GOAL){over=true;finish();}
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,P.x-150));
+    cam+=(tc-cam)*.2;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    gl.fillStyle='#04090e';gl.fillRect(-10,-10,W+20,H+20);
+    gl.strokeStyle='rgba(60,150,190,.14)';gl.lineWidth=1;
+    for(var gx=-(cam%40);gx<W;gx+=40){gl.beginPath();gl.moveTo(gx,0);gl.lineTo(gx,H);gl.stroke();}
+    for(var gy=0;gy<H;gy+=30){gl.beginPath();gl.moveTo(0,gy);gl.lineTo(W,gy);gl.stroke();}
+    // grid lights
+    gl.fillStyle='rgba(60,200,240,.18)';
+    for(var s=0;s<6;s++){var lx=(s*180-cam*.6)%(W+180);gl.fillRect(lx,GY+30,60,1);}
+    // segments
+    for(var i=0;i<segs.length;i++){
+      var a=segs[i][0]-cam,b=segs[i][1]-cam;
+      if(b<-20||a>W+20)continue;
+      gl.fillStyle='#0d2431';gl.fillRect(a,GY,b-a,H-GY);
+      gl.fillStyle='#5fe4ff';gl.fillRect(a,GY,b-a,3);
+      gl.fillStyle='rgba(95,228,255,.22)';
+      for(var x=Math.max(0,Math.floor(a/22)*22);x<b;x+=22)gl.fillRect(a+(x-a)+2,GY+14,10,2);
+    }
+    // beams
+    for(var k=0;k<beams.length;k++){
+      var bm=beams[k],bx=bm.x-cam;
+      if(bx<-20||bx>W+20)continue;
+      var on=((t+bm.ph)%bm.p)<bm.p*.5;
+      var frac=1-(((t+bm.ph)%bm.p)/(bm.p*.5));
+      gl.fillStyle='#0b1c26';gl.fillRect(bx-9,GY-84,18,84);
+      if(on){
+        gl.fillStyle='rgba(255,70,90,.22)';gl.fillRect(bx-10,GY-78,20,78);
+        gl.fillStyle='#ff4258';gl.fillRect(bx-2.5,GY-78,5,78);
+        gl.fillStyle='#ffd0d6';gl.fillRect(bx-1,GY-78,2,78);
+      }else{
+        gl.fillStyle='rgba(255,70,90,.35)';gl.fillRect(bx-1,GY-78,2,Math.max(0,78*(1-frac)));
+      }
+      gl.fillStyle=on?'#ff4258':'#3a1a22';gl.beginPath();gl.arc(bx,GY-84,4,0,6.3);gl.fill();
+    }
+    // goal
+    var gx=GOAL-cam;
+    if(gx<W+30&&gx>-30){
+      gl.fillStyle='rgba(95,228,255,.18)';gl.fillRect(gx,GY-66,26,66);
+      gl.fillStyle='#5fe4ff';gl.fillRect(gx,GY-66,3,66);gl.fillRect(gx+23,GY-66,3,66);gl.fillRect(gx,GY-66,26,3);
+    }
+    // player
+    var px=P.x-cam;
+    if(inv+0.0>0&&Math.floor(t*22)%2===0)gl.globalAlpha=.35;
+    if(dashT>0){
+      gl.fillStyle='rgba(95,228,255,.35)';
+      for(var tr=1;tr<5;tr++)gl.fillRect(px-P.vx*tr*.014-5,P.y-20,10,18);
+      gl.fillStyle='#ffffff';
+    }else gl.fillStyle='#7fe6ff';
+    gl.beginPath();
+    if(dashT>0){gl.moveTo(px-9,P.y-20);gl.lineTo(px+14,P.y-11);gl.lineTo(px-9,P.y-2);}
+    else{gl.moveTo(px+face*11,P.y-18);gl.lineTo(px-7,P.y-20);gl.lineTo(px-7,P.y);gl.lineTo(px+7,P.y);gl.lineTo(px+7,P.y-10);}
+    gl.closePath();gl.fill();
+    gl.fillStyle='#04121a';gl.fillRect(px+face*1-4,P.y-15,4,3);
+    gl.globalAlpha=1;
+    if(flash>0){gl.fillStyle='rgba(255,90,110,'+flash+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent=Math.round(Math.min(P.x,GOAL)/10)+' / 150 m';
+    eb.textContent=dashT>0?'冲刺中':(cd>0?'冷却 '+cd.toFixed(1)+'s':'冲刺 就绪');
+    ec.textContent='护盾 '+Math.max(0,hearts)+' · 冲刺 '+dashes;
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt,ts/1000);
+    if(inv>0)inv-=dt;
+    if(shake>0)shake=Math.max(0,shake-dt*40);
+    if(flash>0)flash-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){L=true;e.preventDefault();}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){R=true;e.preventDefault();}
+    if(e.code==='Space'||e.code==='ShiftLeft'||e.code==='KeyJ'||e.code==='ArrowDown'){e.preventDefault();if(!e.repeat)dq=true;}
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft'||e.code==='KeyA')L=false;
+    if(e.code==='ArrowRight'||e.code==='KeyD')R=false;
+  });
+  function hold(id,fn){
+    var el=document.getElementById(id);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});});
+  }
+  hold('bl',function(v){L=v;});
+  hold('br',function(v){R=v;});
+  document.getElementById('bd').addEventListener('pointerdown',function(e){e.preventDefault();dq=true;});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;hearts=3;dashT=0;cd=0;inv=0;shake=0;flash=0;dashes=0;cpIdx=0;L=false;R=false;face=1;
+    P.x=40;P.y=GY;P.vx=0;P.vy=0;P.on=true;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-652')<0){a.push('FRAG-652');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声源定位 · 档案 953</title>
+<meta name="ga:title" content="声源定位">
+<meta name="ga:tagline" content="房间里有个东西一直在响，你的两只耳朵是唯一能转动它的把手。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(500px 340px at 50% 0,#1b1526,#08060d 72%);color:#e3dcf0;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#7e6f9c;text-decoration:none;z-index:30}
+.back:hover{color:#c8a8ff}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#574a75;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;font-weight:700;color:#f3edff}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#9a8db8}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #2e2644;border-radius:6px;background:#130f1d;font:10px/1.4 ui-monospace,Menlo,monospace;color:#8a7cab}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#c8a8ff}
+.radar{position:relative;width:100%;max-width:270px;margin:0 auto 10px}
+canvas{display:block;width:100%;height:auto;border:1px solid #2e2644;border-radius:50%;background:#0c0914}
+.ears{display:flex;gap:8px;margin-bottom:10px}
+.ear{flex:1;border:1px solid #2e2644;border-radius:8px;background:#130f1d;padding:8px 10px;text-align:left}
+.ear .k{font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8a7cab;display:flex;justify-content:space-between}
+.ear .bar{position:relative;height:9px;border-radius:5px;background:#1e1830;margin-top:6px;overflow:hidden}
+.ear .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#c8a8ff;border-radius:5px;transition:width .06s}
+.ear.right .bar i{background:#7fd6e8}
+.fb{border:1px solid #2e2644;border-radius:8px;background:#130f1d;padding:8px 10px;margin-bottom:10px;text-align:left}
+.fb .k{font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8a7cab;display:flex;justify-content:space-between}
+.fb .bar{position:relative;height:9px;border-radius:5px;background:#1e1830;margin-top:6px;overflow:hidden}
+.fb .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#5a4b7e,#c8a8ff);border-radius:5px;transition:width .06s}
+.heading{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.heading button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #3a3058;background:#171226;color:#c8a8ff;font-size:18px;cursor:pointer}
+.heading .deg{flex:1;font:700 18px/1 ui-monospace,Menlo,monospace;color:#f3edff;letter-spacing:.04em}
+.heading .deg small{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;color:#7e6f9c;letter-spacing:.1em;margin-top:3px}
+input[type=range]{width:100%;accent-color:#c8a8ff;height:28px;margin:0 0 8px}
+.msg{min-height:20px;font-size:12.5px;color:#9a8db8;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff8f9a}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #3a3058;background:#171226;color:#e3dcf0;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.row button.primary{background:#c8a8ff;border-color:#8a68c8;color:#160f24}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#130f1d;border:1px solid #3a3058;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7e6f9c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#f3edff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#9a8db8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #6b54a0;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#c8a8ff;background:#1c1430}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#f3edff;background:#1f1833;border:1px solid #3a3058;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.953 / sound-locator</div>
+<main class="wrap">
+  <h1>声源定位</h1>
+  <p class="rule">你蒙着眼坐在房间中央，远处有个东西在响。转动「朝向」滑杆：当它正对着你时，左右耳一样响、声音最亮。觉得对准了，按「就是它」。一共 5 个声源，判断偏出 22° 以外算错，错 3 次摘眼罩。</p>
+  <div class="hud"><span>第几个<b id="hNo">0 / 5</b></span><span>对<b id="hOk">0</b></span><span>错<b id="hBad">0 / 3</b></span></div>
+  <div class="radar"><canvas id="radar" width="270" height="270"></canvas></div>
+  <div class="ears">
+    <div class="ear left"><div class="k"><span>左耳</span><span id="lv">0%</span></div><div class="bar"><i id="lb"></i></div></div>
+    <div class="ear right"><div class="k"><span>右耳</span><span id="rv">0%</span></div><div class="bar"><i id="rb"></i></div></div>
+  </div>
+  <div class="fb"><div class="k"><span>前后亮度（越亮越在正前方）</span><span id="fv">0%</span></div><div class="bar"><i id="fb"></i></div></div>
+  <div class="heading">
+    <button id="ccw" type="button" aria-label="向左转">↺</button>
+    <div class="deg"><span id="deg">0°</span><small>你的朝向</small></div>
+    <button id="cw" type="button" aria-label="向右转">↻</button>
+  </div>
+  <input type="range" id="turn" min="0" max="359" step="1" value="0" aria-label="朝向角度">
+  <p class="msg" id="msg">按「开始聆听」把眼罩戴上。</p>
+  <div class="row">
+    <button id="listen" class="primary" type="button">开始聆听</button>
+    <button id="lock" type="button">就是它</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 953 · 异常已确认</div>
+    <h2 id="ctitle">五个声源，全部对上</h2>
+    <p id="ctext">你把耳朵转到每一处声音正前方，误差没超过一指宽。摘下眼罩时，房间是空的——但地板中央还留着五个朝向不同的脚印。</p>
+    <span class="frag" id="cfrag">FRAG-953 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOTAL=5, MAXBAD=3, TOL=22;
+  var facing=0, src=0, no=0, ok=0, bad=0, active=false, finished=false, dead=false;
+  var ac=null, osc=null, lp=null, gn=null, pan=null, nm=[], raf=0;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('radar'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function startAudio(){
+    var c=audio(); if(!c) return;
+    if(osc){ try{ osc.stop(); }catch(e){} }
+    osc=c.createOscillator(); osc.type='sawtooth'; osc.frequency.value=310;
+    lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1200;
+    gn=c.createGain(); gn.gain.value=0.06;
+    if(c.createStereoPanner){ pan=c.createStereoPanner(); pan.pan.value=0; osc.connect(lp); lp.connect(gn); gn.connect(pan); pan.connect(c.destination); }
+    else { osc.connect(lp); lp.connect(gn); gn.connect(c.destination); pan=null; }
+    osc.start();
+  }
+  function delta(){ var d=facing-src; while(d>180)d-=360; while(d<-180)d+=360; return d; }
+  function apply(){
+    var d=delta(), rad=d*Math.PI/180;
+    var p=Math.sin(rad)*-1;           // 声源在右侧 → 右耳更响（pan 为正）
+    var fb=(Math.cos(rad)+1)/2;
+    if(pan) pan.pan.value=p;
+    if(lp) lp.frequency.value=430+1900*fb;
+    if(gn) gn.gain.value=0.035+0.05*fb;
+    var L=Math.round((0.5-0.5*p)*(0.35+0.65*fb)*100), R=Math.round((0.5+0.5*p)*(0.35+0.65*fb)*100);
+    $('lb').style.width=L+'%'; $('rb').style.width=R+'%'; $('lv').textContent=L+'%'; $('rv').textContent=R+'%';
+    $('fb').style.width=Math.round(fb*100)+'%'; $('fv').textContent=Math.round(fb*100)+'%';
+    paint();
+  }
+  function paint(){
+    g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle='#0c0914'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#241d38'; g.lineWidth=1;
+    for(var r=36;r<=126;r+=30){ g.beginPath(); g.arc(135,135,r,0,Math.PI*2); g.stroke(); }
+    g.beginPath(); g.moveTo(135,9); g.lineTo(135,261); g.moveTo(9,135); g.lineTo(261,135); g.stroke();
+    g.save(); g.translate(135,135);
+    g.rotate(facing*Math.PI/180);
+    g.fillStyle='rgba(200,168,255,.16)';
+    g.beginPath(); g.moveTo(0,0); g.arc(0,0,112,-Math.PI/2-0.42,-Math.PI/2+0.42); g.closePath(); g.fill();
+    g.strokeStyle='#c8a8ff'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(0,-14); g.lineTo(0,-110); g.stroke();
+    g.beginPath(); g.moveTo(-7,-98); g.lineTo(0,-112); g.lineTo(7,-98); g.stroke();
+    g.restore();
+    if(active && !finished){
+      var sx=135+Math.sin(src*Math.PI/180)*92, sy=135-Math.cos(src*Math.PI/180)*92;
+      g.fillStyle='#7fd6e8'; g.beginPath(); g.arc(sx,sy,5,0,Math.PI*2); g.fill();
+      g.strokeStyle='rgba(127,214,232,.45)'; g.lineWidth=1.5;
+      g.beginPath(); g.arc(sx,sy,11+3*Math.sin(Date.now()/160),0,Math.PI*2); g.stroke();
+    }
+    g.fillStyle='#5a4b7e'; g.font='10px ui-monospace,Menlo,monospace'; g.textAlign='center';
+    g.fillText('前',135,22); g.fillText('后',135,258);
+    g.textAlign='left';
+  }
+  function spin(){ raf=requestAnimationFrame(spin); if(active&&!finished) paint(); }
+
+  function setFacing(v){
+    v=((v%360)+360)%360; facing=v;
+    $('turn').value=Math.round(v);
+    $('deg').textContent=Math.round(v)+'°';
+    apply();
+  }
+  function newSource(){
+    if(no>=TOTAL) return;
+    src=Math.floor(Math.random()*360);
+    no++;
+    $('hNo').textContent=no+' / '+TOTAL;
+    $('msg').textContent='第 '+no+' 个声源在响。慢慢转，找到左右耳一样响、最亮的那一格。'; $('msg').className='msg';
+    apply();
+  }
+  function begin(){
+    if(dead||finished) return;
+    active=true; $('listen').textContent='聆听中…'; $('listen').disabled=true;
+    startAudio();
+    if(no===0) newSource();
+    apply();
+  }
+  function judge(){
+    if(dead) return;
+    if(!active){ $('msg').textContent='先按「开始聆听」。'; $('msg').className='msg bad'; return; }
+    var d=Math.abs(delta());
+    if(d<=TOL){
+      ok++; $('hOk').textContent=ok;
+      $('msg').textContent='对，偏了 '+Math.round(d)+'°。'; $('msg').className='msg ok';
+      if(ok>=TOTAL){ finished=true; dead=true; setTimeout(function(){ try{osc.stop();}catch(e){} finish(); },600); return; }
+      setTimeout(function(){ if(!dead) newSource(); },700);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='偏了 '+Math.round(d)+'°，它在别处。'; $('msg').className='msg bad';
+      if(bad>=MAXBAD){ dead=true; finished=true; setTimeout(function(){ try{osc.stop();}catch(e){} fail(); },600); }
+    }
+  }
+  function resetAll(){
+    dead=false; finished=false; active=false; no=0; ok=0; bad=0;
+    if(osc){ try{ osc.stop(); }catch(e){} osc=null; }
+    $('hNo').textContent='0 / 5'; $('hOk').textContent='0'; $('hBad').textContent='0 / 3';
+    $('listen').textContent='开始聆听'; $('listen').disabled=false;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 953 · 异常已确认','五个声源，全部对上','你把耳朵转到每一处声音正前方，误差没超过一指宽。摘下眼罩时，房间是空的——但地板中央还留着五个朝向不同的脚印。','FRAG-953 · 已收入');
+    setFacing(0);
+    $('msg').textContent='按「开始聆听」把眼罩戴上。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 953 · 聆听中止','眼罩被摘下了','三次都没对准。房间的灯亮起来，你发现声音一直来自同一个角落——而那里什么也没有。','FRAG-953 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var q=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(q)) q=[];
+      if(q.indexOf('FRAG-953')<0){ q.push('FRAG-953'); localStorage.setItem('gameArchiveFrag',JSON.stringify(q)); }
+    }catch(e){}
+    setCard('ARCHIVE 953 · 异常已确认','五个声源，全部对上','你把耳朵转到每一处声音正前方，误差没超过一指宽。摘下眼罩时，房间是空的——但地板中央还留着五个朝向不同的脚印。','FRAG-953 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('turn').addEventListener('input',function(){ setFacing(+this.value); });
+  $('ccw').addEventListener('click',function(){ setFacing(facing-15); });
+  $('cw').addEventListener('click',function(){ setFacing(facing+15); });
+  $('listen').addEventListener('click',begin);
+  $('lock').addEventListener('click',judge);
+  $('again').addEventListener('click',resetAll);
+
+  apply(); raf=requestAnimationFrame(spin);
+  window.addEventListener('beforeunload',function(){ try{ if(osc) osc.stop(); }catch(e){} });
+})();
+</script>
+</body>
+</html>

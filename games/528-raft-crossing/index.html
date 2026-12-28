@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮台渡河 · 档案 528</title>
+<meta name="ga:title" content="浮台渡河">
+<meta name="ga:tagline" content="河上的木浮台每过一回合就挪一格，你坐上去，它就把你带去它想去的方向">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0c1a24;color:#e6f2f8;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#82a8bd;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#3e5b6d;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.14em;color:#8fd8ff}
+.sub{font-size:12px;color:#93b0c2;margin:0 auto 12px;max-width:440px;line-height:1.85;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;width:min(100%,360px);margin:0 auto;background:#122430;padding:4px;border-radius:8px}
+.c{aspect-ratio:1;border-radius:3px;background:#14384d;min-width:0}
+.c.bank{background:#3f6b4a}
+.c.stone{background:#8a8371}
+.c.raft{background:#b8823f;box-shadow:inset 0 -2px 0 #6f4a1e}
+.c.me{outline:2px solid #fff;outline-offset:-2px;background:#6fb7ff;box-shadow:0 0 8px #6fb7ff}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:40px;border-radius:8px;border:1px solid #2c4c5e;background:#142430;color:#e6f2f8;font-size:16px;cursor:pointer}
+.pad .s{visibility:hidden}
+.pad .wait{font-size:12px;border-color:#6b5a2c;color:#ffd166}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#89a7b9}
+.overlay{position:fixed;inset:0;background:rgba(4,8,11,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#11202b;border:1px solid #2c4c5e;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8fd8ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a3bfd0}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#1b3242;color:#e6f2f8}
+.acts button{background:#8fd8ff;color:#08161f;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.528 / raft-crossing</span>
+<h1>浮台渡河</h1>
+<p class="sub">你要从左边河岸（第 4 行）走到右边河岸。棕色木浮台只会沿着它所在的那一行或那一列来回挪动，每回合挪一格，到尽头就掉头。方向键或按钮走一格，只能踩灰石头或此刻停着的浮台，踩水就沉；「等一回合」让浮台先动。你站在浮台上时，浮台会连你一起带走。90 回合内到对岸。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><button type="button" class="wait" data-d="-1">等一回合</button><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 528 · 异常已确认</div>
+    <h2>你踏上了对岸，木头还跟着</h2>
+    <p>浮台一块接一块爬上岸，排成一条通往你身后的路。河水退下去，露出底下整整齐齐的另一座桥——每一块木头，都刻着你的名字。</p>
+    <span class="frag">FRAG-528 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROWS=7,COLS=11,LIMIT=90,KEY='gameArchiveFrag',FRAG='FRAG-528';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var stones={},plats=[],pr=3,pc=0,mv=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    stones={};
+    for(var r=0;r<ROWS;r++){stones[r+',0']=1;stones[r+','+(COLS-1)]=1;}
+    var ss=[[3,3],[6,3],[6,7],[2,7]];
+    for(var i=0;i<ss.length;i++)stones[ss[i][0]+','+ss[i][1]]=1;
+    plats=[
+      {axis:'h',fixed:3,min:1,max:2},
+      {axis:'v',fixed:3,min:4,max:5},
+      {axis:'h',fixed:6,min:4,max:6},
+      {axis:'v',fixed:7,min:3,max:5},
+      {axis:'h',fixed:2,min:8,max:9}
+    ];
+    for(i=0;i<plats.length;i++){
+      var p=plats[i];
+      p.pos=p.min+rnd(p.max-p.min+1);p.dir=rnd(2)?1:-1;
+      if(p.pos===p.min)p.dir=1;if(p.pos===p.max)p.dir=-1;
+    }
+    pr=3;pc=0;mv=0;ended=false;
+  }
+  function platAt(r,c){
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i];
+      var rr=p.axis==='h'?p.fixed:p.pos,cc=p.axis==='h'?p.pos:p.fixed;
+      if(rr===r&&cc===c)return p;
+    }
+    return null;
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',i;
+    for(i=0;i<ROWS*COLS;i++){
+      var r=Math.floor(i/COLS),c=i%COLS,cls='c';
+      if(c===0||c===COLS-1)cls+=' bank';
+      else if(stones[r+','+c])cls+=' stone';
+      else if(platAt(r,c))cls+=' raft';
+      if(r===pr&&c===pc)cls+=' me';
+      h+='<div class="'+cls+'"></div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='回合 '+mv+' / '+LIMIT+'　你在第 '+(pr+1)+' 行第 '+(pc+1)+' 列';
+  }
+  function die(t){
+    ended=true;paint();say(t+'点「再来一次」重来。');
+  }
+  function step(d){
+    if(ended)return;
+    var riding=null;
+    if(d>=0){
+      var nr=pr+DR[d],nc=pc+DC[d];
+      if(nr<0||nc<0||nr>=ROWS||nc>=COLS){say('河岸到头了。');return;}
+      if(!stones[nr+','+nc]&&!platAt(nr,nc)){die('那一格只有水，你一脚踩空沉了下去。');return;}
+      pr=nr;pc=nc;riding=platAt(pr,pc);
+    }else{
+      riding=platAt(pr,pc);
+    }
+    mv++;
+    for(var i=0;i<plats.length;i++){
+      var p=plats[i];
+      if(p.pos+p.dir<p.min||p.pos+p.dir>p.max)p.dir=-p.dir;
+      p.pos+=p.dir;
+    }
+    if(riding){if(riding.axis==='h')pc=riding.pos;else pr=riding.pos;}
+    if(pc===COLS-1){ended=true;paint();say('踏上对岸了。');finish();return;}
+    paint();
+    if(mv>=LIMIT){die('天黑了，浮台各自漂远了。');return;}
+    say(riding?'浮台带着你挪了一格。':(d<0?'你在原地等了一回合。':'你走了一格，浮台也都动了一格。'));
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    if(e.key===' '){e.preventDefault();step(-1);return;}
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  say('先在石头上等，等浮台挪到紧挨着你的那一格，再踏上去。');
+})();
+</script>
+</body>
+</html>

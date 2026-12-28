@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云上路径 · 档案 487</title>
+<meta name="ga:title" content="云上路径">
+<meta name="ga:tagline" content="云是一阵一阵凝实的，你得踩着它还在的那个空当过去">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,#12203d,#2a3f6b 60%,#5a6a95);color:#f2f6ff;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center;min-height:100vh}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#b9c9ee;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#8fa3d2;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.16em;color:#fff}
+.sub{font-size:12.5px;color:#c3d2f2;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffe08a;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(100%,360px);margin:0 auto;background:rgba(10,18,40,.55);padding:5px;border-radius:14px}
+.q{aspect-ratio:1;border-radius:5px;transition:opacity .12s,background .12s;background:#22335c}
+.q.bank{background:#3a5a3c}
+.q.on{background:#dbe8ff;box-shadow:0 0 8px rgba(220,235,255,.6)}
+.q.off{background:rgba(120,150,210,.12)}
+.q.me{background:#ffb84d;box-shadow:0 0 10px #ffb84d}
+.q.goal{background:#ffd166}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:14px auto 0}
+.pad button{height:42px;border-radius:10px;border:1px solid #7f95c8;background:rgba(16,28,58,.8);color:#f2f6ff;font-size:17px;cursor:pointer}
+.pad .s{visibility:hidden}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#c3d2f2}
+.overlay{position:fixed;inset:0;background:rgba(5,9,20,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#16233f;border:1px solid #3f5688;border-radius:16px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffe08a}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#b5c5e6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffe08a;border:1px solid #6b5a2c;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:12px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#263a66;color:#f2f6ff}
+.acts button{background:#ffe08a;color:#1a1408;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.487 云上路径</span>
+<h1>云上路径</h1>
+<p class="sub">左边绿岸是你站的地方，右边金岸是终点。方向键或按钮移动：只能踩进此刻正亮着的白云，踩进空的会直接掉下去；站在云上时云散了，也一样。云会自己聚散，看准空当再迈步。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="pad">
+  <span class="s"></span><button type="button" data-d="0">↑</button><span class="s"></span>
+  <button type="button" data-d="3">←</button><span class="s"></span><button type="button" data-d="1">→</button>
+  <span class="s"></span><button type="button" data-d="2">↓</button><span class="s"></span>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 487 · 异常已确认</div>
+    <h2>你落到了对岸，脚下的云没有散</h2>
+    <p>它托着你，一直托着。你往下看，才发现对岸的草地下面，什么也没有。</p>
+    <span class="frag">FRAG-487 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROWS=7,COLS=10,KEY='gameArchiveFrag',FRAG='FRAG-487';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var cells=[],els=[],pr=3,pc=0,t0=Date.now(),state='play',timer=null;
+  function say(t){document.getElementById('msg').textContent=t}
+  function build(){
+    var r,c,i;
+    cells=[];els=[];
+    for(r=0;r<ROWS;r++){
+      cells.push([]);els.push([]);
+      for(c=0;c<COLS;c++){
+        cells[r].push({period:1.7+Math.random()*1.1,phase:Math.random()*3});
+      }
+    }
+    var b=document.getElementById('board');b.innerHTML='';
+    for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++){
+      var d=document.createElement('div');d.className='q';
+      if(c===0)d.className='q bank';
+      if(c===COLS-1)d.className='q goal';
+      b.appendChild(d);els[r].push(d);
+    }
+  }
+  function isOn(r,c,t){
+    if(c===0||c===COLS-1)return true;
+    var cl=cells[r][c];
+    return ((t+cl.phase)%cl.period)<cl.period*0.56;
+  }
+  function paint(){
+    var t=Date.now()-t0;
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      var s='q';
+      if(c===0)s+=' bank';
+      else if(c===COLS-1)s+=' goal';
+      else s+=isOn(r,c,t)?' on':' off';
+      if(r===pr&&c===pc)s+=' me';
+      els[r][c].className=s;
+    }
+    document.getElementById('hud').textContent='已跨越 '+pc+' / 9 格　云亮着时才能踩';
+  }
+  function tick(){
+    if(state!=='play')return;
+    if(pc>=1&&pc<=COLS-2&&!isOn(pr,pc,Date.now()-t0)){
+      state='lose';clearInterval(timer);
+      say('脚下的云散了。点「再来一次」重来。');
+      paint();return;
+    }
+    paint();
+  }
+  function step(d){
+    if(state!=='play')return;
+    var nr=pr+DR[d],nc=pc+DC[d],t=Date.now()-t0;
+    if(nr<0||nc<0||nr>=ROWS||nc>=COLS){say('再往外就是无边的空。');return;}
+    if(nc===COLS-1){pr=nr;pc=nc;state='win';clearInterval(timer);paint();say('踩上对岸了。');finish();return;}
+    if(!isOn(nr,nc,t)){state='lose';clearInterval(timer);say('那朵云还没凝实，你一脚踩空。点「再来一次」重来。');return;}
+    pr=nr;pc=nc;paint();
+  }
+  function finish(){
+    state='win';
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  var btns=document.querySelectorAll('.pad button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){step(+this.getAttribute('data-d'))});
+  document.addEventListener('keydown',function(e){
+    var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(m!==undefined){e.preventDefault();step(m);}
+  });
+  build();paint();
+  timer=setInterval(tick,90);
+  say('先看准相邻那朵云的亮灭节奏。');
+})();
+</script>
+</body>
+</html>

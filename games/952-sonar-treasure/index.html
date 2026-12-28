@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声呐寻宝 · 档案 952</title>
+<meta name="ga:title" content="声呐寻宝">
+<meta name="ga:tagline" content="海底躺着三只箱子，每次声呐只肯告诉你：离你最近的那只，有多远。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:radial-gradient(600px 400px at 50% 0,#0a2a3a,#031018 70%);color:#cfe9ef;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#5b8d9c;text-decoration:none;z-index:30}
+.back:hover{color:#5fe0f0}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#41697a;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.16em;font-weight:700;color:#e6f7fb}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#86aebc}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #16414f;border-radius:6px;background:#07202b;font:10px/1.4 ui-monospace,Menlo,monospace;color:#6f9dab}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#5fe0f0}
+canvas{display:block;width:100%;max-width:380px;height:auto;margin:0 auto 10px;border:1px solid #1b4e5e;border-radius:10px;background:#04161f;cursor:crosshair;touch-action:manipulation}
+.msg{min-height:20px;font-size:12.5px;color:#86aebc;margin:0 0 10px}
+.msg.ok{color:#6fe6a8}.msg.bad{color:#ff8f7a}
+.tools{display:flex;gap:8px}
+.tools button{flex:1;min-height:46px;border-radius:8px;border:1px solid #1f5a6b;background:#0a2b38;color:#cfe9ef;font:600 14px/1.2 "PingFang SC",sans-serif;letter-spacing:.06em;cursor:pointer;padding:8px 4px}
+.tools button.on{background:#5fe0f0;color:#03151c;border-color:#2fa8ba}
+.tools button.salvage.on{background:#ffcf5c;border-color:#c79a2a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#07202b;border:1px solid #1f5a6b;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5b8d9c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e6f7fb}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#86aebc}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #1f7a8a;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5fe0f0;background:#062530}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e6f7fb;background:#0c3442;border:1px solid #1f5a6b;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.952 / sonar-treasure</div>
+<main class="wrap">
+  <h1>声呐寻宝</h1>
+  <p class="rule">9×9 的海床上埋着 3 只宝箱。切到「探测」，点任意一格发射声呐，回波会告诉你那一格到「最近的宝箱」的距离（单位：格，保留一位小数）。用几个圆交叉出箱子的位置，再切到「打捞」点中它。误捞 3 次，声呐被没收。</p>
+  <div class="hud"><span>已打捞<b id="hFound">0 / 3</b></span><span>误捞<b id="hBad">0 / 3</b></span><span>探测次数<b id="hPing">0</b></span></div>
+  <canvas id="sea" width="380" height="380"></canvas>
+  <p class="msg" id="msg">当前是「探测」模式：点一格，听回波、看数字。</p>
+  <div class="tools">
+    <button id="mPing" class="on" type="button">探测</button>
+    <button id="mSalvage" class="salvage" type="button">打捞</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 952 · 异常已确认</div>
+    <h2 id="ctitle">三只箱子，全部出水</h2>
+    <p id="ctext">几个圆在海底交叉出了它们的坐标。你把三只箱子拖上甲板，箱盖全锈死了，里面只有一张纸条：第一百次探测也到不了的地方，才叫藏。</p>
+    <span class="frag" id="cfrag">FRAG-952 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var N=9, NEED=3, MAXBAD=3, CS=380/N;
+  var chests=[], pings=[], wrongs=[], found=0, bad=0, mode='ping', dead=false, ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay'), cv=$('sea'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function pingSound(dist){
+    var c=audio(); if(!c) return;
+    var mk=function(at,f,vol){
+      var t=c.currentTime+at, o=c.createOscillator(), gn=c.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f,t);
+      gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.008);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+      o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+0.2);
+    };
+    mk(0,1180,0.14); mk(0.05+dist*0.07,740,0.06);
+  }
+  function place(){
+    chests=[];
+    while(chests.length<NEED){
+      var c={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};
+      if(!chests.some(function(o){return o.x===c.x&&o.y===c.y;})) chests.push(c);
+    }
+    pings=[]; wrongs=[]; found=0; bad=0; mode='ping';
+    $('hFound').textContent='0 / 3'; $('hBad').textContent='0 / 3'; $('hPing').textContent='0';
+    $('mPing').classList.add('on'); $('mSalvage').classList.remove('on');
+    draw();
+  }
+  function nearest(x,y){
+    var best=99, who=-1;
+    chests.forEach(function(c,i){
+      if(c.dug) return;
+      var d=Math.sqrt((c.x-x)*(c.x-x)+(c.y-y)*(c.y-y));
+      if(d<best){ best=d; who=i; }
+    });
+    return {d:best,who:who};
+  }
+  function draw(){
+    g.clearRect(0,0,cv.width,cv.height);
+    var grd=g.createLinearGradient(0,0,0,cv.height);
+    grd.addColorStop(0,'#062330'); grd.addColorStop(1,'#03121a');
+    g.fillStyle=grd; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#0f3a49'; g.lineWidth=1;
+    for(var i=0;i<=N;i++){
+      g.beginPath(); g.moveTo(i*CS,0); g.lineTo(i*CS,cv.height); g.stroke();
+      g.beginPath(); g.moveTo(0,i*CS); g.lineTo(cv.width,i*CS); g.stroke();
+    }
+    pings.forEach(function(p){
+      var cx=(p.x+0.5)*CS, cy=(p.y+0.5)*CS;
+      g.fillStyle='rgba(95,224,240,'+Math.max(0.06,0.3-p.d*0.03)+')';
+      g.beginPath(); g.arc(cx,cy,CS*0.45,0,Math.PI*2); g.fill();
+      g.fillStyle='#8fd8e6'; g.font='12px ui-monospace,Menlo,monospace'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(p.d.toFixed(1),cx,cy+1);
+    });
+    wrongs.forEach(function(w){
+      g.strokeStyle='#ff7a63'; g.lineWidth=2;
+      var cx=(w.x+0.5)*CS, cy=(w.y+0.5)*CS, r=CS*0.22;
+      g.beginPath(); g.moveTo(cx-r,cy-r); g.lineTo(cx+r,cy+r); g.moveTo(cx+r,cy-r); g.lineTo(cx-r,cy+r); g.stroke();
+    });
+    chests.forEach(function(c){
+      if(!c.dug) return;
+      var cx=(c.x+0.5)*CS, cy=(c.y+0.5)*CS;
+      g.fillStyle='#ffcf5c'; g.font='bold 22px serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText('★',cx,cy+1);
+      g.strokeStyle='rgba(255,207,92,.5)'; g.lineWidth=2;
+      g.beginPath(); g.arc(cx,cy,CS*0.42,0,Math.PI*2); g.stroke();
+    });
+    g.textAlign='left'; g.textBaseline='alphabetic';
+  }
+  function cellFromEvent(e){
+    var r=cv.getBoundingClientRect();
+    var px=(e.clientX-r.left)*(cv.width/r.width), py=(e.clientY-r.top)*(cv.height/r.height);
+    return {x:Math.max(0,Math.min(N-1,Math.floor(px/CS))), y:Math.max(0,Math.min(N-1,Math.floor(py/CS)))};
+  }
+  function markMode(m){
+    if(dead) return;
+    mode=m;
+    $('mPing').classList.toggle('on',m==='ping');
+    $('mSalvage').classList.toggle('on',m==='salvage');
+    $('msg').textContent=m==='ping'?'当前是「探测」模式：点一格，听回波、看数字。':'当前是「打捞」模式：点你认为有箱子的格子。';
+    $('msg').className='msg';
+  }
+  function onCell(x,y){
+    if(dead) return;
+    if(mode==='ping'){
+      var r=nearest(x,y);
+      pings=pings.filter(function(p){return !(p.x===x&&p.y===y);});
+      pings.push({x:x,y:y,d:r.d});
+      $('hPing').textContent=pings.length;
+      pingSound(r.d);
+      var at=String.fromCharCode(65+x)+(y+1);
+      $('msg').textContent='回波：'+at+' 格离最近的箱子 '+r.d.toFixed(1)+' 格。';
+      $('msg').className='msg'; draw();
+      return;
+    }
+    if(wrongs.some(function(w){return w.x===x&&w.y===y;})) return;
+    var hit=chests.find(function(c){return c.x===x&&c.y===y&&!c.dug;});
+    if(hit){
+      hit.dug=true; found++;
+      $('hFound').textContent=found+' / 3';
+      $('msg').textContent='捞到一只！第 '+found+' 只。'; $('msg').className='msg ok';
+      pingSound(0);
+      draw();
+      if(found>=NEED){ dead=true; setTimeout(finish,600); }
+    }else{
+      wrongs.push({x:x,y:y}); bad++;
+      $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='空的。这一格只有沙。'; $('msg').className='msg bad';
+      draw();
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,600); }
+    }
+  }
+  function resetAll(){
+    dead=false;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 952 · 异常已确认','三只箱子，全部出水','几个圆在海底交叉出了它们的坐标。你把三只箱子拖上甲板，箱盖全锈死了，里面只有一张纸条：第一百次探测也到不了的地方，才叫藏。','FRAG-952 · 已收入');
+    place();
+    $('msg').textContent='当前是「探测」模式：点一格，听回波、看数字。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 952 · 打捞中止','声呐被没收了','三次误捞，捞上来的全是沙。船长把声呐锁进舱底：下次先画圆，再下钩。','FRAG-952 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-952')<0){ arr.push('FRAG-952'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 952 · 异常已确认','三只箱子，全部出水','几个圆在海底交叉出了它们的坐标。你把三只箱子拖上甲板，箱盖全锈死了，里面只有一张纸条：第一百次探测也到不了的地方，才叫藏。','FRAG-952 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  cv.addEventListener('click',function(e){ var c=cellFromEvent(e); onCell(c.x,c.y); });
+  $('mPing').addEventListener('click',function(){ markMode('ping'); });
+  $('mSalvage').addEventListener('click',function(){ markMode('salvage'); });
+  $('again').addEventListener('click',resetAll);
+
+  place();
+})();
+</script>
+</body>
+</html>

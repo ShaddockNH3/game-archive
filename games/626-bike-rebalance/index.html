@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="单车调度">
+<meta name="ga:tagline" content="同一条街上，有的站车满为患，有的站只剩一个空桩，而货车只有三格。">
+<meta name="ga:category" content="puzzle">
+<title>单车调度 · 档案 626</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef7f1;color:#183c28;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#cfe8d8;border-bottom:2px solid #6cab86}
+.back{color:#1c5a38;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#4e8064;text-align:right;word-break:break-all}
+.wrap{width:min(100%,600px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:4px;color:#1c5a38}
+.lead{font-size:13px;line-height:1.75;color:#416b55;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#f8fdf9;border:1px solid #b0d4bd;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#1c5a38;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.hud .bad b{color:#c4241c}
+.stops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.stop{background:#f8fdf9;border:2px solid #b0d4bd;border-radius:10px;padding:8px 3px;text-align:center;min-height:112px;position:relative}
+.stop.ok{border-color:#5aa87a;background:#ecf8f0}
+.stop.bad{border-color:#d98a1f;background:#fff8ec}
+.stop.bad.over{border-color:#c4241c;background:#fdeeee}
+.stop.here{box-shadow:0 0 0 3px rgba(28,90,56,.45)}
+.stop .sn{font-size:11px;color:#4e8064;display:block}
+.stop .cnt{font-size:30px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:#1c5a38;line-height:1.2;display:block}
+.stop.bad .cnt{color:#c4581c}
+.stop .need{font-size:10px;color:#4e8064;display:block;line-height:1.4}
+.truck{display:block;font-size:16px;margin-top:3px}
+.pips{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.pips i{width:9px;height:9px;border-radius:50%;background:#dbe9e0;border:1px solid #b0d4bd}
+.pips i.on{background:#1c5a38;border-color:#1c5a38}
+.loadrow{font-size:13px;background:#f8fdf9;border:1px solid #b0d4bd;border-radius:8px;padding:8px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.loadrow b{font-family:ui-monospace,Menlo,monospace;color:#1c5a38}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.ops button{padding:13px 4px;font-family:inherit;font-size:15px;font-weight:700;border-radius:8px;cursor:pointer;border:2px solid #1c5a38;background:#f8fdf9;color:#1c5a38;line-height:1.4}
+.ops button.gonext{background:#1c5a38;color:#f8fdf9}
+.ops button small{display:block;font-size:11px;font-weight:400;opacity:.75}
+.ops button:disabled{opacity:.35}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#1c5a38;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#c4241c;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f8fdf9;color:#12301e;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:10px;border-top:4px solid #2f8a58}
+.cno{font-size:10px;letter-spacing:2px;color:#237048;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#416b55;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #237048;color:#237048;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:6px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#12301e;color:#f8fdf9}
+.acts button{background:transparent;border:1px solid #12301e;color:#12301e}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.626 / BIKE-REBALANCE</span>
+</header>
+<main class="wrap">
+  <h1>单车调度</h1>
+  <p class="lead">六个站从 1 到 6 排成一线，每站最终要停在 2–5 辆之间。货车从 1 号站出发，只能向右开，最多装 3 辆，每装一次、卸一次、开一站都算一步，12 步内把六站调匀即过关。</p>
+  <div class="hud">
+    <span>步数 <b id="ops">0</b>/12</span>
+    <span>车上 <b id="load">0</b>/3</span>
+    <span>当前 <b id="pos">1</b> 号站</span>
+    <span class="bad">不达标 <b id="bad">0</b> 站</span>
+  </div>
+  <div id="stops" class="stops"></div>
+  <div class="loadrow"><span>货车装载：</span><span class="pips" id="pips"></span><span id="where"></span></div>
+  <div class="ops">
+    <button id="load" type="button">装车<small>本站 −1，车上 +1</small></button>
+    <button id="unload" type="button">卸车<small>车上 −1，本站 +1</small></button>
+    <button id="gofwd" class="gonext" type="button">开往下一站<small>只能向右</small></button>
+  </div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新出车</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 626 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-626 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var START=[7,1,1,6,1,5];
+  var LO=2,HI=5,CAP=3,MAXOPS=12;
+  var st={c:START.slice(),pos:0,load:0,ops:0,over:false};
+  function $(id){return document.getElementById(id);}
+  function badCount(){var n=0;for(var i=0;i<st.c.length;i++)if(st.c[i]<LO||st.c[i]>HI)n++;return n;}
+  function draw(){
+    var h='';
+    for(var i=0;i<st.c.length;i++){
+      var ok=(st.c[i]>=LO&&st.c[i]<=HI);
+      var cls='stop '+(ok?'ok':(st.c[i]>HI?'bad over':'bad'))+(i===st.pos?' here':'');
+      h+='<div class="'+cls+'"><span class="sn">'+(i+1)+' 号站</span><span class="cnt">'+st.c[i]+'</span><span class="need">要 '+LO+'–'+HI+' 辆</span>'+(i===st.pos?'<span class="truck">🚚 货车在此</span>':'')+'</div>';
+    }
+    $('stops').innerHTML=h;
+    var p='';
+    for(i=0;i<CAP;i++)p+='<span class="pips"><i class="'+(i<st.load?'on':'')+'"></i></span>';
+    $('pips').innerHTML=p;
+    $('ops').textContent=st.ops;
+    $('load').textContent=st.load;
+    $('pos').textContent=st.pos+1;
+    $('bad').textContent=badCount();
+    $('where').textContent='第 '+(st.pos+1)+' 站有 '+st.c[st.pos]+' 辆';
+    $('load').disabled=st.over||st.load>=CAP||st.c[st.pos]<=0;
+    $('unload').disabled=st.over||st.load<=0;
+    $('gofwd').disabled=st.over||st.pos>=st.c.length-1;
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-626')<0){ a.push('FRAG-626'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function after(opText){
+    st.ops++;
+    var done=(badCount()===0);
+    draw();
+    if(done){
+      st.over=true; draw();
+      finish(opText+' 六站调匀，共走 '+st.ops+' 步。','收车时你数了一遍车锁，每站都是刚刚好的数。可调度后台显示，这条街上原本只有五个站。');
+      return;
+    }
+    if(st.ops>=MAXOPS){
+      st.over=true; draw();
+      $('msg').textContent='12 步走完，还有 '+badCount()+' 个站不达标。';
+      $('restart').classList.add('on');
+      return;
+    }
+    $('msg').textContent=opText+' 还剩 '+(MAXOPS-st.ops)+' 步。';
+  }
+  $('load').addEventListener('click',function(){
+    if(st.over||st.load>=CAP||st.c[st.pos]<=0)return;
+    st.c[st.pos]--; st.load++;
+    after('从 '+(st.pos+1)+' 号站装车 1 辆。');
+  });
+  $('unload').addEventListener('click',function(){
+    if(st.over||st.load<=0)return;
+    st.load--; st.c[st.pos]++;
+    after('在 '+(st.pos+1)+' 号站卸车 1 辆。');
+  });
+  $('gofwd').addEventListener('click',function(){
+    if(st.over||st.pos>=st.c.length-1)return;
+    st.pos++;
+    after('货车开到 '+(st.pos+1)+' 号站。');
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  draw();
+})();
+</script>
+</body>
+</html>

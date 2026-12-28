@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="数到三十">
+<meta name="ga:tagline" content="轮流报数，每次能报 1 到 3 个数——谁报到 30 谁赢。">
+<meta name="ga:category" content="classic">
+<title>数到三十 · 档案 157</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(170deg,#2c1a2a,#100812 78%);color:#fbeaf5;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#a06f92;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#754a68}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.24em;color:#fff0f8}
+.sub{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#c295b3}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 12px;font-size:11px;color:#b18aa3}
+.hud span{flex:1;padding:8px 4px;border:1px solid #4d2f44;background:#1c0f1a;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.count{width:min(100%,400px);margin:0 auto 10px;padding:12px;border:1px solid #5a3550;border-radius:12px;background:linear-gradient(180deg,#2a1423,#190c16);box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.count .lb{font-size:10px;letter-spacing:.34em;color:#b18aa3}
+.count .num{font:700 clamp(44px,13vw,62px)/1 ui-monospace,Menlo,monospace;color:#ffd166;text-shadow:0 0 22px rgba(255,209,102,.35)}
+.log{width:min(100%,400px);margin:0 auto;height:180px;overflow-y:auto;padding:8px;border:1px solid #4d2f44;border-radius:10px;background:#120914;display:flex;flex-direction:column;gap:7px;text-align:left}
+.bub{max-width:88%;padding:8px 11px;border-radius:12px;font:13px/1.5 ui-monospace,Menlo,monospace}
+.bub.you{align-self:flex-end;background:#4a2440;border:1px solid #7a4470;color:#ffe3f3;border-bottom-right-radius:3px}
+.bub.ai{align-self:flex-start;background:#1f2a44;border:1px solid #3f5480;color:#d6e4ff;border-bottom-left-radius:3px}
+.bub b{display:block;font:10px/1 "PingFang SC",sans-serif;letter-spacing:.14em;opacity:.65;margin-bottom:4px}
+.bub.sys{align-self:center;background:none;border:1px dashed #4d2f44;color:#b18aa3;font-size:11.5px;text-align:center;font-family:"PingFang SC",sans-serif}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,400px);margin:14px auto 0}
+.pick{padding:15px 4px;border:1px solid #6a3f60;border-radius:9px;background:linear-gradient(180deg,#3a1f33,#22111d);color:#fbeaf5;font:700 17px/1.2 inherit;cursor:pointer;transition:transform .07s,border-color .12s}
+.pick small{display:block;margin-top:5px;font:400 10.5px/1.3 ui-monospace,Menlo,monospace;color:#c295b3}
+.pick:hover{border-color:#ffd166}
+.pick:active{transform:translateY(2px)}
+.pick:disabled{opacity:.35;cursor:default}
+.say{max-width:410px;margin:14px auto 0;min-height:42px;font-size:12.5px;line-height:1.8;color:#c295b3}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #4d2f44;border-radius:3px;background:none;color:#9a6f8c;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#2a1423,#120912);border:1px solid #5a3550;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#fff0f8}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#c295b3}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #5a3550;border-radius:3px;background:#24121f;color:#fbeaf5;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.157 / COUNT-THIRTY</span>
+
+<main class="wrap">
+  <h1>数到三十</h1>
+  <p class="sub">从 1 开始，你和它轮流接着报数。<em>每次可以报 1、2 或 3 个数，谁报到 30 谁赢</em>。你先手。它好像……早就知道该怎么报了。</p>
+  <div class="hud">
+    <span>已报到 <b id="curNum">0</b></span>
+    <span>轮到 <b id="turn">你</b></span>
+    <span>目标 <b>30</b></span>
+  </div>
+  <div class="count"><div class="lb">当 前 数 字</div><div class="num" id="big">0</div></div>
+  <div class="log" id="log"></div>
+  <div class="picks">
+    <button class="pick" type="button" data-n="1">报 1 个<small id="p1">1</small></button>
+    <button class="pick" type="button" data-n="2">报 2 个<small id="p2">1、2</small></button>
+    <button class="pick" type="button" data-n="3">报 3 个<small id="p3">1、2、3</small></button>
+  </div>
+  <div class="say" id="say">每次报的数必须紧接着上一个数，不能跳。</div>
+  <button class="mini" id="againTop" type="button">重 新 开 局</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 157 · 异常已确认</div>
+    <h2 id="h2">你报到了 30。</h2>
+    <p id="msg">它停顿了一下，把最后几个数咽了回去：「你发现了吧——<em>2、6、10、14、18、22、26、30</em>，每隔 4 个站一站。」</p>
+    <p>「不管我报几个，你只要让我每次停下来的时候，都停在这些数上，最后一个就一定是你。」</p>
+    <span class="frag" id="frag">FRAG-157 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TARGET = 30, TARGETS = [2, 6, 10, 14, 18, 22, 26, 30];
+  var cur = 0, lock = false, over = false, t1 = null, pickBtns = [].slice.call(document.querySelectorAll('.pick'));
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function say(text) { $('say').innerHTML = text; }
+  function addBub(who, label, text) {
+    var log = $('log');
+    var d = document.createElement('div');
+    d.className = 'bub ' + who;
+    if (who === 'sys') d.textContent = text;
+    else d.innerHTML = '<b>' + label + '</b>' + text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function rangeText(a, b) {
+    var out = [];
+    for (var i = a; i <= b; i++) out.push(i);
+    return out.join('、');
+  }
+  function refresh() {
+    $('curNum').textContent = String(cur);
+    $('big').textContent = String(cur);
+    var left = TARGET - cur;
+    pickBtns.forEach(function (b) {
+      var n = Number(b.dataset.n);
+      b.disabled = lock || over || n > left;
+    });
+    $('p1').textContent = cur + 1 <= TARGET ? String(cur + 1) : '—';
+    if (cur + 2 <= TARGET) $('p2').textContent = rangeText(cur + 1, cur + 2); else $('p2').textContent = '—';
+    if (cur + 3 <= TARGET) $('p3').textContent = rangeText(cur + 1, cur + 3); else $('p3').textContent = '—';
+  }
+  function youSay(n) {
+    if (lock || over) return;
+    var take = Math.min(n, TARGET - cur);
+    if (take <= 0) return;
+    var a = cur + 1, b = cur + take;
+    cur = b;
+    addBub('you', '你', rangeText(a, b));
+    beep(440 + take * 40, 0.05, 'triangle', 0.03);
+    refresh();
+    if (cur >= TARGET) {
+      over = true; lock = true;
+      addBub('sys', '', '你报到了 30。');
+      refresh();
+      say('你赢了。它盯着 30 看了很久。');
+      finish();
+      return;
+    }
+    lock = true;
+    $('turn').textContent = '它';
+    say('它在心里数了数……');
+    refresh();
+    t1 = setTimeout(aiSay, 520);
+  }
+  function aiSay() {
+    if (over) return;
+    var next = TARGET;
+    for (var i = 0; i < TARGETS.length; i++) { if (TARGETS[i] > cur) { next = TARGETS[i]; break; } }
+    var take = next - cur;
+    if (take < 1 || take > 3) take = 1;
+    var a = cur + 1, b = cur + take;
+    cur = b;
+    addBub('ai', '它', rangeText(a, b));
+    beep(330, 0.05, 'square', 0.026);
+    if (cur >= TARGET) {
+      over = true; lock = true;
+      addBub('sys', '', '它报到了 30。');
+      $('turn').textContent = '它';
+      refresh();
+      lose();
+      return;
+    }
+    lock = false;
+    $('turn').textContent = '你';
+    say('轮到你了。现在报到 <em>' + cur + '</em>，你能报到 30 吗？');
+    refresh();
+  }
+  pickBtns.forEach(function (b) {
+    b.addEventListener('click', function () { youSay(Number(b.dataset.n)); });
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-157') < 0) { arr.push('FRAG-157'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 157 · 它赢了';
+    $('h2').textContent = '它不紧不慢地报到了 30。';
+    $('msg').textContent = '窍门是：先报「1、2」停在 2，之后它报 1 个你就报 3 个，它报 2 个你报 2 个，它报 3 个你报 1 个——让你每次停下来都停在 2、6、10、14、18、22、26、30 上。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  addBub('sys', '', '从 1 开始。你先报，每次 1 到 3 个数，谁报到 30 谁赢。');
+  refresh();
+})();
+</script>
+</body>
+</html>

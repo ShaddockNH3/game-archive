@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="磁力画板：把铁粉铺进虚线里">
+<meta name="ga:tagline" content="磁笔划过的地方会留下铁粉的痕迹，可有些格子明明没碰，粉末也自己满了。">
+<meta name="ga:category" content="classic">
+<title>磁力画板：把铁粉铺进虚线里 · 档案 935</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1e2228;background-image:radial-gradient(#2c323b 1.5px,transparent 1.5px);background-size:20px 20px;color:#e8ecf1;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#9fd3ff;text-decoration:none;background:#15191e;border:1px solid #3a4450;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7f8c9c;font-family:ui-monospace,monospace;background:#15191e;border:1px solid #3a4450;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.desc{font-size:12.5px;line-height:1.7;color:#a8b4c2;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;font-family:ui-monospace,monospace;margin:0 4px 6px;color:#a8b4c2}
+.hud b{color:#9fd3ff}
+.board{background:#15191e;border:1px solid #3a4450;border-radius:10px;padding:5px;box-shadow:0 6px 0 #0d1014}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:6px;cursor:none}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #9fd3ff;background:transparent;color:#9fd3ff;cursor:pointer}
+#wipe{background:#9fd3ff;color:#15191e;font-weight:bold}
+.msg{min-height:20px;font-size:12.5px;color:#ffcf6b;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#15191e;color:#e8ecf1;border:1px solid #3a4450;border-radius:10px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#9fd3ff;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#a8b4c2;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#9fd3ff;color:#15191e;padding:4px 9px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#e8ecf1;border:1px solid #3a4450;border-radius:6px;padding:8px 12px}
+.acts button{background:#9fd3ff;color:#15191e;border-color:#9fd3ff}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.935 / magnetic-drawing</span>
+<main>
+<h1>磁力画板：把铁粉铺进虚线里</h1>
+<p class="desc">按住画面拖着磁笔走，铁粉会留在经过的格子里。把虚线图案里的格子铺满（≥ 88%），同时尽量别涂到图案外面（外面最多容忍 20% 的格子）。每铺好一幅自动换下一幅，共 3 幅，限时 60 秒。「抹掉重画」可以清空当前这一幅。</p>
+<div class="hud"><span>第 <b id="rd">1</b> / 3 幅</span><span>图案内 <b id="in">0</b>%</span><span>余时 <b id="tm">60</b>s</span></div>
+<div class="board"><canvas id="cv" width="300" height="340"></canvas></div>
+<div class="row"><button id="wipe">抹掉重画</button><button id="re">重新开始</button></div>
+<div class="msg" id="msg">按住并拖动磁笔，把虚线格子涂满。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 935 · 异常已确认</div>
+<h2>三幅画都画完了，板子晃了晃却没有变干净</h2>
+<p>铁粉落下去，在桌上拼成一只很小的手——正握着磁笔，照着刚才的顺序，一笔一笔，把第四幅画从头描了一遍。</p>
+<span class="frag">FRAG-935 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=340;
+var rdEl=document.getElementById('rd'),inEl=document.getElementById('in'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var N=12,CELL=20,BX=30,BY=44,TIME=60,IN_NEED=0.88,OUT_MAX=0.20;
+var SHAPES=[
+ ["000110001100","001111011110","011111111110","111111111111","111111111111","111111111111","011111111110","001111111100","000111111000","000011110000","000001100000","000000000000"],
+ ["000001100000","000001100000","000011110000","000011110000","111111111111","011111111110","001111111100","000111111000","001110011100","011100001110","011000000110","110000000011"],
+ ["011111111110","011111111110","011000000000","011000000000","011111111000","011111111100","000000011110","000000001110","000000001110","011000011110","011111111100","001111111000"]
+];
+var NAMES=['爱心','星星','数字 5'];
+var round,dust,pen,down,left,state,last,flash,flashCol,waitT,shape,started,mag,hand;
+function loadShape(i){
+  shape=SHAPES[i].map(function(r){return r.split('').map(Number);});
+  dust=new Float32Array(N*N);
+  waitT=0;upd();
+}
+function reset(){
+  round=0;left=TIME;state='play';down=false;flash=0;pen=null;started=false;mag=[];
+  loadShape(0);msgEl.textContent='按住并拖动磁笔，把虚线格子涂满。';upd();
+}
+function stats(){
+  var tin=0,tout=0,cin=0,cout=0;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var cov=dust[r*N+c]>=0.5;
+    if(shape[r][c]){tin++;if(cov)cin++;}else{tout++;if(cov)cout++;}
+  }
+  return {inPct:tin?cin/tin:0,outPct:tout?cout/tout:0,cin:cin,cout:cout,tin:tin,tout:tout};
+}
+function upd(){rdEl.textContent=Math.min(3,round+1);var st=stats();inEl.textContent=Math.round(st.inPct*100);tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function deposit(p){
+  var c=Math.floor((p.x-BX)/CELL),r=Math.floor((p.y-BY)/CELL);
+  if(c<0||c>=N||r<0||r>=N)return;
+  var cx=BX+c*CELL+CELL/2,cy=BY+r*CELL+CELL/2;
+  var dx=p.x-cx,dy=p.y-cy;
+  if(Math.abs(dx)<=11&&Math.abs(dy)<=11){dust[r*N+c]=Math.min(1,dust[r*N+c]+0.16);}
+  // slight bleed to the cell under the pointer edge
+  if(Math.abs(dx)>7||Math.abs(dy)>7){
+    var c2=Math.floor(((p.x+dx*0.4)-BX)/CELL),r2=Math.floor(((p.y+dy*0.4)-BY)/CELL);
+    if(c2>=0&&c2<N&&r2>=0&&r2<N&&Math.abs(p.x-(BX+c2*CELL+10))<=10&&Math.abs(p.y-(BY+r2*CELL+10))<=10)dust[r2*N+c2]=Math.min(1,dust[r2*N+c2]+0.05);
+  }
+}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  down=true;started=true;var p=ptr(e);pen=p;deposit(p);
+});
+cv.addEventListener('pointermove',function(e){
+  e.preventDefault();
+  var p=ptr(e);pen=p;
+  if(down&&state==='play'){started=true;
+    // interpolate between last and current to avoid gaps
+    if(hand){var dx=p.x-hand.x,dy=p.y-hand.y,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/6));
+      for(var i=1;i<=n;i++)deposit({x:hand.x+dx*i/n,y:hand.y+dy*i/n});}
+    deposit(p);
+  }
+  hand=p;
+});
+function rel(){down=false;hand=null;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);cv.addEventListener('pointerleave',function(){hand=null;if(down){down=false;}});
+document.getElementById('wipe').addEventListener('click',function(){
+  if(state!=='play')return;dust=new Float32Array(N*N);msgEl.textContent='抹干净了，重新描。';upd();
+});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-935')<0)a.push('FRAG-935');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  if(flash>0)flash=Math.max(0,flash-dt*2.2);
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，画完 '+round+' 幅。点「重新开始」再来。';}}
+    var st=stats();
+    if(st.inPct>=IN_NEED&&st.outPct<=OUT_MAX){
+      flash=1;flashCol='#3fae6a';
+      if(!waitT){waitT=now;
+        if(st.outPct<=0.08)msgEl.textContent='第 '+(round+1)+' 幅「'+NAMES[round]+'」铺好了，很干净！';
+        else msgEl.textContent='第 '+(round+1)+' 幅「'+NAMES[round]+'」铺好了！';
+      }
+      if(now-waitT>650){
+        round++;waitT=0;
+        if(round>=SHAPES.length){state='won2';msgEl.textContent='三幅画全铺好了！';finish();return;}
+        loadShape(round);msgEl.textContent='接下来：'+NAMES[round]+'。';
+      }
+    }else if(waitT){waitT=0;}
+    if(state==='play')upd();
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#f2eee4';g.fillRect(0,0,W,H);
+  // board frame
+  g.strokeStyle='#c9c2b2';g.lineWidth=3;g.strokeRect(BX-4,BY-4,N*CELL+8,N*CELL+8);
+  // cells
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var x=BX+c*CELL,y=BY+r*CELL,isT=shape[r][c],v=dust[r*N+c];
+    if(v>0.04){
+      g.fillStyle='rgba(40,44,52,'+(0.25+v*0.6)+')';
+      var pr=4+Math.min(1,v)*4;
+      g.fillRect(x+pr*0.5,y+pr*0.5,CELL-pr,CELL-pr);
+      // iron filings speckles
+      g.fillStyle='rgba(20,22,26,'+(0.25+v*0.4)+')';
+      g.fillRect(x+3+((c*7+r*3)%9),y+4+((c*3+r*11)%9),2.5,2.5);
+      g.fillRect(x+9+((c*5+r*7)%6),y+10+((c*2+r*5)%6),2,2);
+    }
+    if(isT&&v<0.5){
+      g.strokeStyle='rgba(159,211,255,.55)';g.lineWidth=1.2;g.setLineDash([4,3]);
+      g.strokeRect(x+3,y+3,CELL-6,CELL-6);g.setLineDash([]);
+    }
+  }
+  // pen (magnet stylus)
+  if(pen){
+    g.save();g.translate(pen.x,pen.y);
+    g.beginPath();g.arc(0,0,13,0,6.3);g.fillStyle='rgba(159,211,255,.2)';g.fill();
+    g.strokeStyle='#3a7fb8';g.lineWidth=3;g.stroke();
+    g.beginPath();g.arc(0,0,5,0,6.3);g.fillStyle='#2c3e50';g.fill();
+    if(down){g.beginPath();g.arc(0,0,18+2*Math.sin(now/120),0,6.3);g.strokeStyle='rgba(159,211,255,.35)';g.lineWidth=1.5;g.stroke();}
+    g.restore();
+  }
+  // title
+  g.fillStyle='#2c3a4a';g.font='bold 13px "PingFang SC",sans-serif';g.textAlign='left';
+  g.fillText('要铺的图案：'+NAMES[round] +(waitT?'  ✓':''),BX,30);
+  var st2=stats();
+  g.textAlign='right';g.fillStyle='rgba(44,58,74,.7)';g.font='11px ui-monospace,monospace';
+  g.fillText('图案内 '+Math.round(st2.inPct*100)+'%  图案外 '+Math.round(st2.outPct*100)+'%',W-BX,30);
+  // bottom hints
+  g.textAlign='center';g.fillStyle='rgba(44,58,74,.55)';g.font='11px ui-monospace,monospace';
+  g.fillText('图案内 ≥88% ，图案外 ≤20%',W/2,H-12);
+  if(flash>0){g.fillStyle=flashCol==='#3fae6a'?'rgba(63,174,106,'+(flash*.16)+')':'rgba(248,113,113,'+(flash*.18)+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穿线回廊 · 档案 523</title>
+<meta name="ga:title" content="穿线回廊">
+<meta name="ga:tagline" content="笔尖从走廊这头拖到那头，碰一下墙，线就断在里面了">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#0f0d0a;color:#f3ead8;font-family:system-ui,"PingFang SC",sans-serif;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#a8967a;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#655744;z-index:5}
+h1{font-size:23px;margin:0 0 8px;letter-spacing:.16em;color:#ffd166}
+.sub{font-size:13px;color:#b6a88c;margin:0 auto 10px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font:12px/1.6 ui-monospace,Menlo,monospace;color:#ffd166;margin:0 0 8px}
+canvas{width:100%;max-width:346px;display:block;margin:0 auto;background:#17130d;border:1px solid #3d3323;border-radius:14px;touch-action:none;-webkit-user-select:none;user-select:none}
+.msg{min-height:22px;margin-top:10px;font-size:12px;color:#a8967a}
+.overlay{position:fixed;inset:0;background:rgba(8,6,3,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#1e180e;border:1px solid #4a3d22;border-radius:14px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#ffd166}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#c2b392}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#8be3b0;border:1px solid #2f6a55;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:10px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#2e2616;color:#f3ead8}
+.acts button{background:#ffd166;color:#1a1406;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.523 / thread-corridor</span>
+<h1>穿线回廊</h1>
+<p class="sub">按住下方绿色起点不放，沿着淡黄色的走廊把手指（或鼠标）一路拖到上方绿色终点，线不能离开走廊，也不能中途松手。线一碰到走廊外的黑色就断；半路松手可以从起点重新来。走廊每局都不一样。</p>
+<div class="hud" id="hud"></div>
+<canvas id="cv" width="340" height="420"></canvas>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 523 · 异常已确认</div>
+    <h2>线穿到了终点，走廊还在往前长</h2>
+    <p>你松手之后，那条线自己又动了起来，照着你的速度、你的颤抖，往画布外面爬了一格。</p>
+    <span class="frag">FRAG-523 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gameArchiveFrag',FRAG='FRAG-523',W=340,H=420,HALF=19;
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var pts=[],trail=[],drawing=false,phase='idle',ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function build(){
+    pts=[[170,384]];
+    var ys=[318,252,186,120,54];
+    for(var i=0;i<5;i++){
+      var left=i%2===0;
+      pts.push([left?(64+rnd(56)):(220+rnd(56)),ys[i]]);
+    }
+    trail=[];drawing=false;phase='idle';ended=false;
+  }
+  function segDist(p,a,b){
+    var vx=b[0]-a[0],vy=b[1]-a[1],wx=p[0]-a[0],wy=p[1]-a[1];
+    var L=vx*vx+vy*vy,t=L?Math.max(0,Math.min(1,(wx*vx+wy*vy)/L)):0;
+    var dx=p[0]-(a[0]+t*vx),dy=p[1]-(a[1]+t*vy);
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+  function distToPath(p){
+    var best=1e9;
+    for(var i=1;i<pts.length;i++){var dd=segDist(p,pts[i-1],pts[i]);if(dd<best)best=dd;}
+    return best;
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.strokeStyle='rgba(255,209,102,.2)';ctx.lineWidth=HALF*2;ctx.stroke();
+    ctx.strokeStyle='rgba(255,209,102,.45)';ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.stroke();ctx.setLineDash([]);
+    var s=pts[0],e=pts[pts.length-1];
+    ctx.beginPath();ctx.arc(s[0],s[1],10,0,Math.PI*2);ctx.fillStyle='#7be08a';ctx.fill();
+    ctx.beginPath();ctx.arc(e[0],e[1],10,0,Math.PI*2);ctx.fillStyle=phase==='win'?'#ffd166':'#4fb0e8';ctx.fill();
+    if(trail.length>1){
+      ctx.beginPath();ctx.moveTo(trail[0][0],trail[0][1]);
+      for(i=1;i<trail.length;i++)ctx.lineTo(trail[i][0],trail[i][1]);
+      ctx.strokeStyle=phase==='fail'?'#e0603d':'#7fe3ff';ctx.lineWidth=4;ctx.stroke();
+    }else if(trail.length===1){
+      ctx.beginPath();ctx.arc(trail[0][0],trail[0][1],4,0,Math.PI*2);ctx.fillStyle='#7fe3ff';ctx.fill();
+    }
+    var prog=0;
+    if(trail.length){
+      var last=trail[trail.length-1],best=1e9;
+      for(i=1;i<pts.length;i++){
+        var a=pts[i-1],b=pts[i],vx=b[0]-a[0],vy=b[1]-a[1],wx=last[0]-a[0],wy=last[1]-a[1];
+        var L=vx*vx+vy*vy,t=L?Math.max(0,Math.min(1,(wx*vx+wy*vy)/L)):0;
+        var ddx=last[0]-(a[0]+t*vx),ddy=last[1]-(a[1]+t*vy);
+        var dd=Math.sqrt(ddx*ddx+ddy*ddy);
+        if(dd<best){best=dd;prog=(i-1+t)/(pts.length-1);}
+      }
+    }
+    document.getElementById('hud').textContent='进度 '+Math.round(prog*100)+'%　'+(phase==='drawing'?'别松手，继续往上':(phase==='fail'?'线断了':'按住下方绿点起笔'));
+  }
+  function pos(e){
+    var b=cv.getBoundingClientRect();
+    return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height];
+  }
+  function fail(msg){
+    drawing=false;phase='fail';draw();say(msg);
+  }
+  function down(e){
+    if(ended||phase==='fail')return;
+    var p=pos(e),s=pts[0];
+    if(Math.sqrt((p[0]-s[0])*(p[0]-s[0])+(p[1]-s[1])*(p[1]-s[1]))>HALF+8){say('要从下方绿色起点那一格按下去。');return;}
+    if(distToPath(p)>HALF){say('要从下方绿色起点那一格按下去。');return;}
+    e.preventDefault();
+    drawing=true;phase='drawing';trail=[p];draw();
+  }
+  function move(e){
+    if(!drawing||ended)return;
+    e.preventDefault();
+    var p=pos(e);
+    if(distToPath(p)>HALF){fail('线擦到了走廊外面，断了。点「再来一次」重开一局。');return;}
+    trail.push(p);
+    var end=pts[pts.length-1];
+    if(Math.sqrt((p[0]-end[0])*(p[0]-end[0])+(p[1]-end[1])*(p[1]-end[1]))<=HALF){
+      drawing=false;phase='win';trail.push(end.slice());draw();say('线穿过整条回廊，到终点了。');finish();return;
+    }
+    draw();
+  }
+  function up(){
+    if(!drawing)return;
+    drawing=false;
+    if(phase==='drawing'){phase='idle';trail=[];draw();say('松手了，线缩了回去。回到起点重新按。');}
+  }
+  function finish(){
+    ended=true;phase='win';
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+    draw();
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  cv.addEventListener('pointerdown',down);
+  cv.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',up);
+  cv.addEventListener('pointercancel',up);
+  build();draw();
+  say('手指走慢一点，沿着黄色带子的中线。');
+})();
+</script>
+</body>
+</html>

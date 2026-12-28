@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哪边高 · 档案 943</title>
+<meta name="ga:title" content="哪边高">
+<meta name="ga:tagline" content="两个音里总有一个撒谎，而示波器把谎话画了出来。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(600px 300px at 50% 0,#12212e,#070c12 75%);color:#d8e6ee;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6f8ea2;text-decoration:none;z-index:30}
+.back:hover{color:#7fe3d2}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#48606f;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.5vw,32px);letter-spacing:.16em;color:#e6f4fa;font-weight:700}
+.rule{margin:0 auto 14px;max-width:400px;font-size:12.5px;line-height:1.8;color:#86a2b3}
+.hud{display:flex;width:100%;max-width:400px;margin:0 auto 14px;border:1px solid #1d3644;border-radius:6px;background:#0b1720;overflow:hidden}
+.hud span{flex:1;padding:9px 4px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#6d8a9b;border-right:1px solid #17303d}
+.hud span:last-child{border-right:0}
+.hud b{display:block;margin-top:3px;font-size:14px;color:#7fe3d2}
+canvas{display:block;width:100%;max-width:400px;height:auto;margin:0 auto 10px;border:1px solid #1c3340;border-radius:6px;background:#060d13}
+.msg{min-height:20px;margin:0 0 12px;font-size:12.5px;color:#9db8c6;letter-spacing:.03em}
+.msg.ok{color:#7fe3a2}.msg.bad{color:#e0857a}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:400px;margin:0 auto}
+button{font:600 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;color:#e6f4fa;background:#143140;border:1px solid #27525f;border-radius:8px;padding:12px 16px;cursor:pointer;flex:1 1 110px;min-height:44px;transition:background .15s,border-color .15s}
+button:hover{background:#1a4152}
+button:disabled{opacity:.35;cursor:default}
+button.ghost{background:transparent;border-style:dashed;color:#8fb9c9;flex:1 1 100%}
+button.ans{background:#102b38}
+button.ans:active{background:#1f5a63}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#0c1a23;border:1px solid #2b5561;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5f8f9c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e6f4fa}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#8eabb9}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #2f6d72;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7fe3d2;background:#0a2329}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e6f4fa;background:#153644;border:1px solid #2b5561;border-radius:8px;padding:11px 10px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.943 / two-tone-higher</div>
+<main class="wrap">
+  <h1>哪边高</h1>
+  <p class="rule">每轮先响 A（暗线）再响 B（亮线）。判断 B 比 A 更高还是更低。十轮里答对八轮即归档；错满三次，整批退回重录。听不见也能看：波形越密，音越高。</p>
+  <div class="hud"><span>轮次<b id="hRound">1 / 10</b></span><span>答对<b id="hRight">0</b></span><span>失误<b id="hWrong">0 / 3</b></span></div>
+  <canvas id="scope" width="380" height="104"></canvas>
+  <p class="msg" id="msg">按下方「听 A 与 B」开始第一轮。</p>
+  <div class="row">
+    <button class="ghost" id="play" type="button">▶ 听 A 与 B</button>
+    <button class="ans" id="low" type="button">B 更低</button>
+    <button class="ans" id="high" type="button">B 更高</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 943 · 异常已确认</div>
+    <h2 id="ctitle">十轮听证，耳朵合格</h2>
+    <p id="ctext">你把每一条正弦从别的正弦里分了出来。示波器说，谎话只出现在你分错的那几轮里。</p>
+    <span class="frag" id="cfrag">FRAG-943 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STEPS=[3,4,5,7,9,12], TOTAL=10, GOAL=8, MAXBAD=3;
+  var ac=null, round=1, right=0, bad=0, fa=0, fb=0, answered=false, dead=false, keep=null;
+  function $(id){ return document.getElementById(id); }
+  var ov=$('overlay'), msg=$('msg'), cv=$('scope'), g=cv.getContext('2d');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac && ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function blip(f,at,len,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, o=c.createOscillator(), gain=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(vol,t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(gain); gain.connect(c.destination);
+    o.start(t); o.stop(t+len+0.06);
+  }
+
+  function midi(n){ return 196*Math.pow(2,n/12); }
+  function fresh(){
+    var base=midi(0+[0,2,3,5,7,8][Math.floor(Math.random()*6)]);
+    var up=Math.random()<0.5;
+    var st=STEPS[Math.floor(Math.random()*STEPS.length)];
+    fa=base; fb=base*Math.pow(2,(up?st:-st)/12);
+  }
+
+  function curve(f,cy,amp,color,alpha){
+    g.save();
+    g.strokeStyle=color; g.globalAlpha=alpha; g.lineWidth=1.6; g.beginPath();
+    var W=cv.width, T=0.045, cyc=f*T;
+    for(var x=0;x<=W;x+=1){
+      var y=cy-Math.sin(2*Math.PI*cyc*(x/W))*amp;
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.stroke(); g.restore();
+  }
+  function paint(){
+    g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle='#060d13'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#122834'; g.lineWidth=1; g.beginPath(); g.moveTo(0,52); g.lineTo(cv.width,52); g.stroke();
+    g.font='9px ui-monospace,Menlo,monospace'; g.fillStyle='#3f5d6c';
+    g.fillText('A',8,16); g.fillText('B',8,70);
+    if(fa>0) curve(fa,28,16,'#4f7f93',0.95);
+    if(fb>0) curve(fb,78,16,'#7fe3d2',1);
+    if(!fa){ g.fillStyle='#2c4653'; g.font='11px ui-monospace,monospace'; g.fillText('等待放音…',cv.width/2-38,32); }
+  }
+
+  function hud(){
+    $('hRound').textContent=Math.min(round,TOTAL)+' / '+TOTAL;
+    $('hRight').textContent=right;
+    $('hWrong').textContent=bad+' / '+MAXBAD;
+  }
+  function setMsg(t,cls){ msg.textContent=t; msg.className='msg'+(cls?' '+cls:''); }
+
+  function schedule(){
+    fresh(); answered=false; keep=null;
+    hud(); paint();
+    setMsg('第 '+round+' 轮：先 A 后 B。可反复听，波形不会变。');
+  }
+
+  function play(){
+    if(dead) return;
+    if(!keep) keep={a:fa,b:fb};
+    if(!keep.a) return;
+    blip(keep.a,0,0.45,0.16); blip(keep.b,0.62,0.52,0.2);
+    setMsg('正在放音……听完再选。');
+  }
+
+  function judge(sayHigher){
+    if(dead) return;
+    if(answered){ return; }
+    if(!keep){ setMsg('先点「听 A 与 B」听一轮，再作答。','bad'); return; }
+    answered=true;
+    var isHigher=keep.b>keep.a;
+    if(isHigher===sayHigher){
+      right++; setMsg('对。B 比 A '+(isHigher?'高':'低')+'了。','ok');
+      blip(isHigher?880:660,0,0.12,0.1);
+    }else{
+      bad++; setMsg('错。B 其实比 A '+(isHigher?'高':'低')+'。','bad');
+      blip(180,0,0.22,0.14);
+    }
+    hud();
+    if(bad>=MAXBAD){ dead=true; setTimeout(function(){ loseOver(); },520); return; }
+    if(right>=GOAL){ dead=true; setTimeout(function(){ finish(); },620); return; }
+    if(round>=TOTAL){ dead=true; setTimeout(function(){ loseOver(); },560); return; }
+    round++;
+    setTimeout(function(){ if(!dead) schedule(); }, 900);
+  }
+
+  function resetAll(){
+    round=1; right=0; bad=0; dead=false; answered=false; fa=0; fb=0;
+    ov.classList.remove('on');
+    $('cno').textContent='ARCHIVE 943 · 异常已确认';
+    $('ctitle').textContent='十轮听证，耳朵合格';
+    $('ctext').textContent='你把每一条正弦从别的正弦里分了出来。示波器说，谎话只出现在你分错的那几轮里。';
+    $('cfrag').textContent='FRAG-943 · 已收入';
+    schedule();
+  }
+
+  function setCard(cno,title,text,frag){
+    $('cno').textContent=cno; $('ctitle').textContent=title; $('ctext').textContent=text; $('cfrag').textContent=frag;
+  }
+  function loseOver(){
+    setCard('ARCHIVE 943 · 听证中止','耳朵被退档了','错满三次。值班员把那对音叉收回抽屉，说：明天再来，先多听一会儿开水壶。','FRAG-943 · 未收入');
+    ov.classList.add('on');
+  }
+
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-943')<0){ arr.push('FRAG-943'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 943 · 异常已确认','十轮听证，耳朵合格','你把每一条正弦从别的正弦里分了出来。示波器说，谎话只出现在你分错的那几轮里。','FRAG-943 · 已收入');
+    var o=document.getElementById('overlay'); if(o) o.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('play').addEventListener('click',play);
+  $('low').addEventListener('click',function(){ judge(false); });
+  $('high').addEventListener('click',function(){ judge(true); });
+  $('again').addEventListener('click',resetAll);
+
+  paint(); hud();
+  schedule();
+})();
+</script>
+</body>
+</html>

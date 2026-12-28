@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数方块 · 档案 466</title>
+<meta name="ga:title" content="数方块">
+<meta name="ga:tagline" content="看得见的方块要数，压在底下看不见的也得数——它们可不会自己消失。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(#e9e4d8,#d8d0bf 70%,#c9bfab);color:#3a2b17;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#6e5632;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#87704c}
+main{width:min(100%,350px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.2em;color:#5a3a14}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#6e5632}
+.hud{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,Menlo,monospace;color:#6e5632;margin-bottom:10px}
+#hearts{color:#c2452f;letter-spacing:.2em;font-size:15px}
+.fig{background:#fbf8f0;border:1px solid #c9bda6;border-radius:16px;padding:6px;margin-bottom:10px;box-shadow:0 12px 24px rgba(80,60,20,.16)}
+.fig svg{display:block;width:100%;height:auto}
+.fig polygon{stroke:#5e3f17;stroke-width:1.2;stroke-linejoin:round}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#5a3a14}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{height:58px;border-radius:12px;border:1px solid #c2b28f;background:#fffdf7;color:#3a2b17;font:800 24px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 4px 0 #c2b28f}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #c2b28f}
+.opt.ok{background:#d9f2df;border-color:#3f9e5a;box-shadow:0 4px 0 #3f9e5a}
+.opt.no{background:#f8dad3;border-color:#d9695a;box-shadow:0 4px 0 #d9695a}
+.opt:disabled{cursor:default;transform:none}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #bfa97f;border-radius:12px;font-size:13px;line-height:1.7;color:#5a4520;background:#fffdf7}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #5a3a14;background:#5a3a14;color:#fbf8f0;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fbf8f0;border:1px solid #c9bda6;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#87704c;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#5a3a14}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#6e5632}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #c9bda6;color:#5a3a14;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #c9bda6;background:#fff;color:#5a4520;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#5a3a14;color:#fbf8f0;border-color:#5a3a14}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.466 / CUBE-COUNTER</div>
+<main>
+  <h1>数方块</h1>
+  <p class="sub">木箱堆成几摞，有的方块压在其他方块下面，看不见但确实存在。数清一共有多少个方块。四堆里答错三次就结束。</p>
+  <div class="hud"><span id="stage">第 1 / 4 堆</span><span id="hearts">♥♥♥</span></div>
+  <div class="fig"><svg id="fig" viewBox="0 0 320 212" aria-label="堆叠的方块"></svg></div>
+  <div class="say" id="say">看得见的、看不见的，都要数进去。</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 466 · 异常已确认</div>
+    <h2>你把压在底下的也数了进去</h2>
+    <p>这些木箱是码头仓库的旧货，每只箱子的底板上都刻着一个编号。你报出总数以后，最底下那只从没被搬动过的箱子轻轻响了一声——你数出来的数，正好是它等了多少年。</p>
+    <span class="frag">FRAG-466 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PUZ=[
+    {R:2,C:2,h:[[2,1],[1,2]]},
+    {R:2,C:3,h:[[3,1,2],[1,2,1]]},
+    {R:3,C:2,h:[[1,2],[3,1],[2,3]]},
+    {R:2,C:3,h:[[2,3,1],[1,2,3]]}
+  ];
+  var LIVES=3;
+  var fig=document.getElementById('fig'), say=document.getElementById('say'), opts=document.getElementById('opts'), stage=document.getElementById('stage'),
+      hearts=document.getElementById('hearts'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, lives=LIVES, list=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-466')<0){ s.push('FRAG-466'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function drawHearts(){ hearts.textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(LIVES-Math.max(lives,0)); }
+  function buildSVG(p){
+    var a=28,b=16,c=28,gx=160,gy=98,h='';
+    for(var s=0;s<=p.R-1+p.C-1;s++){
+      for(var i=0;i<p.R;i++){
+        var j=s-i; if(j<0||j>=p.C) continue;
+        for(var k=0;k<p.h[i][j];k++){
+          var X=gx+(j-i)*a, Y=gy+s*b-k*c;
+          h+='<polygon points="'+X+','+(Y-b)+' '+(X+a)+','+Y+' '+X+','+(Y+b)+' '+(X-a)+','+Y+'" fill="#f5d98f"/>';
+          h+='<polygon points="'+(X-a)+','+Y+' '+X+','+(Y+b)+' '+X+','+(Y+b+c)+' '+(X-a)+','+(Y+c)+'" fill="#cf9f4c"/>';
+          h+='<polygon points="'+X+','+(Y+b)+' '+(X+a)+','+Y+' '+(X+a)+','+(Y+c)+' '+X+','+(Y+b+c)+'" fill="#a87832"/>';
+        }
+      }
+    }
+    return h;
+  }
+  function totalOf(p){ var t=0; p.h.forEach(function(row){ row.forEach(function(v){ t+=v; }); }); return t; }
+  function roundStart(){
+    if(rnd>=PUZ.length){ finish(); return; }
+    var p=PUZ[rnd]; rnd++; phase='ask';
+    stage.textContent='第 '+rnd+' / '+PUZ.length+' 堆'; drawHearts();
+    fig.innerHTML=buildSVG(p);
+    say.textContent='看得见的、看不见的，都要数进去。';
+    var total=totalOf(p), cands=[total], v;
+    while(cands.length<4){ v=total+Math.floor(Math.random()*9)-4; if(v>2&&cands.indexOf(v)<0) cands.push(v); }
+    list=shuffle(cands);
+    opts.innerHTML='';
+    list.forEach(function(n){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=n;
+      b.addEventListener('click',function(){ choose(n,b,total); });
+      opts.appendChild(b);
+    });
+  }
+  function choose(n,btn,total){
+    if(phase!=='ask'||over) return;
+    phase='done';
+    Array.prototype.forEach.call(opts.children,function(b,i){ b.disabled=true; if(list[i]===total) b.classList.add('ok'); });
+    if(n===total){ say.textContent='对，一共 '+total+' 个方块。'; }
+    else{
+      btn.classList.remove('ok'); btn.classList.add('no');
+      lives--; drawHearts();
+      say.textContent='其实是 '+total+' 个方块（每摞从底到顶都算上）。';
+    }
+    if(lives<=0){ later(400,function(){ failTxt.textContent='三次数错，木箱被搬走了。你数到了第 '+rnd+' 堆。'; fail.classList.add('on'); }); return; }
+    later(1500,roundStart);
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; lives=LIVES; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    drawHearts(); roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

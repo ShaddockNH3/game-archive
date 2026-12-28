@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一线铺满 · 档案 479</title>
+<meta name="ga:title" content="一线铺满">
+<meta name="ga:tagline" content="从左上角起笔，不许抬笔、不许交叉，把 25 格全部路过，最后停在它指定的那一格">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#101820;color:#e4eef6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:46px 14px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#7ea3bf;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#46637a;z-index:5}
+h1{font-size:22px;margin:0 0 8px;letter-spacing:.16em;color:#9be3ff}
+.sub{font-size:13px;color:#9fb8ca;margin:0 auto 12px;max-width:420px;line-height:1.75}
+.hud{font:13px/1.5 ui-monospace,Menlo,monospace;color:#9be3ff;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(86vw,340px);margin:0 auto;background:#1b2a3a;padding:8px;border-radius:16px}
+.c{aspect-ratio:1;border-radius:10px;background:#243a50;display:flex;align-items:center;justify-content:center;font:700 15px/1 ui-monospace,Menlo,monospace;color:#6f8ea8;cursor:pointer;user-select:none;-webkit-user-select:none}
+.c.on{background:#2f7fd6;color:#fff;box-shadow:0 0 10px rgba(80,170,255,.5)}
+.c.head{background:#9be3ff;color:#0d2233}
+.c.end{box-shadow:inset 0 0 0 2px #ffd166;color:#ffd166}
+.c.end.on{color:#0d2233;box-shadow:inset 0 0 0 2px #fff}
+.tools{display:flex;gap:10px;justify-content:center;margin:14px auto 0}
+.tools button{padding:0 20px;height:42px;border-radius:21px;border:1px solid #35597a;background:#1b2a3a;color:#cfe6f7;font-size:13px;cursor:pointer}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#8fa9bd}
+.overlay{position:fixed;inset:0;background:rgba(4,9,14,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#152232;border:1px solid #35597a;border-radius:16px;padding:22px;text-align:left}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#9be3ff}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a8c1d6}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6f5a25;border-radius:8px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:12px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#243a50;color:#e4eef6}
+.acts button{background:#9be3ff;color:#0d2233;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.479 / hamilton-fill</span>
+<h1>一线铺满</h1>
+<p class="sub">从左上角第一格出发，每次点一个上下左右相邻的格子把线接过去，不能重复经过。把 5×5 全部 25 格走满，并且最后一格要落在金框标记的终点上。「撤销」退回上一格。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="tools">
+  <button type="button" id="undo">撤销一格</button>
+  <button type="button" id="clear">从头再来</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 479 · 异常已确认</div>
+    <h2>线铺满了，终点却不止一个</h2>
+    <p>你明明是从金框那一格收的笔。低头一看，25 个格子里都留着你的笔迹，每一格都像最后一格。</p>
+    <span class="frag">FRAG-479 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=5,KEY='gameArchiveFrag',FRAG='FRAG-479';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var endCell=0,sel=[],ended=false;
+  function say(t){document.getElementById('msg').textContent=t}
+  // 随机找一条从左上角出发、踏遍 25 格的哈密顿路径，取最后一格做终点
+  function search(){
+    var used=[],i;for(i=0;i<25;i++)used.push(0);
+    var path=[0];used[0]=1;
+    function go(r,c,len){
+      if(len===25)return true;
+      var opts=[];
+      for(var d=0;d<4;d++){
+        var nr=r+DR[d],nc=c+DC[d];
+        if(nr<0||nc<0||nr>=N||nc>=N)continue;
+        var k=nr*N+nc;if(used[k])continue;
+        var deg=0;
+        for(var e=0;e<4;e++){
+          var ar=nr+DR[e],ac=nc+DC[e];
+          if(ar>=0&&ac>=0&&ar<N&&ac<N&&!used[ar*N+ac])deg++;
+        }
+        opts.push([deg+Math.random(),k,nr,nc]);
+      }
+      opts.sort(function(a,b){return a[0]-b[0];});
+      for(var j=0;j<opts.length;j++){
+        var o=opts[j];used[o[1]]=1;path.push(o[1]);
+        if(go(o[2],o[3],len+1))return true;
+        used[o[1]]=0;path.pop();
+      }
+      return false;
+    }
+    if(go(0,0,1))return path[24];
+    return -1;
+  }
+  function newBoard(){
+    for(var t=0;t<80;t++){
+      var e=search();
+      if(e>=0&&e!==0){endCell=e;break;}
+    }
+    sel=[0];ended=false;
+  }
+  function inSel(k){return sel.indexOf(k)>=0;}
+  function paint(){
+    var b=document.getElementById('board'),h='';
+    for(var k=0;k<25;k++){
+      var cls='c';
+      if(k===endCell)cls+=' end';
+      var pos=sel.indexOf(k);
+      if(pos>=0){cls+=' on';if(pos===sel.length-1)cls+=' head';}
+      var txt=pos>=0?(pos+1):(k===endCell?'终':'');
+      h+='<div class="'+cls+'" data-k="'+k+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='已走 '+sel.length+' / 25 格　终点：金框那一格';
+  }
+  function clickCell(k){
+    if(ended)return;
+    if(sel.length>=2&&k===sel[sel.length-2]){sel.pop();paint();say('退回一格。');return;}
+    if(inSel(k)){say('这一格已经走过了，不能重复。');return;}
+    var last=sel[sel.length-1],r=Math.floor(last/N),c=last%N,nr=Math.floor(k/N),nc=k%N;
+    if(Math.abs(r-nr)+Math.abs(c-nc)!==1){say('只能接到上下左右相邻的格子。');return;}
+    sel.push(k);paint();
+    if(sel.length===25){
+      if(k===endCell){ended=true;say('25 格走满，收笔在终点。');finish();}
+      else{say('走满了，可最后一格不是金框终点。撤销几步换个走法。');}
+    }else say('接上了，继续。');
+  }
+  function finish(){
+    ended=true;
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(FRAG)<0){a.push(FRAG);localStorage.setItem(KEY,JSON.stringify(a));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&!el.getAttribute('data-k'))el=el.parentNode;
+    if(el&&el!==this)clickCell(+el.getAttribute('data-k'));
+  });
+  document.getElementById('undo').addEventListener('click',function(){
+    if(ended)return;
+    if(sel.length>1){sel.pop();paint();say('退回一格。');}
+  });
+  document.getElementById('clear').addEventListener('click',function(){
+    if(ended)return;
+    sel=[0];paint();say('回到起点。');
+  });
+  newBoard();paint();
+  say('终点是随机的，每题都不一样。先看金框在哪，再倒推。');
+})();
+</script>
+</body>
+</html>

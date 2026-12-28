@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="指尖陀螺：别让它发烫">
+<meta name="ga:tagline" content="轴承越转越顺，顺到你开始怀疑它根本不需要你拨。">
+<meta name="ga:category" content="classic">
+<title>指尖陀螺：别让它发烫 · 档案 889</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#101418;color:#d8f3f0;font-family:"Menlo","PingFang SC",monospace;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#8ff0e2;text-decoration:none;border:1px solid #1f6f68;border-radius:4px;padding:4px 8px;background:#0b1114}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#4e8b88;border:1px solid #1d3a3a;border-radius:4px;padding:5px 8px;background:#0b1114}
+main{width:min(100%,380px);margin:58px auto 0}
+h1{font-size:19px;margin:0 0 6px;color:#7cf5df;letter-spacing:.04em;text-align:center}
+.desc{font-size:12.5px;line-height:1.7;color:#8ba8a6;margin:0 0 10px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 2px 6px;color:#8ba8a6}
+.hud b{color:#7cf5df}
+.stage{background:#0b1114;border:1px solid #1d3a3a;border-radius:10px;padding:4px;position:relative}
+canvas{display:block;width:100%;max-width:320px;height:auto;touch-action:none;margin:0 auto}
+.bar{height:8px;background:#152225;border-radius:4px;overflow:hidden;margin:10px 4px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd6c0,#ffb347,#ff5247);transition:width .1s}
+.lbl{font-size:11px;color:#4e8b88;margin:4px 4px 0;display:flex;justify-content:space-between}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #1f6f68;background:#12302e;color:#7cf5df;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffb347;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#0e1a1c;border:1px solid #1f6f68;border-radius:10px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#7cf5df}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35;color:#d8f3f0}
+.card p{font-size:13px;line-height:1.7;color:#8ba8a6;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;background:#7cf5df;color:#0b1114;padding:4px 9px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#d8f3f0;border:1px solid #1f6f68;border-radius:6px;padding:8px 12px}
+.acts button{background:#7cf5df;color:#0b1114;border-color:#7cf5df}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.889 / finger-spinner</span>
+<main>
+<h1>指尖陀螺：别让它发烫</h1>
+<p class="desc">在陀螺上快速划一下给它加转速。把转速稳在绿区累计 12 秒过关；转速太低会停，冲进红区太久轴承会发烫卡死。</p>
+<div class="hud"><span>绿区累计 <b id="pg">0.0</b> / 12 秒</span><span>转速 <b id="rpm">55</b></span></div>
+<div class="stage"><canvas id="cv" width="320" height="340"></canvas></div>
+<div class="bar"><i id="heat"></i></div>
+<div class="lbl"><span>轴承温度</span><span id="ht">0%</span></div>
+<div class="row"><button id="re">重来</button></div>
+<div class="msg" id="msg">快速划一下，给陀螺加把劲。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 889 · 异常已确认</div>
+<h2>它已经转到第十二秒，却还在加速</h2>
+<p>你把陀螺按在桌上，指腹传来规律的震动：不是三片叶的节奏，是四片。你数了三遍，还是四片。</p>
+<span class="frag">FRAG-889 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=320,H=340;
+var pgEl=document.getElementById('pg'),rpmEl=document.getElementById('rpm'),heatEl=document.getElementById('heat'),htEl=document.getElementById('ht'),msgEl=document.getElementById('msg');
+var LO=35,HI=88,VMAX=130,GOAL=12,OVER=96;
+var v,prog,heat,ang,state,last,sw,sparks;
+function reset(){
+  v=55;prog=0;heat=0;ang=0;state='play';sw=null;sparks=[];
+  msgEl.textContent='快速划一下，给陀螺加把劲。';upd();
+}
+function upd(){
+  pgEl.textContent=prog.toFixed(1);rpmEl.textContent=Math.round(v);
+  heatEl.style.width=Math.min(100,heat)+'%';htEl.textContent=Math.round(Math.min(100,heat))+'%';
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e);sw={x:p.x,y:p.y,t:performance.now()};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!sw)return;e.preventDefault();
+  var p=ptr(e),now=performance.now(),dt=Math.max(4,now-sw.t),dx=p.x-sw.x,dy=p.y-sw.y,dist=Math.hypot(dx,dy);
+  if(dist>18){
+    var sp=dist/dt; // px per ms
+    if(sp>.35){
+      var add=Math.min(24,sp*8.5);
+      v=Math.min(VMAX,v+add);sparks.push({x:p.x,y:p.y,r:4,a:1});if(sparks.length>18)sparks.shift();
+      sw={x:p.x,y:p.y,t:now};
+    }
+  }
+});
+function endSw(){sw=null;}
+cv.addEventListener('pointerup',endSw);cv.addEventListener('pointercancel',endSw);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-889')<0)a.push('FRAG-889');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='win';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(state==='play'){
+    v-=(3.4+v*0.052)*dt;
+    ang+=v*dt*0.11;
+    if(v<LO)prog+=0; else if(v<=HI)prog+=dt;
+    if(v>OVER){heat+=70*dt;if(heat>=100){heat=100;state='lose';msgEl.textContent='轴承发烫卡死了！转得太猛。点「重来」再试。';}}
+    else heat=Math.max(0,heat-32*dt);
+    if(v<9){v=0;state='lose';msgEl.textContent='陀螺停了。转速掉到绿区以下太久。';}
+    if(prog>=GOAL){prog=GOAL;msgEl.textContent='绿区满 12 秒！';finish();}
+    upd();
+  }
+  for(var i=sparks.length-1;i>=0;i--){sparks[i].a-=dt*2.2;if(sparks[i].a<=0)sparks.splice(i,1);}
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#0b1114';g.fillRect(0,0,W,H);
+  var cx=160,cy=158;
+  // dial
+  var a0=Math.PI*0.75,a1=Math.PI*2.25,span=a1-a0;
+  function seg(v1,v2,col,w){g.beginPath();g.arc(cx,cy,124,a0+span*v1/VMAX,a0+span*v2/VMAX);g.strokeStyle=col;g.lineWidth=w;g.lineCap='butt';g.stroke();}
+  seg(0,VMAX,'#1b2c2f',10);
+  seg(LO,HI,'#2fd6c0',10);
+  seg(OVER,VMAX,'#ff5247',10);
+  // ticks
+  for(var t=0;t<=VMAX;t+=10){
+    var a=a0+span*t/VMAX;
+    g.strokeStyle='#2b4447';g.lineWidth=1.5;
+    g.beginPath();g.moveTo(cx+Math.cos(a)*110,cy+Math.sin(a)*110);g.lineTo(cx+Math.cos(a)*115,cy+Math.sin(a)*115);g.stroke();
+  }
+  // needle
+  var na=a0+span*Math.min(VMAX,v)/VMAX;
+  g.strokeStyle=(v>OVER||v<LO)?'#ff5247':'#eafffb';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(cx+Math.cos(na)*96,cy+Math.sin(na)*96);g.lineTo(cx+Math.cos(na)*118,cy+Math.sin(na)*118);g.stroke();
+  // spinner body
+  g.save();g.translate(cx,cy);g.rotate(ang);
+  var hot=Math.min(1,heat/100);
+  var cr=Math.round(120+hot*135),cg=Math.round(240-hot*160),cb=Math.round(225-hot*150);
+  for(var i=0;i<3;i++){
+    g.save();g.rotate(i*Math.PI*2/3);
+    g.beginPath();g.arc(0,-44,30,0,6.3);
+    g.fillStyle='rgb('+cr+','+cg+','+cb+')';g.fill();
+    g.strokeStyle='#0b1114';g.lineWidth=3;g.stroke();
+    g.beginPath();g.arc(0,-44,13,0,6.3);g.fillStyle='#0b1114';g.fill();
+    g.restore();
+  }
+  g.beginPath();g.arc(0,0,20,0,6.3);g.fillStyle='#eafffb';g.fill();
+  g.beginPath();g.arc(0,0,9,0,6.3);g.fillStyle='#1b2c2f';g.fill();
+  g.restore();
+  // motion blur arcs
+  g.strokeStyle='rgba(124,245,223,'+Math.min(.5,v/200)+')';g.lineWidth=1.5;
+  g.beginPath();g.arc(cx,cy,78,ang%6.3,ang%6.3+1.2);g.stroke();
+  g.beginPath();g.arc(cx,cy,84,ang%6.3+2.6,ang%6.3+3.6);g.stroke();
+  for(var k=0;k<sparks.length;k++){var s=sparks[k];g.fillStyle='rgba(255,220,120,'+s.a+')';g.beginPath();g.arc(s.x,s.y,s.r*s.a,0,6.3);g.fill();}
+  // bottom strip
+  g.fillStyle='#22393c';g.fillRect(40,308,240,6);
+  g.fillStyle='#2fd6c0';g.fillRect(40,308,240*Math.min(1,prog/GOAL),6);
+  g.font='11px ui-monospace,monospace';g.fillStyle='#4e8b88';g.textAlign='left';g.fillText('GREEN '+LO+'–'+HI,W-96,H-10);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

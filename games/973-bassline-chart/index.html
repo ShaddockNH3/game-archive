@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贝斯线编排 · 档案 973</title>
+<meta name="ga:title" content="贝斯线编排">
+<meta name="ga:tagline" content="八个格子，四条和弦，编曲守则第五条规定最后一步必须跳八度，没人知道为什么。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:#0f1418;color:#d7e0e6;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6c7d88;text-decoration:none;z-index:30}
+.back:hover{color:#5fe0c0}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#42525c;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.18em;font-weight:800;color:#eaf4f8}
+.rule{margin:0 auto 12px;max-width:430px;font-size:12.5px;line-height:1.85;color:#8ea2ae}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 2px;border:1px solid #24333c;border-radius:6px;background:#131c22;font:10px/1.4 ui-monospace,Menlo,monospace;color:#7e929e}
+.hud b{display:block;font-size:14px;margin-top:2px;color:#5fe0c0}
+.chart{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:6px}
+.chord{grid-column:span 2;font:700 12px/1.4 Georgia,serif;color:#ffd27a;letter-spacing:.06em;background:#1a242b;border:1px solid #24333c;border-radius:6px;padding:4px 0}
+.cell{height:50px;border-radius:7px;border:1px solid #2a3a44;background:#121b21;color:#8ea2ae;font:800 17px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;transition:background .08s}
+.cell:hover{border-color:#5fe0c0}
+.cell[data-v="R"]{background:#5fe0c0;color:#05201a;border-color:#8ff0dc}
+.cell[data-v="5"]{background:#3f7fa8;color:#eaf4f8;border-color:#6fb0d8}
+.cell[data-v="8"]{background:#ffd27a;color:#231804;border-color:#ffe6ad}
+.cell[data-v="-"]{background:#121b21;color:#40525c}
+.tiny{font:9px/1.4 ui-monospace,Menlo,monospace;color:#5e727e;margin-bottom:10px;text-align:left}
+.rules{border:1px solid #24333c;border-radius:10px;background:#131c22;padding:10px 12px;margin-bottom:10px;text-align:left}
+.rules h3{margin:0 0 8px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7e929e;font-weight:600}
+.rule-row{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65;color:#b5c6cf;margin-bottom:5px}
+.rule-row:last-child{margin-bottom:0}
+.rule-row i{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #3a4d58;display:inline-block;font:700 10px/15px ui-monospace,Menlo,monospace;text-align:center;color:#5e727e;font-style:normal;margin-top:2px}
+.rule-row.ok i{background:#1f6f58;border-color:#3fbf98;color:#eaf4f8}
+.rule-row.ok{color:#c9f5e8}
+.msg{min-height:20px;font-size:12.5px;color:#8ea2ae;margin:0 0 10px}
+.msg.ok{color:#8fe0a8}.msg.bad{color:#ff9a86}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:8px;border:1px solid #2f4450;background:#172229;color:#d7e0e6;font:600 14px/1.2 "PingFang SC",sans-serif;cursor:pointer;padding:8px 4px}
+.row button.primary{background:#5fe0c0;border-color:#2f9a82;color:#05201a}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;background:#131c22;border:1px solid #2f4450;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#6c7d88}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#eaf4f8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#8ea2ae}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #2f7a70;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5fe0c0;background:#0b2324}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#eaf4f8;background:#18252d;border:1px solid #2f4450;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.973 / bassline-chart</div>
+<main class="wrap">
+  <h1>贝斯线编排</h1>
+  <p class="rule">八个格子，四个和弦各占两拍。点格子循环切换：休止「-」→ 根音「R」→ 五度「5」→ 八度「8」。按左侧编曲守则把八个格子填满，五条都亮绿，再按「交谱」。两条谱，交错两次，编曲被退。</p>
+  <div class="hud"><span>第几条<b id="hNo">1 / 2</b></span><span>守则满足<b id="hOkN">0 / 5</b></span><span>交错<b id="hBad">0 / 2</b></span></div>
+  <div class="chart" id="chart"></div>
+  <div class="tiny">R=根音（每和弦第 1 拍） · 5=五度 · 8=高八度 · -=休止</div>
+  <div class="rules"><h3>编曲守则</h3><div id="rules"></div></div>
+  <p class="msg" id="msg">点格子切换音符，右侧守则会实时亮起。</p>
+  <div class="row">
+    <button id="hear" type="button">▶ 试弹</button>
+    <button id="submit" class="primary" type="button">交谱</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 973 · 异常已确认</div>
+    <h2 id="ctitle">两条贝斯线，守则全过</h2>
+    <p id="ctext">八个格子全被守则填满：该落根音的地方落了根音，该跳出去的地方跳了出去，最后一步稳稳停在八度上。弦还在响，谱子已经开始自己往下写了。</p>
+    <span class="frag" id="cfrag">FRAG-973 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CHARTS=[
+    {chords:[{n:'C',root:36},{n:'Am',root:33},{n:'F',root:41},{n:'G',root:43}]},
+    {chords:[{n:'Dm',root:38},{n:'Bb',root:34},{n:'F',root:41},{n:'C',root:36}]}
+  ];
+  var CYCLE=['-','R','5','8'], MAXBAD=2;
+  var round=0, bad=0, grid=['-','-','-','-','-','-','-','-'], dead=false, ac=null;
+  function $(i){return document.getElementById(i);}
+  var ov=$('overlay');
+
+  function audio(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    return ac;
+  }
+  function bass(midi,at,len,vol){
+    var c=audio(); if(!c) return;
+    var t=c.currentTime+at, f=440*Math.pow(2,(midi-69)/12), o=c.createOscillator(), o2=c.createOscillator(), gn=c.createGain(), gn2=c.createGain(), lp=c.createBiquadFilter();
+    o.type='sawtooth'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f/2;
+    lp.type='lowpass'; lp.frequency.value=420;
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(vol,t+0.02); gn.gain.setValueAtTime(vol,t+len-0.05); gn.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    gn2.gain.setValueAtTime(0.0001,t); gn2.gain.exponentialRampToValueAtTime(vol*0.5,t+0.02); gn2.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(lp); lp.connect(gn); gn.connect(c.destination); o2.connect(gn2); gn2.connect(c.destination);
+    o.start(t); o.stop(t+len+0.04); o2.start(t); o2.stop(t+len+0.04);
+  }
+  function midiAt(i,v){
+    var ch=CHARTS[round].chords[Math.floor(i/2)];
+    if(v==='R') return ch.root;
+    if(v==='5') return ch.root+7;
+    if(v==='8') return ch.root+12;
+    return null;
+  }
+  function checks(){
+    var r={};
+    r.c1 = [0,2,4,6].every(function(i){ return grid[i]==='R'; });
+    r.c2 = [1,3,5,7].every(function(i){ return grid[i]==='5'||grid[i]==='8'; });
+    var eights=grid.filter(function(v){return v==='8';}).length;
+    r.c3 = eights===2;
+    var fives=grid.filter(function(v){return v==='5';}).length;
+    r.c4 = fives>=2;
+    r.c5 = grid[7]==='8';
+    return r;
+  }
+  var RULES=[
+    ['c1','每个和弦的第 1 拍必须是根音 R'],
+    ['c2','每个和弦的第 2 拍必须离开根音（只能是 5 或 8）'],
+    ['c3','整条线里「8」必须恰好出现 2 次'],
+    ['c4','整条线里「5」至少出现 2 次'],
+    ['c5','第 8 格（最后一步）必须是 8']
+  ];
+  function render(){
+    var chart=$('chart'); chart.innerHTML='';
+    CHARTS[round].chords.forEach(function(c){
+      var d=document.createElement('div'); d.className='chord'; d.textContent=c.n; chart.appendChild(d);
+    });
+    for(var i=0;i<8;i++){
+      var b=document.createElement('button'); b.type='button'; b.className='cell';
+      b.dataset.v=grid[i]; b.dataset.i=i;
+      b.textContent=grid[i]==='-'?'·':grid[i];
+      b.setAttribute('aria-label','第'+(i+1)+'格 '+grid[i]);
+      b.addEventListener('click',function(e){
+        if(dead) return;
+        var idx=+e.currentTarget.dataset.i;
+        var pos=CYCLE.indexOf(grid[idx]);
+        grid[idx]=CYCLE[(pos+1)%CYCLE.length];
+        var m=midiAt(idx,grid[idx]);
+        if(m!==null) bass(m,0,0.32,0.14);
+        render();
+      });
+      chart.appendChild(b);
+    }
+    var ck=checks(), n=0;
+    var box=$('rules'); box.innerHTML='';
+    RULES.forEach(function(r){
+      var row=document.createElement('div');
+      row.className='rule-row'+(ck[r[0]]?' ok':'');
+      row.innerHTML='<i>'+(ck[r[0]]?'✓':'')+'</i><span>'+r[1]+'</span>';
+      box.appendChild(row);
+      if(ck[r[0]]) n++;
+    });
+    $('hOkN').textContent=n+' / '+RULES.length;
+    $('hNo').textContent=(round+1)+' / '+CHARTS.length;
+  }
+  function hear(){
+    if(dead) return;
+    for(var i=0;i<8;i++){
+      var m=midiAt(i,grid[i]);
+      if(m!==null) bass(m, i*0.26, 0.22, 0.14);
+    }
+    $('msg').textContent='按你写的贝斯线试弹一遍。'; $('msg').className='msg';
+  }
+  function submit(){
+    if(dead) return;
+    var ck=checks();
+    var all=Object.keys(ck).every(function(k){ return ck[k]; });
+    if(all){
+      $('msg').textContent='守则全过，交谱成功。'; $('msg').className='msg ok';
+      for(var i=0;i<8;i++){ var m=midiAt(i,grid[i]); if(m!==null) bass(m, i*0.24, 0.2, 0.14); }
+      if(round>=CHARTS.length-1){ dead=true; setTimeout(finish, 8*0.24*1000+600); return; }
+      round++;
+      setTimeout(function(){
+        if(dead) return;
+        grid=['-','-','-','-','-','-','-','-'];
+        render();
+        $('msg').textContent='第 '+(round+1)+' 条谱：和弦换了，守则不变。'; $('msg').className='msg';
+      }, 8*0.24*1000+500);
+    }else{
+      bad++; $('hBad').textContent=bad+' / '+MAXBAD;
+      $('msg').textContent='还有守则没亮绿，先按对再交。'; $('msg').className='msg bad';
+      if(bad>=MAXBAD){ dead=true; setTimeout(fail,700); }
+    }
+  }
+  function resetAll(){
+    round=0; bad=0; dead=false;
+    grid=['-','-','-','-','-','-','-','-'];
+    $('hBad').textContent='0 / '+MAXBAD;
+    ov.classList.remove('on');
+    setCard('ARCHIVE 973 · 异常已确认','两条贝斯线，守则全过','八个格子全被守则填满：该落根音的地方落了根音，该跳出去的地方跳了出去，最后一步稳稳停在八度上。弦还在响，谱子已经开始自己往下写了。','FRAG-973 · 已收入');
+    render();
+    $('msg').textContent='点格子切换音符，右侧守则会实时亮起。'; $('msg').className='msg';
+  }
+  function setCard(a,b,c,d){ $('cno').textContent=a; $('ctitle').textContent=b; $('ctext').textContent=c; $('cfrag').textContent=d; }
+  function fail(){
+    setCard('ARCHIVE 973 · 交谱失败','编曲被退了回来','两次都没把守则填满。谱纸被折成纸飞机从窗口飞出去，上面还留着半个没写完的五度。','FRAG-973 · 未收入');
+    ov.classList.add('on');
+  }
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-973')<0){ arr.push('FRAG-973'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    setCard('ARCHIVE 973 · 异常已确认','两条贝斯线，守则全过','八个格子全被守则填满：该落根音的地方落了根音，该跳出去的地方跳了出去，最后一步稳稳停在八度上。弦还在响，谱子已经开始自己往下写了。','FRAG-973 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('hear').addEventListener('click',hear);
+  $('submit').addEventListener('click',submit);
+  $('again').addEventListener('click',resetAll);
+
+  render();
+})();
+</script>
+</body>
+</html>

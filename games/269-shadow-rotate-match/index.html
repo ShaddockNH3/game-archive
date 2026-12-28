@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转过的影子 · 档案 269</title>
+<meta name="ga:title" content="转过的影子">
+<meta name="ga:tagline" content="光把积木的影子投在墙上，你可以转它，但不能把它翻过来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f6f1e4;color:#2b2418;min-height:100vh;padding:54px 14px 36px;
+  background-image:linear-gradient(180deg,#fbf7ec 0,#e9e0cb 100%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#2b2418;text-decoration:none;font-size:12px;
+  background:#fffdf6;border:1px solid #d3c6a8;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#8a7b5c;
+  border:1px solid #d3c6a8;border-radius:4px;padding:5px 7px;background:#fffdf6;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.08em;color:#2b2418;font-weight:800}
+h1 em{font-style:normal;color:#c26a1e}
+.rule{font-size:13px;line-height:1.85;color:#5c513c;margin:0 0 10px}
+.origin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffdf6;border:1px solid #d3c6a8;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.origin .lbl{font-size:11px;letter-spacing:.14em;color:#8a7b5c}
+.origin .note{font-size:12px;color:#6b5d43;line-height:1.7;flex:1 1 150px}
+.shape{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:74px;height:74px;flex:none}
+.shape i{border-radius:2px;background:#f1e8d4}
+.shape i.f{background:#3a2f1e}
+.cands{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cand{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fffdf6;border:2px solid #d3c6a8;border-radius:10px;padding:10px;cursor:pointer;position:relative;transition:border-color .12s,transform .1s}
+.cand:hover{border-color:#c26a1e}
+.cand:active{transform:scale(.985)}
+.cand .shape{width:96px;height:96px;background:#efe4cb;padding:5px;border-radius:4px}
+.cand .shape i{background:#efe4cb}
+.cand .shape i.f{background:#2b2418}
+.cand .tag{position:absolute;top:-9px;left:10px;font-size:11px;background:#c26a1e;color:#fffdf6;border-radius:2px;padding:1px 7px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.cand.right{border-color:#2f7a4a;background:#f0f8ef}
+.cand.wrong{border-color:#c0392b;background:#fbe8e2;animation:no .26s linear}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hud span{font-size:12px;padding:4px 11px;border-radius:14px;background:#fffdf6;border:1px solid #d3c6a8;color:#6b5d43;font-variant-numeric:tabular-nums}
+.hud b{color:#c26a1e}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;text-align:center;color:#c26a1e}
+.msg.ok{color:#2f7a4a}
+.msg.err{color:#b0341f}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:7px 15px;border-radius:16px;border:1px solid #d3c6a8;background:#fffdf6;color:#6b5d43;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fffdf6;color:#2b2418;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #c26a1e;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.cno{font-size:10px;letter-spacing:.18em;color:#8a7b5c;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5c513c}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#2b2418;color:#fffdf6;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:4px;text-decoration:none;cursor:pointer}
+.acts a{background:#2b2418;color:#fffdf6;border:1px solid #2b2418}
+.acts button{background:transparent;color:#2b2418;border:1px solid #d3c6a8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.269 / SHADOW-ROTATE-MATCH</div>
+<main>
+  <h1>转过的<em>影子</em></h1>
+  <p class="rule">左边是积木的样子。它被转过一个角度（只能转：90°、180° 或 270°，不许翻面），投在墙上的影子会是右边哪一个？翻过面的影子看起来像，但永远对不上。四组，错三次就要重来。</p>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 组</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="origin">
+    <div>
+      <div class="lbl">积木原样</div>
+      <div id="origin"></div>
+    </div>
+    <div class="note">它只能<b>旋转</b>，不能翻面。<br>四个影子里，只有一个转得出来。</div>
+  </div>
+  <div class="cands" id="cands"></div>
+  <div class="msg" id="msg">找那个「转一下就能重合」的影子。</div>
+  <div class="row"><button id="reset" type="button">换一组</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 269 · 异常已确认</div>
+    <h2>四组都找到了，可墙上多出第五个影子</h2>
+    <p>四个候选里只有一个转得出来，你一次也没选错。可当你把积木放下，墙上还剩一个影子没散——它的形状和积木完全一样，只是手性反了，像是从镜子那一侧投过来的。</p>
+    <span class="frag">FRAG-269 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-269';
+  var N = 4, ROUNDS = 4, MAXLIFE = 3;
+  var originEl = document.getElementById('origin'), candsEl = document.getElementById('cands'), msgEl = document.getElementById('msg');
+  var round = 0, lives = MAXLIFE, ended = false, locked = false;
+  var cands = [], answer = 0;
+  var LETTERS = ['A', 'B', 'C', 'D'];
+
+  function ri(n) { return Math.floor(Math.random() * n); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function rotCW(g) {
+    var out = [];
+    for (var r = 0; r < N; r++) { out.push([]); for (var c = 0; c < N; c++) out[r].push(g[N - 1 - c][r]); }
+    return out;
+  }
+  function rotK(g, k) { var t = g; for (var i = 0; i < k; i++) t = rotCW(t); return t; }
+  function mirrorH(g) {
+    var out = [];
+    for (var r = 0; r < N; r++) { out.push([]); for (var c = 0; c < N; c++) out[r].push(g[r][N - 1 - c]); }
+    return out;
+  }
+  function ser(g) { return g.map(function (row) { return row.join(''); }).join('|'); }
+  function rotSet(g) { var s = {}; for (var k = 0; k < 4; k++) s[ser(rotK(g, k))] = 1; return s; }
+
+  function genShape() {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      var g = [];
+      for (var r = 0; r < N; r++) { g.push([]); for (var c = 0; c < N; c++) g[r].push(0); }
+      var count = 6 + ri(3);
+      var sr = ri(N), sc = ri(N);
+      g[sr][sc] = 1;
+      var cells = [[sr, sc]], guard = 0;
+      while (cells.length < count && guard < 100) {
+        guard++;
+        var p = cells[ri(cells.length)];
+        var d = [[1,0],[-1,0],[0,1],[0,-1]][ri(4)];
+        var nr = p[0] + d[0], nc = p[1] + d[1];
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N || g[nr][nc]) continue;
+        g[nr][nc] = 1; cells.push([nr, nc]);
+      }
+      if (cells.length < 6) continue;
+      // 必须不是旋转对称的；也不能「镜像 = 某个旋转」（手性）
+      var rs = rotSet(g);
+      var mir = rotSet(mirrorH(g));
+      var chiral = true;
+      Object.keys(mir).forEach(function (k) { if (rs[k]) chiral = false; });
+      if (!chiral) continue;
+      return g;
+    }
+    // 兜底：一个手性形状
+    var fb = [[1,1,0,0],[1,0,0,0],[1,0,0,0],[1,1,1,0]];
+    return fb;
+  }
+
+  function start() {
+    round = 0; lives = MAXLIFE; ended = false;
+    newRound();
+  }
+
+  function newRound() {
+    locked = false;
+    var g = genShape();
+    // 正确影子：转 1~3 次
+    var turn = 1 + ri(3);
+    var correct = rotK(g, turn);
+    var mir = mirrorH(g);
+    // 三个干扰：镜像后的不同旋转，确保和正确影子不同
+    var pool = [], used = {};
+    used[ser(correct)] = 1;
+    for (var k = 0; k < 4; k++) {
+      var m = rotK(mir, k);
+      if (!used[ser(m)]) { pool.push(m); used[ser(m)] = 1; }
+    }
+    for (var j = pool.length - 1; j > 0; j--) { var t = ri(j + 1); var tmp = pool[j]; pool[j] = pool[t]; pool[t] = tmp; }
+    var set = [correct].concat(pool.slice(0, 3));
+    // 打乱
+    for (var i = set.length - 1; i > 0; i--) { var j2 = ri(i + 1); var tt = set[i]; set[i] = set[j2]; set[j2] = tt; }
+    cands = set;
+    answer = cands.indexOf(correct);
+
+    var oh = '';
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) oh += '<i class="' + (g[r][c] ? 'f' : '') + '"></i>';
+    originEl.className = 'shape';
+    originEl.innerHTML = oh;
+
+    var ch = '';
+    cands.forEach(function (cg, idx) {
+      var cells = '';
+      for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) cells += '<i class="' + (cg[r2][c2] ? 'f' : '') + '"></i>';
+      ch += '<div class="cand" data-k="' + idx + '"><span class="tag">影子 ' + LETTERS[idx] + '</span><div class="shape">' + cells + '</div></div>';
+    });
+    candsEl.innerHTML = ch;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('找那个「转一下就能重合」的影子。', '');
+  }
+
+  candsEl.addEventListener('click', function (ev) {
+    var el = ev.target.closest('.cand');
+    if (!el || ended || locked) return;
+    var k = Number(el.getAttribute('data-k'));
+    if (k === answer) {
+      locked = true;
+      el.classList.add('right');
+      say('对，影子 ' + LETTERS[k] + ' 就是它转过来的样子。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四组全对，你的眼睛分得清转和翻。', 'ok');
+          finish();
+        } else {
+          newRound();
+        }
+      }, 760);
+      return;
+    }
+    lives--;
+    el.classList.add('wrong');
+    setTimeout(function () { el.classList.remove('wrong'); }, 500);
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('三次都挑错了。翻过面的影子看着像，但手性反了，怎么转都对不上。点「换一组」。', 'err');
+    } else {
+      say('不对。这个影子是翻过面的（或转得不对）。拿积木在脑子里转一圈再比。还剩 ' + lives + ' 次。', 'err');
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(TAG) < 0) { arr.push(TAG); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

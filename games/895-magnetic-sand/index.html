@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="磁力沙：红蓝铁屑">
+<meta name="ga:tagline" content="铁屑分成红蓝两派，可你每次换磁极，它们就悄悄多出一粒。">
+<meta name="ga:category" content="puzzle">
+<title>磁力沙：红蓝铁屑 · 档案 895</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#1a1d24;color:#dfe6ef;font-family:"Verdana","PingFang SC",sans-serif;min-height:100vh;padding:14px 10px 30px}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#ff8f7a;text-decoration:none;background:#12151b;border:1px solid #3a4352;border-radius:4px;padding:4px 8px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#7f8ea3;font-family:ui-monospace,monospace;background:#12151b;border:1px solid #3a4352;border-radius:4px;padding:5px 8px}
+main{width:min(100%,380px);margin:58px auto 0}
+h1{font-size:20px;margin:0 0 6px;text-align:center;letter-spacing:.04em;color:#f3f6fa}
+.desc{font-size:12.5px;line-height:1.7;color:#93a0b4;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;font-family:ui-monospace,monospace;margin:0 4px 6px;color:#93a0b4}
+.hud b{color:#ff8f7a}
+.dish{background:#12151b;border:1px solid #3a4352;border-radius:12px;padding:5px;box-shadow:0 0 24px rgba(255,80,60,.08) inset}
+canvas{display:block;width:100%;max-width:340px;height:auto;touch-action:none;margin:0 auto;border-radius:8px;cursor:crosshair}
+.row{display:flex;justify-content:center;gap:8px;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:6px;border:1px solid #ff6b52;background:transparent;color:#ff8f7a;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#ffcf6b;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#161a22;color:#dfe6ef;border:1px solid #3a4352;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#ff8f7a;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#93a0b4;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#ff6b52;color:#161a22;padding:4px 9px;border-radius:4px;margin-bottom:14px;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#dfe6ef;border:1px solid #3a4352;border-radius:6px;padding:8px 12px}
+.acts button{background:#ff6b52;color:#161a22;border-color:#ff6b52}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.895 / magnetic-sand</span>
+<main>
+<h1>磁力沙：红蓝铁屑</h1>
+<p class="desc">移动鼠标或手指拖动磁铁：同色铁屑会被吸过来，异色会被推开。点一下磁铁切换磁极。26 秒内吸满 26 粒铁屑过关，要记得换极。</p>
+<div class="hud"><span>已吸附 <b id="co">0</b> / 26</span><span>余时 <b id="tm">26</b>s</span><span>磁极 <b id="po">红</b></span></div>
+<div class="dish"><canvas id="cv" width="340" height="380"></canvas></div>
+<div class="row"><button id="re">重新撒沙</button></div>
+<div class="msg" id="msg">在盘面上移动磁铁；点一下切换红/蓝磁极。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 895 · 异常已确认</div>
+<h2>吸满了，盘底的红铁屑却比撒下去的还多</h2>
+<p>你明明数过：红十六，蓝十六。现在蓝的少了三粒，红的多了三粒，而磁铁正隔着玻璃，朝空处微微发烫。</p>
+<span class="frag">FRAG-895 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=340,H=380;
+var coEl=document.getElementById('co'),tmEl=document.getElementById('tm'),poEl=document.getElementById('po'),msgEl=document.getElementById('msg');
+var TOTAL=32,NEED=26,TIME=26;
+var parts=[],mag={x:170,y:190},pol=0,collected=0,left=TIME,state='play',started=false,down=null,last=0,tick=0;
+function reset(){
+  parts=[];
+  for(var i=0;i<TOTAL;i++){
+    parts.push({x:24+Math.random()*(W-48),y:24+Math.random()*(H-48),vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,t:i%2});
+  }
+  mag={x:170,y:190};pol=0;collected=0;left=TIME;state='play';started=false;down=null;
+  msgEl.textContent='在盘面上移动磁铁；点一下切换红/蓝磁极。';upd();
+}
+function upd(){coEl.textContent=collected;tmEl.textContent=Math.ceil(left);poEl.textContent=pol===0?'红':'蓝';poEl.style.color=pol===0?'#ff6b52':'#5aa9ff';}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setMag(p){mag.x=Math.max(18,Math.min(W-18,p.x));mag.y=Math.max(18,Math.min(H-18,p.y));}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  var p=ptr(e);down={x:p.x,y:p.y,t:performance.now()};setMag(p);
+  if(!started&&state==='play'){started=true;msgEl.textContent='';}
+});
+cv.addEventListener('pointermove',function(e){
+  e.preventDefault();if(state!=='play')return;
+  setMag(ptr(e));
+  if(!started){started=true;}
+});
+cv.addEventListener('pointerup',function(e){
+  if(!down||state!=='play'){down=null;return;}
+  var p=ptr(e),d=Math.hypot(p.x-down.x,p.y-down.y),dt=performance.now()-down.t;
+  down=null;
+  if(d<9&&dt<420){
+    pol=1-pol;msgEl.textContent=pol===0?'换回红色磁极。':'换成蓝色磁极。';upd();
+    try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='sine';o.frequency.value=pol===0?520:360;gn.gain.value=.06;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.12);o.stop(window._ac.currentTime+.14);}catch(err){}
+  }
+});
+cv.addEventListener('pointercancel',function(){down=null;});
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-895')<0)a.push('FRAG-895');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function loop(now){
+  var dt=Math.min(.04,(now-last)/1000||.016);last=now;
+  if(state==='play'){
+    if(started){left-=dt;if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只吸到 '+collected+' 粒。点「重新撒沙」再来。';}}
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i],dx=mag.x-p.x,dy=mag.y-p.y,d=Math.hypot(dx,dy)+.01;
+      var a=250000/(d*d+900);
+      if(p.t===pol){
+        p.vx+=dx/d*a*dt;p.vy+=dy/d*a*dt;
+        if(d<16){parts.splice(i,1);collected++;upd();
+          if(collected>=NEED){msgEl.textContent='吸满 '+NEED+' 粒！';finish();}
+          continue;
+        }
+      }else{
+        var ra=a*0.75;
+        if(d<130){p.vx-=dx/d*ra*dt;p.vy-=dy/d*ra*dt;}
+      }
+      // brownian jitter
+      p.vx+=(Math.random()-.5)*160*dt;p.vy+=(Math.random()-.5)*160*dt;
+      var fr=Math.pow(.975,dt*60);p.vx*=fr;p.vy*=fr;
+      var sp=Math.hypot(p.vx,p.vy);if(sp>330){p.vx*=330/sp;p.vy*=330/sp;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.x<8){p.x=8;p.vx=Math.abs(p.vx)*.6;}if(p.x>W-8){p.x=W-8;p.vx=-Math.abs(p.vx)*.6;}
+      if(p.y<8){p.y=8;p.vy=Math.abs(p.vy)*.6;}if(p.y>H-8){p.y=H-8;p.vy=-Math.abs(p.vy)*.6;}
+    }
+    upd();
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#0d1015';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(120,140,170,.12)';g.lineWidth=1;
+  for(var x=20;x<W;x+=20){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  for(var y=20;y<H;y+=20){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  g.beginPath();g.arc(W/2,H/2,168,0,6.3);g.strokeStyle='rgba(120,140,170,.18)';g.lineWidth=2;g.stroke();
+  // field lines
+  var pc=pol===0?'255,107,82':'90,169,255';
+  for(var r=30;r<=110;r+=40){
+    g.beginPath();g.arc(mag.x,mag.y,r,0,6.3);
+    g.strokeStyle='rgba('+pc+','+(0.16-(r/110)*0.1)+')';g.lineWidth=1;g.stroke();
+  }
+  // particles
+  for(var k=0;k<parts.length;k++){
+    var q=parts[k];
+    g.beginPath();g.arc(q.x,q.y,3.1,0,6.3);
+    g.fillStyle=q.t===0?'#ff6b52':'#5aa9ff';
+    g.fill();
+  }
+  // magnet
+  g.save();g.translate(mag.x,mag.y);
+  g.beginPath();g.arc(0,0,19,0,6.3);g.fillStyle='rgba('+pc+',.2)';g.fill();
+  g.beginPath();g.arc(0,0,14,0,6.3);g.fillStyle='#1b2029';g.fill();
+  g.strokeStyle='rgb('+pc+')';g.lineWidth=4;g.stroke();
+  g.beginPath();g.arc(0,0,5,0,6.3);g.fillStyle='rgb('+pc+')';g.fill();
+  g.font='bold 10px ui-monospace,monospace';g.textAlign='center';g.fillStyle='rgb('+pc+')';
+  g.fillText(pol===0?'N':'S',0,30);
+  g.restore();
+  // flash if low time
+  if(state==='play'&&started&&left<6){g.fillStyle='rgba(255,80,60,'+(0.06+0.06*Math.sin(now/120))+')';g.fillRect(0,0,W,H);}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

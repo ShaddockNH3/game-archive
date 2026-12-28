@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刻度失准 · 档案 350</title>
+<meta name="ga:title" content="刻度失准">
+<meta name="ga:tagline" content="校准仪上的指针每晚都偏半格，今晚它好像不想再听你的。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#0e1420;color:#dbe7f3;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+a.back{position:fixed;top:10px;left:10px;color:#7fd4ff;text-decoration:none;font-size:13px;background:rgba(10,18,28,.85);padding:6px 10px;border:1px solid #23384f;border-radius:6px;z-index:10}
+.plate{position:fixed;top:10px;right:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#5d7c9a;z-index:10}
+.wrap{width:min(100%,520px);margin:0 auto;padding:62px 16px 30px}
+h1{font-size:23px;margin:0 0 6px;letter-spacing:3px;font-weight:600}
+.sub{font-size:13px;color:#8199b0;line-height:1.7;margin:0 0 16px}
+.panel{background:#131c2b;border:1px solid #24374c;border-radius:12px;padding:16px;transition:box-shadow .18s,border-color .18s}
+.panel.ok{border-color:#46dc96;box-shadow:0 0 0 2px rgba(70,220,150,.25)}
+.panel.bad{border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.25)}
+.hud{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9fb6c9;margin-bottom:12px}
+.hud b{color:#7fd4ff;font-weight:600}
+.gauge{position:relative;height:60px;border-radius:8px;background:linear-gradient(#0a1119,#111c29);border:1px solid #2a4057;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:linear-gradient(rgba(70,220,150,.08),rgba(70,220,150,.26));border-left:2px solid #46dc96;border-right:2px solid #46dc96}
+.needle{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#ffcf5c;box-shadow:0 0 12px #ffcf5c;left:50%}
+.ticks{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:#405a73;padding-top:6px}
+.msg{min-height:22px;font-size:13px;color:#a9c0d4;margin:12px 0 14px;line-height:1.5}
+.stop{display:block;width:100%;padding:16px;border-radius:10px;border:1px solid #3d6f96;background:linear-gradient(#1c3b58,#152c42);color:#dff1ff;font-size:17px;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.stop:active{transform:translateY(1px);background:#245078}
+.foot{font-size:12px;color:#4d6479;margin-top:12px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#141d2c;border:1px solid #2c4259;border-radius:14px;padding:22px 20px;text-align:left}
+.cno{font:11px ui-monospace,monospace;color:#5d7c9a;letter-spacing:1px}
+.card h2{margin:8px 0 8px;font-size:21px;color:#eaf5ff;letter-spacing:1px}
+.card p{margin:0 0 14px;font-size:13.5px;line-height:1.75;color:#a9c0d4}
+.frag{display:inline-block;font:11px ui-monospace,monospace;color:#7fd4ff;border:1px dashed #3d6f96;padding:4px 9px;border-radius:4px;margin-bottom:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;padding:11px 10px;border-radius:8px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#1c3b58;color:#cfe8ff;border:1px solid #3d6f96}
+.acts button{background:#46dc96;color:#062315;border:1px solid #46dc96;font-weight:600}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.350 / needle-holdout</div>
+<div class="wrap">
+<h1>刻度失准</h1>
+<p class="sub">校准仪的指针自己扫了起来。看准绿色刻度带，在指针落进去的瞬间按停（点按钮或按空格）。五轮里命中四次即通过，最多只能偏一次。</p>
+<div class="panel" id="panel">
+<div class="hud"><span>第 <b id="round">1 / 5</b> 轮</span><span>命中 <b id="hit">0 / 5</b></span><span>失手 <b id="miss">0 / 2</b></span></div>
+<div class="gauge"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div>
+<div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+<div class="msg" id="msg">准备——指针已经开始走了。</div>
+<button class="stop" id="stopBtn" type="button">按 停</button>
+</div>
+<p class="foot">指针每轮都会变快，绿色刻度带每轮都会变窄。</p>
+</div>
+<div class="overlay" id="overlay">
+<div class="card">
+<div class="cno">ARCHIVE 350 · 异常已确认</div>
+<h2 id="oh">校准通过</h2>
+<p id="op"></p>
+<span class="frag">FRAG-350 · 已收入</span>
+<div class="acts">
+<a href="../../index.html">回到档案室</a>
+<button id="again" type="button">再来一次</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var FRAG='FRAG-350';
+var overlay=document.getElementById('overlay');
+function finish(){
+try{
+var k='gameArchiveFrag';
+var a=JSON.parse(localStorage.getItem(k)||'[]');
+if(!Array.isArray(a)) a=[];
+if(a.indexOf(FRAG)<0){ a.push(FRAG); localStorage.setItem(k,JSON.stringify(a)); }
+}catch(e){}
+if(overlay) overlay.classList.add('on');
+}
+window.__GA_FINISH=finish;
+var panel=document.getElementById('panel');
+var needle=document.getElementById('needle');
+var zone=document.getElementById('zone');
+var elRound=document.getElementById('round');
+var elHit=document.getElementById('hit');
+var elMiss=document.getElementById('miss');
+var msg=document.getElementById('msg');
+var btn=document.getElementById('stopBtn');
+var again=document.getElementById('again');
+var oh=document.getElementById('oh');
+var op=document.getElementById('op');
+var TOTAL=5, NEED=4, MAXMISS=2;
+var ZW=[12,10.5,9,7.5,6];
+var round=1, hits=0, misses=0;
+var pos=50, dir=1, speed=46, tc=50, hw=12;
+var phase='idle', last=0, raf=0, flashT=0;
+function setHud(){
+elRound.textContent=round+' / '+TOTAL;
+elHit.textContent=hits+' / '+TOTAL;
+elMiss.textContent=misses+' / '+MAXMISS;
+}
+function newRound(){
+tc=20+Math.random()*60;
+hw=ZW[Math.min(round,TOTAL)-1];
+speed=44+(round-1)*13;
+pos=Math.random()<0.5?3:97;
+dir=pos<50?1:-1;
+zone.style.left=(tc-hw)+'%';
+zone.style.width=(hw*2)+'%';
+needle.style.left=pos+'%';
+phase='run';
+last=0;
+msg.textContent='第 '+round+' 轮：刻度带只占 '+(hw*2).toFixed(0)+' 格，按停。';
+setHud();
+}
+function flash(ok){
+panel.classList.remove('ok','bad');
+panel.classList.add(ok?'ok':'bad');
+clearTimeout(flashT);
+flashT=setTimeout(function(){ panel.classList.remove('ok','bad'); },450);
+}
+function tick(t){
+if(phase!=='run') return;
+if(!last) last=t;
+var dt=Math.min(0.05,(t-last)/1000);
+last=t;
+pos+=dir*speed*dt;
+if(pos>=100){ pos=100; dir=-1; }
+if(pos<=0){ pos=0; dir=1; }
+needle.style.left=pos+'%';
+raf=requestAnimationFrame(tick);
+}
+function stop(){
+if(phase!=='run') return;
+phase='hold';
+cancelAnimationFrame(raf);
+var d=Math.abs(pos-tc);
+if(d<=hw){
+hits++; flash(true);
+msg.textContent='咔——到位，误差 '+d.toFixed(1)+' 格。';
+setHud();
+if(hits>=NEED){ phase='end'; setTimeout(function(){ end(true); },650); return; }
+round++;
+setTimeout(function(){ if(phase==='hold') newRound(); },850);
+}else{
+misses++; flash(false);
+msg.textContent='偏了 '+d.toFixed(1)+' 格。校准仪的指针抖了一下。';
+setHud();
+if(misses>=MAXMISS || round>=TOTAL){ phase='end'; setTimeout(function(){ end(false); },800); return; }
+round++;
+setTimeout(function(){ if(phase==='hold') newRound(); },900);
+}
+}
+function end(won){
+cancelAnimationFrame(raf);
+phase='end';
+oh.textContent=won?'校准通过':'校准失败';
+op.textContent=won
+? '五轮里你稳住了四次。指针最后停在绿带中央，像是终于肯承认零点在哪。（命中 '+hits+' 次）'
+: '指针一次又一次偏出绿带。校准仪沉默了一会儿，趁你眨眼，把零点又拧走了半格。（命中 '+hits+' 次）';
+finish();
+}
+function reset(){
+overlay.classList.remove('on');
+panel.classList.remove('ok','bad');
+cancelAnimationFrame(raf);
+round=1; hits=0; misses=0; phase='idle';
+msg.textContent='准备——指针开始了。';
+setHud();
+newRound();
+requestAnimationFrame(tick);
+}
+btn.addEventListener('pointerdown', function(e){ e.preventDefault(); stop(); });
+window.addEventListener('keydown', function(e){
+if(e.code==='Space'||e.key===' '){ e.preventDefault(); stop(); }
+});
+again.addEventListener('click', reset);
+setHud();
+newRound();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

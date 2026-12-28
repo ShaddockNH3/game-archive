@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同心环箭头 · 档案 233</title>
+<meta name="ga:title" content="同心环箭头">
+<meta name="ga:tagline" content="你转最外面那圈，里面三圈也跟着转——它们早就是一伙的。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0b1020;color:#e3e9ff;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 38%,#1a2444 0,#0b1020 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#b9c6ff;text-decoration:none;font-size:12px;
+  background:#151d38;border:1px solid #2c3a68;border-radius:18px;padding:5px 11px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.1em;color:#7d8dc4;
+  border:1px solid #26325c;border-radius:18px;padding:5px 9px;background:#101732}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:8px 0 8px;letter-spacing:.08em;font-weight:600;color:#eef2ff}
+h1 b{color:#ffb454;font-weight:600}
+.rule{font-size:13px;line-height:1.8;color:#9faddd;margin:0 auto 14px;text-align:left;max-width:420px}
+.stage{position:relative;width:min(100%,320px);margin:0 auto}
+canvas{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.readout{display:flex;justify-content:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
+.pill{font-size:12px;padding:5px 12px;border-radius:16px;background:#141c38;border:1px solid #2a3763;color:#a9b8ea;font-variant-numeric:tabular-nums}
+.pill.warn{border-color:#8a4a2a;color:#ffb37a}
+.msg{font-size:13px;min-height:24px;line-height:1.6;color:#ffcf87;margin:8px 0}
+.msg.good{color:#7ef0c0}
+.row{display:flex;gap:10px;justify-content:center;margin-top:6px}
+button{font:inherit;font-size:13px;padding:9px 18px;border-radius:20px;border:1px solid #3a4c8a;background:#1a2547;color:#dfe7ff;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#131b36;color:#e3e9ff;border:1px solid #34457e;border-radius:16px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;
+  box-shadow:0 22px 60px rgba(0,0,0,.6);border-top:5px solid #ffb454;text-align:left}
+.cno{font-size:10px;letter-spacing:.18em;color:#ffb454;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#9faddd}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#243159;color:#dfe7ff;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:20px;text-decoration:none;cursor:pointer}
+.acts a{background:#ffb454;color:#1a1305;border:1px solid #ffb454}
+.acts button{background:transparent;color:#b9c6ff;border:1px solid #3a4c8a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.233 / RING-ARROW-ORBIT</div>
+<main>
+  <h1>同心环<b>箭头</b></h1>
+  <p class="rule">四个环各有一个箭头，都指向正上方的缺口才算对齐。点任意一圈，那一圈以及它里面的所有圈会一起顺时针转 90°。最多只能转 14 下。</p>
+  <div class="stage"><canvas id="cv" width="320" height="320"></canvas></div>
+  <div class="readout">
+    <span class="pill" id="pMoves">剩余 14 转</span>
+    <span class="pill" id="pDone">对齐 0 / 4</span>
+  </div>
+  <div class="msg" id="msg">从最外圈开始收拾它们。</div>
+  <div class="row"><button id="reset" type="button">重新打乱</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 233 · 异常已确认</div>
+    <h2>四个箭头都指向了顶部，可顶部没有缺口</h2>
+    <p>你转最后一圈的时候，最里面那个箭头多转了半格，自己停在了正上方。它像是在等你先对齐，然后才肯承认这里本来就有个洞。</p>
+    <span class="frag">FRAG-233 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var FRAGMENT = 'FRAG-233';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 320, CX = 160, CY = 160;
+  var RINGS = [
+    { r: 128, color: '#5ad1ff', name: '外环' },
+    { r: 100, color: '#8b7bff', name: '第二环' },
+    { r: 72, color: '#ff9a62', name: '第三环' },
+    { r: 44, color: '#6ff0b6', name: '内环' }
+  ];
+  var MAX = 14;
+  var ang = [0, 0, 0, 0], moves = 0, locked = false;
+
+  function reset() {
+    locked = false; moves = 0;
+    ang = [];
+    for (var i = 0; i < 4; i++) ang.push(Math.floor(Math.random() * 4) * 90);
+    // 别一开局就全对齐
+    if (ang.every(function (a) { return a === 0; })) ang[0] = 90;
+    setMsg('从最外圈开始收拾它们。', '');
+    draw();
+  }
+
+  function setMsg(t, cls) {
+    var m = document.getElementById('msg');
+    m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    // 底板
+    g.fillStyle = '#0e1530';
+    g.beginPath(); g.arc(CX, CY, 152, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#1f2b54'; g.lineWidth = 2;
+    g.beginPath(); g.arc(CX, CY, 151, 0, Math.PI * 2); g.stroke();
+
+    // 顶部缺口标记
+    g.fillStyle = '#ffb454';
+    g.beginPath();
+    g.moveTo(CX, 4); g.lineTo(CX - 10, 17); g.lineTo(CX + 10, 17); g.closePath();
+    g.fill();
+
+    for (var i = 0; i < 4; i++) {
+      var ring = RINGS[i], a = ang[i] * Math.PI / 180;
+      // 环带
+      g.strokeStyle = ring.color;
+      g.globalAlpha = ang[i] === 0 ? 0.95 : 0.32;
+      g.lineWidth = 14;
+      g.beginPath(); g.arc(CX, CY, ring.r, 0, Math.PI * 2); g.stroke();
+      g.globalAlpha = 1;
+      // 四个刻度点
+      for (var k = 0; k < 4; k++) {
+        var tk = k * Math.PI / 2;
+        g.fillStyle = '#0b1020';
+        g.beginPath();
+        g.arc(CX + Math.sin(tk) * ring.r, CY - Math.cos(tk) * ring.r, 2.4, 0, Math.PI * 2);
+        g.fill();
+      }
+      // 箭头
+      var px = CX + Math.sin(a) * ring.r, py = CY - Math.cos(a) * ring.r;
+      var tx = Math.cos(a), ty = Math.sin(a);
+      var nx = Math.sin(a), ny = -Math.cos(a);
+      g.fillStyle = ang[i] === 0 ? '#ffffff' : ring.color;
+      g.beginPath();
+      g.moveTo(px + nx * 15, py + ny * 15);
+      g.lineTo(px - nx * 15, py - ny * 15);
+      g.lineTo(px + tx * 14, py + ty * 14);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#0b1020'; g.lineWidth = 1.5; g.stroke();
+      // 固定小尾巴
+      g.strokeStyle = ang[i] === 0 ? '#ffffff' : ring.color;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(px - tx * 3, py - ty * 3);
+      g.lineTo(px - tx * 20, py - ty * 20);
+      g.stroke();
+    }
+    // 中心轴
+    g.fillStyle = '#ffb454';
+    g.beginPath(); g.arc(CX, CY, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0b1020';
+    g.beginPath(); g.arc(CX, CY, 3, 0, Math.PI * 2); g.fill();
+
+    document.getElementById('pMoves').textContent = '剩余 ' + (MAX - moves) + ' 转';
+    document.getElementById('pMoves').className = 'pill' + (MAX - moves <= 3 ? ' warn' : '');
+    var done = ang.filter(function (x) { return x === 0; }).length;
+    document.getElementById('pDone').textContent = '对齐 ' + done + ' / 4';
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (locked) return;
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var y = (ev.clientY - rect.top) * (W / rect.height);
+    var dist = Math.sqrt(Math.pow(x - CX, 2) + Math.pow(y - CY, 2));
+    var hit = -1, best = 999;
+    for (var i = 0; i < 4; i++) {
+      var d = Math.abs(dist - RINGS[i].r);
+      if (d < 16 && d < best) { best = d; hit = i; }
+    }
+    if (hit < 0) { setMsg('点在某一圈上才算数。', ''); return; }
+    for (var j = hit; j < 4; j++) ang[j] = (ang[j] + 90) % 360;
+    moves++;
+    if (ang.every(function (a) { return a === 0; })) {
+      locked = true;
+      setMsg('四个箭头同时指到顶，咔哒一声。', 'good');
+      draw();
+      finish();
+      return;
+    }
+    if (moves >= MAX) {
+      locked = true;
+      setMsg('转数用完了，最里面那圈还偏着。点「重新打乱」再来。', '');
+      draw();
+      return;
+    }
+    setMsg('第 ' + moves + ' 转。' + RINGS[hit].name + '带着里面的圈一起动了。', '');
+    draw();
+  });
+
+  document.getElementById('reset').addEventListener('click', reset);
+
+  function finish() {
+    try {
+      var nm = 'gameArchiveFrag';
+      var got = JSON.parse(localStorage.getItem(nm) || 'null');
+      if (!Array.isArray(got)) got = [];
+      if (got.indexOf(FRAGMENT) < 0) { got.push(FRAGMENT); localStorage.setItem(nm, JSON.stringify(got)); }
+    } catch (err) {}
+    var layer = document.getElementById('overlay');
+    if (layer) layer.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    reset();
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

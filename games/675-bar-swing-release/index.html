@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单杠摆荡 · 档案 675</title>
+<meta name="ga:title" content="单杠摆荡">
+<meta name="ga:tagline" content="五根单杠，一根比一根低；松手早一点是飞，晚一点是坠，只有中间那一小段叫抓。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#2b2118;background:#e9dcc3;background-image:radial-gradient(circle at 50% 0,#fbf3e0,#d9c8a8 70%);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#7a6444;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#9c8763;z-index:9}
+.wrap{width:min(100%,480px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.18em;color:#3a2c18}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#6b5a3c}
+.tip b{color:#9a5a12;font-weight:700}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#3a2c18;background:rgba(255,252,242,.72);border:1px solid #c0ae88;border-radius:3px}
+canvas{display:block;width:100%;height:auto;border:2px solid #8a7550;border-radius:4px;background:#f6ecd8}
+.pad{display:flex;gap:8px;margin-top:10px}
+.pad button{flex:1;padding:15px 6px;border:2px solid #8a7550;border-radius:4px;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.1em;color:#2b2118;background:#fffaf0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.rel{flex:1.8;background:#c98a2a;color:#fff8e6}
+.pad button.dim{flex:0 0 66px;font-size:13px}
+.pad button:active{transform:translateY(2px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;background:#fbf3e0;border:2px solid #8a7550;border-radius:6px;box-shadow:8px 8px 0 #8a7550}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#9a5a12}
+.card h2{margin:12px 0 8px;font-size:20px;color:#3a2c18}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#6b5a3c}
+.frag{display:inline-block;padding:7px 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.08em;color:#fbf3e0;background:#3a2c18}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;border:2px solid #8a7550;border-radius:4px;font-family:inherit;font-weight:800;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#3a2c18;background:#fbf3e0}
+.acts button{background:#c98a2a;color:#fff8e6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.675 / BAR-SWING-RELEASE</span>
+<main class="wrap">
+  <h1>单杠摆荡</h1>
+  <p class="tip">你在单杠上会自己摆。摆到<b>前摆刚过半程</b>时按 <b>松手</b>（或空格）飞出去，手够到下一根杠就会自动抓住。5 根杠之后松手落到垫子上。</p>
+  <div class="hud"><span id="a">单杠 1 / 5</span><span id="b">摆幅</span><span id="c">掉落 0</span></div>
+  <canvas id="cv" width="440" height="260"></canvas>
+  <div class="pad">
+    <button id="br2" class="rel" type="button">松 手 / 抓 杠</button>
+    <button id="rs" class="dim" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 675 · 异常已确认</div>
+    <h2>垫子上印着第五根杠的影子</h2>
+    <p>你把五根杠都抓了一遍，掌心还热着。可垫子边角压着一块旧木牌，上面写着：此处已掉落 0 次——字是新的，木牌是旧的。</p>
+    <span class="frag">FRAG-675 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var W=440,H=260,L=70,PG=900,WORLD=640,MAT={x:456,w:124,y:232};
+  var bars=[{x:80,y:80},{x:160,y:104},{x:240,y:128},{x:320,y:152},{x:400,y:176}];
+  var cur=0,ang=-1.15,av=0,swing=true,ph={x:0,y:0},vx=0,vy=0,over=false,falls=0,releases=0,cam=0,shake=0,fl=0,hang=0;
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+
+  function setHang(){var b=bars[cur];ph.x=b.x+L*Math.sin(ang);ph.y=b.y+L*Math.cos(ang);}
+  setHang();
+  function doRelease(){
+    if(over)return;
+    if(swing){
+      var b=bars[cur];
+      vx=L*Math.cos(ang)*av;vy=-L*Math.sin(ang)*av;
+      swing=false;releases++;
+    }
+  }
+  function step(dt){
+    if(over)return;
+    if(swing){
+      av+=-(PG/L)*Math.sin(ang)*dt;
+      av*=.9992;
+      ang+=av*dt;
+      setHang();
+      return;
+    }
+    vy+=PG*dt;
+    ph.x+=vx*dt;ph.y+=vy*dt;
+    var nb=bars[cur+1];
+    if(nb){
+      var dx=ph.x-nb.x,dy=ph.y-nb.y;
+      if(dx*dx+dy*dy<36*36){
+        cur++;swing=true;ang=-1.15;av=0;hang=.2;setHang();fl=.16;shake=4;
+        return;
+      }
+    }else{
+      if(ph.y+30>=MAT.y&&ph.x>=MAT.x&&ph.x<=MAT.x+MAT.w){over=true;finish();return;}
+    }
+    if(ph.y>H+50){
+      falls++;swing=true;ang=-1.15;av=0;setHang();fl=.22;shake=8;
+    }
+  }
+  function draw(t){
+    var tc=Math.max(0,Math.min(WORLD-W,ph.x-180));
+    cam+=(tc-cam)*.14;
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    var bg=gl.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#f9f0dc');bg.addColorStop(.7,'#ecd9b6');bg.addColorStop(1,'#d2bd94');
+    gl.fillStyle=bg;gl.fillRect(-10,-10,W+20,H+20);
+    // gym wall lines
+    gl.fillStyle='rgba(138,117,80,.16)';
+    for(var p=0;p<16;p++)gl.fillRect(p*44-cam*.3,0,2,H);
+    for(var q=0;q<5;q++)gl.fillRect(0,36+q*46,W,1);
+    // gantry top beam
+    gl.fillStyle='#8a7550';gl.fillRect(0,20,W,10);
+    gl.fillStyle='#b5a078';gl.fillRect(0,20,W,3);
+    // bars
+    for(var i=0;i<bars.length;i++){
+      var b=bars[i],bx=b.x-cam;
+      if(bx<-50||bx>W+50)continue;
+      gl.strokeStyle='#8a7550';gl.lineWidth=4;
+      gl.beginPath();gl.moveTo(bx,30);gl.lineTo(bx,b.y);gl.stroke();
+      gl.strokeStyle='#c98a2a';gl.lineWidth=7;gl.lineCap='round';
+      gl.beginPath();gl.moveTo(bx-21,b.y);gl.lineTo(bx+21,b.y);gl.stroke();
+      if(i===cur&&swing){
+        gl.strokeStyle='rgba(201,138,42,.4)';gl.lineWidth=12;
+        gl.beginPath();gl.moveTo(bx-21,b.y);gl.lineTo(bx+21,b.y);gl.stroke();
+      }
+      gl.fillStyle='#6b5a3c';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText(i+1,bx,b.y-12);
+    }
+    // mat
+    var mx=MAT.x-cam;
+    if(mx<W+40&&mx+MAT.w>-40){
+      gl.fillStyle='#7a9a7a';rr(mx,MAT.y-6,MAT.w,20,6);gl.fill();
+      gl.fillStyle='#a8cba8';rr(mx+5,MAT.y-4,MAT.w-10,7,4);gl.fill();
+      gl.fillStyle='rgba(43,33,24,.5)';gl.font='700 9px ui-monospace,Menlo,monospace';gl.textAlign='center';
+      gl.fillText('垫 子',mx+MAT.w/2,MAT.y-14);
+    }
+    // rope / trajectory
+    if(swing){
+      var b2=bars[cur];
+      gl.strokeStyle='#6b5a3c';gl.lineWidth=2.5;
+      gl.beginPath();gl.moveTo(b2.x-cam,b2.y);gl.lineTo(ph.x-cam,ph.y);gl.stroke();
+    }else{
+      gl.strokeStyle='rgba(107,90,60,.3)';gl.lineWidth=1.4;gl.setLineDash([3,5]);
+      gl.beginPath();gl.moveTo(ph.x-cam,ph.y);
+      var sx=ph.x,sy=ph.y,svx=vx,svy=vy;
+      for(var k=0;k<9;k++){svy+=PG*.04;sx+=svx*.04;sy+=svy*.04;gl.lineTo(sx-cam,sy);}
+      gl.stroke();gl.setLineDash([]);
+    }
+    // body
+    var px=ph.x-cam,py=ph.y;
+    gl.fillStyle='rgba(43,33,24,.16)';gl.beginPath();gl.ellipse(px,-10,18,4,0,0,6.3);gl.fill();
+    gl.strokeStyle='#2b2118';gl.lineWidth=3.5;gl.lineCap='round';
+    gl.beginPath();gl.moveTo(px,py);gl.lineTo(px-5,py+13);gl.moveTo(px,py);gl.lineTo(px+5,py+13);gl.stroke();
+    gl.fillStyle='#c98a2a';rr(px-8,py+9,16,17,5);gl.fill();
+    gl.fillStyle='#ffe9c9';gl.beginPath();gl.arc(px,py+2,6.6,0,6.3);gl.fill();
+    gl.fillStyle='#2b2118';gl.beginPath();gl.arc(px+2,py+1,1.4,0,6.3);gl.fill();
+    // swing meter
+    if(swing){
+      gl.fillStyle='rgba(43,33,24,.14)';gl.fillRect(18,60,10,150);
+      gl.fillStyle='rgba(154,90,18,.25)';gl.fillRect(18,120,10,50);
+      var frac=Math.max(0,Math.min(1,(ang+1.2)/2.2));
+      gl.fillStyle=ang>0.35&&ang<0.9?'#c98a2a':'#8a7550';
+      gl.beginPath();gl.arc(23,210-frac*150,7,0,6.3);gl.fill();
+      gl.fillStyle='#6b5a3c';gl.font='9px ui-monospace,Menlo,monospace';gl.textAlign='left';
+      gl.fillText('松手区',34,130);
+    }
+    if(fl>0){gl.fillStyle='rgba(255,220,150,'+fl*1.4+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    ea.textContent='单杠 '+Math.min(bars.length,cur+1)+' / 5';
+    eb.textContent=swing?(ang<0?'后摆':'前摆'):'腾空';
+    ec.textContent='掉落 '+falls;
+  }
+  function rr(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    gl.beginPath();gl.moveTo(x+r,y);gl.lineTo(x+w-r,y);gl.quadraticCurveTo(x+w,y,x+w,y+r);
+    gl.lineTo(x+w,y+h-r);gl.quadraticCurveTo(x+w,y+h,x+w-r,y+h);gl.lineTo(x+r,y+h);
+    gl.quadraticCurveTo(x,y+h,x,y+h-r);gl.lineTo(x,y+r);gl.quadraticCurveTo(x,y,x+r,y);gl.closePath();
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    if(shake>0)shake=Math.max(0,shake-dt*44);
+    if(fl>0)fl-=dt*1.5;
+    if(hang>0)hang-=dt;
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();if(!e.repeat)doRelease();}
+  });
+  document.getElementById('br2').addEventListener('pointerdown',function(e){e.preventDefault();doRelease();});
+  document.getElementById('rs').addEventListener('click',function(){
+    over=false;falls=0;releases=0;cur=0;ang=-1.15;av=0;swing=true;shake=0;fl=0;setHang();cam=0;
+  });
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-675')<0){a.push('FRAG-675');localStorage.setItem(k,JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

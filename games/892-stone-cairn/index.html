@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="叠石：重心别出圈">
+<meta name="ga:tagline" content="第七块石头放上去时，石堆认出你不是第一个叠它的人。">
+<meta name="ga:category" content="puzzle">
+<title>叠石：重心别出圈 · 档案 892</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#cfd8d3;background-image:linear-gradient(180deg,#dfe7e2 0,#b9c6c0 100%);color:#25322e;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#2c4a41;text-decoration:none;background:#eef3f0;border:1px solid #93aaa1;border-radius:6px;padding:4px 9px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#5c766d;font-family:ui-monospace,monospace;background:#eef3f0;border:1px solid #93aaa1;border-radius:6px;padding:5px 8px}
+main{width:min(100%,380px);margin:56px auto 0}
+h1{font-size:20px;margin:0 0 6px;text-align:center;letter-spacing:.06em}
+.desc{font-size:12.5px;line-height:1.7;color:#42584f;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:12.5px;margin:0 4px 6px;color:#42584f;font-family:ui-monospace,monospace}
+.hud b{color:#1d5a48}
+.frame{background:#eef3f0;border:1px solid #93aaa1;border-radius:12px;padding:5px;box-shadow:0 8px 20px rgba(40,70,60,.18)}
+canvas{display:block;width:100%;max-width:360px;height:auto;touch-action:none;margin:0 auto;border-radius:8px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:8px;border:1px solid #1d5a48;background:#1d5a48;color:#eef3f0;cursor:pointer}
+.msg{min-height:20px;font-size:12.5px;color:#8a3b2a;text-align:center;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#eef3f0;color:#25322e;border:1px solid #93aaa1;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto}
+.cno{font-size:11px;letter-spacing:.12em;color:#1d5a48;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#42584f;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#1d5a48;color:#eef3f0;padding:4px 9px;border-radius:4px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#1d5a48;border:1px solid #93aaa1;border-radius:8px;padding:8px 12px}
+.acts button{background:#1d5a48;color:#eef3f0}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.892 / stone-cairn</span>
+<main>
+<h1>叠石：重心别出圈</h1>
+<p class="desc">按住拖出一块石头，松手让它落在石堆上。虚线是整堆石头的重心，重心偏出底座太多石堆就会塌。落空或塌掉都算失败。叠满 7 块过关。</p>
+<div class="hud"><span>已叠 <b id="ct">0</b> / 7</span><span>重心偏移 <b id="off">0.0</b></span></div>
+<div class="frame"><canvas id="cv" width="360" height="430"></canvas></div>
+<div class="row"><button id="re">重新叠</button></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 892 · 异常已确认</div>
+<h2>七块石头稳住，最底下那块却换了边</h2>
+<p>你明明记得底座左边有个缺口。现在缺口在右边，严丝合缝，像是被谁翻了个面。</p>
+<span class="frag">FRAG-892 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=360,H=430;
+var ctEl=document.getElementById('ct'),offEl=document.getElementById('off'),msgEl=document.getElementById('msg');
+var BX=180,BT=300,BH=56,LIMIT=48,NEED=7,TRAY=398;
+var SIZES=[26,24,23,22,21,21,20];
+var TONES=['#8d9a94','#a7b0a5','#7f8c86','#b3b8a6','#93998a','#a2a89c','#878f88'];
+var stones=[],drag=null,state='play',fallT=0,ordered=[];
+function reset(){
+  stones=[];drag=null;state='play';fallT=0;
+  msgEl.textContent='';upd();
+}
+function upd(){
+  ctEl.textContent=stones.length;
+  var c=com();offEl.textContent=c?Math.abs(c.x-BX).toFixed(1):'0.0';
+}
+function com(){
+  if(!stones.length)return null;
+  var sx=0,sw=0;
+  for(var i=0;i<stones.length;i++){var w=stones[i].r*stones[i].r;sx+=stones[i].x*w;sw+=w;}
+  return {x:sx/sw};
+}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function nextR(){return SIZES[stones.length]||20;}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state!=='play'||drag)return;
+  if(stones.length>=NEED)return;
+  var p=ptr(e);
+  drag={x:p.x,y:Math.min(p.y,TRAY),r:nextR()};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;e.preventDefault();
+  var p=ptr(e);drag.x=Math.max(22,Math.min(W-22,p.x));drag.y=Math.max(18,Math.min(H-8,p.y));
+});
+function drop(){
+  if(!drag)return;
+  var d=drag;drag=null;
+  if(state!=='play')return;
+  if(d.y>TRAY-10){msgEl.textContent='把石头拖到石堆上方再松手。';return;}
+  var top=null,onBase=false;
+  if(Math.abs(d.x-BX)<=BH+d.r*0.35){top=BT;onBase=true;}
+  for(var i=0;i<stones.length;i++){
+    var s=stones[i];
+    if(Math.abs(d.x-s.x)<(s.r+d.r)*0.74){
+      var t=s.y-s.r*0.72;
+      if(top===null||t<top){top=t;onBase=false;}
+    }
+  }
+  if(top===null){fail('石头没搭上，滚下桌去了。');return;}
+  var ns={x:d.x,y:top-d.r*0.72,r:d.r,tone:TONES[stones.length%TONES.length]};
+  stones.push(ns);
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();var o=window._ac.createOscillator(),gn=window._ac.createGain();o.type='triangle';o.frequency.value=140+Math.random()*50;gn.gain.value=.07;o.connect(gn);gn.connect(window._ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,window._ac.currentTime+.16);o.stop(window._ac.currentTime+.18);}catch(e){}
+  var c=com();
+  upd();
+  if(Math.abs(c.x-BX)>LIMIT){state='fall';fallT=performance.now();msgEl.textContent='重心偏出底座，石堆塌了。';return;}
+  if(stones.length>=NEED){state='won';msgEl.textContent='七块稳住！';finish();}
+  else msgEl.textContent='稳住。下一块。';
+}
+cv.addEventListener('pointerup',drop);
+cv.addEventListener('pointercancel',function(){drag=null;});
+function fail(t){state='lose';msgEl.textContent=t+'';msgEl.textContent=t;}
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-892')<0)a.push('FRAG-892');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function rock(x,y,r,tone){
+  g.beginPath();g.ellipse(x,y,r*1.1,r*0.72,0,0,6.3);
+  g.fillStyle=tone;g.fill();g.strokeStyle='#4e5b56';g.lineWidth=1.6;g.stroke();
+  g.beginPath();g.ellipse(x-r*0.3,y-r*0.26,r*0.36,r*0.16,-0.35,0,6.3);g.fillStyle='rgba(255,255,255,.22)';g.fill();
+  g.beginPath();g.ellipse(x+r*0.25,y+r*0.2,r*0.3,r*0.1,0.2,0,6.3);g.fillStyle='rgba(0,0,0,.10)';g.fill();
+}
+function loop(now){
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#e8efe9');bg.addColorStop(.7,'#c6d2cb');bg.addColorStop(1,'#a9b7b0');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // desk line
+  g.fillStyle='#8b7a62';g.fillRect(0,BT+BH+4,W,10);
+  g.fillStyle='rgba(60,50,35,.18)';g.fillRect(0,BT+BH+14,W,6);
+  // base
+  var shake=state==='fall'?Math.sin(now/18)*5*Math.max(0,1-(now-fallT)/1100):0;
+  g.save();g.translate(shake,0);
+  g.beginPath();
+  g.moveTo(BX-BH-6,BT+BH);g.lineTo(BX-BH+4,BT+10);g.quadraticCurveTo(BX,BT-8,BX+BH-8,BT+8);g.lineTo(BX+BH+6,BT+BH);g.closePath();
+  var bgr=g.createLinearGradient(0,BT-8,0,BT+BH);bgr.addColorStop(0,'#98a39c');bgr.addColorStop(1,'#67736d');
+  g.fillStyle=bgr;g.fill();g.strokeStyle='#48544f';g.lineWidth=2;g.stroke();
+  // base centre notch
+  g.fillStyle='rgba(40,50,46,.4)';g.beginPath();g.moveTo(BX-8,BT+BH);g.lineTo(BX,BT+BH-14);g.lineTo(BX+8,BT+BH);g.closePath();g.fill();
+  for(var i=0;i<stones.length;i++)rock(stones[i].x,stones[i].y,stones[i].r,stones[i].tone);
+  // tray stones & next
+  g.fillStyle='rgba(60,50,35,.25)';g.fillRect(0,TRAY+14,W,2);
+  if(state==='play'&&stones.length<NEED&&!drag){
+    var r=nextR();
+    rock(W-46,TRAY+18,r,'#9aa59c');
+    g.fillStyle='#3c4a45';g.font='12px ui-monospace,monospace';g.textAlign='right';
+    g.fillText('下一块 →',W-86,TRAY+22);
+    g.fillStyle='#2c4a41';g.textAlign='left';g.font='12px ui-monospace,monospace';
+    g.fillText('拖这块石头',14,TRAY+22);
+  }
+  // COM line
+  var c=com();
+  if(c){
+    var ok=Math.abs(c.x-BX)<=LIMIT;
+    g.strokeStyle=ok?'rgba(29,90,72,.7)':'rgba(180,50,30,.85)';g.lineWidth=2;g.setLineDash([6,5]);
+    g.beginPath();g.moveTo(c.x,BT-170);g.lineTo(c.x,BT+BH);g.stroke();g.setLineDash([]);
+    g.beginPath();g.moveTo(c.x,BT-170);g.lineTo(c.x-6,BT-182);g.lineTo(c.x+6,BT-182);g.closePath();g.fillStyle=ok?'#1d5a48':'#b4321e';g.fill();
+    g.fillStyle=ok?'#1d5a48':'#b4321e';g.font='11px ui-monospace,monospace';g.textAlign='center';g.fillText('重心',c.x,BT-188);
+  }
+  // safe zone markers on base
+  g.strokeStyle='rgba(29,90,72,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(BX-LIMIT,BT-6);g.lineTo(BX-LIMIT,BT+2);g.moveTo(BX+LIMIT,BT-6);g.lineTo(BX+LIMIT,BT+2);g.stroke();
+  g.restore();
+  if(drag){
+    rock(drag.x,drag.y,drag.r,'#b7c0b6');
+    // predicted landing hint
+    g.strokeStyle='rgba(29,90,72,.35)';g.setLineDash([4,5]);g.beginPath();g.moveTo(drag.x,drag.y+drag.r*0.72);g.lineTo(drag.x,BT);g.stroke();g.setLineDash([]);
+  }
+  if(state==='fall'&&now-fallT>950){reset();msgEl.textContent='石堆塌了，重新叠吧。';}
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

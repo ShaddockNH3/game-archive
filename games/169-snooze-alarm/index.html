@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="贪睡闹钟">
+<meta name="ga:tagline" content="闹钟 06:30 响，每按一次贪睡就晚 9 分钟，按了 7 次是几点？">
+<meta name="ga:category" content="puzzle">
+<title>贪睡闹钟 · 档案 169</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(700px 420px at 50% 0%,#1e2148,#070818 74%);color:#e9ebff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6c72ad;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#484d80}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;color:#f2f4ff}
+.sub{margin:0 auto 14px;max-width:410px;font-size:12.5px;line-height:1.85;color:#8f96cc}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#8a91c4}
+.hud span{flex:1;padding:8px 4px;border:1px solid #2d3266;background:#10132e;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+.alarm{width:min(100%,380px);margin:0 auto;padding:16px 14px 14px;border:1px solid #454c94;border-radius:14px;background:linear-gradient(180deg,#1b1f52,#0d1030);box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 34px rgba(70,80,200,.2)}
+.alab{font-size:10px;letter-spacing:.34em;color:#8a91c4}
+.atime{font:700 clamp(36px,10.4vw,50px)/1.1 ui-monospace,Menlo,monospace;color:#fff3d6;letter-spacing:.06em;text-shadow:0 0 22px rgba(255,209,102,.28)}
+.snooze{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:22px;background:#3a2a10;border:1px solid #8a6a2e;color:#ffe0a3;font-size:12.5px;letter-spacing:.04em}
+.snooze b{font:700 18px/1 ui-monospace,Menlo,monospace;color:#ffd166}
+.snooze i{font-style:normal;color:#b89a5e}
+.answerbox{width:min(100%,380px);margin:14px auto 0;padding:14px 12px 12px;border:1px solid #2d3266;border-radius:12px;background:linear-gradient(180deg,#13173a,#0a0d24)}
+.answerbox .cap{font-size:11px;color:#8a91c4;letter-spacing:.08em}
+.yourtime{font:700 clamp(40px,12vw,56px)/1.1 ui-monospace,Menlo,monospace;color:#9fe0ff;letter-spacing:.06em;margin-top:4px;text-shadow:0 0 20px rgba(120,190,255,.35)}
+.yourtime small{font-size:13px;color:#8a91c4;letter-spacing:.1em;margin-left:6px;font-weight:400}
+.yourtime.hit{color:#9be6a8}
+.yourtime.bad{animation:shake .3s linear;color:#ff9a86}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px);margin:14px auto 0}
+.k{padding:13px 0;border:1px solid #3a4080;border-radius:8px;background:linear-gradient(180deg,#1e2356,#11152f);color:#e9ebff;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:transform .06s,border-color .12s}
+.k small{display:block;margin-top:4px;font:400 9.5px/1 "PingFang SC",sans-serif;color:#8a91c4}
+.k:hover{border-color:#ffd166}
+.k:active{transform:translateY(2px)}
+.go{display:block;width:min(100%,280px);margin:14px auto 0;padding:14px 10px;border:0;border-radius:8px;background:linear-gradient(180deg,#ffe08a,#e0a93a);color:#241705;font:700 16px/1 inherit;letter-spacing:.3em;cursor:pointer;box-shadow:0 4px 0 #8a5f1c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f1c}
+.say{max-width:410px;margin:14px auto 0;min-height:46px;font-size:12.5px;line-height:1.8;color:#8f96cc}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #2d3266;border-radius:3px;background:none;color:#6c72ad;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#191d4a,#0a0c22);border:1px solid #3a4080;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f2f4ff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#9aa1d2}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #3a4080;border-radius:3px;background:#12163a;color:#e9ebff;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.169 / SNOOZE-ALARM</span>
+
+<main class="wrap">
+  <h1>贪睡闹钟</h1>
+  <p class="sub">闹钟在某个时刻响。你每按一次<em>贪睡</em>，它就再晚 <em>9 分钟</em>才响。<em>按了 n 次之后，真正起床是几点？</em>用下面的按钮把你的答案调到那个时间，再按「起床」。共 6 次，调错 3 次闹钟被摔了。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 6</b> 次</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>调对 <b id="score">0</b></span>
+  </div>
+  <div class="alarm">
+    <div class="alab">闹 钟 响 的 时 刻</div>
+    <div class="atime" id="alarm">06:30</div>
+    <div class="snooze">已按贪睡 <b id="times">7</b> 次 <i>·</i> 每次 <b>+9</b> 分钟</div>
+  </div>
+  <div class="answerbox">
+    <div class="cap">你 真 正 起 床 的 时 间（次日请自行换算 24 小时制）</div>
+    <div class="yourtime" id="your"><span id="yh">06</span>:<span id="ym">30</span><small id="nextday"></small></div>
+  </div>
+  <div class="pad">
+    <button class="k" type="button" data-k="h-1">时 −1<small>往前一小时</small></button>
+    <button class="k" type="button" data-k="h+1">时 +1<small>往后一小时</small></button>
+    <button class="k" type="button" data-k="m-10">分 −10<small>往前十分钟</small></button>
+    <button class="k" type="button" data-k="m+10">分 +10<small>往后十分钟</small></button>
+    <button class="k" type="button" data-k="m-1">分 −1<small>往前一分钟</small></button>
+    <button class="k" type="button" data-k="m+1">分 +1<small>往后一分钟</small></button>
+  </div>
+  <button class="go" id="go" type="button">起 床</button>
+  <div class="say" id="say">先算 9 × 次数 一共多少分钟，再折成几小时几分。</div>
+  <button class="mini" id="againTop" type="button">换 一 个 早 晨</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 169 · 异常已确认</div>
+    <h2 id="h2">六个早晨，贪睡后的时间全调对了。</h2>
+    <p id="msg">最后一次按下「起床」，闹钟却还在响。你把它翻过来，背面刻着一行字：<em>「每按一次贪睡，时间就往前走 9 分钟——不是闹钟晚了，是你把早晨往后推了。」</em></p>
+    <p>你数了数窗外的天色，确实是又亮了一点。</p>
+    <span class="frag" id="frag">FRAG-169 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再睡一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var HOURS = [5, 6, 7, 8, 22, 23], TOTAL = 6, MAXMISS = 3;
+  var round = 1, hearts = MAXMISS, score = 0, alarmH = 6, alarmM = 30, times = 7, ansH = 7, ansM = 33, nextDay = false, curH = 6, curM = 30, lock = false, over = false, t1 = null;
+  var KEYS = [].slice.call(document.querySelectorAll('.k'));
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('score').textContent = String(score);
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function paint() {
+    $('yh').textContent = pad2(curH);
+    $('ym').textContent = pad2(curM);
+  }
+  function nextMorning() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    alarmH = HOURS[rnd(0, HOURS.length - 1)];
+    alarmM = rnd(0, 11) * 5;
+    times = rnd(3, 12);
+    var extra = times * 9;
+    var total = alarmH * 60 + alarmM + extra;
+    nextDay = total >= 1440;
+    ansH = Math.floor(total / 60) % 24;
+    ansM = total % 60;
+    curH = (ansH + rnd(1, 11)) % 24;
+    var dm = rnd(1, 59);
+    curM = (ansM + dm) % 60;
+    if (curH === ansH && curM === ansM) curM = (curM + 1) % 60;
+    $('alarm').textContent = pad2(alarmH) + ':' + pad2(alarmM);
+    $('times').textContent = String(times);
+    $('your').className = 'yourtime';
+    $('nextday').textContent = '';
+    paint(); drawHud();
+    $('say').innerHTML = '9 × ' + times + ' = ' + extra + ' 分钟。从 <em>' + pad2(alarmH) + ':' + pad2(alarmM) + '</em> 往后加，调到几点？';
+    lock = false;
+  }
+  function bump(k) {
+    if (lock || over) return;
+    if (k === 'h-1') curH = (curH + 23) % 24;
+    else if (k === 'h+1') curH = (curH + 1) % 24;
+    else if (k === 'm-10') curM = (curM + 50) % 60;
+    else if (k === 'm+10') curM = (curM + 10) % 60;
+    else if (k === 'm-1') curM = (curM + 59) % 60;
+    else if (k === 'm+1') curM = (curM + 1) % 60;
+    beep(300, 0.03, 'square', 0.02);
+    paint();
+  }
+  function submit() {
+    if (lock || over) return;
+    if (curH === ansH && curM === ansM) {
+      lock = true; score++;
+      $('your').className = 'yourtime hit';
+      $('nextday').textContent = nextDay ? '（第二天）' : '';
+      var extra = times * 9;
+      beep(560, 0.07, 'triangle', 0.035); beep(780, 0.09, 'triangle', 0.03);
+      $('say').innerHTML = '对：9 × ' + times + ' = ' + extra + ' 分钟 = <em>' + Math.floor(extra / 60) + ' 小时 ' + (extra % 60) + ' 分</em>，' + pad2(alarmH) + ':' + pad2(alarmM) + ' + ' + Math.floor(extra / 60) + 'h' + (extra % 60) + 'm = <em>' + pad2(ansH) + ':' + pad2(ansM) + '</em>' + (nextDay ? '（第二天）' : '') + '。';
+      drawHud();
+      t1 = setTimeout(function () { round++; nextMorning(); }, 1050);
+    } else {
+      hearts--;
+      $('your').className = 'yourtime bad';
+      beep(150, 0.13, 'square', 0.035);
+      var extra2 = times * 9;
+      $('say').innerHTML = '调到 ' + pad2(curH) + ':' + pad2(curM) + ' 不对。9 × ' + times + ' = <em>' + extra2 + ' 分钟</em>，先把它拆成 ' + Math.floor(extra2 / 60) + ' 小时 ' + (extra2 % 60) + ' 分，再加到闹钟时间上。' + (nextDay ? '注意这会跨过午夜，用 24 小时制。' : '');
+      drawHud();
+      setTimeout(function () { if (!lock && !over) $('your').className = 'yourtime'; }, 380);
+      if (hearts <= 0) lose();
+    }
+  }
+  KEYS.forEach(function (b) {
+    b.addEventListener('click', function () { bump(b.dataset.k); });
+  });
+  $('go').addEventListener('click', submit);
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-169') < 0) { arr.push('FRAG-169'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose() {
+    over = true; lock = true;
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 169 · 闹钟被摔了';
+    $('h2').textContent = '调错三次，闹钟从床头柜上掉了下去。';
+    $('msg').textContent = '这一个早晨：' + pad2(alarmH) + ':' + pad2(alarmM) + ' 加 9×' + times + '=' + (times * 9) + ' 分钟（' + Math.floor(times * 9 / 60) + ' 小时 ' + (times * 9 % 60) + ' 分），起床时间是 ' + pad2(ansH) + ':' + pad2(ansM) + (nextDay ? '（第二天）' : '') + '。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  nextMorning();
+})();
+</script>
+</body>
+</html>

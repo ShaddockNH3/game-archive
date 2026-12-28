@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="数字绽放">
+<meta name="ga:tagline" content="连成一片的同数合成一个，合到 8 以上它就像花一样开完就散。">
+<meta name="ga:category" content="puzzle">
+<title>数字绽放 · 档案 754</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#f7ecf0;color:#3a2430;font-family:"Georgia","Songti SC",serif;min-height:100vh;
+  background-image:radial-gradient(circle at 82% 6%,rgba(255,150,180,.3),transparent 50%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9a7d88;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#aa8d98;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,400px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:3px;color:#b03a6a}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#7a5a66}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.tag{background:#fff6f9;border:1px solid #e8c3d2;border-radius:20px;padding:4px 12px}
+.tag b{color:#b03a6a}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;background:#efd6df;border:1px solid #dcb7c6;border-radius:16px}
+.tile{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),inset 0 2px 3px rgba(255,255,255,.5);-webkit-tap-highlight-color:transparent;transition:transform .1s;color:#3a1c26}
+.tile:active{transform:scale(.9)}
+.tile.void{background:transparent!important;box-shadow:none;cursor:default;border:1px dashed #dcb7c6}
+.tile.void:active{transform:none}
+.msg{min-height:20px;margin-top:10px;font-size:12px;color:#b03a6a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#fff6f9;border:1px solid #e8c3d2;border-radius:16px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#aa8d98;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#b03a6a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#7a5a66}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px dashed #d9a9bc;color:#a1406c;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid #e8c3d2;background:#f7ecf0;color:#3a2430;text-decoration:none;cursor:pointer}
+.acts button{background:#b03a6a;color:#fff3f7;border-color:#b03a6a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.754 / SUM-BLOOM</div>
+<main>
+<h1>数字绽放</h1>
+<p class="tip">盘上是 1 到 4 的数字。点一格：和它上下左右连成一片的同数会合成一个数，留在你点的位置，数字相加。加起来到 8 或更大，它就「绽放」并消失，记 1 次。9 次点击内绽放 3 次即通关。</p>
+<div class="hud">
+  <span class="tag">已绽放 <b id="hBloom">0</b>/3</span>
+  <span class="tag">剩余点击 <b id="hTap">9</b> 次</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 754 · 异常已确认</div>
+    <h2>三朵都开完了，花瓣在格子里又拼回一个数</h2>
+    <p>你加的每一笔都对。拼回去的那个数是 6，比开出来的任何一个都小，却刚好是它们的平均。</p>
+    <span class="frag">FRAG-754 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#ffd6a5','#ffb3c6','#bde0fe','#caffbf','#ffc6ff','#a0e7e5'];
+  var N=5, GOAL=3, TAPS=9, BLOOM=8;
+  var board, blooms, taps, ended;
+  var grid=document.getElementById('grid');
+  var hBloom=document.getElementById('hBloom');
+  var hTap=document.getElementById('hTap');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(1+irand(4));
+    blooms=0; taps=TAPS; ended=false;
+    msg.textContent='先看哪一片同数连得够大。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      if(v<0) h+='<div class="tile void"></div>';
+      else h+='<div class="tile" data-i="'+i+'" style="background:'+TONE[Math.min(5,v-1)]+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    hBloom.textContent=blooms;
+    hTap.textContent=taps;
+  }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function groupOf(start){
+    var v=board[start], seen={}, stack=[start], out=[];
+    seen[start]=1;
+    while(stack.length){
+      var i=stack.pop(); out.push(i);
+      near(i).forEach(function(j){
+        if(!seen[j] && board[j]===v){ seen[j]=1; stack.push(j); }
+      });
+    }
+    return out;
+  }
+  function click(i){
+    if(ended||taps<=0||board[i]<0) return;
+    var grp=groupOf(i);
+    if(grp.length<2){ msg.textContent='单独一个数字合成不了，找连成一片的。'; return; }
+    var sum=0, base=board[i];
+    grp.forEach(function(k){ sum+=board[k]; board[k]=-1; });
+    taps--;
+    if(sum>=BLOOM){
+      blooms++;
+      msg.textContent=grp.length+' 个 '+base+' 合成 '+sum+'，到 8 以上，绽放消失！';
+    } else {
+      board[i]=sum;
+      msg.textContent=grp.length+' 个同数合成 '+sum+'，还差 '+(BLOOM-sum)+' 才绽放。';
+    }
+    paint();
+    if(blooms>=GOAL){ finish(); return; }
+    if(taps<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='点击用完，绽放的次数还不够';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var key='gameArchiveFrag', got=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(got)) got=[];
+      if(got.indexOf('FRAG-754')===-1){ got.push('FRAG-754'); localStorage.setItem(key,JSON.stringify(got)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) click(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='三朵都开完了，花瓣在格子里又拼回一个数';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="液压顶升">
+<meta name="ga:tagline" content="小活塞上按一下，大活塞就把车顶起来。你省的是力，付的是行程。">
+<meta name="ga:category" content="puzzle">
+<title>液压顶升 · 档案 305</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{margin:0;min-height:100vh;padding:52px 14px 30px;background:#14181d;color:#eaf0f6;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background-image:radial-gradient(520px 280px at 50% 0,#26303a,#14181d 72%)}
+.back{position:fixed;left:14px;top:14px;z-index:20;color:#93a6b9;text-decoration:none;font:12px/1 ui-monospace,Menlo,monospace;padding:8px 4px}
+.plate{position:fixed;right:14px;top:15px;z-index:20;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5e7183;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+main{width:min(100%,384px);margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;letter-spacing:.12em;color:#ffd166;font-weight:700}
+.rule{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:#a6b7c8}
+.rule b{color:#ffd166}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c2d1e0;margin-bottom:6px}
+.hud b{color:#ffd166}
+#msg{min-height:38px;font-size:12.5px;line-height:1.5;color:#9fe6b8;margin-bottom:7px}
+#msg.warn{color:#ffa488}
+#cv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2e3d4c;background:#10151a;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.calc div{background:#1a222b;border:1px solid #2e3d4c;border-radius:9px;padding:6px 8px;font-size:11px;line-height:1.45;color:#9fb2c5}
+.calc b{display:block;font-size:13.5px;color:#eef4fa;margin-top:2px}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.areas button{min-height:44px;border-radius:9px;border:1px solid #2e3d4c;background:#1b2530;color:#c2d1e0;font:700 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.areas button.on{background:#ffd166;border-color:#ffd166;color:#2a1e02}
+.fslider{margin-top:9px}
+.fslider label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#a6b7c8}
+.fslider output{color:#ffd166;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd166}
+#press{margin-top:9px;width:100%;min-height:54px;border:0;border-radius:11px;background:linear-gradient(#ffe08a,#d9a12c);color:#2a1c02;font:800 18px/1 "PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 5px 0 #85620f}
+#press:active{transform:translateY(3px);box-shadow:0 2px 0 #85620f}
+#press:disabled{filter:grayscale(.6);opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;background:#1a2028;border:1px solid #34475a;border-radius:14px;padding:22px 20px}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6e869c}
+.card h2{margin:10px 0 8px;font-size:20px;color:#ffd166}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#bccbd9}
+.frag{display:inline-block;margin:4px 0 14px;padding:4px 9px;border:1px dashed #4a7f82;border-radius:4px;color:#9fe6b8;font:11px/1 ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #34475a;background:#222d39;color:#eaf0f6;text-decoration:none;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.acts button{background:#ffd166;border-color:#ffd166;color:#2a1e02}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="plate">No.305 / hydraulic-jack-pascal</span>
+<main>
+  <h1>液压顶升</h1>
+  <p class="rule">选小活塞面积 <b>a</b>、拖施加力 <b>F</b>。帕斯卡原理：<b>顶升力 = F × 400 ÷ a</b>（大活塞 400 cm²）。顶升力要 ≥ 车重（顶得动），又不能超过车重的 1.35 倍（油管会爆）。压杆次数 = <b>H × 400 ÷ (0.4 × a)</b>，超过上限手臂会抽筋。</p>
+  <div class="hud"><span>车 <b id="rd">1</b>/3</span><span>车重 <b id="w">8000</b> N</span><span>要顶起 <b id="hh">0.50</b> m</span><span>压杆上限 <b id="mp">30</b> 次</span><span>返工 <b id="fail">0</b>/3</span></div>
+  <div id="msg">第一辆车 8000 N。先想：小活塞面积选多大，压杆次数才不会超。</div>
+  <canvas id="cv" width="340" height="400"></canvas>
+  <div class="calc">
+    <div>顶升力 = F × 400 ÷ a<b id="cOut">—</b></div>
+    <div>压强 p = F ÷ a（各处相同）<b id="cP">—</b></div>
+    <div>压杆次数 = H × 400 ÷ (0.4 × a)<b id="cN">—</b></div>
+    <div>判定线：车重 ~ 1.35 × 车重<b id="cLim">—</b></div>
+  </div>
+  <div class="areas" id="areas">
+    <button type="button" data-a="5">5 cm²</button>
+    <button type="button" data-a="10" class="on">10 cm²</button>
+    <button type="button" data-a="20">20 cm²</button>
+    <button type="button" data-a="40">40 cm²</button>
+  </div>
+  <div class="fslider"><label>手压力 F <output id="fOut">300 N</output><input id="F" type="range" min="50" max="600" step="10" value="300"></label></div>
+  <button id="press" type="button">压杆顶升</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 305 · 异常已确认</div>
+    <h2>三辆车，都稳稳地升到了位。</h2>
+    <p>你按下去的手越来越轻，小活塞越换越大——可每一次，大活塞都刚好把车顶起来那么一点点。</p>
+    <p>收工的时候，师傅递给你一张工单，上面写着今天的工时：你按了 15 下，车升了 0.6 米。旁边一行小字：「省下来的力，都记在行程里。」</p>
+    <span class="frag">FRAG-305 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height, FLOOR = 372, BIG_A = 400, STROKE = 0.4;
+  var ROUNDS = [
+    { w: 8000, h: 0.50, maxP: 30 },
+    { w: 12000, h: 0.30, maxP: 30 },
+    { w: 4500, h: 0.60, maxP: 25 }
+  ];
+  var rd = 0, a = 10, F = 300, fails = 0, lift = 0, liftTarget = 0, animT = 0, animOn = false, burst = 0, done = false, locked = false;
+  var msgEl = $('msg'), pressBtn = $('press'), fEl = $('F');
+  var last = 0, tt = 0, flashOk = 0;
+
+  function say(t, warn) { msgEl.textContent = t; msgEl.className = warn ? 'warn' : ''; }
+  function cur() { return ROUNDS[rd]; }
+  function outForce() { return F * BIG_A / a; }
+  function presses() { return Math.ceil(cur().h * BIG_A / (STROKE * a) - 1e-9); }
+
+  function refresh() {
+    var r = cur();
+    $('rd').textContent = rd + 1; $('w').textContent = r.w; $('hh').textContent = r.h.toFixed(2);
+    $('mp').textContent = r.maxP; $('fail').textContent = fails + '/3';
+    $('fOut').textContent = F + ' N';
+    $('cOut').textContent = F + ' × 400 ÷ ' + a + ' = ' + Math.round(outForce()) + ' N';
+    $('cP').textContent = (F / a).toFixed(1) + ' N/cm²';
+    $('cN').textContent = presses() + ' 次（上限 ' + r.maxP + '）';
+    $('cLim').textContent = r.w + ' ~ ' + Math.round(r.w * 1.35) + ' N';
+    Array.prototype.forEach.call($('areas').children, function (b) {
+      b.className = (Number(b.getAttribute('data-a')) === a) ? 'on' : '';
+    });
+  }
+
+  function setA(v) { if (animOn || locked) return; a = v; refresh(); }
+
+  function attempt() {
+    if (animOn || locked || done) return;
+    var r = cur(), out = outForce(), n = presses();
+    if (out < r.w - 0.5) {
+      penalize('顶不动：顶升力 ' + Math.round(out) + ' N，比车重的 ' + r.w + ' N 还差 ' + Math.round(r.w - out) + ' N。加大 F，或换小一点的 a。');
+    } else if (out > r.w * 1.35 + 0.5) {
+      burst = 1;
+      penalize('油管爆了！顶升力 ' + Math.round(out) + ' N，超过车重的 1.35 倍（' + Math.round(r.w * 1.35) + ' N）。减小 F，或换大一点的 a。');
+    } else if (n > r.maxP) {
+      penalize('压到第 ' + r.maxP + ' 下手就抽筋了：这个 a 要压 ' + n + ' 次，超过上限 ' + r.maxP + '。a 再选大一点。');
+    } else {
+      locked = true; pressBtn.disabled = true; animT = 0; animOn = true; liftTarget = r.h;
+      say('顶升力 ' + Math.round(out) + ' N ✓，压 ' + n + ' 次 ✓，车开始上升……');
+    }
+  }
+
+  function penalize(text) {
+    fails++; refresh();
+    say(text, true);
+    if (fails >= 3) {
+      locked = true;
+      setTimeout(function () {
+        rd = 0; fails = 0; lift = 0; refresh(); locked = false;
+        say('三次返工，师傅让你去洗零件。三辆车从头再来，别急，先算数。');
+      }, 1400);
+    }
+  }
+
+  function carDone() {
+    animOn = false; lift = 0;
+    if (rd >= ROUNDS.length - 1) { say('第三辆车也顶到位了！'); finish(); return; }
+    flashOk = 1;
+    say('到位！这辆车升了 ' + cur().h.toFixed(2) + ' m。下一辆更讲究，重新算 a 和 F。');
+    setTimeout(function () {
+      rd++; locked = false; pressBtn.disabled = false; lift = 0; refresh();
+      say('第 ' + (rd + 1) + ' 辆车：重 ' + cur().w + ' N，要顶起 ' + cur().h.toFixed(2) + ' m，压杆上限 ' + cur().maxP + ' 次。');
+    }, 900);
+  }
+
+  function drawCar(x, baseY) {
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.fillStyle = '#c8553d';
+    ctx.beginPath(); ctx.moveTo(-58, -6); ctx.lineTo(-58, -22); ctx.lineTo(-34, -24); ctx.lineTo(-20, -40); ctx.lineTo(24, -40); ctx.lineTo(38, -24); ctx.lineTo(58, -20); ctx.lineTo(58, -6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#9fd8ee'; ctx.beginPath(); ctx.moveTo(-18, -36); ctx.lineTo(22, -36); ctx.lineTo(32, -24); ctx.lineTo(-28, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2a2a2a';
+    ctx.beginPath(); ctx.arc(-34, -4, 10, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(36, -4, 10, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#8a8f96';
+    ctx.beginPath(); ctx.arc(-34, -4, 4, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(36, -4, 4, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#ffe9a8'; ctx.font = '700 12px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center';
+    ctx.fillText(cur().w + ' N', 0, -52);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1d2731'); bg.addColorStop(1, '#0d1217');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // floor
+    ctx.fillStyle = '#1a222b'; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+    ctx.fillStyle = '#34475a'; ctx.fillRect(0, FLOOR, W, 4);
+    // target height line
+    var hy = 268 - cur().h * 100;
+    ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.setLineDash([7, 6]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(150, hy); ctx.lineTo(W - 12, hy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,209,102,.8)'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillText('目标 +' + cur().h.toFixed(2) + ' m', W - 84, hy - 5);
+    // hose
+    ctx.strokeStyle = '#2f556e'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(54, 352); ctx.lineTo(54, 388); ctx.lineTo(246, 388); ctx.lineTo(246, 352); ctx.stroke();
+    ctx.strokeStyle = '#5fa3c9'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(54, 352); ctx.lineTo(54, 388); ctx.lineTo(246, 388); ctx.lineTo(246, 352); ctx.stroke();
+    // small piston
+    ctx.fillStyle = '#2e3d4c'; ctx.fillRect(26, 316, 56, 56);
+    ctx.fillStyle = '#5d7f99'; ctx.fillRect(30, 320, 48, 48);
+    var pY = 330 + 12;
+    ctx.fillStyle = '#c6d8e6'; ctx.fillRect(46, 300, 16, 36);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(34, 296, 40, 7);
+    // lever
+    ctx.save();
+    ctx.translate(16, 268); ctx.rotate(animOn ? 0.05 : 0);
+    ctx.fillStyle = '#7a8b99'; ctx.fillRect(-8, 22, 14, 40); ctx.restore();
+    ctx.save();
+    ctx.translate(16, 268); ctx.rotate(animOn ? 0.09 * Math.abs(Math.sin(tt * 14)) : 0);
+    ctx.strokeStyle = '#dfe8f0'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(104, 0); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(104, 0, 8, 0, 6.3); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(223,232,240,.85)'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillText('F=' + F + ' N', 70, 252);
+    ctx.fillText('a = ' + a + ' cm²', 12, 302);
+    // big piston body
+    ctx.fillStyle = '#2b3947'; ctx.fillRect(186, 300, 122, 72);
+    ctx.fillStyle = '#3f5468'; ctx.fillRect(190, 304, 114, 64);
+    ctx.fillStyle = '#c6d8e6'; ctx.fillRect(234, 268, 26, 38);
+    var platY = 268 - lift * 100;
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(176, platY, 142, 10);
+    ctx.fillStyle = '#8a7440'; ctx.fillRect(176, platY + 8, 142, 4);
+    ctx.fillStyle = 'rgba(223,232,240,.85)'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillText('A = 400 cm²', 190, 352);
+    drawCar(247, platY);
+    // readouts
+    ctx.fillStyle = 'rgba(9,15,20,.7)'; ctx.fillRect(158, 12, 170, 42);
+    ctx.strokeStyle = 'rgba(100,140,170,.4)'; ctx.strokeRect(158, 12, 170, 42);
+    ctx.fillStyle = '#9fe6b8'; ctx.font = '11px ui-monospace,Menlo,monospace';
+    ctx.fillText('顶升力 ' + Math.round(outForce()) + ' N', 168, 29);
+    ctx.fillStyle = outForce() >= cur().w && outForce() <= cur().w * 1.35 ? '#9fe6b8' : '#ffa488';
+    ctx.fillText('需 ' + cur().w + ' ~ ' + Math.round(cur().w * 1.35) + ' N', 168, 45);
+    if (burst > 0) { ctx.fillStyle = 'rgba(255,90,60,' + burst * 0.45 + ')'; ctx.fillRect(0, 0, W, H); burst -= 0.03; }
+    if (flashOk > 0) { ctx.fillStyle = 'rgba(140,240,180,' + flashOk * 0.2 + ')'; ctx.fillRect(0, 0, W, H); flashOk -= 0.03; }
+  }
+
+  function loop(ts) {
+    var dt = Math.min((ts - last) / 1000, 0.04); if (!last) dt = 0;
+    last = ts; tt += dt;
+    if (animOn) {
+      animT += dt;
+      var p = Math.min(1, animT / 1.3);
+      lift = liftTarget * (p * p * (3 - 2 * p));
+      if (p >= 1) carDone();
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    done = true; locked = true; animOn = false; pressBtn.disabled = true;
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-305') < 0) { arr.push('FRAG-305'); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  $('areas').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b) setA(Number(b.getAttribute('data-a')));
+  });
+  fEl.addEventListener('input', function () { F = Number(fEl.value); refresh(); });
+  pressBtn.addEventListener('click', attempt);
+  $('again').addEventListener('click', function () { location.reload(); });
+  refresh();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

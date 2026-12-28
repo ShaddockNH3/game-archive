@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音量混合器 · 档案 869</title>
+<meta name="ga:title" content="音量混合器">
+<meta name="ga:tagline" content="三个滑块都有自己的想法，你的手只负责把它们按回原处。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:"Segoe UI",-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#1d1f26,#101116 70%);color:#eef0f6;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#868b9c;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#5f6474;z-index:70}
+.wrap{width:min(100%,460px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#8f95a8;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:10px;background:#181a22;border:1px solid #2a2d38;text-align:center;font-size:11px;color:#868b9c}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#eef0f6}
+.mix{background:#181a22;border:1px solid #2a2d38;border-radius:16px;padding:14px 14px 12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.ch{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.ch:last-child{margin-bottom:4px}
+.ch .ico{flex:none;width:34px;height:34px;border-radius:9px;background:#232733;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ch .mid{flex:1;min-width:0}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:5px}
+.ch .top b{font-size:12.5px}
+.ch .top span{font:11px/1 ui-monospace,Menlo,monospace;color:#868b9c}
+.ch .top span em{font-style:normal;color:#ffd15c}
+.ch.in .top span em{color:#5fe39b}
+input[type=range]{width:100%;height:22px;margin:0;accent-color:#4a8dff;background:transparent}
+.ch.in input[type=range]{accent-color:#34c77b}
+.cal{margin-top:10px;height:10px;border-radius:5px;background:#101218;border:1px solid #2a2d38;overflow:hidden}
+.cal i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f80ed,#34c77b);transition:width .1s linear}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#181a22;border:1px solid #2a2d38;font-size:12.5px;line-height:1.7;color:#8f95a8;min-height:46px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;background:#4a8dff;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(5,6,9,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#181a22;border:1px solid #2c303c;border-radius:16px;padding:24px 22px;color:#eef0f6;text-align:left}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#34c77b}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.9;color:#98a0b4}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #2a6b4a;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#7af0ad;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:10px;border:1px solid #333944;background:#242831;color:#eef0f6;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.869 / VOLUME-MIXER</span>
+
+<main class="wrap">
+  <h1>音量混合器</h1>
+  <p class="sub">三个滑块分别要对准各自的目标值（系统 85、浏览器 35、聊天 10）。麻烦的是它们每 0.6 秒左右会自己挪 2–4 格——你得把三个同时按在目标 ±3 的范围内，并且一起稳住 1.2 秒才算校准。40 秒内没稳住，邻居来敲门，算失败。</p>
+  <div class="hud">
+    <span>三个同时对准<b id="inr">0 / 3</b></span>
+    <span>校准进度<b id="prog">0%</b></span>
+    <span>剩余时间<b id="time">40</b></span>
+  </div>
+  <div class="mix" id="mix"></div>
+  <div class="cal"><i id="calbar"></i></div>
+  <div class="msg" id="msg">先看目标，再把三个滑块拖过去。</div>
+  <button class="retry" id="retry" type="button">拔掉音响，重新来</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 869 · 异常已确认</div>
+    <h2>三个都对准了。系统音量自动调到了 100。</h2>
+    <p>系统 85、浏览器 35、聊天 10，整整稳了 1.2 秒。校准成功——音量混合器说：为您记忆此配置，并自动优化。</p>
+    <p>优化结果是：全部推到 100。系统、浏览器、聊天，还有你没调过的麦克风。窗口底部写着：<em>「检测到您在录音，已同步放大您的呼吸声。」</em></p>
+    <p>滑块还在自己往右走。它们说，音量越大，越不容易被按回去。</p>
+    <span class="frag">FRAG-869 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-869';
+  var CH = [
+    { name: '系统', ico: '🔊', target: 85, val: 60 },
+    { name: '浏览器', ico: '🌐', target: 35, val: 50 },
+    { name: '聊天', ico: '💬', target: 10, val: 40 }
+  ];
+  var TOL = 3, HOLD_MS = 1200, MAXT = 40, DRIFT_MS = 620;
+  var inputs = [], spans = [], wraps = [], hold = 0, left = MAXT, ended = false, dead = false, last = 0, timer = null, drift = null, loop = null;
+  function $(id) { return document.getElementById(id); }
+  function storeFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(FRAG) < 0) { arr.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (timer) clearInterval(timer);
+    if (drift) clearInterval(drift);
+    if (loop) clearInterval(loop);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function build() {
+    var mix = $('mix'); mix.innerHTML = ''; inputs = []; spans = []; wraps = [];
+    for (var i = 0; i < CH.length; i++) {
+      (function (idx) {
+        var c = CH[idx];
+        var d = document.createElement('div'); d.className = 'ch';
+        d.innerHTML = '<span class="ico">' + c.ico + '</span><div class="mid"><div class="top"><b>' + c.name + '</b><span>当前 <em>0</em> · 目标 ' + c.target + '</span></div></div>';
+        var inp = document.createElement('input');
+        inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '1'; inp.value = String(c.val);
+        inp.setAttribute('aria-label', c.name + ' 音量');
+        inp.addEventListener('input', function () {
+          if (ended || dead) return;
+          c.val = parseInt(inp.value, 10);
+          paint();
+        });
+        d.querySelector('.mid').appendChild(inp);
+        mix.appendChild(d);
+        inputs.push(inp); spans.push(d.querySelector('.top em')); wraps.push(d);
+      })(i);
+    }
+    paint();
+  }
+  function paint() {
+    var inCount = 0;
+    for (var i = 0; i < CH.length && inputs[i]; i++) {
+      var c = CH[i];
+      var on = Math.abs(c.val - c.target) <= TOL;
+      if (on) inCount++;
+      spans[i].textContent = c.val;
+      wraps[i].classList.toggle('in', on);
+      if (parseInt(inputs[i].value, 10) !== c.val) inputs[i].value = String(c.val);
+    }
+    $('inr').textContent = inCount + ' / 3';
+    return inCount;
+  }
+  function driftTick() {
+    if (ended || dead) return;
+    var target = Math.floor(Math.random() * CH.length);
+    var step = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.floor(Math.random() * 3));
+    CH[target].val = Math.max(0, Math.min(100, CH[target].val + step));
+    paint();
+  }
+  function loopTick(ts) {
+    if (ended || dead) return;
+    if (!last) last = ts;
+    var dt = Math.min(120, ts - last);
+    last = ts;
+    var all = true;
+    for (var i = 0; i < CH.length; i++) if (Math.abs(CH[i].val - CH[i].target) > TOL) all = false;
+    if (all) hold += dt; else hold = 0;
+    var pct = Math.min(100, Math.round(hold / HOLD_MS * 100));
+    $('calbar').style.width = pct + '%';
+    $('prog').textContent = pct + '%';
+    if (hold >= HOLD_MS) { $('msg').textContent = '三个同时稳住 1.2 秒，校准完成。'; finish(); }
+  }
+  function tick() {
+    if (ended || dead) return;
+    left--;
+    $('time').textContent = left;
+    if (left <= 0) {
+      dead = true;
+      if (timer) clearInterval(timer);
+      if (drift) clearInterval(drift);
+      if (loop) clearInterval(loop);
+      $('msg').textContent = '40 秒没稳住，半夜的聊天音量一直漏出来，邻居来敲门了。点下方按钮重来。';
+      $('retry').classList.add('on');
+    }
+  }
+  function reset() {
+    dead = false; hold = 0; left = MAXT; last = 0;
+    CH[0].val = 60; CH[1].val = 50; CH[2].val = 40;
+    $('time').textContent = String(MAXT); $('prog').textContent = '0%'; $('calbar').style.width = '0%';
+    $('retry').classList.remove('on');
+    $('msg').textContent = '重新插好音响了。三个滑块又开始自己动。';
+    build();
+    if (timer) clearInterval(timer);
+    if (drift) clearInterval(drift);
+    if (loop) clearInterval(loop);
+    timer = setInterval(tick, 1000);
+    drift = setInterval(driftTick, DRIFT_MS);
+    loop = setInterval(function () { loopTick(performance.now()); }, 100);
+  }
+  $('retry').addEventListener('click', reset);
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  build();
+  timer = setInterval(tick, 1000);
+  drift = setInterval(driftTick, DRIFT_MS);
+  loop = setInterval(function () { loopTick(performance.now()); }, 100);
+})();
+</script>
+</body>
+</html>

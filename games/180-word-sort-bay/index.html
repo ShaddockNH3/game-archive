@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词语分拣仓 · 传送带不停，词得自己找箱子 · 档案 180</title>
+<meta name="ga:title" content="词语分拣仓">
+<meta name="ga:tagline" content="十五个词从传送带上滚下来，动物、植物、器物三个仓口，放错一次扣一次工分。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#1d2a24,#141d19 60%,#0d1411);color:#e9f0e4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 44px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8aa695;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#5c7568;z-index:40}
+.wrap{width:min(100%,580px);margin:0 auto}
+h1{margin:2px 0 4px;font-size:clamp(21px,5.2vw,27px);letter-spacing:.12em;color:#d9e86a}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8aa695}
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8aa695}
+.hud b{color:#d9e86a}
+.track{flex:1;height:6px;background:#22332b;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8fbf3f,#d9e86a);transition:width .2s linear}
+.belt{position:relative;padding:14px 12px 16px;margin-bottom:12px;background:#1a2620;border:1px solid #2e4238;border-radius:8px;overflow:hidden}
+.belt::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#2e4238 0 14px,#1a2620 14px 28px)}
+.belt .cap{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6f8a7a;margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.word{padding:9px 13px;font-family:inherit;font-size:17px;letter-spacing:.06em;color:#16201b;background:linear-gradient(180deg,#f2f5e4,#cfd9b8);border:0;border-radius:5px;cursor:pointer;box-shadow:0 3px 0 #6f8a5a;transition:transform .1s,box-shadow .1s,background .15s}
+.word:hover{background:#fff}
+.word:active{transform:translateY(2px);box-shadow:0 1px 0 #6f8a5a}
+.word.sel{background:linear-gradient(180deg,#e9ff8a,#c4e04a);box-shadow:0 3px 0 #7c9422,0 0 0 2px #d9e86a;transform:translateY(-3px)}
+.word.bad{background:#ffb4a6;box-shadow:0 3px 0 #9c3a2a;animation:jolt .3s}
+@keyframes jolt{30%{transform:translateX(-5px)}65%{transform:translateX(4px)}100%{transform:none}}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bin{position:relative;min-height:96px;padding:12px 6px 10px;font-family:inherit;color:#e9f0e4;background:#1a2620;border:1px solid #2e4238;border-top:4px solid #3f5a4b;border-radius:0 0 8px 8px;cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.bin b{display:block;font-size:17px;letter-spacing:.14em;margin-bottom:4px}
+.bin small{display:block;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#7c9686}
+.bin em{position:absolute;right:8px;top:6px;font-style:normal;font:11px/1 ui-monospace,Menlo,monospace;color:#d9e86a}
+.bin.animal{border-top-color:#e8b84b}
+.bin.plant{border-top-color:#6fcf7f}
+.bin.tool{border-top-color:#6fb6e8}
+.bin:hover{background:#213027}
+.bin.ready{border-color:#d9e86a;box-shadow:0 0 0 2px rgba(217,232,106,.35),0 0 20px -6px rgba(217,232,106,.5)}
+.bin:active{transform:translateY(2px)}
+.bin.hit{animation:drop .25s}
+@keyframes drop{40%{transform:scale(.95);background:#27392e}}
+.msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:12px;color:#8aa695}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#1a2620;border:1px solid #3b5545;border-radius:8px;text-align:center}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#d9e86a;letter-spacing:.06em}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#8aa695;line-height:1.8}
+.fail button{padding:11px 24px;border:0;border-radius:6px;background:#d9e86a;color:#16201b;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,10,8,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1e2c25,#131c18);border:1px solid #3b5545;border-radius:10px;padding:24px 22px 20px;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#d9e86a}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.06em;color:#e9f0e4}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#9db3a3}
+.card em{font-style:normal;color:#d9e86a}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#d9e86a;border:1px solid #4d6b3a;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:6px;cursor:pointer}
+.acts a{background:#d9e86a;color:#16201b;border:0;font-weight:700}
+.acts button{background:transparent;color:#e9f0e4;border:1px solid #3b5545}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.180 / SORT-BAY</div>
+<div class="wrap">
+  <h1>词语分拣仓</h1>
+  <p class="sub">传送带送来十五个词：先点一个词，再点它该进的仓口。放对进仓，放错记一次工分，三次就下岗。六十秒内分完即收工。</p>
+  <div class="hud">
+    <span>已入仓 <b id="done">0</b>/15</span>
+    <span class="track"><i id="bar"></i></span>
+    <span><b id="sec">60</b>s</span>
+    <span>失误 <b id="miss">0</b>/3</span>
+  </div>
+  <div class="belt">
+    <div class="cap">CONVEYOR · 待分拣</div>
+    <div class="pool" id="pool"></div>
+  </div>
+  <div class="bins" id="bins">
+    <button type="button" class="bin animal" data-cat="0"><b>动 物</b><small>会动的活物</small><em>0</em></button>
+    <button type="button" class="bin plant" data-cat="1"><b>植 物</b><small>长在土里的</small><em>0</em></button>
+    <button type="button" class="bin tool" data-cat="2"><b>器 物</b><small>人手做来用的</small><em>0</em></button>
+  </div>
+  <p class="msg" id="msg">先点传送带上的词。</p>
+  <div class="fail" id="fail">
+    <h2>工牌被收走了</h2>
+    <p>班长敲了敲传送带：「动物会动，植物会长，器物是人用的。想清楚再下手。」</p>
+    <button id="retry" type="button">重新上工</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 180 · 异常已确认</div>
+    <h2>十五个词，各归其仓</h2>
+    <p>下班时你回头看了一眼，三个仓的编号被谁改过：动物仓里躺着「钥匙」，器物仓里蹲着「骆驼」。</p>
+    <p>班长说：<em>「别管，它们今晚自己会换回来。」</em></p>
+    <span class="frag">FRAG-180 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CATS={
+    0:['老虎','海豚','企鹅','蝴蝶','骆驼'],
+    1:['松树','荷花','竹子','玫瑰','稻谷'],
+    2:['茶壶','剪刀','台灯','雨伞','钥匙']
+  };
+  var LIMIT=60;
+  var b={items:[],sel:-1,lives:3,place:0,end:0,deadline:0,timer:0,counts:[0,0,0]};
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function build(){
+    var all=[];
+    for(var c=0;c<3;c++){CATS[c].forEach(function(w){all.push({w:w,cat:c,gone:false})})}
+    shuffle(all);
+    b.items=all;b.sel=-1;b.counts=[0,0,0];
+    paintPool();paintBins();
+  }
+  function paintPool(){
+    var h='';
+    b.items.forEach(function(it,i){
+      if(it.gone)return;
+      h+='<button type="button" class="word'+(b.sel===i?' sel':'')+'" data-i="'+i+'">'+it.w+'</button>';
+    });
+    $('pool').innerHTML=h;
+  }
+  function paintBins(){
+    var bins=$('bins').querySelectorAll('.bin');
+    for(var i=0;i<bins.length;i++){
+      var cat=Number(bins[i].getAttribute('data-cat'));
+      bins[i].querySelector('em').textContent=b.counts[cat];
+      bins[i].classList.toggle('ready',b.sel>=0);
+    }
+  }
+  function beat(){
+    if(b.end)return;
+    var ms=b.deadline-Date.now();
+    if(ms<=0){$('sec').textContent='0';$('bar').style.width='0%';over('时间到，传送带停了。');return}
+    $('sec').textContent=Math.ceil(ms/1000);
+    $('bar').style.width=(ms/(LIMIT*10))+'%';
+  }
+  function selectWord(i){
+    if(b.end)return;
+    b.sel=(b.sel===i?-1:i);
+    paintPool();paintBins();
+    $('msg').textContent=b.sel<0?'先点传送带上的词。':'「'+b.items[b.sel].w+'」该进哪个仓？';
+  }
+  function putIn(cat,binEl){
+    if(b.end||b.sel<0)return;
+    var it=b.items[b.sel];
+    if(it.cat===cat){
+      it.gone=true;b.counts[cat]++;b.place++;
+      b.sel=-1;
+      binEl.classList.add('hit');
+      setTimeout(function(){binEl.classList.remove('hit')},260);
+      $('done').textContent=b.place;
+      paintPool();paintBins();
+      $('msg').textContent=b.place>=15?'全部分完。':'入仓。继续。';
+      if(b.place>=15){
+        b.end=1;clearInterval(b.timer);
+        setTimeout(finish,320);
+      }
+    }else{
+      b.lives--;
+      $('miss').textContent=3-b.lives;
+      binEl.style.borderColor='#e0604f';
+      setTimeout(function(){binEl.style.borderColor=''},320);
+      $('msg').textContent='「'+it.w+'」不是'+['动物','植物','器物'][cat]+'。还剩 '+b.lives+' 次机会。';
+      if(b.lives<=0)over('失误三次，工牌被收走。');
+    }
+  }
+  function over(msg){
+    if(b.end)return;
+    b.end=1;clearInterval(b.timer);
+    $('msg').textContent=msg;
+    $('pool').style.display='none';
+    $('fail').classList.add('on');
+  }
+  function reset(){
+    clearInterval(b.timer);
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    $('pool').style.display='';
+    b={items:[],sel:-1,lives:3,place:0,end:0,deadline:Date.now()+LIMIT*1000,timer:0,counts:[0,0,0]};
+    $('done').textContent='0';
+    $('miss').textContent='0';
+    $('sec').textContent=LIMIT;
+    $('bar').style.width='100%';
+    $('msg').textContent='先点传送带上的词。';
+    build();
+    b.timer=setInterval(beat,200);
+  }
+  function finish(){
+    if(b.timer)clearInterval(b.timer);
+    b.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-180')<0){a.push('FRAG-180');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('pool').addEventListener('click',function(e){
+    var w=e.target.closest?e.target.closest('.word'):null;
+    if(w)selectWord(Number(w.getAttribute('data-i')));
+  });
+  $('bins').addEventListener('click',function(e){
+    var bin=e.target.closest?e.target.closest('.bin'):null;
+    if(bin)putIn(Number(bin.getAttribute('data-cat')),bin);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

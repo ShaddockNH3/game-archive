@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="平衡鸟：把喙挪到重心上">
+<meta name="ga:tagline" content="它往哪边低头，你就得把喙往哪边挪——可没人告诉你重心藏在翅膀的哪一根羽毛里。">
+<meta name="ga:category" content="puzzle">
+<title>平衡鸟：把喙挪到重心上 · 档案 922</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#f3ead8;background-image:radial-gradient(#e2d3b4 1.5px,transparent 1.5px);background-size:24px 24px;color:#3a2b16;font-family:"Georgia","Songti SC",serif;padding:14px 10px 30px;min-height:100vh}
+.back{position:fixed;left:10px;top:10px;z-index:20;font-size:12px;color:#6b4a1c;text-decoration:none;background:#fbf5e8;border:1px solid #d3b98a;border-radius:16px;padding:4px 10px}
+.no{position:fixed;right:10px;top:10px;z-index:20;font-size:11px;color:#8f7246;font-family:ui-monospace,monospace;background:#fbf5e8;border:1px solid #d3b98a;border-radius:16px;padding:5px 9px}
+main{width:min(100%,380px);margin:56px auto 0;text-align:center}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.06em}
+.desc{font-size:12.5px;line-height:1.75;color:#6b5636;text-align:left;margin:0 0 8px}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin:0 6px 6px;font-family:ui-monospace,monospace;color:#6b5636}
+.hud b{color:#b45309}
+.stage{background:#fbf5e8;border:1px solid #d3b98a;border-radius:16px;padding:5px;box-shadow:0 8px 0 #e3d2ae}
+canvas{display:block;width:100%;max-width:300px;height:auto;touch-action:none;margin:0 auto;border-radius:11px;cursor:ew-resize}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+button{font:inherit;font-size:13px;padding:8px 18px;border-radius:18px;border:1px solid #6b4a1c;background:#fbf5e8;color:#6b4a1c;cursor:pointer}
+#re{background:#6b4a1c;color:#fbf5e8}
+.msg{min-height:20px;font-size:12.5px;color:#b45309;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fbf5e8;color:#3a2b16;border:1px solid #d3b98a;border-radius:16px;padding:22px 20px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:left}
+.cno{font-size:11px;letter-spacing:.12em;color:#b45309;font-family:ui-monospace,monospace}
+.card h2{margin:8px 0;font-size:19px;line-height:1.35}
+.card p{font-size:13px;line-height:1.7;color:#6b5636;margin:0 0 12px}
+.frag{display:inline-block;font-size:12px;font-family:ui-monospace,monospace;background:#6b4a1c;color:#fbf5e8;padding:4px 10px;border-radius:14px;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;text-decoration:none;color:#6b4a1c;border:1px solid #d3b98a;border-radius:16px;padding:8px 14px}
+.acts button{background:#b45309;color:#fbf5e8;border-color:#b45309}
+</style></head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.922 / balance-bird</span>
+<main>
+<h1>平衡鸟：把喙挪到重心上</h1>
+<p class="desc">鸟的喙搁在你的手指上，手指不动。左右拖动鸟：它往右低头，说明重心偏右，把鸟往右挪一点；往左低头就往左挪。让它既不左歪也不右歪、稳住 2 秒就过一只。共 3 只，每只鸟的重心位置都不一样；40 秒内没稳住 3 只算失败；歪倒就重来。</p>
+<div class="hud"><span>稳住 <b id="ok">0</b> / 3</span><span>歪斜 <b id="tl">0°</b></span><span>余时 <b id="tm">40</b>s</span></div>
+<div class="stage"><canvas id="cv" width="300" height="320"></canvas></div>
+<div class="row"><button id="re">换一只鸟</button></div>
+<div class="msg" id="msg">拖动鸟，让它不再往任何一边低头。</div>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<div class="cno">ARCHIVE 922 · 异常已确认</div>
+<h2>三只鸟都稳住了，你的手指却开始发麻</h2>
+<p>它们一只接一只从指尖滑下去，只有喙尖黏在你指腹上。三只鸟的喙，都朝着同一个方向——你背后的窗户。</p>
+<span class="frag">FRAG-922 · 已收入</span>
+<div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再来一次</button></div>
+</div></div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),W=300,H=320;
+var okEl=document.getElementById('ok'),tlEl=document.getElementById('tl'),tmEl=document.getElementById('tm'),msgEl=document.getElementById('msg');
+var FX=150,PIVY=238,GOAL=3,TIME=40,HOLD=2.0,
+    KT=0.032,DAMP=0.85,LIM=0.52,UMAX=106;
+var bx,comX,th,om,okCnt,left,state,hold,drag,last,tiltFlash,round,anim;
+function newRound(){
+  bx=FX-70-Math.random()*30;
+  comX=46+Math.random()*52;
+  th=0;om=0;hold=0;drag=null;
+}
+function reset(){
+  okCnt=0;left=TIME;state='play';tiltFlash=0;round=1;anim=0;newRound();
+  msgEl.textContent='拖动鸟，让它不再往任何一边低头。';upd();
+}
+function upd(){okEl.textContent=okCnt;tlEl.textContent=Math.round(th*180/Math.PI)+'°';tmEl.textContent=Math.ceil(left);}
+function ptr(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();if(state!=='play')return;
+  var p=ptr(e);drag={off:bx-p.x};
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag||state!=='play')return;e.preventDefault();
+  var p=ptr(e);bx=Math.max(FX-UMAX,Math.min(FX-4,p.x+drag.off));
+});
+function rel(){drag=null;}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+document.getElementById('re').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('overlay').classList.remove('on');reset();});
+function saveFrag(){
+  try{var k='gameArchiveFrag',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.indexOf('FRAG-922')<0)a.push('FRAG-922');localStorage.setItem(k,JSON.stringify(a));}catch(e){}
+}
+function finish(){saveFrag();state='won';document.getElementById('overlay').classList.add('on');}
+window.__GA_FINISH=finish;
+function bird(u){
+  // local origin = beak; drawn in contact-point frame: contact at local (u,0)
+  g.save();
+  g.translate(FX,PIVY);g.rotate(th);g.translate(-u,0);
+  // tail feathers
+  g.fillStyle='#2f7d8a';g.beginPath();g.moveTo(102,-16);g.quadraticCurveTo(132,-44,146,-46);g.quadraticCurveTo(136,-24,120,-6);g.closePath();g.fill();
+  g.strokeStyle='#1c4f58';g.lineWidth=2;g.stroke();
+  // body
+  g.beginPath();g.ellipse(64,-14,46,30,-0.06,0,6.3);
+  var bgr=g.createLinearGradient(20,-44,110,14);bgr.addColorStop(0,'#7fd3d8');bgr.addColorStop(.6,'#2f9aa8');bgr.addColorStop(1,'#1c6b78');
+  g.fillStyle=bgr;g.fill();g.strokeStyle='#164e58';g.lineWidth=2.5;g.stroke();
+  // wing
+  g.beginPath();g.ellipse(62,-12,30,16,0.25,0,6.3);g.fillStyle='rgba(255,255,255,.28)';g.fill();g.strokeStyle='rgba(20,70,80,.6)';g.lineWidth=1.5;g.stroke();
+  // head
+  g.beginPath();g.arc(20,-22,16,0,6.3);g.fillStyle='#3fb0bd';g.fill();g.strokeStyle='#164e58';g.lineWidth=2.5;g.stroke();
+  // eye
+  g.beginPath();g.arc(18,-26,4.5,0,6.3);g.fillStyle='#fff';g.fill();
+  g.beginPath();g.arc(17,-26,2.4,0,6.3);g.fillStyle='#10262c';g.fill();
+  // beak (pointing to origin)
+  g.beginPath();g.moveTo(6,-16);g.lineTo(0,0);g.lineTo(10,-6);g.closePath();g.fillStyle='#ffb703';g.fill();g.strokeStyle='#a86f00';g.lineWidth=1.5;g.stroke();
+  // legs
+  g.strokeStyle='#a86f00';g.lineWidth=2;
+  g.beginPath();g.moveTo(52,14);g.lineTo(48,24);g.moveTo(70,14);g.lineTo(68,24);g.stroke();
+  g.restore();
+}
+function loop(now){
+  var dt=Math.min(.033,(now-(loop.lt||now))/1000);loop.lt=now;
+  var u=Math.max(0,Math.min(UMAX,FX-bx));
+  if(state==='play'){
+    left-=dt;
+    // torque from COM offset
+    var offset=comX-u;
+    var acc=KT*offset*Math.cos(th)-DAMP*om;
+    om+=acc*dt;th+=om*dt;
+    // fail by tipping
+    if(Math.abs(th)>LIM){
+      // let it fall a moment then restart same bird
+      state='fall';anim=now;msgEl.textContent='歪倒了！这只鸟不算，重新稳住它。';
+    }
+    // balanced hold
+    if(Math.abs(offset)<=5.5&&Math.abs(th)<0.12&&Math.abs(om)<0.6){
+      hold+=dt;
+      if(hold>=HOLD){
+        okCnt++;upd();hold=0;
+        if(okCnt>=GOAL){msgEl.textContent='三只鸟全稳住了！';finish();return;}
+        msgEl.textContent='稳住一只！下一只鸟的重心换了位置。';
+        newRound();return;
+      }
+    }else hold=0;
+    if(left<=0){left=0;state='lose';msgEl.textContent='时间到，只稳住了 '+okCnt+' 只。点「换一只鸟」再来。';}
+    upd();
+  }else if(state==='fall'){
+    om+=3.6*dt*(th>0?1:-1);th+=om*dt;
+    if(now-anim>900){
+      state='play';th=0;om=0;hold=0;
+    }
+  }
+  // draw
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fdf8ec');bg.addColorStop(1,'#ecdab8');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // tilt gauge arc at top
+  g.save();g.translate(W/2,150);
+  g.strokeStyle='rgba(120,90,50,.18)';g.lineWidth=7;g.lineCap='round';
+  g.beginPath();g.arc(0,0,124,-Math.PI/2-0.6,-Math.PI/2-0.04);g.stroke();
+  g.beginPath();g.arc(0,0,124,-Math.PI/2+0.04,-Math.PI/2+0.6);g.stroke();
+  g.strokeStyle='rgba(63,143,90,.35)';g.lineWidth=8;
+  g.beginPath();g.arc(0,0,124,-Math.PI/2-0.13,-Math.PI/2+0.13);g.stroke();
+  var na=-Math.PI/2-th;
+  g.strokeStyle=Math.abs(th)<0.12?'#3f8f5a':'#c2411f';g.lineWidth=3.5;
+  g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(na)*118,Math.sin(na)*118);g.stroke();
+  g.beginPath();g.arc(Math.cos(na)*118,Math.sin(na)*118,5,0,6.3);g.fillStyle=Math.abs(th)<0.12?'#3f8f5a':'#c2411f';g.fill();
+  g.restore();
+  // finger
+  g.fillStyle='#f0c090';g.strokeStyle='#b8824e';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(FX-13,H);g.lineTo(FX-13,PIVY+34);g.quadraticCurveTo(FX-13,PIVY+4,FX-4,PIVY+2);
+  g.lineTo(FX+4,PIVY+2);g.quadraticCurveTo(FX+13,PIVY+4,FX+13,PIVY+34);g.lineTo(FX+13,H);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='rgba(184,130,78,.6)';g.lineWidth=1.5;g.beginPath();g.arc(FX,PIVY+16,7,Math.PI*1.1,Math.PI*1.9);g.stroke();
+  // contact glow
+  g.beginPath();g.arc(FX,PIVY,8,0,6.3);g.fillStyle='rgba(255,209,102,.6)';g.fill();
+  if(state!=='lose'&&state!=='won')bird(u);
+  // hold progress
+  if(hold>0&&state==='play'){
+    g.beginPath();g.arc(FX,PIVY,30,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,hold/HOLD));
+    g.strokeStyle='rgba(63,143,90,.85)';g.lineWidth=5;g.lineCap='round';g.stroke();
+    g.fillStyle='#2f7a44';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('稳住了，别动…',W/2,30);
+  }
+  // ground hint
+  g.fillStyle='rgba(107,74,28,.6)';g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('← 左右拖动鸟 →',W/2,H-10);
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="翻叠工">
+<meta name="ga:tagline" content="熨好的衣服从大到小码成一摞，可你每次只能把最上面那几件一起翻过来。">
+<meta name="ga:category" content="puzzle">
+<title>翻叠工 · 档案 637</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eef4fa;color:#1b3247;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12px;background:#d3e2ef;border-bottom:2px solid #7ea2bd}
+.back{color:#124a70;text-decoration:none;font-weight:700}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#54778f;text-align:right;word-break:break-all}
+.wrap{width:min(100%,540px);margin:0 auto;padding:14px 12px 36px}
+h1{margin:6px 0 2px;font-size:27px;letter-spacing:5px;color:#124a70}
+.lead{font-size:13px;line-height:1.75;color:#456781;margin:0 0 10px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;background:#f8fbfe;border:1px solid #b6cbdd;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.hud b{color:#124a70;font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.hud .bad b{color:#c4241c}
+.stack{display:flex;flex-direction:column;gap:5px;align-items:center;background:#d9e6f1;border:2px solid #7ea2bd;border-radius:12px;padding:12px;margin-bottom:10px}
+.cloth{width:100%;max-width:360px;border-radius:8px;padding:9px 12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;border:2px solid rgba(0,0,0,.15);transition:transform .12s}
+.cloth:active{transform:scale(.97)}
+.cloth .num{font-family:ui-monospace,Menlo,monospace;font-size:22px;width:28px;text-align:center}
+.cloth .nm{font-size:15px}
+.cloth .sz{margin-left:auto;font-size:12px;font-weight:400;opacity:.9;font-family:ui-monospace,Menlo,monospace}
+.c1{background:#3f6a9a}.c2{background:#8a5a2a}.c3{background:#3f8a6a}.c4{background:#7a4a8a}.c5{background:#b0602a}.c6{background:#2f7a8a}
+.tip{font-size:12px;color:#54778f;line-height:1.7;margin-bottom:8px}
+#msg{min-height:44px;font-size:13px;line-height:1.7;color:#124a70;text-align:center}
+.restart{display:none;width:100%;margin-top:6px;padding:12px;font-size:15px;font-family:inherit;background:#c4241c;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.restart.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4f9fd;color:#12293c;max-width:340px;width:100%;max-height:90vh;overflow:auto;padding:22px 18px;border-radius:8px;border-top:4px solid #2f6a9a}
+.cno{font-size:10px;letter-spacing:2px;color:#1f5d86;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:19px;margin:10px 0 8px;line-height:1.45}
+.card p{font-size:13px;line-height:1.8;color:#456781;margin:0 0 14px}
+.frag{display:inline-block;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border:1px dashed #1f5d86;color:#1f5d86;margin-bottom:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:10px;border-radius:4px;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+.acts a{background:#12293c;color:#f4f9fd}
+.acts button{background:transparent;border:1px solid #12293c;color:#12293c}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../../index.html">← 游戏档案</a>
+  <span class="no">No.637 / LAUNDRY-FLIP</span>
+</header>
+<main class="wrap">
+  <h1>翻叠工</h1>
+  <p class="lead">一摞六件衣服，要按 1 到 6 从上往下排好（1 在最上面）。点第 k 件，就会把从顶上数起的前 k 件整体翻个面，顺序倒过来。每摞只给 5 次机会，连叠三摞。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b>/3 摞</span>
+    <span class="bad">还能翻 <b id="left">5</b> 次</span>
+    <span>已就位 <b id="ok">0</b>/6 件</span>
+  </div>
+  <div id="stack" class="stack"></div>
+  <div class="tip">每次只能翻「最上面的连续 k 件」：点顶上一件 = 翻 1 件（等于没动）；点最底下一件 = 整摞翻转。</div>
+  <div id="msg"></div>
+  <button id="restart" class="restart" type="button">重新开叠</button>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 637 · 异常已确认</div>
+    <h2 id="endTitle">……</h2>
+    <p id="endText">……</p>
+    <span class="frag">FRAG-637 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=6,LIMIT=5,K=[4,5,4];
+  var CLOTH=[{n:'背心',s:'S'},{n:'衬衫',s:'M'},{n:'毛衣',s:'L'},{n:'外套',s:'XL'},{n:'风衣',s:'XXL'},{n:'棉袄',s:'XXXL'}];
+  var st={round:0,arr:[],left:LIMIT,over:false};
+  function $(id){return document.getElementById(id);}
+  function sorted(a){for(var i=0;i<N;i++)if(a[i]!==i)return false;return true;}
+  function setup(){
+    var a=[0,1,2,3,4,5],guard=0;
+    do{
+      a=[0,1,2,3,4,5];
+      for(var i=0;i<K[st.round];i++){
+        var k=2+Math.floor(Math.random()*(N-1));
+        var seg=a.slice(0,k).reverse();
+        a=seg.concat(a.slice(k));
+      }
+      guard++;
+    }while(sorted(a)&&guard<20);
+    st.arr=a; st.left=LIMIT;
+  }
+  function okCount(){var n=0;for(var i=0;i<N;i++)if(st.arr[i]===i)n++;return n;}
+  function draw(){
+    var h='';
+    for(var i=0;i<N;i++){
+      var c=CLOTH[st.arr[i]];
+      h+='<div class="cloth c'+(st.arr[i]+1)+'" data-k="'+(i+1)+'"><span class="num">'+(st.arr[i]+1)+'</span><span class="nm">'+c.n+'</span><span class="sz">'+c.s+' · 第 '+(i+1)+' 层</span></div>';
+    }
+    $('stack').innerHTML=h;
+    $('round').textContent=Math.min(st.round+1,3);
+    $('left').textContent=st.left;
+    $('ok').textContent=okCount();
+  }
+  function finish(t1,t2){
+    try{
+      var a=[];
+      try{ a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ a=[]; }
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-637')<0){ a.push('FRAG-637'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    if(t1)$('endTitle').textContent=t1;
+    if(t2)$('endText').textContent=t2;
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function flip(k){
+    if(st.over||k<1)return;
+    var seg=st.arr.slice(0,k).reverse();
+    st.arr=seg.concat(st.arr.slice(k));
+    if(k>1)st.left--;
+    draw();
+    if(sorted(st.arr)){
+      st.round++;
+      if(st.round>=3){
+        st.over=true;draw();
+        finish('三摞衣服全部叠好。','最后一摞叠完，最底下那件棉袄的领口里掉出一张洗水标，上面印着你的尺码——不是衣服的尺码。');
+        return;
+      }
+      setup(); $('msg').textContent='这一摞叠好了。下一摞，翻面次数一样是 5 次。'; draw();
+      return;
+    }
+    if(st.left<=0){
+      st.over=true; draw();
+      $('msg').textContent=' 5 次翻完了还没叠好，这摞只能推倒重来。';
+      $('restart').classList.add('on');
+      return;
+    }
+    $('msg').textContent='翻了上面 '+k+' 件，还能翻 '+st.left+' 次。';
+  }
+  $('stack').addEventListener('click',function(e){
+    var el=e.target.closest('.cloth'); if(!el)return;
+    flip(+el.getAttribute('data-k'));
+  });
+  $('restart').addEventListener('click',function(){location.reload();});
+  $('again').addEventListener('click',function(){location.reload();});
+  setup(); draw();
+  $('msg').textContent='先把 1 号背心翻到最上面，再收拾下面。';
+})();
+</script>
+</body>
+</html>

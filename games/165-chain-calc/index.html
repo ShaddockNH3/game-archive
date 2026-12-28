@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="算式接龙">
+<meta name="ga:tagline" content="上一环的结果就是下一环的开头，断了一环就接不上。">
+<meta name="ga:category" content="classic">
+<title>算式接龙 · 档案 165</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(680px 420px at 50% 0%,#2c2136,#0f0a15 74%);color:#f4eefe;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8d7bae;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#62547f}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.2em;color:#faf6ff}
+.sub{margin:0 auto 14px;max-width:406px;font-size:12.5px;line-height:1.85;color:#ab9ec8}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#a79ac4}
+.hud span{flex:1;padding:8px 4px;border:1px solid #40345c;background:#171024;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+#time.low{color:#ff7b62}
+.chain{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;width:min(100%,410px);margin:0 auto 10px;min-height:28px}
+.chain span{padding:5px 8px;border-radius:5px;background:#1c1430;border:1px solid #40345c;font:700 13px/1 ui-monospace,Menlo,monospace;color:#c9b8f0}
+.chain span.head{border-color:#ffd166;color:#ffd166}
+.link{position:relative;width:min(100%,380px);margin:0 auto;padding:18px 12px 16px;border:1px solid #55457e;border-radius:14px;background:linear-gradient(180deg,#221838,#120c22);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.lab{font-size:10px;letter-spacing:.3em;color:#9a8bbd}
+.eq{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 clamp(28px,8.6vw,40px)/1.1 ui-monospace,Menlo,monospace}
+.eq .cur{color:#fff3d6}
+.eq .op{color:#9be6c0}
+.eq .op b{color:#ffd166}
+.eq .qq{display:inline-flex;align-items:center;justify-content:center;min-width:84px;height:56px;padding:0 8px;border:2px dashed #ffd166;border-radius:10px;background:#1c1524;color:#ffd166;font-size:clamp(26px,8vw,36px)}
+.eq .qq.set{border-style:solid;border-color:#6a5a9a;background:#221a40;color:#fff3d6}
+.eq .qq.bad{border-color:#c0504a;color:#ff9a86;animation:shake .3s linear}
+.eq .qq.good{border-color:#6fbf8a;color:#a7f0cc}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,300px);margin:14px auto 0}
+.k{padding:12px 0;border:1px solid #40345c;border-radius:6px;background:linear-gradient(180deg,#221a3e,#130e24);color:#f4eefe;font:600 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.k:active{transform:translateY(2px)}
+.k.ok{background:linear-gradient(180deg,#ffd777,#d9a12e);border-color:#d9a12e;color:#241703;font:700 14px/1 inherit;letter-spacing:.08em}
+.k.del{font-size:14px}
+.say{max-width:406px;margin:14px auto 0;min-height:44px;font-size:12.5px;line-height:1.8;color:#ab9ec8}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #40345c;border-radius:3px;background:none;color:#8d7bae;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#211839,#0e0a1c);border:1px solid #55457e;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#faf6ff}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#b3a6d0}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #55457e;border-radius:3px;background:#1a1330;color:#f4eefe;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.165 / CHAIN-CALC</span>
+
+<main class="wrap">
+  <h1>算式接龙</h1>
+  <p class="sub">一环比一环：<em>把这一环的结果填进去，它就变成下一环的开头</em>。连对 12 环过关；算错 3 次或 45 秒内没接完，链子就断了。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 12</b> 环</span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>余时 <b id="time">45.0</b>s</span>
+  </div>
+  <div class="chain" id="chain"></div>
+  <div class="link">
+    <div class="lab">当 前 一 环</div>
+    <div class="eq"><span class="cur" id="cur">7</span><span class="op" id="op">× 3</span><span class="op">=</span><span class="qq" id="qq">?</span></div>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="say" id="say">先算这一环，填对了，结果会自动变成下一环的第一个数。</div>
+  <button class="mini" id="againTop" type="button">重 接 一 条 链</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 165 · 异常已确认</div>
+    <h2 id="h2">十二环，一环扣一环，全接上了。</h2>
+    <p id="msg">最后一环的数字亮起来时，整条链子从开头一直亮到结尾。你顺着看回去：每个数都是前一个数变来的，可第一个数，是从哪儿来的？</p>
+    <p><em>「链子没有头，」</em>它说，「你只要肯往前接，它就一直有下一环。」</p>
+    <span class="frag" id="frag">FRAG-165 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再接一条</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL = 12, MAXMISS = 3, TIME = 45;
+  var round = 1, hearts = MAXMISS, score = 0, time = TIME, cur = 7, factor = 3, op = '×', ans = 21, typed = '', chainVals = [], lock = false, over = false, tick = null, t1 = null, used = [];
+  var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, TOTAL) + ' / ' + TOTAL;
+    $('time').textContent = Math.max(0, time).toFixed(1);
+    $('time').className = time < 8 ? 'low' : '';
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawChain() {
+    var box = $('chain'); box.innerHTML = '';
+    chainVals.forEach(function (v, i) {
+      var sp = document.createElement('span');
+      if (i === chainVals.length - 1) sp.className = 'head';
+      sp.textContent = String(v);
+      box.appendChild(sp);
+    });
+  }
+  function drawQq(cls, text) {
+    var el = $('qq');
+    el.className = 'qq' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  }
+  function makeOp() {
+    var cands = [], maxF;
+    maxF = Math.max(2, Math.floor(600 / Math.max(cur, 1)));
+    if (maxF >= 2) cands.push('×');
+    cands.push('+');
+    if (cur > 14) cands.push('-');
+    for (var d = 2; d <= 9; d++) if (cur % d === 0 && cur / d >= 2) { cands.push('÷'); break; }
+    for (var t = 0; t < 10; t++) {
+      var k = cands[rnd(0, cands.length - 1)];
+      if (k === '×') { var f = rnd(2, Math.min(6, maxF)); if (cur * f <= 600) { op = '×'; factor = f; ans = cur * f; return; } }
+      else if (k === '+') { var a = rnd(3, 24); if (cur + a <= 600) { op = '+'; factor = a; ans = cur + a; return; } }
+      else if (k === '-') { var d2 = rnd(1, Math.min(24, cur - 2)); op = '−'; factor = d2; ans = cur - d2; return; }
+      else if (k === '÷') {
+        var ds = [];
+        for (var dd = 2; dd <= 9; dd++) if (cur % dd === 0 && cur / dd >= 2) ds.push(dd);
+        if (ds.length) { var dv = ds[rnd(0, ds.length - 1)]; op = '÷'; factor = dv; ans = cur / dv; return; }
+      }
+    }
+    op = '+'; factor = 5; ans = cur + 5;
+  }
+  function showOp() {
+    $('cur').textContent = String(cur);
+    $('op').textContent = op + ' ' + factor;
+    drawQq('', '?');
+  }
+  function newLink() {
+    if (over) return;
+    if (round > TOTAL) { finish(); return; }
+    makeOp();
+    typed = ''; lock = false;
+    showOp();
+    drawChain(); drawHud();
+    $('say').innerHTML = '这一环：<em>' + cur + ' ' + op + ' ' + factor + '</em> = ？填对了自动续下一环。';
+  }
+  function press(k) {
+    if (lock || over) return;
+    if (k === 'del') { typed = typed.slice(0, -1); drawQq(typed ? 'set' : '', typed || '?'); return; }
+    if (k === 'ok') { submit(); return; }
+    if (typed.length >= 3) return;
+    if (typed === '0') typed = '';
+    typed += k;
+    drawQq('set', typed);
+  }
+  function submit() {
+    if (typed === '') { $('say').innerHTML = '还没填结果。'; return; }
+    var v = parseInt(typed, 10);
+    if (v === ans) {
+      lock = true; score++;
+      drawQq('good', String(v));
+      beep(440 + round * 30, 0.05, 'triangle', 0.032);
+      chainVals.push(v);
+      drawChain();
+      cur = v;
+      round++;
+      drawHud();
+      $('say').innerHTML = '接上了：' + chainVals[chainVals.length - 2] + ' ' + op + ' ' + factor + ' = <em>' + v + '</em>。它现在是下一环的开头。';
+      t1 = setTimeout(function () {
+        if (over) return;
+        if (round > TOTAL) { finish(); return; }
+        makeOp();
+        typed = '';
+        showOp();
+        lock = false;
+        $('say').innerHTML = '下一环：<em>' + cur + ' ' + op + ' ' + factor + '</em> = ？';
+      }, 560);
+    } else {
+      hearts--;
+      drawQq('bad', typed);
+      beep(150, 0.13, 'square', 0.035);
+      $('say').innerHTML = '不对：' + cur + ' ' + op + ' ' + factor + ' 应该是 <em>' + ans + '</em>。再算一遍这一环。';
+      typed = ''; drawHud();
+      setTimeout(function () { if (!lock && !over) drawQq('', '?'); }, 380);
+      if (hearts <= 0) lose('算错三次，链子断了。');
+    }
+  }
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'k' + (k === 'ok' ? ' ok' : '') + (k === 'del' ? ' del' : '');
+    b.textContent = k === 'del' ? '← 退格' : k === 'ok' ? '确 定' : k;
+    b.addEventListener('click', function () { press(k); });
+    $('pad').appendChild(b);
+  });
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-165') < 0) { arr.push('FRAG-165'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose(why) {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 165 · 断链';
+    $('h2').textContent = '链子断在了半路上。';
+    $('msg').textContent = why + ' 断掉的一环是 ' + cur + ' ' + op + ' ' + factor + ' = ' + ans + '。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+
+  cur = rnd(3, 9);
+  chainVals = [cur];
+  newLink();
+  tick = setInterval(function () {
+    if (over) return;
+    time -= 0.1;
+    if (time <= 0) { time = 0; drawHud(); lose('时间到，链子断了。'); return; }
+    drawHud();
+  }, 100);
+})();
+</script>
+</body>
+</html>

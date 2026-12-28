@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>翻到镜子那边 · 档案 260</title>
+<meta name="ga:title" content="翻到镜子那边">
+<meta name="ga:tagline" content="坐标系里有一面看不见的镜子，点歪一格，点就跑到图纸外面去了。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0d1b2a;color:#dbe9f5;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 25%,#16304a 0,transparent 62%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#cfe2f2;text-decoration:none;font-size:12px;
+  background:#132a40;border:1px solid #26486a;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#7fa0bd;
+  border:1px solid #1f3b56;border-radius:4px;padding:5px 7px;background:#0f2235;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,500px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.08em;color:#f0f7ff}
+h1 em{font-style:normal;color:#ff8fb1}
+.rule{font-size:13px;line-height:1.85;color:#9bb8d1;margin:0 0 10px}
+.task{background:#132a40;border:1px solid #26486a;border-left:5px solid #ff8fb1;border-radius:5px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:1.6;color:#e9f3fc}
+.task b{color:#ff8fb1;font-family:ui-monospace,Menlo,monospace}
+.stage{background:#0b1826;border:1px solid #1f3b56;border-radius:10px;padding:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#132a40;border:1px solid #26486a;color:#9bb8d1;font-variant-numeric:tabular-nums}
+.hud b{color:#ff8fb1}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;text-align:center;color:#ffd479}
+.msg.ok{color:#7fe3a8}
+.msg.err{color:#ff9b8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:8px 16px;border-radius:14px;border:1px solid #26486a;background:#132a40;color:#b9d2e6;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f2f7fc;color:#12283c;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #ff8fb1;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#6b87a1;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#44607a}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#12283c;color:#f2f7fc;border-radius:14px;padding:4px 11px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#12283c;color:#f2f7fc;border:1px solid #12283c}
+.acts button{background:transparent;color:#12283c;border:1px solid #a9c1d6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.260 / POINT-REFLECT-AXES</div>
+<main>
+  <h1>翻到<em>镜子那边</em></h1>
+  <p class="rule">坐标系里有一个红点 P。按题目要求把它翻过去——关于 x 轴、关于 y 轴、关于原点，或者关于直线 y = x——然后直接点网格上它落到的那个位置。一共四题，点歪三次，整张坐标纸就被没收了。</p>
+  <div class="task" id="task">把点 <b>P(2, 3)</b> 关于 x 轴翻折，点它落在哪里？</div>
+  <div class="stage"><canvas id="cv" width="360" height="360"></canvas></div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">先看翻的是哪条轴，再决定哪个数变号。</div>
+  <div class="row"><button id="reset" type="button">重新出题</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 260 · 异常已确认</div>
+    <h2>四题都翻对了，原点却不在 (0, 0)</h2>
+    <p>你翻完最后一个点，回看整张坐标纸：横轴和纵轴的交点偏了半格，安安静静地躺在 (-0.5, 0.5)。可所有的点，都还是照着 (0, 0) 翻过去的。</p>
+    <span class="frag">FRAG-260 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ID = 'FRAG-260';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 360, C = 180, U = 34, RANGE = 4;
+  var KINDS = ['x', 'y', 'o', 'd'];
+  var TEXTS = {
+    x: function (a, b) { return '把点 P(' + a + ', ' + b + ') 关于 <b>x 轴</b>翻折，它落在哪里？'; },
+    y: function (a, b) { return '把点 P(' + a + ', ' + b + ') 关于 <b>y 轴</b>翻折，它落在哪里？'; },
+    o: function (a, b) { return '把点 P(' + a + ', ' + b + ') 绕原点转 180°（<b>中心对称</b>），它落在哪里？'; },
+    d: function (a, b) { return '把点 P(' + a + ', ' + b + ') 关于直线 <b>y = x</b> 翻折，它落在哪里？'; }
+  };
+  var HINTS = {
+    x: '关于 x 轴翻：x 不变，y 变号。',
+    y: '关于 y 轴翻：y 不变，x 变号。',
+    o: '关于原点转 180°：x 和 y 都变号。',
+    d: '关于 y = x 翻：x 和 y 交换位置。'
+  };
+  var ROUNDS = 4, MAXLIFE = 3;
+  var tasks = [], round = 0, lives = MAXLIFE, ended = false, locked = false, ghost = null, reveal = null;
+
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function say(t, cls) { var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function px(x) { return C + x * U; }
+  function py(y) { return C - y * U; }
+
+  function makeTasks() {
+    var kinds = KINDS.slice();
+    for (var i = kinds.length - 1; i > 0; i--) { var j = ri(0, i); var t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+    return kinds.map(function (k) {
+      var a, b;
+      do { a = ri(-3, 3); b = ri(-3, 3); } while (a === 0 && b === 0 || (k === 'd' && a === b));
+      var ans;
+      if (k === 'x') ans = [a, -b];
+      else if (k === 'y') ans = [-a, b];
+      else if (k === 'o') ans = [-a, -b];
+      else ans = [b, a];
+      return { kind: k, a: a, b: b, ans: ans };
+    });
+  }
+
+  function start() {
+    tasks = makeTasks(); round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    locked = false; ghost = null; reveal = null;
+    var t = tasks[round];
+    document.getElementById('task').innerHTML = TEXTS[t.kind](t.a, t.b);
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先看翻的是哪条轴，再决定哪个数变号。', '');
+    draw();
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    g.fillStyle = '#0b1826'; g.fillRect(0, 0, W, W);
+    // 网格
+    g.lineWidth = 1;
+    for (var i = -RANGE; i <= RANGE; i++) {
+      g.strokeStyle = i === 0 ? '#3f6b93' : '#1b344c';
+      g.beginPath(); g.moveTo(px(i), py(-RANGE)); g.lineTo(px(i), py(RANGE)); g.stroke();
+      g.beginPath(); g.moveTo(px(-RANGE), py(i)); g.lineTo(px(RANGE), py(i)); g.stroke();
+    }
+    // 坐标轴
+    g.strokeStyle = '#6b9cc9'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(px(-RANGE) - 12, py(0)); g.lineTo(px(RANGE) + 14, py(0)); g.stroke();
+    g.beginPath(); g.moveTo(px(0), py(-RANGE) + 12); g.lineTo(px(0), py(RANGE) - 14); g.stroke();
+    g.fillStyle = '#6b9cc9';
+    g.beginPath(); g.moveTo(px(RANGE) + 16, py(0)); g.lineTo(px(RANGE) + 6, py(0) - 5); g.lineTo(px(RANGE) + 6, py(0) + 5); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(px(0), py(RANGE) - 16); g.lineTo(px(0) - 5, py(RANGE) - 6); g.lineTo(px(0) + 5, py(RANGE) - 6); g.closePath(); g.fill();
+    g.font = '11px ui-monospace,Menlo,monospace'; g.fillStyle = '#6b9cc9'; g.textAlign = 'center';
+    g.fillText('x', px(RANGE) + 16, py(0) + 18);
+    g.fillText('y', px(0) + 16, py(RANGE) - 16);
+    for (var k = -RANGE; k <= RANGE; k++) {
+      if (k === 0) continue;
+      g.fillStyle = '#4f789e';
+      g.fillText(String(k), px(k), py(0) + 16);
+      g.textAlign = 'right';
+      g.fillText(String(k), px(0) - 7, py(k) + 4);
+      g.textAlign = 'center';
+    }
+    g.fillStyle = '#4f789e';
+    g.fillText('O', px(0) - 9, py(0) + 15);
+
+    // 若题目是 y=x
+    var t = tasks[round];
+    if (t.kind === 'd') {
+      g.strokeStyle = 'rgba(255,143,177,.55)'; g.lineWidth = 2; g.setLineDash([6, 5]);
+      g.beginPath(); g.moveTo(px(-RANGE + 0.3), py(-RANGE + 0.3)); g.lineTo(px(RANGE - 0.3), py(RANGE - 0.3)); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = 'rgba(255,143,177,.8)'; g.fillText('y = x', px(RANGE - 0.8), py(RANGE - 1.35));
+    }
+    // 对称轴/中心高亮
+    if (t.kind === 'x') { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px(-RANGE), py(0)); g.lineTo(px(RANGE), py(0)); g.stroke(); }
+    if (t.kind === 'y') { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px(0), py(-RANGE)); g.lineTo(px(0), py(RANGE)); g.stroke(); }
+    if (t.kind === 'o') { g.fillStyle = 'rgba(255,143,177,.9)'; g.beginPath(); g.arc(px(0), py(0), 5, 0, Math.PI * 2); g.fill(); }
+
+    // 原像 P
+    var p = { x: px(t.a), y: py(t.b) };
+    g.fillStyle = 'rgba(255,143,177,.18)';
+    g.beginPath(); g.arc(p.x, p.y, 15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ff8fb1';
+    g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI * 2); g.fill();
+    g.font = 'bold 12px ui-monospace,Menlo,monospace'; g.fillStyle = '#ffd0dd'; g.textAlign = 'left';
+    g.fillText('P(' + t.a + ', ' + t.b + ')', p.x + 11, p.y - 9);
+
+    // 玩家点的位置
+    if (ghost) {
+      g.strokeStyle = ghost.ok ? '#7fe3a8' : '#ff9b8a'; g.lineWidth = 2.5;
+      var gx = px(ghost.x), gy = py(ghost.y);
+      g.beginPath(); g.moveTo(gx - 7, gy - 7); g.lineTo(gx + 7, gy + 7); g.moveTo(gx + 7, gy - 7); g.lineTo(gx - 7, gy + 7); g.stroke();
+    }
+    if (reveal) {
+      var rx = px(t.ans[0]), ry = py(t.ans[1]);
+      g.strokeStyle = 'rgba(127,227,168,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(rx, ry); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#7fe3a8';
+      g.beginPath(); g.arc(rx, ry, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#d9ffe9'; g.textAlign = 'left';
+      g.fillText("P'(" + t.ans[0] + ', ' + t.ans[1] + ')', rx + 12, ry + 4);
+    }
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (ended || locked) return;
+    var rect = cv.getBoundingClientRect();
+    var mx = (ev.clientX - rect.left) * (W / rect.width);
+    var my = (ev.clientY - rect.top) * (W / rect.height);
+    var gx = Math.round((mx - C) / U), gy = Math.round((C - my) / U);
+    if (gx < -RANGE || gx > RANGE || gy < -RANGE || gy > RANGE) { say('点到坐标纸外面了，点网格里面的交点。', ''); return; }
+    if (Math.abs(mx - px(gx)) > U * 0.45 || Math.abs(my - py(gy)) > U * 0.45) { say('要点在网格的交叉点上，再准一点。', ''); return; }
+    var t = tasks[round];
+    if (gx === t.ans[0] && gy === t.ans[1]) {
+      locked = true; ghost = { x: gx, y: gy, ok: true }; reveal = true;
+      draw();
+      say('对！翻过去是 (' + gx + ', ' + gy + ')。' + HINTS[t.kind], 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四题全对，坐标纸还是平的。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 1000);
+      return;
+    }
+    lives--;
+    ghost = { x: gx, y: gy, ok: false };
+    draw();
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('你点的是 (' + gx + ', ' + gy + ')，正确的是 (' + t.ans[0] + ', ' + t.ans[1] + ')。' + HINTS[t.kind] + ' 三次都歪，点「重新出题」。', 'err');
+      reveal = true; draw();
+      return;
+    }
+    say('你点的是 (' + gx + ', ' + gy + ')，不对。' + HINTS[t.kind] + ' 还剩 ' + lives + ' 次。', 'err');
+  });
+
+  document.getElementById('reset').addEventListener('click', start);
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(ID) < 0) { arr.push(ID); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

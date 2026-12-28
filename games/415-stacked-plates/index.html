@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叠起来的盘子 · 档案 415</title>
+<meta name="ga:title" content="叠起来的盘子">
+<meta name="ga:tagline" content="盘子叠得漫不经心，可你数错一个，洗碗池就多响一声。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(600px 400px at 80% 0%,#3d4a5c,#1d2530 70%,#141a22);color:#eef2f6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#9fb0c4;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8898ab}
+main{width:min(100%,400px);margin:0 auto;padding:54px 16px 34px}
+h1{margin:0 0 6px;font-size:25px;text-align:center;letter-spacing:.14em;color:#ffe0a8}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#a9b8c8;text-align:center}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#9fb0c4;margin-bottom:8px;letter-spacing:.05em}
+#pile{position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;background:radial-gradient(circle at 50% 45%,#2c3948,#1a222c 75%);border:1px solid #33414f;box-shadow:inset 0 0 40px rgba(0,0,0,.55);overflow:hidden;touch-action:manipulation}
+.plate{position:absolute;width:36%;aspect-ratio:1/1;border-radius:50%;border:3px solid rgba(255,255,255,.65);padding:0;cursor:pointer;box-shadow:inset 0 -9px 0 rgba(0,0,0,.14),inset 0 6px 0 rgba(255,255,255,.32),0 7px 12px rgba(0,0,0,.4);transition:transform .1s}
+.plate:active{transform:scale(.97)}
+.plate.mark{box-shadow:0 0 0 4px #141a22,0 0 0 8px #ffd166,inset 0 -9px 0 rgba(0,0,0,.14)}
+.plate.mark::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 24px/1 system-ui,sans-serif;color:#1f2a22;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.say{min-height:20px;margin:10px 0 6px;text-align:center;font-size:13px;color:#ffe0a8}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.keys button{height:44px;border-radius:9px;border:1px solid #3b4a5c;background:linear-gradient(#263240,#1a232e);color:#dbe7f5;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.keys button.ok{background:#245c3c;border-color:#4fbf85;color:#c9f5da}
+.keys button.no{background:#5c2a24;border-color:#d9695a;color:#ffc4ba}
+.keys button:disabled{cursor:default;opacity:.85}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #3f5064;border-radius:12px;text-align:center;font-size:13px;line-height:1.7;color:#c3d2e2}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #3f5064;background:#263240;color:#ffe0a8;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#1b2430;border:1px solid #3b4a5c;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8898ab;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#ffe0a8;letter-spacing:.05em}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#a9b8c8}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #4a5d72;color:#ffe0a8;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #3b4a5c;background:#25303d;color:#e6eef7;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#ffe0a8;color:#2a1c05;border-color:#ffe0a8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.415 / STACKED-PLATES</div>
+<main>
+  <h1>叠起来的盘子</h1>
+  <p class="sub">一摞盘子叠得歪歪扭扭。先点盘子做记号（再点一次取消），数清总数后按下方数字作答。四轮答对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 摞</span><span id="score">答对 0</span></div>
+  <div id="pile"></div>
+  <div class="say" id="say">可以点盘子做记号，方便数。</div>
+  <div class="keys" id="keys"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 415 · 异常已确认</div>
+    <h2>一只不多，一只不少</h2>
+    <p>后厨说今晚只洗了六只盘子。可你刚才数完，水池里又轻轻响了一声，像是有第七只从底下翻了个身。</p>
+    <span class="frag">FRAG-415 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROUNDS=4, NEED=3, COLORS=['#e8c07d','#d98f6c','#8fb8a8','#a8a2d6','#e6a3b3','#9cc0e0','#c9b28a','#b7d18f'];
+  var pile=document.getElementById('pile'), keys=document.getElementById('keys'), say=document.getElementById('say'),
+      stage=document.getElementById('stage'), scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, count=0, locked=true, over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var st=localStorage.getItem('gameArchiveFrag');
+      var list=st?JSON.parse(st):[];
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-415')===-1){ list.push('FRAG-415'); localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function buildKeys(){
+    keys.innerHTML='';
+    for(var v=1;v<=12;v++){
+      (function(v){
+        var b=document.createElement('button'); b.type='button'; b.textContent=v;
+        b.addEventListener('click',function(){ guess(v,b); });
+        keys.appendChild(b);
+      })(v);
+    }
+  }
+  function marks(){ return pile.querySelectorAll('.plate.mark').length; }
+  function nextRound(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; locked=false; fail.classList.remove('on');
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 摞'; scoreEl.textContent='答对 '+score;
+    Array.prototype.forEach.call(keys.children,function(b){ b.disabled=false; b.classList.remove('ok','no'); });
+    count=6+Math.floor(Math.random()*6);
+    var cells=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,count);
+    pile.innerHTML='';
+    cells.forEach(function(ci,k){
+      var col=ci%3, row=Math.floor(ci/3);
+      var p=document.createElement('button'); p.type='button'; p.className='plate';
+      p.style.left=(col*26+(Math.random()*4-2))+'%';
+      p.style.top=(row*21+(Math.random()*3-1.5))+'%';
+      p.style.background=COLORS[(k*3+Math.floor(Math.random()*COLORS.length))%COLORS.length];
+      p.style.zIndex=k+1;
+      p.addEventListener('click',function(){
+        if(locked||over) return;
+        p.classList.toggle('mark');
+        say.textContent='已做记号 '+marks()+' 只，确认总数就按下面的数字。';
+      });
+      pile.appendChild(p);
+    });
+    say.textContent='可以点盘子做记号，方便数。';
+  }
+  function guess(v,btn){
+    if(locked||over) return; locked=true;
+    Array.prototype.forEach.call(keys.children,function(b){ b.disabled=true; });
+    var ok=v===count;
+    if(ok){ score++; btn.classList.add('ok'); say.textContent='对，这一摞正好 '+count+' 只。'; }
+    else{ btn.classList.add('no'); keys.children[count-1].classList.add('ok'); say.textContent='其实有 '+count+' 只。'; }
+    scoreEl.textContent='答对 '+score;
+    later(1250,nextRound);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四摞里只数对 '+score+' 摞（至少 '+NEED+' 摞）。盘子又轻轻挪了一下。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; locked=true;
+    document.getElementById('overlay').classList.remove('on');
+    buildKeys(); nextRound();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

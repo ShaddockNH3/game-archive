@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐形路 · 档案 660</title>
+<meta name="ga:title" content="隐形路">
+<meta name="ga:tagline" content="脚下的方砖只在被踩过之后才肯存在，踩错一步，你会听见自己掉进没被踩过的地方。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:46px 12px 28px;color:#e7e7e2;background:#08090b;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.05em;color:#8b8f98;text-decoration:none;z-index:9}
+.no{position:fixed;right:14px;top:13px;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.1em;color:#55585f;z-index:9}
+.wrap{width:min(100%,440px);margin:0 auto}
+h1{margin:10px 0 6px;font-size:clamp(22px,5.8vw,30px);letter-spacing:.2em;color:#f2f2ee;font-weight:600}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#8e929a}
+.tip b{color:#d8dde5;font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud span{flex:1;padding:8px 4px;text-align:center;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#b9bec7;background:#101217;border:1px solid #22252c;border-radius:2px}
+canvas{display:block;width:100%;height:auto;border:1px solid #22252c;border-radius:2px;background:#0b0c0f}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;max-width:230px;margin-left:auto;margin-right:auto}
+.pad button{padding:13px 4px;border:1px solid #2b2f37;border-radius:3px;font-family:inherit;font-weight:700;font-size:14px;color:#dfe3ea;background:#12141a;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active{background:#232730}
+.pad .sp{visibility:hidden}
+.pad .up{grid-column:2}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,420px);max-height:90vh;overflow:auto;padding:24px 18px;text-align:center;background:#101217;border:1px solid #2b2f37;border-radius:3px}
+.cno{font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1;letter-spacing:.16em;color:#7d8493}
+.card h2{margin:12px 0 8px;font-size:20px;color:#f2f2ee}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#8e929a}
+.frag{display:inline-block;padding:7px 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1;letter-spacing:.1em;color:#0b0c0f;background:#dfe3ea}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts a,.acts button{padding:11px 16px;font-family:inherit;font-weight:600;font-size:13px;line-height:1;text-decoration:none;cursor:pointer;color:#dfe3ea;background:#12141a;border:1px solid #2b2f37}
+.acts button{color:#0b0c0f;background:#dfe3ea;border-color:#dfe3ea}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.660 / INVISIBLE-PATH</span>
+<main class="wrap">
+  <h1>隐形路</h1>
+  <p class="tip">整片地板只有踩中的那一格才显形。用方向键一格一格探路，从<b>左下角</b>走到右上角那个发光的<b>出口</b>；踩到空处会掉回去，但踩出来的格子会记住。</p>
+  <div class="hud"><span id="a">心 3</span><span id="b">步 0</span><span id="c">已探明 1 格</span></div>
+  <canvas id="cv" width="360" height="280"></canvas>
+  <div class="pad">
+    <button class="sp" type="button">·</button>
+    <button class="up" id="bu" type="button">↑</button>
+    <button class="sp" type="button">·</button>
+    <button id="bl" type="button">←</button>
+    <button id="bd" type="button">↓</button>
+    <button id="br" type="button">→</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 660 · 异常已确认</div>
+    <h2>出口下面还有一层地板</h2>
+    <p>你探过的格子一共有十四块，可它们在你脚下连成了一条比你走的路更短的线。有人先你一步把答案背了下来。</p>
+    <span class="frag">FRAG-660 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),gl=cv.getContext('2d');
+  var C=8,R=6,S=40,OX=20,OY=24,W=360,H=280;
+  var path=[[0,5],[0,4],[0,3],[1,3],[2,3],[2,2],[2,1],[3,1],[4,1],[4,2],[4,3],[5,3],[5,4],[5,5],[6,5],[7,5],[7,4],[7,3],[7,2],[7,1],[7,0]];
+  var safe={},rev={};
+  for(var i=0;i<path.length;i++)safe[path[i][0]+','+path[i][1]]=1;
+  var EXIT='7,0',START=[0,5];
+  var pos=[0,5],hearts=3,steps=0,over=false,fallT=0,shake=0,fl=0,cd=0,moveQ=null,winT=0;
+
+  var ea=document.getElementById('a'),eb=document.getElementById('b'),ec=document.getElementById('c');
+  function key(c,r){return c+','+r;}
+  function resetRun(){
+    rev={};rev[key(0,5)]='safe';pos=[0,5];hearts=3;steps=0;fallT=0;
+  }
+  function go(dc,dr){
+    if(over||fallT>0||cd>0||winT>0)return;
+    var nc=pos[0]+dc,nr=pos[1]+dr;
+    if(nc<0||nc>=C||nr<0||nr>=R)return;
+    steps++;cd=.11;moveQ=null;
+    var k=key(nc,nr);
+    if(safe[k]){
+      pos=[nc,nr];rev[k]='safe';
+      if(k===EXIT){winT=.45;fl=.4;}
+    }else{
+      rev[k]='void';hearts--;fallT=.42;shake=9;fl=.22;
+    }
+  }
+  function step(dt){
+    if(cd>0)cd-=dt;
+    if(shake>0)shake=Math.max(0,shake-dt*50);
+    if(fl>0)fl-=dt*.9;
+    if(winT>0){winT-=dt;if(winT<=0&&!over){over=true;finish();}return;}
+    if(fallT>0){
+      fallT-=dt;
+      if(fallT<=0){
+        if(hearts<=0){resetRun();}
+        else{pos=[START[0],START[1]];}
+      }
+      return;
+    }
+    if(moveQ){var m=moveQ;moveQ=null;go(m[0],m[1]);}
+  }
+  function cellRect(c,r){return {x:OX+c*S,y:OY+r*S};}
+  function draw(t){
+    gl.save();
+    if(shake>0)gl.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    gl.fillStyle='#0b0c0f';gl.fillRect(-10,-10,W+20,H+20);
+    // frame marks
+    gl.strokeStyle='#1c1f25';gl.lineWidth=1;gl.strokeRect(8.5,8.5,W-17,H-17);
+    gl.fillStyle='#3a3f48';gl.font='9px ui-monospace,Menlo,monospace';gl.textAlign='left';
+    gl.fillText('SECTOR 7-0 / 21 of 48',OX,16);
+    for(var r=0;r<R;r++){
+      for(var c=0;c<C;c++){
+        var rc=cellRect(c,r),k=key(c,r),v=rev[k];
+        if(v==='safe'){
+          var isExit=(k===EXIT);
+          gl.fillStyle=isExit?'#e9e2c4':'#2a2f38';
+          gl.fillRect(rc.x+1,rc.y+1,S-2,S-2);
+          gl.fillStyle=isExit?'#fff8dd':'#3b424e';
+          gl.fillRect(rc.x+1,rc.y+1,S-2,3);
+          gl.fillStyle='rgba(11,12,15,.3)';
+          gl.fillRect(rc.x+4,rc.y+S-4,S-8,1);
+          if(isExit){
+            gl.fillStyle='#1b1d22';gl.beginPath();gl.arc(rc.x+S/2,rc.y+S/2,6,0,6.3);gl.fill();
+            gl.fillStyle='#e9e2c4';gl.beginPath();gl.arc(rc.x+S/2,rc.y+S/2,2.2,0,6.3);gl.fill();
+          }
+        }else if(v==='void'){
+          gl.fillStyle='#191214';gl.fillRect(rc.x+1,rc.y+1,S-2,S-2);
+          gl.strokeStyle='rgba(190,80,80,.4)';gl.lineWidth=1.4;
+          gl.beginPath();gl.moveTo(rc.x+12,rc.y+12);gl.lineTo(rc.x+S-12,rc.y+S-12);
+          gl.moveTo(rc.x+S-12,rc.y+12);gl.lineTo(rc.x+12,rc.y+S-12);gl.stroke();
+        }else{
+          gl.fillStyle='#0e1014';gl.fillRect(rc.x+1,rc.y+1,S-2,S-2);
+          gl.fillStyle='rgba(120,130,145,.22)';
+          gl.fillRect(rc.x+S/2-1,rc.y+S/2-1,2,2);
+        }
+      }
+    }
+    // exit beacon ring
+    var er=cellRect(7,0);
+    gl.strokeStyle='rgba(233,226,196,'+(.35+.3*Math.sin(t*4))+')';gl.lineWidth=1.5;
+    gl.strokeRect(er.x+.5,er.y+.5,S-1,S-1);
+    // player
+    if(fallT<=0&&winT<=0){
+      var pr=cellRect(pos[0],pos[1]);
+      var cx=pr.x+S/2,cy=pr.y+S/2;
+      gl.fillStyle='rgba(233,226,196,.18)';gl.beginPath();gl.arc(cx,cy,15,0,6.3);gl.fill();
+      gl.fillStyle='#f4f1e4';gl.beginPath();gl.arc(cx,cy-2,6.4,0,6.3);gl.fill();
+      gl.fillStyle='#c9c2a8';gl.fillRect(cx-5,cy+2,10,5);
+      gl.fillStyle='#14161b';gl.beginPath();gl.arc(cx+2,cy-3,1.3,0,6.3);gl.fill();
+    }else if(fallT>0){
+      var pr2=cellRect(pos[0],pos[1]);
+      gl.fillStyle='rgba(233,226,196,'+(fallT/.42)+')';
+      gl.beginPath();gl.arc(pr2.x+S/2,pr2.y+S/2+(1-fallT/.42)*12,5.4,0,6.3);gl.fill();
+    }
+    if(fl>0){gl.fillStyle='rgba(233,226,196,'+fl*0.8+')';gl.fillRect(0,0,W,H);}
+    gl.restore();
+    var n=0;for(var kk in rev){if(rev[kk]==='safe')n++;}
+    ea.textContent='心 '+Math.max(0,hearts);
+    eb.textContent='步 '+steps;
+    ec.textContent='已探明 '+n+' 格';
+  }
+  var last=0;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(.032,(ts-last)/1000);last=ts;
+    step(dt);
+    draw(ts/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  var KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+  window.addEventListener('keydown',function(e){
+    if(KM[e.code]){e.preventDefault();if(!e.repeat)moveQ=KM[e.code];}
+  });
+  [['bu',[0,-1]],['bd',[0,1]],['bl',[-1,0]],['br',[1,0]]].forEach(function(p){
+    var el=document.getElementById(p[0]);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();moveQ=p[1];});
+  });
+
+  function finish(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-660')<0){a.push('FRAG-660');localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}
+    }catch(err){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

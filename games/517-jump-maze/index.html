@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跳格迷宫 · 档案 517</title>
+<meta name="ga:title" content="跳格迷宫">
+<meta name="ga:tagline" content="每块地砖上都写着 1、2 或 3，你只能按着它写的格数往前跳">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
+body{background:#131a10;color:#e9f3e2;font-family:ui-monospace,Menlo,"PingFang SC",monospace;padding:46px 12px 34px;text-align:center}
+a{color:inherit}
+.back{position:fixed;left:12px;top:13px;font-size:12px;color:#93ad84;text-decoration:none;z-index:5}
+.tag{position:fixed;right:12px;top:13px;font-size:11px;color:#4c6141;z-index:5}
+h1{font-family:system-ui,"PingFang SC",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.14em;color:#b6e36b}
+.sub{font-size:12.5px;color:#9db78e;margin:0 auto 12px;max-width:430px;line-height:1.8;text-align:left}
+.hud{font-size:12px;color:#ffd166;margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,340px);margin:0 auto;background:#1f2b17;padding:6px;border-radius:10px}
+.c{aspect-ratio:1;border-radius:6px;background:#31441f;display:flex;align-items:center;justify-content:center;font:700 16px/1 ui-monospace,Menlo,monospace;color:#c9e6a6;cursor:pointer;user-select:none;-webkit-user-select:none;min-width:0}
+.c.ok{box-shadow:inset 0 0 0 2px #ffd166;color:#ffd166}
+.c.exit{background:#2c4a1c;box-shadow:inset 0 0 0 2px #8be3b0}
+.c.me{background:#ffd166;color:#1a1406}
+.msg{min-height:22px;margin-top:12px;font-size:12px;color:#93ad84}
+.overlay{position:fixed;inset:0;background:rgba(5,8,3,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#182212;border:1px solid #3c5228;border-radius:10px;padding:22px;text-align:left;font-family:system-ui,"PingFang SC",sans-serif}
+.cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#b6e36b}
+.card h2{margin:10px 0 6px;font-size:20px}
+.card p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#a8c09c}
+.frag{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;color:#ffd166;border:1px solid #6b5a2c;border-radius:4px;padding:5px 8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;text-align:center;padding:11px 8px;border-radius:8px;border:0;font-size:13px;text-decoration:none;cursor:pointer}
+.acts a{background:#27391a;color:#e9f3e2}
+.acts button{background:#b6e36b;color:#121a08;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.517 / jump-maze</span>
+<h1>跳格迷宫</h1>
+<p class="sub">7×7 每格写着一个数字 1、2 或 3。你站在哪一格，下一步就必须朝上下左右某个方向正好跳过「这一格写的数字」那么多格，落在范围内任意一格上（可以跳过墙，只看落点）。从左上角跳到右下角出口；金框是可落点，步数上限是「最优跳数 + 3」。</p>
+<div class="hud" id="hud"></div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 517 · 异常已确认</div>
+    <h2>最后一跳正好落在出口上</h2>
+    <p>你回头一望，来时的每一格都写着同一个数字。只有出口那格写着「1」——它一直在等你跳回来。</p>
+    <span class="frag">FRAG-517 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var N=7,KEY='gameArchiveFrag',FRAG='FRAG-517';
+  var DR=[-1,0,1,0],DC=[0,1,0,-1];
+  var jump=[],cur=0,mv=0,limit=0,ended=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function say(t){document.getElementById('msg').textContent=t}
+  function targets(i){
+    var r=Math.floor(i/N),c=i%N,k=jump[i],out=[];
+    for(var d=0;d<4;d++){
+      var nr=r+DR[d]*k,nc=c+DC[d]*k;
+      if(nr>=0&&nc>=0&&nr<N&&nc<N)out.push(nr*N+nc);
+    }
+    return out;
+  }
+  function distFromStart(){
+    var d=[],i;for(i=0;i<N*N;i++)d.push(-1);
+    d[0]=0;var q=[0],head=0;
+    while(head<q.length){
+      var s=q[head++];
+      if(s===N*N-1)return d[s];
+      var ts=targets(s);
+      for(i=0;i<ts.length;i++)if(d[ts[i]]<0){d[ts[i]]=d[s]+1;q.push(ts[i]);}
+    }
+    return -1;
+  }
+  function build(){
+    for(var t=0;t<3000;t++){
+      jump=[];for(var i=0;i<N*N;i++)jump.push(1+rnd(3));
+      jump[N*N-1]=1;
+      var d=distFromStart();
+      if(d>=3&&d<=9){limit=d+3;cur=0;mv=0;ended=false;return;}
+    }
+  }
+  function paint(){
+    var b=document.getElementById('board'),h='',ok=targets(cur),set={};
+    for(var i=0;i<ok.length;i++)set[ok[i]]=1;
+    for(var k=0;k<N*N;k++){
+      var cls='c',txt=String(jump[k]);
+      if(k===N*N-1)cls+=' exit';
+      if(set[k])cls+=' ok';
+      if(k===cur){cls+=' me';txt='你';}
+      h+='<div class="'+cls+'" data-i="'+k+'">'+txt+'</div>';
+    }
+    b.innerHTML=h;
+    document.getElementById('hud').textContent='跳了 '+mv+' / '+limit+' 步　当前格数字：'+jump[cur]+'（可跳 '+jump[cur]+' 格）';
+  }
+  function tap(i){
+    if(ended)return;
+    if(targets(cur).indexOf(i)<0){say('从这一格只能正好跳 '+jump[cur]+' 格（金框的落点才算）。');return;}
+    cur=i;mv++;
+    if(cur===N*N-1){ended=true;paint();say('落到出口了。');finish();return;}
+    paint();
+    if(mv>=limit){ended=true;say('步数用尽，你落在了半路。点「再来一次」重来。');return;}
+    say('落在数字 '+jump[cur]+' 上。');
+  }
+  function finish(){
+    ended=true;
+    try{var arr=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(arr))arr=[];if(arr.indexOf(FRAG)<0){arr.push(FRAG);localStorage.setItem(KEY,JSON.stringify(arr));}}catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  document.getElementById('again').addEventListener('click',function(){location.reload()});
+  document.getElementById('board').addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==this&&el.getAttribute('data-i')===null)el=el.parentNode;
+    if(el&&el!==this)tap(+el.getAttribute('data-i'));
+  });
+  build();paint();
+  say('别只看最近的路：落在数字 3 上，下一步就可能跨过半个棋盘。');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互不照面的王后 · 档案 278</title>
+<meta name="ga:title" content="互不照面的王后">
+<meta name="ga:tagline" content="棋盘上要站四位王后，谁都不能看见谁——斜着也不行。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#1c1024;color:#f4e9f7;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 22%,#3a1c48 0,transparent 62%),repeating-linear-gradient(45deg,rgba(255,220,255,.02) 0 2px,transparent 2px 16px);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#f4e9f7;text-decoration:none;font-size:12px;
+  background:#2a1636;border:1px solid #4a2a5c;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.08em;color:#b08ac0;
+  border:1px solid #3d224b;border-radius:4px;padding:5px 7px;background:#24132f;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,480px);margin:0 auto;text-align:center}
+h1{font-size:22px;margin:6px 0 6px;letter-spacing:.08em;color:#fdf4ff;font-weight:700}
+h1 em{font-style:normal;color:#ffd166}
+.rule{font-size:13px;line-height:1.85;color:#c6aad4;margin:0 0 10px;text-align:left}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#281634;border:1px solid #4a2a5c;color:#c6aad4;font-variant-numeric:tabular-nums}
+.hud b{color:#ffd166}
+.boardbox{width:min(100%,330px);margin:0 auto;background:#160b1f;border:1px solid #4a2a5c;border-radius:14px;padding:10px;box-shadow:0 16px 34px rgba(0,0,0,.45)}
+#board{display:grid;width:100%;aspect-ratio:1;touch-action:manipulation;user-select:none;border:2px solid #5a3470}
+#board i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;cursor:pointer;position:relative}
+#board i.l{background:#f3e6fb}
+#board i.d{background:#8a5fa8}
+#board i.l:hover{background:#e7d3f5}
+#board i.d:hover{background:#7c5099}
+#board i.q{background:#ffd166 !important;color:#3a2a08;cursor:pointer;font-size:28px}
+#board i.bad{outline:3px solid #ff5d6c;outline-offset:-3px;animation:no .24s linear}
+#board i.watch{outline:2px dashed #ff5d6c;outline-offset:-3px}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:12px 0 0;color:#ffd166}
+.msg.ok{color:#8fe3b0}
+.msg.err{color:#ff9d8a}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button{font:inherit;font-size:12.5px;padding:7px 15px;border-radius:14px;border:1px solid #4a2a5c;background:#281634;color:#c6aad4;cursor:pointer}
+button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#faf3ff;color:#21122c;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #8a5fa8;text-align:left;
+  box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font-size:10px;letter-spacing:.18em;color:#8a72a0;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#5a4568}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#21122c;color:#faf3ff;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#21122c;color:#faf3ff;border:1px solid #21122c}
+.acts button{background:transparent;color:#21122c;border:1px solid #c9b3db}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.278 / QUEENS-NO-ATTACK</div>
+<main>
+  <h1>互不照面的<em>王后</em></h1>
+  <p class="rule">棋盘上要放满 N 位王后，而且任意两位都不能互相攻击：不能同行、同列、同斜线。点空格放王后，点已有的王后可以把它拿下来。要是把王后放到会被攻击的格子上，她会生气，扣一次机会。先过 4×4，再过 5×5。</p>
+  <div class="hud">
+    <span>第 <b id="hStage">4×4</b></span>
+    <span>已放 <b id="hQueen">0</b> / <b id="hNeed">4</b></span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="boardbox"><div id="board"></div></div>
+  <div class="msg" id="msg">先放第一排，再一行一行往下试。</div>
+  <div class="row"><button id="reset" type="button">清空重来</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 278 · 异常已确认</div>
+    <h2>九位王后都站好了，可棋盘说还差一位</h2>
+    <p>四乘四四位，五乘五四位……你数了三遍，每一行、每一列、每一条斜线上都只有一位。可棋盘的最中间还余着一个空位，它同时被所有王后盯着，像一个谁都不敢坐的王座。</p>
+    <span class="frag">FRAG-278 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var TAG = 'FRAG-278';
+  var SIZES = [4, 5], MAXLIFE = 3;
+  var boardEl = document.getElementById('board'), msgEl = document.getElementById('msg');
+  var n = 4, stage = 0, queens = [], lives = MAXLIFE, ended = false, locked = false;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function attacks(a, b) {
+    return a.r === b.r || a.c === b.c || Math.abs(a.r - b.r) === Math.abs(a.c - b.c);
+  }
+
+  function start() {
+    stage = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    n = SIZES[stage];
+    queens = []; locked = false;
+    document.getElementById('hStage').textContent = n + '×' + n;
+    document.getElementById('hNeed').textContent = n;
+    document.getElementById('hLife').textContent = lives;
+    say('先放第一排，再一行一行往下试。', '');
+    paint();
+  }
+
+  function paint() {
+    boardEl.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+    var html = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      var cls = (r + c) % 2 === 0 ? 'l' : 'd', content = '';
+      if (queens.some(function (q) { return q.r === r && q.c === c; })) { cls = 'q'; content = '♛'; }
+      html += '<i class="' + cls + '" data-r="' + r + '" data-c="' + c + '">' + content + '</i>';
+    }
+    boardEl.innerHTML = html;
+    document.getElementById('hQueen').textContent = queens.length;
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var el = ev.target.closest('i');
+    if (!el || ended || locked) return;
+    var r = Number(el.getAttribute('data-r')), c = Number(el.getAttribute('data-c'));
+    var at = -1;
+    queens.forEach(function (q, i) { if (q.r === r && q.c === c) at = i; });
+    if (at >= 0) { queens.splice(at, 1); paint(); say('把王后拿下来了。', ''); return; }
+    var attacker = null;
+    queens.forEach(function (q) { if (attacks(q, { r: r, c: c })) attacker = q; });
+    if (attacker) {
+      lives--;
+      document.getElementById('hLife').textContent = lives;
+      el.classList.add('bad');
+      var ax = boardEl.querySelector('[data-r="' + attacker.r + '"][data-c="' + attacker.c + '"]');
+      if (ax) ax.classList.add('watch');
+      setTimeout(function () {
+        el.classList.remove('bad');
+        if (ax) ax.classList.remove('watch');
+      }, 600);
+      if (lives <= 0) {
+        ended = true;
+        say('三次都把王后送到别人眼皮底下了。点「清空重来」。', 'err');
+      } else {
+        say('不行：第 ' + (attacker.r + 1) + ' 行第 ' + (attacker.c + 1) + ' 列那位正盯着这里。还剩 ' + lives + ' 次机会。', 'err');
+      }
+      return;
+    }
+    queens.push({ r: r, c: c });
+    paint();
+    if (queens.length === n) {
+      locked = true;
+      say(n + ' 位王后互不照面，' + n + '×' + n + ' 过关。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        stage++;
+        if (stage >= SIZES.length) {
+          ended = true;
+          say('两盘都摆平了，王后们谁也不看谁。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 950);
+      return;
+    }
+    say('安全。还差 ' + (n - queens.length) + ' 位。', '');
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (ended) return;
+    stage = 0; lives = MAXLIFE;
+    load();
+  });
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(TAG) < 0) { arr.push(TAG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

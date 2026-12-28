@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排队复原 · 档案 428</title>
+<meta name="ga:title" content="排队复原">
+<meta name="ga:tagline" content="五个家伙刚排好队就被打散了，你得凭记忆把原来的队伍重新叫齐。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(#fff3d6,#ffe2b8 60%,#f7cf9c);color:#4a3320;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#8a643c;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a07c55}
+main{width:min(100%,400px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.2em;color:#a24b1e}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#8a643c}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#8a643c;margin-bottom:10px}
+.label{font-size:11px;letter-spacing:.24em;color:#a07c55;margin:10px 0 5px}
+.line{display:flex;justify-content:center;gap:6px;min-height:60px}
+.line .one{flex:1;max-width:64px;height:58px;border-radius:12px;background:#fffaf0;border:1px solid #e0c49c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;line-height:1;position:relative;box-shadow:0 3px 0 #e0c49c}
+.line .one i{position:absolute;left:4px;top:3px;font:700 10px/1 ui-monospace,Menlo,monospace;color:#b08a5e;font-style:normal}
+.line.gone .one{background:#f3dfc2;color:#d3b892;box-shadow:none;border-style:dashed}
+.line .one.ghost{font-size:20px}
+.line .one.drop{background:#dff3df;border-color:#5fb36c;box-shadow:0 3px 0 #5fb36c}
+.pool{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pool button{width:58px;height:58px;border-radius:12px;border:1px solid #d9b888;background:#fff;font-size:30px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 #d9b888;transition:transform .08s}
+.pool button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b888}
+.pool button:disabled{opacity:.22;box-shadow:none;transform:none}
+.built .one{border-style:dashed;background:transparent;box-shadow:none;color:#c9a679}
+.built .one.full{background:#dff3df;border:1px solid #5fb36c;color:#2c5a33;box-shadow:0 3px 0 #5fb36c}
+.say{min-height:40px;margin:10px 0 0;font-size:13.5px;line-height:1.55;color:#7a4a1c}
+.fail{display:none;margin-top:10px;padding:14px;border:1px dashed #c99f68;border-radius:12px;font-size:13px;line-height:1.7;color:#7a4a1c}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #a24b1e;background:#a24b1e;color:#fff3d6;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fff7e6;border:1px solid #dfbf8e;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a07c55;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#a24b1e}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#8a643c}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #dfbf8e;color:#a24b1e;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #dfbf8e;background:#fffaf0;color:#7a4a1c;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#a24b1e;color:#fff7e6;border-color:#a24b1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.428 / QUEUE-RESTORE</div>
+<main>
+  <h1>排队复原</h1>
+  <p class="sub">五个家伙排好队给你看 2.6 秒，然后被搅乱。请按原来的顺序把它们一个个点回队伍里。四轮复原三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 轮</span><span id="score">复原 0</span></div>
+  <div class="label">原 来 的 队 伍</div>
+  <div class="line" id="orig"></div>
+  <div class="label">打 乱 以 后</div>
+  <div class="pool" id="pool"></div>
+  <div class="label">你 排 的 队 伍</div>
+  <div class="line built" id="built"></div>
+  <div class="say" id="say">看仔细谁站在第几个。</div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 428 · 异常已确认</div>
+    <h2>队伍又站回了原来的样子</h2>
+    <p>它们说这只是个游戏。可你每排对一次，队伍里就会多出一个小小的空位，等着第六个谁也没见过的家伙站进去。</p>
+    <span class="frag">FRAG-428 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var POOL=['🐖','🐓','🐕','🐈','🐇','🦆','🐢','🐒','🐑'], N=5, ROUNDS=4, NEED=3, SHOW=2600;
+  var orig=document.getElementById('orig'), pool=document.getElementById('pool'), built=document.getElementById('built'), say=document.getElementById('say'),
+      stage=document.getElementById('stage'), scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, order=[], pos=0, phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-428')<0){ s.push('FRAG-428'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function blanks(el){
+    el.innerHTML='';
+    for(var i=0;i<N;i++){ var d=document.createElement('div'); d.className='one ghost'; d.textContent='?'; el.appendChild(d); }
+  }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; pos=0; phase='show';
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 轮'; scoreEl.textContent='复原 '+score;
+    order=shuffle(POOL).slice(0,N);
+    orig.classList.remove('gone'); orig.innerHTML='';
+    order.forEach(function(e,i){
+      var d=document.createElement('div'); d.className='one'; d.innerHTML='<i>'+(i+1)+'</i>'+e; orig.appendChild(d);
+    });
+    built.innerHTML=''; blanks(built); pool.innerHTML='';
+    say.textContent='看仔细谁站在第几个。';
+    later(SHOW,function(){
+      orig.classList.add('gone'); blanks(orig);
+      var scrambled=shuffle(order.slice());
+      while(scrambled.join('')===order.join('')) scrambled=shuffle(order.slice());
+      pool.innerHTML='';
+      scrambled.forEach(function(e){
+        var b=document.createElement('button'); b.type='button'; b.textContent=e; b.setAttribute('data-e',e);
+        b.addEventListener('click',function(){ pick(e,b); });
+        pool.appendChild(b);
+      });
+      phase='pick';
+      say.textContent='按原来的顺序，从第 1 个开始点（0 / '+N+'）。';
+    });
+  }
+  function pick(e,btn){
+    if(phase!=='pick'||over) return;
+    if(e===order[pos]){
+      btn.disabled=true;
+      var slot=built.children[pos]; slot.textContent=e; slot.classList.remove('ghost'); slot.classList.add('full');
+      pos++;
+      if(pos===N){
+        phase='done'; score++; scoreEl.textContent='复原 '+score;
+        say.textContent='队伍复原了，一个都没站错。';
+        later(1100,roundStart);
+      }else{
+        say.textContent='对，接着点第 '+(pos+1)+' 个（'+pos+' / '+N+'）。';
+      }
+    }else{
+      phase='done';
+      say.textContent='站错了。原来的顺序是：'+order.join(' ')+'。';
+      btn.style.borderColor='#d2453a';
+      later(1700,roundStart);
+    }
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四轮里只复原 '+score+' 轮（至少 '+NEED+' 轮）。队伍又乱了，这回多出来一个影子。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; pos=0; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

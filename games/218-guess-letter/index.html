@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜字母 · 单词被擦掉了一半，只能一个字母一个字母问 · 档案 218</title>
+<meta name="ga:title" content="猜字母">
+<meta name="ga:tagline" content="单词只露出空格，每问一个字母都要代价。猜错六次，这个单词就永远藏起来了。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(180deg,#1d2b1f,#132018 58%,#0a130d);color:#e6f0e2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:52px 14px 42px}
+.back{position:fixed;left:16px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#93ab97;text-decoration:none;z-index:40}
+.tag{position:fixed;right:16px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#5f7a66;z-index:40}
+.wrap{width:min(100%,520px);margin:0 auto;text-align:center}
+h1{margin:2px 0 4px;font-size:clamp(22px,5.4vw,28px);letter-spacing:.22em;color:#bfe8b0}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#93ab97}
+.hud{display:flex;justify-content:center;gap:16px;margin-bottom:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#93ab97}
+.hud b{color:#bfe8b0}
+.clue{display:inline-block;margin:0 auto 12px;padding:7px 18px;background:#22391f;border:1px solid #3f6b3c;border-radius:20px;font-size:14px;letter-spacing:.08em;color:#d9f2cd}
+.clue b{color:#ffe08a;letter-spacing:.12em}
+.word{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:14px;min-height:60px}
+.slot{width:46px;height:58px;display:inline-flex;align-items:center;justify-content:center;font-family:"Courier New",ui-monospace,monospace;font-size:28px;font-weight:700;color:#bfe8b0;border-bottom:4px solid #3f6b3c;transition:color .2s,border-color .2s}
+.slot.open{color:#ffe08a;border-bottom-color:#ffe08a}
+.slot.reveal{color:#ff9a8a;border-bottom-color:#c9503a}
+.hang{display:flex;justify-content:center;gap:5px;margin-bottom:14px}
+.hang i{width:18px;height:18px;border-radius:50%;background:#3f6b3c;transition:background .2s,transform .2s}
+.hang i.gone{background:#3a2a26;transform:scale(.7)}
+.kbd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.key{min-height:42px;padding:0;font-family:"Courier New",ui-monospace,monospace;font-size:17px;font-weight:700;color:#d9f2cd;background:linear-gradient(180deg,#2c4a2e,#1e3521);border:1px solid #3f6b3c;border-radius:6px;cursor:pointer;box-shadow:0 3px 0 #0e1c10;transition:transform .08s,box-shadow .08s,background .15s,opacity .2s}
+.key:hover{background:linear-gradient(180deg,#355a38,#244027)}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #0e1c10}
+.key.hit{background:linear-gradient(180deg,#7fd68f,#2f8a4a);border-color:#a9f0b6;color:#08260f;box-shadow:0 3px 0 #1c5a2e}
+.key.miss{background:#33201d;border-color:#5a2c26;color:#8a5a52;box-shadow:none;opacity:.6}
+.msg{min-height:44px;margin:12px 0 0;font-size:12.5px;color:#93ab97;line-height:1.7}
+.fail{display:none;margin-top:12px;padding:20px 16px;background:#16261a;border:1px solid #5a3a34;border-radius:12px}
+.fail.on{display:block}
+.fail h2{margin:0 0 6px;font-size:18px;color:#ffb4a6}
+.fail p{margin:0 0 14px;font-size:12.5px;color:#93ab97;line-height:1.8}
+.fail button{padding:11px 24px;border:0;border-radius:8px;background:#bfe8b0;color:#122414;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(5,12,8,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,430px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1d3020,#0d1810);border:1px solid #3f6b3c;border-radius:12px;padding:24px 22px 20px;box-shadow:0 30px 70px rgba(0,0,0,.75);text-align:left}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#bfe8b0}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.06em;color:#e6f0e2}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.9;color:#9db8a1}
+.card em{font-style:normal;color:#ffe08a}
+.frag{display:inline-block;margin:6px 0 16px;padding:5px 9px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#bfe8b0;border:1px solid #3f6b3c;border-radius:3px}
+.acts{display:flex;gap:9px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:118px;min-height:42px;padding:11px 10px;font:inherit;font-size:13px;text-align:center;text-decoration:none;border-radius:8px;cursor:pointer}
+.acts a{background:#bfe8b0;color:#122414;border:0;font-weight:700}
+.acts button{background:transparent;color:#e6f0e2;border:1px solid #3f6b3c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.218 / GUESS-LETTER</div>
+<div class="wrap">
+  <h1>猜字母</h1>
+  <p class="sub">一个英文单词被擦得只剩空格，只留给你一句中文意思。在键盘上点字母问它：在，就全亮出来；不在，扣一条命。五个词，一共只能错六次。</p>
+  <div class="hud"><span>第 <b id="rd">1</b>/5 个</span><span>已问 <b id="asked">0</b></span><span>还能错 <b id="life">6</b></span></div>
+  <div class="clue" id="clue">提示：<b>老虎</b></div>
+  <div class="word" id="word"></div>
+  <div class="hang" id="hang"></div>
+  <div class="kbd" id="kbd"></div>
+  <p class="msg" id="msg">先想这个英文单词怎么拼，再一个字母一个字母地问。</p>
+  <div class="fail" id="fail">
+    <h2>六个字母都问错了</h2>
+    <p>把中文意思多念两遍：老—虎—。英文是 tiger，t-i-g-e-r。换一组词，再来。</p>
+    <button id="retry" type="button">重新出题</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 218 · 异常已确认</div>
+    <h2>五个单词，全部问了出来</h2>
+    <p>TIGER、CLOUD、ORANGE、SCHOOL、WINTER。你把它们写在一行，发现每个词里都有一两个字母，是你最后才敢问的。</p>
+    <p>键盘上那些没被问过的字母，忽然自己亮了一下，又灭了。<em>它们好像在等你问它们什么。</em></p>
+    <span class="frag">FRAG-218 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var WORDS=[
+    {w:'TIGER',cn:'老虎'},
+    {w:'CLOUD',cn:'云'},
+    {w:'ORANGE',cn:'橙子'},
+    {w:'SCHOOL',cn:'学校'},
+    {w:'WINTER',cn:'冬天'}
+  ];
+  var ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  var g={i:0,lives:6,asked:0,lock:false,end:0};
+  function $(id){return document.getElementById(id)}
+  function load(){
+    if(g.i>=WORDS.length){win();return}
+    var q=WORDS[g.i];g.lock=false;
+    $('rd').textContent=g.i+1;
+    $('asked').textContent=0;
+    $('life').textContent=g.lives;
+    $('clue').innerHTML='提示：<b>'+q.cn+'</b>';
+    $('msg').textContent='这个单词几个字母，就摆几个空格。点键盘上的字母问它。';
+    var h='';
+    for(var i=0;i<q.w.length;i++)h+='<span class="slot" data-s="'+i+'">_</span>';
+    $('word').innerHTML=h;
+    var kh='';
+    ALPHA.forEach(function(ch){kh+='<button type="button" class="key" data-k="'+ch+'">'+ch+'</button>'});
+    $('kbd').innerHTML=kh;
+    paintHang();
+  }
+  function paintHang(){
+    var h='';
+    for(var i=0;i<6;i++)h+='<i class="'+(i>=g.lives?'gone':'')+'"></i>';
+    $('hang').innerHTML=h;
+  }
+  function ask(ch,keyEl){
+    if(g.lock||g.end||keyEl.classList.contains('hit')||keyEl.classList.contains('miss'))return;
+    var q=WORDS[g.i];
+    g.asked++;
+    $('asked').textContent=g.asked;
+    if(q.w.indexOf(ch)>=0){
+      keyEl.classList.add('hit');
+      var slots=$('word').querySelectorAll('.slot');
+      for(var i=0;i<q.w.length;i++)if(q.w.charAt(i)===ch){slots[i].textContent=ch;slots[i].classList.add('open')}
+      var done=true;
+      for(var k=0;k<q.w.length;k++)if(slots[k].textContent==='_')done=false;
+      if(done){
+        g.lock=true;
+        $('msg').textContent='拼出来了：'+q.w+'（'+q.cn+'）。下一个。';
+        g.i++;
+        setTimeout(load,820);
+      }else{
+        $('msg').textContent='「'+ch+'」在词里，露出来了。';
+      }
+    }else{
+      keyEl.classList.add('miss');
+      keyEl.disabled=true;
+      g.lives--;
+      $('life').textContent=g.lives;
+      paintHang();
+      $('msg').textContent=g.lives>0?'这个词里没有「'+ch+'」。还能错 '+g.lives+' 次。':'六个字母都问错了，单词藏起来了。';
+      if(g.lives<=0){
+        g.lock=true;g.end=1;
+        var ks=$('kbd').querySelectorAll('.key');
+        for(var m=0;m<ks.length;m++)ks[m].disabled=true;
+        var sl=$('word').querySelectorAll('.slot');
+        for(var n=0;n<q.w.length;n++){sl[n].textContent=q.w.charAt(n);sl[n].classList.add('reveal')}
+        setTimeout(function(){$('fail').classList.add('on')},600);
+      }
+    }
+  }
+  function win(){g.end=1;finish()}
+  function reset(){
+    $('overlay').classList.remove('on');
+    $('fail').classList.remove('on');
+    g={i:0,lives:6,asked:0,lock:false,end:0};
+    load();
+  }
+  function finish(){
+    g.end=1;
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a))a=[];
+      if(a.indexOf('FRAG-218')<0){a.push('FRAG-218');localStorage.setItem('gameArchiveFrag',JSON.stringify(a))}
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('kbd').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.key'):null;
+    if(b&&!b.disabled)ask(b.getAttribute('data-k'),b);
+  });
+  $('again').addEventListener('click',reset);
+  $('retry').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角度估读 · 档案 254</title>
+<meta name="ga:title" content="角度估读">
+<meta name="ga:tagline" content="量角器被人收走了，你只剩下自己的眼睛和一根滑杆。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Helvetica Neue","Arial","PingFang SC","Hiragino Sans GB",sans-serif;
+  background:#1c1d24;color:#f0f0f5;min-height:100vh;padding:54px 14px 36px;
+  background-image:radial-gradient(circle at 50% 20%,#2c2e3d 0,transparent 60%);
+}
+.back{position:fixed;top:10px;left:10px;z-index:40;color:#e6e6ee;text-decoration:none;font-size:12px;
+  background:#2a2c38;border:1px solid #44475a;border-radius:4px;padding:5px 10px}
+.plate{position:fixed;top:10px;right:10px;z-index:40;font-size:10px;letter-spacing:.1em;color:#9a9cb5;
+  border:1px solid #3b3e50;border-radius:4px;padding:5px 7px;background:#242632;font-family:ui-monospace,Menlo,monospace}
+main{width:min(100%,520px);margin:0 auto}
+h1{font-size:23px;margin:6px 0 8px;letter-spacing:.14em;color:#f5f5fa;font-weight:700}
+h1 b{color:#d4ff4f;font-weight:700}
+.rule{font-size:13px;line-height:1.85;color:#a9acc4;margin:0 0 12px}
+.stage{background:#151620;border:1px solid #333647;border-radius:12px;padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.gauge{margin-top:14px;background:#22242f;border:1px solid #3b3e50;border-radius:10px;padding:12px 14px}
+.gval{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-bottom:6px}
+.gval span{font-size:12px;color:#9a9cb5;letter-spacing:.1em}
+.gval b{font-size:30px;color:#d4ff4f;font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#d4ff4f;height:26px}
+.ticks{display:flex;justify-content:space-between;font-size:10px;color:#6f7288;font-family:ui-monospace,Menlo,monospace;padding:0 2px}
+.ctrl{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.ctrl button{font:inherit;font-size:14px;font-weight:700;padding:11px 0;border-radius:8px;cursor:pointer;flex:1 1 140px;max-width:220px}
+.ctrl .go{background:#d4ff4f;border:1px solid #d4ff4f;color:#1c1d24;letter-spacing:.12em}
+.ctrl .plain{background:#22242f;border:1px solid #44475a;color:#c7c9dc;font-weight:500;font-size:12.5px;flex:0 0 96px}
+.ctrl button:active{transform:translateY(1px)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.hud span{font-size:12px;padding:4px 12px;border-radius:14px;background:#22242f;border:1px solid #3b3e50;color:#a9acc4;font-variant-numeric:tabular-nums}
+.hud b{color:#d4ff4f}
+.msg{font-size:13px;min-height:24px;line-height:1.65;margin:10px 0 0;text-align:center;color:#d4ff4f}
+.msg.ok{color:#7fe7a0}
+.msg.err{color:#ff9d8a}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{background:#f4f4f8;color:#1c1d24;border-radius:14px;padding:24px 22px;width:min(100%,420px);max-height:90vh;overflow:auto;border-top:6px solid #9ec400;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.cno{font-size:10px;letter-spacing:.18em;color:#7a7d95;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.45}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.9;color:#4b4e63}
+.frag{display:inline-block;font-size:11px;letter-spacing:.12em;background:#1c1d24;color:#f4f4f8;border-radius:4px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 130px;text-align:center;font:inherit;font-size:13px;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.acts a{background:#1c1d24;color:#f4f4f8;border:1px solid #1c1d24}
+.acts button{background:transparent;color:#1c1d24;border:1px solid #c3c6d6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.254 / ANGLE-ESTIMATE</div>
+<main>
+  <h1>角度<b>估读</b></h1>
+  <p class="rule">屏幕上画了一个角，没有标度数。拖动下面的滑杆，把你估出来的度数调上去，再按「提交」。误差在 6° 以内算对。一共四题，错三次就得重来。别去数刻度，图上没有刻度。</p>
+  <div class="stage"><canvas id="cv" width="460" height="270"></canvas></div>
+  <div class="gauge">
+    <div class="gval"><span>你猜</span><b id="gv">90</b><span>°</span></div>
+    <input type="range" id="rng" min="10" max="170" step="1" value="90" aria-label="角度估计">
+    <div class="ticks"><span>10°</span><span>50°</span><span>90°</span><span>130°</span><span>170°</span></div>
+    <div class="ctrl">
+      <button class="go" id="go" type="button">提 交</button>
+      <button class="plain" id="reset" type="button">换一题</button>
+    </div>
+  </div>
+  <div class="hud">
+    <span>第 <b id="hRound">1</b> / 4 题</span>
+    <span>机会 <b id="hLife">3</b></span>
+  </div>
+  <div class="msg" id="msg">先判断：是锐角、直角，还是钝角？</div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 254 · 异常已确认</div>
+    <h2>四题都猜对了，量角器却悄悄回了桌上</h2>
+    <p>你最后一次按下提交，屏幕上那个角的度数刚好等于你滑块的位置。你低头一看，桌上的量角器不知什么时候已经回来了，而且它的 0° 刻度，正对着你的手指。</p>
+    <span class="frag">FRAG-254 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var SIG = 'FRAG-254';
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var W = 460, H = 270, VX = 232, VY = 238, ARM = 204;
+  var TOL = 6, ROUNDS = 4, MAXLIFE = 3;
+  var rng = document.getElementById('rng'), gv = document.getElementById('gv'), msgEl = document.getElementById('msg');
+  var angles = [], round = 0, lives = 3, actual = 90, ended = false, locked = false, reveal = null;
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function start() {
+    angles = [];
+    while (angles.length < ROUNDS) {
+      var a = 15 + Math.floor(Math.random() * 151);
+      // 避免落在 90° 这种一眼就能认出的位置附近太多，也避免和上一题太近
+      var ok = true;
+      angles.forEach(function (b) { if (Math.abs(a - b) < 14) ok = false; });
+      if (Math.abs(a - 90) < 5) ok = false;
+      if (ok) angles.push(a);
+    }
+    round = 0; lives = MAXLIFE; ended = false;
+    load();
+  }
+
+  function load() {
+    actual = angles[round];
+    locked = false; reveal = null;
+    rng.disabled = false;
+    document.getElementById('go').disabled = false;
+    document.getElementById('hRound').textContent = round + 1;
+    document.getElementById('hLife').textContent = lives;
+    say('先判断：是锐角、直角，还是钝角？', '');
+    draw();
+  }
+
+  function ray(deg, len) {
+    var r = deg * Math.PI / 180;
+    return [VX + Math.cos(r) * len, VY - Math.sin(r) * len];
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#151620'; g.fillRect(0, 0, W, H);
+    // 淡网格
+    g.strokeStyle = 'rgba(120,130,170,.08)'; g.lineWidth = 1;
+    for (var x = 0; x < W; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (var y = 0; y < H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+
+    var base = 0; // 底边水平朝右
+    var a1 = ray(base, ARM), a2 = ray(actual, ARM);
+    // 扇形填充
+    g.fillStyle = reveal ? (reveal.ok ? 'rgba(127,231,160,.16)' : 'rgba(255,157,138,.16)') : 'rgba(212,255,79,.12)';
+    g.beginPath();
+    g.moveTo(VX, VY);
+    g.arc(VX, VY, 132, 0, -actual * Math.PI / 180, true);
+    g.closePath(); g.fill();
+
+    // 两条射线
+    g.strokeStyle = '#f0f0f5'; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(VX, VY); g.lineTo(a1[0], a1[1]); g.stroke();
+    g.strokeStyle = '#d4ff4f';
+    g.beginPath(); g.moveTo(VX, VY); g.lineTo(a2[0], a2[1]); g.stroke();
+    // 顶点
+    g.fillStyle = '#f0f0f5';
+    g.beginPath(); g.arc(VX, VY, 5, 0, Math.PI * 2); g.fill();
+    // 角的弧线
+    g.strokeStyle = reveal ? (reveal.ok ? '#7fe7a0' : '#ff9d8a') : '#d4ff4f'; g.lineWidth = 2.5;
+    g.beginPath();
+    g.arc(VX, VY, 74, 0, -actual * Math.PI / 180, true);
+    g.stroke();
+    // 弧线中间的“？”
+    var mid = ray(actual / 2, 94);
+    g.fillStyle = reveal ? (reveal.ok ? '#7fe7a0' : '#ff9d8a') : '#d4ff4f';
+    g.font = 'bold 22px ui-monospace,Menlo,monospace';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(reveal ? actual + '°' : '?', mid[0], mid[1]);
+    g.textBaseline = 'alphabetic';
+    // 右下角的小直角提示框（不标数字）
+    g.strokeStyle = 'rgba(160,170,200,.28)'; g.lineWidth = 1;
+    g.strokeRect(VX, VY - 12, 12, 12);
+  }
+
+  rng.addEventListener('input', function () {
+    gv.textContent = rng.value;
+  });
+
+  document.getElementById('go').addEventListener('click', function () {
+    if (ended || locked) return;
+    var guess = Number(rng.value);
+    var diff = Math.abs(guess - actual);
+    if (diff <= TOL) {
+      locked = true; reveal = { ok: true };
+      rng.disabled = true;
+      document.getElementById('go').disabled = true;
+      gv.textContent = actual;
+      draw();
+      say('对，这个角是 ' + actual + '°，你猜 ' + guess + '°，差 ' + diff + '°。', 'ok');
+      setTimeout(function () {
+        if (ended) return;
+        round++;
+        if (round >= ROUNDS) {
+          ended = true;
+          say('四题都在 6° 以内，眼睛比量角器准。', 'ok');
+          finish();
+        } else {
+          load();
+        }
+      }, 1050);
+      return;
+    }
+    lives--;
+    reveal = { ok: false };
+    draw();
+    document.getElementById('hLife').textContent = lives;
+    if (lives <= 0) {
+      ended = true;
+      say('这个角其实是 ' + actual + '°，你猜了 ' + guess + '°。三次都偏，量角器回桌上了。点「换一题」。', 'err');
+      rng.disabled = true;
+      document.getElementById('go').disabled = true;
+      return;
+    }
+    say('偏了 ' + diff + '°。提示：这个角比 ' + (actual > 90 ? '直角大，是钝角' : '直角小，是锐角') + '。还剩 ' + lives + ' 次机会。', 'err');
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    start();
+  });
+
+  function finish() {
+    try {
+      var k = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(SIG) < 0) { arr.push(SIG); localStorage.setItem(k, JSON.stringify(arr)); }
+    } catch (e) {}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('overlay').classList.remove('on');
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>缺了一块 · 档案 444</title>
+<meta name="ga:title" content="缺了一块">
+<meta name="ga:tagline" content="整幅画只亮两秒多，随后被抽走一小块。相邻的笔触还在，缺的那块只能靠你拼回来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:linear-gradient(#eef4f8,#dbe6ee 70%,#cfdae4);color:#1f2c3a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#4f6478;text-decoration:none;font:13px/1 inherit;padding:8px 6px}
+.plate{position:fixed;right:12px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#74879a}
+main{width:min(100%,370px);margin:0 auto;padding:54px 16px 34px;text-align:center}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.16em;color:#1c4a6e}
+.sub{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#4f6478}
+.hud{display:flex;justify-content:space-between;font:11px/1 ui-monospace,Menlo,monospace;color:#4f6478;margin-bottom:10px}
+.frame{width:min(100%,288px);aspect-ratio:1/1;margin:0 auto 10px;border-radius:14px;overflow:hidden;border:1px solid #a9bccd;background:#0e1622;box-shadow:0 12px 26px rgba(40,70,100,.22)}
+.frame svg,.opt svg{display:block;width:100%;height:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;height:100%;background:#0e1622}
+.tile{position:relative;overflow:hidden;background:#a9d6ea}
+.tile.hole{display:flex;align-items:center;justify-content:center;background:#152233;color:#5f7896;font:700 36px/1 ui-monospace,Menlo,monospace}
+.say{min-height:22px;margin:0 0 10px;font-size:13.5px;color:#1c4a6e}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:2px solid #a9bccd;background:#0e1622;padding:0;cursor:pointer;transition:transform .08s}
+.opt:active{transform:scale(.96)}
+.opt.ok{border-color:#2f9e5a;box-shadow:0 0 0 2px rgba(47,158,90,.3)}
+.opt.no{border-color:#d2553f;opacity:.8}
+.opt:disabled{cursor:default}
+.fail{display:none;margin-top:12px;padding:14px;border:1px dashed #9db4c6;border-radius:12px;font-size:13px;line-height:1.7;color:#3d5468;background:#fff}
+.fail.on{display:block}
+#retry{margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid #1c4a6e;background:#1c4a6e;color:#eef4f8;font:600 13px/1 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,400px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 20px;text-align:center}
+.cno{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#74879a;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:23px;color:#1c4a6e}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.8;color:#4f6478}
+.frag{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #b7c9d8;color:#1c4a6e;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;background:#eef4f8}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.acts a,.acts button{padding:11px 18px;border-radius:999px;border:1px solid #b7c9d8;background:#eef4f8;color:#1c4a6e;font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#1c4a6e;color:#fff;border-color:#1c4a6e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.444 / LOST-PICTURE-TILE</div>
+<main>
+  <h1>缺了一块</h1>
+  <p class="sub">一幅小画亮 2.6 秒后被切成九块，其中一块被抽走。从四个碎片里选出正好能补进缺口的那一块。四轮选对三轮即过关。</p>
+  <div class="hud"><span id="stage">第 1 / 4 幅</span><span id="score">选对 0</span></div>
+  <div class="frame" id="frame"></div>
+  <div class="say" id="say">看清整幅画……</div>
+  <div class="opts" id="opts"></div>
+  <div class="fail" id="fail"><span id="failTxt"></span><br><button id="retry" type="button">重新开始</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 444 · 异常已确认</div>
+    <h2>那幅画又完整了</h2>
+    <p>这是老房子阁楼里找到的儿童画，画的是晴天、山坡和一间红顶小屋。你把缺的那块补回去之后，画上的烟囱冒出了一缕原本不在画里的烟。</p>
+    <span class="frag">FRAG-444 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ROUNDS=4, NEED=3, SHOW=2600;
+  var frame=document.getElementById('frame'), say=document.getElementById('say'), opts=document.getElementById('opts'), stage=document.getElementById('stage'),
+      scoreEl=document.getElementById('score'), fail=document.getElementById('fail'), failTxt=document.getElementById('failTxt');
+  var rnd=0, score=0, scatter=[], sunX=150, sunY=60, houseX=90, hole=0, optionsList=[], phase='idle', over=false, token=0, timers=[];
+  function later(ms,fn){ var t=token; timers.push(setTimeout(function(){ if(!over&&t===token) fn(); },ms)); }
+  function stopAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function finish(){
+    over=true; token++; stopAll();
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-444')<0){ s.push('FRAG-444'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  function picSVG(vx,vy){
+    var dots='';
+    scatter.forEach(function(p){ dots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="#ffffff" opacity="0.42"/>'; });
+    return '<svg viewBox="'+vx+' '+vy+' 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+      +'<rect x="0" y="0" width="300" height="300" fill="#a9d6ea"/>'+dots
+      +'<circle cx="'+sunX+'" cy="'+sunY+'" r="30" fill="#ffd45e"/>'
+      +'<polygon points="0,300 0,212 62,150 128,214 192,166 300,246 300,300" fill="#5f9c6c"/>'
+      +'<polygon points="0,300 0,256 90,216 200,262 300,234 300,300" fill="#3f7c58"/>'
+      +'<rect x="'+houseX+'" y="206" width="66" height="64" fill="#c96b4a"/>'
+      +'<polygon points="'+(houseX-10)+',208 '+(houseX+33)+',172 '+(houseX+76)+',208" fill="#7a3b2e"/>'
+      +'<rect x="'+(houseX+24)+'" y="232" width="20" height="38" fill="#5b2f25"/>'
+      +'<rect x="'+(houseX+8)+'" y="218" width="14" height="14" fill="#ffe9a8"/>'
+      +'<rect x="'+(houseX+22)+'" y="164" width="12" height="26" fill="#8a4a36"/>'
+      +'</svg>';
+  }
+  function cellXY(i){ return [i%3*100, Math.floor(i/3)*100]; }
+  function roundStart(){
+    if(rnd>=ROUNDS){ endGame(); return; }
+    rnd++; phase='show';
+    stage.textContent='第 '+rnd+' / '+ROUNDS+' 幅'; scoreEl.textContent='选对 '+score;
+    sunX=100+Math.random()*80; sunY=42+Math.random()*30; houseX=40+Math.random()*96;
+    scatter=[];
+    for(var i=0;i<22;i++) scatter.push([20+Math.random()*260,20+Math.random()*260,(2+Math.random()*4).toFixed(1)]);
+    hole=Math.floor(Math.random()*9);
+    opts.innerHTML='';
+    frame.innerHTML=picSVG(0,0);
+    say.textContent='看清整幅画……';
+    later(SHOW,function(){
+      var h='<div class="tiles">';
+      for(var i=0;i<9;i++){
+        if(i===hole) h+='<div class="tile hole">?</div>';
+        else{ var c=cellXY(i); h+='<div class="tile">'+picSVG(c[0],c[1])+'</div>'; }
+      }
+      h+='</div>'; frame.innerHTML=h;
+      phase='ask'; say.textContent='哪一块正好能补进缺口？';
+      var others=shuffle([0,1,2,3,4,5,6,7,8].filter(function(i){ return i!==hole; })).slice(0,3);
+      optionsList=shuffle([hole].concat(others));
+      opts.innerHTML='';
+      optionsList.forEach(function(ci){
+        var c=cellXY(ci);
+        var b=document.createElement('button'); b.type='button'; b.className='opt'; b.innerHTML=picSVG(c[0],c[1]);
+        b.addEventListener('click',function(){ choose(ci,b); });
+        opts.appendChild(b);
+      });
+    });
+  }
+  function choose(ci,btn){
+    if(phase!=='ask'||over) return;
+    phase='done';
+    Array.prototype.forEach.call(opts.children,function(b,i){ b.disabled=true; if(optionsList[i]===hole) b.classList.add('ok'); });
+    if(ci===hole){ score++; say.textContent='对，就是这一块；缺口补上了。'; }
+    else{ btn.classList.remove('ok'); btn.classList.add('no'); say.textContent='缺的是亮绿边的这一块。'; }
+    scoreEl.textContent='选对 '+score;
+    later(1400,roundStart);
+  }
+  function endGame(){
+    if(score>=NEED){ finish(); return; }
+    failTxt.textContent='四幅画里只选对 '+score+' 次（至少 '+NEED+' 次）。缺口里露出的是另一张画的一角。';
+    fail.classList.add('on');
+  }
+  function reset(){
+    stopAll(); token++; over=false; rnd=0; score=0; phase='idle';
+    document.getElementById('overlay').classList.remove('on'); fail.classList.remove('on');
+    roundStart();
+  }
+  document.getElementById('retry').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

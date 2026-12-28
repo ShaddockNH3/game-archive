@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打印队列 · 档案 838</title>
+<meta name="ga:title" content="打印队列">
+<meta name="ga:tagline" content="打印机只会按队列顺序出纸，而队列里的纸会互相看不起。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#e9e6df;color:#2a2823;min-height:100vh;padding:0 14px 40px}
+a{color:inherit}
+.back{position:fixed;left:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#6a6558;text-decoration:none;z-index:70}
+.tag{position:fixed;right:14px;top:12px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#918b7c;z-index:70}
+.wrap{width:min(100%,500px);margin:0 auto;padding:46px 0 24px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.04em}
+.sub{margin:0 0 12px;color:#5f5a4e;font-size:13px;line-height:1.8}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud span{flex:1;padding:8px 5px;border-radius:8px;background:#fbfaf7;border:1px solid #d5cfc2;text-align:center;font-size:11px;color:#6a6558}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#2a2823}
+.paper{background:#fbfaf7;border:1px solid #d5cfc2;border-radius:10px;padding:12px 12px 10px;box-shadow:0 10px 22px rgba(90,80,60,.12)}
+.rule{font-size:13px;font-weight:700;margin-bottom:10px;color:#2a2823}
+.rule span{display:block;font-weight:400;font-size:11.5px;color:#7b7566;margin-top:3px}
+.job{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:8px;background:#fff;border:1px solid #e2ddd2;margin-bottom:7px}
+.job .pos{flex:none;width:18px;text-align:center;font:11px/1 ui-monospace,Menlo,monospace;color:#a39c8c}
+.job .info{flex:1;min-width:0}
+.job .info b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .info small{display:block;font-size:11px;color:#8b8577;margin-top:2px}
+.job .mv{flex:none;display:flex;gap:5px}
+.job .mv button{width:34px;height:34px;border-radius:8px;border:1px solid #d5cfc2;background:#f3f0e8;font:700 12px/1 ui-monospace,Menlo,monospace;color:#4a463c;cursor:pointer}
+.job .mv button:active{background:#e3dfd3}
+.job.ok{border-color:#9bc9a8;background:#f1faf3}
+.job.no{border-color:#dba39a;background:#fdf1ef}
+.job .pg{flex:none;font:11px/1 ui-monospace,Menlo,monospace;color:#7b7566;padding:3px 6px;border-radius:5px;background:#f1eee6}
+.start{margin-top:6px;width:100%;padding:13px;border-radius:9px;border:0;background:#3d3a33;color:#f6f3ec;font:700 14px/1 inherit;cursor:pointer}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;background:#fbfaf7;border:1px solid #d5cfc2;font-size:12.5px;line-height:1.7;color:#5f5a4e;min-height:44px}
+.retry{display:none;margin-top:10px;width:100%;padding:12px;border-radius:9px;border:0;background:#3d3a33;color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.retry.on{display:block}
+.overlay{position:fixed;inset:0;background:rgba(14,12,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.overlay.on{display:flex}
+.card{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fbfaf7;border:1px solid #d5cfc2;border-radius:12px;padding:24px 22px;color:#2a2823;text-align:left}
+.card .cno{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#4f7a5c}
+.card h2{margin:12px 0 10px;font-size:21px;line-height:1.4}
+.card p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:#5f5a4e}
+.card .frag{display:inline-block;margin:8px 0 18px;padding:5px 9px;border:1px solid #b9cdbc;border-radius:3px;font:11px/1 ui-monospace,Menlo,monospace;color:#4f7a5c;letter-spacing:.1em}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.card .acts a,.card .acts button{flex:1 1 120px;padding:11px 10px;border-radius:9px;border:1px solid #d5cfc2;background:#f1eee6;color:#2a2823;font:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.838 / PRINT-ORDER</span>
+
+<main class="wrap">
+  <h1>打印队列</h1>
+  <p class="sub">用每行的小 ▲▼ 调整顺序，把队列排成当前「打印规则」要求的顺序，然后按「开始打印」。两轮都排对才算完成；排错一次浪费 12 张纸，浪费 3 次纸盒空了。</p>
+  <div class="hud">
+    <span>轮次<b id="rd">1 / 2</b></span>
+    <span>浪费纸<b id="err">0 / 3</b></span>
+    <span>总用时<b id="time">0s</b></span>
+  </div>
+  <div class="paper">
+    <div class="rule" id="rule">—<span id="rulesub">—</span></div>
+    <div id="jobs"></div>
+    <button class="start" id="start" type="button">开始打印</button>
+  </div>
+  <div class="msg" id="msg">排好顺序再点「开始打印」。</div>
+  <button class="retry" id="retry" type="button">重新装纸，再来一次</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 838 · 异常已确认</div>
+    <h2>打印机按顺序出纸。最后一张，是你没提交的。</h2>
+    <p>两轮都排对了。机器嗡嗡响，一张一张往外吐，页数对得上，时间也对得上。</p>
+    <p>直到最后一张。它的文件名是：<em>「排队中_等待打印_共1页.pdf」</em>。任务列表里没有它。打印机说，它已经在队列里排了很久了。</p>
+    <p>纸是温的。上面只有一行：「下一位。」</p>
+    <span class="frag">FRAG-838 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FRAG = 'FRAG-838';
+  var ROUNDS = [
+    {
+      rule: '按页数从少到多打印',
+      sub: '页数少的先打，省纸。页数相同看名字笔画——这里没有相同的。',
+      key: 'pages',
+      jobs: [
+        { n: '报销单.pdf', pages: 2 },
+        { n: '合同终稿.docx', pages: 14 },
+        { n: '入职登记表.pdf', pages: 3 },
+        { n: '季度报告.pptx', pages: 22 },
+        { n: '请假申请.docx', pages: 1 },
+        { n: '车间照片.jpg', pages: 6 }
+      ]
+    },
+    {
+      rule: '按提交时间从早到晚打印',
+      sub: '谁的活儿先交上来，就先打谁的。',
+      key: 'time',
+      jobs: [
+        { n: '会议纪要.doc', time: '09:12' },
+        { n: '采购清单.xlsx', time: '08:40' },
+        { n: '图纸-A3.pdf', time: '10:05' },
+        { n: '发票.pdf', time: '08:15' },
+        { n: '培训签到.xlsx', time: '09:55' },
+        { n: '名片.png', time: '11:30' }
+      ]
+    }
+  ];
+  var rd = 0, strikes = 0, ended = false, dead = false, queue = [], secs = 0, timer = null;
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function storeFrag() {
+    try {
+      var a = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(FRAG) < 0) { a.push(FRAG); localStorage.setItem('gameArchiveFrag', JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    if (timer) clearInterval(timer);
+    storeFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function keyOf(job) { return ROUNDS[rd].key === 'pages' ? job.pages : job.time; }
+  function label(job) { return ROUNDS[rd].key === 'pages' ? job.pages + ' 页' : '提交于 ' + job.time; }
+  function loadRound() {
+    var r = ROUNDS[rd];
+    $('rule').innerHTML = r.rule + '<span>' + r.sub + '</span>';
+    $('rd').textContent = (rd + 1) + ' / 2';
+    queue = shuffle(r.jobs.slice());
+    draw();
+  }
+  function draw() {
+    var box = $('jobs'); box.innerHTML = '';
+    for (var i = 0; i < queue.length; i++) {
+      (function (idx) {
+        var j = queue[idx];
+        var d = document.createElement('div');
+        d.className = 'job';
+        d.innerHTML = '<span class="pos">' + (idx + 1) + '</span><div class="info"><b>' + j.n + '</b><small>' + label(j) + '</small></div><span class="pg">' + (ROUNDS[rd].key === 'pages' ? j.pages + 'p' : j.time) + '</span>';
+        var mv = document.createElement('span'); mv.className = 'mv';
+        var up = document.createElement('button'); up.type = 'button'; up.textContent = '▲'; up.setAttribute('aria-label', '上移');
+        var dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.setAttribute('aria-label', '下移');
+        up.addEventListener('click', function () { move(idx, -1, d); });
+        dn.addEventListener('click', function () { move(idx, 1, d); });
+        mv.appendChild(up); mv.appendChild(dn); d.appendChild(mv);
+        box.appendChild(d);
+      })(i);
+    }
+  }
+  function move(i, dir, el) {
+    if (ended || dead) return;
+    var j = i + dir;
+    if (j < 0 || j >= queue.length) return;
+    var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
+    draw();
+  }
+  function cmp(a, b) {
+    var ka = keyOf(a), kb = keyOf(b);
+    if (ROUNDS[rd].key === 'pages') return ka - kb;
+    return ka < kb ? -1 : (ka > kb ? 1 : 0);
+  }
+  function sortedOK() {
+    for (var i = 1; i < queue.length; i++) {
+      if (cmp(queue[i - 1], queue[i]) > 0) return false;
+    }
+    return true;
+  }
+  function print() {
+    if (ended || dead) return;
+    var box = $('jobs').children;
+    for (var i = 0; i < box.length; i++) box[i].classList.remove('ok', 'no');
+    if (sortedOK()) {
+      for (var k = 0; k < box.length; k++) box[k].classList.add('ok');
+      if (rd >= ROUNDS.length - 1) { $('msg').textContent = '两轮都排对了。打印机开始出纸…'; finish(); return; }
+      $('msg').textContent = '第一轮排对了，纸出来了。第二轮规则换了：' + ROUNDS[1].rule + '。';
+      rd++;
+      setTimeout(function () { if (ended || dead) return; loadRound(); }, 700);
+    } else {
+      strikes++;
+      $('err').textContent = strikes + ' / 3';
+      for (var m = 1; m < queue.length; m++) {
+        if (cmp(queue[m - 1], queue[m]) > 0) { box[m - 1].classList.add('no'); box[m].classList.add('no'); }
+      }
+      $('msg').textContent = '顺序不对：红色那两行里，后面那个本该排前面。12 张纸进了碎纸机。';
+      if (strikes >= 3) {
+        dead = true;
+        if (timer) clearInterval(timer);
+        $('msg').textContent = '浪费了 3 次纸，纸盒空了，打印任务全部取消。点下方按钮重来。';
+        $('retry').classList.add('on');
+      }
+    }
+  }
+  function tick() {
+    if (ended || dead) return;
+    secs++; $('time').textContent = secs + 's';
+  }
+  $('start').addEventListener('click', print);
+  $('retry').addEventListener('click', function () {
+    dead = false; strikes = 0; rd = 0;
+    $('err').textContent = '0 / 3'; $('retry').classList.remove('on');
+    $('msg').textContent = '重新装了一包纸。队列又被洗乱了。';
+    loadRound();
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  loadRound();
+  timer = setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

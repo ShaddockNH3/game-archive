@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="折叠成一块">
+<meta name="ga:tagline" content="把一块色纸折到旁边的色纸上，它就染成对方的颜色；折到最后，整张纸只剩一种颜色。">
+<meta name="ga:category" content="mystery">
+<title>折叠成一块 · 档案 765</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#1f1a16;color:#f4ecdf;font-family:"Hoefler Text","Songti SC",Georgia,serif;min-height:100vh;
+  background-image:radial-gradient(circle at 50% 0%,rgba(230,200,140,.18),transparent 58%)}
+.back{position:fixed;left:12px;top:12px;z-index:20;color:#b3a085;text-decoration:none;font-size:12px;font-family:system-ui,sans-serif}
+.plate{position:fixed;right:12px;top:12px;z-index:20;color:#a39075;font-size:11px;letter-spacing:1px;font-family:system-ui,sans-serif}
+main{width:min(100%,380px);margin:0 auto;padding:52px 14px 34px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:4px;color:#f0d49a}
+.tip{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#c4b299}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-family:system-ui,sans-serif}
+.chip{background:#2e2620;border:1px solid #4b3f34;border-radius:4px;padding:4px 11px;color:#dfd0ba}
+.chip b{color:#f0d49a}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:11px;background:#2a221c;border:1px solid #463a2f;border-radius:4px;box-shadow:inset 0 0 0 3px #1f1a16}
+.tile{aspect-ratio:1;border-radius:2px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 2px 3px rgba(255,255,255,.18);transition:transform .1s;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:rgba(20,12,6,.55)}
+.tile:active{transform:scale(.94)}
+.tile.sel{outline:3px solid #fff6e2;outline-offset:2px;transform:scale(.95)}
+.msg{min-height:20px;margin-top:12px;font-size:12px;color:#f0d49a;font-family:system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,360px);max-height:90vh;overflow:auto;background:#2e2620;border:1px solid #52453a;border-radius:4px;padding:22px 20px;text-align:center}
+.cno{font-size:11px;letter-spacing:2px;color:#b3a085;font-family:system-ui,sans-serif}
+.card h2{margin:12px 0 8px;font-size:20px;color:#f0d49a}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#c4b299}
+.frag{display:inline-block;font-size:11px;letter-spacing:1px;padding:4px 12px;border:1px dashed #73604a;color:#f7e3bd;font-family:system-ui,sans-serif}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.acts a,.acts button{font:inherit;font-size:13px;padding:8px 16px;border-radius:4px;border:1px solid #52453a;background:#3a3028;color:#f4ecdf;text-decoration:none;cursor:pointer}
+.acts button{background:#f0d49a;color:#2e2108;border-color:#f0d49a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.765 / REGION-FOLD</div>
+<main>
+<h1>折叠成一块</h1>
+<p class="tip">4×4 的色纸，同色相连的算「一块」。点一块色纸，再点与它相邻的另一块（颜色不同）：第一块会整块染成对方的颜色，跟对方并成一块。折叠次数只比最初的块数多 2 次，把整张纸折成只剩一块即通关。</p>
+<div class="hud">
+  <span class="chip">剩余折叠 <b id="hFold">0</b> 次</span>
+  <span class="chip">色块数 <b id="hReg">0</b> 块</span>
+</div>
+<div id="grid"></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 765 · 异常已确认</div>
+    <h2>整张纸折成一块了，背面还透出另一种颜色</h2>
+    <p>你数过折痕，每一次都染得干干净净。把纸翻过来，背面的颜色比正面的还深，像是先有人在背面折过一遍。</p>
+    <span class="frag">FRAG-765 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TONE=['#e0705c','#e6b34a','#6ba8d9','#7fbf7a'];
+  var NAME=['朱','缃','黛','翠'];
+  var N=4;
+  var board, regions, map, folds, sel, ended;
+  var grid=document.getElementById('grid');
+  var hFold=document.getElementById('hFold');
+  var hReg=document.getElementById('hReg');
+  var msg=document.getElementById('msg');
+  var overlay=document.getElementById('overlay');
+  var headline=overlay.querySelector('h2');
+
+  function irand(n){ return Math.floor(Math.random()*n); }
+  function near(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    if(r>0) out.push(i-N);
+    if(r<N-1) out.push(i+N);
+    if(c>0) out.push(i-1);
+    if(c<N-1) out.push(i+1);
+    return out;
+  }
+  function analyze(){
+    map=new Array(N*N).fill(-1);
+    regions=[];
+    for(var i=0;i<N*N;i++){
+      if(map[i]>=0) continue;
+      var id=regions.length, color=board[i], stack=[i], cells=[];
+      map[i]=id;
+      while(stack.length){
+        var k=stack.pop(); cells.push(k);
+        near(k).forEach(function(j){
+          if(map[j]<0 && board[j]===color){ map[j]=id; stack.push(j); }
+        });
+      }
+      regions.push({color:color, cells:cells});
+    }
+  }
+  function fresh(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(irand(4));
+    analyze();
+    folds=regions.length+2; sel=-1; ended=false;
+    msg.textContent='点一块，再点它旁边不同色的那一块。';
+    paint();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      var on = sel>=0 && map[i]===sel;
+      h+='<div class="tile'+(on?' sel':'')+'" data-i="'+i+'" style="background:'+TONE[board[i]]+'">'+NAME[board[i]]+'</div>';
+    }
+    grid.innerHTML=h;
+    hFold.textContent=folds;
+    hReg.textContent=regions.length;
+  }
+  function touches(a,b){
+    var A=regions[a].cells, B={};
+    regions[b].cells.forEach(function(x){ B[x]=1; });
+    for(var k=0;k<A.length;k++){
+      var nb=near(A[k]);
+      for(var t=0;t<nb.length;t++) if(B[nb[t]]) return true;
+    }
+    return false;
+  }
+  function tap(i){
+    if(ended) return;
+    var id=map[i];
+    if(sel<0){ sel=id; msg.textContent='选中了「'+NAME[regions[id].color]+'」这一块，找它旁边另一块。'; paint(); return; }
+    if(sel===id){ sel=-1; paint(); msg.textContent='取消选择。'; return; }
+    if(regions[sel].color===regions[id].color){
+      sel=id; paint(); msg.textContent='同色已经是同一块了，换旁边不同色的。'; return;
+    }
+    if(!touches(sel,id)){
+      sel=id; paint();
+      msg.textContent='两块不相邻，折不过去，改选了这一块。';
+      return;
+    }
+    var from=sel, toColor=regions[id].color;
+    var before=regions.length;
+    regions[from].cells.forEach(function(x){ board[x]=toColor; });
+    folds--; sel=-1;
+    analyze();
+    msg.textContent='折过去了，少了一块（剩 '+regions.length+' 块）。';
+    paint();
+    if(regions.length===1){ finish(); return; }
+    if(folds<=0) fail();
+  }
+  function fail(){
+    ended=true;
+    headline.textContent='折叠次数用完，纸上还有好几种颜色';
+    overlay.classList.add('on');
+  }
+  function finish(){
+    ended=true;
+    try{
+      var k='gameArchiveFrag', arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-765')===-1){ arr.push('FRAG-765'); localStorage.setItem(k,JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  grid.addEventListener('click', function(ev){
+    var t=ev.target.closest('.tile[data-i]');
+    if(t) tap(Number(t.getAttribute('data-i')));
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    overlay.classList.remove('on');
+    headline.textContent='整张纸折成一块了，背面还透出另一种颜色';
+    fresh();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>

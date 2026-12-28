@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ga:title" content="数字归位">
+<meta name="ga:tagline" content="一堆数字牌滚成一团，按从小到大的顺序一张张点回去。">
+<meta name="ga:category" content="classic">
+<title>数字归位 · 档案 163</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(700px 420px at 50% 0%,#1c3a2e,#08140f 74%);color:#eafaf2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:44px 14px 36px;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.back{position:fixed;left:14px;top:14px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#62967f;text-decoration:none}
+.back:hover{color:#ffd166}
+.tag{position:fixed;right:14px;top:14px;z-index:20;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#456e5c}
+.wrap{width:min(100%,450px);margin:6px auto 0;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,6.4vw,31px);letter-spacing:.22em;color:#f4fff9}
+.sub{margin:0 auto 14px;max-width:404px;font-size:12.5px;line-height:1.85;color:#8fb8a3}
+.sub em{font-style:normal;color:#ffd166}
+.hud{display:flex;gap:8px;margin:0 auto 14px;font-size:11px;color:#8ab5a0}
+.hud span{flex:1;padding:8px 4px;border:1px solid #234a3b;background:#0c1e17;border-radius:3px;letter-spacing:.05em}
+.hud b{color:#ffd166;font-size:13px}
+#time.low{color:#ff7b62}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(100%,380px);margin:0 auto;padding:16px 12px;border:1px solid #2c5a48;border-radius:14px;background:linear-gradient(180deg,#113024,#0a1a14);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 30px rgba(0,0,0,.35);min-height:120px}
+.tile{width:clamp(66px,19vw,82px);height:clamp(66px,19vw,82px);border-radius:12px;border:2px solid #5a4a2e;background:linear-gradient(180deg,#f7ecd2,#dcc79c);color:#2a2012;font:700 clamp(24px,7.2vw,32px)/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 5px 0 #8a744a,0 10px 14px rgba(0,0,0,.4);transition:transform .07s,box-shadow .07s,opacity .2s;padding:0}
+.tile:hover{border-color:#ffd166}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #8a744a}
+.tile.hit{border-color:#6fcf98;background:linear-gradient(180deg,#c9f0d8,#8fd6a8);color:#0f3a24;box-shadow:0 5px 0 #4a8a63;pointer-events:none}
+.tile.no{border-color:#c0504a;background:linear-gradient(180deg,#f7c9bf,#d99284);color:#7d2318;animation:shake .3s linear}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.seq{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;width:min(100%,400px);margin:14px auto 0;min-height:28px}
+.seq span{padding:5px 8px;border-radius:5px;background:#123527;border:1px solid #2c5a48;font:700 13px/1 ui-monospace,Menlo,monospace;color:#a7f0cc}
+.seq span.now{padding:5px 10px;border:1px dashed #8a6a2e;background:none;color:#ffd166}
+.say{max-width:404px;margin:12px auto 0;min-height:44px;font-size:12.5px;line-height:1.8;color:#8fb8a3}
+.say em{font-style:normal;color:#ffd166}
+.mini{display:block;margin:6px auto 0;padding:8px 20px;border:1px solid #234a3b;border-radius:3px;background:none;color:#62967f;font:12px/1 inherit;letter-spacing:.2em;cursor:pointer}
+.mini:hover{color:#ffd166}
+.overlay{position:fixed;inset:0;background:rgba(6,7,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:min(100%,440px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#113024,#07150f);border:1px solid #2c5a48;border-radius:6px;padding:24px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.cno{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#ffd166}
+.card h2{margin:12px 0 10px;font-size:20px;line-height:1.5;color:#f4fff9}
+.card p{margin:0 0 9px;font-size:13px;line-height:1.85;color:#93bda7}
+.card p em{font-style:normal;color:#ffd166}
+.frag{display:inline-block;margin:8px 0 16px;padding:6px 9px;border:1px solid rgba(255,209,102,.45);border-radius:2px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd166}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts a,.acts button{flex:1;min-width:130px;padding:11px 10px;border:1px solid #2c5a48;border-radius:3px;background:#0f2a20;color:#eafaf2;font:13px/1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+.acts a.primary{background:#ffd166;border-color:#ffd166;color:#1b1303;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="tag">No.163 / SORT-TILES</span>
+
+<main class="wrap">
+  <h1>数字归位</h1>
+  <p class="sub">牌面上是一堆乱序的数字。<em>从最小的那张开始，按从小到大的顺序一张张点下去</em>；点错顺序扣一次机会。5 轮牌局，60 秒内完成，错 3 次或时间到就收牌。</p>
+  <div class="hud">
+    <span>第 <b id="round">1 / 5</b> 局</span>
+    <span>已归位 <b id="done">0 / 6</b></span>
+    <span>机会 <b id="hearts">♥♥♥</b></span>
+    <span>余时 <b id="time">60.0</b>s</span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="seq" id="seq"></div>
+  <div class="say" id="say">先扫一遍全部数字，找出最小的那张。</div>
+  <button class="mini" id="againTop" type="button">重 洗 一 副 牌</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 163 · 异常已确认</div>
+    <h2 id="h2">五局牌，每一张都按大小回了位。</h2>
+    <p id="msg">最后一张牌落定，牌桌上露出桌布绣的字：<em>「大小不是牌天生的，是你们把它们排成一排之后，才有的。」</em></p>
+    <p>你再洗一次牌，数字又乱成一团——可它们好像都知道自己该站在哪儿。</p>
+    <span class="frag" id="frag">FRAG-163 · 已收入</span>
+    <div class="acts">
+      <a class="primary" href="../../index.html">回到档案室</a>
+      <button id="againEnd" type="button">再洗一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var COUNTS = [6, 7, 8, 8, 9], ROUNDS = 5, MAXMISS = 3, TIME = 60;
+  var round = 1, hearts = MAXMISS, score = 0, time = TIME, vals = [], sorted = [], step = 0, lock = false, over = false, tick = null, t1 = null, tileEls = [];
+
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function beep(f, d, type, vol) {
+    try {
+      var ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || 0.03, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.06));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (d || 0.06));
+    } catch (e) {}
+  }
+  function drawHud() {
+    $('round').textContent = Math.min(round, ROUNDS) + ' / ' + ROUNDS;
+    $('done').textContent = step + ' / ' + vals.length;
+    $('time').textContent = Math.max(0, time).toFixed(1);
+    $('time').className = time < 10 ? 'low' : '';
+    var s = '', i;
+    for (i = 0; i < MAXMISS; i++) s += i < hearts ? '♥' : '♡';
+    $('hearts').textContent = s;
+  }
+  function drawSeq() {
+    var box = $('seq'); box.innerHTML = '';
+    for (var i = 0; i < sorted.length; i++) {
+      if (i < step) { var sp = document.createElement('span'); sp.textContent = String(sorted[i]); box.appendChild(sp); }
+      else if (i === step) { var nw = document.createElement('span'); nw.className = 'now'; nw.textContent = '下一个'; box.appendChild(nw); }
+    }
+  }
+  function newBoard() {
+    if (over) return;
+    var count = COUNTS[round - 1] || 8;
+    var used = {};
+    vals = [];
+    while (vals.length < count) {
+      var v = rnd(10, 99);
+      if (!used[v]) { used[v] = 1; vals.push(v); }
+    }
+    sorted = vals.slice().sort(function (a, b) { return a - b; });
+    step = 0; lock = false;
+    var shown = vals.slice();
+    for (var i = shown.length - 1; i > 0; i--) { var j = rnd(0, i), t = shown[i]; shown[i] = shown[j]; shown[j] = t; }
+    var b = $('board'); b.innerHTML = ''; tileEls = [];
+    shown.forEach(function (v) {
+      var el = document.createElement('button');
+      el.type = 'button'; el.className = 'tile'; el.textContent = String(v);
+      el.addEventListener('click', function () { pick(v, el); });
+      b.appendChild(el); tileEls.push(el);
+    });
+    drawHud(); drawSeq();
+    $('say').innerHTML = '这一局有 <em>' + count + '</em> 张牌。从最小的开始，按顺序点。';
+  }
+  function pick(v, el) {
+    if (lock || over || el.classList.contains('hit')) return;
+    if (v === sorted[step]) {
+      el.classList.add('hit');
+      step++;
+      beep(420 + step * 34, 0.05, 'triangle', 0.03);
+      drawHud(); drawSeq();
+      if (step >= sorted.length) {
+        lock = true; score++;
+        beep(680, 0.09, 'triangle', 0.035);
+        $('say').innerHTML = '这一局归位了：<em>' + sorted.join(' < ') + '</em>。下一局。';
+        t1 = setTimeout(function () {
+          if (over) return;
+          round++;
+          if (round > ROUNDS) { finish(); return; }
+          newBoard();
+        }, 720);
+      } else {
+        $('say').innerHTML = '对，' + v + ' 归位了。下一个要比 <em>' + v + '</em> 大。';
+      }
+    } else {
+      hearts--;
+      el.classList.add('no');
+      beep(150, 0.13, 'square', 0.035);
+      var smaller = 0, bigger = 0;
+      for (var i = 0; i < vals.length; i++) { if (vals[i] < v) smaller++; if (vals[i] > v) bigger++; }
+      $('say').innerHTML = '还没轮到 <em>' + v + '</em>：这些数里比它小的有 ' + smaller + ' 个，比它大的有 ' + bigger + ' 个。现在要找第 ' + (step + 1) + ' 小的数。';
+      drawHud();
+      (function (e2) { setTimeout(function () { e2.classList.remove('no'); }, 330); })(el);
+      if (hearts <= 0) lose('点错三次，牌被收走了。');
+    }
+  }
+  function unlockFrag() {
+    try {
+      var key = 'gameArchiveFrag';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-163') < 0) { arr.push('FRAG-163'); localStorage.setItem(key, JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+  function finish() {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    unlockFrag();
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+  function lose(why) {
+    over = true; lock = true;
+    if (tick) clearInterval(tick);
+    if (t1) clearTimeout(t1);
+    $('cno').textContent = 'ARCHIVE 163 · 收牌';
+    $('h2').textContent = '牌局提前结束了。';
+    $('msg').textContent = why + ' 这一局还差 ' + (vals.length - step) + ' 张没归位，正确顺序是 ' + sorted.join(' < ') + '。';
+    $('frag').style.display = 'none';
+    $('overlay').classList.add('on');
+  }
+  $('againTop').addEventListener('click', function () { location.reload(); });
+  $('againEnd').addEventListener('click', function () { location.reload(); });
+  newBoard();
+  tick = setInterval(function () {
+    if (over) return;
+    time -= 0.1;
+    if (time <= 0) { time = 0; drawHud(); lose('时间到，牌局中止。'); return; }
+    drawHud();
+  }, 100);
+})();
+</script>
+</body>
+</html>
