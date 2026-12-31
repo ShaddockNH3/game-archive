@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能量金字塔账本 · 档案 1040</title>
+<meta name="ga:title" content="能量金字塔账本">
+<meta name="ga:tagline" content="每往上一层，账本只留一成；要让顶层落到三份，还得一刀零头都不剩。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 15px 48px;background:radial-gradient(700px 480px at 50% -120px,#2c2617,#12100b 62%,#090806);color:#e7dcc1;font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#9b8963;text-decoration:none;z-index:20}
+.back:hover{color:#e4c27a}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.09em;color:#7c6c4b;z-index:20}
+main{width:100%;max-width:530px;margin:0 auto}
+header{text-align:center;margin-bottom:13px}
+h1{margin:0 0 8px;font-size:clamp(25px,6.6vw,34px);letter-spacing:.18em;color:#f0d499;font-weight:700;text-shadow:0 2px 0 #4b3b1c}
+.rules{max-width:465px;margin:0 auto;font-size:12.5px;line-height:1.9;color:#a99b7d}
+.rules b{color:#e4c27a}
+.ledger{border:1px solid #5e4c28;border-radius:4px;background:linear-gradient(180deg,rgba(30,26,16,.95),rgba(15,13,8,.97));padding:14px 13px 14px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.pyramid{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:11px}
+.tier{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 11px;border:1px solid #6d5830;border-radius:3px;background:linear-gradient(180deg,#2c2414,#1d170d);transition:border-color .2s}
+.tier .who{font-size:11.5px;letter-spacing:.08em;color:#bda77c;white-space:nowrap}
+.tier .tval{font:800 19px/1 ui-monospace,Menlo,monospace;color:#e4c27a;min-width:30px;text-align:right}
+.tier .tval.unknown{color:#6c5f43}
+.tier.w100{width:100%}
+.tier.w84{width:84%}
+.tier.w68{width:68%}
+.tier.w52{width:52%}
+.tier.apex{border-color:#d3aa5b;background:linear-gradient(180deg,#3a2f16,#241c0c);box-shadow:0 0 0 1px rgba(228,194,122,.25) inset}
+.tier.apex .who{color:#e9d19a;font-size:10.5px;letter-spacing:.04em}
+.receipt{min-height:46px;margin:0 1px 10px;padding:8px 10px;border-left:3px solid #7b6437;border-radius:2px;background:#15120a;font-size:11px;line-height:1.6;color:#9c8e72}
+.receipt b{display:block;font:700 13px/1.5 ui-monospace,Menlo,monospace;color:#e4c27a;letter-spacing:.02em}
+.receipt span{display:block;margin-top:2px}
+.picklabel{margin:0 0 6px;font-size:11px;letter-spacing:.08em;color:#ac9b7b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.chip{flex:1 1 66px;min-height:42px;padding:8px 4px;border:1px solid #6d5830;border-radius:3px;background:#1c170e;color:#d9c69c;font:700 13px/1 ui-monospace,Menlo,monospace;cursor:pointer;touch-action:manipulation}
+.chip:hover{border-color:#b08f4d}
+.chip.on{border-color:#e4c27a;background:#3b2e13;color:#ffe6ad;box-shadow:0 0 0 1px #e4c27a inset}
+.chip:disabled{opacity:.45;cursor:default}
+.msg{min-height:40px;margin:0 0 10px;padding:7px 10px;border-left:3px solid #7b6437;background:#17130b;font-size:12px;line-height:1.65;color:#a99b7d}
+.msg.good{border-color:#7fa15b;color:#c4e0a1}
+.msg.bad{border-color:#c77b4d;color:#f0b58b}
+.bottom{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:7px}
+#auditBtn{flex:1 1 160px;min-height:46px;padding:12px 18px;border:1px solid #c9a75d;border-radius:3px;background:linear-gradient(180deg,#54401c,#35280f);color:#f5e3b5;font:700 14px/1.2 "Songti SC",serif;letter-spacing:.26em;cursor:pointer}
+#auditBtn:disabled{opacity:.4;cursor:default}
+#resetBtn{flex:0 1 120px;min-height:46px;padding:11px 14px;border:1px dashed #5f4d2a;border-radius:3px;background:transparent;color:#b09a74;font:600 12.5px/1.2 "Songti SC",serif;letter-spacing:.1em;cursor:pointer}
+.tries{margin:0;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8a7a5b}
+.tries b{color:#e4c27a}
+.overlay{position:fixed;inset:0;background:rgba(7,6,4,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:374px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#2b2414,#14110a);border:1px solid #b4924f;border-radius:4px;padding:24px 20px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.17em;color:#a08853}
+.card h2{margin:13px 0 9px;font-size:22px;letter-spacing:.12em;color:#f0d499}
+.card p{margin:0 0 15px;font-size:12.5px;line-height:1.9;color:#a99b7d}
+.frag{display:inline-block;margin-bottom:17px;padding:6px 13px;border:1px solid #b4924f;border-radius:3px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#e4c27a;background:#221b0e}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "Songti SC",serif;color:#eee0bd;background:#2c2314;border:1px solid #6d5830;border-radius:3px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1040 / energy-pyramid-ledger</div>
+<main>
+  <header>
+    <h1>能量金字塔账本</h1>
+    <p class="rules">档案室自己也是一座能量金字塔：你交上来的能量，<b>每往上一层，账本只留一成，其余九成当场吞掉</b>，切出的零头也归账本，不往上带。今年顶级捕食者要正好 <b>3 份</b>。给底层选一个生产者总量，按「对账」看四层之后落在几份——<b>顶端正好 3 份、一路零头都不许有</b>才算对平。对账机会 5 次。</p>
+  </header>
+  <section class="ledger">
+    <div class="pyramid">
+      <div class="tier w52 apex"><span class="who">顶层 · 顶级捕食者</span><b class="tval unknown" id="tier3">?</b></div>
+      <div class="tier w68"><span class="who">第 3 层 · 次级消费者</span><b class="tval unknown" id="tier2">?</b></div>
+      <div class="tier w84"><span class="who">第 2 层 · 初级消费者</span><b class="tval unknown" id="tier1">?</b></div>
+      <div class="tier w100"><span class="who">第 1 层 · 生产者</span><b class="tval unknown" id="tier0">?</b></div>
+    </div>
+    <div class="receipt" id="receipt">账面还空着：先在下面点一个生产者总量，再按「对账」。</div>
+    <p class="picklabel">底层 · 生产者总量</p>
+    <div class="chips" id="chips"></div>
+    <p class="msg" id="msg">先点一个生产者总量。</p>
+    <div class="bottom">
+      <button id="auditBtn" type="button" disabled>对 账</button>
+      <button id="resetBtn" type="button">换本账</button>
+    </div>
+    <p class="tries">对账机会 <b id="triesOut">5 / 5</b></p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="ovNo">ARCHIVE 1040 · 账本归档</div>
+    <h2 id="ovTitle">三千进，三份出，账平了</h2>
+    <p id="ovText">3000 交给 300，300 交给 30，30 交给 3。每一层都正好留下一成，一刀零头也没有——这座金字塔，被账本认了。</p>
+    <span class="frag" id="ovFrag">FRAG-1040 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新对账</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STACKS=[500,1000,2000,3000,3500,5000,10000];
+  var APEX_NEED=3, CHANCES=5, CUTS=3;
+  var chosen=null, tries=CHANCES, model=null, halted=false, buzz=null;
+  var chipsBox=document.getElementById('chips'), msgBox=document.getElementById('msg'), receiptBox=document.getElementById('receipt');
+  var auditBtn=document.getElementById('auditBtn'), ov=document.getElementById('overlay');
+
+  function derive(base){
+    var chain=[base], rems=[], loss=0;
+    for(var k=0;k<CUTS;k++){
+      var up=Math.floor(chain[k]/10);
+      var odd=chain[k]-up*10;
+      chain.push(up); rems.push(odd); loss+=odd;
+    }
+    return {chain:chain,rems:rems,loss:loss};
+  }
+  function ring(hz,ms,kind){
+    try{
+      if(!buzz) buzz=new (window.AudioContext||window.webkitAudioContext)();
+      if(buzz.state==='suspended') buzz.resume();
+      var now=buzz.currentTime, osc=buzz.createOscillator(), amp=buzz.createGain();
+      osc.type=kind||'triangle'; osc.frequency.setValueAtTime(hz,now);
+      amp.gain.setValueAtTime(0.0001,now);
+      amp.gain.exponentialRampToValueAtTime(0.05,now+0.015);
+      amp.gain.exponentialRampToValueAtTime(0.0001,now+ms);
+      osc.connect(amp); amp.connect(buzz.destination); osc.start(now); osc.stop(now+ms+0.03);
+    }catch(e){}
+  }
+  function tell(txt,mood){
+    msgBox.textContent=txt;
+    msgBox.className='msg'+(mood?' '+mood:'');
+  }
+  function tierText(id,txt){
+    var node=document.getElementById(id);
+    node.textContent=txt;
+    node.className='tval'+(txt==='?'?' unknown':'');
+  }
+  function paintTiers(){
+    var row=[chosen===null?'?':String(chosen),'?','?','?'];
+    if(model){ row[1]=String(model.chain[1]); row[2]=String(model.chain[2]); row[3]=String(model.chain[3]); }
+    for(var i=0;i<4;i++) tierText('tier'+i,row[i]);
+  }
+  function paintChips(){
+    chipsBox.innerHTML='';
+    for(var n=0;n<STACKS.length;n++){
+      var value=STACKS[n];
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='chip'+(chosen===value?' on':'');
+      btn.textContent=String(value);
+      btn.disabled=halted;
+      (function(val){
+        btn.addEventListener('click',function(){
+          if(halted) return;
+          chosen=val; model=null;
+          paintTiers(); paintChips();
+          receiptBox.textContent='账面还空着：按「对账」把这四层算出来。';
+          tell('底层选了 '+val+' 份。按「对账」，看四层之后最上面剩下几份。','');
+          ring(330,0.05);
+        });
+      })(value);
+      chipsBox.appendChild(btn);
+    }
+    auditBtn.disabled=halted||chosen===null;
+  }
+  function receiptFor(m){
+    var remText=m.rems.map(function(x,idx){ return '第 '+(idx+1)+' 刀'+(x>0?'切掉 '+x:'齐整'); }).join(' · ');
+    return '<b>'+m.chain.join(' → ')+'</b><span>'+remText+'　｜　零头合计 '+m.loss+' 份（全部归账本）</span>';
+  }
+  function audit(){
+    if(halted||chosen===null) return;
+    var m=derive(chosen);
+    model=m; tries--;
+    document.getElementById('triesOut').textContent=tries+' / '+CHANCES;
+    paintTiers();
+    receiptBox.innerHTML=receiptFor(m);
+    var apex=m.chain[3];
+    if(apex===APEX_NEED&&m.loss===0){
+      halted=true; paintChips();
+      ring(660,0.3);
+      tell('对上了：'+m.chain.join(' → ')+'。顶端正好 '+APEX_NEED+' 份，一路没有零头——账本认了。','good');
+      setTimeout(finish,660);
+      return;
+    }
+    ring(178,0.2);
+    var reason;
+    if(apex<APEX_NEED) reason='顶端只落下 '+apex+' 份，喂不饱要 '+APEX_NEED+' 份的顶级捕食者。';
+    else if(apex>APEX_NEED) reason='顶端落下 '+apex+' 份——账本只记 '+APEX_NEED+' 份，多出来的它不认。';
+    else reason='顶端恰好 '+APEX_NEED+' 份，可沿路切掉了 '+m.loss+' 份零头；零头被账本直接吞掉，不算数。';
+    tell('这次账对不上：'+reason+' 还剩 '+tries+' 次对账机会。','bad');
+    if(tries<=0){
+      halted=true; paintChips();
+      setTimeout(showFail,640);
+    }
+  }
+  function showFail(){
+    document.getElementById('ovNo').textContent='ARCHIVE 1040 · 账本合上';
+    document.getElementById('ovTitle').textContent='五次对账，还没对平';
+    document.getElementById('ovText').textContent='账本啪地合上：顶层要 3 份，每一层只留一成，零头又不许往上带。底数得能被 10 连除三次，才一刀不切。';
+    document.getElementById('ovFrag').textContent='FRAG-1040 · 未收入';
+    ov.classList.add('on');
+  }
+  function finish(){
+    halted=true;
+    model=derive(3000);
+    paintTiers(); paintChips();
+    document.getElementById('triesOut').textContent=tries+' / '+CHANCES;
+    var list=[];
+    try{
+      var prev=localStorage.getItem('gameArchiveFrag');
+      list=prev?JSON.parse(prev):[];
+    }catch(err){ list=[]; }
+    if(!Array.isArray(list)) list=[];
+    if(list.indexOf('FRAG-1040')===-1){
+      list.push('FRAG-1040');
+      try{ localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }catch(err2){}
+    }
+    document.getElementById('ovNo').textContent='ARCHIVE 1040 · 账本归档';
+    document.getElementById('ovTitle').textContent='三千进，三份出，账平了';
+    document.getElementById('ovText').textContent='3000 交给 300，300 交给 30，30 交给 3。每一层都正好留下一成，一刀零头也没有——这座金字塔，被账本认了。';
+    document.getElementById('ovFrag').textContent='FRAG-1040 · 已收入';
+    ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  function reset(){
+    chosen=null; tries=CHANCES; model=null; halted=false;
+    ov.classList.remove('on');
+    document.getElementById('triesOut').textContent=tries+' / '+CHANCES;
+    receiptBox.textContent='账面还空着：先在下面点一个生产者总量，再按「对账」。';
+    tell('先点一个生产者总量。','');
+    paintTiers(); paintChips();
+  }
+  auditBtn.addEventListener('click',audit);
+  document.getElementById('resetBtn').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  document.getElementById('triesOut').textContent=tries+' / '+CHANCES;
+  paintTiers(); paintChips();
+})();
+</script>
+</body>
+</html>

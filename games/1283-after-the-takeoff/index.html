@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞出跳台才算开始 · 档案 1283</title>
+<meta name="ga:title" content="飞出跳台才算开始">
+<meta name="ga:tagline" content="助滑道尽头那格绿灯只亮一瞬；飞出去以后，还要把身体摆进那条会游走的风线里。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:linear-gradient(180deg,#1d1739,#2b1f4c 45%,#3a2a5e);color:#efe7dc;font-family:"Songti SC",Georgia,"Noto Serif SC",serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#b9a6d6;text-decoration:none;z-index:30}
+.back:hover{color:#ffcf8a}
+.plate{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8f7bb5;z-index:30}
+main{width:100%;max-width:440px;margin:0 auto}
+header{text-align:center;margin-bottom:12px}
+h1{margin:0 0 8px;font-size:clamp(22px,6.4vw,30px);letter-spacing:.12em;color:#ffe8c2}
+.rule{margin:0 0 12px;font-size:12.5px;line-height:1.9;color:#c3b5dc;text-align:left}
+.rule b{color:#ffbc68}
+.board{border:1px solid #4b3b79;border-radius:14px;background:linear-gradient(180deg,#271f4a,#1c1636);padding:10px 10px 12px;box-shadow:0 16px 40px rgba(8,4,24,.55)}
+.jumps{display:flex;gap:6px;margin-bottom:8px}
+.jumps span{flex:1 1 0;text-align:center;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8f7bb5;background:#17122e;border:1px solid #3d3167;border-radius:8px;padding:5px 2px}
+.jumps span.done{color:#d9c8f2}
+.jumps span.done.pass{color:#7ef0bd;border-color:#2f6e5b;background:#122a24}
+.scene{position:relative;border-radius:10px;overflow:hidden;border:1px solid #3d3167}
+canvas{display:block;width:100%;height:auto}
+.dist{position:absolute;right:10px;top:8px;font:700 16px/1 ui-monospace,Menlo,monospace;color:#ffe8c2;letter-spacing:.04em;text-shadow:0 1px 6px rgba(10,5,30,.7)}
+.panel{padding-top:10px}
+.phase{margin:0 0 8px;font-size:12.5px;line-height:1.7;color:#e3d6f2;text-align:center;min-height:20px}
+.lane{position:relative;height:22px;border-radius:11px;background:#120e26;border:1px solid #43366f;margin:0 2px 8px;overflow:hidden}
+.band{position:absolute;top:2px;bottom:2px;border-radius:8px;background:linear-gradient(180deg,rgba(126,240,189,.55),rgba(126,240,189,.28));border:1px solid rgba(126,240,189,.85);transition:left .05s linear,width .05s linear}
+.pin{position:absolute;top:-2px;bottom:-2px;width:4px;border-radius:2px;background:#ffcf5c;box-shadow:0 0 8px rgba(255,207,92,.9);transform:translateX(-50%)}
+.cap{min-height:34px;margin:0 0 10px;text-align:center;font:11.5px/1.65 ui-monospace,Menlo,monospace;color:#9d8dc0}
+.act{display:block;width:100%;min-height:54px;border-radius:12px;border:1px solid #d99a4e;background:linear-gradient(180deg,#ffbf66,#e98b3f);color:#2a1733;font:700 17px/1.2 inherit;letter-spacing:.2em;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.act:active{transform:translateY(1px);filter:brightness(1.06)}
+.act:disabled{opacity:.4;cursor:default}
+.fail{display:none;margin-top:12px;padding:14px;border-radius:12px;background:#361b30;border:1px solid #a04d6b;text-align:center}
+.fail.on{display:block}
+.fail p{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#ffb9c9}
+.fail button{min-height:44px;padding:10px 22px;border-radius:10px;border:1px solid #a04d6b;background:#241333;color:#ffd9e2;font:700 13px/1.2 inherit;letter-spacing:.1em;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(10,6,26,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;border-radius:16px;border:1px solid #d99a4e;background:linear-gradient(180deg,#2d2352,#1a1433);padding:24px 20px;text-align:center;box-shadow:0 20px 56px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a98bd6}
+.card h2{margin:12px 0 10px;font-size:24px;letter-spacing:.14em;color:#ffe8c2}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.95;color:#c3b5dc}
+.card p b{color:#ffbc68}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 15px;border-radius:99px;border:1px solid #d99a4e;background:#2a1d3f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffcf8a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #5d4b8f;background:#231a44;color:#efe7dc;font:700 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1283 / after-the-takeoff</div>
+<main>
+  <header>
+    <h1>飞出跳台才算开始</h1>
+    <p class="rule">三跳取最高分，一跳拿到 <b>68 分</b>就达标。助滑：光标扫过中间那段绿灯时按下起跳（35 分）；飞行：<b>按住</b>把迎角抬起来，让指针咬住绿带（45 分）；落地：光标记过落地窗时再按一次（20 分）。全程 2.6 秒的飞行，风线自己会游走。</p>
+  </header>
+  <section class="board">
+    <div class="jumps" id="jumps"><span>第 1 跳</span><span>第 2 跳</span><span>第 3 跳</span></div>
+    <div class="scene">
+      <canvas id="scene" width="360" height="232"></canvas>
+      <div class="dist" id="dist">— —</div>
+    </div>
+    <div class="panel">
+      <p class="phase" id="phase">按「开始助滑」，光标会从左往右扫过这条量表。</p>
+      <div class="lane" id="lane"><i class="band" id="band"></i><i class="pin" id="pin"></i></div>
+      <p class="cap" id="cap">起跳 35 · 飞行 45 · 落地 20 · 达标线 68</p>
+      <button class="act" id="actBtn" type="button">开始助滑</button>
+    </div>
+  </section>
+  <div class="fail" id="fail">
+    <p id="failTxt"></p>
+    <button id="retryBtn" type="button">三跳从头再来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1283 · 跳台滑雪 · 达标</div>
+    <h2>风线认了你</h2>
+    <p id="endTxt"></p>
+    <span class="frag">FRAG-1283 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再跳三跳</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const cv = document.getElementById('scene');
+  const g = cv.getContext('2d');
+  const W = 360, H = 232;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  g.scale(dpr, dpr);
+
+  const el = (id) => document.getElementById(id);
+  const bandEl = el('band'), pinEl = el('pin'), capEl = el('cap'), phaseEl = el('phase'), actBtn = el('actBtn');
+  const jumpsEl = el('jumps'), distEl = el('dist'), failEl = el('fail'), failTxt = el('failTxt');
+  const overlay = el('overlay'), endTxt = el('endTxt');
+
+  const PASS = 68, RUN_T = 1.0, FLY_T = 2.6, LAND_T = 0.72;
+  const P_TAKE = 35, P_FLY = 45, P_LAND = 20;
+
+  const st = {
+    stage: 'wait', t: 0, hold: false,
+    angle: 0.25, target: 0.5, inBand: 0,
+    takeoff: 0, flight: 0, landing: 0,
+    scores: [], lastDist: 0
+  };
+
+  let ac = null;
+  function blip(freq, len, kind) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), a = ac.createGain();
+      o.type = kind || 'triangle';
+      o.frequency.value = freq;
+      const t0 = ac.currentTime;
+      a.gain.setValueAtTime(0.055, t0);
+      a.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      o.connect(a); a.connect(ac.destination);
+      o.start(t0); o.stop(t0 + len + 0.02);
+    } catch (e) {}
+  }
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const slopeY = (x) => 158 + (x - 128) * 0.276;
+
+  function setPin(v) { pinEl.style.left = (clamp(v, 0, 1) * 100).toFixed(1) + '%'; }
+  function setBand(c, half) {
+    const lo = clamp(c - half, 0, 1), hi = clamp(c + half, 0, 1);
+    bandEl.style.left = (lo * 100).toFixed(1) + '%';
+    bandEl.style.width = ((hi - lo) * 100).toFixed(1) + '%';
+  }
+
+  function paintJumps() {
+    const cells = jumpsEl.children;
+    for (let i = 0; i < 3; i++) {
+      const v = st.scores[i];
+      cells[i].textContent = v === undefined ? ('第 ' + (i + 1) + ' 跳') : ('第 ' + (i + 1) + ' 跳 · ' + v);
+      cells[i].className = v === undefined ? '' : ('done' + (v >= PASS ? ' pass' : ''));
+    }
+  }
+
+  function startRun() {
+    st.stage = 'run'; st.t = 0;
+    st.takeoff = 0; st.flight = 0; st.landing = 0; st.inBand = 0; st.angle = 0.25;
+    phaseEl.textContent = '助滑：等光标钻进中间那段绿灯，再按起跳。';
+    actBtn.textContent = '起跳！';
+    capEl.textContent = '绿灯就在量表的正中间';
+  }
+
+  function doTakeoff(manual) {
+    const pos = clamp(st.t / RUN_T, 0, 1);
+    const d = Math.abs(pos - 0.5);
+    if (!manual) st.takeoff = 0;
+    else if (d <= 0.1) st.takeoff = P_TAKE * (1 - (d / 0.1) * 0.8);
+    else st.takeoff = Math.max(0, 14 * (1 - (d - 0.1) / 0.28));
+    st.stage = 'fly'; st.t = 0; st.angle = 0.25; st.inBand = 0;
+    phaseEl.textContent = '飞行：按住把迎角抬进绿带，松手它自己会往下掉。';
+    actBtn.textContent = '按住提板';
+    capEl.textContent = '起跳得分 ' + Math.round(st.takeoff) + ' / 35';
+  }
+
+  function doLand() {
+    const pos = clamp(st.t / LAND_T, 0, 1);
+    const d = Math.abs(pos - 0.5);
+    if (d <= 0.09) st.landing = P_LAND;
+    else if (d <= 0.2) st.landing = 12;
+    else if (d <= 0.32) st.landing = 5;
+    else st.landing = 0;
+    finishJump();
+  }
+
+  function finishJump() {
+    const total = Math.round(st.takeoff + st.flight + st.landing);
+    st.scores.push(total);
+    st.lastDist = 78 + total * 0.82;
+    distEl.textContent = st.lastDist.toFixed(1) + ' m';
+    paintJumps();
+    capEl.textContent = '起跳 ' + Math.round(st.takeoff) + ' + 飞行 ' + Math.round(st.flight) + ' + 落地 ' + Math.round(st.landing) + ' = ' + total + ' 分';
+    if (total >= PASS) {
+      st.stage = 'over';
+      endTxt.innerHTML = '第 ' + st.scores.length + ' 跳拿到 <b>' + total + ' 分</b>，飞出 <b>' + st.lastDist.toFixed(1) + ' 米</b>。<br>三跳成绩：' + st.scores.join(' / ') + '。<br>迎角、风线、落地窗，这一跳全都对上了。';
+      window.__GA_FINISH();
+    } else if (st.scores.length >= 3) {
+      st.stage = 'over';
+      const best = Math.max.apply(null, st.scores);
+      failTxt.textContent = '三跳都停在达标线 ' + PASS + ' 分以下（' + st.scores.join(' / ') + '）。最高的一跳还差 ' + (PASS - best) + ' 分。';
+      failEl.classList.add('on');
+      actBtn.disabled = true;
+      phaseEl.textContent = '三跳用完了。';
+    } else {
+      st.stage = 'wait'; st.t = 0;
+      phaseEl.textContent = '第 ' + (st.scores.length + 1) + ' 跳准备：按「开始助滑」。';
+      actBtn.textContent = '开始助滑';
+    }
+  }
+
+  function pressAct() {
+    if (st.stage === 'wait') { blip(520, 0.08); startRun(); }
+    else if (st.stage === 'run') { st.hold = true; doTakeoff(true); blip(660, 0.09); }
+    else if (st.stage === 'fly') { st.hold = true; }
+    else if (st.stage === 'land') { doLand(); if (st.landing >= 12) blip(880, 0.1); else blip(300, 0.12, 'sawtooth'); }
+  }
+  function releaseAct() { st.hold = false; }
+
+  // 按住 / 松开
+  actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); pressAct(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => actBtn.addEventListener(ev, releaseAct));
+  actBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) pressAct();
+      else if (st.stage === 'fly') st.hold = true;
+    }
+  });
+  window.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.key === ' ') releaseAct(); });
+  window.addEventListener('blur', releaseAct);
+
+  el('retryBtn').addEventListener('click', resetAll);
+  el('again').addEventListener('click', resetAll);
+
+  function resetAll() {
+    st.stage = 'wait'; st.t = 0; st.hold = false; st.scores = [];
+    st.takeoff = 0; st.flight = 0; st.landing = 0; st.angle = 0.25; st.target = 0.5; st.inBand = 0;
+    failEl.classList.remove('on');
+    overlay.classList.remove('on');
+    actBtn.disabled = false;
+    actBtn.textContent = '开始助滑';
+    phaseEl.textContent = '按「开始助滑」，光标会从左往右扫过这条量表。';
+    capEl.textContent = '起跳 35 · 飞行 45 · 落地 20 · 达标线 68';
+    distEl.textContent = '— —';
+    setBand(0.5, 0.1); setPin(0.5);
+    paintJumps();
+  }
+
+  // ---------- 画面 ----------
+  const stars = [];
+  for (let i = 0; i < 28; i++) stars.push({ x: Math.random() * W, y: Math.random() * 92, r: Math.random() * 1.2 + 0.35 });
+  const RAMP = [{ x: 10, y: 38 }, { x: 66, y: 46 }, { x: 118, y: 150 }];
+  const AIR = [{ x: 118, y: 150 }, { x: 238, y: 50 }, { x: 330, y: 214 }];
+
+  function bez(p0, p1, p2, u) {
+    const v = 1 - u;
+    return {
+      x: v * v * p0.x + 2 * v * u * p1.x + u * u * p2.x,
+      y: v * v * p0.y + 2 * v * u * p1.y + u * u * p2.y
+    };
+  }
+
+  function peak(cx, base, half, h, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(cx - half, base);
+    g.lineTo(cx, base - h);
+    g.lineTo(cx + half, base);
+    g.closePath();
+    g.fill();
+    g.fillStyle = 'rgba(255,236,214,.28)';
+    g.beginPath();
+    g.moveTo(cx, base - h);
+    g.lineTo(cx - half * 0.3, base - h * 0.68);
+    g.lineTo(cx + half * 0.28, base - h * 0.66);
+    g.closePath();
+    g.fill();
+  }
+
+  function drawJumper(x, y, rot) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.strokeStyle = '#16224a';
+    g.lineWidth = 2.2;
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-13, 5); g.lineTo(12, 5); g.stroke();
+    g.fillStyle = '#ffd45e';
+    g.beginPath(); g.ellipse(0, 0, 9, 4.2, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff6e0';
+    g.beginPath(); g.arc(7.5, -1.5, 3, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
+  function drawScene() {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#1c1638');
+    sky.addColorStop(0.45, '#5a2d63');
+    sky.addColorStop(0.75, '#c56a52');
+    sky.addColorStop(1, '#f0a862');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+
+    g.fillStyle = 'rgba(255,240,220,.75)';
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      g.beginPath();
+      g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    peak(40, 170, 66, 70, '#2a1d4a');
+    peak(140, 170, 88, 92, '#33245a');
+    peak(246, 174, 104, 104, '#281c48');
+    peak(332, 172, 62, 62, '#2f2154');
+
+    // 雪坡
+    const snow = g.createLinearGradient(0, 150, 0, H);
+    snow.addColorStop(0, '#eef2ff');
+    snow.addColorStop(1, '#b9c4e6');
+    g.fillStyle = snow;
+    g.beginPath();
+    g.moveTo(0, 172);
+    g.lineTo(128, 158);
+    g.lineTo(360, 222);
+    g.lineTo(W, H);
+    g.lineTo(0, H);
+    g.closePath();
+    g.fill();
+
+    // 距离刻度
+    g.strokeStyle = 'rgba(70,80,130,.45)';
+    g.lineWidth = 1;
+    g.font = '9px ui-monospace,Menlo,monospace';
+    g.fillStyle = 'rgba(60,70,120,.65)';
+    g.textAlign = 'center';
+    const marks = [100, 120, 140];
+    for (let i = 0; i < marks.length; i++) {
+      const mx = 128 + ((marks[i] - 78) / 82) * 240;
+      const my = slopeY(mx);
+      g.beginPath(); g.moveTo(mx, my); g.lineTo(mx, my + 10); g.stroke();
+      g.fillText(marks[i] + 'm', mx, my + 22);
+    }
+
+    // 助滑道
+    g.strokeStyle = '#8fa9da';
+    g.lineWidth = 11;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(RAMP[0].x, RAMP[0].y);
+    g.quadraticCurveTo(RAMP[1].x, RAMP[1].y, RAMP[2].x, RAMP[2].y);
+    g.stroke();
+    g.strokeStyle = '#e7f0ff';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(RAMP[0].x, RAMP[0].y);
+    g.quadraticCurveTo(RAMP[1].x, RAMP[1].y, RAMP[2].x, RAMP[2].y);
+    g.stroke();
+    // 跳台支腿
+    g.strokeStyle = '#6e629c';
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(70, 70); g.lineTo(70, 160); g.stroke();
+    g.beginPath(); g.moveTo(112, 138); g.lineTo(112, 160); g.stroke();
+
+    // 选手位置
+    let jx = RAMP[0].x, jy = RAMP[0].y, rot = 0.55;
+    if (st.stage === 'run') {
+      const p = bez(RAMP[0], RAMP[1], RAMP[2], clamp(st.t / RUN_T, 0, 1));
+      jx = p.x; jy = p.y; rot = 0.55 + clamp(st.t / RUN_T, 0, 1) * 0.35;
+    } else if (st.stage === 'fly') {
+      const u = clamp(st.t / FLY_T, 0, 1);
+      const p = bez(AIR[0], AIR[1], AIR[2], u);
+      jx = p.x; jy = p.y;
+      rot = -0.35 + st.angle * 0.85;
+      // 飞行轨迹
+      g.strokeStyle = 'rgba(255,236,194,.4)';
+      g.lineWidth = 1.4;
+      g.setLineDash([3, 5]);
+      g.beginPath();
+      g.moveTo(AIR[0].x, AIR[0].y);
+      for (let k = 0; k <= 24; k++) {
+        const q = bez(AIR[0], AIR[1], AIR[2], u * k / 24);
+        g.lineTo(q.x, q.y);
+      }
+      g.stroke();
+      g.setLineDash([]);
+    } else if (st.stage === 'land') {
+      const u = clamp(st.t / LAND_T, 0, 1);
+      jx = 330 + u * 16;
+      jy = slopeY(jx);
+      rot = 0.1;
+      if (u > 0.55) {
+        g.fillStyle = 'rgba(255,255,255,.8)';
+        for (let k = 0; k < 4; k++) {
+          g.beginPath();
+          g.arc(jx - 10 - k * 9, jy + 4 - k * 2, 4 - k * 0.7, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    } else if (st.stage === 'over') {
+      jx = 346; jy = slopeY(346); rot = 0.1;
+    }
+
+    // 选手影子
+    g.fillStyle = 'rgba(40,40,90,.18)';
+    g.beginPath();
+    g.ellipse(jx, (st.stage === 'fly' ? jy + 26 : jy + 8), 12, 3.6, 0, 0, Math.PI * 2);
+    g.fill();
+    drawJumper(jx, jy, rot);
+  }
+
+  let prev = 0;
+  function frame(ts) {
+    const dt = prev ? Math.min(0.05, (ts - prev) / 1000) : 0.016;
+    prev = ts;
+    if (st.stage === 'run') {
+      st.t += dt;
+      setBand(0.5, 0.1);
+      setPin(clamp(st.t / RUN_T, 0, 1));
+      if (st.t > RUN_T + 0.2) doTakeoff(false);
+    } else if (st.stage === 'fly') {
+      st.t += dt;
+      st.angle = clamp(st.angle + (st.hold ? 0.95 : -0.95) * dt, 0, 1);
+      st.target = 0.5 + 0.3 * Math.sin(1.9 * st.t + 0.5);
+      if (Math.abs(st.angle - st.target) <= 0.085) st.inBand += dt;
+      setBand(st.target, 0.085);
+      setPin(st.angle);
+      if (st.t >= FLY_T) {
+        st.flight = P_FLY * Math.min(1, st.inBand / FLY_T);
+        st.stage = 'land'; st.t = 0;
+        phaseEl.textContent = '落地：光标记过落地窗中间时按下！';
+        actBtn.textContent = '落地！';
+      }
+    } else if (st.stage === 'land') {
+      st.t += dt;
+      setBand(0.5, 0.09);
+      setPin(clamp(st.t / LAND_T, 0, 1));
+      if (st.t >= LAND_T) { st.landing = 0; finishJump(); }
+    } else if (st.stage === 'wait') {
+      setBand(0.5, 0.1);
+      setPin(0.5);
+    }
+    drawScene();
+    requestAnimationFrame(frame);
+  }
+
+  window.__GA_FINISH = function () {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1283') < 0) {
+        arr.push('FRAG-1283');
+        localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+      }
+    } catch (e) {}
+    overlay.classList.add('on');
+  };
+
+  resetAll();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拉伸曲线 · 档案 1241</title>
+<meta name="ga:title" content="拉伸曲线">
+<meta name="ga:tagline" content="试样一边伸长，曲线一边往上爬；在它开始打弯处记下屈服，在最高点记下抗拉，晚一拍它就断了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 12px 44px;background:#15181c;background-image:radial-gradient(700px 380px at 50% -140px,#2b323a,#15181c 74%);color:#e9edf1;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8b98a6;text-decoration:none;z-index:30}
+.back:hover{color:#ffb648}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#5a6673;z-index:30}
+.wrap{width:100%;max-width:520px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+h1{margin:0;font-size:clamp(25px,7.2vw,33px);letter-spacing:.14em;color:#f3f6f9;font-weight:800}
+.head em{font-style:normal;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b98a6;text-align:right}
+.lead{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#93a1ae}
+.lead b{color:#ffb648}
+.bezel{border:1px solid #333c46;border-radius:12px;background:linear-gradient(180deg,#1e242b,#171c22);padding:9px 9px 6px;margin-bottom:10px;box-shadow:inset 0 1px 0 #ffffff0d}
+canvas{display:block;width:100%;max-width:100%;height:auto;border-radius:6px;background:#0a1420}
+.hud{display:grid;grid-template-columns:1.3fr 1fr 0.8fr;gap:6px;margin-bottom:10px}
+.hud div{border:1px solid #333c46;border-radius:8px;background:#1a2027;padding:7px 8px}
+.hud span{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#6f7d8b}
+.hud b{display:block;margin-top:2px;font:700 13px/1.35 ui-monospace,Menlo,monospace;color:#e9edf1}
+.hud b.warn{color:#ff8e6e}
+.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.ctrl button{min-height:52px;border-radius:9px;cursor:pointer;font:800 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em}
+#start{color:#20180a;background:linear-gradient(180deg,#ffd27a,#f2a13a);border:1px solid #b06f16;box-shadow:0 3px 0 #8a5410}
+#markYield{color:#0b2233;background:linear-gradient(180deg,#8fd8ff,#3ea8e0);border:1px solid #2a7da9;box-shadow:0 3px 0 #1f5f84}
+#markPeak{color:#2a0f14;background:linear-gradient(180deg,#ff9ea0,#f05a66);border:1px solid #b33a45;box-shadow:0 3px 0 #8a2a33}
+.ctrl button:active{transform:translateY(2px);box-shadow:none}
+.ctrl button:disabled{opacity:.32;cursor:default;transform:none;box-shadow:none}
+.msg{min-height:48px;margin:0 0 8px;font-size:12.5px;line-height:1.8;color:#93a1ae}
+.msg.good{color:#8ee79e}.msg.bad{color:#ff9a7a}
+.hint{margin:0;font:10.5px/1.7 ui-monospace,Menlo,monospace;color:#6f7d8b}
+.overlay{position:fixed;inset:0;background:rgba(7,9,12,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1d242c,#12171c);border:1px solid #ffb648;border-radius:12px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a08454}
+.card h2{margin:12px 0 9px;font-size:22px;letter-spacing:.12em;color:#f3f6f9}
+.card p{margin:0 0 15px;font-size:12.5px;line-height:1.95;color:#93a1ae}
+.card p b{color:#ffb648}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 13px;border:1px solid #94763c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffb648;background:#2c2210}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e9edf1;background:#1f2830;border:1px solid #3d4a57;border-radius:9px;padding:12px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1241 / tensile-yield-timing</div>
+<main class="wrap">
+  <div class="head">
+    <h1>拉伸曲线</h1>
+    <em>万能试验机<br>试样 2 根</em>
+  </div>
+  <p class="lead">夹好试样，按「开始拉伸」，曲线就自己往上爬。在它<b>刚拐弯变平</b>的地方按「记屈服」，在<b>最高那一点</b>按「记抗拉」。<br>两个读数都得落在点上：早一点是弹性段，晚一点它已经断了。废满三根，试验台停机。</p>
+
+  <div class="bezel"><canvas id="curve" width="760" height="472"></canvas></div>
+
+  <div class="hud">
+    <div><span>当前试样</span><b id="hSpec">—</b></div>
+    <div><span>当前应力</span><b id="hStress">0 MPa</b></div>
+    <div><span>废件</span><b id="hScrap">0 / 3</b></div>
+  </div>
+
+  <div class="ctrl">
+    <button id="start" type="button">开始拉伸</button>
+    <button id="markYield" type="button">记 屈 服</button>
+    <button id="markPeak" type="button">记 抗 拉</button>
+  </div>
+
+  <p class="msg" id="msg">按「开始拉伸」装夹并加载第一根试样。</p>
+  <p class="hint">键盘：空格 = 记屈服（未开始时为开始），回车 = 记抗拉。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1241 · 试验报告</div>
+    <h2>两根试样都读准了</h2>
+    <p>曲线拐弯变平的那一点，就是<b>屈服强度</b>；爬到的最高点，就是<b>抗拉强度</b>。<br>再往后，曲线自己往下走——那叫颈缩，不是它累了，是它真的快断了。<br>下一次，别等它提醒你。</p>
+    <span class="frag">FRAG-1241 · 已归档</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再拉两根</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SPECS = [
+    { name: 'Q235 低碳钢', py: 0.30, pl: 0.41, pp: 0.70, sec: 6.6, sy: 235, sm: 400, sf: 292 },
+    { name: '45 钢', py: 0.24, pl: 0.31, pp: 0.64, sec: 5.2, sy: 355, sm: 600, sf: 425 }
+  ];
+  var W = 380, H = 236;
+  var cv = document.getElementById('curve');
+  var ctx = cv.getContext('2d');
+  var TOL = 0.045;
+
+  var si = 0, scrap = 0, maxScrap = 3;
+  var phase = 'idle';          // idle / running / done / halted
+  var t0 = 0, curP = 0, raf = 0;
+  var markY = null, markM = null;
+  var markYok = false, markMok = false;
+  var au = null;
+
+  var msgEl = document.getElementById('msg');
+  var ov = document.getElementById('overlay');
+
+  function beep(f, len, vol, wave){
+    try{
+      if(!au) au = new (window.AudioContext || window.webkitAudioContext)();
+      if(au.state === 'suspended') au.resume();
+      var t = au.currentTime;
+      var o = au.createOscillator(), g = au.createGain();
+      o.type = wave || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(au.destination);
+      o.start(t); o.stop(t + len + 0.02);
+    }catch(e){}
+  }
+
+  function spec(){ return SPECS[si]; }
+
+  function stressAt(s, p){
+    if(p <= 0 || p > 1) return 0;
+    if(p < s.py) return s.sy * (p / s.py);
+    if(p < s.pl){
+      var k = (p - s.py) / (s.pl - s.py);
+      return s.sy + Math.sin(k * Math.PI * 5) * 5 * (1 - 0.45 * k);
+    }
+    if(p < s.pp){
+      var h = (p - s.pl) / (s.pp - s.pl);
+      return s.sy + (s.sm - s.sy) * Math.pow(h, 0.8);
+    }
+    var q = (p - s.pp) / (1 - s.pp);
+    return s.sm - (s.sm - s.sf) * q;
+  }
+
+  function xOf(p){ return 46 + p * (W - 46 - 12); }
+  function yOf(sig, top){ return (H - 26) - (sig / top) * (H - 26 - 14); }
+
+  function draw(){
+    var s = spec();
+    var top = s.sm * 1.15;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0a1420';
+    ctx.fillRect(0, 0, W, H);
+
+    // 网格与刻度
+    ctx.font = '9px ui-monospace,Menlo,monospace';
+    ctx.textBaseline = 'middle';
+    for(var i = 0; i <= 4; i++){
+      var sig = top * i / 4;
+      var gy = yOf(sig, top);
+      ctx.strokeStyle = i === 0 ? '#3b4a5a' : '#1c2c3d';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(46, gy); ctx.lineTo(W - 12, gy); ctx.stroke();
+      ctx.fillStyle = '#5f7389';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(Math.round(sig)), 41, gy);
+    }
+    for(var j = 0; j <= 4; j++){
+      var gx = xOf(j / 4);
+      ctx.strokeStyle = '#16243a';
+      ctx.beginPath(); ctx.moveTo(gx, 14); ctx.lineTo(gx, H - 26); ctx.stroke();
+      ctx.fillStyle = '#465a70';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.round(j * 25) + '%', gx, H - 14);
+    }
+    ctx.fillStyle = '#5f7389';
+    ctx.textAlign = 'left';
+    ctx.fillText('MPa', 6, 16);
+    ctx.textAlign = 'right';
+    ctx.fillText('伸长 →', W - 12, H - 4);
+    ctx.save();
+    ctx.translate(11, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('应  力', 0, 0);
+    ctx.restore();
+
+    // 曲线
+    if(curP > 0){
+      ctx.beginPath();
+      var end = Math.min(curP, 1);
+      var N = Math.max(2, Math.ceil(end / 0.0035));
+      for(var k = 0; k <= N; k++){
+        var p = end * k / N;
+        var x = xOf(p), y = yOf(stressAt(s, p), top);
+        if(k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#ffb648';
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      if(curP >= 1){
+        ctx.beginPath();
+        ctx.moveTo(xOf(1), yOf(s.sf, top));
+        ctx.lineTo(xOf(1), yOf(0, top));
+        ctx.strokeStyle = '#ff6b5c';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ff6b5c';
+        ctx.textAlign = 'center';
+        ctx.fillText('断', xOf(1) - 8, yOf(0, top) - 12);
+      }
+    }
+
+    // 标记点
+    if(markY !== null){
+      var my = yOf(stressAt(s, markY), top);
+      ctx.strokeStyle = markYok ? '#57c8f0' : '#e07a6a';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(xOf(markY), my); ctx.lineTo(xOf(markY), H - 26); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = markYok ? '#57c8f0' : '#e07a6a';
+      ctx.beginPath(); ctx.arc(xOf(markY), my, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillText('屈服 ' + Math.round(stressAt(s, markY)) + 'MPa', Math.min(xOf(markY) + 6, W - 96), my - 10);
+    }
+    if(markM !== null){
+      var mm = yOf(stressAt(s, markM), top);
+      ctx.strokeStyle = markMok ? '#ff8e9e' : '#e07a6a';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(xOf(markM), mm); ctx.lineTo(xOf(markM), H - 26); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = markMok ? '#ff8e9e' : '#e07a6a';
+      ctx.beginPath(); ctx.arc(xOf(markM), mm, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'right';
+      ctx.fillText('抗拉 ' + Math.round(stressAt(s, markM)) + 'MPa', Math.max(xOf(markM) - 6, 54), mm - 10);
+    }
+  }
+
+  function say(t, cls){
+    msgEl.textContent = t;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function hud(){
+    document.getElementById('hSpec').textContent = phase === 'halted' ? '停机' : spec().name + ' · 第 ' + (si + 1) + '/2 根';
+    var hs = document.getElementById('hScrap');
+    hs.textContent = scrap + ' / ' + maxScrap;
+    hs.className = scrap >= maxScrap ? 'warn' : '';
+    var sb = document.getElementById('start');
+    sb.disabled = !(phase === 'idle' || phase === 'halted');
+    sb.textContent = phase === 'halted' ? '重新开始' : '开始拉伸';
+    document.getElementById('markYield').disabled = phase !== 'running' || markY !== null;
+    document.getElementById('markPeak').disabled = phase !== 'running' || markM !== null;
+  }
+
+  function resetMarks(){
+    markY = null; markM = null; markYok = false; markMok = false;
+  }
+
+  function tick(now){
+    if(phase !== 'running') return;
+    var s = spec();
+    var p = (now - t0) / 1000 / s.sec;
+    if(p >= 1){
+      curP = 1;
+      draw();
+      phase = 'done';
+      document.getElementById('hStress').textContent = '0 MPa';
+      setTimeout(judge, 420);
+      hud();
+      return;
+    }
+    curP = p;
+    draw();
+    document.getElementById('hStress').textContent = Math.round(stressAt(s, p)) + ' MPa';
+    raf = requestAnimationFrame(tick);
+  }
+
+  function start(){
+    if(phase === 'halted'){ resetAll(); return; }
+    if(phase !== 'idle') return;
+    resetMarks();
+    curP = 0;
+    phase = 'running';
+    t0 = performance.now();
+    say('加载中：曲线开始往上走了……盯住它拐弯的那一下。');
+    beep(240, 0.08, 0.04, 'triangle');
+    hud();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function pressYield(){
+    if(phase !== 'running' || markY !== null) return;
+    var s = spec();
+    markY = curP;
+    markYok = curP >= s.py - TOL && curP <= s.py + TOL;
+    if(markYok){
+      say('记下屈服点：曲线刚好在这儿拐弯。', 'good');
+      beep(880, 0.09, 0.05, 'sine');
+    }else if(curP < s.py - TOL){
+      say('太早：曲线还直着往上冲，那是弹性段，还没到屈服。', 'bad');
+      beep(300, 0.1, 0.045, 'square');
+    }else{
+      say('太晚：拐弯早过去了，这一段已经在变平、甚至开始硬化。', 'bad');
+      beep(300, 0.1, 0.045, 'square');
+    }
+    draw();
+    hud();
+  }
+
+  function pressPeak(){
+    if(phase !== 'running' || markM !== null) return;
+    var s = spec();
+    markM = curP;
+    markMok = curP >= s.pp - TOL && curP <= s.pp + TOL;
+    if(markMok){
+      say('记下最高点：就是这儿，再往后它要往下走了。', 'good');
+      beep(1040, 0.09, 0.05, 'sine');
+    }else if(curP < s.pp - TOL){
+      say('太早：曲线还在往上爬，离最高点还差一截。', 'bad');
+      beep(300, 0.1, 0.045, 'square');
+    }else{
+      say('太晚：已经过了最高点，这一段是颈缩，读数会偏低。', 'bad');
+      beep(300, 0.1, 0.045, 'square');
+    }
+    draw();
+    hud();
+  }
+
+  function judge(){
+    var s = spec();
+    var yVal = markY !== null ? Math.round(stressAt(s, markY)) : null;
+    var mVal = markM !== null ? Math.round(stressAt(s, markM)) : null;
+    if(markYok && markMok){
+      beep(660, 0.12, 0.06, 'sine');
+      setTimeout(function(){ beep(880, 0.16, 0.06, 'sine'); }, 110);
+      setTimeout(function(){ beep(1180, 0.24, 0.05, 'sine'); }, 250);
+      if(si === SPECS.length - 1){
+        phase = 'halted';
+        say('两根都读准了：屈服 ' + yVal + ' MPa、抗拉 ' + mVal + ' MPa。报告可以签字了。', 'good');
+        hud();
+        setTimeout(finish, 900);
+        return;
+      }
+      say('这根合格：屈服 ' + yVal + ' MPa、抗拉 ' + mVal + ' MPa。换第二根：45 钢，这次升得更快，别犹豫。', 'good');
+      si++;
+      phase = 'idle';
+      resetMarks();
+      curP = 0;
+      draw();
+      hud();
+      return;
+    }
+    scrap++;
+    beep(140, 0.28, 0.055, 'sawtooth');
+    var why = [];
+    if(!markYok) why.push(markY === null ? '屈服点根本没记' : '屈服记在了 ' + Math.round(markY * 100) + '% 伸长处（该在 ' + Math.round(s.py * 100) + '% 附近）');
+    if(!markMok) why.push(markM === null ? '抗拉点根本没记' : '抗拉记在了 ' + Math.round(markM * 100) + '% 处（该在 ' + Math.round(s.pp * 100) + '% 附近）');
+    if(scrap >= maxScrap){
+      phase = 'halted';
+      say('这根报废：' + why.join('；') + '。废件满 ' + maxScrap + ' 根，试验台停机——按「重新开始」换一批新试样。', 'bad');
+      hud();
+      return;
+    }
+    phase = 'idle';
+    resetMarks();
+    curP = 0;
+    draw();
+    say('这根报废：' + why.join('；') + '。换一根新试样，再按「开始拉伸」。', 'bad');
+    hud();
+  }
+
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(arr)) arr = [];
+      if(arr.indexOf('FRAG-1241') < 0){ arr.push('FRAG-1241'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    try{ ov.classList.add('on'); }catch(e){}
+  }
+
+  function resetAll(){
+    if(raf) cancelAnimationFrame(raf);
+    si = 0; scrap = 0; phase = 'idle'; curP = 0;
+    resetMarks();
+    ov.classList.remove('on');
+    document.getElementById('hStress').textContent = '0 MPa';
+    draw();
+    say('按「开始拉伸」装夹并加载第一根试样。');
+    hud();
+  }
+
+  window.__GA_FINISH = finish;
+
+  document.getElementById('start').addEventListener('click', start);
+  document.getElementById('markYield').addEventListener('click', pressYield);
+  document.getElementById('markPeak').addEventListener('click', pressPeak);
+  document.getElementById('again').addEventListener('click', function(){
+    ov.classList.remove('on');
+    resetAll();
+  });
+
+  document.addEventListener('keydown', function(ev){
+    if(ev.code === 'Space'){
+      ev.preventDefault();
+      if(phase === 'idle') start(); else pressYield();
+    }else if(ev.code === 'Enter'){
+      ev.preventDefault();
+      pressPeak();
+    }
+  });
+
+  hud();
+  draw();
+})();
+</script>
+</body>
+</html>

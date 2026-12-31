@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单线区间，两头来车 · 档案 1303</title>
+<meta name="ga:title" content="单线区间，两头来车">
+<meta name="ga:tagline" content="一根单线四个闭塞分区，两头都排着队要发车；谁抢道，谁就撞在区间里。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 36px;background:#0b1110;color:#cfe2d6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5e7f6d;text-decoration:none;z-index:40}
+.back:hover{color:#8fe6b4}
+.plate{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#43604f;z-index:40}
+.wrap{max-width:440px;margin:0 auto}
+h1{margin:0 0 7px;font-size:clamp(20px,5.6vw,26px);letter-spacing:.1em;color:#dff3e6;text-align:center}
+.rule{margin:0 auto 12px;font-size:12px;line-height:1.75;color:#85a594;text-align:center}
+.rule b{color:#f0c469}
+.hud{display:flex;border:1px solid #1e3a2c;border-radius:4px;background:#081210;margin-bottom:10px;overflow:hidden}
+.hud div{flex:1;padding:7px 4px;text-align:center;font:10px/1.5 ui-monospace,Menlo,monospace;color:#5f8570;letter-spacing:.08em}
+.hud div+div{border-left:1px solid #173023}
+.hud b{display:block;font-size:15px;color:#8fe6b4;letter-spacing:.04em}
+.hud .lives b{color:#f0c469;letter-spacing:.2em}
+.rack{border:1px solid #1e3a2c;border-radius:4px;background:linear-gradient(180deg,#0a1512,#07100e);padding:10px 8px 8px;margin-bottom:10px}
+.trackhead{display:flex;justify-content:space-between;font:9px/1 ui-monospace,Menlo,monospace;color:#4d6e5c;letter-spacing:.14em;margin-bottom:6px;padding:0 2px}
+.blocks{position:relative;display:flex;height:46px;border:1px solid #234433;border-radius:3px;background:#06100c;overflow:hidden}
+.blk{flex:1;position:relative;border-right:1px dashed #234433;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font:8px/1 ui-monospace,Menlo,monospace;color:#335645;letter-spacing:.1em}
+.blk:last-child{border-right:0}
+.blk.busy{background:repeating-linear-gradient(135deg,rgba(240,196,105,.14) 0 6px,transparent 6px 12px)}
+.blk.busy span{color:#c79b4a}
+.dot{position:absolute;top:50%;width:30px;height:14px;border-radius:7px;transform:translate(-50%,-50%);font:9px/14px ui-monospace,monospace;text-align:center;color:#06231a;font-weight:700;transition:background .1s}
+.dot.l{background:#7fe6b0;box-shadow:0 0 10px rgba(127,230,176,.45)}
+.dot.r{background:#ffb26b;box-shadow:0 0 10px rgba(255,178,107,.45)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.op{border:1px solid #1e3a2c;border-radius:4px;background:#0a1512;padding:9px 8px 8px;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
+.op.warn{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.op .cap{display:flex;align-items:center;justify-content:space-between;font:10px/1 ui-monospace,Menlo,monospace;color:#6f937f;letter-spacing:.06em}
+.lamp{width:13px;height:13px;border-radius:50%;background:#26382f;border:1px solid #33513f}
+.lamp.ready{background:#5fe08f;box-shadow:0 0 9px #5fe08f}
+.lamp.blocked{background:#e0563f;box-shadow:0 0 9px #e0563f}
+.lamp.wait{background:#f0c469;animation:blink .7s infinite}
+@keyframes blink{50%{opacity:.25}}
+.queue{display:flex;gap:4px;flex-wrap:wrap;min-height:24px}
+.q{width:26px;height:22px;border-radius:3px;background:#173326;border:1px solid #2b5a44;position:relative;overflow:hidden}
+.q i{position:absolute;left:0;bottom:0;height:4px;background:#5fe08f;width:100%}
+.q.urgent{border-color:#e0563f;background:#3a1a14}
+.q.urgent i{background:#e0563f}
+.op button{font:700 13px/1.2 "PingFang SC",sans-serif;color:#052015;background:#5fe08f;border:0;border-radius:4px;min-height:44px;cursor:pointer;letter-spacing:.06em}
+.op button:active{background:#9cf5bb}
+.op button.off{background:#1c3529;color:#5d8270}
+.op.right button{background:#ffb26b;color:#2a1403}
+.op.right button:active{background:#ffd0a0}
+.msg{min-height:36px;margin:0 0 8px;text-align:center;font-size:12px;line-height:1.65;color:#8fb3a0}
+.msg.bad{color:#ff9a86}.msg.ok{color:#8fe6b4}
+.foot{text-align:center}
+.foot button{font:600 12.5px/1.2 "PingFang SC",sans-serif;padding:9px 20px;min-height:40px;border-radius:4px;border:1px dashed #2b5a44;background:transparent;color:#8fb3a0;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(3,8,6,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#0b1713;border:1px solid #2a5140;border-radius:8px;padding:22px 20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#5f8a74}
+.card h2{margin:11px 0 9px;font-size:20px;letter-spacing:.08em;color:#e1f4e8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#89aa98}
+.frag{display:inline-block;margin-bottom:15px;padding:5px 13px;border:1px solid #2f6a51;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7fe6b0;background:#0a241a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 115px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e1f4e8;background:#143326;border:1px solid #2b5a44;border-radius:5px;padding:11px 8px;min-height:43px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1303 / single-track-block</div>
+<main class="wrap">
+  <h1>单线区间，两头来车</h1>
+  <p class="rule">单线铁路，中间分 <b>四个闭塞区间</b>。西站、东站都排着待发的车：点哪边的按钮，那趟车就进区间。<br>区间里<b>只能有一个方向</b>在跑；同方向可以一趟接一趟放，但前车还没出清第一个分区时不能硬塞。待发的车会等得不耐烦——<b>气跑一辆记一次失误，失误三次停运</b>。送满 12 趟收工。</p>
+  <div class="hud">
+    <div>已送达<b id="delivered">0 / 12</b></div>
+    <div class="lives">失误<b id="strikes">○ ○ ○</b></div>
+  </div>
+  <div class="rack">
+    <div class="trackhead"><span>西站 · 发车口</span><span>单线区间</span><span>东站 · 发车口</span></div>
+    <div class="blocks" id="blocks">
+      <div class="blk" data-b="0"><span>一</span></div>
+      <div class="blk" data-b="1"><span>二</span></div>
+      <div class="blk" data-b="2"><span>三</span></div>
+      <div class="blk" data-b="3"><span>四</span></div>
+    </div>
+    <div class="blocks" id="dots" style="position:relative;height:34px;border:0;background:transparent;margin:0 -8px;width:calc(100% + 16px)"></div>
+  </div>
+  <div class="ops">
+    <div class="op left" id="opL">
+      <div class="cap"><span>西站 → 东站</span><span class="lamp" id="lampL"></span></div>
+      <div class="queue" id="qL"></div>
+      <button type="button" id="goL">放 行 →</button>
+    </div>
+    <div class="op right" id="opR">
+      <div class="cap"><span>东站 → 西站</span><span class="lamp" id="lampR"></span></div>
+      <div class="queue" id="qR"></div>
+      <button type="button" id="goR">← 放 行</button>
+    </div>
+  </div>
+  <p class="msg" id="msg">按「放行」发第一趟车。键盘 ← → 也行。</p>
+  <div class="foot"><button type="button" id="reseed">重新开始</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1303 · 交路正常</div>
+    <h2 id="ctitle">十二趟车，四个区间，零碰撞</h2>
+    <p id="ctext">两头的队你交替着放，谁也没被晾在站台上。闭塞灯从头到尾只亮一种颜色：绿。值班簿上签下你的名字，明晚还是你这条线。</p>
+    <span class="frag" id="cfrag">FRAG-1303 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再值一班</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var GOAL=12, MAX_STRIKE=3, STEP_BASE=0.70, STEP_FLOOR=0.44, PAT_BASE=7.0, PAT_MIN=4.4;
+  var GAP_MIN=1.25, GAP_SPAN=0.6;
+
+  var rail = { L:[], R:[] };      // 待发队列
+  var moving = [];                 // {dir:+1/-1, prog}
+  var delivered = 0, strikes = 0;
+  var nextSpawn = 1.2, nextId = 1;
+  var running = false, lost = false, rafId = 0, lastT = 0, ctx = null, ac = null;
+  var dotLayer, blocks, elDelivered, elStrikes, elMsg, overlay;
+
+  function $(id){ return document.getElementById(id); }
+  function sfx(freq, type, dur, vol){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(!ac) return;
+    if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    try{
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+  function stepTime(){ return Math.max(STEP_FLOOR, STEP_BASE - delivered*0.022); }
+  function patience(){ return Math.max(PAT_MIN, PAT_BASE - delivered*0.18); }
+  function say(t, cls){ elMsg.textContent=t; elMsg.className='msg'+(cls?' '+cls:''); }
+
+  function sideOf(dir){ return dir>0 ? 'L' : 'R'; }
+  function canLaunch(side){
+    if(moving.length){
+      if(moving[0].dir !== (side==='L'?1:-1)) return 'opposite';
+      for(var i=0;i<moving.length;i++) if(moving[i].dir===(side==='L'?1:-1) && moving[i].prog < 1) return 'busy';
+    }
+    return 'ok';
+  }
+
+  function spawnRequest(){
+    var roll = Math.random();
+    var side = roll<0.5 ? 'L' : 'R';
+    if(rail[side].length>=3) side = side==='L' ? 'R' : 'L';
+    if(rail[side].length>=4) return;
+    var qel = document.createElement('div');
+    qel.className='q';
+    qel.innerHTML='<i></i>';
+    var holder = side==='L' ? $('qL') : $('qR');
+    holder.appendChild(qel);
+    rail[side].push({ born: now, el: qel, id: nextId++ });
+    sfx(side==='L'?620:520,'sine',0.05,0.025);
+  }
+  function dropRequest(side, idx){
+    var item = rail[side].splice(idx,1)[0];
+    if(item && item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el);
+  }
+
+  var now = 0;
+  function launch(side){
+    if(!running || lost) return;
+    if(!rail[side].length){ say('这一头没有待发的车。'); return; }
+    var st = canLaunch(side);
+    if(st==='opposite'){
+      strikes++; sfx(150,'sawtooth',0.25,0.08);
+      flash(side);
+      say('区间里还有对向的车！硬闯就是迎面撞上——记一次失误。','bad');
+      paintHud(); if(strikes>=MAX_STRIKE) endGame(false);
+      return;
+    }
+    if(st==='busy'){
+      strikes++; sfx(170,'square',0.2,0.06);
+      flash(side);
+      say('前车还没出清第一分区，塞不进去——记一次失误。','bad');
+      paintHud(); if(strikes>=MAX_STRIKE) endGame(false);
+      return;
+    }
+    dropRequest(side,0);
+    moving.push({ dir: side==='L'?1:-1, prog:0, el:null });
+    sfx(side==='L'?480:420,'triangle',0.09,0.05);
+    say(side==='L' ? '西站放行，区间占用中。' : '东站放行，区间占用中。');
+  }
+  function flash(side){
+    var op = side==='L' ? $('opL') : $('opR');
+    op.classList.remove('warn');
+    void op.offsetWidth;
+    op.classList.add('warn');
+  }
+
+  function paintHud(){
+    elDelivered.textContent = delivered + ' / ' + GOAL;
+    var marks='';
+    for(var i=0;i<MAX_STRIKE;i++) marks += (i<strikes ? '●' : '○') + (i<MAX_STRIKE-1 ? ' ' : '');
+    elStrikes.textContent = marks;
+  }
+
+  function frame(ts){
+    if(!running) return;
+    if(!lastT) lastT = ts;
+    var dt = Math.min(0.06, (ts - lastT)/1000);
+    lastT = ts; now += dt;
+
+    // 生成新乘客/列车
+    if(now >= nextSpawn){
+      spawnRequest();
+      nextSpawn = now + (GAP_MIN + Math.random()*GAP_SPAN) * Math.max(0.78, 1 - delivered*0.025);
+    }
+    // 超时
+    var pat = patience();
+    ['L','R'].forEach(function(side){
+      var arr = rail[side];
+      for(var i=arr.length-1;i>=0;i--){
+        if(now - arr[i].born > pat){
+          dropRequest(side,i); strikes++; sfx(180,'square',0.18,0.06);
+          say((side==='L'?'西站':'东站')+'有列车等不及，开走了——失误 +1。','bad');
+          paintHud();
+          if(strikes>=MAX_STRIKE && !lost){ endGame(false); }
+        }
+      }
+    });
+
+    // 推进区间里的车
+    var sp = dt / stepTime();
+    for(var m=0;m<moving.length;m++) moving[m].prog += sp;
+    for(var k=moving.length-1;k>=0;k--){
+      if(moving[k].prog>=4){ moving.splice(k,1); delivered++; sfx(760,'sine',0.1,0.045); paintHud(); }
+    }
+    if(delivered>=GOAL && !lost){ endGame(true); return; }
+
+    render();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function render(){
+    // 区间占用高亮
+    var occ=[false,false,false,false];
+    moving.forEach(function(t){ var b=Math.floor(t.prog); if(b>=0&&b<4) occ[b]=true; });
+    var blks = blocks.children;
+    for(var i=0;i<blks.length;i++) blks[i].classList.toggle('busy', occ[i]);
+
+    // 列车点
+    if(dotLayer.children.length !== moving.length){
+      dotLayer.innerHTML='';
+      moving.forEach(function(){ var d=document.createElement('div'); d.className='dot'; dotLayer.appendChild(d); });
+    }
+    for(var j=0;j<moving.length;j++){
+      var tr=moving[j], d=dotLayer.children[j];
+      var x = tr.dir>0 ? tr.prog : (4-tr.prog);
+      d.style.left = (6 + x/4*88) + '%';
+      d.className = 'dot ' + (tr.dir>0?'l':'r');
+      d.textContent = tr.dir>0 ? '▶' : '◀';
+    }
+
+    // 信号灯与队列
+    ['L','R'].forEach(function(side){
+      var lamp = side==='L' ? $('lampL') : $('lampR');
+      var btn = side==='L' ? $('goL') : $('goR');
+      var arr = rail[side];
+      var st = canLaunch(side);
+      btn.classList.toggle('off', arr.length===0);
+      lamp.className = 'lamp' + (!arr.length ? '' : (st==='ok' ? ' ready' : (st==='opposite'?'blocked':'')));
+      if(arr.length && st==='busy') lamp.className='lamp wait';
+      var pat = patience();
+      for(var i=0;i<arr.length;i++){
+        var left = Math.max(0, 1 - (now-arr[i].born)/pat);
+        var bar = arr[i].el.firstChild;
+        if(bar){ bar.style.width = (left*100)+'%'; }
+        arr[i].el.classList.toggle('urgent', left < 0.32);
+      }
+    });
+  }
+
+  function endGame(win){
+    running = false; cancelAnimationFrame(rafId); rafId=0;
+    if(win){
+      lost=false;
+      sfx(523,'triangle',0.12,0.06);
+      setTimeout(function(){ sfx(659,'triangle',0.12,0.06); },130);
+      setTimeout(function(){ sfx(784,'triangle',0.22,0.06); },260);
+      setTimeout(finish, 700);
+    } else {
+      lost=true;
+      $('cno').textContent='ARCHIVE 1303 · 交路中断';
+      $('ctitle').textContent='失误三次，这条线今晚停运';
+      $('ctext').textContent='区间里只能有一个方向，待发的车也等不了太久。别让一边憋太久，也别在对向车还在线时抢发——明晚重新排班。';
+      $('cfrag').textContent='FRAG-1303 · 未收入';
+      overlay.classList.add('on');
+    }
+  }
+
+  function reset(){
+    rail.L.forEach(function(r){ if(r.el&&r.el.parentNode) r.el.parentNode.removeChild(r.el); });
+    rail.R.forEach(function(r){ if(r.el&&r.el.parentNode) r.el.parentNode.removeChild(r.el); });
+    rail={L:[],R:[]}; moving=[]; delivered=0; strikes=0; nextSpawn=1.2; nextId=1;
+    running=true; lost=false; now=0; lastT=0;
+    overlay.classList.remove('on');
+    dotLayer.innerHTML='';
+    $('cno').textContent='ARCHIVE 1303 · 交路正常';
+    $('ctitle').textContent='十二趟车，四个区间，零碰撞';
+    $('ctext').textContent='两头的队你交替着放，谁也没被晾在站台上。闭塞灯从头到尾只亮一种颜色：绿。值班簿上签下你的名字，明晚还是你这条线。';
+    $('cfrag').textContent='FRAG-1303 · 已收入';
+    paintHud(); render();
+    say('按「放行」发第一趟车。键盘 ← → 也行。');
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function finish(){
+    try{
+      var arr=[];
+      try{ arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1303')<0){ arr.push('FRAG-1303'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    $('cno').textContent='ARCHIVE 1303 · 交路正常';
+    $('ctitle').textContent='十二趟车，四个区间，零碰撞';
+    $('ctext').textContent='两头的队你交替着放，谁也没被晾在站台上。闭塞灯从头到尾只亮一种颜色：绿。值班簿上签下你的名字，明晚还是你这条线。';
+    $('cfrag').textContent='FRAG-1303 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  $('goL').addEventListener('click', function(){ launch('L'); });
+  $('goR').addEventListener('click', function(){ launch('R'); });
+  $('reseed').addEventListener('click', reset);
+  $('again').addEventListener('click', reset);
+  document.addEventListener('keydown', function(ev){
+    if(ev.key==='ArrowLeft'){ ev.preventDefault(); launch('L'); }
+    else if(ev.key==='ArrowRight'){ ev.preventDefault(); launch('R'); }
+  });
+
+  dotLayer = $('dots'); blocks = $('blocks');
+  elDelivered = $('delivered'); elStrikes = $('strikes'); elMsg = $('msg'); overlay = $('overlay');
+  reset();
+})();
+</script>
+</body>
+</html>

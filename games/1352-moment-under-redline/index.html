@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弯矩不能过红线 · 档案 1352</title>
+<meta name="ga:title" content="弯矩不能过红线">
+<meta name="ga:tagline" content="几袋荷载往简支梁上一摆，弯矩图在头顶实时改口；峰值压不到红线以下，验收章就不敢盖。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 12px 40px;background:#0a1c2e;background-image:linear-gradient(rgba(88,160,205,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(88,160,205,.07) 1px,transparent 1px);background-size:22px 22px;color:#d6ecf7;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6fa9c9;text-decoration:none;z-index:30}
+.back:hover{color:#ffd35c}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4b7d9c;z-index:30}
+.wrap{width:100%;max-width:560px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(22px,6.4vw,30px);letter-spacing:.1em;color:#f2fbff;text-align:center}
+.rule{margin:0 auto 12px;max-width:500px;font-size:12.5px;line-height:1.75;color:#8fb6cd;text-align:center}
+.bar{display:flex;gap:6px;margin-bottom:10px}
+.bar span{flex:1;min-width:0;background:#0f2a42;border:1px solid #1f4968;border-radius:4px;padding:7px 4px;text-align:center;font:10px/1.3 ui-monospace,Menlo,monospace;color:#7ba8c2;letter-spacing:.04em}
+.bar b{display:block;font-size:14px;color:#ffd35c;margin-top:2px;white-space:nowrap}
+canvas{display:block;width:100%;height:auto;border:1px solid #1f4968;border-radius:6px;background:#07182a;margin-bottom:10px}
+.secs{display:flex;gap:6px;margin-bottom:10px}
+.secs button{flex:1;min-width:0;font:600 11.5px/1.35 "PingFang SC","Microsoft YaHei",sans-serif;color:#cfe8f5;background:#0f2a42;border:1px solid #26567a;border-radius:5px;padding:8px 3px;cursor:pointer}
+.secs button b{display:block;font-size:12.5px;color:#9fe4ff;margin-bottom:2px}
+.secs button small{display:block;font-size:9.5px;color:#7ba8c2}
+.secs button.sel{border-color:#ffd35c;background:#1d3a2c;box-shadow:inset 0 0 0 1px #ffd35c}
+.secs button.sel b{color:#ffe39a}
+.secs button.over{opacity:.42}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.slots button{position:relative;height:46px;border:1px dashed #2c6489;border-radius:5px;background:#0b2135;color:#5d8fae;font:10px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0}
+.slots button i{display:block;font-style:normal;font-size:8.5px;color:#477a9a;margin-top:2px}
+.slots button.full{border-style:solid;border-color:#ffd35c;background:#1f3a2a;color:#ffe39a;font-size:15px;font-weight:700}
+.slots button.full i{color:#a7c17a}
+.slots button.hint{border-color:#9fe4ff;background:#12384f}
+.tray{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;min-height:40px}
+.bag{font:700 13px/1 ui-monospace,Menlo,monospace;padding:11px 13px;border-radius:4px 4px 4px 12px;border:1px solid #3b7ca3;background:linear-gradient(180deg,#1c4c6d,#12344d);color:#e6f7ff;cursor:pointer}
+.bag.sel{border-color:#ffd35c;color:#fff3c9;background:linear-gradient(180deg,#4b5a22,#2c3a14)}
+.bag small{font-size:9px;font-weight:400;color:#9fc9df;margin-left:3px}
+.bag.gone{display:none}
+.msg{min-height:20px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.6;color:#8fb6cd}
+.msg.ok{color:#8ee6a8}.msg.bad{color:#ff9d86}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;font:700 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:13px 8px;border-radius:6px;cursor:pointer;min-height:46px;border:1px solid #4b8db5;background:#15405e;color:#e6f7ff}
+.acts button.main{border-color:#ffd35c;background:linear-gradient(180deg,#4d4a1b,#2a2a10);color:#ffe39a}
+.acts button:disabled{opacity:.4;cursor:default}
+.shake{animation:sk .32s}
+@keyframes sk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.overlay{position:fixed;inset:0;background:rgba(3,9,16,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#0c2237;border:1px solid #3b7ca3;border-radius:10px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#6fa9c9}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.1em;color:#f2fbff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#93b9cf}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #b38f2d;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd35c;background:#26240f}
+.acts2{display:flex;gap:8px;justify-content:center}
+.acts2 a,.acts2 button{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#e6f7ff;background:#15405e;border:1px solid #4b8db5;border-radius:6px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1352 / moment-under-redline</div>
+<main class="wrap">
+  <h1>弯矩不能过红线</h1>
+  <p class="rule">把每袋荷载摆到 6 米简支梁的 1–5 米刻度上，再挑一段不超预算的型钢。弯矩图会实时重画；峰值压到红线以下，才能按「报验」。</p>
+  <div class="bar"><span>荷载单<b id="bJob">1 / 3</b></span><span>当前峰值<b id="bPeak">0.0</b></span><span>红线<b id="bCap">—</b></span><span>预算<b id="bBud">—</b></span></div>
+  <div class="secs" id="secs"></div>
+  <canvas id="diagram" width="360" height="250"></canvas>
+  <div class="tray" id="tray"></div>
+  <div class="slots" id="slots"></div>
+  <p class="msg" id="msg">先点一袋荷载，再点梁上的刻度。</p>
+  <div class="acts"><button type="button" id="clear">清空本单</button><button type="button" class="main" id="accept">报 验</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1352 · 结构计算书 · 已签</div>
+    <h2>三张荷载单，都压住了</h2>
+    <p>弯矩图从红线上面一点点被挪下来。重的那几袋，都被你摆到了跨中附近该在的地方；预算也没超。<br>计算书末尾盖着蓝章：<b>弯矩峰值满足限值</b>。</p>
+    <span class="frag">FRAG-1352 · 已收入</span>
+    <div class="acts2">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再算一遍</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  const SPAN = 6;
+  const JOBS = [
+    { bags:[14,8,6], budget:82, secs:[
+      {name:'I20a 工字钢', cap:26.5, cost:70},
+      {name:'I22a 工字钢', cap:30, cost:82},
+      {name:'I25a 工字钢', cap:36, cost:96}
+    ]},
+    { bags:[12,10,8,6], budget:104, secs:[
+      {name:'I22a 工字钢', cap:34, cost:88},
+      {name:'I25a 工字钢', cap:37, cost:104},
+      {name:'I28a 工字钢', cap:42, cost:120}
+    ]},
+    { bags:[16,12,10,8,6], budget:128, secs:[
+      {name:'I25a 工字钢', cap:42, cost:110},
+      {name:'I28a 工字钢', cap:47, cost:128},
+      {name:'I32a 工字钢', cap:53, cost:145}
+    ]}
+  ];
+  const $ = (id) => document.getElementById(id);
+  const cv = $('diagram'), g = cv.getContext('2d');
+  let jobIdx = 0, bags = [], picked = -1, secIdx = 0, locked = false, ac = null;
+
+  function tone(freq, dur, vol){
+    try{
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + dur + 0.04);
+    }catch(e){}
+  }
+
+  function loadJob(){
+    const j = JOBS[jobIdx];
+    bags = j.bags.map((w, i) => ({ w: w, id: i, slot: -1 }));
+    picked = -1; secIdx = 0;
+    $('clear').disabled = false; $('accept').disabled = false;
+    say('第 ' + (jobIdx + 1) + ' 张荷载单：' + bags.length + ' 袋，预算 ' + j.budget + '。先点一袋，再点刻度。', '');
+    paintAll();
+  }
+
+  function placeables(){ return bags.filter(b => b.slot < 0); }
+
+  function pickBag(id){
+    if(locked) return;
+    picked = (picked === id) ? -1 : id;
+    tone(520, 0.05, 0.05);
+    paintTray(); paintSlots();
+  }
+
+  function hitSlot(s){
+    if(locked) return;
+    const cur = bags.find(b => b.slot === s);
+    if(cur){
+      cur.slot = -1; picked = -1; tone(300, 0.06, 0.05);
+      say('把 ' + cur.w + ' kN 从 ' + (s + 1) + ' 米处搬了下来。', '');
+      paintAll(); return;
+    }
+    if(picked < 0){ say('先在下面选一袋荷载。', 'bad'); return; }
+    const b = bags.find(x => x.id === picked);
+    if(!b || b.slot >= 0) return;
+    b.slot = s; picked = -1; tone(440, 0.06, 0.05);
+    paintAll();
+  }
+
+  function compute(){
+    const loads = bags.filter(b => b.slot >= 0).map(b => ({ w: b.w, x: b.slot + 1 }));
+    let ra = 0;
+    loads.forEach(l => { ra += l.w * (SPAN - l.x) / SPAN; });
+    let peak = 0, at = 0, mAt = [];
+    for(let t = 0; t <= SPAN + 0.0001; t += 0.02){
+      let m = ra * t;
+      loads.forEach(l => { if(l.x < t) m -= l.w * (t - l.x); });
+      mAt.push([t, m]);
+      if(Math.abs(m) > peak){ peak = Math.abs(m); at = t; }
+    }
+    return { loads: loads, ra: ra, peak: peak, at: at, curve: mAt };
+  }
+
+  function paintAll(){ paintBar(); paintSecs(); paintTray(); paintSlots(); paintDiagram(); }
+
+  function paintBar(){
+    const j = JOBS[jobIdx], c = compute();
+    $('bJob').textContent = (jobIdx + 1) + ' / ' + JOBS.length;
+    $('bPeak').textContent = c.peak.toFixed(1);
+    $('bPeak').style.color = c.peak > 0 && c.peak <= j.secs[secIdx].cap + 0.05 ? '#8ee6a8' : (c.peak > j.secs[secIdx].cap + 0.05 ? '#ff9d86' : '#ffd35c');
+    $('bCap').textContent = j.secs[secIdx].cap + ' kN·m';
+    $('bBud').textContent = '¥' + j.budget;
+  }
+
+  function paintSecs(){
+    const j = JOBS[jobIdx], box = $('secs');
+    box.innerHTML = '';
+    j.secs.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sec' + (i === secIdx ? ' sel' : '') + (s.cost > j.budget ? ' over' : '');
+      b.innerHTML = '<b>' + s.name.split(' ')[0] + '</b>限值 ' + s.cap + '<small>单价 ¥' + s.cost + '</small>';
+      b.addEventListener('click', () => {
+        if(locked) return;
+        if(s.cost > j.budget){ say('这段型钢单价 ¥' + s.cost + '，超出预算 ¥' + j.budget + '，材料科不批。', 'bad'); return; }
+        secIdx = i; tone(560, 0.05, 0.05); paintAll();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function paintTray(){
+    const box = $('tray');
+    box.innerHTML = '';
+    bags.forEach(b => {
+      if(b.slot >= 0) return;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'bag' + (picked === b.id ? ' sel' : '');
+      el.innerHTML = b.w + '<small>kN</small>';
+      el.addEventListener('click', () => pickBag(b.id));
+      box.appendChild(el);
+    });
+    if(!box.children.length){
+      const d = document.createElement('span');
+      d.style.cssText = 'font:11px/2.4 ui-monospace,monospace;color:#5d8fae';
+      d.textContent = '袋都摆上梁了。';
+      box.appendChild(d);
+    }
+  }
+
+  function paintSlots(){
+    const box = $('slots');
+    box.innerHTML = '';
+    for(let s = 0; s < 5; s++){
+      const b = document.createElement('button');
+      b.type = 'button';
+      const on = bags.find(x => x.slot === s);
+      b.className = 'slot' + (on ? ' full' : '') + (!on && picked >= 0 ? ' hint' : '');
+      b.innerHTML = on ? (on.w + ' kN<i>' + (s + 1) + ' 米</i>') : ('＋<i>' + (s + 1) + ' 米</i>');
+      b.addEventListener('click', () => hitSlot(s));
+      box.appendChild(b);
+    }
+  }
+
+  function paintDiagram(){
+    const W = cv.width, H = cv.height, j = JOBS[jobIdx], cap = j.secs[secIdx].cap;
+    const c = compute();
+    g.clearRect(0, 0, W, H);
+    // 图纸底格
+    g.strokeStyle = 'rgba(90,160,205,.10)'; g.lineWidth = 1;
+    for(let x = 0; x < W; x += 20){ g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+    for(let y = 0; y < H; y += 20){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+    const x0 = 26, x1 = W - 26, bY = 64;
+    // 柱与梁
+    g.fillStyle = '#1f4968';
+    g.fillRect(x0 - 7, bY - 14, 7, 40);
+    g.fillRect(x1, bY - 14, 7, 40);
+    g.strokeStyle = '#9fe4ff'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(x0, bY); g.lineTo(x1, bY); g.stroke();
+    g.fillStyle = '#6fa9c9'; g.font = '9px ui-monospace,monospace';
+    g.fillText('简支梁 6 m', x0 + 4, bY - 20);
+    // 荷载袋
+    c.loads.forEach(l => {
+      const px = x0 + (x1 - x0) * l.x / SPAN;
+      const bh = 12 + l.w * 0.7;
+      g.fillStyle = '#ffd35c'; g.fillRect(px - 11, bY - bh, 22, bh - 3);
+      g.fillStyle = '#2a2a10'; g.font = 'bold 10px ui-monospace,monospace';
+      g.fillText(String(l.w), px - (l.w > 9 ? 9 : 5), bY - bh / 2 - 2);
+      g.strokeStyle = 'rgba(255,211,92,.5)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(px, bY - bh); g.lineTo(px, bY); g.stroke();
+    });
+    // 弯矩图区
+    const baseY = H - 16, pxPer = 26 / cap;
+    const redY = baseY - 26;
+    g.setLineDash([4, 4]); g.strokeStyle = '#ff6f61'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(x0 - 6, redY + .5); g.lineTo(x1 + 6, redY + .5); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#ff8f81'; g.font = '9px ui-monospace,monospace';
+    g.fillText('红线 ' + cap, x0 - 4, redY - 5);
+    if(c.curve.length){
+      const over = c.peak > cap + 0.05;
+      g.beginPath(); g.moveTo(x0, baseY);
+      c.curve.forEach(([t, m]) => {
+        const px = x0 + (x1 - x0) * t / SPAN;
+        let py = baseY - Math.abs(m) * pxPer;
+        if(py < redY - 30) py = redY - 30;
+        g.lineTo(px, py);
+      });
+      g.lineTo(x1, baseY); g.closePath();
+      g.fillStyle = over ? 'rgba(255,111,97,.28)' : 'rgba(105,224,178,.24)';
+      g.fill();
+      g.strokeStyle = over ? '#ff8f81' : '#6ee0b2'; g.lineWidth = 2;
+      g.beginPath();
+      c.curve.forEach(([t, m], i) => {
+        const px = x0 + (x1 - x0) * t / SPAN;
+        let py = baseY - Math.abs(m) * pxPer;
+        if(py < redY - 30) py = redY - 30;
+        if(i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      });
+      g.stroke();
+      // 峰值点
+      const qx = x0 + (x1 - x0) * c.at / SPAN;
+      let qy = baseY - c.peak * pxPer; if(qy < redY - 30) qy = redY - 30;
+      g.fillStyle = over ? '#ff6f61' : '#ffd35c';
+      g.beginPath(); g.arc(qx, qy, 3.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = over ? '#ffb0a5' : '#ffe39a'; g.font = 'bold 10px ui-monospace,monospace';
+      g.fillText('峰值 ' + c.peak.toFixed(1), Math.min(qx + 7, x1 - 54), Math.max(qy - 6, redY - 34));
+    }
+    g.strokeStyle = '#2c6489'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, baseY + .5); g.lineTo(x1, baseY + .5); g.stroke();
+    g.fillStyle = '#477a9a'; g.font = '9px ui-monospace,monospace';
+    g.fillText('弯矩图 kN·m', x0, baseY - 2);
+  }
+
+  function say(t, cls){ const m = $('msg'); m.textContent = t; m.className = 'msg ' + (cls || ''); }
+
+  function clearJob(){
+    if(locked) return;
+    bags.forEach(b => { b.slot = -1; });
+    picked = -1; tone(240, 0.08, 0.05);
+    say('本单清空，重新摆。', '');
+    paintAll();
+  }
+
+  function accept(){
+    if(locked) return;
+    const j = JOBS[jobIdx], s = j.secs[secIdx], c = compute();
+    if(bags.some(b => b.slot < 0)){ say('梁上还有空位没摆满，不能报验。', 'bad'); return; }
+    if(s.cost > j.budget){ say('这段型钢超预算，先用别的。', 'bad'); return; }
+    if(c.peak > s.cap + 0.05){
+      say('峰值 ' + c.peak.toFixed(1) + ' kN·m，红线只有 ' + s.cap + '，超了 ' + (c.peak - s.cap).toFixed(1) + '。', 'bad');
+      tone(150, 0.2, 0.07);
+      cv.parentNode.classList.remove('shake'); void cv.offsetWidth; cv.parentNode.classList.add('shake');
+      return;
+    }
+    locked = true; tone(660, 0.1, 0.06);
+    say('第 ' + (jobIdx + 1) + ' 张单通过：峰值 ' + c.peak.toFixed(1) + ' ≤ ' + s.cap + '。', 'ok');
+    setTimeout(() => {
+      locked = false;
+      jobIdx++;
+      if(jobIdx >= JOBS.length){ finish(); }
+      else { loadJob(); }
+    }, 850);
+  }
+
+  function finish(){
+    try{
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(arr)) arr = [];
+      if(arr.indexOf('FRAG-1352') < 0) arr.push('FRAG-1352');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    }catch(e){}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  $('clear').addEventListener('click', clearJob);
+  $('accept').addEventListener('click', accept);
+  $('again').addEventListener('click', () => {
+    $('overlay').classList.remove('on');
+    jobIdx = 0; locked = false; loadJob();
+  });
+  loadJob();
+})();
+</script>
+</body>
+</html>

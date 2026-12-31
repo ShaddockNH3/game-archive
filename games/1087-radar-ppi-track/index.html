@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雷达上那条箭头 · 档案 1087</title>
+<meta name="ga:title" content="雷达上那条箭头">
+<meta name="ga:tagline" content="回波越紫越凶，可它不会停；一根十公里的箭头画在那儿，三十公里之外是哪座镇？">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;background:#04140c;background-image:radial-gradient(circle at 50% 24%,#0c2c1d 0,#04140c 62%);color:#cfeedd;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:13px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#4f8f6c;text-decoration:none;z-index:30}
+.back:hover{color:#7dffb0}
+.plate{position:fixed;right:13px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#356b4d;z-index:30}
+.wrap{width:min(100%,440px);margin:0 auto}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.12em;text-align:center;color:#e6ffee;font-family:ui-monospace,Menlo,monospace}
+.rule{margin:0 0 10px;font-size:12px;line-height:1.85;color:#8bbda1}
+.rule b{color:#7dffb0}
+.hud{display:flex;gap:6px;margin-bottom:9px}
+.hud span{flex:1;padding:7px 4px;border:1px solid #1c4a33;border-radius:4px;background:#06231a;text-align:center;font:10px/1.3 ui-monospace,Menlo,monospace;color:#6da286;letter-spacing:.04em}
+.hud b{display:block;margin-top:3px;font-size:14px;color:#7dffb0}
+.scope{border:1px solid #1c4a33;border-radius:8px;background:#02120b;padding:2px;margin-bottom:9px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+.ask{margin:0 0 8px;font-size:13px;line-height:1.7;color:#bfe6cf;text-align:center}
+.ask b{color:#ffd166}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.picks button{min-height:48px;border:1px solid #276a49;border-radius:6px;background:#0a2a1c;color:#d5f5e2;font:700 15px/1.2 inherit;letter-spacing:.08em;cursor:pointer;padding:8px 4px}
+.picks button:not(:disabled):hover{background:#0f3a27}
+.picks button:disabled{cursor:default;opacity:.75}
+.picks button.right{background:#145c36;border-color:#48c886;color:#eafff2}
+.picks button.wrong{background:#5a1f1a;border-color:#c25a48;color:#ffd9d1}
+.msg{min-height:46px;margin:0;padding:9px 11px;border:1px solid #1c4a33;border-radius:6px;background:#06231a;font-size:12.5px;line-height:1.75;color:#8bbda1}
+.msg.ok{color:#7dffb0;border-color:#2a7a51}
+.msg.bad{color:#ff9a8a;border-color:#6c3027}
+.overlay{position:fixed;inset:0;background:rgba(1,8,5,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.panel{width:100%;max-width:356px;max-height:90vh;overflow:auto;border:1px solid #2b7350;border-radius:10px;background:#062118;padding:22px 20px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.7)}
+.panel .code{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7dffb0}
+.panel h2{margin:12px 0 9px;font-size:20px;letter-spacing:.06em;color:#e6ffee}
+.panel p{margin:0 0 15px;font-size:12.5px;line-height:1.85;color:#8bbda1}
+.panel .frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;background:#0b3525;border:1px solid #276a49;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7dffb0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:7px;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#1d7a4f;color:#effff6;border:1px solid #1d7a4f}
+.acts button{background:transparent;color:#9fe0bb;border:1px solid #276a49}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1087 / radar-ppi-track</div>
+<main class="wrap">
+  <h1>雷达上那条箭头</h1>
+  <p class="rule">这是本站的雷达屏幕：圆心是雷达，同心圆每 <b>50 公里</b>，正上方是北。那块紫红色的<b>强回波核</b>正沿着小箭头方向移动，每 <b>10 分钟走 10 公里</b>。问：<b>30 分钟后</b>，回波核会压到哪座镇？三问里答对两问归档。</p>
+  <div class="hud"><span>第几次<b id="hRound">1 / 3</b></span><span>答对<b id="hHit">0</b></span><span>距离<b id="hKm">30 km</b></span></div>
+  <div class="scope"><canvas id="ppi" width="340" height="340"></canvas></div>
+  <p class="ask" id="ask">回波核在哪座镇的上空？</p>
+  <div class="picks" id="picks"></div>
+  <p class="msg" id="msg"></p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="code" id="oCode">ARCHIVE 1087 · 回波归档</div>
+    <h2 id="oTitle">三次外推，两次压中镇子</h2>
+    <p id="oText">雷达只画了十公里，剩下的二十公里要靠尺子一样的眼睛。</p>
+    <span class="frag" id="oFrag">FRAG-1087 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再扫一圈</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const CX = 170, CY = 170, CS = 340, RMAX = 150;
+  const NAMES = ['青石镇', '柳湾', '石门', '柏庄', '下塘', '清河', '杨林集'];
+  const canvas = document.getElementById('ppi');
+  const pen = canvas.getContext('2d');
+
+  let rounds = [], step = 0, view = 0, hits = 0, reveal = false, waiting = false, done = false;
+  let sweep = 90, lastT = 0, ac = null;
+
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const D2R = Math.PI / 180;
+  const polar = (az, r) => [Math.sin(az * D2R) * r, Math.cos(az * D2R) * r];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const compass = (az) => ['北', '东北', '东', '东南', '南', '西南', '西', '西北'][Math.round((az % 360) / 45) % 8];
+
+  function shuffled(arr) {
+    const c = arr.slice();
+    for (let i = c.length - 1; i > 0; i--) { const j = rnd(i + 1); [c[i], c[j]] = [c[j], c[i]]; }
+    return c;
+  }
+
+  function offSeg(p, a, b) {
+    const vx = b[0] - a[0], vy = b[1] - a[1];
+    const wx = p[0] - a[0], wy = p[1] - a[1];
+    const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / (vx * vx + vy * vy || 1)));
+    return Math.hypot(wx - vx * t, wy - vy * t);
+  }
+
+  function makeRound() {
+    for (let attempt = 0; attempt < 600; attempt++) {
+      const vAz = rnd(24) * 15;
+      const u = polar(vAz, 1);
+      const tAz = rnd(360), tR = 45 + rnd(86);
+      const T = polar(tAz, tR);
+      const S = [T[0] - 30 * u[0], T[1] - 30 * u[1]];
+      const sR = Math.hypot(S[0], S[1]);
+      if (sR < 12 || sR > 138) continue;
+      const towns = [T];
+      let fail = false;
+      for (let k = 0; k < 3 && !fail; k++) {
+        let placed = false;
+        for (let m = 0; m < 40; m++) {
+          const p = polar(rnd(360), 28 + rnd(112));
+          if (Math.hypot(p[0], p[1]) > 140) continue;
+          if (dist(p, S) < 22) continue;
+          if (dist(p, T) < 24) continue;
+          if (offSeg(p, S, T) < 18) continue;
+          let clear = true;
+          for (const q of towns) if (dist(p, q) < 20) clear = false;
+          if (!clear) continue;
+          towns.push(p); placed = true; break;
+        }
+        if (!placed) fail = true;
+      }
+      if (fail) continue;
+      const names = shuffled(NAMES).slice(0, 4);
+      const order = shuffled([0, 1, 2, 3]);
+      const list = order.map((i) => ({ name: names[i], x: towns[i][0], y: towns[i][1], isTarget: i === 0 }));
+      return { S: S, T: T, vAz: vAz, towns: list, land20: [S[0] + 30 * u[0], S[1] + 30 * u[1]] };
+    }
+    return {
+      S: [-40, -30], T: [10, -18], vAz: 72, land20: [10, -18],
+      towns: [
+        { name: '青石镇', x: 10, y: -18, isTarget: true }, { name: '柳湾', x: -90, y: 40, isTarget: false },
+        { name: '石门', x: 80, y: 70, isTarget: false }, { name: '柏庄', x: 60, y: -85, isTarget: false }
+      ]
+    };
+  }
+
+  function px(xy) { return [CX + xy[0], CY - xy[1]]; }
+
+  function strokeRing(r, color, dash) {
+    pen.save();
+    pen.strokeStyle = color; pen.lineWidth = 1;
+    if (dash) pen.setLineDash(dash);
+    pen.beginPath(); pen.arc(CX, CY, r, 0, 6.2832); pen.stroke();
+    pen.restore();
+  }
+
+  function drawBase(R) {
+    pen.fillStyle = '#02120b'; pen.fillRect(0, 0, CS, CS);
+    pen.save();
+    for (let k = 0; k < 22; k++) {
+      const a = (sweep - k * 2.2) * D2R;
+      pen.strokeStyle = 'rgba(110,255,170,' + (0.16 * (1 - k / 22)).toFixed(3) + ')';
+      pen.lineWidth = 2.4;
+      pen.beginPath();
+      pen.moveTo(CX, CY);
+      pen.lineTo(CX + Math.sin(a) * RMAX, CY - Math.cos(a) * RMAX);
+      pen.stroke();
+    }
+    pen.restore();
+    // 圈与辐条
+    strokeRing(50, 'rgba(70,180,120,.5)');
+    strokeRing(100, 'rgba(70,180,120,.5)');
+    strokeRing(150, 'rgba(70,180,120,.75)');
+    for (let a = 0; a < 360; a += 30) {
+      const v = polar(a, RMAX);
+      pen.strokeStyle = 'rgba(70,150,105,.22)';
+      pen.beginPath(); pen.moveTo(CX, CY); pen.lineTo(CX + v[0], CY - v[1]); pen.stroke();
+    }
+    pen.font = '10px ui-monospace,Menlo,monospace';
+    pen.fillStyle = 'rgba(120,220,165,.8)';
+    pen.textAlign = 'center'; pen.textBaseline = 'middle';
+    pen.fillText('北', CX, 11);
+    pen.fillText('东', CS - 10, CY);
+    pen.fillText('南', CX, CS - 11);
+    pen.fillText('西', 10, CY);
+    pen.fillStyle = 'rgba(90,170,125,.75)';
+    pen.fillText('50', CX + 36, CY - 36);
+    pen.fillText('100', CX + 71, CY - 71);
+    pen.fillText('150', CX + 106, CY - 106);
+
+    // 镇子
+    for (const t of R.towns) {
+      const p = px([t.x, t.y]);
+      pen.fillStyle = '#ffe9a8';
+      pen.beginPath(); pen.arc(p[0], p[1], 3.4, 0, 6.2832); pen.fill();
+      pen.font = '11px "PingFang SC",sans-serif';
+      pen.fillStyle = '#f4fff8';
+      const right = t.x < 60;
+      pen.textAlign = right ? 'left' : 'right';
+      pen.textBaseline = 'middle';
+      pen.fillText(t.name, p[0] + (right ? 7 : -7), p[1] + (t.y < 0 ? 9 : -9));
+    }
+
+    // 回波团
+    const s = px(R.S);
+    pen.save();
+    pen.translate(s[0], s[1]);
+    pen.fillStyle = 'rgba(80,200,110,.5)';
+    pen.beginPath(); pen.ellipse(-4, 2, 17, 12, 0, 0, 6.2832); pen.fill();
+    pen.fillStyle = 'rgba(250,225,70,.82)';
+    pen.beginPath(); pen.ellipse(-2, 1, 12, 8.6, 0, 0, 6.2832); pen.fill();
+    pen.fillStyle = 'rgba(255,125,40,.95)';
+    pen.beginPath(); pen.ellipse(0, 0, 7.6, 5.4, 0, 0, 6.2832); pen.fill();
+    pen.fillStyle = '#e052ff';
+    pen.beginPath(); pen.arc(0.5, -0.3, 3.6, 0, 6.2832); pen.fill();
+    pen.fillStyle = 'rgba(255,190,255,.9)';
+    pen.beginPath(); pen.arc(0.5, -0.3, 1.4, 0, 6.2832); pen.fill();
+    pen.restore();
+
+    // 十公里箭头
+    const u = polar(R.vAz, 10);
+    pen.strokeStyle = '#7dffb0'; pen.fillStyle = '#7dffb0'; pen.lineWidth = 2;
+    pen.beginPath(); pen.moveTo(s[0], s[1]); pen.lineTo(s[0] + u[0], s[1] - u[1]); pen.stroke();
+    const tipx = s[0] + u[0], tipy = s[1] - u[1];
+    const ux = u[0] / 10, uy = -u[1] / 10;
+    pen.beginPath();
+    pen.moveTo(tipx + ux * 6, tipy + uy * 6);
+    pen.lineTo(tipx - ux * 5 - uy * 4.5, tipy - uy * 5 + ux * 4.5);
+    pen.lineTo(tipx - ux * 5 + uy * 4.5, tipy - uy * 5 - ux * 4.5);
+    pen.closePath(); pen.fill();
+    pen.font = '10px ui-monospace,Menlo,monospace';
+    pen.textAlign = 'left'; pen.textBaseline = 'bottom';
+    pen.fillStyle = 'rgba(125,255,176,.9)';
+    pen.fillText('10 分钟', tipx + 8, tipy - 4);
+
+    // 揭晓：30 公里虚线与落点圈
+    if (reveal) {
+      const L = R.land20, p = px(L);
+      pen.save();
+      pen.strokeStyle = '#ffd166'; pen.lineWidth = 1.6; pen.setLineDash([5, 4]);
+      pen.beginPath(); pen.moveTo(s[0], s[1]); pen.lineTo(p[0], p[1]); pen.stroke();
+      pen.restore();
+      pen.strokeStyle = '#ffd166'; pen.lineWidth = 2;
+      pen.beginPath(); pen.arc(p[0], p[1], 12, 0, 6.2832); pen.stroke();
+      pen.beginPath(); pen.moveTo(p[0], p[1] - 18); pen.lineTo(p[0], p[1] - 8); pen.stroke();
+      pen.beginPath(); pen.moveTo(p[0], p[1] + 8); pen.lineTo(p[0], p[1] + 18); pen.stroke();
+    }
+  }
+
+  function frame(now) {
+    if (!lastT) lastT = now;
+    const dt = Math.min(50, now - lastT);
+    lastT = now;
+    sweep = (sweep + dt * 0.07) % 360;
+    const R = rounds[view];
+    if (R) drawBase(R);
+    requestAnimationFrame(frame);
+  }
+
+  function say(t, cls) {
+    const m = document.getElementById('msg');
+    m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+  function chime(f, len, v) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.05);
+    } catch (e) {}
+  }
+
+  function showRound() {
+    const R = rounds[step];
+    view = step;
+    reveal = false; waiting = false; done = false;
+    document.getElementById('hRound').textContent = Math.min(step + 1, 3) + ' / 3';
+    document.getElementById('hHit').textContent = hits;
+    document.getElementById('ask').textContent = '30 分钟后，回波核会压到哪座镇？';
+    const box = document.getElementById('picks');
+    box.innerHTML = '';
+    for (const t of R.towns) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = t.name;
+      b.addEventListener('click', () => answer(t, b));
+      box.appendChild(b);
+    }
+    document.getElementById('msg').textContent = '箭头从回波核出发，它每 10 分钟走过一根箭头的长度。';
+    document.getElementById('msg').className = 'msg';
+  }
+
+  function answer(town, btn) {
+    if (waiting || done) return;
+    waiting = true; reveal = true;
+    const R = rounds[step];
+    const all = document.querySelectorAll('#picks button');
+    all.forEach((b) => { b.disabled = true; });
+    const ok = town.isTarget;
+    if (ok) {
+      hits++;
+      btn.className = 'right';
+      say('答对。回波核沿 ' + compass(R.vAz) + ' 方向，10 分钟 10 公里，30 分钟正好 30 公里，压在' + town.name + '。', 'ok');
+      chime(760, 0.13, 0.07); setTimeout(() => chime(1010, 0.16, 0.05), 110);
+    } else {
+      btn.className = 'wrong';
+      all.forEach((b) => { if (b.textContent === R.towns.find((q) => q.isTarget).name) b.className = 'right'; });
+      say('不对。它在' + compass(R.vAz) + '方向走了 30 公里——你选的' + town.name + '离落点还远，真正被压到的是另一座镇。', 'bad');
+      chime(175, 0.26, 0.08);
+    }
+    document.getElementById('hHit').textContent = hits;
+    step++;
+    const left = 3 - step;
+    if (hits + left < 2) { done = true; setTimeout(() => finish(false), 1500); return; }
+    if (step >= 3) { done = true; setTimeout(() => finish(hits >= 2), 1500); return; }
+    setTimeout(() => { if (!done) showRound(); }, 1900);
+  }
+
+  function persist() {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1087') < 0) { arr.push('FRAG-1087'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+
+  function finish(win) {
+    if (win) {
+      document.getElementById('oCode').textContent = 'ARCHIVE 1087 · 回波归档';
+      document.getElementById('oTitle').textContent = '三次外推，两次压中镇子';
+      document.getElementById('oText').textContent = '三问里答对 ' + hits + ' 问。把十公里的箭头乘以三，再对着同心圆量一遍——30 公里就那么多。';
+      document.getElementById('oFrag').textContent = 'FRAG-1087 · 已收入';
+      persist();
+    } else {
+      document.getElementById('oCode').textContent = 'ARCHIVE 1087 · 外推失败';
+      document.getElementById('oTitle').textContent = '三十公里，量偏了';
+      document.getElementById('oText').textContent = '三问里只答对 ' + hits + ' 问。先数同心圆：每圈 50 公里，箭头只有 10 公里长，要走三根才够 30。';
+      document.getElementById('oFrag').textContent = 'FRAG-1087 · 未收入';
+    }
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH = function () {
+    done = true;
+    persist();
+    document.getElementById('oCode').textContent = 'ARCHIVE 1087 · 回波归档';
+    document.getElementById('oFrag').textContent = 'FRAG-1087 · 已收入';
+    const o = document.getElementById('overlay'); if (o) o.classList.add('on');
+  };
+
+  document.getElementById('again').addEventListener('click', () => {
+    rounds = [makeRound(), makeRound(), makeRound()];
+    step = 0; hits = 0;
+    document.getElementById('overlay').classList.remove('on');
+    showRound();
+  });
+
+  rounds = [makeRound(), makeRound(), makeRound()];
+  showRound();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台风跟着谁走 · 档案 1086</title>
+<meta name="ga:title" content="台风跟着谁走">
+<meta name="ga:tagline" content="台风不认路，只认脚下那一格的箭头；一格一格顺着推，看它最先踩上哪一座岸。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;background:radial-gradient(700px 500px at 50% -120px,#123a4f,#04121b 72%);color:#d7eef5;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:13px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#5f95a8;text-decoration:none;z-index:30}
+.back:hover{color:#78e0f0}
+.plate{position:fixed;right:13px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#3f6a7c;z-index:30}
+.wrap{width:min(100%,430px);margin:0 auto}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.14em;text-align:center;color:#e8f9fd}
+.rule{margin:0 0 10px;font-size:12px;line-height:1.85;color:#86aebb}
+.rule b{color:#78e0f0}
+.hud{display:flex;justify-content:space-between;gap:6px;margin-bottom:9px;padding:7px 10px;border:1px solid #1d4a5c;border-radius:6px;background:#07202c;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6d9cae}
+.hud b{color:#78e0f0}
+.board{border:1px solid #1d4a5c;border-radius:8px;background:#06202b;padding:4px;margin-bottom:9px;position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:5px;touch-action:manipulation;cursor:pointer}
+.bar{display:flex;gap:8px;margin-bottom:8px}
+.bar button{flex:1;min-height:46px;border-radius:8px;border:1px solid #276074;background:#0e3342;color:#cfeeff;font:700 14px/1 inherit;letter-spacing:.08em;cursor:pointer;padding:8px 4px}
+.bar button.primary{flex:1.6;background:linear-gradient(180deg,#2a8fb0,#17627f);border-color:#2a8fb0;color:#f2fdff}
+.bar button:disabled{opacity:.35;cursor:default}
+.msg{min-height:46px;margin:0;padding:9px 11px;border:1px solid #1d4a5c;border-radius:6px;background:#07202c;font-size:12.5px;line-height:1.75;color:#86aebb}
+.msg.ok{color:#7ee0a7;border-color:#1f5d47}
+.msg.bad{color:#ff9c8a;border-color:#5e2f29}
+.overlay{position:fixed;inset:0;background:rgba(3,10,16,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.panel{width:100%;max-width:360px;max-height:90vh;overflow:auto;border-radius:10px;background:#08222e;border:1px solid #276074;padding:22px 20px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.65)}
+.panel .code{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#78e0f0}
+.panel h2{margin:12px 0 9px;font-size:21px;letter-spacing:.08em;color:#e8f9fd}
+.panel p{margin:0 0 15px;font-size:12.5px;line-height:1.85;color:#86aebb}
+.panel .frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;background:#0d3444;border:1px solid #276074;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#78e0f0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#2a8fb0;color:#f2fdff;border:1px solid #2a8fb0}
+.acts button{background:transparent;color:#9fd9ee;border:1px solid #276074}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1086 / typhoon-steering</div>
+<main class="wrap">
+  <h1>台风跟着谁走</h1>
+  <p class="rule">海面上每一格都画着<b>引导气流</b>的箭头。台风每 6 小时走一格，只看自己脚下那一格的箭头。顺着箭头一格一格推下去，它<b>最先踩上哪一格陆地</b>？在陆地上点一格标出预报，再按「就报这里」。三次里报准两次，预报台归档。</p>
+  <div class="hud"><span>第 <b id="hRound">1</b> / 3 报</span><span>报准 <b id="hHit">0</b></span><span id="hState">选一格陆地</span></div>
+  <div class="board"><canvas id="map" width="340" height="382"></canvas></div>
+  <div class="bar">
+    <button type="button" id="clearBtn">重新标点</button>
+    <button type="button" id="goBtn" class="primary" disabled>就 报 这 里</button>
+  </div>
+  <p class="msg" id="msg"></p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="code" id="oCode">ARCHIVE 1086 · 路径归档</div>
+    <h2 id="oTitle">两次报准，台风认了你的路</h2>
+    <p id="oText">它每一步都只是跟着脚下的箭头，拐点从来不是意志，是气流。</p>
+    <span class="frag" id="oFrag">FRAG-1086 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再来三次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const COLS = 8, ROWS = 9, CELL = 42, PAD = 2;
+  const LAND_ROWS = 2;            // 最上面两行是陆地
+  const cv = document.getElementById('map');
+  const ctx = cv.getContext('2d');
+  const msgEl = document.getElementById('msg');
+  const goBtn = document.getElementById('goBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let rounds = [], roundIdx = 0, hits = 0;
+  let pickCell = null, playing = false, finished = false, trail = [];
+  let ac = null;
+
+  const rint = (n) => Math.floor(Math.random() * n);
+  const el = (id) => document.getElementById(id);
+
+  function lineAt(r, x) { return x <= r.split ? r.lineL : r.lineR; }
+  function dirAt(r, x, y) {
+    const lr = lineAt(r, x);
+    if (y > lr) return [-1, -1];
+    if (y === lr) return [0, -1];
+    return [1, -1];
+  }
+
+  function makeRound() {
+    for (let t = 0; t < 800; t++) {
+      const lineL = 2 + rint(2), lineR = 2 + rint(2);
+      const split = Math.random() < 0.45 ? -1 : rint(COLS);
+      const sx = 2 + rint(5), sy = 5 + rint(4);
+      const R = { lineL: lineL, lineR: lineR, split: split, sx: sx, sy: sy };
+      let x = sx, y = sy, guard = 0;
+      const path = [[x, y]];
+      let ok = true;
+      while (y > LAND_ROWS - 1) {
+        const d = dirAt(R, x, y);
+        x += d[0]; y += d[1];
+        if (x < 0 || x >= COLS) { ok = false; break; }
+        path.push([x, y]);
+        if (++guard > 60) { ok = false; break; }
+      }
+      if (!ok) continue;
+      const steps = path.length - 1;
+      if (steps < 5 || steps > 13) continue;
+      R.path = path;
+      R.landX = x; R.landY = y;
+      // 起始格不能是陆地，落点必须是陆地
+      if (y >= LAND_ROWS) continue;
+      return R;
+    }
+    return { lineL: 3, lineR: 3, split: -1, sx: 5, sy: 7, landX: 2, landY: 1,
+             path: [[5, 7], [4, 6], [3, 5], [2, 4], [1, 3], [1, 2], [2, 1]] };
+  }
+
+  function cx(x) { return PAD + x * CELL + CELL / 2; }
+  function cy(y) { return PAD + y * CELL + CELL / 2; }
+
+  function drawArrow(x, y, d, color) {
+    const px = cx(x), py = cy(y);
+    const tx = px - d[0] * 8, ty = py - d[1] * 8;
+    const hx = px + d[0] * 12, hy = py + d[1] * 12;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+    const len = Math.hypot(d[0], d[1]) || 1;
+    const ux = d[0] / len, uy = d[1] / len;
+    const nx = -uy, ny = ux;
+    ctx.beginPath();
+    ctx.moveTo(hx + ux * 3, hy + uy * 3);
+    ctx.lineTo(hx - ux * 7 + nx * 4.4, hy - uy * 7 + ny * 4.4);
+    ctx.lineTo(hx - ux * 7 - nx * 4.4, hy - uy * 7 - ny * 4.4);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawTyphoon(x, y, color, scale) {
+    const px = cx(x), py = cy(y), s = scale || 1;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 2 * s; ctx.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      for (let a = 0; a <= 40; a++) {
+        const th = (a / 40) * Math.PI * 1.5 + k * Math.PI;
+        const rad = (2 + (a / 40) * 12) * s;
+        const xx = px + Math.cos(th) * rad, yy = py + Math.sin(th) * rad;
+        if (a === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px, py, 2.6 * s, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  function paint() {
+    const R = rounds[roundIdx];
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // 海
+    ctx.fillStyle = '#082836';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    // 陆地
+    for (let y = 0; y < LAND_ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        ctx.fillStyle = (x + y) % 2 === 0 ? '#2f4f3d' : '#345642';
+        ctx.fillRect(PAD + x * CELL, PAD + y * CELL, CELL, CELL);
+      }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.fillRect(PAD, PAD + LAND_ROWS * CELL - 1, COLS * CELL, 2);
+    ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillStyle = 'rgba(210,240,220,.75)';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('陆 地', PAD + 6, PAD + 5);
+    // 网格
+    ctx.strokeStyle = 'rgba(80,150,170,.18)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(PAD + x * CELL, PAD); ctx.lineTo(PAD + x * CELL, PAD + ROWS * CELL); ctx.stroke();
+    }
+    for (let y = 0; y <= ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(PAD, PAD + y * CELL); ctx.lineTo(PAD + COLS * CELL, PAD + y * CELL); ctx.stroke();
+    }
+    // 列字母
+    ctx.fillStyle = 'rgba(120,190,205,.55)';
+    ctx.font = '9px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let x = 0; x < COLS; x++) ctx.fillText(String.fromCharCode(65 + x), cx(x), PAD + ROWS * CELL - 9);
+    // 海上的引导箭头
+    for (let y = LAND_ROWS; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        drawArrow(x, y, dirAt(R, x, y), 'rgba(110,205,232,.82)');
+      }
+    }
+    // 已走过的轨迹
+    if (trail.length > 1) {
+      ctx.strokeStyle = 'rgba(255,214,102,.9)'; ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]); ctx.lineJoin = 'round';
+      ctx.beginPath();
+      trail.forEach((p, i) => { if (i === 0) ctx.moveTo(cx(p[0]), cy(p[1])); else ctx.lineTo(cx(p[0]), cy(p[1])); });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 起点的台风
+    drawTyphoon(R.sx, R.sy, '#ffe38a', 1);
+    ctx.fillStyle = 'rgba(255,227,138,.9)';
+    ctx.font = '9px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('台风', cx(R.sx) + 10, cy(R.sy) - 10);
+    // 动画中的台风
+    if (trail.length > 1) {
+      const last = trail[trail.length - 1];
+      if (!(last[0] === R.sx && last[1] === R.sy)) {
+        drawTyphoon(last[0], last[1], '#ffd166', 0.9);
+      }
+    }
+    // 玩家的预报
+    if (pickCell) {
+      const px = cx(pickCell[0]), py = cy(pickCell[1]);
+      ctx.strokeStyle = '#ff7a6b'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(px, py, 13, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px - 6, py - 6); ctx.lineTo(px + 6, py + 6);
+      ctx.moveTo(px + 6, py - 6); ctx.lineTo(px - 6, py + 6); ctx.stroke();
+    }
+  }
+
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function ping(f, len, v) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.05);
+    } catch (e) {}
+  }
+
+  function hud() {
+    el('hRound').textContent = Math.min(roundIdx + 1, 3);
+    el('hHit').textContent = hits;
+  }
+
+  function startRound() {
+    pickCell = null; playing = false; trail = [];
+    goBtn.disabled = true; clearBtn.disabled = false;
+    el('hState').textContent = '选一格陆地';
+    say('第 ' + (roundIdx + 1) + ' 张天气图：顺着箭头推，点一格陆地标出你的预报。', '');
+    hud(); paint();
+  }
+
+  cv.addEventListener('click', (ev) => {
+    if (playing || finished) return;
+    const rect = cv.getBoundingClientRect();
+    const scale = cv.width / rect.width;
+    const px = (ev.clientX - rect.left) * scale, py = (ev.clientY - rect.top) * scale;
+    const gx = Math.floor((px - PAD) / CELL), gy = Math.floor((py - PAD) / CELL);
+    if (gx < 0 || gx >= COLS || gy < 0 || gy >= LAND_ROWS) {
+      say('只能点在陆地上（最上面两行的绿格子）。', 'bad');
+      return;
+    }
+    pickCell = [gx, gy];
+    goBtn.disabled = false;
+    el('hState').textContent = '已标 ' + String.fromCharCode(65 + gx) + ' 列';
+    say('预报已标在 ' + String.fromCharCode(65 + gx) + ' 列的陆地。按「就报这里」，看台风怎么走。', '');
+    ping(520, 0.06, 0.05);
+    paint();
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if (playing || finished) return;
+    pickCell = null; goBtn.disabled = true;
+    el('hState').textContent = '选一格陆地';
+    paint();
+  });
+
+  goBtn.addEventListener('click', () => {
+    if (playing || finished || !pickCell) return;
+    const R = rounds[roundIdx];
+    playing = true; goBtn.disabled = true; clearBtn.disabled = true;
+    say('台风开始走，每 6 小时一格……', '');
+    let i = 0;
+    trail = [R.path[0]];
+    paint();
+    const timer = setInterval(() => {
+      i++;
+      if (i >= R.path.length) {
+        clearInterval(timer);
+        finishRound();
+        return;
+      }
+      trail.push(R.path[i]);
+      ping(300 + i * 18, 0.05, 0.035);
+      paint();
+    }, 150);
+  });
+
+  function finishRound() {
+    const R = rounds[roundIdx];
+    const right = pickCell[0] === R.landX && pickCell[1] === R.landY;
+    const cellName = String.fromCharCode(65 + R.landX) + (R.landY + 1) + ' 行';
+    if (right) {
+      hits++;
+      say('报准了！' + R.path.length - 1 + ' 步之后，台风踩在了 ' + cellName + '。', 'ok');
+      ping(700, 0.12, 0.07); setTimeout(() => ping(940, 0.15, 0.05), 110);
+    } else {
+      say('偏了。它走 ' + (R.path.length - 1) + ' 步，落在 ' + cellName + '，不是你标的 ' + String.fromCharCode(65 + pickCell[0]) + (pickCell[1] + 1) + ' 行。', 'bad');
+      ping(180, 0.25, 0.08);
+    }
+    hud();
+    playing = false;
+    roundIdx++;
+    const remaining = 3 - roundIdx;
+    if (hits + remaining < 2) { setTimeout(() => end(false), 1000); return; }
+    if (roundIdx >= 3) { setTimeout(() => end(hits >= 2), 1000); return; }
+    setTimeout(() => { if (!finished) startRound(); }, 1400);
+  }
+
+  function store() {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1086') < 0) { arr.push('FRAG-1086'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+
+  function end(win) {
+    if (finished) return;
+    finished = true;
+    if (win) {
+      el('oCode').textContent = 'ARCHIVE 1086 · 路径归档';
+      el('oTitle').textContent = '两次报准，台风认了你的路';
+      el('oText').textContent = '三张天气图里报准 ' + hits + ' 张。台风没有意志，它的每个拐弯都写在格子里的箭头上。';
+      el('oFrag').textContent = 'FRAG-1086 · 已收入';
+      store();
+    } else {
+      el('oCode').textContent = 'ARCHIVE 1086 · 预报作废';
+      el('oTitle').textContent = '箭头看漏了一格，落点就偏了一整列';
+      el('oText').textContent = '三张里只报准 ' + hits + ' 张。下一张图先找到槽线：槽线以下往西北走，槽线上往正北，过了槽线往东北。';
+      el('oFrag').textContent = 'FRAG-1086 · 未收入';
+    }
+    el('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH = function () {
+    finished = true;
+    store();
+    el('oCode').textContent = 'ARCHIVE 1086 · 路径归档';
+    el('oFrag').textContent = 'FRAG-1086 · 已收入';
+    const o = el('overlay'); if (o) o.classList.add('on');
+  };
+
+  el('again').addEventListener('click', () => {
+    rounds = [makeRound(), makeRound(), makeRound()];
+    roundIdx = 0; hits = 0; finished = false; playing = false;
+    el('overlay').classList.remove('on');
+    startRound();
+  });
+
+  rounds = [makeRound(), makeRound(), makeRound()];
+  startRound();
+})();
+</script>
+</body>
+</html>

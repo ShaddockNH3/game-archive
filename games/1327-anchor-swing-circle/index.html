@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>锚地画圆 · 档案 1327</title>
+<meta name="ga:title" content="锚地画圆">
+<meta name="ga:tagline" content="链长至少七倍水深，最多十倍。抛下锚，船会绕着它画一个圆——圆里不能有礁石，也不能扫到别人。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--sea:#e6f1ef;--ink:#14343b;--dim:#5d7d82;--line:#bcd6d3;--card:#fbfdfb;--accent:#e2622a;--teal:#1c6d7a;--red:#c8432c;--green:#237a52;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;background:linear-gradient(180deg,#f2f7f4,#dfeceb 75%);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 var(--mono);color:#6b8a8f;text-decoration:none;z-index:30}
+.back:hover{color:var(--accent)}
+.plate{position:fixed;right:14px;top:14px;font:9.5px/1 var(--mono);letter-spacing:.06em;color:#93abae;z-index:30}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+header{text-align:center;margin-bottom:9px}
+h1{margin:0 0 7px;font-size:clamp(24px,7.2vw,32px);letter-spacing:.16em;color:#0f2f36;font-weight:800}
+.rule{margin:0 auto;max-width:404px;font-size:12px;line-height:1.85;color:var(--dim)}
+.rule b{color:var(--teal)}
+.hud{display:flex;justify-content:space-between;gap:6px;font:11px/1.5 var(--mono);color:var(--dim);margin-bottom:6px;padding:0 2px}
+.hud b{color:var(--ink)}
+.hud .warn{color:var(--accent)}
+.chart{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sea);margin-bottom:8px;box-shadow:0 2px 0 #c9dcd9}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.chains{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.chains button{font:600 12px/1.4 inherit;padding:9px 2px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:#3a5b60;cursor:pointer}
+.chains button b{display:block;font:700 13px/1.4 var(--mono);color:var(--ink)}
+.chains button i{font:10px/1.3 var(--mono);font-style:normal;color:#8aa3a6}
+.chains button.sel{border-color:var(--teal);background:#e4f2f1;box-shadow:inset 0 0 0 1px var(--teal)}
+.chains button.sel b{color:var(--teal)}
+.row{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.row button{font:700 13.5px/1.2 inherit;letter-spacing:.1em;padding:12px 26px;border-radius:9px;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#eaf6f7}
+.row button.ghost{background:var(--card);color:#4d6e73;border-color:var(--line);letter-spacing:.04em;padding:12px 16px}
+.msg{min-height:38px;margin:0;text-align:center;font-size:12px;line-height:1.75;color:var(--dim);padding:0 4px}
+.msg.ok{color:var(--green);font-weight:600}
+.msg.bad{color:var(--red);font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(8,26,30,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:var(--card);border-radius:12px;padding:24px 20px;text-align:center;border-top:5px solid var(--teal)}
+.card .no{font:10px/1.4 var(--mono);letter-spacing:.22em;color:#8aa3a6}
+.card h2{margin:12px 0 10px;font-size:23px;letter-spacing:.1em;color:#0f2f36}
+.card p{margin:0 0 16px;font-size:12px;line-height:1.95;color:var(--dim)}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid var(--teal);color:var(--teal);font:700 10.5px/1 var(--mono);letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 inherit;padding:12px 8px;min-height:44px;border-radius:9px;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#eaf6f7}
+.acts a{background:transparent;color:var(--teal)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1327 / anchor-swing-circle</div>
+<main class="wrap">
+  <header>
+    <h1>锚 地 画 圆</h1>
+    <p class="rule">锚一落水，船就绕着它转圈，<b>圆半径 = 链长</b>。规矩：链长取水深的 <b>7 到 10 倍</b>；这个圆得把你现在的船位圈在里面，不能碰到礁石和别人抛下的锚，也不能压进航道、不能出锚地界线。<br>先选链长，再在海图上点锚位，最后按「抛锚」。</p>
+  </header>
+
+  <div class="hud">
+    <span>第 <b id="roundNo">1</b> / 3 处锚地</span>
+    <span>水深 <b id="depthTxt">8</b> 米 · 可取 <b id="rangeTxt">56–80</b> 米</span>
+    <span>链长 <b id="chainTxt" class="warn">64</b> 米</span>
+  </div>
+
+  <div class="chart"><canvas id="cv" width="640" height="640"></canvas></div>
+
+  <div class="chains" id="chains"></div>
+
+  <div class="row">
+    <button id="dropBtn" type="button">抛 锚</button>
+    <button id="resetBtn" class="ghost" type="button">重来</button>
+  </div>
+
+  <p class="msg" id="msg">海图上点一下，先定下锚位。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="no">ARCHIVE 1327 · 三处锚地</div>
+    <h2>三处都锚稳了</h2>
+    <p>七倍水深抓得住，十倍水深不出圈；<br>礁石、邻船、航道、界线，四样一样不犯。<br>值班员在三张锚位图上都画了个干净的圆，夹进了 1327 号。</p>
+    <span class="frag">FRAG-1327 · 已归档</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再泊三处</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var S = 320 / 240, W = 320, H = 320;
+  var BOUND = { x0: 16, y0: 16, x1: 224, y1: 224 };
+  var MULTS = [6, 7, 8, 9, 10, 11];
+  var ROUNDS = [
+    { depth: 8, ship: [120, 150], rocks: [{ x: 60, y: 70, r: 20 }, { x: 185, y: 68, r: 16 }], rects: [{ x: 16, y: 200, w: 208, h: 24, label: '主航道' }], others: [] },
+    { depth: 5, ship: [120, 170], rocks: [{ x: 82, y: 108, r: 18 }, { x: 158, y: 108, r: 18 }], rects: [], others: [{ x: 120, y: 52, r: 34 }] },
+    { depth: 6, ship: [70, 120], rocks: [{ x: 150, y: 118, r: 22 }, { x: 62, y: 44, r: 14 }], rects: [{ x: 190, y: 16, w: 34, h: 208, label: '航道' }], others: [{ x: 120, y: 176, r: 24 }] }
+  ];
+  var SOUND = [[34, 34, '9'], [104, 30, '8'], [166, 26, '8'], [212, 36, '7'], [40, 100, '9'], [196, 96, '7'], [40, 132, '8'], [206, 150, '6'], [40, 196, '7'], [96, 214, '6'], [170, 212, '6'], [212, 216, '5'], [150, 150, '8'], [168, 92, '7'], [36, 178, '7'], [110, 96, '7'], [128, 62, '8'], [206, 122, '6'], [86, 186, '8'], [66, 150, '8']];
+
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var elChains = document.getElementById('chains');
+  var elMsg = document.getElementById('msg');
+  var elRound = document.getElementById('roundNo');
+  var elDepth = document.getElementById('depthTxt');
+  var elRange = document.getElementById('rangeTxt');
+  var elChain = document.getElementById('chainTxt');
+  var overlay = document.getElementById('overlay');
+
+  var round = 0, mult = 8, anchor = null, hover = null, phase = 'place', flash = '', flashT = 0, ac = null;
+
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function beep(f, d, k, v) {
+    var c = audio(); if (!c) return;
+    try {
+      var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = k || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v || 0.06, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+
+  function rd() { return ROUNDS[round]; }
+  function chainVal() { return mult * rd().depth; }
+  function say(t, c) { elMsg.textContent = t; elMsg.className = 'msg' + (c ? ' ' + c : ''); }
+  function P(m) { return m * S; }
+
+  function rectDist(ax, ay, r) {
+    var nx = Math.max(r.x, Math.min(ax, r.x + r.w));
+    var ny = Math.max(r.y, Math.min(ay, r.y + r.h));
+    return Math.sqrt((ax - nx) * (ax - nx) + (ay - ny) * (ay - ny));
+  }
+
+  function paintHud() {
+    var r = rd();
+    elRound.textContent = String(round + 1);
+    elDepth.textContent = String(r.depth);
+    elRange.textContent = (7 * r.depth) + '–' + (10 * r.depth);
+    elChain.textContent = String(chainVal());
+    elChain.className = (mult >= 7 && mult <= 10) ? '' : 'warn';
+  }
+
+  function buildChains() {
+    elChains.innerHTML = '';
+    var d = rd().depth;
+    MULTS.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = (m === mult) ? 'sel' : '';
+      b.innerHTML = '<b>' + (m * d) + ' 米</b><i>' + m + ' 倍水深</i>';
+      b.addEventListener('click', function () {
+        if (phase !== 'place') return;
+        mult = m;
+        buildChains();
+        paintHud();
+        beep(420, 0.05, 'triangle', 0.04);
+      });
+      elChains.appendChild(b);
+    });
+  }
+
+  /* ---------- 画海图 ---------- */
+  function drawShipMark(x, y) {
+    ctx.save();
+    ctx.translate(P(x), P(y));
+    ctx.fillStyle = '#123c47';
+    ctx.beginPath();
+    ctx.moveTo(0, -9); ctx.quadraticCurveTo(6, -1, 5, 7); ctx.lineTo(-5, 7); ctx.quadraticCurveTo(-6, -1, 0, -9);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#eaf6f7';
+    ctx.fillRect(-1.3, -4, 2.6, 6);
+    ctx.restore();
+    ctx.fillStyle = '#123c47';
+    ctx.font = '700 8px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('你', P(x), P(y) + 18);
+  }
+
+  function drawAnchorMark(x, y, col) {
+    ctx.save();
+    ctx.translate(P(x), P(y));
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, -5, 2.6, 0, 6.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(0, 7); ctx.moveTo(-4.5, 1); ctx.lineTo(4.5, 1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 1, 6.4, 0.25, Math.PI - 0.25); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var r = rd();
+
+    /* 海面 */
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#e9f4f2');
+    g.addColorStop(1, '#d7e9e8');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 网格 */
+    ctx.strokeStyle = 'rgba(110,160,166,.18)';
+    ctx.lineWidth = 0.6;
+    for (var gm = 0; gm <= 240; gm += 20) {
+      ctx.beginPath(); ctx.moveTo(P(gm), 0); ctx.lineTo(P(gm), H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, P(gm)); ctx.lineTo(W, P(gm)); ctx.stroke();
+    }
+
+    /* 水深注记 */
+    ctx.fillStyle = 'rgba(105,150,156,.7)';
+    ctx.font = '9px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'center';
+    for (var si = 0; si < SOUND.length; si++) {
+      ctx.fillText(SOUND[si][2], P(SOUND[si][0]), P(SOUND[si][1]));
+    }
+
+    /* 锚地界线 */
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = '#3f7b84';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(P(BOUND.x0), P(BOUND.y0), P(BOUND.x1 - BOUND.x0), P(BOUND.y1 - BOUND.y0));
+    ctx.restore();
+    ctx.fillStyle = '#3f7b84';
+    ctx.font = '700 8px ui-monospace,Menlo,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('锚地界线', P(BOUND.x0) + 3, P(BOUND.y0) - 4);
+
+    /* 航道 / 禁止区 */
+    r.rects.forEach(function (rc) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(240,176,72,.20)';
+      ctx.fillRect(P(rc.x), P(rc.y), P(rc.w), P(rc.h));
+      ctx.beginPath(); ctx.rect(P(rc.x), P(rc.y), P(rc.w), P(rc.h)); ctx.clip();
+      ctx.strokeStyle = 'rgba(214,140,36,.55)'; ctx.lineWidth = 1.2;
+      for (var d = -P(rc.h); d < P(rc.w) + P(rc.h); d += 8) {
+        ctx.beginPath(); ctx.moveTo(P(rc.x) + d, P(rc.y)); ctx.lineTo(P(rc.x) + d + P(rc.h), P(rc.y) + P(rc.h)); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = '#9a6a16';
+      ctx.font = '700 9px ui-monospace,Menlo,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(rc.label, P(rc.x + rc.w / 2), P(rc.y + rc.h / 2) + 3);
+    });
+
+    /* 邻船 */
+    r.others.forEach(function (o) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(150,80,90,.6)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(P(o.x), P(o.y), P(o.r), 0, 6.3); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#7b4a52';
+      ctx.beginPath(); ctx.arc(P(o.x), P(o.y), 3.4, 0, 6.3); ctx.fill();
+      ctx.font = '700 8px ui-monospace,Menlo,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('邻船', P(o.x), P(o.y) + P(o.r) + 9);
+    });
+
+    /* 礁石 */
+    r.rocks.forEach(function (rk) {
+      ctx.fillStyle = '#5c463d';
+      ctx.beginPath(); ctx.arc(P(rk.x), P(rk.y), P(rk.r), 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.22)';
+      ctx.beginPath(); ctx.arc(P(rk.x) + P(rk.r) * 0.22, P(rk.y) + P(rk.r) * 0.18, P(rk.r) * 0.68, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.35)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(P(rk.x), P(rk.y), P(rk.r) - 1.5, 0, 6.3); ctx.stroke();
+      ctx.fillStyle = '#f7efe6';
+      ctx.font = '700 9px ui-monospace,Menlo,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('礁', P(rk.x), P(rk.y) + 3);
+    });
+
+    /* 回旋圆预览 */
+    var chain = chainVal();
+    var ghost = anchor || hover;
+    if (ghost && (phase === 'place' || phase === 'ok')) {
+      var gx = P(ghost.x), gy = P(ghost.y), gr = P(chain);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, 6.3);
+      ctx.fillStyle = phase === 'ok' ? 'rgba(35,122,82,.16)' : 'rgba(226,98,42,.10)';
+      ctx.fill();
+      ctx.setLineDash(anchor ? [] : [5, 5]);
+      ctx.strokeStyle = phase === 'ok' ? '#237a52' : '#e2622a';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = phase === 'ok' ? '#237a52' : '#c2531f';
+      ctx.font = '700 9px ui-monospace,Menlo,monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('R=' + chain + 'm', gx + gr * 0.68, gy - gr - 3);
+    }
+    if (anchor) drawAnchorMark(anchor.x, anchor.y, '#123c47');
+    drawShipMark(r.ship[0], r.ship[1]);
+
+    /* 成功时的提示 */
+    if (phase === 'ok') {
+      ctx.fillStyle = 'rgba(35,122,82,.9)';
+      ctx.fillRect(0, 0, W, 3);
+    }
+  }
+
+  /* ---------- 交互 ---------- */
+  function toWorld(e) {
+    var rect = cv.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width * W;
+    var py = (e.clientY - rect.top) / rect.height * H;
+    return { x: Math.max(2, Math.min(238, px / S)), y: Math.max(2, Math.min(238, py / S)) };
+  }
+
+  cv.addEventListener('pointermove', function (e) {
+    if (phase !== 'place') return;
+    hover = toWorld(e);
+  });
+  cv.addEventListener('pointerdown', function (e) {
+    if (phase !== 'place') return;
+    e.preventDefault();
+    audio();
+    hover = toWorld(e);
+    anchor = { x: hover.x, y: hover.y };
+    beep(520, 0.06, 'triangle', 0.05);
+    say('锚位定在 (' + Math.round(anchor.x) + ', ' + Math.round(anchor.y) + ')。链长 ' + chainVal() + ' 米，可以抛了——也可以再点一下换地方。', '');
+  });
+  cv.addEventListener('pointerleave', function () { hover = null; });
+
+  function judge() {
+    if (phase !== 'place') return;
+    audio();
+    var r = rd(), d = r.depth, chain = chainVal();
+    if (!anchor) { say('还没选锚位：在海图上点一下。', ''); return; }
+    var ax = anchor.x, ay = anchor.y;
+    if (chain < 7 * d) {
+      beep(170, 0.24, 'sawtooth', 0.07);
+      say('链太短：' + chain + ' 米只有 ' + mult + ' 倍水深，至少要 7 倍（' + (7 * d) + ' 米）。锚爪抓不住，船会拖着锚走。', 'bad');
+      return;
+    }
+    if (chain > 10 * d) {
+      beep(170, 0.24, 'sawtooth', 0.07);
+      say('链放太长：' + chain + ' 米是 ' + mult + ' 倍水深，最多 10 倍（' + (10 * d) + ' 米）。回旋起来会把旁边的船扫下水。', 'bad');
+      return;
+    }
+    if (ax - chain < BOUND.x0 || ax + chain > BOUND.x1 || ay - chain < BOUND.y0 || ay + chain > BOUND.y1) {
+      beep(170, 0.24, 'sawtooth', 0.07);
+      say('回旋圆出界了：半径 ' + chain + ' 米的圆得整个待在锚地界线里。锚位再往界内挪。', 'bad');
+      return;
+    }
+    var ds = Math.sqrt(Math.pow(ax - r.ship[0], 2) + Math.pow(ay - r.ship[1], 2));
+    if (ds > chain) {
+      beep(170, 0.24, 'sawtooth', 0.07);
+      say('够不着：锚位离你现在的船位 ' + Math.round(ds) + ' 米，链只有 ' + chain + ' 米。锚一松手，船根本甩不过去。', 'bad');
+      return;
+    }
+    for (var i = 0; i < r.rocks.length; i++) {
+      var rk = r.rocks[i];
+      var dr = Math.sqrt(Math.pow(ax - rk.x, 2) + Math.pow(ay - rk.y, 2));
+      if (dr < chain + rk.r + 4) {
+        beep(170, 0.24, 'sawtooth', 0.07);
+        say('压到礁石了：锚位离礁心 ' + Math.round(dr) + ' 米，半径 ' + chain + ' 米的圆还差 ' + Math.ceil(chain + rk.r + 4 - dr) + ' 米才躲得开（礁石半径 ' + rk.r + ' 米，另留 4 米余量）。', 'bad');
+        return;
+      }
+    }
+    for (var j = 0; j < r.others.length; j++) {
+      var o = r.others[j];
+      var d2 = Math.sqrt(Math.pow(ax - o.x, 2) + Math.pow(ay - o.y, 2));
+      if (d2 < chain + o.r) {
+        beep(170, 0.24, 'sawtooth', 0.07);
+        say('扫到邻船了：邻船自己也在绕着它的锚转，半径 ' + o.r + ' 米。两个圆不能叠在一起（还差 ' + Math.ceil(chain + o.r - d2) + ' 米）。', 'bad');
+        return;
+      }
+    }
+    for (var k = 0; k < r.rects.length; k++) {
+      var rc = r.rects[k];
+      var dd = rectDist(ax, ay, rc);
+      if (dd < chain) {
+        beep(170, 0.24, 'sawtooth', 0.07);
+        say('回旋圆压进了「' + rc.label + '」：来往的船可不看你的锚。锚位离它 ' + Math.round(dd) + ' 米，链长却要 ' + chain + ' 米。', 'bad');
+        return;
+      }
+    }
+    phase = 'ok';
+    beep(523, 0.14, 'sine', 0.08);
+    setTimeout(function () { beep(784, 0.35, 'sine', 0.08); }, 140);
+    say('锚抛稳了：锚位 (' + Math.round(ax) + ', ' + Math.round(ay) + ')，半径 ' + chain + ' 米的圆里干干净净。', 'ok');
+    if (round >= ROUNDS.length - 1) {
+      setTimeout(finish, 900);
+      return;
+    }
+    setTimeout(function () {
+      round++;
+      mult = 8;
+      anchor = null;
+      hover = null;
+      phase = 'place';
+      buildChains();
+      paintHud();
+      say('下一处锚地。水深变了，链长倍数得重挑。', '');
+    }, 1100);
+  }
+
+  function finish() {
+    try {
+      var s = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(s)) s = [];
+      if (s.indexOf('FRAG-1327') < 0) { s.push('FRAG-1327'); localStorage.setItem('gameArchiveFrag', JSON.stringify(s)); }
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function reset() {
+    round = 0; mult = 8; anchor = null; hover = null; phase = 'place';
+    overlay.classList.remove('on');
+    buildChains();
+    paintHud();
+    say('海图上点一下，先定下锚位。', '');
+  }
+
+  document.getElementById('dropBtn').addEventListener('click', judge);
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('again').addEventListener('click', reset);
+
+  function loop() { draw(); requestAnimationFrame(loop); }
+
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

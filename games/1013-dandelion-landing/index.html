@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蒲公英的落点 · 档案 1013</title>
+<meta name="ga:title" content="蒲公英的落点">
+<meta name="ga:tagline" content="风只往右吹，伞毛只往上浮；三粒种子，三块松土，落在石头上就白飘一趟。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:60px 14px 40px;background:linear-gradient(180deg,#dff0ff 0%,#f3f7ec 52%,#efe6d2 100%);color:#2d3d47;font-family:"Songti SC",Georgia,"Noto Serif SC",serif}
+.back{position:fixed;left:14px;top:14px;font:12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#5a7fa0;text-decoration:none;z-index:30;letter-spacing:.04em}
+.back:hover{color:#1d5d8f}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8aa2b4;z-index:30}
+.column{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,7vw,32px);font-weight:600;letter-spacing:.18em;color:#274a5e}
+.rule{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#5b6f7d;text-align:center}
+.rule kbd{font:600 11px/1 ui-monospace,Menlo,monospace;background:#fff;border:1px solid #c5d4de;border-bottom-width:2px;border-radius:4px;padding:2px 5px;color:#3a586b}
+.board{position:relative;border-radius:4px;overflow:hidden;box-shadow:0 1px 0 #cdd9e2,0 14px 30px rgba(60,90,110,.16);background:#dff0ff}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.ledger{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0;padding:0 2px;font-size:12.5px;color:#54697a}
+.ledger span b{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#274a5e}
+.ledger .miss b{color:#b46a4c}
+.note{min-height:22px;margin:8px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#4e6577;font-style:italic}
+.note.bad{color:#b0502f;font-style:normal}
+.note.good{color:#2c7c4a;font-style:normal}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{padding:10px 22px;min-height:42px;border-radius:999px;border:1px solid #b9cdd9;background:#fff;color:#3a586b;font:13px/1 "PingFang SC",sans-serif;letter-spacing:.08em;cursor:pointer}
+.foot button:hover{background:#eef6fb}
+.overlay{position:fixed;inset:0;background:rgba(24,42,56,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#fbfaf3;border-radius:6px;padding:26px 22px;text-align:center;border-top:4px solid #8db7d6}
+.card .cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#8aa2b4}
+.card h2{margin:12px 0 10px;font-size:22px;font-weight:600;letter-spacing:.14em;color:#274a5e}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:2;color:#5b6f7d}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border:1px solid #b9cdd9;border-radius:3px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#3a708f;background:#eef6fb}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:13px/1.2 "PingFang SC",sans-serif;padding:11px 8px;min-height:44px;border-radius:999px;cursor:pointer}
+.acts a{background:#3a6785;color:#f3f8fc;border:0}
+.acts button{background:#fff;color:#3a6785;border:1px solid #b9cdd9}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1013 / dandelion-landing</div>
+<main class="column">
+  <h1>蒲公英的落点</h1>
+  <p class="rule">风一直往右吹，伞毛只会往上浮。<br>按住屏幕（或 <kbd>空格</kbd>）让它飘住，松手就往下沉。<br>把三粒种子分别送进三块<b>松土</b>里；落到石头上，就只能重飘一次。</p>
+  <div class="board"><canvas id="sky" width="360" height="440"></canvas></div>
+  <div class="ledger">
+    <span>已种下 <b id="hDone">0 / 3</b></span>
+    <span class="miss">吹丢 <b id="hMiss">0 / 6</b></span>
+  </div>
+  <p class="note" id="note">第一粒种子在等一阵风。</p>
+  <div class="foot"><button type="button" id="refluff">重新吹一遍</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1013 · 三粒都已落地</div>
+    <h2>风停在三块松土上</h2>
+    <p>三粒种子各自找到了该去的地方。<br>等下一场雨，这三块土会先绿起来——那时候没人记得，它们是被同一阵风吹来的。</p>
+    <span class="frag">FRAG-1013 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再吹一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const cv=document.getElementById('sky');
+  const ctx=cv.getContext('2d');
+  const W=360,H=440,GROUND=364;
+  const SLOTS=[{x:24,w:84},{x:148,w:78},{x:252,w:72}];
+  const STONES=[{x:130,y:378,r:12},{x:236,y:380,r:9},{x:345,y:382,r:8},{x:8,y:380,r:8}];
+  const TOTAL=3, MAXMISS=6, WIND=0.62;
+
+  let patches=[], seed=null, done=0, miss=0;
+  let holding=false, phase=0, cloudX=0, frame=0;
+  let mode='fly';           // fly | pause | dead | clear
+  let pauseUntil=0, last=0, rafId=0;
+  let ac=null;
+
+  const $=id=>document.getElementById(id);
+
+  function ping(f,d,wave,v){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(v||0.05,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+0.04);
+    }catch(e){}
+  }
+
+  function setup(){
+    patches=SLOTS.map((s,i)=>({x:s.x,w:s.w,planted:false,score:i}));
+    // 每次落点略有出入，避免背答案
+    patches[0].x=24+Math.floor(Math.random()*7);
+    patches[2].x=246+Math.floor(Math.random()*12);
+    done=0; miss=0; cloudX=0; phase=Math.random()*6;
+    mode='fly';
+    newSeed();
+    note('第一粒种子在等一阵风。','');
+    sync();
+  }
+  function newSeed(){
+    seed={x:14,y:130,vx:0,vy:0,spin:Math.random()*6,done:false};
+  }
+
+  function note(text,kind){
+    const n=$('note');
+    n.textContent=text;
+    n.className='note'+(kind?' '+kind:'');
+  }
+  function sync(){
+    $('hDone').textContent=done+' / '+TOTAL;
+    $('hMiss').textContent=miss+' / '+MAXMISS;
+  }
+
+  // ---------- 物理 ----------
+  function step(dt){
+    if(mode==='pause'){
+      if(frame>=pauseUntil){ mode='fly'; if(done<TOTAL) newSeed(); }
+      return;
+    }
+    if(mode!=='fly'||!seed||seed.done) return;
+
+    if(holding){
+      seed.vy-=0.074*dt;
+      seed.vy*=Math.pow(0.965,dt);
+    }
+    seed.vy+=0.034*dt;
+    seed.vy=Math.max(-1.25,Math.min(2.1,seed.vy));
+    const sway=0.16*Math.sin(phase*0.55+seed.spin);
+    seed.vx=(WIND+sway)*(holding?0.74:1);
+    seed.x+=seed.vx*dt;
+    seed.y+=seed.vy*dt;
+    if(seed.y<24){ seed.y=24; seed.vy=Math.max(seed.vy,0); }
+    phase+=dt;
+
+    // 落地判定
+    if(seed.y>=GROUND-4){
+      const landX=seed.x;
+      let onPatch=null;
+      for(const p of patches){ if(landX>=p.x-2 && landX<=p.x+p.w+2) onPatch=p; }
+      if(onPatch && !onPatch.planted){
+        onPatch.planted=true; seed.done=true; done++;
+        seed.y=GROUND-4;
+        ping(540+done*90,0.18,'triangle',0.06);
+        if(done>=TOTAL){
+          mode='clear';
+          note('三粒都落进了松土。风可以停了。','good');
+          sync();
+          setTimeout(()=>{ if(mode==='clear') finish(); },520);
+          return;
+        }
+        mode='pause'; pauseUntil=frame+34;
+        note('落进松土了，第 '+done+' 粒。还有 '+(TOTAL-done)+' 粒。','good');
+        sync();
+      }else{
+        miss++;
+        seed.done=true;
+        ping(160,0.2,'sine',0.04);
+        if(miss>=MAXMISS){
+          mode='dead';
+          note('六次落空，最后一粒也被石缝吞了。重新来一遍吧。','bad');
+          sync();
+          return;
+        }
+        mode='pause'; pauseUntil=frame+26;
+        note(onPatch?'那块松土已经长苗了，换一块。':'落在石头上了，白飘一趟。','bad');
+        sync();
+      }
+      return;
+    }
+    // 吹出画外
+    if(seed.x>W+18){
+      miss++;
+      seed.done=true;
+      if(miss>=MAXMISS){
+        mode='dead';
+        note('六次落空，最后一粒也被风吹出了画外。重新来一遍吧。','bad');
+        sync(); return;
+      }
+      mode='pause'; pauseUntil=frame+26;
+      note('飘过头了，被风带出了画外。','bad');
+      sync();
+    }
+  }
+
+  // ---------- 绘制 ----------
+  function drawSky(){
+    const g=ctx.createLinearGradient(0,0,0,GROUND);
+    g.addColorStop(0,'#c7e6ff'); g.addColorStop(0.62,'#eef6fb'); g.addColorStop(1,'#fff6e2');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,GROUND+2);
+    // 太阳
+    const sx=300, sy=58;
+    const sg=ctx.createRadialGradient(sx,sy,4,sx,sy,58);
+    sg.addColorStop(0,'rgba(255,248,210,.95)'); sg.addColorStop(1,'rgba(255,248,210,0)');
+    ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sx,sy,58,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff3c4'; ctx.beginPath(); ctx.arc(sx,sy,19,0,Math.PI*2); ctx.fill();
+    // 云
+    for(let c=0;c<3;c++){
+      const cx=((cloudX*(0.35+c*0.12)+c*150)%(W+120))-60;
+      const cy=44+c*38;
+      ctx.fillStyle='rgba(255,255,255,.78)';
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,34,11,0,0,Math.PI*2);
+      ctx.ellipse(cx+18,cy-8,22,10,0,0,Math.PI*2);
+      ctx.ellipse(cx-20,cy-4,18,8,0,0,Math.PI*2);
+      ctx.fill();
+    }
+    // 远山
+    ctx.fillStyle='rgba(176,208,196,.55)';
+    ctx.beginPath();
+    ctx.moveTo(0,GROUND-30);
+    ctx.quadraticCurveTo(70,GROUND-72,150,GROUND-34);
+    ctx.quadraticCurveTo(230,GROUND-76,320,GROUND-28);
+    ctx.lineTo(W,GROUND-22); ctx.lineTo(W,GROUND+2); ctx.lineTo(0,GROUND+2);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawGround(){
+    const g=ctx.createLinearGradient(0,GROUND-6,0,H);
+    g.addColorStop(0,'#a8794f'); g.addColorStop(0.4,'#8a5c36'); g.addColorStop(1,'#5c3a21');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,GROUND,W,H-GROUND);
+    // 草边
+    ctx.fillStyle='#7ab06a';
+    for(let x=6;x<W;x+=13){
+      ctx.beginPath(); ctx.moveTo(x,GROUND); ctx.lineTo(x+3,GROUND-7); ctx.lineTo(x+6,GROUND); ctx.fill();
+    }
+    // 松土块
+    for(const p of patches){
+      ctx.fillStyle=p.planted?'#4f3418':'#6d4524';
+      roundRect(p.x,GROUND+2,p.w,32,9);
+      ctx.fill();
+      ctx.strokeStyle='rgba(255,225,180,.2)'; ctx.lineWidth=1;
+      ctx.stroke();
+      // 土纹
+      ctx.strokeStyle='rgba(255,220,175,.16)';
+      for(let k=0;k<4;k++){
+        ctx.beginPath();
+        ctx.moveTo(p.x+8+k*4,GROUND+10+k*6);
+        ctx.lineTo(p.x+p.w-10-k*3,GROUND+10+k*6);
+        ctx.stroke();
+      }
+      if(p.planted) drawSprout(p.x+p.w/2,GROUND+2);
+    }
+    // 石头
+    for(const s of STONES){
+      ctx.fillStyle='#8d979c';
+      ctx.beginPath(); ctx.ellipse(s.x,s.y,s.r,s.r*0.72,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.ellipse(s.x-s.r*0.3,s.y-s.r*0.25,s.r*0.42,s.r*0.22,-0.3,0,Math.PI*2); ctx.fill();
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+  function drawSprout(x,y){
+    ctx.strokeStyle='#7ed957'; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-16); ctx.stroke();
+    ctx.fillStyle='#8fdc6a';
+    ctx.beginPath(); ctx.ellipse(x-7,y-14,8,4,-0.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x+7,y-16,8,4,0.5,0,Math.PI*2); ctx.fill();
+    // 新的一小团白毛
+    ctx.fillStyle='rgba(255,255,255,.92)';
+    ctx.beginPath(); ctx.arc(x,y-21,4,0,Math.PI*2); ctx.fill();
+  }
+
+  function drawSeed(){
+    if(!seed||mode==='clear') return;
+    if(mode==='dead'&&seed.done) return;
+    const wob=Math.sin(phase*0.9+seed.spin)*2.2;
+    const x=seed.x, y=seed.y+(seed.done?0:wob);
+    ctx.save();
+    ctx.translate(x,y);
+    if(seed.done) ctx.globalAlpha=0.4;
+    ctx.rotate(Math.sin(phase*0.5+seed.spin)*0.18);
+    // 伞毛
+    ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=1.1; ctx.lineCap='round';
+    for(let i=0;i<11;i++){
+      const a=-Math.PI/2+(i-5)*0.23;
+      const len=11+((i*7)%4);
+      ctx.beginPath(); ctx.moveTo(0,-1); ctx.lineTo(Math.cos(a)*len, -1+Math.sin(a)*len); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.beginPath(); ctx.arc(Math.cos(a)*len, -1+Math.sin(a)*len, 1.1, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle='#fdf6d9';
+    ctx.beginPath(); ctx.arc(0,-1,2.6,0,Math.PI*2); ctx.fill();
+    // 瘦果
+    ctx.strokeStyle='#8b6b4a'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(0,1); ctx.lineTo(0,10); ctx.stroke();
+    ctx.fillStyle='#8b6b4a';
+    ctx.beginPath(); ctx.ellipse(0,10,1.8,3,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWindMarks(){
+    ctx.strokeStyle='rgba(120,170,210,.28)'; ctx.lineWidth=1.4; ctx.lineCap='round';
+    for(let i=0;i<4;i++){
+      const yy=60+i*52, off=(frame*1.8+i*70)%(W+120)-60;
+      ctx.beginPath(); ctx.moveTo(off,yy);
+      ctx.quadraticCurveTo(off+16,yy-5,off+34,yy);
+      ctx.stroke();
+    }
+  }
+
+  function paint(){
+    ctx.clearRect(0,0,W,H);
+    drawSky();
+    drawWindMarks();
+    drawGround();
+    drawSeed();
+    // 落点提示线（未种的松土上闪一下）
+    if(mode==='fly'&&!holding){
+      for(const p of patches){
+        if(p.planted) continue;
+        ctx.fillStyle='rgba(255,255,255,'+(0.12+0.06*Math.sin(frame*0.1))+')';
+        ctx.beginPath(); ctx.ellipse(p.x+p.w/2,GROUND+6,p.w*0.36,4,0,0,Math.PI*2); ctx.fill();
+      }
+    }
+  }
+
+  // ---------- 主循环 ----------
+  function tick(now){
+    rafId=requestAnimationFrame(tick);
+    if(!last) last=now;
+    let dt=(now-last)/16.667;
+    last=now;
+    dt=Math.max(0.3,Math.min(2.4,dt));
+    frame+=dt;
+    cloudX+=dt*0.22;
+    step(dt);
+    paint();
+  }
+
+  function release(){
+    holding=false;
+  }
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(mode==='fly'||mode==='pause') holding=true; });
+  window.addEventListener('pointerup',release);
+  window.addEventListener('pointercancel',release);
+  window.addEventListener('keydown',e=>{
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); holding=true; }
+  });
+  window.addEventListener('keyup',e=>{
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); holding=false; }
+  });
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+  function finish(){
+    try{
+      let arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1013')<0){ arr.push('FRAG-1013'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  $('refluff').addEventListener('click',()=>{ if(mode!=='clear') setup(); });
+  $('again').addEventListener('click',()=>{ $('overlay').classList.remove('on'); setup(); });
+
+  setup();
+  rafId=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

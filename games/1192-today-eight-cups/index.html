@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日八杯水 · 档案 1192</title>
+<meta name="ga:title" content="今日八杯水">
+<meta name="ga:tagline" content="每天一个水量，柜子里只有四只杯子，每只还限量；刚好凑到刻度，这一天才能盖章。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 16px 40px;background:linear-gradient(168deg,#eafaf6 0%,#cdeee9 52%,#b4e3de 100%);color:#123e3f;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#3e7c79;text-decoration:none;z-index:30}
+.back:hover{color:#0b6b62}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#82b6b1;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(26px,7vw,34px);letter-spacing:.14em;text-align:center;color:#0f4a4a}
+.lead{margin:0 auto 16px;max-width:360px;font-size:12.5px;line-height:1.85;text-align:center;color:#3f7773}
+.board{background:#ffffff;border-radius:20px;padding:16px 16px 18px;box-shadow:0 14px 34px rgba(20,110,110,.16),0 2px 0 #ffffff inset}
+.dayhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dno{font:600 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#1a6d72}
+.dots{display:flex;gap:5px}
+.dot{display:block;width:9px;height:9px;border-radius:50%;background:#d7eeeb;border:1px solid #a5d6d0}
+.dot.done{background:#2ea8c7;border-color:#2ea8c7}
+.dot.now{background:#fff;border-color:#2ea8c7;box-shadow:0 0 0 2px rgba(46,168,199,.28)}
+.stage{display:flex;align-items:center;gap:18px;justify-content:center;margin-bottom:12px}
+.glass{position:relative;width:98px;height:168px;flex:0 0 auto;border:2px solid #52b3a9;border-radius:12px 12px 26px 26px;background:linear-gradient(180deg,#fbfffe,#e6f6f3);overflow:hidden}
+.water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#79dbec,#2ea8c7);border-radius:6px 6px 0 0;transition:height .3s cubic-bezier(.25,1.5,.5,1)}
+.water::before{content:"";position:absolute;left:-2px;right:-2px;top:-7px;height:14px;border-radius:50%;background:#93e5f2;opacity:.9}
+.gline{position:absolute;left:0;right:0;top:10px;border-top:2px dashed #2a8b94;opacity:.75}
+.gtick{position:absolute;right:5px;top:15px;font:9px/1 ui-monospace,Menlo,monospace;color:#2a8b94;letter-spacing:.05em}
+.glass.shake{animation:sh .34s linear}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.readout{flex:1 1 auto;min-width:0}
+.tgt{font-size:11px;letter-spacing:.22em;color:#7aa8a5}
+.tv{font:700 30px/1.15 ui-monospace,Menlo,monospace;color:#0f4a4a;margin:2px 0 6px}
+.tv small{font-size:13px;font-weight:500;color:#57918d}
+.gv{font:12px/1.5 ui-monospace,Menlo,monospace;color:#2b6f72}
+.left{font-size:12.5px;line-height:1.7;color:#2e8a94;font-weight:600}
+.cups{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.cup{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:66px;padding:8px 2px 7px;border:1.5px solid #79c7c1;border-radius:14px 14px 10px 10px;background:linear-gradient(180deg,#f2fdfb,#d8f3f0);color:#124a4d;cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .12s}
+.cup:active{transform:translateY(2px)}
+.cup b{font:700 17px/1.1 ui-monospace,Menlo,monospace}
+.cup span{font-size:9.5px;color:#57918d;letter-spacing:.08em}
+.cup em{font-style:normal;font-size:10px;color:#2ea8c7;font-weight:600}
+.cup.out{opacity:.38;cursor:default;filter:grayscale(.6)}
+.cup:disabled{pointer-events:none}
+.msg{min-height:20px;margin:0 0 10px;font-size:12.5px;line-height:1.65;text-align:center;color:#3f7773}
+.msg.ok{color:#0f8a5f;font-weight:600}
+.msg.bad{color:#d2553c;font-weight:600}
+.foot{text-align:center}
+#pourOut{font:600 12.5px/1 sans-serif;color:#2b7f83;background:#e8f7f5;border:1px solid #a9dbd6;border-radius:99px;padding:10px 18px;cursor:pointer;font-family:inherit;min-height:38px}
+#pourOut:hover{background:#d9f1ee}
+.overlay{position:fixed;inset:0;background:rgba(6,40,42,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,40,44,.45)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7fa8a5}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.12em;color:#0f4a4a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#4a7d79}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#0d6e7c;background:#e0f5f8;border:1px solid #8fd0dd}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;font:600 13px/1.2 inherit;font-family:inherit;color:#0f4a4a;background:#e6f7f5;border:1px solid #a5d6d0;border-radius:12px;cursor:pointer;padding:10px 8px}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1192 / today-eight-cups</div>
+<main class="wrap">
+  <h1>今日八杯水</h1>
+  <p class="lead">柜子里四只杯子，每只只够接一两回。<br>点杯子往今天的杯里加水——刚好到刻度就打卡，多一滴就洒掉重来。</p>
+  <section class="board">
+    <div class="dayhead">
+      <span class="dno" id="dno">第 1 天</span>
+      <span class="dots" id="dots"></span>
+    </div>
+    <div class="stage">
+      <div class="glass" id="glass" aria-hidden="true">
+        <div class="water" id="water"></div>
+        <div class="gline"></div>
+        <div class="gtick">刻度</div>
+      </div>
+      <div class="readout">
+        <div class="tgt">今日目标</div>
+        <div class="tv"><span id="tv">0</span> <small>ml</small></div>
+        <div class="gv">已接 <span id="gv">0</span> / <span id="tv2">0</span> ml</div>
+        <div class="left" id="left">还差 0</div>
+      </div>
+    </div>
+    <div class="cups" id="cups"></div>
+    <p class="msg" id="msg">从四只杯子里挑，把今天凑到刻度上。</p>
+    <div class="foot"><button type="button" id="pourOut">倒掉重接</button></div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1192 · 一周饮水打卡完成</div>
+    <h2>七天，一天不差</h2>
+    <p>七天七杯水，每一滴都刚好落在那条刻度线上，多一滴都没有。<br>水壶见了你，都要点一下头。</p>
+    <span class="frag" id="frag">FRAG-1192 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再打卡一周</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SIZES = [150, 200, 250, 300, 350, 400, 450, 500];
+  var DAYS = 7;
+  var byId = function (id) { return document.getElementById(id); };
+  var ov = byId('overlay');
+  var cupsBox = byId('cups');
+  var waterEl = byId('water');
+  var glassEl = byId('glass');
+  var msgEl = byId('msg');
+  var audioCtx = null;
+  var plan = [];
+  var cursor = 0;
+  var poured = 0;
+  var paused = false;
+
+  function tone(freq, gain, offset) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t = audioCtx.currentTime + (offset || 0);
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain || 0.07, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    } catch (e) {}
+  }
+
+  function shuffled(list) {
+    var copy = list.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function makeDay() {
+    for (var attempt = 0; attempt < 80; attempt++) {
+      var sizes = shuffled(SIZES).slice(0, 4).sort(function (a, b) { return a - b; });
+      var cap = sizes.map(function () { return Math.random() < 0.45 ? 2 : 1; });
+      var pick = cap.map(function (c) {
+        var r = Math.random();
+        if (r < 0.2) return 0;
+        if (c === 2 && r > 0.62) return 2;
+        return 1;
+      });
+      var total = 0, count = 0;
+      for (var k = 0; k < 4; k++) { total += sizes[k] * pick[k]; count += pick[k]; }
+      if (count >= 3 && total >= 800) {
+        return {
+          target: total,
+          cups: sizes.map(function (ml, idx) { return { ml: ml, left: cap[idx], max: cap[idx] }; })
+        };
+      }
+    }
+    return { target: 1000, cups: [{ ml: 150, left: 2, max: 2 }, { ml: 200, left: 1, max: 1 }, { ml: 300, left: 1, max: 1 }, { ml: 500, left: 1, max: 1 }] };
+  }
+
+  function buildPlan() {
+    plan = [];
+    for (var i = 0; i < DAYS; i++) plan.push(makeDay());
+    cursor = 0;
+    poured = 0;
+    paused = false;
+  }
+
+  function say(text, kind) {
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function drawDots() {
+    var html = '';
+    for (var i = 0; i < DAYS; i++) {
+      var cls = i < cursor ? 'dot done' : (i === cursor ? 'dot now' : 'dot');
+      html += '<i class="' + cls + '"></i>';
+    }
+    byId('dots').innerHTML = html;
+  }
+
+  function drawCups() {
+    var cups = plan[cursor].cups;
+    var html = '';
+    for (var i = 0; i < cups.length; i++) {
+      var c = cups[i];
+      var out = c.left <= 0;
+      html += '<button type="button" class="cup' + (out ? ' out' : '') + '" data-i="' + i + '"' + (out ? ' disabled' : '') + '>'
+        + '<b>' + c.ml + '</b><span>毫升</span><em>剩 ' + c.left + '</em></button>';
+    }
+    cupsBox.innerHTML = html;
+  }
+
+  function render() {
+    var day = plan[cursor];
+    byId('dno').textContent = '第 ' + (cursor + 1) + ' 天 / 共 ' + DAYS + ' 天';
+    byId('tv').textContent = day.target;
+    byId('tv2').textContent = day.target;
+    byId('gv').textContent = poured;
+    byId('left').textContent = poured === day.target ? '刚好！' : '还差 ' + (day.target - poured) + ' ml';
+    waterEl.style.height = Math.min(100, (poured / day.target) * 100) + '%';
+    drawDots();
+    drawCups();
+  }
+
+  function spill() {
+    var day = plan[cursor];
+    paused = true;
+    glassEl.className = 'glass shake';
+    say('洒了！多出来的那一口全泼在桌上，今天这一杯得重新接。', 'bad');
+    tone(190, 0.09);
+    setTimeout(function () {
+      glassEl.className = 'glass';
+      poured = 0;
+      for (var i = 0; i < day.cups.length; i++) day.cups[i].left = day.cups[i].max;
+      paused = false;
+      render();
+      say('杯子都放回去了。再想想，先接大的还是先接小的？', '');
+    }, 520);
+  }
+
+  function pour(idx) {
+    if (paused) return;
+    var day = plan[cursor];
+    var cup = day.cups[idx];
+    if (!cup || cup.left <= 0) return;
+    var next = poured + cup.ml;
+    if (next > day.target) { spill(); return; }
+    cup.left -= 1;
+    poured = next;
+    render();
+    if (poured === day.target) {
+      paused = true;
+      say('刚好 ' + day.target + ' ml！第 ' + (cursor + 1) + ' 天打卡。', 'ok');
+      tone(620, 0.07);
+      tone(830, 0.07, 0.1);
+      setTimeout(nextDay, 760);
+    } else {
+      tone(440 + idx * 40, 0.05);
+      say('还差 ' + (day.target - poured) + ' ml。', '');
+    }
+  }
+
+  function nextDay() {
+    cursor += 1;
+    if (cursor >= DAYS) {
+      cursor = DAYS - 1;
+      render();
+      finish();
+      return;
+    }
+    poured = 0;
+    paused = false;
+    render();
+    say('第 ' + (cursor + 1) + ' 天，新的杯子换好了。', '');
+  }
+
+  function finish() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1192') < 0) {
+        arr.push('FRAG-1192');
+        localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+      }
+    } catch (e) {}
+    var f = byId('frag');
+    if (f) f.textContent = 'FRAG-1192 · 已收入';
+    ov.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function resetAll() {
+    ov.classList.remove('on');
+    buildPlan();
+    render();
+    say('从四只杯子里挑，把今天凑到刻度上。', '');
+  }
+
+  cupsBox.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button.cup') : null;
+    if (!btn) return;
+    pour(Number(btn.getAttribute('data-i')));
+  });
+
+  byId('pourOut').addEventListener('click', function () {
+    if (paused) return;
+    var day = plan[cursor];
+    for (var i = 0; i < day.cups.length; i++) day.cups[i].left = day.cups[i].max;
+    poured = 0;
+    render();
+    say('今天这一杯倒掉了，重新来。', '');
+    tone(300, 0.04);
+  });
+
+  byId('again').addEventListener('click', resetAll);
+
+  document.addEventListener('keydown', function (ev) {
+    var n = Number(ev.key);
+    if (n >= 1 && n <= 4 && !paused) pour(n - 1);
+  });
+
+  buildPlan();
+  render();
+})();
+</script>
+</body>
+</html>

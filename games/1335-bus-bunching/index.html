@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公交扎堆 · 档案 1335</title>
+<meta name="ga:title" content="公交扎堆">
+<meta name="ga:tagline" content="头车晚两分钟，后车就贴上来了；把追上来的那辆在站台上多留一会儿，间隔才能重新拉开。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--ink:#17342b;--bg:#eef2ec;--line:#c4d2c6;--card:#fbfdf9;--b1:#2f6fd0;--b2:#2e9d63;--b3:#e08a1a;--bad:#c0392b;--good:#1d7a48}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 44px;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5f7a70;text-decoration:none;z-index:30}
+.back:hover{color:var(--good)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#86a096;z-index:30}
+.wrap{width:100%;max-width:540px;margin:0 auto}
+h1{margin:0 0 8px;font-size:28px;letter-spacing:.2em;text-align:center}
+.rule{margin:0 auto 12px;max-width:500px;font-size:12.5px;line-height:1.85;color:#3f5a50}
+.rule b{color:var(--bad);font-weight:600}
+.meter{display:flex;gap:6px;margin-bottom:10px}
+.meter .cell{flex:1;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:7px 4px;text-align:center;font:10px/1.5 ui-monospace,Menlo,monospace;color:#6d837a;letter-spacing:.04em}
+.meter .cell b{display:block;font-size:16px;color:var(--ink);letter-spacing:0}
+.meter .cell.bad b{color:var(--bad)}
+.meter .cell.good b{color:var(--good)}
+.board{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 10px 6px;margin-bottom:10px;box-shadow:0 6px 18px rgba(23,52,43,.07)}
+.stops{display:grid;grid-template-columns:repeat(6,1fr);margin:0 0 4px}
+.stops span{font-size:10.5px;text-align:center;color:#5f7a70;letter-spacing:.02em;white-space:nowrap;padding-bottom:4px;border-bottom:1px dotted var(--line)}
+.track{position:relative;height:52px;border-bottom:1px dashed #dae4da}
+.track:last-child{border-bottom:0}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#cfdcd2 0 10px,transparent 10px 16px)}
+.track .km{position:absolute;left:2px;top:4px;font:9px/1 ui-monospace,Menlo,monospace;color:#9db3a8}
+.bus{position:absolute;top:50%;left:8.33%;width:44px;height:26px;margin-left:-22px;margin-top:-13px;border-radius:8px;color:#fff;font:700 13px/26px ui-monospace,Menlo,monospace;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:box-shadow .15s}
+.bus.b1{background:var(--b1)}
+.bus.b2{background:var(--b2)}
+.bus.b3{background:var(--b3)}
+.bus.stay{box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 4px rgba(23,52,43,.14);animation:blink 1s linear infinite}
+@keyframes blink{50%{box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 4px rgba(23,52,43,.03)}}
+.status{min-height:20px;margin:0 2px 10px;font:11px/1.7 ui-monospace,Menlo,monospace;color:#5f7a70;letter-spacing:.02em}
+.ctl{display:flex;gap:6px;margin-bottom:8px}
+.hb{flex:1;min-height:50px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink);padding:6px 2px;line-height:1.3}
+.hb b{display:block;font:700 15px/1.1 ui-monospace,Menlo,monospace}
+.hb:disabled{opacity:.38;cursor:default}
+.hb.b1{color:var(--b1);border-color:#a9c4ea}
+.hb.b2{color:var(--b2);border-color:#a6d3b8}
+.hb.b3{color:var(--b3);border-color:#eccb99}
+.hb:active:not(:disabled){background:#f0f6f0}
+.msg{min-height:22px;margin:0 0 8px;font-size:12.5px;line-height:1.7;color:#3f5a50;text-align:center}
+.msg.bad{color:var(--bad)}
+.msg.ok{color:var(--good)}
+.foot{display:flex;gap:6px;justify-content:center}
+.foot button{font:600 12px/1 "PingFang SC",sans-serif;color:#4d665c;background:transparent;border:1px dashed #a9bcb0;border-radius:8px;padding:10px 14px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(14,32,26,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7b958a}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.08em}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#3f5a50}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9cc0ad;background:#eaf4ee;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#1d7a48}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#fff;background:#1d7a48;border:1px solid #1d7a48;border-radius:9px;padding:10px 8px;cursor:pointer}
+.acts button{background:#fff;color:#1d7a48}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1335 / bus-bunching</div>
+<main class="wrap">
+  <h1>公交扎堆</h1>
+  <p class="rule">07:00、07:02、07:04，三辆公交依次从火车站发出，原本间隔 2 分钟。可头车一路被站台上的乘客拖住，后车又没客可拉——两辆车越贴越紧。<br>你手里只有 <b>4 次「留车」</b>：点一辆车的按钮，让它在下一站（或正在停的站）多停 1 分钟。三辆车都到终点时，<b>相邻两车的到站间隔都要 ≥ 1.5 分钟</b>才算重新拉开。</p>
+
+  <div class="meter">
+    <div class="cell">时钟<b id="mClock">07:00</b></div>
+    <div class="cell">留车<b id="mLeft">4 / 4</b></div>
+    <div class="cell" id="mGapBox">到站间隔 1↔2<b id="mGap1">0.0</b></div>
+    <div class="cell" id="mGapBox2">到站间隔 2↔3<b id="mGap2">0.0</b></div>
+  </div>
+
+  <div class="board">
+    <div class="stops">
+      <span>火车站</span><span>人民桥</span><span>菜市口</span><span>文庙</span><span>纺织厂</span><span>终点站</span>
+    </div>
+    <div class="track"><span class="km">1号车</span><div class="bus b1" id="bus0">1</div></div>
+    <div class="track"><span class="km">2号车</span><div class="bus b2" id="bus1">2</div></div>
+    <div class="track"><span class="km">3号车</span><div class="bus b3" id="bus2">3</div></div>
+  </div>
+
+  <div class="status" id="status">三辆车正在发车……</div>
+  <div class="ctl">
+    <button class="hb b1" id="h0" type="button"><b>1 号车</b>留 1 分</button>
+    <button class="hb b2" id="h1" type="button"><b>2 号车</b>留 1 分</button>
+    <button class="hb b3" id="h2" type="button"><b>3 号车</b>留 1 分</button>
+  </div>
+  <p class="msg" id="msg">发车了。盯着上面的「到站间隔」——谁贴上来，就把谁留在站台上。</p>
+  <div class="foot">
+    <button id="speed" type="button">速度 ×1</button>
+    <button id="reset" type="button">重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cardNo">ARCHIVE 1335 · 调度成功</div>
+    <h2 id="cardTitle">三辆车，各走各的间隔</h2>
+    <p id="cardText">留车不是拖慢线路，是让后面那辆别再贴着前面那辆跑。到终点的时候，三辆车各自隔着一站多的路，表又回到正点上了。</p>
+    <span class="frag" id="cardFrag">FRAG-1335 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再调一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NAMES = ['火车站', '人民桥', '菜市口', '文庙', '纺织厂', '终点站'];
+  var LEG = 2, STARTS = [0, 2, 4], RATE = 0.75, FIX = 0.3, PER = 0.3, CAP = 8, MAXD = 5, MIN_GAP = 0.3;
+  var BUDGET = 4, TARGET = 1.5, PACE = 1.25;   // PACE：每现实秒推进多少「分钟」
+  var holds = {}, budget = BUDGET, legs = [], arrival = [0, 0, 0];
+  var now = 0, ended = false, tempo = 1, lastTs = 0, timerId = 0, ac = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function compute(){
+    var depart = [[], [], [], [], [], []];
+    legs = []; arrival = [0, 0, 0];
+    for (var b = 0; b < 3; b++){
+      var t = STARTS[b], chain = [{ arr: t, dep: t, wait: 0, hold: 0, blocked: false }];
+      depart[0][b] = t;
+      for (var k = 1; k < 6; k++){
+        var raw = t + LEG;
+        var prevClear = b > 0 ? depart[k][b - 1] : 0;
+        var arr = raw, blocked = false;
+        if (b > 0 && raw < prevClear + MIN_GAP){ arr = prevClear + MIN_GAP; blocked = true; }
+        var wait = Math.min(CAP, Math.max(0, Math.floor((arr - (b > 0 ? prevClear : 0)) * RATE)));
+        var dwell = k === 5 ? 0 : Math.min(MAXD, FIX + wait * PER);
+        var h = holds[b + ':' + k] || 0;
+        var dep = arr + dwell + h;
+        depart[k][b] = dep;
+        chain.push({ arr: arr, dep: dep, wait: wait, hold: h, blocked: blocked });
+        if (k === 5) arrival[b] = arr; else t = dep;
+      }
+      legs.push(chain);
+    }
+  }
+
+  function where(b, t){
+    var chain = legs[b];
+    if (t <= chain[0].dep) return { mode: 'wait', k: 0, f: 0 };
+    for (var k = 1; k < 6; k++){
+      var L = chain[k];
+      if (t < L.arr){
+        var span = L.arr - chain[k - 1].dep;
+        return { mode: 'run', k: k, f: Math.max(0, Math.min(1, (t - chain[k - 1].dep) / span)) };
+      }
+      if (t < L.dep) return { mode: 'stay', k: k, left: L.dep - t };
+      if (k === 5) return { mode: 'done', k: 5, f: 0 };
+    }
+    return { mode: 'done', k: 5, f: 0 };
+  }
+
+  function busX(s){
+    var k = s.k;
+    if (s.mode === 'wait' || s.mode === 'stay' || s.mode === 'done') return (k + 0.5) * 100 / 6;
+    return (k - 1 + s.f + 0.5) * 100 / 6;
+  }
+
+  function gaps(){
+    return [arrival[1] - arrival[0], arrival[2] - arrival[1]];
+  }
+
+  function paint(){
+    var g = gaps();
+    var lines = [];
+    for (var b = 0; b < 3; b++){
+      var s = where(b, now);
+      var el = $('bus' + b);
+      el.style.left = busX(s).toFixed(2) + '%';
+      el.className = 'bus b' + (b + 1) + (s.mode === 'stay' ? ' stay' : '');
+      var txt;
+      if (s.mode === 'wait') txt = '在起点等发车';
+      else if (s.mode === 'run') txt = '开往 ' + NAMES[s.k];
+      else if (s.mode === 'stay') txt = '停在 ' + NAMES[s.k] + '，还有 ' + Math.max(0, s.left).toFixed(1) + ' 分钟';
+      else txt = '已到终点站';
+      lines.push((b + 1) + '号车：' + txt);
+    }
+    $('status').textContent = lines.join('　｜　');
+    var mm = Math.floor(now);
+    $('mClock').textContent = '07:' + (mm < 10 ? '0' + mm : mm);
+    $('mLeft').textContent = budget + ' / ' + BUDGET;
+    $('mGap1').textContent = g[0].toFixed(1);
+    $('mGap2').textContent = g[1].toFixed(1);
+    var ok1 = g[0] >= TARGET, ok2 = g[1] >= TARGET;
+    $('mGapBox').className = 'cell ' + (ok1 ? 'good' : 'bad');
+    $('mGapBox2').className = 'cell ' + (ok2 ? 'good' : 'bad');
+    for (var j = 0; j < 3; j++) $('h' + j).disabled = ended || budget <= 0 || where(j, now).mode === 'done';
+  }
+
+  function tone(freq, dur, kind, vol){
+    try{
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = kind || 'sine'; o.frequency.value = freq;
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }catch(e){}
+  }
+
+  function say(txt, cls){
+    var m = $('msg');
+    m.textContent = txt;
+    m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function holdBus(b){
+    if (ended || budget <= 0) return;
+    var s = where(b, now);
+    var k = -1;
+    if (s.mode === 'stay' && s.k >= 1 && s.k <= 4) k = s.k;
+    else {
+      for (var j = 1; j <= 4; j++){ if (now < legs[b][j].dep){ k = j; break; } }
+    }
+    if (k < 1){ say((b + 1) + ' 号车已经到终点站了，留不住了。', 'bad'); return; }
+    holds[b + ':' + k] = (holds[b + ':' + k] || 0) + 1;
+    budget--;
+    compute();
+    tone(420, 0.1, 'triangle', 0.06);
+    say((b + 1) + ' 号车在「' + NAMES[k] + '」多留 1 分钟。剩 ' + budget + ' 次留车。');
+    paint();
+  }
+
+  function openCard(win){
+    var g = gaps();
+    $('cardNo').textContent = win ? 'ARCHIVE 1335 · 调度成功' : 'ARCHIVE 1335 · 还是扎堆';
+    $('cardTitle').textContent = win ? '三辆车，各走各的间隔' : '到终点时，它们只隔了半条街';
+    $('cardText').textContent = win
+      ? '到站间隔 ' + g[0].toFixed(1) + ' 分钟和 ' + g[1].toFixed(1) + ' 分钟。留车不是拖慢线路，是让后一辆别再贴着前一辆跑——表又回到正点上了。'
+      : '两段到站间隔只有 ' + g[0].toFixed(1) + ' 分钟和 ' + g[1].toFixed(1) + ' 分钟，三辆车在终点站门口挤成了一串。头车在纺织厂被拖住的那些时间，得由后车在站台上一点点还回去。';
+    $('cardFrag').textContent = win ? 'FRAG-1335 · 已收入' : 'FRAG-1335 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1335') < 0){ arr.push('FRAG-1335'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    openCard(true);
+  }
+  window.__GA_FINISH = finish;
+
+  function evaluate(){
+    ended = true;
+    var g = gaps();
+    var win = g[0] >= TARGET && g[1] >= TARGET;
+    if (win){ tone(660, 0.12, 'sine', 0.07); setTimeout(function(){ tone(880, 0.2, 'sine', 0.07); }, 130); }
+    else tone(150, 0.3, 'sawtooth', 0.07);
+    timerId = setTimeout(function(){ if (win) finish(); else openCard(false); }, win ? 450 : 700);
+    paint();
+  }
+
+  function resetAll(){
+    clearTimeout(timerId);
+    holds = {}; budget = BUDGET; now = 0; ended = false;
+    compute();
+    $('overlay').classList.remove('on');
+    say('发车了。盯着上面的「到站间隔」——谁贴上来，就把谁留在站台上。');
+    paint();
+  }
+
+  function frame(ts){
+    var dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0;
+    lastTs = ts;
+    if (!ended){
+      now += dt * PACE * tempo;
+      var lastArr = Math.max(arrival[0], arrival[1], arrival[2]);
+      if (now > lastArr + 0.4) evaluate();
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  $('h0').addEventListener('click', function(){ holdBus(0); });
+  $('h1').addEventListener('click', function(){ holdBus(1); });
+  $('h2').addEventListener('click', function(){ holdBus(2); });
+  $('reset').addEventListener('click', resetAll);
+  $('again').addEventListener('click', resetAll);
+  $('speed').addEventListener('click', function(){
+    tempo = tempo === 1 ? 2 : 1;
+    $('speed').textContent = '速度 ×' + tempo;
+  });
+
+  compute();
+  paint();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

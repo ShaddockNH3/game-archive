@@ -1,5 +1,5 @@
 // 手机竖屏（390×844）：大厅、地下室、原有 001–109 档案全量 + 新增档案抽样（每 25 份抽 1 份 + 首尾）
-// 新增 892 份的 390 宽全量检查在 new1–new4 批量冒烟里逐份执行
+// 新增 1392 份的 390 宽全量检查在 new1–new7 批量冒烟里逐份执行
 const path = require('path');
 const fs = require('fs');
 const { open, BASE, ROOT, sleep, done } = require('../cdp');

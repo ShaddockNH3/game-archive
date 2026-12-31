@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨量筒的读数 · 档案 1083</title>
+<meta name="ga:title" content="雨量筒的读数">
+<meta name="ga:tagline" content="昨夜的水位还在筒里画着虚线，今早的雨把它又抬高了一截；把游标推到水面，读出这一场到底下了几毫米。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(620px 420px at 50% -80px,#15324a,#081320 70%);color:#d9ecf7;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:13px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f96ae;text-decoration:none;z-index:30}
+.back:hover{color:#5ed0ff}
+.plate{position:fixed;right:13px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#47687c;z-index:30}
+.wrap{width:min(100%,420px);margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(23px,6.4vw,29px);letter-spacing:.14em;text-align:center;color:#eaf6fd;font-weight:700}
+.brief{margin:0 auto 12px;font-size:12.5px;line-height:1.85;color:#8fb0c2}
+.brief b{color:#5ed0ff}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:7px 4px;border:1px solid #1f4157;border-radius:6px;background:#0c1c29;text-align:center;font:10px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6f96ae}
+.hud b{display:block;margin-top:3px;font-size:14px;color:#5ed0ff}
+.stage{border:1px solid #1f4157;border-radius:10px;background:#0a1723;padding:6px 4px 2px;margin-bottom:10px}
+canvas{display:block;width:100%;height:auto;border-radius:7px;touch-action:none;cursor:ns-resize}
+.control{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.control input[type=range]{flex:1;min-width:0;height:28px;accent-color:#5ed0ff;background:transparent}
+.readout{font:700 15px/1 ui-monospace,Menlo,monospace;color:#ffb07a;white-space:nowrap;min-width:96px;text-align:right}
+.go{display:block;width:100%;min-height:46px;padding:12px;border:0;border-radius:8px;background:linear-gradient(180deg,#2f8cc4,#1c5f8c);color:#f2fbff;font:700 15px/1 inherit;letter-spacing:.14em;cursor:pointer}
+.go:disabled{opacity:.4;cursor:default}
+.msg{min-height:46px;margin:10px 0 0;padding:9px 11px;border:1px solid #1f4157;border-radius:8px;background:#0c1c29;font-size:12.5px;line-height:1.75;color:#8fb0c2}
+.msg.ok{color:#6fe0a0;border-color:#23634a}
+.msg.bad{color:#ff9d8c;border-color:#6b322c}
+.overlay{position:fixed;inset:0;background:rgba(4,10,16,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.panel{width:100%;max-width:356px;max-height:90vh;overflow:auto;border:1px solid #2c6078;border-radius:10px;background:#0c1d2a;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.panel .tagline{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5ed0ff}
+.panel h2{margin:12px 0 9px;font-size:21px;letter-spacing:.08em;color:#eaf6fd}
+.panel p{margin:0 0 15px;font-size:12.5px;line-height:1.85;color:#8fb0c2}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #2c6078;border-radius:99px;background:#10283a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5ed0ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:7px;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+.acts a{background:#2f8cc4;color:#f2fbff;border:1px solid #2f8cc4}
+.acts button{background:transparent;color:#9fd9f6;border:1px solid #2c6078}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1083 / rain-gauge-line</div>
+<main class="wrap">
+  <h1>雨量筒的读数</h1>
+  <p class="brief">筒里的<b>琥珀色虚线</b>是昨晚留下的水位，<b>蓝色水面</b>是今早又下过一场之后的高度。把<b>红色游标</b>推到水面（拖滑块，或直接在筒上按住拖），按「就这一线」提交。读数误差在 <b>±0.25 毫米</b> 以内算对。五次里读对四次，这份读数才会归档。</p>
+  <div class="hud"><span>第几次<b id="hRound">1 / 5</b></span><span>读对<b id="hRight">0</b></span><span>还能错<b id="hLeft">1</b></span></div>
+  <div class="stage"><canvas id="tube" width="340" height="336"></canvas></div>
+  <div class="control">
+    <input id="slide" type="range" min="0" max="10" step="0.05" value="5" aria-label="游标读数">
+    <output class="readout" id="readout">5.00 mm</output>
+  </div>
+  <button class="go" id="submit" type="button">就 这 一 线</button>
+  <p class="msg" id="msg"></p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="tagline" id="oTag">ARCHIVE 1083 · 读数归档</div>
+    <h2 id="oTitle">五场雨，读得八九不离十</h2>
+    <p id="oText">水面读到了毫厘，昨天的虚线和今天的实线对得上。</p>
+    <span class="frag" id="oFrag">FRAG-1083 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再读五场</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const ROUNDS = 5, NEED = 4, TOL = 0.25;
+  const Y_ZERO = 286, PX_PER_MM = 24, LEFT = 84, RIGHT = 184;
+  const cv = document.getElementById('tube');
+  const g = cv.getContext('2d');
+  const slide = document.getElementById('slide');
+  const readout = document.getElementById('readout');
+  const submit = document.getElementById('submit');
+  let plan = [], round = 0, right = 0, wrong = 0, locked = false, dead = false, audioCtx = null;
+
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const yOf = (mm) => Y_ZERO - mm * PX_PER_MM;
+  const el = (id) => document.getElementById(id);
+
+  function makePlan() {
+    const list = [];
+    while (list.length < ROUNDS) {
+      const yday = r1(0.3 + Math.random() * 2.6);
+      const rain = r1(1.7 + Math.random() * 4.6);
+      const today = r1(yday + rain);
+      if (today > 9.4 || today < 2.0) continue;
+      list.push({ yday: yday, today: today, rain: r1(today - yday) });
+    }
+    return list;
+  }
+
+  function tone(freq, dur, vol) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime, o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gn); gn.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (err) { /* 静音也无妨 */ }
+  }
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    const cur = plan[round] || { yday: 0, today: 5 };
+    const mark = parseFloat(slide.value);
+
+    // 底座
+    g.fillStyle = '#16303f';
+    g.fillRect(62, 300, 148, 10);
+    g.fillStyle = '#0f2532';
+    g.fillRect(70, 310, 132, 6);
+
+    // 筒壁
+    g.fillStyle = 'rgba(120,190,230,.06)';
+    g.fillRect(LEFT, 22, RIGHT - LEFT, 278);
+    g.strokeStyle = '#35627d'; g.lineWidth = 2;
+    g.strokeRect(LEFT, 22, RIGHT - LEFT, 278);
+    g.strokeStyle = 'rgba(140,200,235,.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(LEFT + 9, 30); g.lineTo(LEFT + 9, 294); g.stroke();
+
+    // 水
+    const wy = yOf(cur.today);
+    const wg = g.createLinearGradient(0, wy, 0, 298);
+    wg.addColorStop(0, 'rgba(94,196,255,.92)');
+    wg.addColorStop(1, 'rgba(24,92,150,.95)');
+    g.fillStyle = wg;
+    g.fillRect(LEFT + 2, wy, RIGHT - LEFT - 4, 298 - wy);
+    g.fillStyle = 'rgba(180,232,255,.95)';
+    g.beginPath(); g.ellipse((LEFT + RIGHT) / 2, wy, (RIGHT - LEFT) / 2 - 2, 5.6, 0, 0, 6.2832); g.fill();
+    g.strokeStyle = 'rgba(230,250,255,.8)'; g.lineWidth = 1;
+    g.beginPath(); g.ellipse((LEFT + RIGHT) / 2, wy, (RIGHT - LEFT) / 2 - 6, 4.2, 0, 0, 6.2832); g.stroke();
+
+    // 刻度
+    g.font = '10px ui-monospace,Menlo,monospace';
+    g.textBaseline = 'middle';
+    for (let k = 0; k <= 50; k++) {
+      const mm = k * 0.2, y = yOf(mm);
+      let len = 5;
+      if (k % 5 === 0) len = 11;
+      g.strokeStyle = k % 5 === 0 ? 'rgba(190,225,245,.85)' : 'rgba(120,165,195,.55)';
+      g.lineWidth = k % 5 === 0 ? 1.4 : 1;
+      g.beginPath(); g.moveTo(RIGHT + 2, y); g.lineTo(RIGHT + 2 + len, y); g.stroke();
+      if (k % 5 === 0) {
+        g.fillStyle = '#a9cde3';
+        g.fillText(String(k / 5), RIGHT + 18, y + 0.5);
+      }
+    }
+    g.font = '9px ui-monospace,Menlo,monospace';
+    g.fillStyle = '#5c88a3';
+    g.fillText('mm', RIGHT + 18, yOf(0) + 16);
+
+    // 昨天的虚线
+    const yy = yOf(cur.yday);
+    g.save();
+    g.strokeStyle = '#ffbe6a'; g.lineWidth = 1.6; g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(36, yy); g.lineTo(258, yy); g.stroke();
+    g.restore();
+    g.fillStyle = '#ffbe6a'; g.font = '10px ui-monospace,Menlo,monospace';
+    g.fillText('昨日', 260, yy);
+
+    // 今天的游标
+    const my = yOf(mark);
+    g.strokeStyle = '#ff7d6b'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(30, my); g.lineTo(272, my); g.stroke();
+    g.fillStyle = '#ff7d6b';
+    g.beginPath(); g.moveTo(30, my - 5.5); g.lineTo(44, my); g.lineTo(30, my + 5.5); g.closePath(); g.fill();
+
+    g.fillStyle = '#7ba4bd'; g.font = '10px ui-monospace,Menlo,monospace';
+    g.fillText('雨量筒 · 满量程 10 毫米', 14, 16);
+  }
+
+  function hud() {
+    el('hRound').textContent = Math.min(round + 1, ROUNDS) + ' / ' + ROUNDS;
+    el('hRight').textContent = right;
+    el('hLeft').textContent = Math.max(0, 1 - wrong);
+  }
+
+  function say(text, kind) {
+    const m = el('msg');
+    m.textContent = text;
+    m.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function showRound() {
+    locked = false; submit.disabled = false; slide.disabled = false;
+    slide.value = '5';
+    el('readout').textContent = '5.00 mm';
+    draw(); hud();
+    say('第 ' + (round + 1) + ' 场：把游标对到水面的凹液面最低处。', '');
+  }
+
+  function judge() {
+    if (locked || dead) return;
+    const cur = plan[round];
+    const guess = parseFloat(slide.value);
+    const err = Math.abs(guess - cur.today);
+    locked = true; submit.disabled = true; slide.disabled = true;
+    if (err <= TOL) {
+      right++;
+      say('读对了。水面在 ' + cur.today.toFixed(2) + ' 毫米，你读 ' + guess.toFixed(2) + '；减去昨日的 ' + cur.yday.toFixed(2) + '，这一场下了 ' + cur.rain.toFixed(2) + ' 毫米。', 'ok');
+      tone(660, 0.13, 0.07); setTimeout(() => tone(990, 0.15, 0.05), 110);
+    } else {
+      wrong++;
+      say('差了一点。水面其实在 ' + cur.today.toFixed(2) + ' 毫米，你读的是 ' + guess.toFixed(2) + '；这一场雨是 ' + cur.rain.toFixed(2) + ' 毫米。', 'bad');
+      tone(180, 0.26, 0.09);
+    }
+    hud();
+    if (wrong >= 2) { dead = true; setTimeout(() => end(false), 900); return; }
+    round++;
+    if (round >= ROUNDS) { dead = true; setTimeout(() => end(right >= NEED), 900); return; }
+    setTimeout(() => { if (!dead) showRound(); }, 1200);
+  }
+
+  function writeFrag() {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1083') < 0) { arr.push('FRAG-1083'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+
+  function end(win) {
+    if (win) {
+      el('oTag').textContent = 'ARCHIVE 1083 · 读数归档';
+      el('oTitle').textContent = '五场雨，读得八九不离十';
+      el('oText').textContent = '一共读对 ' + right + ' 次。筒壁上的刻度只到毫米，可雨量从来藏在半格之间——凹液面的最低处才算数。';
+      el('oFrag').textContent = 'FRAG-1083 · 已收入';
+      writeFrag();
+    } else {
+      el('oTag').textContent = 'ARCHIVE 1083 · 读数作废';
+      el('oTitle').textContent = '两次读偏，这份记录退回重测';
+      el('oText').textContent = '这一轮读对 ' + right + ' 次。液面是弯的，刻度是直的，游标的尖要对着凹液面最低的那一点。';
+      el('oFrag').textContent = 'FRAG-1083 · 未收入';
+    }
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH = function () {
+    writeFrag();
+    el('oTag').textContent = 'ARCHIVE 1083 · 读数归档';
+    el('oTitle').textContent = '五场雨，读得八九不离十';
+    el('oText').textContent = '一共读对 ' + right + ' 次。筒壁上的刻度只到毫米，可雨量从来藏在半格之间——凹液面的最低处才算数。';
+    el('oFrag').textContent = 'FRAG-1083 · 已收入';
+    const o = document.getElementById('overlay'); if (o) o.classList.add('on');
+  };
+
+  function reset() {
+    plan = makePlan();
+    round = 0; right = 0; wrong = 0; locked = false; dead = false;
+    document.getElementById('overlay').classList.remove('on');
+    showRound();
+  }
+
+  slide.addEventListener('input', () => {
+    el('readout').textContent = parseFloat(slide.value).toFixed(2) + ' mm';
+    draw();
+  });
+  submit.addEventListener('click', judge);
+
+  // 在筒上直接拖动也能移动游标
+  let dragging = false;
+  function pointToMm(ev) {
+    const rect = cv.getBoundingClientRect();
+    const y = (ev.clientY - rect.top) / rect.height * cv.height;
+    let mm = (Y_ZERO - y) / PX_PER_MM;
+    mm = Math.max(0, Math.min(10, mm));
+    slide.value = String(Math.round(mm * 20) / 20);
+    el('readout').textContent = parseFloat(slide.value).toFixed(2) + ' mm';
+    draw();
+  }
+  cv.addEventListener('pointerdown', (ev) => {
+    if (locked || dead) return;
+    dragging = true;
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    pointToMm(ev);
+  });
+  cv.addEventListener('pointermove', (ev) => { if (dragging) pointToMm(ev); });
+  cv.addEventListener('pointerup', () => { dragging = false; });
+  cv.addEventListener('pointercancel', () => { dragging = false; });
+
+  el('again').addEventListener('click', reset);
+  plan = makePlan();
+  showRound();
+})();
+</script>
+</body>
+</html>

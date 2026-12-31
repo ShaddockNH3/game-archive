@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顺着墨线锯 · 档案 1422</title>
+<meta name="ga:title" content="顺着墨线锯">
+<meta name="ga:tagline" content="墨斗弹出来的线从来不是直的，锯片得贴着它走完这一整块板，偏久了板子就裂。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;background:radial-gradient(700px 380px at 50% -60px,#2a1d13,#0f0a07 72%);color:#e9dcc4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#a3845f;text-decoration:none;z-index:30}
+.back:hover{color:#7fd8ea}
+.no{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#6c5640;z-index:30}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(25px,7vw,34px);letter-spacing:.18em;color:#f6ecd6;font-weight:800}
+.lead{margin:0 auto 12px;max-width:390px;font-size:12.5px;line-height:1.85;color:#bda98a}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud span{flex:1;text-align:center;padding:7px 4px;border:1px solid #4a3823;border-radius:4px;background:#1c130c;font:10px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#9a8465}
+.hud b{display:block;margin-top:3px;font-size:15px;color:#7fd8ea}
+.stage{width:100%;max-width:360px;margin:0 auto 10px;border-radius:6px;overflow:hidden;border:1px solid #4a3823;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.row{display:flex;gap:8px;max-width:360px;margin:0 auto 10px}
+button{font-weight:700;font-size:14px;line-height:1.2;font-family:inherit;color:#1c130c;background:linear-gradient(180deg,#f0c574,#d79a3c);border:0;border-radius:5px;padding:12px 10px;min-height:44px;cursor:pointer;flex:1}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{background:transparent;border:1px dashed #6c5640;color:#c8b392}
+button:active{transform:translateY(1px)}
+.msg{min-height:20px;margin:0 auto;max-width:360px;text-align:center;font-size:12.5px;line-height:1.7;color:#bda98a}
+.msg.ok{color:#8fe6a4}.msg.bad{color:#ff9780}
+.overlay{position:fixed;inset:0;background:rgba(8,5,3,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#241810,#120c08);border:1px solid #8a6a3c;border-radius:8px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9a7c52}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.12em;color:#f6ecd6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#bda98a}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px solid #8a6a3c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#f0c574;background:#2a1d10}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:13px;line-height:1.2;font-family:inherit;color:#f6ecd6;background:#2f2114;border:1px solid #6c5640;border-radius:5px;padding:12px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="no">No.1422 / chalk-line-saw</div>
+<main class="wrap">
+  <h1>顺着墨线锯</h1>
+  <p class="lead">木板上那条青蓝色的墨线，是墨斗弹出来的一道弯。点「开锯」后，按住鼠标或手指在木板上拖动，让锯片对准墨线；也可以按住 ↑ ↓ 或 W S。整条线锯完，<b>贴线率到 60%</b> 才算锯正；累计偏离超过 1.5 秒，板子会顺着木纹裂开。</p>
+  <div class="hud">
+    <span>进度<b id="hPct">0%</b></span>
+    <span>贴线<b id="hFit">—</b></span>
+    <span>偏锯<b id="hOff">0.0s</b></span>
+  </div>
+  <div class="stage"><canvas id="board" width="360" height="240"></canvas></div>
+  <div class="row">
+    <button id="startBtn" type="button">开 锯</button>
+    <button id="newBtn" type="button" class="ghost">换一块板</button>
+  </div>
+  <p id="msg" class="msg">锯片已架好。点「开锯」，然后拖住木板跟着墨线走。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cardNo">ARCHIVE 1422 · 锯口验收</div>
+    <h2 id="cardTitle">线走直了，板子归你</h2>
+    <p id="cardText">整条墨线锯完，木工师傅拍了拍你肩上的锯末。</p>
+    <span class="frag" id="cardFrag">FRAG-1422 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="againBtn" type="button">再锯一块</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W=360,H=240,AXIS=118,SAW_X=150,LEN=1560,SPEED=112,TOL=14,BAD=30,CRACK=1.5,NEED=0.6;
+  var cv=document.getElementById('board'), ctx=cv.getContext('2d');
+  var elPct=document.getElementById('hPct'), elFit=document.getElementById('hFit'), elOff=document.getElementById('hOff');
+  var elMsg=document.getElementById('msg'), btnStart=document.getElementById('startBtn'), btnNew=document.getElementById('newBtn');
+  var overlay=document.getElementById('overlay');
+  var ph0=1.3, ph1=2.6, phase='idle';
+  var scroll=0, runT=0, goodT=0, offT=0, sawY=AXIS, wantY=AXIS, cutPath=[], dust=[];
+  var upHeld=false, downHeld=false, ac=null, lastT=0;
+
+  function chalkY(wx){
+    return AXIS + 42*Math.sin(wx*0.0165+ph0) + 17*Math.sin(wx*0.041+ph1);
+  }
+  function clampY(v){ return Math.max(38, Math.min(H-38, v)); }
+
+  function tone(freqs, gap){
+    if(!ac){
+      try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; }
+    }
+    if(!ac) return;
+    if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    var t0=ac.currentTime;
+    for(var i=0;i<freqs.length;i++){
+      var o=ac.createOscillator(), g=ac.createGain(), tt=t0+i*(gap||0.08);
+      o.type='triangle'; o.frequency.value=freqs[i];
+      g.gain.setValueAtTime(0.0001,tt);
+      g.gain.exponentialRampToValueAtTime(0.11,tt+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,tt+0.24);
+      o.connect(g); g.connect(ac.destination);
+      o.start(tt); o.stop(tt+0.28);
+    }
+  }
+
+  function blankCard(){
+    document.getElementById('cardNo').textContent='ARCHIVE 1422 · 锯口验收';
+    document.getElementById('cardTitle').textContent='线走直了，板子归你';
+    document.getElementById('cardText').textContent='整条墨线锯完，木工师傅拍了拍你肩上的锯末。';
+    document.getElementById('cardFrag').textContent='FRAG-1422 · 已收入';
+  }
+
+  function reset(newBoard){
+    if(newBoard){
+      ph0=Math.random()*6.28; ph1=Math.random()*6.28;
+    }
+    phase='idle'; scroll=0; runT=0; goodT=0; offT=0;
+    cutPath=[]; dust=[];
+    sawY=clampY(chalkY(SAW_X)); wantY=sawY;
+    upHeld=false; downHeld=false;
+    btnStart.disabled=false; btnStart.textContent='开 锯';
+    elPct.textContent='0%'; elFit.textContent='—'; elOff.textContent='0.0s';
+    elMsg.className='msg'; elMsg.textContent='锯片已架好。点「开锯」，然后拖住木板跟着墨线走。';
+    overlay.classList.remove('on');
+    blankCard();
+  }
+
+  function finish(){
+    try{
+      var pool=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(pool)) pool=[];
+      if(pool.indexOf('FRAG-1422')===-1){ pool.push('FRAG-1422'); localStorage.setItem('gameArchiveFrag',JSON.stringify(pool)); }
+    }catch(e){}
+    document.getElementById('cardNo').textContent='ARCHIVE 1422 · 锯口验收通过';
+    document.getElementById('cardTitle').textContent='线走直了，板子归你';
+    document.getElementById('cardFrag').textContent='FRAG-1422 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function wrapUp(win, why){
+    if(phase==='done') return;
+    phase='done';
+    btnStart.disabled=true;
+    var acc=Math.round(goodT/Math.max(0.01,runT)*100);
+    if(win){
+      tone([523.25,659.25,783.99],0.09);
+      elMsg.className='msg ok'; elMsg.textContent='锯到头了：贴线率 '+acc+'%，板子没裂。';
+      document.getElementById('cardNo').textContent='ARCHIVE 1422 · 锯口验收通过';
+      document.getElementById('cardTitle').textContent='线走直了，板子归你';
+      document.getElementById('cardText').textContent='整条墨线锯完，贴线率 '+acc+'%，累计偏锯只有 '+offT.toFixed(1)+' 秒。师傅把锯末从你肩头拍掉：这块板，算你锯的。';
+      document.getElementById('cardFrag').textContent='FRAG-1422 · 已收入';
+      setTimeout(finish, 500);
+    }else{
+      tone([196,147],0.16);
+      elMsg.className='msg bad';
+      elMsg.textContent = why==='crack' ? '板子顺着纹裂开了。' : '锯到头了，可贴线率只有 '+acc+'%。';
+      document.getElementById('cardNo').textContent='ARCHIVE 1422 · 锯口验收';
+      if(why==='crack'){
+        document.getElementById('cardTitle').textContent='板子顺着纹裂了';
+        document.getElementById('cardText').textContent='累计偏锯超过 1.5 秒，木纤维先告的状。裂口沿着木纹歪出去，这块板只能当柴烧。换一块，再贴着墨线走一遍。';
+      }else{
+        document.getElementById('cardTitle').textContent='这条线，锯歪了';
+        document.getElementById('cardText').textContent='贴线率 '+acc+'%，没到 60%。锯片大多时候都在墨线外面飘——换一块板，再贴着线走一遍。';
+      }
+      document.getElementById('cardFrag').textContent='FRAG-1422 · 未收入';
+      overlay.classList.add('on');
+    }
+  }
+
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+
+  function paint(){
+    ctx.fillStyle='#1a120c';
+    ctx.fillRect(0,0,W,H);
+    var g=ctx.createLinearGradient(0,26,0,214);
+    g.addColorStop(0,'#eed2a2'); g.addColorStop(.5,'#ddb77c'); g.addColorStop(1,'#c7975a');
+    ctx.fillStyle=g; ctx.fillRect(0,26,W,188);
+    ctx.save(); ctx.beginPath(); ctx.rect(0,26,W,188); ctx.clip();
+    for(var i=0;i<46;i++){
+      var wy=34+i*4.1+Math.sin(i*1.7)*1.6;
+      ctx.strokeStyle = i%3===0 ? 'rgba(118,74,32,.22)' : 'rgba(118,74,32,.11)';
+      ctx.lineWidth = i%5===0 ? 2 : 1;
+      ctx.beginPath();
+      for(var x=0;x<=W;x+=12){
+        var wx=scroll+x;
+        var yy=wy+Math.sin(wx*0.012+i*0.9)*2.4+Math.sin(wx*0.03+i)*0.8;
+        if(x===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+      }
+      ctx.stroke();
+    }
+    for(var k=0;k<3;k++){
+      var kx=280+k*430-scroll;
+      if(kx>-70 && kx<W+70){
+        ctx.strokeStyle='rgba(108,66,28,.32)'; ctx.lineWidth=1.4;
+        for(var r=13;r>0;r-=3){
+          ctx.beginPath(); ctx.ellipse(kx, 68+k*52, r*1.7, r*0.8, 0, 0, Math.PI*2); ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle='rgba(124,214,236,.95)'; ctx.lineWidth=1.8; ctx.setLineDash([7,5]);
+    ctx.beginPath();
+    for(var x2=0;x2<=W;x2+=3){
+      var y2=chalkY(scroll+x2);
+      if(x2===0) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    if(cutPath.length>1){
+      ctx.strokeStyle='rgba(70,44,20,.9)'; ctx.lineWidth=2.8; ctx.lineJoin='round';
+      ctx.beginPath(); var began=false;
+      for(var p=0;p<cutPath.length;p++){
+        var px=cutPath[p][0]-scroll;
+        if(px<-6) continue;
+        if(!began){ ctx.moveTo(px,cutPath[p][1]); began=true; }
+        else ctx.lineTo(px,cutPath[p][1]);
+      }
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle='#38271a'; ctx.lineWidth=2; ctx.strokeRect(0,26,W,188);
+
+    // 工作台标尺
+    ctx.fillStyle='rgba(233,220,196,.3)';
+    ctx.font='8px ui-monospace,Menlo,monospace';
+    for(var s=0;s<W;s+=40){
+      ctx.fillRect(s,14,1,7);
+    }
+    ctx.fillText('BENCH 01',6,12);
+
+    // 锯末
+    for(var d=0;d<dust.length;d++){
+      var f=dust[d];
+      ctx.globalAlpha=Math.max(0,f.life*1.7);
+      ctx.fillStyle='#f3e2b2';
+      ctx.fillRect(f.x,f.y,2,2);
+    }
+    ctx.globalAlpha=1;
+
+    var dev=Math.abs(sawY-chalkY(scroll+SAW_X));
+    var halo = dev<=TOL ? '#6fe090' : (dev<=BAD ? '#ffce55' : '#ff7a66');
+
+    // 锯片
+    ctx.fillStyle='#c9ccd3';
+    ctx.beginPath();
+    ctx.moveTo(SAW_X-58,sawY-4); ctx.lineTo(SAW_X,sawY-4); ctx.lineTo(SAW_X,sawY+4); ctx.lineTo(SAW_X-58,sawY+4);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#9aa1aa';
+    for(var t=0;t<11;t++){
+      var tx=SAW_X-58+t*5.3;
+      ctx.beginPath(); ctx.moveTo(tx,sawY+4); ctx.lineTo(tx+2.6,sawY+9); ctx.lineTo(tx+5.2,sawY+4); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle='#7a4a22'; rr(SAW_X+1,sawY-11,18,22,5); ctx.fill();
+    ctx.fillStyle='#a66c35'; rr(SAW_X+4,sawY-7,5,14,2.5); ctx.fill();
+    ctx.strokeStyle=halo; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.arc(SAW_X+10,sawY,15,0,Math.PI*2); ctx.stroke();
+
+    // 偏差小条
+    var bandX=W-14, bandY=40, bandH=160;
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(bandX-4,bandY-6,8,bandH+12);
+    ctx.fillStyle='rgba(111,224,144,.55)'; ctx.fillRect(bandX-4,bandY+bandH/2-bandH*0.28,8,bandH*0.56);
+    var dv=Math.max(-1,Math.min(1,(sawY-chalkY(scroll+SAW_X))/40));
+    ctx.fillStyle=halo; ctx.fillRect(bandX-5,bandY+bandH/2+dv*bandH*0.45-2,10,4);
+  }
+
+  function frame(now){
+    var dt = lastT ? Math.min(0.05,(now-lastT)/1000) : 0.016;
+    lastT=now;
+    if(phase==='run'){
+      var kb=(downHeld?1:0)-(upHeld?1:0);
+      if(kb) wantY+=kb*270*dt;
+      wantY=clampY(wantY);
+      sawY+=(wantY-sawY)*Math.min(1,dt*12);
+      scroll+=SPEED*dt;
+      var wx=scroll+SAW_X;
+      var dev=Math.abs(sawY-chalkY(wx));
+      runT+=dt;
+      if(dev<=TOL) goodT+=dt;
+      if(dev>BAD) offT+=dt;
+      cutPath.push([wx,sawY]);
+      if(cutPath.length>2200) cutPath.shift();
+      if(Math.random()<0.55){
+        dust.push({x:SAW_X+(Math.random()*16-8), y:sawY+(Math.random()*22-11), vx:(Math.random()-0.5)*46, vy:24+Math.random()*55, life:0.55});
+      }
+      elPct.textContent=Math.min(100,Math.round(wx/LEN*100))+'%';
+      elFit.textContent=Math.round(goodT/runT*100)+'%';
+      elOff.textContent=offT.toFixed(1)+'s';
+      if(offT>=CRACK){ wrapUp(false,'crack'); }
+      else if(wx>=LEN){ wrapUp(goodT/runT>=NEED,'done'); }
+    }
+    for(var i=dust.length-1;i>=0;i--){
+      var f=dust[i];
+      f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=130*dt; f.life-=dt;
+      if(f.life<=0) dust.splice(i,1);
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  function yFromEvent(e){
+    var rect=cv.getBoundingClientRect();
+    return clampY((e.clientY-rect.top)*H/rect.height);
+  }
+  cv.addEventListener('pointerdown',function(e){
+    if(phase!=='run') return;
+    wantY=yFromEvent(e);
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(phase!=='run') return;
+    wantY=yFromEvent(e);
+  });
+  window.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(phase==='run'){
+      if(k==='ArrowUp'||k==='w'||k==='W'){ upHeld=true; e.preventDefault(); }
+      if(k==='ArrowDown'||k==='s'||k==='S'){ downHeld=true; e.preventDefault(); }
+    }
+    if(k===' '||k==='Enter'){
+      if(phase==='idle' && document.activeElement===document.body){ e.preventDefault(); btnStart.click(); }
+    }
+  });
+  window.addEventListener('keyup',function(e){
+    var k=e.key;
+    if(k==='ArrowUp'||k==='w'||k==='W') upHeld=false;
+    if(k==='ArrowDown'||k==='s'||k==='S') downHeld=false;
+  });
+
+  btnStart.addEventListener('click',function(){
+    if(phase!=='idle') return;
+    phase='run'; lastT=0; wantY=sawY;
+    btnStart.disabled=true; btnStart.textContent='锯 着 呢';
+    elMsg.className='msg'; elMsg.textContent='拖住木板对线，偏太远就赶紧拉回来。';
+    tone([294,370],0.08);
+  });
+  btnNew.addEventListener('click',function(){ reset(true); });
+  document.getElementById('againBtn').addEventListener('click',function(){ reset(true); });
+
+  reset(false);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

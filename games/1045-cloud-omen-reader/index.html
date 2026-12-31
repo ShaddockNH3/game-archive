@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抬头看云 · 档案 1045</title>
+<meta name="ga:title" content="抬头看云">
+<meta name="ga:tagline" content="云把接下来的天气先说了一遍，只是没说给听不懂的人听。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:linear-gradient(180deg,#dff0fb 0%,#f4f9fd 45%,#fbf6ea 100%);color:#20374a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#4f7591;text-decoration:none;z-index:30}
+.back:hover{color:#0f3b5c}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7fa0b6;z-index:30}
+main{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(25px,7.5vw,32px);letter-spacing:.22em;text-align:center;color:#14364e;font-weight:800}
+.rule{margin:0 auto 12px;font-size:12.5px;line-height:1.85;color:#4a677c;text-align:center}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:6px 4px;border:1px solid #c2dcec;border-radius:12px;background:#fff;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6b889c;text-align:center}
+.hud b{display:block;font-size:13px;color:#1d6a94;letter-spacing:.02em}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 10px;border-radius:16px;border:1px solid #c3dcec;background:#cfe6f4;box-shadow:0 8px 24px rgba(90,140,180,.18)}
+.q{margin:0 0 8px;text-align:center;font-size:13.5px;letter-spacing:.06em;color:#22415a}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ans{padding:11px 10px 11px 13px;border-radius:12px;border:1px solid #b9d4e6;background:#fff;font-family:inherit;font-size:12.5px;line-height:1.45;color:#23425a;cursor:pointer;min-height:56px;text-align:left}
+.ans:disabled{opacity:.55;cursor:default}
+.ans.right{border-color:#55a56c;background:#e1f4e4;color:#1d5a2f;opacity:1}
+.ans.wrong{border-color:#d57a68;background:#fbe7e2;color:#8a3722;opacity:1}
+.msg{min-height:44px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.8;color:#47657b}
+.msg.ok{color:#1f6a38}
+.msg.bad{color:#a2402a}
+.nextwrap{text-align:center}
+.next,.retry{padding:11px 26px;border-radius:99px;border:1px solid #1f6a94;background:#1f6a94;color:#fff;font-family:inherit;font-size:13px;letter-spacing:.14em;cursor:pointer;min-height:44px}
+.retry{background:#fff;color:#a2402a;border-color:#d57a68}
+.next[hidden],.retry[hidden]{display:none}
+.overlay{position:fixed;inset:0;background:rgba(20,40,56,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#ffffff,#eaf4fa);border:1px solid #9fc4da;border-radius:20px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5f8aa5}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.12em;color:#14364e}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#44637a}
+.card p b{color:#1d6a94}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #6fa6c4;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#1d6a94;background:#e8f3fa}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;font-size:13px;color:#14364e;background:#d8ecf7;border:1px solid #8fbad3;border-radius:12px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1045 / cloud-omen-reader</div>
+<main>
+  <h1>抬头看云</h1>
+  <p class="rule">六片天，六种云。看云的样子，替它说一句天气：晴好、阴雨、要变天，还是雷雨马上到。看错三次，这天就不算数。</p>
+  <div class="hud"><span>第几片天<b id="hRound">1 / 6</b></span><span>认对<b id="hRight">0</b></span><span>看错<b id="hMiss">0 / 3</b></span></div>
+  <canvas id="sky" width="360" height="240"></canvas>
+  <p class="q" id="q">这一片天，怎么说？</p>
+  <div class="answers" id="answers"></div>
+  <p class="msg" id="msg"></p>
+  <div class="nextwrap">
+    <button class="next" id="next" type="button" hidden>下一片天</button>
+    <button class="retry" id="retry" type="button" hidden>重新看天</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1045 · 天色已读</div>
+    <h2>六片天，都读出来了</h2>
+    <p>云是天上写给地面的信：<b>淡积云</b>说放心，<b>层云</b>说带伞，<b>卷云和鱼鳞云</b>说变天在即，<b>积雨云</b>让你快收衣服。<br>以后再抬头，你读得懂那封信了。</p>
+    <span class="frag">FRAG-1045 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再看一片天</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=360, H=240, TOTAL=6, MAXMISS=3;
+  var cv=document.getElementById('sky'), g=cv.getContext('2d');
+  var overlay=document.getElementById('overlay');
+  var ansEl=document.getElementById('answers'), msgEl=document.getElementById('msg'), qEl=document.getElementById('q');
+  var round=0, right=0, miss=0, order=[], opened=false, ac=null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function chime(f, at, dur, type, vol){
+    try{
+      if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); }
+      if(ac.state==='suspended'){ ac.resume(); }
+      var t=ac.currentTime+at, o=ac.createOscillator(), gn=ac.createGain();
+      o.type=type||'sine'; o.frequency.value=f;
+      gn.gain.setValueAtTime(0.0001,t);
+      gn.gain.exponentialRampToValueAtTime(vol||0.08,t+0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t+dur+0.05);
+    }catch(e){}
+  }
+
+  function vgrad(stops){
+    var gr=g.createLinearGradient(0,0,0,H), i;
+    for(i=0;i<stops.length;i++) gr.addColorStop(stops[i][0], stops[i][1]);
+    return gr;
+  }
+  function ground(color, treeColor){
+    g.fillStyle=color;
+    g.beginPath();
+    g.moveTo(0,H); g.lineTo(0,222);
+    g.quadraticCurveTo(90,208,180,223);
+    g.quadraticCurveTo(280,236,360,216);
+    g.lineTo(360,H); g.closePath(); g.fill();
+    if(treeColor){
+      g.fillStyle=treeColor;
+      for(var i=0;i<6;i++){
+        var tx=24+i*62+(i%2)*16, base=214+((i*7)%9);
+        g.beginPath(); g.moveTo(tx,base-28); g.lineTo(tx+9,base); g.lineTo(tx-9,base); g.closePath(); g.fill();
+      }
+    }
+  }
+  function puffCloud(cx, cy, w, h, light, mid, dark){
+    var i, n=7;
+    g.fillStyle=mid;
+    g.beginPath(); g.ellipse(cx, cy, w*0.5, h*0.34, 0, 0, 6.2832); g.fill();
+    g.fillStyle=dark;
+    g.beginPath(); g.ellipse(cx, cy+h*0.16, w*0.45, h*0.14, 0, 0, 6.2832); g.fill();
+    for(i=0;i<n;i++){
+      var t=i/(n-1), bump=Math.sin(t*3.1416);
+      var px=cx-w*0.4+w*0.8*t;
+      var r=h*(0.2+0.22*bump)*(0.82+((i*37)%10)/45);
+      g.fillStyle=light;
+      g.beginPath(); g.arc(px, cy-h*0.2*bump, r, 0, 6.2832); g.fill();
+    }
+  }
+  function wisp(x, y, len, ang, bend, lw, alpha){
+    g.save(); g.translate(x,y); g.rotate(ang);
+    g.strokeStyle='rgba(255,255,255,'+alpha+')'; g.lineWidth=lw; g.lineCap='round';
+    g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(len*0.5, bend, len, bend*0.35); g.stroke();
+    g.restore();
+  }
+
+  function paintCumulus(R){
+    g.fillStyle=vgrad([[0,'#4f8fce'],[0.6,'#9cc9ea'],[1,'#d9ecf6']]); g.fillRect(0,0,W,H);
+    puffCloud(92,96,150,62,'#ffffff','#f2f5f8','#b6c7d8');
+    puffCloud(266,78,168,72,'#ffffff','#eef2f6','#b0c2d4');
+    puffCloud(188,152,110,40,'#fdfefe','#e9eef3','#c1cfdd');
+    ground('#86ab72','#5f8655');
+  }
+  function paintStratus(R){
+    g.fillStyle=vgrad([[0,'#939ca4'],[0.55,'#bbc2c6'],[1,'#d8dcde']]); g.fillRect(0,0,W,H);
+    g.fillStyle='rgba(255,250,225,.3)'; g.beginPath(); g.arc(286,52,22,0,6.2832); g.fill();
+    for(var i=0;i<8;i++){
+      var tone=196+R()*26|0;
+      g.fillStyle='rgba('+tone+','+tone+','+(tone+6)+',.75)';
+      g.beginPath(); g.ellipse(180+(i%2)*100-50, 36+i*25, 260, 22+R()*10, 0, 0, 6.2832); g.fill();
+    }
+    ground('#74806f','#5b6a58');
+  }
+  function paintCirrus(R){
+    g.fillStyle=vgrad([[0,'#3a78bb'],[0.55,'#7fb4e0'],[1,'#c2e1f3']]); g.fillRect(0,0,W,H);
+    for(var i=0;i<11;i++){
+      wisp(20+R()*230, 26+R()*130, 70+R()*110, -0.5+R()*0.35, -14+R()*22, 1.4+R()*2.4, 0.32+R()*0.4);
+    }
+    ground('#7fa26b','#5c7f52');
+  }
+  function paintCirrostratus(R){
+    g.fillStyle=vgrad([[0,'#7ea6c8'],[0.5,'#b9d0e2'],[1,'#e2ebf1']]); g.fillRect(0,0,W,H);
+    for(var i=0;i<14;i++){
+      wisp(10+R()*260, 14+R()*150, 90+R()*80, -0.22+R()*0.44, -8+R()*16, 1+R()*2, 0.18+R()*0.2);
+    }
+    g.fillStyle='rgba(255,250,225,.95)';
+    g.beginPath(); g.arc(238,76,17,0,6.2832); g.fill();
+    g.strokeStyle='rgba(255,252,235,.6)'; g.lineWidth=6;
+    g.beginPath(); g.arc(238,76,42,0,6.2832); g.stroke();
+    g.strokeStyle='rgba(226,190,150,.55)'; g.lineWidth=2;
+    g.beginPath(); g.arc(238,76,48,0,6.2832); g.stroke();
+    ground('#86a777','#5f7f55');
+  }
+  function paintAltocumulus(R){
+    g.fillStyle=vgrad([[0,'#548cc2'],[0.6,'#98c3e2'],[1,'#d3e6f1']]); g.fillRect(0,0,W,H);
+    for(var r=0;r<5;r++){
+      var y=44+r*30;
+      for(var c=0;c<9;c++){
+        var x=16+c*42+(r%2)*21+R()*6;
+        var rx=14+R()*7, ry=7+R()*3;
+        g.fillStyle='rgba(255,255,255,.86)';
+        g.beginPath(); g.ellipse(x,y+R()*4,rx,ry,0,0,6.2832); g.fill();
+        g.fillStyle='rgba(140,168,192,.38)';
+        g.beginPath(); g.ellipse(x,y+ry+2,rx*0.86,ry*0.42,0,0,6.2832); g.fill();
+      }
+    }
+    ground('#84a673','#5d7f53');
+  }
+  function paintCumulonimbus(R){
+    g.fillStyle=vgrad([[0,'#46586c'],[0.5,'#7c8c9c'],[1,'#aeb6bb']]); g.fillRect(0,0,W,H);
+    g.fillStyle='#8793a0';
+    g.beginPath(); g.ellipse(180,56,156,22,0,0,6.2832); g.fill();
+    var stack=[[180,196,72],[162,166,66],[198,156,58],[158,122,52],[194,106,46],[172,82,40],[206,74,34],[140,92,32]];
+    for(var i=0;i<stack.length;i++){
+      var s=stack[i];
+      g.fillStyle=(i%2===0)?'#dfe4e8':'#cbd2d8';
+      g.beginPath(); g.arc(s[0],s[1],s[2],0,6.2832); g.fill();
+    }
+    g.fillStyle='#59656f';
+    g.beginPath(); g.ellipse(178,198,104,26,0,0,6.2832); g.fill();
+    for(var j=0;j<26;j++){
+      var rx=106+R()*124, ry=206+R()*28;
+      g.strokeStyle='rgba(186,204,220,.45)'; g.lineWidth=1.2;
+      g.beginPath(); g.moveTo(rx,ry); g.lineTo(rx-2,ry+13); g.stroke();
+    }
+    ground('#3f4d4b','#2b3735');
+    g.lineJoin='round'; g.lineCap='round';
+    g.strokeStyle='rgba(255,226,122,.32)'; g.lineWidth=9;
+    g.beginPath(); g.moveTo(152,176); g.lineTo(140,200); g.lineTo(154,198); g.lineTo(138,228); g.stroke();
+    g.strokeStyle='#ffe27a'; g.lineWidth=3.4;
+    g.beginPath(); g.moveTo(152,176); g.lineTo(140,200); g.lineTo(154,198); g.lineTo(138,228); g.stroke();
+  }
+
+  var CLOUDS=[
+    {name:'淡积云', ans:'sunny', note:'淡积云：一朵朵棉花，底平顶鼓，天晴得站得住。', paint:paintCumulus},
+    {name:'层云', ans:'drizzle', note:'层云：灰白的毯子压得低，太阳只剩一小块惨白，常常掉毛毛雨。', paint:paintStratus},
+    {name:'卷云', ans:'turn', note:'卷云：丝缕羽毛一样挂在高处；眼前还晴，可一两天内要变天。', paint:paintCirrus},
+    {name:'卷层云', ans:'turn', note:'卷层云：薄纱蒙住天，太阳周围一圈日晕——「日晕三更雨」，雨在路上了。', paint:paintCirrostratus},
+    {name:'鱼鳞云', ans:'turn', note:'鱼鳞云：一排排小云块像鱼鳞，老话说「鱼鳞天，不雨也风颠」。', paint:paintAltocumulus},
+    {name:'积雨云', ans:'storm', note:'积雨云：个子高得像铁砧，底黑，下面挂着雨帘和闪电——雷雨就在眼前。', paint:paintCumulonimbus}
+  ];
+  var ANSWERS=[
+    {key:'sunny', label:'晴好，照常晒被子'},
+    {key:'drizzle', label:'阴，带伞；一会儿有毛毛雨'},
+    {key:'turn', label:'一天内要变天，别走远'},
+    {key:'storm', label:'雷雨马上到，快收衣服'}
+  ];
+
+  function shuffled(a){
+    var b=a.slice(), i, j, t;
+    for(i=b.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=b[i]; b[i]=b[j]; b[j]=t; }
+    return b;
+  }
+  function hud(){
+    $('hRound').textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+    $('hRight').textContent=right;
+    $('hMiss').textContent=miss+' / '+MAXMISS;
+  }
+
+  function drawScene(){
+    var c=CLOUDS[order[round]];
+    g.save();
+    c.paint(function(){ return Math.random(); });
+    g.restore();
+  }
+
+  function showRound(){
+    opened=false;
+    drawScene();
+    qEl.textContent='这一片天，怎么说？';
+    msgEl.textContent='先看云的样子，再选一句天气。';
+    msgEl.className='msg';
+    $('next').hidden=true;
+    $('retry').hidden=true;
+    ansEl.innerHTML='';
+    for(var i=0;i<ANSWERS.length;i++){
+      (function(a){
+        var b=document.createElement('button');
+        b.type='button'; b.className='ans'; b.textContent=a.label; b.dataset.k=a.key;
+        b.addEventListener('click', function(){ choose(b, a.key); });
+        ansEl.appendChild(b);
+      })(ANSWERS[i]);
+    }
+    hud();
+  }
+
+  function choose(btn, key){
+    if(opened) return;
+    opened=true;
+    var c=CLOUDS[order[round]];
+    var btns=ansEl.querySelectorAll('.ans'), i;
+    for(i=0;i<btns.length;i++){
+      btns[i].disabled=true;
+      if(btns[i].dataset.k===c.ans) btns[i].classList.add('right');
+    }
+    if(key===c.ans){
+      right++;
+      msgEl.textContent='说对了：'+c.name+'。'+c.note;
+      msgEl.className='msg ok';
+      chime(660,0,0.16,'sine',0.08); chime(990,0.1,0.22,'sine',0.07);
+    }else{
+      miss++;
+      btn.classList.remove('right'); btn.classList.add('wrong');
+      msgEl.textContent='不对。这是'+c.name+'。'+c.note;
+      msgEl.className='msg bad';
+      chime(220,0,0.2,'triangle',0.06);
+    }
+    hud();
+    var last=(round===TOTAL-1);
+    var nextBtn=$('next');
+    nextBtn.textContent=last?'看结果':'下一片天';
+    nextBtn.hidden=false;
+  }
+
+  function nextRound(){
+    if(round===TOTAL-1){ evaluate(); return; }
+    round++;
+    showRound();
+  }
+
+  function evaluate(){
+    if(miss<MAXMISS){
+      finish();
+    }else{
+      qEl.textContent='六片天看完了。';
+      $('next').hidden=true;
+      $('retry').hidden=false;
+      msgEl.textContent='六片天只认对了 '+right+' 片。云没记住你——点下面重新看一遍。';
+      msgEl.className='msg bad';
+    }
+  }
+
+  function resetAll(){
+    round=0; right=0; miss=0; opened=false;
+    order=shuffled([0,1,2,3,4,5]);
+    overlay.classList.remove('on');
+    showRound();
+  }
+
+  $('next').addEventListener('click', nextRound);
+  $('retry').addEventListener('click', resetAll);
+  $('again').addEventListener('click', resetAll);
+
+  function finish(){
+    try{
+      var s=localStorage.getItem('gameArchiveFrag')||'[]';
+      var a;
+      try{ a=JSON.parse(s); }catch(er){ a=[]; }
+      if(Object.prototype.toString.call(a)!=='[object Array]') a=[];
+      if(a.join(',').indexOf('FRAG-1045')<0) a.push('FRAG-1045');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(a));
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  resetAll();
+})();
+</script>
+</body>
+</html>

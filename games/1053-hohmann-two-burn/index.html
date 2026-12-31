@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霍曼转移 · 只许两次点火 · 档案 1053</title>
+<meta name="ga:title" content="霍曼转移 · 只许两次点火">
+<meta name="ga:tagline" content="地球轨道半径 1.00，火星轨道 1.52。燃料只够点两次火：一次把圆拉成椭圆，一次把椭圆捏回圆。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--bg:#071018;--panel:#0d1b27;--edge:#1d3a4d;--cyan:#5fd6e8;--amber:#ffbf5e;--good:#6fe3a1;--bad:#ff7e6e;--txt:#d7e8ef;--mute:#7f9cad}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:52px 14px 44px;background:linear-gradient(180deg,#08131d 0%,#050b11 100%);color:var(--txt);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#6e93a8;text-decoration:none;z-index:30}
+.back:hover{color:var(--cyan)}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#3e5a6a;z-index:30}
+.shell{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(20px,5.6vw,26px);text-align:center;letter-spacing:.12em;color:#eaf6fa;font-weight:600}
+.sub{margin:0 0 12px;text-align:center;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#55798c}
+.rule{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:#88a6b6;text-align:center}
+.rule b{color:var(--amber)}
+.stage{position:relative;margin-bottom:10px}
+canvas#sky{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border:1px solid var(--edge);border-radius:14px;background:#04090f}
+.legend{display:flex;justify-content:center;gap:14px;margin:6px 0 10px;font:9.5px/1 ui-monospace,Menlo,monospace;color:#6e8b9b;letter-spacing:.06em}
+.legend i{display:inline-block;width:16px;border-top:2px dashed currentColor;vertical-align:middle;margin-right:4px}
+.legend .l1{color:#3e6a86}.legend .l2{color:var(--amber)}.legend .l3{color:var(--cyan)}
+.panel{margin-bottom:10px;padding:11px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.panel.off{opacity:.42}
+.panel .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.panel .phead b{font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--cyan);letter-spacing:.04em}
+.panel .phead span{font-size:13px;letter-spacing:.1em;color:#cfe4ed}
+.ctrls{display:flex;align-items:center;gap:6px}
+.ctrls button{flex:0 0 40px;height:40px;border:1px solid #2b4c62;border-radius:9px;background:#132837;color:var(--cyan);font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.ctrls input[type=range]{flex:1;min-width:0;accent-color:#ffbf5e;height:30px}
+.pred{margin:7px 0 8px;font:11.5px/1.6 ui-monospace,Menlo,monospace;color:#9bb8c7}
+.pred em{font-style:normal;color:var(--good)}
+.pred strong{color:var(--amber);font-weight:600}
+.fire{display:block;width:100%;min-height:44px;padding:10px 8px;border:1px solid #b3762a;border-radius:10px;background:linear-gradient(180deg,#3a2a12,#241a0c);color:#ffe2b0;font:600 14px/1.2 inherit;font-family:inherit;letter-spacing:.14em;cursor:pointer}
+.fire:disabled{opacity:.38;cursor:default}
+.fire.blue{border-color:#2c7d8f;background:linear-gradient(180deg,#113240,#0a212b);color:#c9f1f8}
+.msg{min-height:36px;margin:0 0 8px;font-size:12.5px;line-height:1.7;color:#8fb0bf;text-align:center}
+.msg.ok{color:var(--good)}.msg.bad{color:#ffa394}
+.result{display:none;margin:0 0 10px;padding:12px;border:1px solid #543b2a;border-radius:12px;background:#1a120c}
+.result.show{display:block}
+.result h3{margin:0 0 6px;font-size:14px;letter-spacing:.1em;color:#ffb98a}
+.result p{margin:0 0 10px;font:11.5px/1.8 ui-monospace,Menlo,monospace;color:#c7a58c}
+.result button{width:100%;min-height:42px;border:1px solid #6a4c33;border-radius:9px;background:#2a1c11;color:#ffd9ae;font:600 13px/1 inherit;font-family:inherit;letter-spacing:.12em;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(3,6,10,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:370px;max-height:90vh;overflow:auto;border:1px solid #2c7d8f;border-radius:14px;background:linear-gradient(180deg,#0e2230,#07131b);padding:24px 20px;text-align:center}
+.card .k{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#4f8fa3}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.12em;color:#eaf7fb}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:2;color:#8fb0bf}
+.card p b{color:var(--amber)}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border:1px solid #2c7d8f;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7fe0ee;background:#0a222b}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border:1px solid #2c7d8f;border-radius:10px;background:#0f2c38;color:#dff5fa;font:600 13px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1053 / hohmann-two-burn</div>
+<main class="shell">
+  <h1>霍曼转移</h1>
+  <p class="sub">EARTH 1.00 AU → MARS 1.52 AU · 只许两次点火</p>
+  <p class="rule">探测器正停在地球轨道（半径 1.00 AU，圆轨道速度记作 1）。把<b>第一次点火</b>的油门拨到正好，让椭圆轨道的远日点搭上火星轨道；滑到远日点后，再拨<b>第二次点火</b>把轨道捏圆。两次里有一次拨错，这一趟就白飞了。</p>
+  <div class="stage"><canvas id="sky" width="360" height="360"></canvas></div>
+  <div class="legend"><span class="l1"><i></i>地球轨道</span><span class="l2"><i></i>目标 1.52</span><span class="l3"><i></i>当前轨道</span></div>
+
+  <section class="panel" id="p1">
+    <div class="phead"><span>① 第一次点火 · 脱离地球轨道</span><b id="d1v">Δv₁ 0.000</b></div>
+    <div class="ctrls">
+      <button type="button" id="m1" aria-label="减小">−</button>
+      <input type="range" id="s1" min="0" max="0.15" step="0.005" value="0" aria-label="第一次点火量">
+      <button type="button" id="p1b" aria-label="增大">＋</button>
+    </div>
+    <p class="pred" id="pred1">预计远日点：1.00 AU</p>
+    <button type="button" class="fire" id="btn1">点火 ①（离开地球轨道）</button>
+  </section>
+
+  <section class="panel off" id="p2">
+    <div class="phead"><span>② 第二次点火 · 在远日点圆化</span><b id="d2v">Δv₂ —</b></div>
+    <div class="ctrls">
+      <button type="button" id="m2" aria-label="减小">−</button>
+      <input type="range" id="s2" min="0" max="0.2" step="0.005" value="0" aria-label="第二次点火量">
+      <button type="button" id="p2b" aria-label="增大">＋</button>
+    </div>
+    <p class="pred" id="pred2">等它滑到远日点再拨。</p>
+    <button type="button" class="fire blue" id="btn2" disabled>点火 ②（圆化入轨）</button>
+  </section>
+
+  <p class="msg" id="msg">先拨第一次点火：看「预计远日点」变成 1.52 AU 再点火。</p>
+
+  <div class="result" id="result">
+    <h3 id="rTitle">这一趟没飞到火星</h3>
+    <p id="rText"></p>
+    <button type="button" id="btnAgain">重置任务 · 重新计算两次点火</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="k">ARCHIVE 1053 · 轨道计算</div>
+    <h2>两次点火，一枚霍曼</h2>
+    <p>第一次把圆轨道拉成椭圆，让远日点恰好搭上 <b>1.52 AU</b>；第二次在远日点把它捏回一个圆。燃料账本上只写了两行，一行也没有写错。</p>
+    <span class="frag">FRAG-1053 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再飞一趟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TARGET=1.52, TOL=0.035, ECC=0.035, CX=180, CY=180;
+  var R1=1;
+  var cv=document.getElementById('sky'), ctx=cv.getContext('2d');
+  var s1=document.getElementById('s1'), s2=document.getElementById('s2');
+  var btn1=document.getElementById('btn1'), btn2=document.getElementById('btn2');
+  var msg=document.getElementById('msg'), overlay=document.getElementById('overlay');
+  var p1=document.getElementById('p1'), p2=document.getElementById('p2');
+  var pred1=document.getElementById('pred1'), pred2=document.getElementById('pred2');
+  var res=document.getElementById('result'), resT=document.getElementById('rTitle'), resTxt=document.getElementById('rText');
+  var st='idle1', ang=0, T=null, F=null, coast2T=0, lastTime=0, ac=null, juice=0;
+
+  function PX(au){ return 10+82*au; }
+  function circV(r){ return 1/Math.sqrt(r); }
+  function semiMajor(r,v){ var inv=2/r-v*v; return inv<=0? Infinity : 1/inv; }
+
+  function beep(f,d,vol,shape){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    if(!ac) return;
+    try{
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(f,t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40,f*0.62),t+d);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+0.05);
+    }catch(e){}
+  }
+
+  function setMsg(text,cls){ msg.textContent=text; msg.className='msg'+(cls?' '+cls:''); }
+
+  function readS1(){ return parseFloat(s1.value); }
+  function readS2(){ return parseFloat(s2.value); }
+  function transferFromD1(d){
+    var v=1+d, a=semiMajor(1,v);
+    var ra=2*a-1, e=(ra-1)/(ra+1);
+    return {a:a, e:e, ra:ra, vA: Math.sqrt(Math.max(0,2/ra-1/a)) };
+  }
+  function finalFromD2(d){
+    var v=T.vA+d, inv=2/T.ra-v*v;
+    if(inv<=0) return {esc:true};
+    var a=1/inv, other=2*a-T.ra;
+    var rp=Math.min(other,T.ra), ra=Math.max(other,T.ra);
+    var e=(ra-rp)/(ra+rp);
+    var om=(other<=T.ra)?0:Math.PI;
+    return {a:a, rp:rp, ra:ra, e:e, om:om, esc:false};
+  }
+
+  function syncUI(){
+    var a1=(st==='idle1');
+    var a2=(st==='idle2');
+    s1.disabled=!a1; btn1.disabled=!a1;
+    document.getElementById('m1').disabled=!a1; document.getElementById('p1b').disabled=!a1;
+    s2.disabled=!a2; btn2.disabled=!a2;
+    document.getElementById('m2').disabled=!a2; document.getElementById('p2b').disabled=!a2;
+    p1.className='panel'+(a1?'':' off');
+    p2.className='panel'+(a2?'':' off');
+    document.getElementById('d1v').textContent='Δv₁ '+readS1().toFixed(3);
+    document.getElementById('d2v').textContent='Δv₂ '+(a2||st==='coast2'||st==='done'?'':'—')+(a2||st==='coast2'||st==='done'?readS2().toFixed(3):'');
+  }
+
+  function refreshPreds(){
+    if(st==='idle1'||st==='coast1'){
+      var d1=readS1();
+      document.getElementById('d1v').textContent='Δv₁ '+d1.toFixed(3);
+      if(d1<=0.0001){ pred1.textContent='预计远日点：1.00 AU（还没点火）'; return; }
+      var t=transferFromD1(d1);
+      var hit=Math.abs(t.ra-TARGET)<TOL;
+      pred1.innerHTML='预计远日点：<strong>'+t.ra.toFixed(3)+' AU</strong> · 偏心率 '+t.e.toFixed(3)+(hit?' <em>✓ 正好搭上火星轨道</em>':'（目标 1.52 AU）');
+    }
+    if(st==='idle2'){
+      document.getElementById('d2v').textContent='Δv₂ '+readS2().toFixed(3);
+      var d2=readS2();
+      if(d2<=0.0001){ pred2.textContent='不点火的话，它只是掠过远日点（'+T.ra.toFixed(3)+' AU）又滑回去。'; return; }
+      var f=finalFromD2(d2);
+      if(f.esc){ pred2.textContent='预计：速度达到逃逸，它再也不回来了。'; return; }
+      var ok=(f.e<ECC && Math.abs((f.rp+f.ra)/2-TARGET)<TOL);
+      pred2.innerHTML='预计：近点 <strong>'+f.rp.toFixed(3)+'</strong> / 远点 <strong>'+f.ra.toFixed(3)+' AU</strong> · 偏心率 '+f.e.toFixed(3)+(ok?' <em>✓ 圆化成功</em>':'');
+    }
+  }
+
+  function onSlide(){
+    if(st==='idle1'){ refreshPreds(); }
+    else if(st==='idle2'){ refreshPreds(); }
+    if(ac&&ac.state==='running'){ /* silent on drag */ }
+  }
+
+  function kick1(){
+    if(st!=='idle1') return;
+    var d1=readS1();
+    if(d1<=0.0001){ setMsg('油门是 0：它还在原来的圆轨道上打转。先拨大一点。','bad'); return; }
+    T=transferFromD1(d1);
+    st='coast1'; ang=0; coast2T=0;
+    syncUI(); refreshPreds();
+    beep(150,0.5,0.11,'sawtooth');
+    setMsg('第一次点火完成，Δv₁ = '+d1.toFixed(3)+'。椭圆远日点 '+T.ra.toFixed(3)+' AU，等它慢慢滑过去……','');
+  }
+
+  function kick2(){
+    if(st!=='idle2') return;
+    var d2=readS2();
+    if(d2<=0.0001){ setMsg('油门是 0：它只是掠过远日点又滑回去，圆不了。','bad'); return; }
+    F=finalFromD2(d2);
+    st='coast2'; coast2T=0;
+    syncUI();
+    beep(190,0.45,0.1,'sawtooth');
+    setMsg('第二次点火完成，Δv₂ = '+d2.toFixed(3)+'。看它圆没圆……','');
+  }
+
+  function showResult(win){
+    var d1=readS1(), d2=readS2();
+    if(win){
+      res.className='result';
+      setMsg('成了：'+T.ra.toFixed(3)+' 的远日点、'+(F.rp).toFixed(3)+' 的近点，偏心率 '+F.e.toFixed(3)+'。它已经是火星轨道上的客人了。','ok');
+      beep(660,0.16,0.09); setTimeout(function(){ beep(990,0.3,0.09); },160);
+      setTimeout(finish, 700);
+      return;
+    }
+    var lines=[];
+    lines.push('第一次点火 Δv₁ = '+d1.toFixed(3)+' → 远日点 '+T.ra.toFixed(3)+' AU；第二次点火 Δv₂ = '+d2.toFixed(3)+'。');
+    if(F.esc){
+      lines.push('最终轨道：双曲线，它逃出太阳系了。油门拨过了头。');
+      resT.textContent='飞出去了';
+    }else if(F.e>=ECC){
+      lines.push('最终轨道：近点 '+F.rp.toFixed(3)+' / 远点 '+F.ra.toFixed(3)+' AU，偏心率 '+F.e.toFixed(3)+'——还是条椭圆，没有捏圆。');
+      resT.textContent=(F.rp>T.ra)?'第二次点火拨大了':'第二次点火拨小了';
+    }else if(Math.abs((F.rp+F.ra)/2-TARGET)>=TOL){
+      var r=(F.rp+F.ra)/2;
+      lines.push('最终轨道：半径 '+r.toFixed(3)+' AU 的圆，偏心率 '+F.e.toFixed(3)+'。圆是圆了，可'+(r<TARGET?'还差 '+(TARGET-r).toFixed(3)+' AU 才到火星轨道——第一次点火拨小了。':'它已经越过火星轨道 '+(r-TARGET).toFixed(3)+' AU——第一次点火拨大了。'));
+      resT.textContent=(r<TARGET)?'圆了，但够不着火星':'圆了，但冲过了火星';
+    }else{
+      lines.push('最终轨道：偏心率 '+F.e.toFixed(3)+'，半径 '+((F.rp+F.ra)/2).toFixed(3)+' AU。');
+    }
+    resTxt.textContent=lines.join(' ');
+    res.className='result show';
+    setMsg('这趟没到火星。看下面的账本，再重来一次。','bad');
+    beep(140,0.35,0.1,'triangle');
+  }
+
+  function reset(){
+    st='idle1'; ang=0; T=null; F=null; coast2T=0;
+    s1.value='0'; s2.value='0';
+    res.className='result';
+    overlay.classList.remove('on');
+    syncUI(); refreshPreds();
+    setMsg('先拨第一次点火：看「预计远日点」变成 1.52 AU 再点火。','');
+  }
+
+  function finish(){
+    try{
+      var arr=[];
+      try{ arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ arr=[]; }
+      if(Object.prototype.toString.call(arr)!=='[object Array]') arr=[];
+      if(arr.indexOf('FRAG-1053')<0){ arr.push('FRAG-1053'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  // ---------- 绘制 ----------
+  function drawOrbit(a,e,om,style,width,dash){
+    ctx.save();
+    ctx.strokeStyle=style; ctx.lineWidth=width||1.5;
+    ctx.setLineDash(dash||[]);
+    ctx.beginPath();
+    var first=true, p=a*(1-e*e);
+    for(var i=0;i<=180;i++){
+      var th=i/180*Math.PI*2 - Math.PI;
+      var r=p/(1+e*Math.cos(th-om));
+      if(r<0||r>2.05){ first=true; continue; }
+      var x=CX+Math.cos(th)*PX(r), y=CY+Math.sin(th)*PX(r);
+      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function ring(au,style,dash,width){
+    ctx.save(); ctx.strokeStyle=style; ctx.lineWidth=width||1; ctx.setLineDash(dash||[]);
+    ctx.beginPath(); ctx.arc(CX,CY,PX(au),0,Math.PI*2); ctx.stroke(); ctx.restore();
+  }
+  function probeAt(){
+    if(st==='idle1') return {r:1, th:0};
+    if((st==='coast1'||st==='idle2')&&T){
+      var p=T.a*(1-T.e*T.e);
+      return {r: p/(1+T.e*Math.cos(ang)), th:ang};
+    }
+    if(F&&!F.esc){
+      var pf=F.a*(1-F.e*F.e);
+      return {r: pf/(1+F.e*Math.cos(ang-F.om)), th:ang};
+    }
+    return {r:1, th:0};
+  }
+  function draw(){
+    ctx.clearRect(0,0,360,360);
+    ctx.fillStyle='#04090f'; ctx.fillRect(0,0,360,360);
+    // 背景刻度
+    ctx.save(); ctx.strokeStyle='rgba(70,110,135,.16)'; ctx.lineWidth=1;
+    for(var g=0.5; g<=2.0; g+=0.5){ ctx.beginPath(); ctx.arc(CX,CY,PX(g),0,Math.PI*2); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(CX-176,CY); ctx.lineTo(CX+176,CY); ctx.moveTo(CX,CY-176); ctx.lineTo(CX,CY+176); ctx.stroke();
+    ctx.restore();
+    // 太阳
+    var gr=ctx.createRadialGradient(CX,CY,2,CX,CY,42);
+    gr.addColorStop(0,'rgba(255,236,170,.95)'); gr.addColorStop(.35,'rgba(255,170,60,.5)'); gr.addColorStop(1,'rgba(255,140,30,0)');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(CX,CY,42,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ffd979'; ctx.beginPath(); ctx.arc(CX,CY,9,0,Math.PI*2); ctx.fill();
+    // 轨道
+    ring(1.00,'#3e6a86',[4,4],1.2);
+    ring(TARGET,'#c28a34',[7,4],1.4);
+    // 预览或已飞轨道
+    if(st==='idle1'){
+      var d1=readS1();
+      if(d1>0.0001){ var tt=transferFromD1(d1); drawOrbit(tt.a,tt.e,0,'rgba(255,191,94,.32)',1.4,[3,5]); }
+    }
+    if(T && (st==='coast1'||st==='idle2'||st==='coast2'||st==='done')){
+      drawOrbit(T.a,T.e,0,'#5fd6e8',1.8,[]);
+    }
+    if(F && !F.esc && (st==='coast2'||st==='done')){
+      var isWin=(F.e<ECC && Math.abs((F.rp+F.ra)/2-TARGET)<TOL);
+      drawOrbit(F.a,F.e,F.om,isWin?'#6fe3a1':'#ff8c7a',2,[]);
+    }
+    // 标注
+    ctx.font='10px ui-monospace,Menlo,monospace';
+    ctx.fillStyle='#3e6a86'; ctx.fillText('地球轨道 1.00',9,358-6);
+    ctx.fillStyle='#c28a34'; ctx.fillText('目标 1.52',272,16);
+    // 探测器
+    var pr=probeAt();
+    var x=CX+Math.cos(pr.th)*PX(pr.r), y=CY+Math.sin(pr.th)*PX(pr.r);
+    ctx.save();
+    ctx.shadowColor='#9ff3ff'; ctx.shadowBlur=12;
+    ctx.fillStyle='#e9fbff'; ctx.beginPath(); ctx.arc(x,y,4.4,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(159,243,255,.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(CX,CY); ctx.lineTo(x,y); ctx.stroke();
+    if(stateLabel()){
+      ctx.fillStyle='rgba(215,232,239,.75)'; ctx.font='10.5px ui-monospace,Menlo,monospace';
+      ctx.fillText(stateLabel(), 10, 18);
+    }
+  }
+  function stateLabel(){
+    if(st==='idle1') return '待命 · 地球轨道';
+    if(st==='coast1') return '滑行中 · 前往远日点';
+    if(st==='idle2') return '已到远日点 · 等待第二次点火';
+    if(st==='coast2') return '圆化点火 · 检查新轨道';
+    return '任务结算';
+  }
+
+  function loop(now){
+    var dt=Math.min(0.05,(now-lastTime)/1000||0); lastTime=now;
+    if(st==='coast1'&&T){
+      ang+=dt*(Math.PI/1.35);
+      if(ang>=Math.PI){ ang=Math.PI; st='idle2'; syncUI(); refreshPreds();
+        setMsg('它滑到了远日点（'+T.ra.toFixed(3)+' AU），速度最慢。现在轮到第二次点火：拨一点，把轨道捏圆。','');
+        beep(520,0.08,0.05);
+      }
+    } else if(st==='coast2'&&F){
+      ang+=dt*(Math.PI/1.1); coast2T+=dt;
+      if(coast2T>1.15){
+        st='done'; syncUI();
+        var win=!F.esc && F.e<ECC && Math.abs((F.rp+F.ra)/2-TARGET)<TOL;
+        showResult(win);
+      }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // 事件
+  s1.addEventListener('input',function(){ if(st==='idle1') refreshPreds(); });
+  s2.addEventListener('input',function(){ if(st==='idle2') refreshPreds(); });
+  function nudge(el,delta){
+    var v=parseFloat(el.value)+delta;
+    var mn=parseFloat(el.min), mx=parseFloat(el.max);
+    v=Math.max(mn,Math.min(mx,v));
+    el.value=String(Math.round(v*1000)/1000);
+    el.dispatchEvent(new Event('input'));
+    beep(700,0.04,0.035);
+  }
+  document.getElementById('m1').addEventListener('click',function(){ nudge(s1,-0.005); });
+  document.getElementById('p1b').addEventListener('click',function(){ nudge(s1,0.005); });
+  document.getElementById('m2').addEventListener('click',function(){ nudge(s2,-0.005); });
+  document.getElementById('p2b').addEventListener('click',function(){ nudge(s2,0.005); });
+  btn1.addEventListener('click',kick1);
+  btn2.addEventListener('click',kick2);
+  document.getElementById('btnAgain').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  syncUI(); refreshPreds();
+  requestAnimationFrame(function(t){ lastTime=t; requestAnimationFrame(loop); });
+})();
+</script>
+</body>
+</html>

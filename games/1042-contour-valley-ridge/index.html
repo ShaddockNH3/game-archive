@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等高线不撒谎 · 档案 1042</title>
+<meta name="ga:title" content="等高线不撒谎">
+<meta name="ga:tagline" content="山不说话，只把起伏画成一圈圈线；V 字朝哪边弯，哪边就是沟。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:radial-gradient(680px 460px at 50% 0,#f7f0dd,#e7dbc0 82%);color:#3a2c18;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#8a7652;text-decoration:none;z-index:30}
+.back:hover{color:#7a4b22}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#a89a76;z-index:30}
+main{width:100%;max-width:400px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,7vw,31px);letter-spacing:.14em;color:#3a2c18}
+.rule{margin:0 auto 12px;font-size:12.5px;line-height:1.85;color:#6a5a40}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:6px 4px;border:1px solid #cdbb97;border-radius:4px;background:#fbf6e8;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a7652}
+.hud b{display:block;font-size:13px;color:#7a4b22}
+canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 10px;border-radius:6px;border:1px solid #bfa97e;background:#f7f0dd;box-shadow:0 4px 14px rgba(120,90,40,.18)}
+.ask{margin:0 0 8px;font-size:13.5px;line-height:1.6;color:#3f3020}
+.ask b{font-size:17px;color:#a2521c;letter-spacing:.1em;border-bottom:2px solid #c9971f;padding:0 4px 1px}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.picks button{padding:11px 0;border-radius:8px;border:1px solid #b8a47c;background:#fbf6e8;font:700 17px/1 ui-monospace,Menlo,monospace;color:#3a2c18;cursor:pointer;min-height:48px}
+.picks button:disabled{opacity:.55;cursor:default}
+.picks button.ok{border-color:#4d8a4e;background:#e2f1df;color:#225a25;opacity:1}
+.picks button.no{border-color:#b4573f;background:#f8e4dc;color:#8c341c;opacity:1}
+.msg{min-height:46px;margin:0 0 8px;font-size:12.5px;line-height:1.8;color:#6a5a40}
+.msg.ok{color:#2c6230}
+.msg.bad{color:#9c4022}
+.row button{padding:10px 26px;border-radius:6px;font-family:inherit;font-size:13px;letter-spacing:.1em;cursor:pointer;min-height:42px}
+.next{border:1px solid #7a4b22;background:#7a4b22;color:#fbf3e0}
+.retry{border:1px dashed #b4573f;background:transparent;color:#9c4022}
+.row button[hidden]{display:none}
+.overlay{position:fixed;inset:0;background:rgba(44,34,18,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#fbf6e8;border:1px solid #9d8255;border-radius:8px;padding:24px 20px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9d8255}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.1em;color:#3a2c18}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#6a5a40}
+.card p b{color:#a2521c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #9d8255;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7a4b22;background:#f0e6cf}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;font-size:13px;color:#fbf3e0;background:#7a4b22;border:1px solid #5a3315;border-radius:6px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1042 / contour-valley-ridge</div>
+<main>
+  <h1>等高线不撒谎</h1>
+  <p class="rule">一张手绘的等高线地形图：同一条线上的高度相同，圈越密坡越陡。图上点着 A、B、C、D 四颗棋子，每一问让你挑出其中一颗是什么地形。四问里错两问以上，这张图就作废。</p>
+  <div class="hud"><span>第几问<b id="hRound">1 / 4</b></span><span>答对<b id="hRight">0</b></span><span>答错<b id="hMiss">0 / 2</b></span></div>
+  <canvas id="map" width="340" height="340"></canvas>
+  <p class="ask" id="ask"></p>
+  <div class="picks" id="picks"></div>
+  <p class="msg" id="msg"></p>
+  <div class="row">
+    <button id="next" class="next" type="button" hidden>下一问</button>
+    <button id="retry" class="retry" type="button" hidden>重新测图</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1042 · 测图完毕</div>
+    <h2>四问过眼，等高线读懂了</h2>
+    <p>闭合成小圈的中心是<b>山顶</b>；两座山顶之间相对最低处是<b>鞍部</b>；等高线向低处凸出的是<b>山脊</b>；向高处凹成 V 字的是<b>山谷</b>。<br>山不说话，可它把起伏全画在纸上了。</p>
+    <span class="frag">FRAG-1042 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再测一张图</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=340, H=340, PAD=20, S=300, N=110;
+  var ROUNDS=4, MAXMISS=2;
+  var TYPES=['peak','saddle','ridge','valley'];
+  var NAMES={peak:'山顶', saddle:'鞍部', ridge:'山脊', valley:'山谷'};
+  var NOTES={
+    peak:'山顶：一圈圈等高线闭合成小圈，最里面那圈的中心，就是山头。',
+    saddle:'鞍部：两座山头之间相对最低的那一块，前后左右都往上走，像一副马鞍。',
+    ridge:'山脊：等高线向低处凸出去，像山背上伸出来的一道脊梁。',
+    valley:'山谷：等高线向高处凹进去，凹成 V 字，V 尖指着上游。'
+  };
+
+  var cv=document.getElementById('map'), g=cv.getContext('2d');
+  var overlay=document.getElementById('overlay');
+  var askEl=document.getElementById('ask'), picksEl=document.getElementById('picks'), msgEl=document.getElementById('msg');
+  var round=0, right=0, miss=0, dead=false, opened=false, deck=[], pts=[], terrain=null, askType='peak', ac=null;
+
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){
+    var i, j, t;
+    for(i=a.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function blip(f, d, kind){
+    try{
+      if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); }
+      if(ac.state==='suspended'){ ac.resume(); }
+      var now=ac.currentTime, o=ac.createOscillator(), gn=ac.createGain();
+      o.type=kind||'sine'; o.frequency.value=f;
+      gn.gain.setValueAtTime(0.0001,now);
+      gn.gain.exponentialRampToValueAtTime(0.07,now+0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001,now+d);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(now); o.stop(now+d+0.05);
+    }catch(e){}
+  }
+
+  function segDist2(px, py, x1, y1, x2, y2){
+    var dx=x2-x1, dy=y2-y1;
+    var t=((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy);
+    if(t<0) t=0; else if(t>1) t=1;
+    var cx=x1+t*dx, cy=y1+t*dy;
+    return (px-cx)*(px-cx)+(py-cy)*(py-cy);
+  }
+
+  function makeField(cfg){
+    var A=cfg.A, B=cfg.B, R=cfg.ridge, V=cfg.valley;
+    var kA=2*A.s*A.s, kB=2*B.s*B.s, kR=2*R.s*R.s, kV=2*V.s*V.s;
+    return function(x,y){
+      var v=0, dx, dy;
+      dx=x-A.x; dy=y-A.y; v+=A.a*Math.exp(-(dx*dx+dy*dy)/kA);
+      dx=x-B.x; dy=y-B.y; v+=B.a*Math.exp(-(dx*dx+dy*dy)/kB);
+      v+=R.a*Math.exp(-segDist2(x,y,R.x1,R.y1,R.x2,R.y2)/kR);
+      v-=V.a*Math.exp(-segDist2(x,y,V.x1,V.y1,V.x2,V.y2)/kV);
+      return v;
+    };
+  }
+
+  function trace(grid, hmin, hmax){
+    var out=[], k, i, j, lv, v0, v1, v2, v3, a, b, c, d, t, cr, p1, p2;
+    var toX=function(u){ return PAD+u/N*S; };
+    for(k=1;k<=11;k++){
+      lv=hmin+(hmax-hmin)*k/12;
+      var segs=[];
+      for(j=0;j<N;j++){
+        for(i=0;i<N;i++){
+          v0=grid[j][i]; v1=grid[j][i+1]; v2=grid[j+1][i+1]; v3=grid[j+1][i];
+          a=v0>lv; b=v1>lv; c=v2>lv; d=v3>lv;
+          if(a===b && b===c && c===d) continue;
+          cr=[];
+          if(a!==b){ t=(lv-v0)/(v1-v0); cr.push([toX(i+t), toX(j)]); }
+          if(b!==c){ t=(lv-v1)/(v2-v1); cr.push([toX(i+1), toX(j+t)]); }
+          if(d!==c){ t=(lv-v3)/(v2-v3); cr.push([toX(i+t), toX(j+1)]); }
+          if(a!==d){ t=(lv-v0)/(v3-v0); cr.push([toX(i), toX(j+t)]); }
+          if(cr.length===2){ segs.push([cr[0][0],cr[0][1],cr[1][0],cr[1][1]]); }
+          else if(cr.length===4){
+            segs.push([cr[0][0],cr[0][1],cr[1][0],cr[1][1]]);
+            segs.push([cr[2][0],cr[2][1],cr[3][0],cr[3][1]]);
+          }
+        }
+      }
+      out.push({k:k, lv:lv, segs:segs});
+    }
+    return out;
+  }
+
+  function jit(v, d){ return v+(Math.random()*2-1)*d; }
+
+  function buildTerrain(){
+    var ax=jit(0.33,0.015), ay=jit(0.30,0.015);
+    var bx=jit(0.68,0.015), by=jit(0.44,0.015);
+    var ang=(118+jit(0,9))*Math.PI/180;
+    var len=0.45+Math.random()*0.05;
+    var cfg={
+      A:{x:ax, y:ay, a:1.0, s:0.145},
+      B:{x:bx, y:by, a:0.86, s:0.125},
+      ridge:{x1:ax, y1:ay, x2:ax+len*Math.cos(ang), y2:ay+len*Math.sin(ang), a:0.62, s:0.043},
+      valley:{x1:jit(0.53,0.015), y1:jit(0.52,0.015), x2:jit(0.60,0.02), y2:1.12, a:0.85, s:0.045}
+    };
+    var f=makeField(cfg);
+    var grid=[], i, j, v, hmax=-1e9, hmin=1e9;
+    for(j=0;j<=N;j++){
+      var row=[];
+      for(i=0;i<=N;i++){ v=f(i/N, j/N); row.push(v); if(v>hmax) hmax=v; if(v<hmin) hmin=v; }
+      grid.push(row);
+    }
+    var bi=0, bj=0, bv=-1e9;
+    for(j=0;j<=N;j++) for(i=0;i<=N;i++) if(grid[j][i]>bv){ bv=grid[j][i]; bi=i; bj=j; }
+
+    var st=0.5, sv=1e9, t, x, y;
+    for(t=0.25;t<=0.75;t+=0.0025){
+      x=cfg.A.x+(cfg.B.x-cfg.A.x)*t; y=cfg.A.y+(cfg.B.y-cfg.A.y)*t; v=f(x,y);
+      if(v<sv){ sv=v; st=t; }
+    }
+    var R=cfg.ridge, V=cfg.valley;
+    var list=[
+      {type:'peak', x:bi/N, y:bj/N},
+      {type:'saddle', x:cfg.A.x+(cfg.B.x-cfg.A.x)*st, y:cfg.A.y+(cfg.B.y-cfg.A.y)*st},
+      {type:'ridge', x:R.x1+(R.x2-R.x1)*0.55, y:R.y1+(R.y2-R.y1)*0.55},
+      {type:'valley', x:V.x1+(V.x2-V.x1)*0.28, y:V.y1+(V.y2-V.y1)*0.28}
+    ];
+    shuffle(list);
+    for(i=0;i<list.length;i++) list[i].letter='ABCD'.charAt(i);
+    pts=list;
+    terrain={segs:trace(grid,hmin,hmax)};
+  }
+
+  function labelLevel(all, k){
+    var seq=all[k-1];
+    if(!seq) return;
+    var i, j, s, mx, my, d, dd, bs=-1, best=null;
+    for(i=0;i<seq.segs.length;i++){
+      s=seq.segs[i]; mx=(s[0]+s[2])/2; my=(s[1]+s[3])/2;
+      if(mx<36||mx>W-36||my<30||my>H-42) continue;
+      d=1e9;
+      for(j=0;j<pts.length;j++){
+        dd=Math.sqrt((mx-(PAD+pts[j].x*S))*(mx-(PAD+pts[j].x*S))+(my-(PAD+pts[j].y*S))*(my-(PAD+pts[j].y*S)));
+        if(dd<d) d=dd;
+      }
+      if(d>bs){ bs=d; best=[mx,my]; }
+    }
+    if(!best || bs<24) return;
+    var txt=String((k+1)*50);
+    g.font='10px ui-monospace,Menlo,monospace';
+    g.textAlign='center'; g.textBaseline='middle';
+    var tw=g.measureText(txt).width;
+    g.fillStyle='#f7f0dd'; g.fillRect(best[0]-tw/2-3, best[1]-6, tw+6, 12);
+    g.fillStyle='#6f4a22'; g.fillText(txt, best[0], best[1]);
+  }
+
+  function paint(reveal){
+    var i, k, s, seq, pt, px, py;
+    g.clearRect(0,0,W,H);
+    g.fillStyle='#f7f0dd'; g.fillRect(0,0,W,H);
+    g.strokeStyle='#d9c9a2'; g.lineWidth=1;
+    g.strokeRect(10.5,10.5,W-21,H-21);
+
+    for(k=0;k<terrain.segs.length;k++){
+      seq=terrain.segs[k];
+      var thick=(seq.k%3===0);
+      g.strokeStyle= thick ? '#7a4b22' : '#b39058';
+      g.lineWidth= thick ? 1.8 : 0.85;
+      g.beginPath();
+      for(i=0;i<seq.segs.length;i++){
+        s=seq.segs[i];
+        g.moveTo(s[0],s[1]); g.lineTo(s[2],s[3]);
+      }
+      g.stroke();
+    }
+    labelLevel(terrain.segs, 4);
+    labelLevel(terrain.segs, 7);
+
+    g.font='9px ui-monospace,Menlo,monospace'; g.textAlign='right'; g.textBaseline='alphabetic';
+    g.fillStyle='#9a8a66'; g.fillText('等高距 50 米', W-16, H-14);
+
+    for(i=0;i<pts.length;i++){
+      pt=pts[i];
+      px=PAD+pt.x*S; py=PAD+pt.y*S;
+      var isTarget=(reveal && pt.type===askType);
+      if(isTarget){
+        g.beginPath(); g.arc(px,py,18,0,6.2832);
+        g.fillStyle='rgba(214,160,36,.24)'; g.fill();
+      }
+      g.beginPath(); g.arc(px,py,10,0,6.2832);
+      g.fillStyle=isTarget ? '#ffe59a' : '#fffaf0';
+      g.fill();
+      g.lineWidth=isTarget ? 2.4 : 1.8;
+      g.strokeStyle=isTarget ? '#a9741a' : '#3a2c18';
+      g.stroke();
+      if(isTarget){
+        g.beginPath(); g.arc(px,py,15.5,0,6.2832);
+        g.strokeStyle='#d99a2b'; g.lineWidth=3; g.stroke();
+      }
+      g.fillStyle='#2f2416';
+      g.font='bold 12px ui-monospace,Menlo,monospace';
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(pt.letter, px, py+0.5);
+    }
+  }
+
+  function hud(){
+    $('hRound').textContent=Math.min(round+1,ROUNDS)+' / '+ROUNDS;
+    $('hRight').textContent=right;
+    $('hMiss').textContent=miss+' / '+MAXMISS;
+  }
+  function say(t, cls){ msgEl.textContent=t; msgEl.className='msg'+(cls?' '+cls:''); }
+
+  function renderPicks(){
+    picksEl.innerHTML='';
+    for(var i=0;i<4;i++){
+      (function(letter){
+        var b=document.createElement('button');
+        b.type='button'; b.dataset.l=letter; b.textContent=letter;
+        b.addEventListener('click', function(){ choose(letter, b); });
+        picksEl.appendChild(b);
+      })('ABCD'.charAt(i));
+    }
+  }
+
+  function startRound(){
+    opened=false;
+    askType=deck[round];
+    buildTerrain();
+    paint(false);
+    askEl.innerHTML='这一问：A、B、C、D 里，哪一颗棋子在 <b>'+NAMES[askType]+'</b> 上？';
+    renderPicks();
+    hud();
+    say('看等高线的弯法，再落子。');
+    $('next').hidden=true;
+    $('retry').hidden=true;
+  }
+
+  function pickOf(letter){
+    for(var i=0;i<pts.length;i++) if(pts[i].letter===letter) return pts[i];
+    return pts[0];
+  }
+
+  function choose(letter, btn){
+    if(opened||dead) return;
+    opened=true;
+    var picked=pickOf(letter);
+    var ok=(picked.type===askType);
+    var btns=picksEl.querySelectorAll('button'), i;
+    for(i=0;i<btns.length;i++) btns[i].disabled=true;
+    if(ok){
+      right++;
+      btn.classList.add('ok');
+      say('对了。'+NOTES[askType],'ok');
+      blip(660,0.14); setTimeout(function(){ blip(880,0.2); }, 110);
+    }else{
+      miss++;
+      btn.classList.add('no');
+      var corr=[];
+      for(i=0;i<btns.length;i++) if(pickOf(btns[i].dataset.l).type===askType) corr.push(btns[i]);
+      for(i=0;i<corr.length;i++) corr[i].classList.add('ok');
+      say('不对：'+letter+' 是'+NAMES[picked.type]+'，'+NAMES[askType]+'是亮圈那一颗。'+NOTES[askType],'bad');
+      blip(190,0.2,'triangle');
+    }
+    paint(true);
+    hud();
+    if(miss>=MAXMISS){
+      dead=true;
+      say('连错两次，这张图作废。'+NOTES[askType]+' 点「重新测图」再来。','bad');
+      $('retry').hidden=false;
+      return;
+    }
+    $('next').textContent=(round===ROUNDS-1)?'看结果':'下一问';
+    $('next').hidden=false;
+  }
+
+  function advance(){
+    if(dead) return;
+    round++;
+    if(round>=ROUNDS){ finish(); return; }
+    startRound();
+  }
+
+  function reset(){
+    round=0; right=0; miss=0; dead=false; opened=false;
+    deck=shuffle(TYPES.slice());
+    overlay.classList.remove('on');
+    startRound();
+  }
+
+  $('next').addEventListener('click', advance);
+  $('retry').addEventListener('click', reset);
+  $('again').addEventListener('click', reset);
+
+  function finish(){
+    try{
+      var k='gameArchiveFrag', arr;
+      try{ arr=JSON.parse(localStorage.getItem(k)||'[]'); }catch(er){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1042')<0) arr.push('FRAG-1042');
+      localStorage.setItem(k, JSON.stringify(arr));
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  reset();
+})();
+</script>
+</body>
+</html>

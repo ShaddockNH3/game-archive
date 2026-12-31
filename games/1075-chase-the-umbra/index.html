@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>追着本影跑 · 档案 1075</title>
+<meta name="ga:title" content="追着本影跑">
+<meta name="ga:tagline" content="日食带在正午的地图上乱走，你得拖着观测点一直待在黑影里，攒够七秒全食。">
+<meta name="ga:category" content="ad">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;background:radial-gradient(520px 340px at 50% -60px,rgba(214,176,110,.18),transparent 70%),#17130e;color:#efe3c8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#a99875;text-decoration:none;z-index:30}
+.back:hover{color:#ffd07a}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7c6c50;z-index:30}
+.wrap{width:100%;max-width:460px;margin:0 auto}
+h1{margin:4px 0 8px;text-align:center;font-size:clamp(25px,7vw,34px);letter-spacing:.1em;color:#ffe2ae;font-weight:700}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#b3a384;text-align:center}
+.rule b{color:#ffd07a}
+.hud{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.gbar{flex:1;min-width:0;border:1px solid #4a3e2a;border-radius:10px;background:#221b12;padding:8px 10px}
+.gbar .top{display:flex;justify-content:space-between;font:10px/1.4 ui-monospace,Menlo,monospace;color:#a08f6e;margin-bottom:5px}
+.gbar .top b{color:#ffd07a}
+.gbar .bar{height:10px;border-radius:99px;background:#150f09;overflow:hidden;border:1px solid #3b3122}
+.gbar .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e9653f,#ffc35a);transition:width .08s linear}
+.time{width:88px;border:1px solid #4a3e2a;border-radius:10px;background:#221b12;padding:8px 6px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;color:#a08f6e}
+.time b{display:block;font-size:20px;color:#ffe2ae;line-height:1.3}
+canvas#map{display:block;width:100%;height:auto;border:1px solid #4a3e2a;border-radius:14px;background:#d6c298;touch-action:none;cursor:crosshair;margin-bottom:8px}
+.msg{min-height:22px;margin:0;text-align:center;font-size:12.5px;line-height:1.8;color:#b3a384}
+.msg.ok{color:#9fe0a8}.msg.bad{color:#ff9a82}
+.overlay{position:fixed;inset:0;background:rgba(10,8,5,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#2a2115,#16110b);border:1px solid #9c7f4e;border-radius:14px;padding:24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.kicker{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#c9a45f}
+.card h2{margin:13px 0 9px;font-size:clamp(21px,5.6vw,25px);letter-spacing:.1em;color:#ffe2ae}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#b3a384}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border:1px solid #c9a45f;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd07a;background:#2a2010}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;color:#2a1d0c;background:linear-gradient(180deg,#f4c877,#dd9c45);border:0;border-radius:9px;padding:12px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1075 / chase-the-umbra</div>
+<main class="wrap">
+  <h1>追着本影跑</h1>
+  <p class="rule">正午的地图上，一圈黑影正沿着弯弯绕绕的路径飘。用手指或鼠标拖住<b>红点</b>（方向键 / WASD 也行），让观测者一直待在<b>黑色本影</b>里。待在影子里，左侧进度条才涨；跑出影子，进度会往回掉。攒满 7 秒全食即归档，只有 40 秒。</p>
+  <div class="hud">
+    <div class="gbar">
+      <div class="top"><span>全食累计</span><b id="gtxt">0.0 / 7.0 秒</b></div>
+      <div class="bar"><i id="gfill"></i></div>
+    </div>
+    <div class="time">剩余<b id="tleft">40.0</b></div>
+  </div>
+  <canvas id="map" width="420" height="340"></canvas>
+  <p class="msg" id="msg">红点落下去了——快追上去！</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="kicker" id="ovNo">ARCHIVE 1075 · 日食观测车</div>
+    <h2 id="ovTitle">攒满七秒，全食落在了你的镜头里</h2>
+    <p id="ovText">本影带跑得再弯，观测点还是黏住了它。日冕亮起来的那几秒，值班员隔着对讲机都听见了快门声。</p>
+    <span class="frag" id="ovFrag">FRAG-1075 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再追一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=420, H=340, R=46, SAFE=0.56, GOAL=7.0, LIMIT=40;
+  var cv=document.getElementById('map'), g=cv.getContext('2d');
+  var ov=document.getElementById('overlay');
+  var dead=false, ac=null;
+
+  var river=[[-10,192],[60,212],[126,182],[190,210],[252,182],[312,222],[372,192],[430,206]];
+  var roads=[
+    [[0,70],[118,96],[238,70],[360,110],[420,96]],
+    [[38,340],[88,252],[158,222],[258,272],[340,232],[420,252]],
+    [[150,-6],[170,90],[140,180],[200,270],[178,346]]
+  ];
+  var towns=[[88,118,'青石镇'],[316,70,'望海'],[286,284,'沙湾'],[110,262,'渡口'],[380,158,'']];
+
+  function $(id){ return document.getElementById(id); }
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function umbraAt(t){
+    return { x: 210+96*Math.sin(t*0.85+0.6), y: 168+66*Math.sin(t*1.27+0.2) };
+  }
+  function ping(f,d){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), gn=ac.createGain();
+      o.type='square'; o.frequency.value=f;
+      gn.gain.setValueAtTime(0.0001,t);
+      gn.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+
+  var st={ox:50, oy:290, t:0, gauge:0, left:LIMIT, running:false, last:0, inside:false};
+  var keys={l:0,r:0,u:0,d:0};
+
+  function poly(pts){
+    g.beginPath();
+    for(var i=0;i<pts.length;i++){ if(i===0) g.moveTo(pts[i][0],pts[i][1]); else g.lineTo(pts[i][0],pts[i][1]); }
+  }
+  function paint(c, inside){
+    var x, y, i;
+    g.fillStyle='#d6c298'; g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(120,100,60,.15)'; g.lineWidth=1;
+    for(x=0;x<=W;x+=42){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
+    for(y=0;y<=H;y+=42){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+    g.lineCap='round'; g.lineJoin='round';
+    poly(river); g.strokeStyle='#6fa6c4'; g.lineWidth=13; g.stroke();
+    poly(river); g.strokeStyle='#a9d3e6'; g.lineWidth=5; g.stroke();
+    for(i=0;i<roads.length;i++){ poly(roads[i]); g.strokeStyle='#b39a6b'; g.lineWidth=3; g.stroke(); }
+    for(i=0;i<towns.length;i++){
+      var tw=towns[i];
+      g.fillStyle='#8c7550'; g.fillRect(tw[0]-3,tw[1]-3,6,6);
+      if(tw[2]){ g.fillStyle='#5b4a31'; g.font='9px ui-monospace,Menlo,monospace'; g.textAlign='left'; g.fillText(tw[2], tw[0]+7, tw[1]+3); }
+    }
+    var pg=g.createRadialGradient(c.x,c.y,R*0.55,c.x,c.y,R*1.9);
+    pg.addColorStop(0,'rgba(8,10,26,.93)');
+    pg.addColorStop(.42,'rgba(10,13,34,.84)');
+    pg.addColorStop(.63,'rgba(24,26,52,.4)');
+    pg.addColorStop(1,'rgba(30,30,60,0)');
+    g.fillStyle=pg; g.beginPath(); g.arc(c.x,c.y,R*1.9,0,6.2832); g.fill();
+    g.save();
+    g.setLineDash([5,4]); g.strokeStyle='rgba(255,190,120,.62)'; g.lineWidth=1.5;
+    g.beginPath(); g.arc(c.x,c.y,R,0,6.2832); g.stroke();
+    g.restore();
+    if(inside){
+      g.beginPath(); g.arc(st.ox,st.oy,17,0,6.2832); g.fillStyle='rgba(130,225,145,.35)'; g.fill();
+    }
+    g.beginPath(); g.arc(st.ox,st.oy,8.5,0,6.2832); g.fillStyle='#e04a3a'; g.fill();
+    g.lineWidth=2; g.strokeStyle='#fff4e0'; g.stroke();
+    g.beginPath(); g.arc(st.ox,st.oy,2.8,0,6.2832); g.fillStyle='#fff4e0'; g.fill();
+    g.fillStyle='#3c2c16'; g.font='700 10px ui-monospace,Menlo,monospace'; g.textAlign='center';
+    g.fillText('你', st.ox, st.oy+22);
+  }
+
+  function hud(){
+    $('gfill').style.width=Math.min(100,st.gauge/GOAL*100)+'%';
+    $('gtxt').textContent=st.gauge.toFixed(1)+' / '+GOAL.toFixed(1)+' 秒';
+    $('tleft').textContent=Math.max(0,st.left).toFixed(1);
+  }
+  function say(t,mode){
+    var m=$('msg'); m.textContent=t;
+    m.className='msg'+(mode===1?' ok':mode===0?' bad':'');
+  }
+
+  function step(now){
+    if(!st.running) return;
+    var dt=Math.min(0.033,(now-st.last)/1000);
+    if(dt<0) dt=0;
+    st.last=now;
+    st.t+=dt; st.left-=dt;
+    var kx=(keys.r?1:0)-(keys.l?1:0), ky=(keys.d?1:0)-(keys.u?1:0);
+    if(kx||ky){
+      var len=Math.sqrt(kx*kx+ky*ky)||1;
+      st.ox=clamp(st.ox+kx/len*175*dt,14,W-14);
+      st.oy=clamp(st.oy+ky/len*175*dt,14,H-14);
+    }
+    var c=umbraAt(st.t);
+    var dist=Math.sqrt((st.ox-c.x)*(st.ox-c.x)+(st.oy-c.y)*(st.oy-c.y));
+    st.inside=dist<=R*SAFE;
+    if(st.inside){ st.gauge=Math.min(GOAL,st.gauge+dt); }
+    else{ st.gauge=Math.max(0,st.gauge-dt*0.45); }
+    hud();
+    if(st.gauge>=GOAL-0.0001){
+      st.running=false;
+      paint(c,true);
+      say('全食达成！日冕亮了——镜头稳住了。',1);
+      ping(660,0.1); setTimeout(function(){ ping(880,0.14); },90);
+      setTimeout(finish,520);
+      return;
+    }
+    if(st.left<=0){
+      st.running=false;
+      st.left=0; hud();
+      paint(c,false);
+      say('四十秒到了，影子没追上。',0);
+      setTimeout(function(){
+        showCard('ARCHIVE 1075 · 日食观测车','本影跑掉了，全食没攒够','黑影子的路线是两条正弦缠在一起——别等它，提前站到它下一步要经过的地方。','FRAG-1075 · 未收入');
+        ov.classList.add('on');
+      },450);
+      return;
+    }
+    paint(c,st.inside);
+    requestAnimationFrame(step);
+  }
+
+  function setObs(e){
+    if(!st.running) return;
+    var r=cv.getBoundingClientRect();
+    if(!r.width||!r.height) return;
+    st.ox=clamp((e.clientX-r.left)*W/r.width,14,W-14);
+    st.oy=clamp((e.clientY-r.top)*H/r.height,14,H-14);
+  }
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); setObs(e); });
+  cv.addEventListener('pointermove',function(e){ setObs(e); });
+
+  window.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowLeft'||k==='a'||k==='A') keys.l=1;
+    if(k==='ArrowRight'||k==='d'||k==='D') keys.r=1;
+    if(k==='ArrowUp'||k==='w'||k==='W') keys.u=1;
+    if(k==='ArrowDown'||k==='s'||k==='S') keys.d=1;
+    if(k.indexOf('Arrow')===0) e.preventDefault();
+  });
+  window.addEventListener('keyup',function(e){
+    var k=e.key;
+    if(k==='ArrowLeft'||k==='a'||k==='A') keys.l=0;
+    if(k==='ArrowRight'||k==='d'||k==='D') keys.r=0;
+    if(k==='ArrowUp'||k==='w'||k==='W') keys.u=0;
+    if(k==='ArrowDown'||k==='s'||k==='S') keys.d=0;
+  });
+
+  function showCard(no,ti,tx,fr){
+    $('ovNo').textContent=no; $('ovTitle').textContent=ti; $('ovText').textContent=tx; $('ovFrag').textContent=fr;
+  }
+  function resetAll(){
+    st.ox=50; st.oy=290; st.t=0; st.gauge=0; st.left=LIMIT; st.inside=false;
+    keys.l=0; keys.r=0; keys.u=0; keys.d=0;
+    ov.classList.remove('on');
+    hud();
+    paint(umbraAt(0),false);
+    say('红点落下去了——快追上去！','');
+    if(!st.running){
+      st.running=true;
+      st.last=performance.now();
+      requestAnimationFrame(step);
+    }
+  }
+  function finish(){
+    st.running=false;
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1075')<0){ arr.push('FRAG-1075'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    showCard('ARCHIVE 1075 · 日食观测车','攒满七秒，全食落在了你的镜头里','本影带跑得再弯，观测点还是黏住了它。日冕亮起来的那几秒，值班员隔着对讲机都听见了快门声。','FRAG-1075 · 已收入');
+    ov.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+  $('again').addEventListener('click',resetAll);
+  resetAll();
+})();
+</script>
+</body>
+</html>

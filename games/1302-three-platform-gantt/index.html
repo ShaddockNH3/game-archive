@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三座站台，七趟车 · 档案 1302</title>
+<meta name="ga:title" content="三座站台，七趟车">
+<meta name="ga:tagline" content="06:00 到 09:00 有七趟车要进站，可站台只有三座；排错一格，两列车就得叠在一起。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 40px;background:#f4ecd9 repeating-linear-gradient(0deg,rgba(120,96,52,.035) 0 1px,transparent 1px 26px);color:#2c261c;font-family:"Songti SC","STSong",Georgia,serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6a4c;text-decoration:none;z-index:40}
+.back:hover{color:#a2442b}
+.plate{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#9c8a66;z-index:40}
+.sheet{max-width:720px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(23px,6.4vw,32px);letter-spacing:.12em;color:#241d12;font-weight:700}
+.sub{margin:0 0 5px;font-size:12.5px;line-height:1.8;color:#6c5c3e}
+.sub b{color:#a2442b}
+.stampbar{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 14px;font:10px/1.5 ui-monospace,Menlo,monospace;color:#8a7853}
+.stampbar i{font-style:normal;border:1px solid #cdbb95;padding:3px 8px;border-radius:2px;background:#fbf6e8}
+.board{border:1.5px solid #3a3122;background:#fbf6e8;border-radius:3px;padding:12px 10px 6px;box-shadow:3px 3px 0 #d9caa8;margin-bottom:14px}
+.axis{position:relative;height:18px;margin-left:54px;border-bottom:1px solid #3a3122}
+.axis span{position:absolute;bottom:3px;transform:translateX(-50%);font:9.5px/1 ui-monospace,Menlo,monospace;color:#6c5c3e;white-space:nowrap}
+.axis span:first-child{transform:translateX(-20%)}
+.axis span:last-child{transform:translateX(-80%)}
+.laneRow{display:flex;align-items:stretch;border-bottom:1px dashed #c9b892}
+.laneRow:last-child{border-bottom:0}
+.laneName{width:54px;flex:none;display:flex;flex-direction:column;justify-content:center;font:700 12px/1.4 "Songti SC",serif;letter-spacing:.06em;color:#3a3122}
+.laneName small{font:9px/1.3 ui-monospace,Menlo,monospace;color:#9c8a66;letter-spacing:0}
+.lane{position:relative;flex:1;height:50px;cursor:pointer;background:repeating-linear-gradient(90deg,transparent 0 calc(16.6667% - 1px),#e4d9c0 calc(16.6667% - 1px) 16.6667%)}
+.lane:hover{background-color:#f3ead6}
+.lane.hint{outline:2px dashed #c98f2c;outline-offset:-3px}
+.bar{position:absolute;top:7px;bottom:7px;border-radius:2px;background:#2f4a3c;color:#f7f1df;font:700 10.5px/1 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);letter-spacing:.04em}
+.bar:hover{background:#a2442b}
+.bar.pop{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scaleY(.4);opacity:.4}to{transform:scaleY(1);opacity:1}}
+.tray{border:1px dashed #b8a47c;border-radius:3px;background:#f9f3e3;padding:10px 10px 8px;margin-bottom:10px}
+.trayTitle{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a7853;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-family:inherit;cursor:pointer;border:1px solid #3a3122;background:#fffdf5;border-radius:2px;padding:6px 9px 5px;text-align:left;color:#2c261c;min-height:44px}
+.chip b{display:block;font:700 13px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.chip span{display:block;font:9.5px/1.4 ui-monospace,Menlo,monospace;color:#7a6a4c}
+.chip.sel{background:#2f4a3c;border-color:#2f4a3c}
+.chip.sel b{color:#f7f1df}
+.chip.sel span{color:#a9c3b3}
+.chip.placed{opacity:.28;border-style:dashed;cursor:default}
+.msg{min-height:39px;margin:0 0 10px;font-size:12.5px;line-height:1.65;color:#6c5c3e}
+.msg.ok{color:#2f6b45}
+.msg.bad{color:#a2442b}
+.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.foot button{font:600 13px/1.2 "Songti SC",serif;letter-spacing:.08em;min-height:42px;padding:10px 18px;border:1px solid #3a3122;border-radius:2px;background:#fbf6e8;color:#2c261c;cursor:pointer}
+.foot button.main{background:#2f4a3c;color:#f7f1df;border-color:#2f4a3c}
+.foot button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(30,24,14,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#fbf6e8;border:1.5px solid #3a3122;border-radius:3px;padding:22px 20px;text-align:center;box-shadow:5px 5px 0 rgba(0,0,0,.25)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a7853}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#241d12}
+.card p{margin:0 0 15px;font-size:12.5px;line-height:1.95;color:#6c5c3e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #2f4a3c;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f4a3c;background:#eaf1e9}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "Songti SC",serif;color:#f7f1df;background:#2f4a3c;border:1px solid #2f4a3c;border-radius:2px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1302 / three-platform-gantt</div>
+<main class="sheet">
+  <h1>三座站台，七趟车</h1>
+  <p class="sub">06:00 到 09:00，七趟车都要进站，站台却只有 <b>三座</b>。同一座站台上，两趟车的时段<b>不能重叠</b>（首尾相接可以）。先点一趟车，再点它要停的站台；点已排上的车可以撤下来。</p>
+  <div class="stampbar"><i>站台 3 座</i><i>列车 7 趟</i><i id="left">未排 7 趟</i></div>
+  <div class="board" id="board"></div>
+  <div class="tray">
+    <div class="trayTitle">待 排 车 次</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="msg" id="msg">先点一趟待排的车次。</p>
+  <div class="foot">
+    <button type="button" class="main" id="clear">全部撤回</button>
+    <button type="button" id="peek">看一眼答案</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1302 · 排点完成</div>
+    <h2>三座站台，零冲突</h2>
+    <p>07:00 到 08:00 是全站最挤的一小时：K101、K103、K106、K107 你都得替它们找到缝隙。<br>时刻表填满了，最早一班 06:00，最晚一班 09:00 到站。信号楼那边回了三个字：可以放。</p>
+    <span class="frag">FRAG-1302 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再排一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TRAINS=[
+    {id:'K101',s:0,e:60,code:'06:00–07:00'},
+    {id:'K102',s:30,e:90,code:'06:30–07:30'},
+    {id:'K103',s:60,e:120,code:'07:00–08:00'},
+    {id:'K104',s:90,e:150,code:'07:30–08:30'},
+    {id:'K105',s:120,e:180,code:'08:00–09:00'},
+    {id:'K106',s:45,e:105,code:'06:45–07:45'},
+    {id:'K107',s:105,e:165,code:'07:45–08:45'}
+  ];
+  var TICKS=['06:00','06:30','07:00','07:30','08:00','08:30','09:00'];
+  var LANES=[1,2,3], SPAN=180;
+  var slot=new Array(TRAINS.length).fill(0);   // 0 未排，1..3 站台号
+  var picked=-1, done=false, ac=null;
+  var cv=null;
+  function el(id){ return document.getElementById(id); }
+  var board=el('board'), chips=el('chips'), msg=el('msg'), overlay=el('overlay');
+
+  function tone(freq,dur,vol){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(!ac) return;
+    if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.04);
+  }
+  function say(text,cls){ msg.textContent=text; msg.className='msg'+(cls?' '+cls:''); }
+
+  function buildBoard(){
+    board.innerHTML='';
+    var ax=document.createElement('div'); ax.className='axis';
+    TICKS.forEach(function(t,i){ var s=document.createElement('span'); s.textContent=t; s.style.left=(i*30/SPAN*100)+'%'; ax.appendChild(s); });
+    board.appendChild(ax);
+    LANES.forEach(function(laneNo){
+      var row=document.createElement('div'); row.className='laneRow';
+      var name=document.createElement('div'); name.className='laneName';
+      name.innerHTML=laneNo+' 站台<small>停靠线</small>';
+      var lane=document.createElement('div'); lane.className='lane'; lane.dataset.lane=laneNo;
+      lane.addEventListener('click',function(){ drop(laneNo); });
+      row.appendChild(name); row.appendChild(lane); board.appendChild(row);
+    });
+    paintBars();
+  }
+  function paintBars(justPlaced){
+    var lanes={};
+    document.querySelectorAll('.lane').forEach(function(n){ lanes[n.dataset.lane]=n; n.innerHTML=''; });
+    TRAINS.forEach(function(tr,i){
+      if(!slot[i]) return;
+      var lane=lanes[slot[i]]; if(!lane) return;
+      var b=document.createElement('div'); b.className='bar'+(i===justPlaced?' pop':'');
+      b.style.left=(tr.s/SPAN*100)+'%'; b.style.width=((tr.e-tr.s)/SPAN*100)+'%';
+      b.textContent=tr.id; b.title=tr.id+' '+tr.code;
+      b.addEventListener('click',function(ev){ ev.stopPropagation(); pull(i); });
+      lane.appendChild(b);
+    });
+  }
+  function buildChips(){
+    chips.innerHTML='';
+    TRAINS.forEach(function(tr,i){
+      var c=document.createElement('button'); c.type='button'; c.className='chip'+(slot[i]?' placed':'')+(picked===i?' sel':'');
+      c.innerHTML='<b>'+tr.id+'</b><span>'+tr.code+'</span>';
+      c.addEventListener('click',function(){ pick(i); });
+      chips.appendChild(c);
+    });
+    var left=slot.filter(function(v){return !v;}).length;
+    el('left').textContent = left ? ('未排 '+left+' 趟') : '七趟全部就位';
+  }
+  function conflict(i,laneNo){
+    for(var k=0;k<TRAINS.length;k++){
+      if(k===i||slot[k]!==laneNo) continue;
+      if(TRAINS[i].s<TRAINS[k].e && TRAINS[k].s<TRAINS[i].e) return TRAINS[k];
+    }
+    return null;
+  }
+  function pick(i){
+    if(done||slot[i]) return;
+    picked = (picked===i? -1 : i);
+    tone(picked<0?330:440,0.07,0.04);
+    buildChips();
+    paintLanesHint();
+    if(picked<0) say('已取消选择。');
+    else say('已选 '+TRAINS[i].id+'（'+TRAINS[i].code+'）——点一座站台把它放上去。');
+  }
+  function paintLanesHint(){
+    document.querySelectorAll('.lane').forEach(function(n){ n.classList.toggle('hint',picked>=0); });
+  }
+  function drop(laneNo){
+    if(done) return;
+    if(picked<0){ say('先在下面点一趟待排的车。',''); return; }
+    var tr=TRAINS[picked], bad=conflict(picked,laneNo);
+    if(bad){
+      tone(170,0.18,0.06);
+      say(tr.id+' 不能上 '+laneNo+' 站台：'+bad.id+' 正占着这段时间（'+bad.code+'）。','bad');
+      return;
+    }
+    slot[picked]=laneNo; var who=picked; picked=-1;
+    tone(523,0.09,0.05);
+    say('已把 '+tr.id+' 排进 '+laneNo+' 站台。','ok');
+    paintBars(who); buildChips(); paintLanesHint();
+    if(slot.every(function(v){return v>0;})) success();
+  }
+  function pull(i){
+    if(done||!slot[i]) return;
+    var tr=TRAINS[i]; slot[i]=0; tone(300,0.08,0.04);
+    say('把 '+tr.id+' 撤回了待排区。','');
+    paintBars(); buildChips(); paintLanesHint();
+  }
+  function success(){
+    done=true; picked=-1;
+    tone(523,0.12,0.06); setTimeout(function(){ tone(659,0.12,0.06); },120); setTimeout(function(){ tone(784,0.2,0.06); },240);
+    say('七趟车全部就位，三座站台分分钟都对得上。','ok');
+    setTimeout(finish,650);
+  }
+  function reset(){
+    slot=new Array(TRAINS.length).fill(0); picked=-1; done=false;
+    overlay.classList.remove('on');
+    el('clear').disabled=false; el('peek').disabled=false;
+    say('先点一趟待排的车次。','');
+    buildBoard(); buildChips();
+  }
+  function finish(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), list=[];
+      try{ list=JSON.parse(raw||'[]'); }catch(e){ list=[]; }
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-1302')<0){ list.push('FRAG-1302'); localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  el('clear').addEventListener('click',reset);
+  el('peek').addEventListener('click',function(){
+    if(done) return;
+    say('提示：06:45–07:00 之间 K101、K102、K106 三趟同时在站，必须分占三座站台；后面的照这个往下推。','');
+  });
+  el('again').addEventListener('click',reset);
+  buildBoard(); buildChips();
+})();
+</script>
+</body>
+</html>

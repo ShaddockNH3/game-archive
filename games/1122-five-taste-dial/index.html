@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五味刻度盘 · 档案 1122</title>
+<meta name="ga:title" content="五味刻度盘">
+<meta name="ga:tagline" content="酸、甜、苦、咸、鲜各藏着一个看不见的刻度，大厨尝完只会说一句：高了还是低了。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--gold:#f2b53c;--txt:#e8e0fb;--dim:#948ab8;--line:#312a4f;--ok:#8fe0a6;--hot:#ff8b78;--cool:#79cdfa}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:radial-gradient(720px 440px at 50% -90px,#2a1f52,#0a0812 72%);color:var(--txt);font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+.back{position:fixed;left:14px;top:14px;z-index:30;font:11px/1 ui-monospace,Menlo,monospace;color:#8d82b5;text-decoration:none}
+.back:hover{color:var(--gold)}
+.tag{position:fixed;right:14px;top:14px;z-index:30;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#5f5686}
+.wrap{width:100%;max-width:400px;margin:0 auto;text-align:center}
+h1{margin:0 0 10px;font-size:clamp(26px,7vw,34px);letter-spacing:.24em;color:#fbf5e6;text-shadow:0 0 22px rgba(242,181,60,.35)}
+.rule{margin:0 auto 14px;max-width:360px;font-size:12.5px;line-height:1.9;color:var(--dim)}
+.rule b{color:var(--gold);font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud div{flex:1;border:1px solid var(--line);border-radius:8px;background:rgba(25,20,48,.85);padding:7px 4px}
+.hud span{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7a709e}
+.hud b{font:600 16px/1.3 ui-monospace,Menlo,monospace;color:var(--gold)}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 8px}
+.dials{display:grid;gap:6px;margin-bottom:10px}
+.dial{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:rgba(20,16,40,.78);padding:5px 8px}
+.dial .nm{width:26px;font-size:15px;color:#fff2cf;letter-spacing:.08em}
+.dial button{width:38px;height:36px;border-radius:8px;border:1px solid #4a4076;background:#241c47;color:#f3e8ff;font:700 18px/1 ui-monospace,Menlo,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dial button:active{background:#3a2f6b}
+.dial button:disabled{opacity:.35;cursor:default}
+.dial output{flex:1;text-align:center;font:700 17px/1 ui-monospace,Menlo,monospace;color:var(--gold)}
+.dial .bar{flex:2;height:8px;border-radius:4px;background:#1b1636;overflow:hidden;position:relative}
+.dial .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#7a5bc8,var(--gold));transition:width .16s}
+.tape{min-height:26px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px}
+.chip{font:11px/1 ui-monospace,Menlo,monospace;padding:5px 7px;border-radius:99px;border:1px solid var(--line);background:#191430;color:var(--dim)}
+.chip.ok{border-color:#3e7d54;color:var(--ok);background:#10231a}
+.chip.hi{border-color:#7d4a3e;color:var(--hot);background:#2a1410}
+.chip.lo{border-color:#3e5b7d;color:var(--cool);background:#101c2a}
+.msg{min-height:22px;margin:0 0 10px;font-size:12.5px;line-height:1.8;color:var(--dim)}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--hot)}
+.go{width:100%;min-height:48px;border-radius:10px;border:1px solid #8b6a24;background:linear-gradient(180deg,#f6c558,#cf9226);color:#241501;font:700 16px/1 "Songti SC",Georgia,serif;letter-spacing:.3em;cursor:pointer}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.45;cursor:default}
+.overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,9,.92)}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;border-radius:14px;border:1px solid #8b6a24;background:linear-gradient(180deg,#211a3d,#110d22);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#8b7bb8}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.16em;color:#fbf3dd}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:var(--dim)}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px solid #8b6a24;border-radius:99px;background:#241b0c;color:var(--gold);font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;border:1px solid #4a4076;background:#241c47;color:#f3e8ff;font:600 13px/1.2 "Songti SC",Georgia,serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1122 / five-taste-dial</div>
+<main class="wrap">
+  <h1>五味刻度盘</h1>
+  <p class="rule">大厨心里有一份藏起来的配方：<b>酸、甜、苦、咸、鲜</b> 五格各是 0–10 的整数。<br>你每调一次，他只尝一口，逐格告诉你「刚好」「偏高」还是「偏低」。三种配方都要调准。</p>
+  <div class="hud">
+    <div><span>配方</span><b id="hRound">1 / 3</b></div>
+    <div><span>还能试味</span><b id="hLeft">8</b></div>
+    <div><span>已调准</span><b id="hDone">0</b></div>
+  </div>
+  <canvas id="radar" width="360" height="300" aria-label="五味雷达图"></canvas>
+  <div class="dials" id="dials"></div>
+  <div class="tape" id="tape"></div>
+  <p class="msg" id="msg">先把五格都拨到 5，再请大厨尝第一口。</p>
+  <button class="go" id="submit" type="button">尝 一 口</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1122 · 味觉校准</div>
+    <h2 id="ctitle">三份配方，全部调准</h2>
+    <p id="ctext">酸、甜、苦、咸、鲜最后都落在你拨出的刻度上。大厨把勺子放下：这一锅，咸淡刚好。</p>
+    <span class="frag" id="cfrag">FRAG-1122 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再调一轮</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SPICES=['酸','甜','苦','咸','鲜'], ROUNDS=3, TRIES=8, RAD=100, CX=180, CY=160;
+  var dial=[5,5,5,5,5], aim=[0,0,0,0,0], stage=0, left=TRIES, solved=0, frozen=false, expose=false, sound=null;
+  var cv=document.getElementById('radar'), cx=cv.getContext('2d');
+  var elMsg=document.getElementById('msg'), elTape=document.getElementById('tape'), elDials=document.getElementById('dials');
+  var elRound=document.getElementById('hRound'), elLeft=document.getElementById('hLeft'), elDone=document.getElementById('hDone');
+  var overlay=document.getElementById('overlay');
+
+  function ping(hz,len,amp){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t0=sound.currentTime, osc=sound.createOscillator(), gain=sound.createGain();
+      osc.type='triangle'; osc.frequency.setValueAtTime(hz,t0);
+      gain.gain.setValueAtTime(0.0001,t0);
+      gain.gain.exponentialRampToValueAtTime(amp||0.07,t0+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t0+len);
+      osc.connect(gain); gain.connect(sound.destination);
+      osc.start(t0); osc.stop(t0+len+0.04);
+    }catch(e){}
+  }
+
+  function polar(i,val){
+    var ang=-Math.PI/2 + i*2*Math.PI/5, rr=RAD*val/10;
+    return [CX+Math.cos(ang)*rr, CY+Math.sin(ang)*rr];
+  }
+  function pentagon(pts,fill,stroke,wide,dash){
+    cx.beginPath();
+    for(var i=0;i<5;i++){ if(i) cx.lineTo(pts[i][0],pts[i][1]); else cx.moveTo(pts[i][0],pts[i][1]); }
+    cx.closePath();
+    if(fill){ cx.fillStyle=fill; cx.fill(); }
+    if(stroke){ cx.setLineDash(dash||[]); cx.strokeStyle=stroke; cx.lineWidth=wide||1; cx.stroke(); cx.setLineDash([]); }
+  }
+  function repaint(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    for(var ring=2; ring<=10; ring+=2){
+      var rp=[]; for(var k=0;k<5;k++) rp.push(polar(k,ring));
+      pentagon(rp,null,ring===10?'#4b4174':'#2b2448',1);
+    }
+    for(var a=0;a<5;a++){
+      var tip=polar(a,10);
+      cx.beginPath(); cx.moveTo(CX,CY); cx.lineTo(tip[0],tip[1]);
+      cx.strokeStyle='#2b2448'; cx.lineWidth=1; cx.stroke();
+    }
+    if(expose){
+      var tp=[]; for(var s=0;s<5;s++) tp.push(polar(s,aim[s]));
+      pentagon(tp,'rgba(121,205,250,.12)','#79cdfa',1.5,[5,4]);
+    }
+    var now=[]; for(var m=0;m<5;m++) now.push(polar(m,dial[m]));
+    pentagon(now,'rgba(242,181,60,.22)','#f2b53c',2.2);
+    cx.font='600 15px "Songti SC",Georgia,serif';
+    cx.textAlign='center'; cx.textBaseline='middle';
+    for(var j=0;j<5;j++){
+      var p=polar(j,dial[j]);
+      cx.beginPath(); cx.arc(p[0],p[1],4.2,0,6.3); cx.fillStyle='#ffe7a8'; cx.fill();
+      var lb=polar(j,12.6);
+      cx.fillStyle=expose?'#cfe6ff':'#b9afd9';
+      cx.fillText(SPICES[j],lb[0],lb[1]);
+    }
+  }
+
+  function paintDials(){
+    elDials.innerHTML='';
+    SPICES.forEach(function(name,idx){
+      var row=document.createElement('div'); row.className='dial';
+      var tag=document.createElement('span'); tag.className='nm'; tag.textContent=name;
+      var minus=document.createElement('button'); minus.type='button'; minus.textContent='−'; minus.setAttribute('aria-label','降低'+name);
+      var out=document.createElement('output'); out.textContent=dial[idx];
+      var bar=document.createElement('span'); bar.className='bar'; var fill=document.createElement('i'); fill.style.width=(dial[idx]*10)+'%'; bar.appendChild(fill);
+      var plus=document.createElement('button'); plus.type='button'; plus.textContent='＋'; plus.setAttribute('aria-label','升高'+name);
+      minus.addEventListener('click',function(){ nudge(idx,-1); });
+      plus.addEventListener('click',function(){ nudge(idx,1); });
+      row.appendChild(tag); row.appendChild(minus); row.appendChild(out); row.appendChild(bar); row.appendChild(plus);
+      elDials.appendChild(row);
+    });
+  }
+  function nudge(idx,delta){
+    if(frozen) return;
+    var v=dial[idx]+delta;
+    if(v<0||v>10) return;
+    dial[idx]=v; ping(330+v*22,0.07,0.04); refresh();
+  }
+  function refresh(){
+    var rows=elDials.children;
+    for(var i=0;i<rows.length;i++){
+      rows[i].querySelector('output').textContent=dial[i];
+      rows[i].querySelector('.bar i').style.width=(dial[i]*10)+'%';
+      rows[i].querySelector('.bar i').style.background = dial[i]>=7?'linear-gradient(90deg,#b8577a,#f2b53c)':'linear-gradient(90deg,#7a5bc8,#f2b53c)';
+    }
+    elRound.textContent=Math.min(stage+1,ROUNDS)+' / '+ROUNDS;
+    elLeft.textContent=left;
+    elDone.textContent=solved;
+    repaint();
+  }
+
+  function newRecipe(){
+    for(var i=0;i<5;i++){ aim[i]=Math.floor(Math.random()*11); dial[i]=5; }
+    left=TRIES; expose=false; elTape.innerHTML='';
+    elMsg.textContent='第 '+(stage+1)+' 份配方已挂上墙。先猜个大概，再按反馈一格一格收窄。';
+    elMsg.className='msg';
+    refresh();
+  }
+
+  function judge(){
+    if(frozen) return;
+    ping(520,0.09,0.06);
+    var chips=[], allRight=true;
+    for(var i=0;i<5;i++){
+      var d=dial[i]-aim[i], cls, tx;
+      if(Math.abs(d)<=1){ cls='ok'; tx='刚好'; }
+      else if(d>0){ cls='hi'; tx='偏高'; allRight=false; }
+      else { cls='lo'; tx='偏低'; allRight=false; }
+      chips.push('<span class="chip '+cls+'">'+SPICES[i]+' '+tx+'</span>');
+    }
+    elTape.innerHTML=chips.join('');
+    if(allRight){
+      solved++; expose=true; frozen=true; elLeft.textContent=left;
+      repaint(); ping(880,0.16,0.08);
+      elMsg.textContent='五种味道全部落在误差一圈之内，这份配方记下了。';
+      elMsg.className='msg ok';
+      setTimeout(function(){
+        if(stage+1>=ROUNDS){ finish(); return; }
+        stage++; frozen=false; newRecipe();
+      },950);
+      return;
+    }
+    left--;
+    if(left<=0){
+      frozen=true; expose=true; repaint();
+      elMsg.textContent='试味次数用完了——这锅只能倒掉。';
+      elMsg.className='msg bad';
+      setTimeout(function(){ lose(); },700);
+      return;
+    }
+    ping(240,0.14,0.05);
+    elMsg.textContent='还差一点：看上面的偏高／偏低，把每一格往回收。还能尝 '+left+' 口。';
+    elMsg.className='msg';
+    elLeft.textContent=left;
+  }
+
+  function store(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1122')<0){ arr.push('FRAG-1122'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function showOverlay(win){
+    document.getElementById('cno').textContent = win?'ARCHIVE 1122 · 味觉校准':'ARCHIVE 1122 · 味道走样';
+    document.getElementById('ctitle').textContent = win?'三份配方，全部调准':'这锅只能倒掉了';
+    document.getElementById('ctext').textContent = win
+      ? '酸、甜、苦、咸、鲜最后都落在你拨出的刻度上。大厨把勺子放下：这一锅，咸淡刚好。'
+      : '有一格始终没找到落点。大厨把勺子搁回架子上：先记住这一次的偏差，再从头调一锅。';
+    document.getElementById('cfrag').textContent = win?'FRAG-1122 · 已收入':'FRAG-1122 · 未收入';
+    overlay.classList.add('on');
+  }
+  function finish(){ store(); showOverlay(true); }
+  function lose(){ showOverlay(false); }
+  function restart(){
+    stage=0; solved=0; frozen=false; overlay.classList.remove('on');
+    newRecipe();
+  }
+  window.__GA_FINISH=function(){ try{ store(); showOverlay(true); }catch(e){} };
+
+  document.getElementById('submit').addEventListener('click',judge);
+  document.getElementById('again').addEventListener('click',restart);
+  paintDials(); stage=0; newRecipe();
+})();
+</script>
+</body>
+</html>

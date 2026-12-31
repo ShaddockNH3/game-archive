@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 游戏档案 · 端到端测试入口
 // 用法:
-//   node tools/e2e/run.js              跑全部（108 份单测 + 892 份新增批量冒烟 + 大厅 + 地下室 + 手机宽度）
+//   node tools/e2e/run.js              跑全部（108 份单测 + 1392 份新增批量冒烟 + 大厅 + 地下室 + 手机宽度）
 //   node tools/e2e/run.js 005 017      只跑指定编号
 //   node tools/e2e/run.js hall basement mobile
 //   node tools/e2e/run.js all
@@ -127,6 +127,9 @@ const CASES = [
   ['new2', 'new2.js', '新增档案 334–556（批量冒烟 + 结局 + 390 宽）'],
   ['new3', 'new3.js', '新增档案 557–779（批量冒烟 + 结局 + 390 宽）'],
   ['new4', 'new4.js', '新增档案 780–1001（批量冒烟 + 结局 + 390 宽）'],
+  ['new5', 'new5.js', '新增档案 1002–1101（批量冒烟 + 结局 + 390 宽）'],
+  ['new6', 'new6.js', '新增档案 1102–1301（批量冒烟 + 结局 + 390 宽）'],
+  ['new7', 'new7.js', '新增档案 1302–1501（批量冒烟 + 结局 + 390 宽）'],
   ['hall', 'hall.js', '大厅：卡片、编号统计、地下室入口与 019 标记'],
   ['hallfilter', 'hall-filter.js', '大厅工具栏：搜索、类别筛选、空结果与随便一份'],
   ['basement', 'basement.js', '地下室：18 个柜子 → 019 号柜 → 归档结局'],

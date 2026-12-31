@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绕标：旗往哪边就绕哪边 · 档案 1276</title>
+<meta name="ga:title" content="绕标：旗往哪边就绕哪边">
+<meta name="ga:tagline" content="每个浮标上都插着一面小旗：旗往左，你就得从它左边绕过去；碰一下或绕错边，秒表上就多出两秒。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 36px;background:linear-gradient(180deg,#04212e,#02141d 70%);color:#dff2fb;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#58a4c4;text-decoration:none;z-index:20}
+.back:hover{color:#9ee8ff}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#3b7a95;z-index:20}
+main{width:100%;max-width:392px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(20px,5.8vw,26px);letter-spacing:.04em;color:#eaf9ff;text-align:center}
+.rule{margin:0 0 10px;font-size:12px;line-height:1.8;color:#93bdd1;text-align:center}
+.rule b{color:#ffd35e}.rule i{font-style:normal;color:#7dffc0}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.hud div{border:1px solid #15506b;border-radius:6px;background:#06212f;padding:6px 4px;text-align:center}
+.hud span{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;color:#5a93ae;letter-spacing:.05em}
+.hud b{display:block;font-size:15px;color:#ffe08a;margin-top:1px}
+.hud b.warn{color:#ff8a78}
+.stage{position:relative;margin-bottom:8px}
+canvas{display:block;width:100%;max-width:368px;height:auto;margin:0 auto;border:1px solid #15506b;border-radius:10px;background:#041d2c;touch-action:none}
+.msg{min-height:20px;margin:0 0 8px;text-align:center;font-size:12px;line-height:1.6;color:#9cc4d8}
+.msg.ok{color:#7dffc0}.msg.bad{color:#ff8a78}
+.ctrl{display:flex;gap:6px;margin-bottom:6px}
+.ctrl button{flex:1;min-height:52px;border:1px solid #1d6c8c;border-radius:10px;background:#0a3448;color:#d5f1ff;font:700 20px/1 sans-serif;cursor:pointer;user-select:none;touch-action:none}
+.ctrl button:active,.ctrl button.hold{background:#145a78}
+.act{display:block;width:100%;min-height:46px;border:0;border-radius:10px;background:linear-gradient(180deg,#1f9ac4,#0d6488);color:#f2fbff;font:700 16px/1 "PingFang SC",sans-serif;letter-spacing:.16em;cursor:pointer}
+.mini{display:block;width:100%;margin-top:6px;min-height:38px;border:1px dashed #1d5d78;border-radius:9px;background:transparent;color:#6ea8c2;font:12px/1 "PingFang SC",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,8,12,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;border:1px solid #2b8fb7;border-radius:14px;background:linear-gradient(180deg,#082b3b,#04141d);text-align:center}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#4d8ba8}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.1em;color:#eefbff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#8fb6cc}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px solid #2f8e8e;border-radius:99px;background:#062525;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7dffd0}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border:1px solid #2b8fb7;border-radius:10px;background:#0d3b52;color:#e2f7ff;font:600 13px/1.2 "PingFang SC",sans-serif;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1276 / kayak-buoy-rounding</div>
+<main>
+  <h1>绕标：旗往哪边就绕哪边</h1>
+  <p class="rule">皮划艇顺流直下，你只管左右两桨。每个浮标上都插着一面小旗：<i>旗往左指，就从标的左边绕过去；旗往右指，就从右边绕</i>。<br>碰着标罚 1.8 秒，绕错边罚 1.0 秒。八个标全过完，<b>计时加罚时 ≤ 15 秒</b>才算数。</p>
+  <div class="hud">
+    <div><span>计时 + 罚时</span><b id="hTime">0.00 s</b></div>
+    <div><span>净 过</span><b id="hPass">0 / 8</b></div>
+    <div><span>罚 时</span><b id="hPen">0.0 s</b></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="360" height="500"></canvas>
+  </div>
+  <p class="msg" id="msg">按「下水」出发。键盘 ← → 转向，也可以直接按画面或用下面的按钮。</p>
+  <div class="ctrl">
+    <button id="padL" type="button">◀</button>
+    <button id="padR" type="button">▶</button>
+  </div>
+  <button class="act" id="act" type="button">下 水</button>
+  <button class="mini" id="resetBtn" type="button">回到起点</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small>ARCHIVE 1276 · 激流回旋</small>
+    <h2>八个标，一个没碰</h2>
+    <p>旗往左的绕到左边，旗往右的绕到右边，八个浮标一个没沾着。冲过终点时，岸边挥旗的人愣了一下才想起来按表——<b>你比限时快了一截。</b></p>
+    <span class="frag">FRAG-1276 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="replay" type="button">再放一次水</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var W = 360, H = 500, KY = 392, V = 160, LIMIT = 15, FINISH = 2060, BUOYS = 8, HIT = 22;
+  var cv = document.getElementById('cv');
+  var pen2d = cv.getContext('2d');
+  var msg = document.getElementById('msg'), act = document.getElementById('act');
+  var overlay = document.getElementById('overlay');
+  var hTime = document.getElementById('hTime'), hPass = document.getElementById('hPass'), hPen = document.getElementById('hPen');
+
+  var buoys = [], dist = 0, kx = 180, elapsed = 0, pen = 0, clean = 0;
+  var phase = 'idle', leftDown = false, rightDown = false;
+  var pointer = { on: false, x: 180 };
+  var flash = null, prevT = 0, won = false, audio = null;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function beep(hz, len, type) {
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var osc = audio.createOscillator(), gn = audio.createGain(), t0 = audio.currentTime;
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(hz, t0);
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.09, t0 + 0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      osc.connect(gn);
+      gn.connect(audio.destination);
+      osc.start(t0);
+      osc.stop(t0 + len + 0.03);
+    } catch (e) {}
+  }
+
+  function say(t, k) { msg.textContent = t; msg.className = k ? 'msg ' + k : 'msg'; }
+
+  function buildCourse() {
+    var sides = [];
+    for (var i = 0; i < BUOYS; i++) {
+      var s = Math.random() < 0.5 ? 'L' : 'R';
+      if (i >= 2 && sides[i - 1] === s && sides[i - 2] === s) s = s === 'L' ? 'R' : 'L';
+      sides.push(s);
+    }
+    buoys = [];
+    var lastX = 180;
+    for (var j = 0; j < BUOYS; j++) {
+      var gx = 96 + Math.random() * 168;
+      if (Math.abs(gx - lastX) < 58) {
+        gx = gx < lastX ? Math.min(264, lastX + 84) : Math.max(96, lastX - 84);
+      }
+      lastX = gx;
+      buoys.push({ wy: 250 + j * 225, side: sides[j], gx: gx, done: false });
+    }
+  }
+
+  function judge(b) {
+    var d = kx - b.gx;
+    if (Math.abs(d) < HIT) {
+      pen += 1.8;
+      flash = { txt: '撞标 +1.8s', col: '#ff8a78', t: 1.1 };
+      beep(140, 0.22, 'square');
+    } else if ((b.side === 'L' && d < 0) || (b.side === 'R' && d > 0)) {
+      clean += 1;
+      flash = { txt: '净过', col: '#7dffc0', t: 0.85 };
+      beep(700 + clean * 26, 0.08, 'triangle');
+    } else {
+      pen += 1.0;
+      flash = { txt: '绕错边 +1.0s', col: '#ffd35e', t: 1.0 };
+      beep(220, 0.16, 'sine');
+    }
+    showHud();
+  }
+
+  function showHud() {
+    var total = elapsed + pen;
+    hTime.textContent = total.toFixed(2) + ' s';
+    hTime.className = total > LIMIT ? 'warn' : '';
+    hPass.textContent = clean + ' / ' + BUOYS;
+    hPen.textContent = pen.toFixed(1) + ' s';
+  }
+
+  function begin() {
+    buildCourse();
+    dist = 0;
+    kx = 180;
+    elapsed = 0;
+    pen = 0;
+    clean = 0;
+    flash = null;
+    pointer.on = false;
+    phase = 'run';
+    act.textContent = '重 来';
+    say('', '');
+    showHud();
+  }
+
+  function toWater(ev) {
+    var box = cv.getBoundingClientRect();
+    return (ev.clientX - box.left) / box.width * W;
+  }
+
+  function arrive() {
+    phase = 'done';
+    var total = elapsed + pen;
+    showHud();
+    if (total <= LIMIT) {
+      won = true;
+      say('冲线！总成绩 ' + total.toFixed(2) + ' 秒，限时 ' + LIMIT + ' 秒。', 'ok');
+      beep(660, 0.12, 'triangle');
+      setTimeout(function () { beep(990, 0.24, 'triangle'); }, 130);
+      setTimeout(function () { if (won) finish(); }, 700);
+    } else {
+      won = false;
+      say('冲线了，总成绩 ' + total.toFixed(2) + ' 秒，超时 ' + (total - LIMIT).toFixed(2) + ' 秒。重来一趟。', 'bad');
+      beep(160, 0.3, 'sawtooth');
+      act.textContent = '再 来';
+    }
+  }
+
+  function tick(ts) {
+    var dt = prevT ? Math.min(0.05, (ts - prevT) / 1000) : 0;
+    prevT = ts;
+    if (phase === 'run') {
+      elapsed += dt;
+      var dir = (rightDown ? 1 : 0) - (leftDown ? 1 : 0);
+      if (dir) kx += dir * 320 * dt;
+      if (pointer.on) {
+        var gap = pointer.x - kx;
+        kx += clamp(gap * 0.2, -1, 1) * 440 * dt;
+      }
+      kx = clamp(kx, 22, W - 22);
+      dist += V * dt;
+      for (var i = 0; i < buoys.length; i++) {
+        var b = buoys[i];
+        if (!b.done && dist >= b.wy) { b.done = true; judge(b); }
+      }
+      if (dist >= FINISH) { dist = FINISH; arrive(); }
+      if (flash) { flash.t -= dt; if (flash.t <= 0) flash = null; }
+      showHud();
+    }
+    paint();
+    requestAnimationFrame(tick);
+  }
+
+  function paint() {
+    var g = pen2d.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#08384f');
+    g.addColorStop(1, '#031b29');
+    pen2d.fillStyle = g;
+    pen2d.fillRect(0, 0, W, H);
+
+    pen2d.strokeStyle = 'rgba(140,220,255,.09)';
+    pen2d.lineWidth = 2;
+    var shift = (dist * 0.55) % 46;
+    for (var y = -46 + shift; y < H; y += 46) {
+      pen2d.beginPath();
+      for (var x = 0; x <= W; x += 12) {
+        var yy = y + Math.sin((x + dist * 0.22) / 26) * 4;
+        if (x === 0) pen2d.moveTo(x, yy); else pen2d.lineTo(x, yy);
+      }
+      pen2d.stroke();
+    }
+
+    pen2d.fillStyle = '#123b2e';
+    pen2d.fillRect(0, 0, 18, H);
+    pen2d.fillRect(W - 18, 0, 18, H);
+    pen2d.fillStyle = 'rgba(120,220,150,.28)';
+    var bushShift = (dist * 0.8) % 40;
+    for (var by = -40 + bushShift; by < H; by += 40) {
+      pen2d.beginPath();
+      pen2d.arc(9, by, 5, 0, Math.PI * 2);
+      pen2d.arc(W - 9, by + 20, 5, 0, Math.PI * 2);
+      pen2d.fill();
+    }
+
+    var fy = KY - (FINISH - dist);
+    if (fy > -24 && fy < H + 24) {
+      for (var fx = 18; fx < W - 18; fx += 18) {
+        pen2d.fillStyle = ((fx / 18) | 0) % 2 ? '#eef7ff' : '#12354a';
+        pen2d.fillRect(fx, fy - 10, 18, 10);
+        pen2d.fillStyle = ((fx / 18) | 0) % 2 ? '#12354a' : '#eef7ff';
+        pen2d.fillRect(fx, fy, 18, 10);
+      }
+    }
+
+    for (var i = 0; i < buoys.length; i++) {
+      var b = buoys[i];
+      var sy = KY - (b.wy - dist);
+      if (sy < -40 || sy > H + 40) continue;
+
+      pen2d.fillStyle = b.done ? 'rgba(125,255,192,.05)' : 'rgba(125,255,192,.16)';
+      var bandX, bandW, labelX;
+      if (b.side === 'L') {
+        bandX = 18; bandW = b.gx - HIT - 18;
+      } else {
+        bandX = b.gx + HIT; bandW = W - 18 - (b.gx + HIT);
+      }
+      pen2d.fillRect(bandX, sy - 15, bandW, 30);
+      labelX = bandX + bandW / 2;
+
+      pen2d.beginPath();
+      pen2d.arc(b.gx, sy, 13, 0, Math.PI * 2);
+      pen2d.fillStyle = b.done ? '#7a5a33' : '#ff9a3d';
+      pen2d.fill();
+      pen2d.beginPath();
+      pen2d.arc(b.gx, sy, 5, 0, Math.PI * 2);
+      pen2d.fillStyle = '#fff3d6';
+      pen2d.fill();
+
+      pen2d.strokeStyle = '#fff3d6';
+      pen2d.lineWidth = 2;
+      pen2d.beginPath();
+      pen2d.moveTo(b.gx, sy - 13);
+      pen2d.lineTo(b.gx, sy - 28);
+      pen2d.stroke();
+      pen2d.fillStyle = b.done ? 'rgba(255,255,255,.4)' : '#ffffff';
+      pen2d.beginPath();
+      if (b.side === 'L') {
+        pen2d.moveTo(b.gx, sy - 28);
+        pen2d.lineTo(b.gx - 16, sy - 23);
+        pen2d.lineTo(b.gx, sy - 18);
+      } else {
+        pen2d.moveTo(b.gx, sy - 28);
+        pen2d.lineTo(b.gx + 16, sy - 23);
+        pen2d.lineTo(b.gx, sy - 18);
+      }
+      pen2d.closePath();
+      pen2d.fill();
+
+      pen2d.fillStyle = b.done ? 'rgba(125,255,192,.45)' : 'rgba(150,255,210,.9)';
+      pen2d.font = '10px "PingFang SC",sans-serif';
+      pen2d.textAlign = 'center';
+      pen2d.fillText(b.side === 'L' ? '◀ 绕左' : '绕右 ▶', labelX, sy + 4);
+      pen2d.textAlign = 'start';
+    }
+
+    pen2d.save();
+    pen2d.translate(kx, KY);
+    pen2d.beginPath();
+    pen2d.ellipse(0, 0, 11, 23, 0, 0, Math.PI * 2);
+    pen2d.fillStyle = '#ffd35e';
+    pen2d.fill();
+    pen2d.lineWidth = 2;
+    pen2d.strokeStyle = '#8a5a08';
+    pen2d.stroke();
+    pen2d.strokeStyle = '#eef4fa';
+    pen2d.lineWidth = 3;
+    pen2d.beginPath();
+    pen2d.moveTo(-21, 6);
+    pen2d.lineTo(21, -5);
+    pen2d.stroke();
+    pen2d.beginPath();
+    pen2d.arc(0, -2, 5, 0, Math.PI * 2);
+    pen2d.fillStyle = '#ffd9a8';
+    pen2d.fill();
+    pen2d.restore();
+
+    if (flash) {
+      pen2d.globalAlpha = Math.min(1, flash.t * 1.6);
+      pen2d.fillStyle = flash.col;
+      pen2d.font = 'bold 15px "PingFang SC",sans-serif';
+      pen2d.textAlign = 'center';
+      pen2d.fillText(flash.txt, clamp(kx, 60, W - 60), KY - 44);
+      pen2d.textAlign = 'start';
+      pen2d.globalAlpha = 1;
+    }
+
+    if (phase === 'idle') {
+      pen2d.fillStyle = 'rgba(4,20,30,.55)';
+      pen2d.fillRect(0, H / 2 - 44, W, 88);
+      pen2d.fillStyle = '#bfe6f7';
+      pen2d.font = 'bold 17px "PingFang SC",sans-serif';
+      pen2d.textAlign = 'center';
+      pen2d.fillText('按「下水」出发', W / 2, H / 2 + 2);
+      pen2d.font = '11px "PingFang SC",sans-serif';
+      pen2d.fillStyle = '#7fb0c7';
+      pen2d.fillText('← → 转向 · 旗往左绕左 · 旗往右绕右', W / 2, H / 2 + 24);
+      pen2d.textAlign = 'start';
+    }
+  }
+
+  function resetAll() {
+    phase = 'idle';
+    won = false;
+    dist = 0;
+    kx = 180;
+    elapsed = 0;
+    pen = 0;
+    clean = 0;
+    flash = null;
+    pointer.on = false;
+    leftDown = false;
+    rightDown = false;
+    buildCourse();
+    act.textContent = '下 水';
+    overlay.classList.remove('on');
+    showHud();
+    say('按「下水」出发。键盘 ← → 转向，也可以直接按画面或用下面的按钮。', '');
+  }
+
+  function finish() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1276') === -1) arr.push('FRAG-1276');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+
+  act.addEventListener('click', function () {
+    if (phase === 'run') return;
+    begin();
+  });
+  document.getElementById('resetBtn').addEventListener('click', resetAll);
+  document.getElementById('replay').addEventListener('click', resetAll);
+
+  function bindPad(el, setter) {
+    el.addEventListener('pointerdown', function (ev) { ev.preventDefault(); setter(true); el.classList.add('hold'); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
+      el.addEventListener(name, function () { setter(false); el.classList.remove('hold'); });
+    });
+  }
+  bindPad(document.getElementById('padL'), function (v) { leftDown = v; });
+  bindPad(document.getElementById('padR'), function (v) { rightDown = v; });
+
+  cv.addEventListener('pointerdown', function (ev) {
+    pointer.on = true;
+    pointer.x = toWater(ev);
+  });
+  cv.addEventListener('pointermove', function (ev) {
+    if (pointer.on) pointer.x = toWater(ev);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
+    cv.addEventListener(name, function () { pointer.on = false; });
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowLeft' || ev.key === 'a') { leftDown = true; ev.preventDefault(); }
+    if (ev.key === 'ArrowRight' || ev.key === 'd') { rightDown = true; ev.preventDefault(); }
+  });
+  document.addEventListener('keyup', function (ev) {
+    if (ev.key === 'ArrowLeft' || ev.key === 'a') leftDown = false;
+    if (ev.key === 'ArrowRight' || ev.key === 'd') rightDown = false;
+  });
+
+  window.__GA_FINISH = finish;
+  buildCourse();
+  showHud();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熔化曲线拼图 · 档案 1222</title>
+<meta name="ga:title" content="熔化曲线拼图">
+<meta name="ga:tagline" content="晶体升到熔点会停一下：温度不动、继续吸热。四关曲线，把打乱的片段按时间拼回去。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 12px 44px;color:#2b3a45;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background-color:#f5ecd6;
+  background-image:linear-gradient(rgba(78,120,160,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(78,120,160,.10) 1px,transparent 1px);
+  background-size:22px 22px}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6a52;text-decoration:none;z-index:30}
+.back:hover{color:#c2410c}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#9b8a6d;z-index:30}
+main{width:100%;max-width:520px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font-family:"Songti SC",Kaiti SC,Georgia,serif;font-size:clamp(24px,6.4vw,32px);letter-spacing:.14em;color:#1f2f3a}
+.lead{margin:0 auto 12px;max-width:450px;text-align:center;font-size:12.5px;line-height:1.85;color:#5d6a72}
+.lead b{color:#c2410c}
+.hud{display:flex;justify-content:center;gap:18px;font:11px/1.6 ui-monospace,Menlo,monospace;color:#7d6f59;margin-bottom:10px}
+.hud b{color:#1f4e79;font-size:13px}
+.sheet{border:1px solid #c9b58c;border-radius:4px;background:#fbf7ea;box-shadow:0 3px 0 rgba(120,95,50,.14);padding:12px 10px 14px}
+.mat{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 2px 8px}
+.mat b{font-family:"Songti SC",Georgia,serif;font-size:18px;letter-spacing:.1em;color:#1f2f3a}
+.mat span{font-size:11px;color:#8a7858}
+.ask{margin:0 2px 8px;font-size:12px;line-height:1.7;color:#4c5b64}
+canvas{display:block;width:100%;height:auto;border-radius:3px;border:1px solid #d8c9a4}
+.lbl{margin:10px 2px 5px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8a7858}
+.slots{display:flex;gap:5px}
+.slot{flex:1 1 0;min-width:0;min-height:68px;border:1.5px dashed #c3ae83;border-radius:3px;background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:3px 2px;position:relative}
+.slot .no{position:absolute;left:4px;top:3px;font:9px/1 ui-monospace,Menlo,monospace;color:#b3a17d}
+.slot.filled{border-style:solid;border-color:#1f4e79;background:#eef4f9}
+.slot.filled:hover{background:#e2edf6}
+.slot.over{border-color:#c2410c;background:#fdeee2}
+.slot svg{display:block;width:46px;height:22px}
+.tray{display:flex;flex-wrap:wrap;gap:6px}
+.tile{flex:1 1 30%;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #b7a47b;border-radius:4px;background:#fffdf5;padding:7px 4px 6px;cursor:pointer;color:#33424c;font:600 11.5px/1.2 inherit}
+.tile:hover{background:#fff3d8;border-color:#c2410c}
+.tile svg{width:56px;height:24px}
+.tile.used{visibility:hidden;pointer-events:none}
+.msg{min-height:36px;margin:10px 0 6px;font-size:12px;line-height:1.7;color:#5d6a72}
+.msg.ok{color:#1f7a4d}
+.msg.bad{color:#c2410c}
+.row{display:flex;gap:8px}
+.row button{flex:1 1 0;min-height:44px;padding:10px 6px;border:1px solid #1f4e79;border-radius:4px;background:#1f4e79;color:#fff;font:600 13.5px/1.2 inherit;cursor:pointer}
+.row button.ghost{background:transparent;color:#1f4e79;border-style:dashed}
+.row button:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(25,22,14,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#fbf7ea;border:1px solid #c9b58c;border-radius:6px;padding:22px 18px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9b8a6d}
+.card h2{margin:12px 0 8px;font-family:"Songti SC",Georgia,serif;font-size:23px;letter-spacing:.12em;color:#1f2f3a}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#5d6a72}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #1f4e79;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#1f4e79;background:#eef4f9}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #1f4e79;border-radius:4px;background:#1f4e79;color:#fff;text-decoration:none;font:600 13px/1.2 inherit;cursor:pointer}
+.acts a{background:transparent;color:#1f4e79}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1222 / melt-curve-puzzle</div>
+<main>
+  <h1>熔化曲线拼图</h1>
+  <p class="lead">晶体受热时，温度涨到熔点会<b>停一下</b>：一直在吸热，温度却不动。把打乱的曲线片段按时间拼进槽里；用不上的片段留在托盘。拼错三次，记录纸作废。</p>
+  <div class="hud"><span>第 <b id="hLv">1</b> / 4 关</span><span>失误 <b id="hMiss">0</b> / 3</span></div>
+
+  <section class="sheet">
+    <div class="mat"><b id="mName">冰</b><span id="mTag"></span></div>
+    <p class="ask" id="ask"></p>
+    <canvas id="board" width="360" height="186"></canvas>
+    <div class="lbl">温度—时间 记录带（从左到右）</div>
+    <div class="slots" id="slots"></div>
+    <div class="lbl">片段托盘</div>
+    <div class="tray" id="tray"></div>
+    <p class="msg" id="msg"></p>
+    <div class="row">
+      <button id="check" type="button">拼好了，升温</button>
+      <button id="clear" class="ghost" type="button">重 摆</button>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1222 · 相变实验记录</div>
+    <h2 id="ctitle">四关曲线，全部拼对</h2>
+    <p id="ctext">冰停在 0°C，铁停在 1538°C，干冰根本不肯经过液态，玻璃一路变软从不平台。曲线上的每一段水平线，都是物质在相变时「欠下」的那一截温度。</p>
+    <span class="frag" id="cfrag">FRAG-1222 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = [
+    {
+      name: '冰', tag: '晶体 · 熔点 0°C · 沸点 100°C',
+      ask: '把五段曲线拼成「冰一路变成水蒸气」的全过程。',
+      start: 0.10, ends: [0.42, 0.42, 0.70, 0.70, 0.95],
+      marks: [[0.42, '0°C 熔点'], [0.70, '100°C 沸点']],
+      order: ['i1', 'i2', 'i3', 'i4', 'i5'],
+      tiles: [
+        { id: 'i1', kind: 'up', text: '固态升温' },
+        { id: 'i2', kind: 'flat', text: '熔化平台' },
+        { id: 'i3', kind: 'up', text: '液态升温' },
+        { id: 'i4', kind: 'flat', text: '沸腾平台' },
+        { id: 'i5', kind: 'up', text: '气态升温' }
+      ]
+    },
+    {
+      name: '干冰', tag: '固态二氧化碳 · 常压下不经过液态',
+      ask: '干冰在常压下受热，会走哪几步？用不到的片段留在托盘里。',
+      start: 0.14, ends: [0.40, 0.40, 0.86],
+      marks: [[0.40, '−78.5°C 升华']],
+      order: ['d1', 'd2', 'd3'],
+      tiles: [
+        { id: 'd1', kind: 'up', text: '固态升温' },
+        { id: 'd2', kind: 'flat', text: '升华平台' },
+        { id: 'd3', kind: 'up', text: '气态升温' },
+        { id: 'd4', kind: 'flat', text: '熔化平台' },
+        { id: 'd5', kind: 'up', text: '液态升温' },
+        { id: 'd6', kind: 'flat', text: '沸腾平台' }
+      ]
+    },
+    {
+      name: '玻璃', tag: '非晶体 · 没有固定熔点',
+      ask: '玻璃受热，温度会停住吗？多出来的那块平台，别放进槽里。',
+      start: 0.10, ends: [0.34, 0.58, 0.88],
+      marks: [],
+      note: '非晶体：一路变软、变稀，没有平台',
+      order: ['g1', 'g2', 'g3'],
+      tiles: [
+        { id: 'g1', kind: 'up', text: '变软升温' },
+        { id: 'g2', kind: 'up', text: '变稀升温' },
+        { id: 'g3', kind: 'up', text: '液态升温' },
+        { id: 'g4', kind: 'flat', text: '熔化平台' }
+      ]
+    },
+    {
+      name: '铁', tag: '晶体 · 熔点 1538°C · 沸点 2750°C',
+      ask: '从铁块到铁蒸气。有一块「凝固平台」混进了托盘，它不该出现在升温曲线里。',
+      start: 0.10, ends: [0.40, 0.40, 0.62, 0.62, 0.90],
+      marks: [[0.40, '1538°C 熔点'], [0.62, '2750°C 沸点']],
+      order: ['t1', 't2', 't3', 't4', 't5'],
+      tiles: [
+        { id: 't1', kind: 'up', text: '固态升温' },
+        { id: 't2', kind: 'flat', text: '熔化平台' },
+        { id: 't3', kind: 'up', text: '液态升温' },
+        { id: 't4', kind: 'flat', text: '沸腾平台' },
+        { id: 't5', kind: 'up', text: '气态升温' },
+        { id: 't6', kind: 'flat', text: '凝固平台' }
+      ]
+    }
+  ];
+
+  var lv = 0, misses = 0, slotIds = [], trayOrder = [], solved = false, raf = 0, t0 = 0;
+
+  function node(id) { return document.getElementById(id); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function glyph(kind) {
+    if (kind === 'flat') {
+      return '<svg viewBox="0 0 56 24" aria-hidden="true"><path d="M4 12 H52" fill="none" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="12" r="2.2" fill="#c2410c"/><circle cx="52" cy="12" r="2.2" fill="#c2410c"/></svg>';
+    }
+    return '<svg viewBox="0 0 56 24" aria-hidden="true"><path d="M4 20 L52 4" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="20" r="2.2" fill="#1f4e79"/><circle cx="52" cy="4" r="2.2" fill="#1f4e79"/></svg>';
+  }
+  function tileById(id) {
+    var ts = DATA[lv].tiles;
+    for (var i = 0; i < ts.length; i++) if (ts[i].id === id) return ts[i];
+    return null;
+  }
+
+  function renderSlots() {
+    var rnd = DATA[lv], box = node('slots'), n = rnd.order.length;
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      var id = slotIds[i];
+      if (id) {
+        var t = tileById(id);
+        html += '<div class="slot filled" data-i="' + i + '"><span class="no">' + (i + 1) + '</span>' + glyph(t.kind) + '<span>' + t.text + '</span></div>';
+      } else {
+        html += '<div class="slot" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span style="font:10px/1 ui-monospace,monospace;color:#c0ad86">空</span></div>';
+      }
+    }
+    box.innerHTML = html;
+  }
+  function renderTray() {
+    var rnd = DATA[lv], box = node('tray'), html = '';
+    for (var i = 0; i < trayOrder.length; i++) {
+      var t = tileById(trayOrder[i]);
+      var used = slotIds.indexOf(t.id) >= 0;
+      html += '<button type="button" class="tile' + (used ? ' used' : '') + '" data-id="' + t.id + '">' + glyph(t.kind) + '<span>' + t.text + '</span></button>';
+    }
+    box.innerHTML = html;
+  }
+  function renderMeta() {
+    var rnd = DATA[lv];
+    node('mName').textContent = rnd.name;
+    node('mTag').textContent = rnd.tag;
+    node('ask').textContent = rnd.ask;
+    node('hLv').textContent = (lv + 1);
+    node('hMiss').textContent = misses;
+  }
+  function say(txt, cls) {
+    var m = node('msg');
+    m.textContent = txt || '';
+    m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function yOf(f, T, B) { return B - f * (B - T); }
+  function paint(progress) {
+    var cv = node('board'), ctx = cv.getContext('2d');
+    var W = cv.width, H = cv.height, L = 38, R = W - 12, T = 12, B = H - 24;
+    var rnd = DATA[lv];
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fbf7ea'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(78,120,160,.16)'; ctx.lineWidth = 1;
+    for (var gx = L; gx <= R; gx += 18) { ctx.beginPath(); ctx.moveTo(gx, T); ctx.lineTo(gx, B); ctx.stroke(); }
+    for (var gy = T; gy <= B; gy += 18) { ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(R, gy); ctx.stroke(); }
+    ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+    ctx.fillStyle = '#4e5d66'; ctx.font = '10px ui-monospace,Menlo,monospace';
+    ctx.fillText('温度', 4, T + 9);
+    ctx.fillText('时间', R - 24, B + 17);
+    for (var mi = 0; mi < rnd.marks.length; mi++) {
+      var my = yOf(rnd.marks[mi][0], T, B);
+      ctx.strokeStyle = 'rgba(194,65,12,.42)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L, my); ctx.lineTo(R, my); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#c2410c'; ctx.font = '10px ui-monospace,Menlo,monospace';
+      ctx.fillText(rnd.marks[mi][1], L + 5, my - 4);
+    }
+    if (progress < 0) {
+      ctx.fillStyle = '#a89a7c'; ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('拼好片段，曲线才会画出来', L + 12, B - 9);
+      if (rnd.note) {
+        ctx.fillStyle = '#8a7858'; ctx.font = '10px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(rnd.note, L + 12, T + 14);
+      }
+      return;
+    }
+    var n = rnd.ends.length, segW = (R - L - 8) / n;
+    var pts = [[L, yOf(rnd.start, T, B)]];
+    for (var i = 0; i < n; i++) pts.push([L + segW * (i + 1), yOf(rnd.ends[i], T, B)]);
+    ctx.strokeStyle = '#1f4e79'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    var left = progress;
+    for (var k = 1; k < pts.length && left > 0; k++) {
+      var f = Math.min(1, left);
+      ctx.lineTo(pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f);
+      left -= 1;
+    }
+    ctx.stroke();
+    for (var d = 0; d < pts.length && d <= Math.floor(progress); d++) {
+      ctx.fillStyle = '#1f4e79'; ctx.beginPath(); ctx.arc(pts[d][0], pts[d][1], 2.6, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  function lineUp() {
+    var rnd = DATA[lv];
+    slotIds = []; trayOrder = shuffle(rnd.tiles.map(function (t) { return t.id; }));
+    solved = false; t0 = 0;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    renderMeta(); renderSlots(); renderTray(); paint(-1);
+    say('把想放的片段点进上面的槽里；点已放好的片段可以取回来。');
+    node('check').disabled = false; node('clear').disabled = false;
+  }
+
+  function animate() {
+    var rnd = DATA[lv], n = rnd.order.length;
+    t0 = 0;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(n, (ts - t0) / 240);
+      paint(p);
+      if (p < n) raf = requestAnimationFrame(step);
+      else { raf = 0; }
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function check() {
+    if (solved) return;
+    var rnd = DATA[lv];
+    if (slotIds.length < rnd.order.length) {
+      say('还有槽是空的。这一轮要放 ' + rnd.order.length + ' 段。', 'bad');
+      return;
+    }
+    var ok = slotIds.length === rnd.order.length && slotIds.every(function (id, i) { return id === rnd.order[i]; });
+    if (!ok) {
+      misses++;
+      node('hMiss').textContent = misses;
+      if (misses >= 3) {
+        say('错满三次，记录纸揉成一团。', 'bad');
+        setTimeout(function () { showOverlay(false); }, 350);
+        return;
+      }
+      say('不对。想想顺序：先固再液后气；平台只能出现在熔化与沸腾那两处。本关还剩 ' + (3 - misses) + ' 次机会。', 'bad');
+      return;
+    }
+    solved = true;
+    node('check').disabled = true; node('clear').disabled = true;
+    say('拼对了！曲线正在画出来……', 'ok');
+    animate();
+    setTimeout(function () {
+      if (lv === DATA.length - 1) { showOverlay(true); }
+      else { lv++; lineUp(); say('下一关：' + DATA[lv].name + '。'); }
+    }, 1150);
+  }
+
+  function showOverlay(win) {
+    var cno = node('cno'), title = node('ctitle'), text = node('ctext'), frag = node('cfrag');
+    if (win) {
+      cno.textContent = 'ARCHIVE 1222 · 相变实验记录';
+      title.textContent = '四关曲线，全部拼对';
+      text.textContent = '冰停在 0°C，铁停在 1538°C，干冰根本不肯经过液态，玻璃一路变软从不平台。曲线上的每一段水平线，都是物质在相变时「欠下」的那一截温度。';
+      frag.textContent = 'FRAG-1222 · 已收入';
+      try {
+        var list = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+        if (!Array.isArray(list)) list = [];
+        if (list.indexOf('FRAG-1222') < 0) { list.push('FRAG-1222'); localStorage.setItem('gameArchiveFrag', JSON.stringify(list)); }
+      } catch (e) {}
+    } else {
+      cno.textContent = 'ARCHIVE 1222 · 实验中止';
+      title.textContent = '曲线拼岔了';
+      text.textContent = '错满三次，记录纸被揉成一团扔进了废纸篓。值班员说：记住——平台只属于晶体，而且熔化总在沸腾之前。';
+      frag.textContent = 'FRAG-1222 · 未收入';
+    }
+    node('overlay').classList.add('on');
+  }
+  function finish() {
+    showOverlay(true);
+  }
+  window.__GA_FINISH = finish;
+
+  function resetAll() {
+    lv = 0; misses = 0;
+    node('overlay').classList.remove('on');
+    lineUp();
+  }
+
+  node('tray').addEventListener('click', function (ev) {
+    if (solved) return;
+    var b = ev.target.closest ? ev.target.closest('.tile') : null;
+    if (!b || b.classList.contains('used')) return;
+    if (slotIds.length >= DATA[lv].order.length) {
+      say('槽已经放满了。先点一下槽里的片段，把它取回来。', 'bad');
+      return;
+    }
+    slotIds.push(b.getAttribute('data-id'));
+    renderSlots(); renderTray(); say('');
+  });
+  node('slots').addEventListener('click', function (ev) {
+    if (solved) return;
+    var s = ev.target.closest ? ev.target.closest('.slot') : null;
+    if (!s) return;
+    var i = +s.getAttribute('data-i');
+    if (i < slotIds.length) { slotIds.splice(i, 1); renderSlots(); renderTray(); say(''); }
+  });
+  node('check').addEventListener('click', check);
+  node('clear').addEventListener('click', function () {
+    if (solved) return;
+    slotIds = []; renderSlots(); renderTray(); say('托盘清空了，重新摆。');
+  });
+  node('again').addEventListener('click', resetAll);
+
+  lineUp();
+})();
+</script>
+</body>
+</html>

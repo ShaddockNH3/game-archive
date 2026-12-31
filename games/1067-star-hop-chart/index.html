@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星图跳站 · 档案 1067</title>
+<meta name="ga:title" content="星图跳站">
+<meta name="ga:tagline" content="航线只画在相邻的亮星之间：从出发星跳到终点星，跳数卡死，还得先路过必经站。">
+<meta name="ga:category" content="classic">
+<style>
+:root{--void:#160b26;--panel:#1f1238;--rim:#4a3272;--ink:#f0eaff;--soft:#a595cc;--neon:#59e8c6;--gold:#ffd06b;--bad:#ff8b9b}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;background:radial-gradient(660px 420px at 50% 0,#2a1650 0,#0f0820 74%);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8b7bb8;text-decoration:none;z-index:30}
+.back:hover{color:var(--neon)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#59467f;z-index:30}
+.wrap{width:100%;max-width:392px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(26px,7vw,34px);letter-spacing:.16em;color:#f7f2ff;font-weight:700}
+.rule{margin:0 auto 12px;font-size:12.5px;line-height:1.85;color:var(--soft)}
+.rule b{color:var(--neon);font-weight:600}
+.rule i{font-style:normal;color:var(--gold)}
+.hud{display:flex;margin-bottom:8px;border:1px solid var(--rim);border-radius:10px;background:rgba(26,14,48,.85);overflow:hidden}
+.hud span{flex:1;padding:8px 2px;text-align:center;font-size:10px;letter-spacing:.08em;color:#9685c1;border-right:1px solid #36245a}
+.hud span:last-child{border-right:0}
+.hud b{display:block;margin-top:3px;font:600 14px/1.2 ui-monospace,Menlo,monospace;color:var(--gold)}
+#chart{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 6px;border:1px solid var(--rim);border-radius:12px;background:#120a22;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.legend{display:flex;justify-content:center;gap:14px;margin:0 0 8px;font-size:10.5px;color:#9484bf}
+.legend i{font-style:normal}
+.legend .s1{color:var(--gold)}.legend .s2{color:var(--neon)}.legend .s3{color:#e69cff}
+.msg{min-height:40px;margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#a998d1;text-align:center}
+.msg.ok{color:#8ff0cf}.msg.bad{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 30%;min-height:42px;padding:8px 6px;border-radius:8px;border:1px solid #4c3778;background:#1e1438;color:#e6ddff;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.btns button:disabled{opacity:.35;cursor:default}
+.btns button.ghost{background:transparent;border-style:dashed;color:#9382bd}
+.overlay{position:fixed;inset:0;background:rgba(7,3,14,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#241546,#120b26);border:1px solid #6a4aa6;border-radius:14px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a72c2}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.1em;color:#f8f3ff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.95;color:#ab9ad6}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #6a4aa6;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--neon);background:#1e143c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 8px;text-decoration:none;border:1px solid #543d86;border-radius:8px;background:#241748;color:#efe9ff;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1067 / star-hop-chart</div>
+<main class="wrap">
+  <h1>星图跳站</h1>
+  <p class="rule">航线只画在<b>相邻</b>的亮星之间。从金色<b>出发星</b>出发，一路跳到青色<b>终点星</b>，全程不能超过限定的跳数，而且必须先路过紫色<i>◆ 必经站</i>。点相邻的星就跳，点走过的上一颗就退回。三张星图都走通即归档。</p>
+  <div class="hud"><span>星图<b id="hMap">1 / 3</b></span><span>已跳<b id="hHop">0 / 0</b></span><span>必经站<b id="hVia">未经过</b></span></div>
+  <canvas id="chart" width="340" height="400"></canvas>
+  <p class="legend"><span class="s1">● 出发</span><span class="s2">● 终点</span><span class="s3">◆ 必经站</span><span>— 航线</span></p>
+  <p class="msg" id="msg"></p>
+  <div class="btns">
+    <button type="button" id="undo">退回一步</button>
+    <button type="button" id="clear" class="ghost">清空路线</button>
+    <button type="button" id="reset" class="ghost">重画星图</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1067 · 三图走通</div>
+    <h2>每条航线都只连着邻居</h2>
+    <p>出发星到终点星直飞只要两步，可必经站躲在另一头；你绕过它，再绕回来，跳数一格没超。星图上没有白走的线——每一跳都落在两两相邻的亮星之间。</p>
+    <span class="frag">FRAG-1067 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再画三张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const CW=340, CH=400, NODES=11, MAPS=3;
+  const NAMES=["天狼","织女","牛郎","参宿四","心宿二","北落师门","角宿一","轩辕十四","五车二","南河三","大角","天津四","毕宿五","天枢","摇光","开阳","天璇","天玑","参宿七","比邻星"];
+  const cv=document.getElementById("chart"), ctx=cv.getContext("2d");
+  const $=(id)=>document.getElementById(id);
+
+  let maps=[], mi=0, path=[], hop=0, solved=false, phase=0, raf=0, waiting=false;
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function d2(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return dx*dx+dy*dy; }
+
+  function bfs(adj,s){
+    const dist=new Array(adj.length).fill(-1); dist[s]=0;
+    const q=[s];
+    while(q.length){ const u=q.shift();
+      for(let v=0;v<adj.length;v++) if(adj[u][v]&&dist[v]<0){ dist[v]=dist[u]+1; q.push(v); }
+    }
+    return dist;
+  }
+
+  function tryBuild(){
+    const nodes=[];
+    let guard=0;
+    while(nodes.length<NODES && guard<4000){
+      guard++;
+      const p={x:28+Math.random()*(CW-56), y:34+Math.random()*(CH-70)};
+      let ok=true;
+      for(const n of nodes){ if(d2(n,p)<50*50){ ok=false; break; } }
+      if(ok) nodes.push(p);
+    }
+    if(nodes.length<NODES) return null;
+    const adj=Array.from({length:NODES},()=>new Array(NODES).fill(false));
+    let inTree=[0]; const inSet=new Set([0]);
+    while(inTree.length<NODES){
+      let best=1e9, bi=-1, bj=-1;
+      for(let a=0;a<NODES;a++){ if(inSet.has(a)) continue;
+        for(let b=0;b<NODES;b++){ if(!inSet.has(b)) continue;
+          const dd=d2(nodes[a],nodes[b]);
+          if(dd<best){ best=dd; bi=a; bj=b; }
+        }
+      }
+      adj[bi][bj]=adj[bj][bi]=true; inSet.add(bi); inTree.push(bi);
+    }
+    for(let i=0;i<NODES;i++) for(let j=i+1;j<NODES;j++){
+      if(adj[i][j]) continue;
+      if(d2(nodes[i],nodes[j])<118*118 && Math.random()<0.38){ adj[i][j]=adj[j][i]=true; }
+    }
+    let start=0, goal=0;
+    for(let i=1;i<NODES;i++){ if(nodes[i].x<nodes[start].x) start=i; if(nodes[i].x>nodes[goal].x) goal=i; }
+    if(start===goal) return null;
+    const dS=bfs(adj,start), dG=bfs(adj,goal);
+    if(dS[goal]<2 || dS[goal]>5) return null;
+    let via=-1, viaLen=-1;
+    const cands=[];
+    for(let m=0;m<NODES;m++){
+      if(m===start||m===goal) continue;
+      if(dS[m]<0||dG[m]<0) continue;
+      const v=dS[m]+dG[m];
+      if(v>dS[goal] && v<=6) cands.push([m,v]);
+    }
+    if(cands.length){
+      const pick=cands[Math.floor(Math.random()*cands.length)];
+      via=pick[0]; viaLen=pick[1];
+    }else{
+      for(let m=0;m<NODES;m++){
+        if(m===start||m===goal) continue;
+        if(dS[m]<0||dG[m]<0) continue;
+        const v=dS[m]+dG[m];
+        if(v>dS[goal] && v<=7 && v>viaLen){ viaLen=v; via=m; }
+      }
+    }
+    if(via<0) return null;
+    const simple=minViaPath(adj,start,goal,via);
+    if(simple>7) return null;
+    return {nodes, adj, start, goal, via, K:Math.min(simple+1, 8), minHops:simple};
+  }
+
+  function minViaPath(adj, start, goal, via){
+    let best=99, calls=0;
+    const seen=new Array(adj.length).fill(false);
+    function dfs(u, hops, hasVia){
+      if(hops>=best || ++calls>24000) return;
+      if(u===goal){ if(hasVia && hops<best) best=hops; return; }
+      for(let v=0; v<adj.length; v++){
+        if(!adj[u][v] || seen[v]) continue;
+        seen[v]=true;
+        dfs(v, hops+1, hasVia || v===via);
+        seen[v]=false;
+      }
+    }
+    seen[start]=true;
+    dfs(start, 0, start===via);
+    return best;
+  }
+
+  function buildMaps(){
+    maps=[];
+    const names=shuffle(NAMES.slice()).slice(0,NODES);
+    let safety=0;
+    while(maps.length<MAPS && safety<150){
+      safety++;
+      const m=tryBuild();
+      if(!m) continue;
+      m.names=shuffle(NAMES.slice()).slice(0,NODES);
+      m.perms=null;
+      maps.push(m);
+    }
+    while(maps.length<MAPS){ // 极端情况下放宽：直接凑一张简单星图
+      const fallback={nodes:[{x:50,y:300},{x:110,y:190},{x:190,y:330},{x:190,y:110},{x:280,y:230},{x:90,y:80},{x:270,y:60},{x:300,y:350},{x:40,y:150},{x:150,y:370},{x:240,y:170}],
+        adj:Array.from({length:NODES},()=>new Array(NODES).fill(false)),start:0,goal:7,via:3,K:5,minHops:4,names:shuffle(NAMES.slice()).slice(0,NODES)};
+      const E=[[0,1],[0,2],[1,3],[1,5],[2,4],[2,9],[3,4],[3,7],[4,6],[4,10],[5,6],[6,10],[7,8],[8,9],[8,1],[9,10]];
+      E.forEach(([a,b])=>{ fallback.adj[a][b]=fallback.adj[b][a]=true; });
+      maps.push(fallback);
+    }
+  }
+
+  function curMap(){ return maps[mi]; }
+  function tail(){ return path[path.length-1]; }
+  function hasVia(){ return path.indexOf(curMap().via)>=0; }
+
+  function say(t,cls){ const m=$("msg"); m.textContent=t; m.className="msg"+(cls?" "+cls:""); }
+
+  function beep(freq,ms,vol,type){
+    try{
+      const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+      if(!beep.ac) beep.ac=new C();
+      const c=beep.ac; if(c.state==="suspended") c.resume();
+      const o=c.createOscillator(), gn=c.createGain(), t=c.currentTime;
+      o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+      gn.gain.setValueAtTime(0.0001,t);
+      gn.gain.exponentialRampToValueAtTime(vol||0.05,t+0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+(ms||150)/1000);
+      o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+(ms||150)/1000+0.03);
+    }catch(e){}
+  }
+
+  function updHud(){
+    const m=curMap();
+    $("hMap").textContent=Math.min(mi+1,MAPS)+" / "+MAPS;
+    $("hHop").textContent=hop+" / "+m.K;
+    $("hVia").textContent=hasVia()?"已经过":"未经过";
+    $("undo").disabled = path.length<2 || waiting;
+    $("clear").disabled = waiting;
+  }
+
+  function draw(){
+    const m=curMap();
+    phase+=0.08;
+    ctx.clearRect(0,0,CW,CH);
+    // 底纹：同心圆与刻度
+    ctx.save();
+    ctx.strokeStyle="rgba(120,95,190,.13)"; ctx.lineWidth=1;
+    for(let r=60;r<=240;r+=60){ ctx.beginPath(); ctx.arc(CW/2,CH/2,r,0,6.2832); ctx.stroke(); }
+    for(let a=0;a<12;a++){ const ang=a*Math.PI/6; ctx.beginPath(); ctx.moveTo(CW/2+Math.cos(ang)*110,CH/2+Math.sin(ang)*110); ctx.lineTo(CW/2+Math.cos(ang)*240,CH/2+Math.sin(ang)*240); ctx.stroke(); }
+    ctx.restore();
+    // 航线
+    ctx.lineWidth=1;
+    ctx.strokeStyle="rgba(118,200,255,.26)";
+    for(let i=0;i<NODES;i++) for(let j=i+1;j<NODES;j++){
+      if(!m.adj[i][j]) continue;
+      ctx.beginPath(); ctx.moveTo(m.nodes[i].x,m.nodes[i].y); ctx.lineTo(m.nodes[j].x,m.nodes[j].y); ctx.stroke();
+    }
+    // 已走路线
+    ctx.lineWidth=3.2; ctx.lineJoin="round"; ctx.lineCap="round";
+    ctx.strokeStyle="rgba(255,208,107,.92)";
+    ctx.beginPath();
+    path.forEach((n,i)=>{ const p=m.nodes[n]; if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+    ctx.stroke();
+
+    // 节点
+    for(let i=0;i<NODES;i++){
+      const p=m.nodes[i];
+      const isStart=i===m.start, isGoal=i===m.goal, isVia=i===m.via;
+      const inPath=path.indexOf(i)>=0;
+      let col=isStart?"#ffd06b":isGoal?"#59e8c6":isVia?"#e69cff":"#dfe6ff";
+      let rad=isStart||isGoal||isVia?7.5:5.2;
+      if(inPath) rad+=1.5;
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*3.2);
+      g.addColorStop(0, col);
+      g.addColorStop(0.35, inPath?"rgba(255,208,107,.35)":"rgba(150,140,255,.22)");
+      g.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,rad*3.2,0,6.2832); ctx.fill();
+      ctx.fillStyle=inPath?"#fff3cf":col;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rad*0.72,0,6.2832); ctx.fill();
+      if(isVia && !inPath){
+        ctx.fillStyle="#e69cff"; ctx.font="10px ui-monospace,monospace"; ctx.textAlign="center";
+        ctx.fillText("◆", p.x, p.y-rad-5);
+      }
+      // 名称
+      ctx.font="9.5px 'PingFang SC',sans-serif"; ctx.textAlign="center";
+      ctx.fillStyle=inPath?"#ffe2a1":"#a99bd0";
+      ctx.fillText(m.names[i], p.x, p.y+rad+12);
+      // 标记
+      if(isStart||isGoal){
+        ctx.font="9px ui-monospace,monospace";
+        ctx.fillStyle=isStart?"#ffd06b":"#59e8c6";
+        ctx.fillText(isStart?"出发":"终点", p.x, p.y-rad-6);
+      }
+    }
+    // 当前站脉冲环
+    if(path.length && !waiting){
+      const p=m.nodes[tail()];
+      const rr=10+Math.sin(phase)*2.4;
+      ctx.strokeStyle="rgba(255,208,107,.75)"; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.2832); ctx.stroke();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+
+  function clickNode(ev){
+    if(waiting) return;
+    const m=curMap();
+    const rc=cv.getBoundingClientRect();
+    const x=(ev.clientX-rc.left)*(CW/rc.width), y=(ev.clientY-rc.top)*(CH/rc.height);
+    let best=-1, bd=24*24;
+    for(let i=0;i<NODES;i++){ const dd=d2(m.nodes[i],{x,y}); if(dd<bd){ bd=dd; best=i; } }
+    if(best<0){ say("没点到星星。星图上的名字就是站名。"); return; }
+    if(best===tail()) return;
+    if(path.length>=2 && best===path[path.length-2]){ undo(); return; }
+    if(tail()===m.goal){ say("已经在终点站了。要改路线，先点「退回一步」。","bad"); return; }
+    if(!m.adj[tail()][best]){
+      say("「"+m.names[tail()]+"」和「"+m.names[best]+"」之间没有航线。","bad");
+      beep(150,120,0.04,"square");
+      return;
+    }
+    if(hop>=m.K){
+      say("跳数已经到顶（"+m.K+" 跳）。退回一步，换个方向绕。","bad");
+      beep(150,120,0.04,"square");
+      return;
+    }
+    path.push(best); hop++;
+    beep(520+hop*40,90,0.04);
+    updHud();
+    if(best===m.goal){
+      if(path.indexOf(m.via)>=0 && hop<=m.K){ arrive(); }
+      else{
+        say("到了终点，可还没路过必经站 ◆「"+m.names[m.via]+"」。退回一步，先去绕它。","bad");
+        beep(180,160,0.05,"square");
+      }
+    }else{
+      say("落在「"+m.names[best]+"」。已跳 "+hop+" / "+m.K+"。");
+    }
+  }
+
+  function arrive(){
+    waiting=true;
+    solved=true;
+    const m=curMap();
+    say("到达「"+m.names[m.goal]+"」，"+hop+" 跳，路过必经站 ✓。这张星图走通了。","ok");
+    beep(660,120,0.06); setTimeout(()=>beep(880,160,0.055),120);
+    updHud();
+    if(mi+1>=MAPS){
+      setTimeout(finish, 800);
+    }else{
+      setTimeout(()=>{ mi++; path=[curMap().start]; hop=0; waiting=false; say("第 "+(mi+1)+" 张星图。出发！"); updHud(); }, 1000);
+    }
+  }
+
+  function undo(){
+    if(waiting||path.length<2) return;
+    path.pop(); hop--;
+    beep(330,70,0.035);
+    say("退回「"+curMap().names[tail()]+"」。");
+    updHud();
+  }
+  function clearPath(){
+    if(waiting) return;
+    const m=curMap();
+    path=[m.start]; hop=0;
+    beep(300,70,0.035);
+    say("路线清空，回到出发星。");
+    updHud();
+  }
+
+  function startMaps(){
+    buildMaps();
+    mi=0; path=[curMap().start]; hop=0; waiting=false; solved=false;
+    $("overlay").classList.remove("on");
+    say("从金色「出发」星开始。先看必经站 ◆ 在哪一颗，再规划跳数不超过 "+curMap().K+" 跳的路线。");
+    updHud();
+  }
+
+  function finish(){
+    try{
+      const raw=localStorage.getItem("gameArchiveFrag");
+      let arr=JSON.parse(raw||"[]");
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf("FRAG-1067")<0){ arr.push("FRAG-1067"); localStorage.setItem("gameArchiveFrag", JSON.stringify(arr)); }
+    }catch(e){}
+    $("overlay").classList.add("on");
+  }
+
+  window.__GA_FINISH=finish;
+  cv.addEventListener("click", clickNode);
+  $("undo").addEventListener("click", undo);
+  $("clear").addEventListener("click", clearPath);
+  $("reset").addEventListener("click", startMaps);
+  $("again").addEventListener("click", startMaps);
+
+  startMaps();
+  draw();
+})();
+</script>
+</body>
+</html>

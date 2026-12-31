@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下降时别忘了吞口水 · 档案 1169</title>
+<meta name="ga:title" content="下降时别忘了吞口水">
+<meta name="ga:tagline" content="飞机一路往下，耳朵里的压力一路往上；趁管子还没锁死，把它咽开。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--sky:#0b2540;--sky2:#123a63;--cloud:#dbe9f6;--ice:#7fd4ff;--sun:#ffd166;--warn:#ff8c5a;--danger:#ff4d5e;--line:#1e4468}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{min-height:100vh;padding:52px 14px 42px;background:linear-gradient(180deg,#0f2f52 0,#06182c 60%,#04101e 100%);color:var(--cloud);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a.exit{position:fixed;left:12px;top:13px;color:#6f9cc4;font:11px/1 ui-monospace,Menlo,monospace;text-decoration:none;letter-spacing:.05em;z-index:30}
+a.exit:hover{color:var(--ice)}
+.serial{position:fixed;right:12px;top:13px;color:#476f95;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;z-index:30}
+.cabin{width:100%;max-width:460px;margin:0 auto}
+.cabin h1{margin:0 0 5px;font-size:clamp(21px,5.9vw,28px);letter-spacing:.05em;color:#eef6ff;font-weight:800}
+.cabin .tag{margin:0 0 13px;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--ice)}
+.brief{margin:0 0 13px;padding:11px 13px;border-radius:8px;background:rgba(13,40,66,.72);border:1px solid var(--line);font-size:12.5px;line-height:1.8;color:#a9c6df}
+.brief b{color:#ffe2a6}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+.chip{background:rgba(13,40,66,.72);border:1px solid var(--line);border-radius:8px;padding:8px 8px 7px}
+.chip small{display:block;font:9px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#6c96bd}
+.chip b{display:block;margin-top:4px;font:700 18px/1 ui-monospace,Menlo,monospace;color:#e9f4ff}
+.earbox{background:rgba(13,40,66,.72);border:1px solid var(--line);border-radius:10px;padding:11px 12px 8px;margin-bottom:11px}
+.earbox .toprow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.earbox .toprow span{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8fb4d2}
+.earbox .toprow b{font:800 24px/1 ui-monospace,Menlo,monospace;color:var(--ice)}
+.thread{position:relative;height:20px;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,#2f7a5a 0 50%,#c98a2b 50% 72%,#c03a4a 72% 100%);border:1px solid #1e4468}
+.thread .mask{position:absolute;top:0;bottom:0;right:0;background:#0b2137;transition:width .05s linear}
+.thread .pin{position:absolute;top:-3px;bottom:-3px;width:4px;background:#f4fbff;box-shadow:0 0 8px #cdefff;transition:left .05s linear}
+.thread .lockzone{position:absolute;left:72%;top:0;bottom:0;width:28%;background:repeating-linear-gradient(45deg,rgba(255,77,94,.28) 0 5px,transparent 5px 10px)}
+.earbox .tips{display:flex;justify-content:space-between;font:9px/1 ui-monospace,Menlo,monospace;color:#5d84a8;margin-top:5px}
+.curvebox{background:rgba(13,40,66,.72);border:1px solid var(--line);border-radius:10px;padding:6px 6px 2px;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto}
+.cabinlog{min-height:44px;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:rgba(13,40,66,.72);border:1px solid var(--line);font-size:12.5px;line-height:1.6;color:#b4cde4}
+.cabinlog.good{border-color:#2e7a5e;color:#a8eccb}
+.cabinlog.bad{border-color:#8f3a4c;color:#ffa9b3}
+.pads{display:flex;flex-wrap:wrap;gap:9px}
+.pads button{flex:1 1 140px;min-height:56px;border-radius:10px;cursor:pointer;font:800 16px/1.2 "PingFang SC",sans-serif;letter-spacing:.06em;position:relative;overflow:hidden}
+.pads button:disabled{opacity:.45;cursor:default}
+.pads .gulp{background:linear-gradient(180deg,#1f6b8f,#134863);border:1px solid #3d9bc7;color:#e6f7ff}
+.pads .gulp .cd{position:absolute;left:0;bottom:0;height:4px;background:var(--ice);width:0}
+.pads .yawn{background:linear-gradient(180deg,#6b5a1f,#463b13);border:1px solid #b39840;color:#ffefc2}
+.pads .yawn .cd{position:absolute;left:0;bottom:0;height:4px;background:var(--sun);width:0}
+.pads .go{flex:1 1 100%;background:linear-gradient(180deg,#2e7a5e,#1c4f3c);border:1px solid #55b58d;color:#e4fff2}
+.pads .wipe{flex:1 1 100%;min-height:36px;background:transparent;border:1px dashed #2a4d70;color:#7b9eBD;font:12px/1 "PingFang SC",sans-serif;font-weight:500}
+.keyhint{margin:8px 0 0;font:10px/1.5 ui-monospace,Menlo,monospace;color:#4f7599;letter-spacing:.05em}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,11,21,.93);z-index:80}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 21px;border-radius:14px;background:#0d2438;border:1px solid #2a567d;text-align:center;box-shadow:0 26px 70px rgba(0,0,0,.6)}
+.card .k{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#6b9ec6}
+.card h2{margin:12px 0 8px;font-size:20px;letter-spacing:.05em;color:#eef6ff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#a9c6df}
+.frag{display:inline-block;margin:0 0 16px;padding:5px 14px;border-radius:99px;border:1px solid #3d9bc7;background:#0a2135;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--ice)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;min-height:43px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;border-radius:9px;font:600 13px/1.2 "PingFang SC",sans-serif;color:#08243a;background:var(--ice);border:0}
+.acts button{background:transparent;color:#dbe9f6;border:1px solid #2a567d}
+</style>
+</head>
+<body>
+<a class="exit" href="../../index.html">← 游戏档案</a>
+<div class="serial">No.1169 / descending-ear-pop</div>
+<main class="cabin">
+  <h1>下降时别忘了吞口水</h1>
+  <p class="tag">EUSTACHIAN TUBE · 耳 压 平 衡</p>
+  <p class="brief">飞机从 3000 米往下落，舱压一点点变低，你耳朵里的压力却追不上——<b>耳压差</b>一路往上爬。<b>咽口水</b>能把它放掉一截，可今天嗓子发干，<b>全场只许咽 4 次</b>（冷却 1.2 秒）；压力差超过 72，管子还会<b>锁住</b>，怎么咽都咽不开，只能<b>打哈欠</b>（全场只有 2 次，冷却 4 秒）。耳压差顶到 100 超过一秒，耳膜就疼得受不了；落地时若还闷着（大于 25），也算失败。降到地面且耳朵清爽，即归档。</p>
+
+  <div class="gauges">
+    <div class="chip"><small>高度 ALT</small><b id="vAlt">3000 m</b></div>
+    <div class="chip"><small>下降率</small><b id="vRate">—</b></div>
+    <div class="chip"><small>咽 / 哈欠</small><b id="vStock">4 · 2</b></div>
+  </div>
+
+  <div class="earbox">
+    <div class="toprow"><span>耳 压 差 · EAR PRESSURE</span><b id="vEar">0</b></div>
+    <div class="thread">
+      <div class="mask" id="earMask" style="width:100%"></div>
+      <div class="lockzone"></div>
+      <div class="pin" id="earPin" style="left:0%"></div>
+    </div>
+    <div class="tips"><span>0 · 清爽</span><span>50</span><span>72 · 管子锁住</span><span>100 · 疼</span></div>
+  </div>
+
+  <div class="curvebox"><canvas id="profile" width="430" height="118"></canvas></div>
+
+  <p class="cabinlog" id="log">按「开始下降」登机。留意下面的下降曲线：陡的那两段就是耳压涨得最凶的时候。</p>
+
+  <div class="pads">
+    <button class="gulp" id="gulp" type="button">咽口水 <span style="font-size:11px;opacity:.75">S</span><span class="cd" id="cdGulp"></span></button>
+    <button class="yawn" id="yawn" type="button">打哈欠 <span style="font-size:11px;opacity:.75">Y</span><span class="cd" id="cdYawn"></span></button>
+    <button class="go" id="go" type="button">▶ 开始下降（34 秒）</button>
+    <button class="wipe" id="wipe" type="button">重新登机</button>
+  </div>
+  <p class="keyhint">键盘：S = 咽口水 · Y = 打哈欠 · 触屏直接点按钮</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="k" id="k">ARCHIVE 1169 · 落地记录</div>
+    <h2 id="head">落地了，耳朵是通的</h2>
+    <p id="note">下降曲线再陡，你也在管子锁上之前把它咽开了。舱门打开时，声音一下子全回来了。</p>
+    <span class="frag" id="frag">FRAG-1169 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再飞一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const PLAN=[
+    { until:10, rate:2.2, label:'平缓下滑' },
+    { until:16, rate:4.8, label:'加速下降' },
+    { until:24, rate:2.2, label:'巡航缓降' },
+    { until:29, rate:5.2, label:'再次加速' },
+    { until:34, rate:6.6, label:'最后进近' }
+  ];
+  const DUR=PLAN[PLAN.length-1].until;
+  const ALT0=3000, LEAK=0.65, LOCK_AT=72, PAIN_AT=100, PAIN_HOLD=1.0, LAND_OK=25;
+  const GULP_CD=1.2, GULP_DROP=50, GULP_MAX=4, YAWN_CD=4.0, YAWN_MAX=2;
+
+  const panel={
+    alt:document.getElementById('vAlt'), rate:document.getElementById('vRate'), stock:document.getElementById('vStock'),
+    ear:document.getElementById('vEar'), mask:document.getElementById('earMask'), pin:document.getElementById('earPin'),
+    log:document.getElementById('log'), cdGulp:document.getElementById('cdGulp'), cdYawn:document.getElementById('cdYawn'),
+    canvas:document.getElementById('profile'), overlay:document.getElementById('overlay')
+  };
+  const pencil=panel.canvas.getContext('2d');
+
+  const flight={ state:'idle', t:0, ear:0, pain:0, gulpCd:0, yawnCd:0, gulps:GULP_MAX, yawns:YAWN_MAX, landEar:0, reason:'' };
+  let last=0, audio=null, engine=null, ring=null, ringGain=null;
+
+  function rateAt(t){
+    for(let i=0;i<PLAN.length;i++){ if(t<PLAN[i].until) return PLAN[i].rate; }
+    return PLAN[PLAN.length-1].rate;
+  }
+  function altAt(t){ return Math.max(0, ALT0*(1-t/DUR)); }
+
+  function ensureAudio(){
+    if(audio===null){
+      try{ audio=new (window.AudioContext||window.webkitAudioContext)(); }
+      catch(e){ audio=false; }
+    }
+    if(audio && audio.state==='suspended'){ try{ audio.resume(); }catch(e){} }
+    return audio || null;
+  }
+
+  function engineOn(){
+    const c=ensureAudio(); if(!c || engine) return;
+    try{
+      const osc=c.createOscillator(), lp=c.createBiquadFilter(), g=c.createGain();
+      osc.type='sawtooth'; osc.frequency.value=52;
+      lp.type='lowpass'; lp.frequency.value=150;
+      g.gain.value=0.0001;
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.055, c.currentTime+0.6);
+      osc.connect(lp); lp.connect(g); g.connect(c.destination);
+      osc.start();
+      engine={ osc:osc, gain:g };
+      const r=c.createOscillator(), rg=c.createGain();
+      r.type='sine'; r.frequency.value=1650; rg.gain.value=0.0001;
+      r.connect(rg); rg.connect(c.destination); r.start();
+      ring=r; ringGain=rg;
+    }catch(e){}
+  }
+
+  function engineOff(){
+    const c=audio || null;
+    if(!c) return;
+    try{
+      if(engine){ const t=c.currentTime; engine.gain.gain.cancelScheduledValues(t); engine.gain.gain.setValueAtTime(engine.gain.gain.value, t); engine.gain.gain.exponentialRampToValueAtTime(0.0001, t+0.3); engine.osc.stop(t+0.4); engine=null; }
+      if(ring){ ring.stop(); ring=null; ringGain=null; }
+    }catch(e){ engine=null; ring=null; }
+  }
+
+  function popSound(big){
+    const c=ensureAudio(); if(!c) return;
+    try{
+      const t=c.currentTime+0.01, o=c.createOscillator(), g=c.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(big?420:620, t);
+      o.frequency.exponentialRampToValueAtTime(big?130:240, t+0.12);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(big?0.14:0.1, t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.22);
+    }catch(e){}
+  }
+
+  function drawProfile(){
+    const W=panel.canvas.width, H=panel.canvas.height, L=34, R=W-12, T=10, B=H-18;
+    pencil.clearRect(0,0,W,H);
+    pencil.fillStyle='#0c2137'; pencil.fillRect(0,0,W,H);
+    // 网格
+    pencil.strokeStyle='#183a5a'; pencil.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y=T+(B-T)*i/4;
+      pencil.beginPath(); pencil.moveTo(L,y); pencil.lineTo(R,y); pencil.stroke();
+    }
+    // 高度曲线
+    pencil.beginPath();
+    pencil.strokeStyle='#7fd4ff'; pencil.lineWidth=2.4; pencil.lineJoin='round';
+    for(let px=L;px<=R;px++){
+      const tt=(px-L)/(R-L)*DUR;
+      const y=B-(altAt(tt)/ALT0)*(B-T);
+      if(px===L) pencil.moveTo(px,y); else pencil.lineTo(px,y);
+    }
+    pencil.stroke();
+    // 加速段高亮
+    let segStart=0;
+    PLAN.forEach(function(seg){
+      if(seg.rate>=4.5){
+        const x1=L+(segStart/DUR)*(R-L), x2=L+(seg.until/DUR)*(R-L);
+        pencil.fillStyle='rgba(255,140,90,.16)';
+        pencil.fillRect(x1,T,x2-x1,B-T);
+        pencil.fillStyle='#ff8c5a'; pencil.font='9px ui-monospace,Menlo,monospace';
+        pencil.fillText('陡', x1+4, T+11);
+      }
+      segStart=seg.until;
+    });
+    pencil.fillStyle='#5d84a8'; pencil.font='9px ui-monospace,Menlo,monospace';
+    pencil.fillText('3000', 2, T+8); pencil.fillText('0', 12, B+3);
+    pencil.fillText('0s', L, H-4); pencil.fillText('34s', R-22, H-4);
+    // 当前位置
+    if(flight.state!=='idle'){
+      const t=Math.min(DUR, flight.t);
+      const x=L+(t/DUR)*(R-L), y=B-(altAt(t)/ALT0)*(B-T);
+      pencil.fillStyle='#ffd166';
+      pencil.beginPath(); pencil.arc(x,y,5,0,Math.PI*2); pencil.fill();
+      pencil.strokeStyle='#ffd166'; pencil.lineWidth=1;
+      pencil.beginPath(); pencil.arc(x,y,9,0,Math.PI*2); pencil.stroke();
+    }
+  }
+
+  function paintHud(){
+    panel.alt.textContent=Math.round(altAt(flight.t))+' m';
+    const r=flight.state==='flying' ? rateAt(flight.t) : 0;
+    panel.rate.textContent=flight.state==='flying' ? (r>=4.5?'▼▼ ':'▼ ')+(r*26).toFixed(0)+' m/s' : '—';
+    panel.stock.textContent=flight.gulps+' · '+flight.yawns;
+    panel.stock.style.color = (flight.gulps<=0 && flight.yawns<=0) ? '#ff8c8c' : '#e9f4ff';
+    const ear=Math.max(0,Math.min(100,flight.ear));
+    panel.ear.textContent=Math.round(ear);
+    panel.ear.style.color = ear>=LOCK_AT ? '#ff8c8c' : (ear>=50 ? '#ffd166' : '#7fd4ff');
+    panel.mask.style.width=Math.max(0,100-ear)+'%';
+    panel.pin.style.left=Math.min(100, ear)+'%';
+    const gRatio=flight.gulpCd>0 ? Math.min(1, flight.gulpCd/GULP_CD) : 0;
+    const yRatio=flight.yawnCd>0 ? Math.min(1, flight.yawnCd/YAWN_CD) : 0;
+    panel.cdGulp.style.width=(gRatio*100)+'%';
+    panel.cdYawn.style.width=(yRatio*100)+'%';
+  }
+
+  function say(text, kind){
+    panel.log.textContent=text;
+    panel.log.className='cabinlog'+(kind?' '+kind:'');
+  }
+
+  function setButtons(){
+    const on = flight.state==='flying';
+    document.getElementById('gulp').disabled=!on || flight.gulps<=0;
+    document.getElementById('yawn').disabled=!on || flight.yawns<=0 || flight.yawnCd>0;
+    document.getElementById('go').disabled=on;
+  }
+
+  function beginDescent(){
+    if(flight.state==='flying') return;
+    flight.state='flying'; flight.t=0; flight.ear=0; flight.pain=0; flight.gulpCd=0; flight.yawnCd=0;
+    flight.gulps=GULP_MAX; flight.yawns=YAWN_MAX; flight.reason='';
+    panel.overlay.classList.remove('on');
+    engineOn();
+    say('舱门关了。下降开始——耳压一涨到快 72，就赶紧咽一口。今天只许咽 4 次、哈欠 2 次，省着用。', null);
+    setButtons(); paintHud(); drawProfile();
+  }
+
+  function gulp(){
+    if(flight.state!=='flying') return;
+    if(flight.gulpCd>0) return;
+    if(flight.gulps<=0){ say('嗓子干得咽不出来了——只剩打哈欠。','bad'); return; }
+    if(flight.ear>LOCK_AT){
+      flight.gulpCd=0.5;
+      say('咽不开！压力差已经 '+Math.round(flight.ear)+'，管子锁住了——快打哈欠。','bad');
+      popSound(false);
+      return;
+    }
+    flight.ear=Math.max(0, flight.ear-GULP_DROP);
+    flight.gulps--;
+    flight.gulpCd=GULP_CD;
+    popSound(false);
+    say('咕咚。耳压掉到 '+Math.round(flight.ear)+'，还剩 '+flight.gulps+' 次可咽。','good');
+    paintHud(); setButtons();
+  }
+
+  function yawn(){
+    if(flight.state!=='flying') return;
+    if(flight.yawnCd>0) return;
+    if(flight.yawns<=0){ say('哈欠打不出来了，只剩咽口水。','bad'); return; }
+    flight.yawns--;
+    flight.yawnCd=YAWN_CD;
+    flight.ear=0;
+    popSound(true);
+    say('一个大哈欠——管子整个打开，耳压归零。还剩 '+flight.yawns+' 次。','good');
+    paintHud(); setButtons();
+  }
+
+  function endFlight(ok, why){
+    flight.state='over';
+    flight.landEar=flight.ear;
+    engineOff();
+    setButtons(); paintHud(); drawProfile();
+    if(ok){
+      say('落地：耳压 '+Math.round(flight.ear)+'，清爽。耳朵里的世界回来了。','good');
+      setTimeout(function(){ card(true); }, 700);
+    }else{
+      say('落地失败：'+why,'bad');
+      setTimeout(function(){ card(false); }, 700);
+    }
+  }
+
+  function step(now){
+    requestAnimationFrame(step);
+    const dt=Math.min(0.05, (now-(last||now))/1000);
+    last=now;
+    if(flight.state==='flying'){
+      flight.t+=dt;
+      const rate=rateAt(Math.min(DUR, flight.t));
+      flight.ear=Math.min(110, Math.max(0, flight.ear + (rate-LEAK)*dt));
+      flight.gulpCd=Math.max(0, flight.gulpCd-dt);
+      flight.yawnCd=Math.max(0, flight.yawnCd-dt);
+      if(flight.ear>=PAIN_AT){ flight.pain+=dt; } else { flight.pain=Math.max(0, flight.pain-dt*0.6); }
+
+      if(ringGain && audio){
+        const heavy=Math.max(0, (flight.ear-60)/40);
+        try{ ringGain.gain.value=0.0001+heavy*0.03; }catch(e){}
+      }
+      if(flight.pain>=PAIN_HOLD){
+        endFlight(false, '耳压差顶在 100 超过一秒，耳膜一阵剧痛。');
+        return;
+      }
+      if(flight.t>=DUR){
+        if(flight.ear>LAND_OK){
+          endFlight(false, '耳朵还闷着 '+Math.round(flight.ear)+'，落地时听什么都隔着一层。');
+        }else{
+          endFlight(true, '');
+        }
+        return;
+      }
+      // 提示
+      if(flight.ear>LOCK_AT && flight.yawnCd<=0 && flight.yawns>0 && flight.t>0.2){
+        panel.log.textContent='管子锁住了！趁现在还来得及，打一个哈欠。';
+        panel.log.className='cabinlog bad';
+      }
+      paintHud();
+      drawProfile();
+      setButtons();
+    }
+  }
+
+  function card(win){
+    document.getElementById('k').textContent = win?'ARCHIVE 1169 · 落地记录':'ARCHIVE 1169 · 落地记录（失败）';
+    document.getElementById('head').textContent = win?'落地了，耳朵是通的':'这一趟耳朵没扛住';
+    document.getElementById('note').textContent = win
+      ? '下降曲线再陡，你也在管子锁上之前把它咽开了。舱门打开时，声音一下子全回来了。'
+      : '记住：耳压差逼近 72 之前先咽一口；真锁住了就用哈欠；落地前还要再清一次。';
+    document.getElementById('frag').textContent = win?'FRAG-1169 · 已收入':'FRAG-1169 · 未收入';
+    if(win){
+      try{
+        let book;
+        try{ book=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ book=[]; }
+        if(!Array.isArray(book)) book=[];
+        if(book.indexOf('FRAG-1169')===-1){ book.push('FRAG-1169'); localStorage.setItem('gameArchiveFrag',JSON.stringify(book)); }
+      }catch(e){}
+    }
+    panel.overlay.classList.add('on');
+  }
+  window.__GA_FINISH=function(){ card(true); };
+
+  function reboard(){
+    engineOff();
+    flight.state='idle'; flight.t=0; flight.ear=0; flight.pain=0; flight.gulpCd=0; flight.yawnCd=0; flight.gulps=GULP_MAX; flight.yawns=YAWN_MAX;
+    panel.overlay.classList.remove('on');
+    say('按「开始下降」登机。留意下面的下降曲线：陡的那两段就是耳压涨得最凶的时候。', null);
+    setButtons(); paintHud(); drawProfile();
+  }
+
+  document.getElementById('gulp').addEventListener('click',gulp);
+  document.getElementById('yawn').addEventListener('click',yawn);
+  document.getElementById('go').addEventListener('click',beginDescent);
+  document.getElementById('wipe').addEventListener('click',reboard);
+  document.getElementById('again').addEventListener('click',reboard);
+  window.addEventListener('keydown',function(ev){
+    if(ev.key==='s'||ev.key==='S'){ ev.preventDefault(); gulp(); }
+    else if(ev.key==='y'||ev.key==='Y'){ ev.preventDefault(); yawn(); }
+  });
+
+  setButtons(); paintHud(); drawProfile();
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>根往湿处走 · 档案 1016</title>
+<meta name="ga:title" content="根往湿处走">
+<meta name="ga:tagline" content="土里埋着三眼泉，根只能一节一节往外探；总共十四节，石头钻不动，泉水才肯给它。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:radial-gradient(700px 380px at 50% -60px,#4a3220,#1a100a 72%);color:#f0dfc2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:15px;font-size:12px;color:#c9a877;text-decoration:none;z-index:30}
+.back:hover{color:#ffe2ae}
+.tag{position:fixed;right:14px;top:15px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8f7551;z-index:30}
+.well{width:100%;max-width:410px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.14em;color:#ffd99e;font-weight:700}
+.brief{margin:0 auto 12px;max-width:392px;text-align:center;font-size:12.5px;line-height:1.8;color:#c2a882}
+.brief b{color:#ffd99e}
+.gauges{display:flex;gap:8px;margin-bottom:10px}
+.gauge{flex:1;border-radius:4px;background:#2b1c11;padding:8px 10px;border-left:3px solid #b07a3c}
+.gauge em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;color:#9c8362}
+.gauge b{display:block;margin-top:2px;font:700 16px/1.2 ui-monospace,Menlo,monospace;color:#ffd99e}
+.gauge.waterleft{border-left-color:#3f9fc4}
+.gauge.waterleft b{color:#9be1ff}
+.plot{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:9px;border-radius:10px;background:linear-gradient(180deg,#2c1c11,#1c1109);box-shadow:0 0 0 1px #4c3420,0 18px 36px rgba(0,0,0,.45);touch-action:manipulation}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:0;border-radius:5px;background:#5a3d24;cursor:pointer;min-width:0;overflow:hidden;transition:background .12s}
+.cell:nth-child(3n+2){background:#553821}
+.cell:nth-child(4n+1){background:#614228}
+.cell.open{box-shadow:inset 0 0 0 2px rgba(255,196,96,.85)}
+.cell.stone{background:#8a837c;cursor:not-allowed;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.cell.stone::after{content:"";position:absolute;left:20%;top:26%;width:42%;height:26%;border-radius:50%;background:rgba(255,255,255,.28)}
+.cell.water::before{content:"";position:absolute;inset:24%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 38% 32%,#d2f5ff,#2e9ac9 68%);animation:bob 1.5s ease-in-out infinite}
+.cell.root{background:#2e6b3a}
+.cell.root::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#a9ef9c;box-shadow:0 0 0 2px rgba(120,220,130,.35)}
+.cell.root.water{background:#1d6570}
+.cell.root.water::before{opacity:.5}
+.cell.plant{background:#6a4a2a}
+.cell.plant::after{inset:34%;background:#8fe07a;box-shadow:0 0 0 3px rgba(143,224,122,.3)}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.06)}}
+.note{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;line-height:1.6;color:#d3b58b;font-weight:600}
+.note.good{color:#a6e08f}
+.note.bad{color:#ff9e7a}
+.actions{display:flex;justify-content:center;margin-top:10px}
+.actions button{font:600 13px/1 inherit;font-family:inherit;padding:11px 24px;min-height:42px;border-radius:4px;border:1px solid #8d6a3e;background:#33210f;color:#ffd99e;cursor:pointer;letter-spacing:.1em}
+.actions button:hover{background:#452d16}
+.overlay{position:fixed;inset:0;background:rgba(10,6,3,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#33220f,#1d120a);border:1px solid #8d6a3e;border-radius:8px;padding:26px 22px;text-align:center}
+.card .cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a5875a}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.1em;color:#ffe0a8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:2;color:#c2a882}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border:1px solid #8d6a3e;border-radius:3px;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd99e;background:#2b1c11}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;font-size:13px;min-height:44px;padding:11px 8px;border-radius:4px;cursor:pointer}
+.acts a{background:#ffd99e;color:#2a1a0c;border:0}
+.acts button{background:#2b1c11;color:#ffd99e;border:1px solid #8d6a3e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1016 / root-water-vein</div>
+<main class="well">
+  <h1>根往湿处走</h1>
+  <p class="brief">种子在土面正中发了芽。点那些<b>发亮的格子</b>，把根一节一节探过去。<br>只够长 <b>14 节</b>，石头钻不动；三眼泉都碰着才算活过来。点哪长哪，没有回头路。</p>
+  <div class="gauges">
+    <div class="gauge"><em>根节剩余</em><b id="gLeft">14</b></div>
+    <div class="gauge waterleft"><em>碰到的泉</em><b id="gWater">0 / 3</b></div>
+    <div class="gauge"><em>已长根节</em><b id="gUsed">0</b></div>
+  </div>
+  <div class="plot" id="plot"></div>
+  <p class="note" id="note">根尖就在最上面那格亮着的土里。点它往外长。</p>
+  <div class="actions"><button type="button" id="btnReset">重新扎根</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1016 · 三眼泉都够到了</div>
+    <h2>根尖尝到了水</h2>
+    <p>十四节根，一节都没白长。<br>地上那株苗还不知道发生了什么，只是忽然挺直了一点。</p>
+    <span class="frag">FRAG-1016 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再扎一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const COLS=7, ROWS=8, BUDGET=14;
+  const PLANT=[3,0];
+  const WATERS=[[1,3],[4,5],[2,7]];
+  const STONES=[[0,2],[3,2],[4,3],[2,4],[1,5],[5,6],[1,7]];
+  const grid=document.getElementById('plot');
+  const noteEl=document.getElementById('note');
+
+  let roots, used, found, over, snd=null;
+  const cells={};
+
+  const kn=(x,y)=>x+','+y;
+  const stoneSet=new Set(STONES.map(p=>kn(p[0],p[1])));
+  const waterSet=new Set(WATERS.map(p=>kn(p[0],p[1])));
+
+  function blip(f,ms,shape,gain){
+    try{
+      if(!snd) snd=new (window.AudioContext||window.webkitAudioContext)();
+      if(snd.state==='suspended') snd.resume();
+      const t0=snd.currentTime, osc=snd.createOscillator(), amp=snd.createGain();
+      osc.type=shape||'sine'; osc.frequency.setValueAtTime(f,t0);
+      amp.gain.setValueAtTime(0.0001,t0);
+      amp.gain.exponentialRampToValueAtTime(gain||0.05,t0+0.02);
+      amp.gain.exponentialRampToValueAtTime(0.0001,t0+ms);
+      osc.connect(amp); amp.connect(snd.destination);
+      osc.start(t0); osc.stop(t0+ms+0.04);
+    }catch(e){}
+  }
+
+  function note(txt,kind){
+    noteEl.textContent=txt;
+    noteEl.className='note'+(kind?' '+kind:'');
+  }
+
+  function buildGrid(){
+    for(let y=0;y<ROWS;y++){
+      for(let x=0;x<COLS;x++){
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='cell';
+        b.dataset.x=x; b.dataset.y=y;
+        b.setAttribute('aria-label','土格 '+x+' 列 '+y+' 行');
+        cells[kn(x,y)]=b;
+        grid.appendChild(b);
+      }
+    }
+  }
+
+  function openList(){
+    const out=[];
+    for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+      const k=kn(x,y);
+      if(roots.has(k)||stoneSet.has(k)) continue;
+      if(roots.has(kn(x+1,y))||roots.has(kn(x-1,y))||roots.has(kn(x,y+1))||roots.has(kn(x,y-1))) out.push(k);
+    }
+    return out;
+  }
+
+  function paint(){
+    const opens=new Set(openList());
+    for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+      const k=kn(x,y), b=cells[k];
+      let cls='cell';
+      if(stoneSet.has(k)) cls+=' stone';
+      if(waterSet.has(k)) cls+=' water';
+      if(roots.has(k)){
+        cls+=' root';
+        if(x===PLANT[0]&&y===PLANT[1]) cls+=' plant';
+      }else if(opens.has(k)&&!over){
+        cls+=' open';
+      }
+      b.className=cls;
+    }
+    document.getElementById('gLeft').textContent=Math.max(0,BUDGET-used);
+    document.getElementById('gWater').textContent=found.size+' / '+WATERS.length;
+    document.getElementById('gUsed').textContent=used;
+  }
+
+  function clickCell(x,y){
+    if(over) return;
+    const k=kn(x,y);
+    if(stoneSet.has(k)){ note('石头。根尖绕开它，别硬碰。','bad'); return; }
+    if(roots.has(k)){ note('这里已经有根了，往没长过的地方探。','bad'); return; }
+    const touches=roots.has(kn(x+1,y))||roots.has(kn(x-1,y))||roots.has(kn(x,y+1))||roots.has(kn(x,y-1));
+    if(!touches){ note('太远了——根只能从已经长到的地方，往外探一节。','bad'); return; }
+    roots.add(k); used++;
+    if(waterSet.has(k)){
+      found.add(k);
+      blip(620+found.size*90,0.16,'sine',0.06);
+      note('根尖碰到水了！（第 '+found.size+' 眼泉）','good');
+    }else{
+      blip(260+used*8,0.07,'triangle',0.04);
+    }
+    paint();
+    if(found.size>=WATERS.length){
+      over=true;
+      note('三眼泉都碰着了。土里传来一声很轻的舒展。','good');
+      paint();
+      setTimeout(()=>{ if(over) finish(); },520);
+      return;
+    }
+    if(used>=BUDGET){
+      over=true;
+      note('十四节用完了，还有 '+(WATERS.length-found.size)+' 眼泉没够到。按「重新扎根」再来。','bad');
+      paint(); blip(140,0.25,'sawtooth',0.05); return;
+    }
+    if(openList().length===0){
+      over=true;
+      note('根钻进了死胡同，四周全是石头。按「重新扎根」再来。','bad');
+      paint(); return;
+    }
+    note('又长出一节。还能长 '+(BUDGET-used)+' 节。','');
+  }
+
+  grid.addEventListener('click',e=>{
+    const b=e.target.closest('button.cell');
+    if(!b) return;
+    clickCell(+b.dataset.x,+b.dataset.y);
+  });
+
+  function reset(){
+    roots=new Set([kn(PLANT[0],PLANT[1])]);
+    used=0; found=new Set(); over=false;
+    document.getElementById('overlay').classList.remove('on');
+    note('根尖就在最上面那格亮着的土里。点它往外长。','');
+    paint();
+  }
+
+  function finish(){
+    try{
+      let arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1016')<0){ arr.push('FRAG-1016'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  document.getElementById('btnReset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  buildGrid();
+  reset();
+})();
+</script>
+</body>
+</html>

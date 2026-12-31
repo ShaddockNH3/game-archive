@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岩壁上最便宜的路 · 档案 1287</title>
+<meta name="ga:title" content="岩壁上最便宜的路">
+<meta name="ga:tagline" content="岩壁上的每一块抓点都要吃体力：大点一点、小边两点、斜面三点；体力预算之内爬到顶才算登顶。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;background:radial-gradient(780px 520px at 50% -140px,#33313a,#1c1b22 60%,#15141a);color:#e9e4dc;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+.back{position:fixed;left:14px;top:14px;font-size:12px;color:#a29a8c;text-decoration:none;z-index:30}
+.back:hover{color:#ffd08a}
+.plate{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7a7468;z-index:30}
+main{width:100%;max-width:420px;margin:0 auto}
+header{text-align:center;margin-bottom:10px}
+h1{margin:0 0 8px;font-size:clamp(23px,6.6vw,31px);letter-spacing:.12em;color:#fbf1dd}
+.lead{margin:0 0 10px;font-size:12.5px;line-height:1.85;color:#a9a294;text-align:left}
+.lead b{color:#ffc46b}
+.legend{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:center;margin-bottom:10px;font-size:11px;color:#a9a294}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lg{display:inline-block;width:13px;height:13px;border-radius:4px}
+.lg.jug{background:radial-gradient(circle at 35% 30%,#ffd28d,#e07a2f);border-radius:45% 55% 50% 50%}
+.lg.crimp{background:linear-gradient(180deg,#ffe7a6,#e2aa36);border-radius:50% / 40%}
+.lg.sloper{background:linear-gradient(140deg,#c9b7ff,#7c62d6);border-radius:50% 50% 45% 55%}
+.lg.broken{background:repeating-linear-gradient(45deg,#3b4d5e 0 4px,#2a3a49 4px 8px);border-radius:35% 45% 30% 50%}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud span{flex:1 1 0;padding:6px 4px;border-radius:9px;background:#14131a;border:1px solid #3a3742;text-align:center;font-size:10.5px;color:#98917f;white-space:nowrap}
+.hud b{display:block;margin-top:2px;font:700 15px/1.2 ui-monospace,Menlo,monospace;color:#fbf1dd}
+.hud b.over{color:#ff8f7d}
+.hud b.good{color:#7ef0bd}
+.wall{position:relative;border-radius:16px;border:1px solid #47424f;background:linear-gradient(180deg,#292832,#1d1c25 55%,#24222c);padding:26px 8px 22px;box-shadow:0 14px 36px rgba(0,0,0,.5);overflow:hidden}
+.wall::before{content:'';position:absolute;left:0;right:0;top:0;height:20px;background:repeating-linear-gradient(120deg,#3b3743 0 8px,#33303a 8px 16px);border-bottom:1px solid #4b4655}
+.wall::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#34313c 0 10px,#2c2a34 10px 20px);border-top:1px solid #4b4655}
+.cap{position:absolute;left:0;right:0;top:4px;text-align:center;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a8494;z-index:2}
+.floor{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a8494;z-index:2}
+.grid{position:relative;display:grid;gap:2px}
+.spot{position:relative;aspect-ratio:1/1}
+.rock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:none;border:none;padding:0;cursor:pointer;font:inherit;z-index:1}
+.rock::before{content:'';position:absolute;left:8%;right:8%;top:8%;bottom:8%;transition:transform .1s,box-shadow .12s}
+.rock.jug::before{background:radial-gradient(circle at 34% 30%,#ffd28d,#e07a2f);border-radius:38% 62% 56% 44% / 46% 40% 60% 54%;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.rock.crimp::before{top:30%;bottom:30%;background:linear-gradient(180deg,#ffe7a6,#e2aa36);border-radius:48% 52% 46% 54% / 38% 36% 64% 62%;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.rock.sloper::before{background:linear-gradient(140deg,#c9b7ff,#7c62d6);border-radius:50% 50% 44% 56% / 55% 52% 48% 45%;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.rock.broken::before{background:repeating-linear-gradient(45deg,#3b4d5e 0 6px,#2a3a49 6px 12px);border-radius:30% 45% 25% 50% / 40% 30% 45% 35%}
+.rock .cost{position:relative;z-index:2;font:700 15px/1 ui-monospace,Menlo,monospace;color:#2a1608;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.rock.sloper .cost{color:#1d0f42;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.rock.broken .cost{color:#93a7b8;text-shadow:none;font-size:12px}
+.rock.on::before{box-shadow:0 0 0 3px #7ef0bd,0 0 16px rgba(126,240,189,.65);transform:scale(1.05)}
+.rock .ord{position:absolute;right:6%;top:4%;z-index:3;display:none;min-width:15px;height:15px;border-radius:50%;background:#0f2a22;color:#7ef0bd;font:700 9px/15px ui-monospace,Menlo,monospace;text-align:center;border:1px solid #7ef0bd}
+.rock.on .ord{display:block}
+.rock:active::before{transform:scale(.94)}
+svg.chalk{position:absolute;left:8px;top:26px;width:calc(100% - 16px);height:calc(100% - 48px);pointer-events:none;z-index:4;overflow:visible}
+.msg{min-height:36px;margin:10px 0 8px;text-align:center;font-size:12.5px;line-height:1.6;color:#a9a294}
+.msg.ok{color:#7ef0bd;font-weight:700}
+.msg.bad{color:#ff9a86}
+.ops{display:flex;gap:8px}
+.ops button{flex:1 1 0;min-height:46px;border-radius:11px;border:1px solid #4b4655;background:#22212a;color:#d9d3c6;font:700 13px/1.2 inherit;letter-spacing:.06em;cursor:pointer}
+.ops button.main{border-color:#c98c3e;background:linear-gradient(180deg,#e6a854,#c07f2e);color:#2a1a06}
+.ops button:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
+.overlay{position:fixed;inset:0;background:rgba(10,9,14,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;border-radius:16px;border:1px solid #c98c3e;background:linear-gradient(180deg,#2b2a35,#17161d);padding:24px 20px;text-align:center;box-shadow:0 20px 56px rgba(0,0,0,.65)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9a8e77}
+.card h2{margin:12px 0 10px;font-size:24px;letter-spacing:.12em;color:#fbf1dd}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.95;color:#a9a294}
+.card p b{color:#ffc46b}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 15px;border-radius:99px;border:1px solid #c98c3e;background:#2a2214;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd88a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #4b4655;background:#22212a;color:#e9e4dc;font:700 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1287 / chalk-and-cost</div>
+<main>
+  <header>
+    <h1>岩壁上最便宜的路</h1>
+    <p class="lead">三面岩壁，每一面都给你一份<b>体力预算</b>。先点最下面一排的起步点，然后每上一行，左右最多也只能偏一格。每块抓点都吃体力，抓超了，就算爬到顶也不算数。</p>
+  </header>
+  <div class="legend">
+    <span><i class="lg jug"></i>大点 1</span>
+    <span><i class="lg crimp"></i>小边 2</span>
+    <span><i class="lg sloper"></i>斜面 3</span>
+    <span><i class="lg broken"></i>破点 · 抓不住</span>
+  </div>
+  <div class="hud">
+    <span>岩壁<b id="wallN">1 / 3</b></span>
+    <span>已用体力<b id="usedN">0</b></span>
+    <span>预算<b id="budgetN">0</b></span>
+  </div>
+  <div class="wall" id="wall">
+    <div class="cap">岩 檐 · 到 这 儿 算 登 顶</div>
+    <div class="grid" id="grid"></div>
+    <svg class="chalk" id="chalk"></svg>
+    <div class="floor">起 步 区</div>
+  </div>
+  <p class="msg" id="msg">从最下面一排挑一块点，开始你的路线。</p>
+  <div class="ops">
+    <button id="undoBtn" type="button">撤回一步</button>
+    <button id="rerollBtn" type="button">换一面岩壁</button>
+    <button id="nextBtn" class="main" type="button" disabled>先登顶再说</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1287 · 攀岩路线 · 三面全登</div>
+    <h2>最便宜的路，也是最稳的路</h2>
+    <p id="endTxt"></p>
+    <span class="frag">FRAG-1287 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">从第一面重爬</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const el = (id) => document.getElementById(id);
+  const gridEl = el('grid'), chalkEl = el('chalk'), msgEl = el('msg');
+  const wallNEl = el('wallN'), usedEl = el('usedN'), budgetEl = el('budgetN');
+  const nextBtn = el('nextBtn'), overlay = el('overlay'), endTxt = el('endTxt');
+
+  const TYPE = {
+    jug: { label: '大点', cost: 1, text: '1' },
+    crimp: { label: '小边', cost: 2, text: '2' },
+    sloper: { label: '斜面', cost: 3, text: '3' },
+    broken: { label: '破点', cost: 0, text: '✕' }
+  };
+  const WALLS = [
+    { cols: 5, rows: 6, broken: 0, slack: 2, name: '第一面 · 热身' },
+    { cols: 6, rows: 7, broken: 0.09, slack: 1, name: '第二面 · 有破点' },
+    { cols: 6, rows: 8, broken: 0.15, slack: 1, name: '第三面 · 屋檐' }
+  ];
+  const INF = 999;
+
+  let level = 0, cols = 5, rows = 6, holds = [], budget = 0, minCost = 0, route = [];
+
+  function pickType(brokenRate) {
+    const r = Math.random();
+    if (r < brokenRate) return 'broken';
+    const k = Math.random();
+    if (k < 0.38) return 'jug';
+    if (k < 0.72) return 'crimp';
+    return 'sloper';
+  }
+
+  function cheapest(wall, rowsN, colsN) {
+    const dp = [];
+    for (let r = 0; r < rowsN; r++) {
+      dp.push(new Array(colsN).fill(INF));
+      for (let c = 0; c < colsN; c++) {
+        if (wall[r][c].t === 'broken') continue;
+        let prev = r === 0 ? 0 : Math.min(
+          c > 0 ? dp[r - 1][c - 1] : INF,
+          dp[r - 1][c],
+          c < colsN - 1 ? dp[r - 1][c + 1] : INF
+        );
+        if (prev < INF) dp[r][c] = prev + wall[r][c].cost;
+      }
+    }
+    let best = INF;
+    for (let c = 0; c < colsN; c++) best = Math.min(best, dp[rowsN - 1][c]);
+    return best;
+  }
+
+  function makeWall() {
+    const cfg = WALLS[level];
+    cols = cfg.cols; rows = cfg.rows;
+    let guard = 0;
+    do {
+      holds = [];
+      for (let r = 0; r < rows; r++) {
+        const row = [];
+        for (let c = 0; c < cols; c++) {
+          const t = pickType(cfg.broken);
+          row.push({ t: t, cost: TYPE[t].cost, el: null });
+        }
+        holds.push(row);
+      }
+      minCost = cheapest(holds, rows, cols);
+      guard++;
+    } while ((minCost >= INF || minCost < 4) && guard < 80);
+    budget = minCost + cfg.slack;
+    route = [];
+  }
+
+  function buildDom() {
+    gridEl.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    gridEl.innerHTML = '';
+    for (let r = rows - 1; r >= 0; r--) {
+      for (let c = 0; c < cols; c++) {
+        const spot = document.createElement('div');
+        spot.className = 'spot';
+        const h = holds[r][c];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rock ' + h.t;
+        btn.dataset.r = String(r);
+        btn.dataset.c = String(c);
+        btn.innerHTML = '<span class="cost">' + TYPE[h.t].text + '</span><i class="ord"></i>';
+        spot.appendChild(btn);
+        gridEl.appendChild(spot);
+        h.el = btn;
+      }
+    }
+  }
+
+  function say(txt, cls) {
+    msgEl.textContent = txt;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function usedCost() {
+    let sum = 0;
+    for (const step of route) sum += holds[step.r][step.c].cost;
+    return sum;
+  }
+
+  function reachTop() {
+    return route.length > 0 && route[route.length - 1].r === rows - 1;
+  }
+
+  function drawChalk() {
+    const gb = gridEl.getBoundingClientRect();
+    const w = Math.round(gb.width), h = Math.round(gb.height);
+    if (!w || !h) return;
+    chalkEl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    if (route.length < 2) { chalkEl.innerHTML = ''; return; }
+    const pts = route.map((s) => {
+      const rc = holds[s.r][s.c].el.getBoundingClientRect();
+      return (rc.left - gb.left + rc.width / 2).toFixed(1) + ',' + (rc.top - gb.top + rc.height / 2).toFixed(1);
+    });
+    chalkEl.innerHTML = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(126,240,189,.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>';
+  }
+
+  function refresh() {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const e = holds[r][c].el;
+        e.classList.remove('on');
+        e.querySelector('.ord').textContent = '';
+      }
+    }
+    route.forEach((s, i) => {
+      const e = holds[s.r][s.c].el;
+      e.classList.add('on');
+      e.querySelector('.ord').textContent = String(i + 1);
+    });
+    const used = usedCost();
+    wallNEl.textContent = (level + 1) + ' / 3';
+    usedEl.textContent = used;
+    budgetEl.textContent = budget;
+    usedEl.className = used > budget ? 'over' : (reachTop() && used <= budget ? 'good' : '');
+    const solved = reachTop() && used <= budget;
+    nextBtn.disabled = !solved;
+    nextBtn.textContent = solved ? (level === 2 ? '把这条线交上去 →' : '下一面岩壁 →') : '先登顶再说';
+    drawChalk();
+  }
+
+  function clickRock(r, c) {
+    const h = holds[r][c];
+    const last = route[route.length - 1];
+    if (!last) {
+      if (r !== 0) { say('从最下面一排起步：先点起步区的抓点。'); return; }
+      if (h.t === 'broken') { say('这块是破点，一抓就碎。换一块。', 'bad'); return; }
+      route.push({ r: r, c: c });
+    } else if (r === last.r && c === last.c) {
+      route.pop();
+      say('把这一步收了回来。');
+      refresh();
+      return;
+    } else if (r === last.r + 1 && Math.abs(c - last.c) <= 1) {
+      if (h.t === 'broken') { say('这块是破点，脚一踩就掉。', 'bad'); return; }
+      route.push({ r: r, c: c });
+    } else {
+      say('手够不到那儿：下一步只能往上一行，左右最多偏一格。', 'bad');
+      return;
+    }
+    refresh();
+    const used = usedCost();
+    if (reachTop()) {
+      if (used <= budget) {
+        say('登顶！一路只用 ' + used + ' 点体力，预算 ' + budget + '，还余 ' + (budget - used) + ' 点。', 'ok');
+      } else {
+        say('到顶了，可这一路花掉 ' + used + ' 点体力，超了 ' + (used - budget) + ' 点。往回撤几步，换条便宜点的路。', 'bad');
+      }
+    } else if (used > budget) {
+      say('已经花了 ' + used + ' 点，预算只有 ' + budget + '。这么爬上去也不作数。', 'bad');
+    } else {
+      say('第 ' + route.length + ' 步 · 已用 ' + used + ' / ' + budget + ' 点。');
+    }
+  }
+
+  gridEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.rock');
+    if (!btn) return;
+    clickRock(Number(btn.dataset.r), Number(btn.dataset.c));
+  });
+
+  el('undoBtn').addEventListener('click', () => {
+    if (!route.length) { say('还没有可以撤回的一步。'); return; }
+    route.pop();
+    say('撤回一步。现在已用 ' + usedCost() + ' 点。');
+    refresh();
+  });
+
+  el('rerollBtn').addEventListener('click', () => {
+    makeWall();
+    buildDom();
+    refresh();
+    say(WALLS[level].name + '：换了一面新岩壁，预算 ' + budget + ' 点。');
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (nextBtn.disabled) return;
+    if (level < 2) {
+      level++;
+      makeWall();
+      buildDom();
+      refresh();
+      say(WALLS[level].name + ' · 预算 ' + budget + ' 点。从最下面一排起步。');
+    } else {
+      endTxt.innerHTML = '三面岩壁都找到了预算之内的路。<br>最少的一条只要 <b>' + minCost + '</b> 点体力，你把它稳稳抓了下来。<br>镁粉还粘在指尖，屋檐上的风已经把最后一步吹干。';
+      window.__GA_FINISH();
+    }
+  });
+
+  el('again').addEventListener('click', () => {
+    overlay.classList.remove('on');
+    level = 0;
+    makeWall();
+    buildDom();
+    refresh();
+    say('从第一面岩壁开始：先点最下面一排的一块抓点。');
+  });
+
+  window.addEventListener('resize', () => { drawChalk(); });
+
+  window.__GA_FINISH = function () {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1287') < 0) {
+        arr.push('FRAG-1287');
+        localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+      }
+    } catch (e) {}
+    overlay.classList.add('on');
+  };
+
+  makeWall();
+  buildDom();
+  refresh();
+  say(WALLS[0].name + ' · 预算 ' + budget + ' 点。从最下面一排挑一块点。');
+})();
+</script>
+</body>
+</html>

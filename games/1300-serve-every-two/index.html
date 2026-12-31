@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轮到谁发球 · 档案 1300</title>
+<meta name="ga:title" content="轮到谁发球">
+<meta name="ga:tagline" content="每得两分换一次发球，10 平之后每一分都换——你守着比分牌，把发球权点对。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;background:radial-gradient(520px 300px at 50% -50px,#123a52,#05101a 74%);color:#e6f2f7;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;color:#6f9bb0;text-decoration:none}
+.back:hover{color:#ffd166}
+.plate{position:fixed;right:12px;top:13px;z-index:20;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4a7b93}
+main{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 10px;text-align:center;font-size:clamp(24px,7.2vw,32px);font-weight:800;letter-spacing:.16em;color:#eaf6fb}
+.rule{margin:0 0 12px;font-size:12.5px;line-height:1.85;color:#8fb5c7;text-align:center}
+.rule b{color:#ffd166}
+.board{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 10px 12px;border-radius:14px;border:1px solid #1b4a63;background:linear-gradient(180deg,#0c2638,#071724);margin-bottom:12px}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:88px}
+.nm{font-size:13px;letter-spacing:.3em;text-indent:.3em;color:#7fb4c8}
+.pt{font:800 54px/1 ui-monospace,Menlo,monospace;color:#ffd166;text-shadow:0 0 22px rgba(255,209,102,.35)}
+.colon{font:800 32px/1 ui-monospace,Menlo,monospace;color:#3f6f86;padding-bottom:8px}
+.ask{margin:0 0 10px;text-align:center;font-size:14px;color:#bfe3f0;letter-spacing:.04em}
+.pick{display:flex;gap:10px;margin-bottom:10px}
+.pick button{flex:1;min-height:52px;border-radius:12px;font:800 17px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;cursor:pointer;border:1px solid #2a6e8c;background:#0e3348;color:#d9f0fa}
+.pick button:active{background:#174b67}
+.pick button:disabled{opacity:.4;cursor:default}
+.msg{min-height:40px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.7;color:#8fb5c7}
+.msg.ok{color:#9ff0b8}
+.msg.bad{color:#ffa08f}
+.hud{display:flex;justify-content:center;gap:10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#7fb4c8}
+.hud b{color:#ffd166}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,9,14,.94);z-index:60}
+.overlay.on{display:flex}
+.scorecard{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #24536b;background:linear-gradient(180deg,#0c2638,#071621)}
+.sk-top{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5c8ea3}
+.scorecard h2{margin:12px 0 8px;font-size:22px;color:#eaf6fb;letter-spacing:.05em}
+.scorecard p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#8fb5c7}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border-radius:99px;border:1px solid #2a6374;background:#06202c;color:#ffd166;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:700 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:12px 8px;min-height:44px;border-radius:10px;background:#11405a;border:1px solid #24536b;color:#e6f2f7;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1300 / serve-every-two</div>
+<main>
+  <h1>轮到谁发球</h1>
+  <p class="rule">乒乓球单打，11 分制：先到 11 分且领先 2 分者赢下这一局。开局由<b>甲</b>先发球；此后<b>每得 2 分换发球</b>；打到 <b>10 平</b> 之后，<b>每 1 分就换</b>。你是记分员——每一分之前，点一下该发球的那一方。判错 3 次就被换下场。</p>
+  <div class="board">
+    <div class="side"><span class="nm">甲</span><span class="pt" id="ptA">0</span></div>
+    <span class="colon">:</span>
+    <div class="side"><span class="nm">乙</span><span class="pt" id="ptB">0</span></div>
+  </div>
+  <p class="ask" id="ask">第 1 分：轮到谁发球？</p>
+  <div class="pick">
+    <button id="pickA" type="button">甲 发球</button>
+    <button id="pickB" type="button">乙 发球</button>
+  </div>
+  <p class="msg" id="msg">点一下你认为该发球的那一方。</p>
+  <div class="hud"><span>判对 <b id="hRight">0</b></span><span>判错 <b id="hWrong">0</b> / 3</span></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="scorecard">
+    <div class="sk-top" id="sktop">ARCHIVE 1300 · 记分员守住了</div>
+    <h2 id="sktitle">发球权一次没点错</h2>
+    <p id="sktext">每 2 分一换，10 平之后每 1 分一换——这条规则，你是真的记进心里了。</p>
+    <span class="frag" id="skfrag">FRAG-1300 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再记一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var MAX_WRONG = 3;
+  var NAMES = { A: '甲', B: '乙' };
+  var a = 0, b = 0, right = 0, wrong = 0, phase = 'ask', over = false, ac = null;
+  var ptA = document.getElementById('ptA'), ptB = document.getElementById('ptB');
+  var askEl = document.getElementById('ask'), msgEl = document.getElementById('msg');
+  var pickA = document.getElementById('pickA'), pickB = document.getElementById('pickB');
+  var ov = document.getElementById('overlay');
+
+  function say(t, cls){
+    msgEl.textContent = t;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+  function tone(f, d, wave){
+    try{
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      var t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = wave || 'sine'; o.frequency.setValueAtTime(f, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(0.08, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + d + 0.03);
+    }catch(e){}
+  }
+  function serveOf(total){
+    if(total < 20) return (Math.floor(total / 2) % 2 === 0) ? 'A' : 'B';
+    return ((total - 20) % 2 === 0) ? 'A' : 'B';
+  }
+  function refreshScore(){
+    ptA.textContent = a;
+    ptB.textContent = b;
+    document.getElementById('hRight').textContent = right;
+    document.getElementById('hWrong').textContent = wrong;
+  }
+  function setEnabled(v){
+    pickA.disabled = !v;
+    pickB.disabled = !v;
+  }
+  function askNext(){
+    phase = 'ask';
+    setEnabled(true);
+    askEl.textContent = '第 ' + (a + b + 1) + ' 分：轮到谁发球？';
+  }
+
+  function pick(side){
+    if(phase !== 'ask' || over) return;
+    phase = 'judging';
+    setEnabled(false);
+    var t = a + b;
+    var expect = serveOf(t);
+    var ok = side === expect;
+    if(ok){ right++; } else { wrong++; }
+    refreshScore();
+    var rule = t < 20 ? ('已打 ' + t + ' 分，每 2 分一换') : '10 平之后，每 1 分一换';
+    say((ok ? '判得对。' : '判错了。') + '第 ' + (t + 1) + ' 分该 ' + NAMES[expect] + ' 发球（' + rule + '）。', ok ? 'ok' : 'bad');
+    tone(ok ? 820 : 190, ok ? 0.12 : 0.22);
+    if(wrong >= MAX_WRONG){
+      phase = 'over';
+      setTimeout(lose, 1100);
+      return;
+    }
+    setTimeout(playPoint, 1000);
+  }
+
+  function playPoint(){
+    if(over) return;
+    var pA = 0.5;
+    if(a > b) pA = 0.4;
+    else if(b > a) pA = 0.6;
+    if(a >= 10 && b >= 10) pA = 0.5;
+    var scorer;
+    if(Math.random() < pA){ a++; scorer = '甲'; }
+    else { b++; scorer = '乙'; }
+    refreshScore();
+    if((a >= 11 || b >= 11) && Math.abs(a - b) >= 2){
+      phase = 'over';
+      askEl.textContent = '这一局结束：' + a + ' : ' + b;
+      say(scorer + ' 拿下最后一分，这一局 ' + a + ' : ' + b + '。', 'ok');
+      tone(990, 0.2);
+      setTimeout(win, 1150);
+      return;
+    }
+    var note = '';
+    if(a === 10 && b === 10) note = '10 平！往后每 1 分换一次发球。 ';
+    say(scorer + ' 得分，' + a + ' : ' + b + '。' + (note ? ' ' + note : ''), '');
+    askNext();
+  }
+
+  function putCard(top, title, text, frag){
+    document.getElementById('sktop').textContent = top;
+    document.getElementById('sktitle').textContent = title;
+    document.getElementById('sktext').textContent = text;
+    document.getElementById('skfrag').textContent = frag;
+  }
+  function storeFrag(){
+    try{
+      var list = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(list)) list = [];
+      if(list.indexOf('FRAG-1300') < 0){ list.push('FRAG-1300'); localStorage.setItem('gameArchiveFrag', JSON.stringify(list)); }
+    }catch(e){}
+  }
+  function win(){
+    over = true; phase = 'over';
+    setEnabled(false);
+    storeFrag();
+    putCard('ARCHIVE 1300 · 记分员守住了', '一局打完，发球权判对 ' + right + ' 次', '每 2 分一换，10 平之后每 1 分一换——这条规则，你是真的记进心里了。', 'FRAG-1300 · 已收入');
+    ov.classList.add('on');
+  }
+  function lose(){
+    over = true; phase = 'over';
+    putCard('ARCHIVE 1300 · 换人记分', '判错了 3 次发球权', '把已打的总分除以 2，商是奇数就轮到乙、偶数就轮到甲；打到 10 平，总分从 20 起，一球一换。', 'FRAG-1300 · 未收入');
+    ov.classList.add('on');
+  }
+  window.__GA_FINISH = win;
+
+  function restart(){
+    ov.classList.remove('on');
+    a = 0; b = 0; right = 0; wrong = 0; over = false; phase = 'ask';
+    putCard('ARCHIVE 1300 · 记分员守住了', '发球权一次没点错', '每 2 分一换，10 平之后每 1 分一换——这条规则，你是真的记进心里了。', 'FRAG-1300 · 已收入');
+    refreshScore();
+    askEl.textContent = '第 1 分：轮到谁发球？';
+    say('点一下你认为该发球的那一方。', '');
+    setEnabled(true);
+  }
+  pickA.addEventListener('click', function(){ pick('A'); });
+  pickB.addEventListener('click', function(){ pick('B'); });
+  document.getElementById('again').addEventListener('click', restart);
+  refreshScore();
+  askNext();
+})();
+</script>
+</body>
+</html>

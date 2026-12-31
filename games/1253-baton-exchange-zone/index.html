@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接力区的落点 · 档案 1253</title>
+<meta name="ga:title" content="接力区的落点">
+<meta name="ga:tagline" content="来棒匀速冲过来，接棒的人从你放的标记开始加速。标记放哪，两人就会在哪一米碰上——只有落在交接区里才算交接成功。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;background:linear-gradient(180deg,#07131f 0,#050c14 100%);color:#dbe9f2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5d7d92;text-decoration:none;z-index:30}
+.back:hover{color:#b7ee55}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4a6879;z-index:30}
+.wrap{width:100%;max-width:470px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,6.4vw,32px);letter-spacing:.2em;color:#f2fbff;font-weight:700}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#8fadb9}
+.rule em{color:#b7ee55;font-style:normal}
+.strip{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f9cae}
+.strip b{color:#b7ee55}
+canvas{display:block;width:100%;height:auto;border:1px solid #173247;border-radius:8px;background:#061320;margin-bottom:10px}
+.params{border:1px solid #173247;border-radius:8px;background:#0a1a28;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.75;color:#9cbccb}
+.params .eq{font:11.5px/1.7 ui-monospace,Menlo,monospace;color:#b7ee55;word-break:break-word}
+.ctl{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ctl label{flex:0 0 auto;font-size:12px;color:#8fadb9}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:26px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#1f4a5e,#3f8a4d)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#b7ee55;border:2px solid #0a1a28;box-shadow:0 0 8px rgba(183,238,85,.6)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#1f4a5e}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#b7ee55;border:2px solid #0a1a28}
+#mv{display:inline-block;min-width:44px;text-align:right;font:700 15px/1 ui-monospace,Menlo,monospace;color:#ffdf7a}
+button{font:700 15px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.16em;color:#08160a;background:linear-gradient(180deg,#c8f56a,#8fd12e);border:none;border-radius:9px;padding:13px 18px;cursor:pointer;min-height:46px}
+button:disabled{opacity:.4;cursor:default}
+#shoot{width:100%}
+.note{min-height:44px;margin:10px 0 0;font-size:12.5px;line-height:1.75;color:#9cbccb}
+.note.ok{color:#b7ee55}
+.note.bad{color:#ff8b7d}
+.overlay{position:fixed;inset:0;background:rgba(3,8,13,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#0a1a28;border:1px solid #2f6d72;border-radius:12px;padding:22px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5f8f9c}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#effaff}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#8fadb9}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #3f8a6e;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#b7ee55;background:#08211c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#effaff;background:#123448;border:1px solid #2b6478;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1253 / baton-exchange-zone</div>
+<main class="wrap">
+  <h1>接力区的落点</h1>
+  <p class="rule">四乘一百米，你负责放<em>交接标记</em>。来棒以速度 <em>v</em> 匀速冲来，接棒的人从标记处由静止起跑、加速度 <em>a</em>。两人相遇的那一米，必须落在<em>交接区</em>里：区外就是犯规。三棒交接，总罚时 ≤ 1.20 秒才准归档。拖滑块放标记，按「鸣枪」看结果；犯规一棒罚 0.50 秒，可以重放。</p>
+  <div class="strip"><span>第 <b id="leg">1</b> / 3 棒</span><span>总罚时 <b id="pen">0.00</b> 秒 ／ 上限 1.20</span></div>
+  <canvas id="track" width="420" height="176"></canvas>
+  <div class="params">
+    <div id="p1">来棒速度 v = 9.0 m/s · 接棒者加速度 a = 3.2 m/s² · 交接区 10–30 米</div>
+    <div class="eq" id="p2">t = ( v − √(v² − 2a·标记) ) ÷ a ，接棒点 x = v·t</div>
+  </div>
+  <div class="ctl"><label>交接标记</label><input id="mark" type="range" min="0" max="12.4" step="0.1" value="5"><output id="mv">5.0</output><span style="font-size:12px;color:#8fadb9">米</span></div>
+  <button id="shoot" type="button">鸣 枪</button>
+  <p class="note" id="note">先把标记放到你觉得合适的位置，再鸣枪。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cNo">ARCHIVE 1253 · 交接有效</div>
+    <h2 id="cTitle">三棒都落进了区里</h2>
+    <p id="cBody">交接棒每一次都在白线之间完成，罚时压在上限以下。教练把标记收进包里，说下一站还让你放。</p>
+    <span class="frag" id="cFrag">FRAG-1253 · 已归档</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新排棒</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const LEGS = [
+    { v: 9.0, a: 3.2, zone: [10, 30] },
+    { v: 9.6, a: 2.8, zone: [8, 28] },
+    { v: 9.2, a: 3.4, zone: [12, 24] }
+  ];
+  const FOUL = 0.5, K = 0.08, BUDGET = 1.2, SPAN = 34;
+  const $ = (id) => document.getElementById(id);
+  const cv = $('track'), g = cv.getContext('2d');
+  const N = 420, PAD = 18, SCALE = (N - PAD * 2) / SPAN;
+  const X = (m) => PAD + m * SCALE;
+
+  let idx = 0, pen = 0, mark = 5.0, phase = 'ready', raf = 0, t0 = 0, meet = null;
+
+  const elLeg = $('leg'), elPen = $('pen'), elP1 = $('p1'), elP2 = $('p2');
+  const slider = $('mark'), outM = $('mv'), btn = $('shoot'), note = $('note');
+  const overlay = $('overlay');
+
+  function solve(v, a, mk){
+    const disc = v * v - 2 * a * mk;
+    if (disc < 0) return null;
+    const t = (v - Math.sqrt(disc)) / a;
+    return { t: t, x: v * t };
+  }
+  function say(txt, cls){ note.textContent = txt; note.className = 'note' + (cls ? ' ' + cls : ''); }
+
+  function loadLeg(){
+    const L = LEGS[idx];
+    const mx = Math.floor((L.v * L.v / (2 * L.a)) * 10 - 2) / 10;
+    slider.min = '0'; slider.max = String(mx);
+    if (parseFloat(slider.value) > mx) slider.value = String(mx);
+    mark = parseFloat(slider.value);
+    outM.textContent = mark.toFixed(1);
+    elLeg.textContent = String(idx + 1);
+    elPen.textContent = pen.toFixed(2);
+    elP1.textContent = '来棒速度 v = ' + L.v.toFixed(1) + ' m/s · 接棒者加速度 a = ' + L.a.toFixed(1) + ' m/s² · 交接区 ' + L.zone[0] + '–' + L.zone[1] + ' 米';
+    phase = 'ready'; meet = null; btn.disabled = false;
+    draw(0);
+  }
+
+  function draw(t){
+    const L = LEGS[idx];
+    g.clearRect(0, 0, N, 176);
+    g.fillStyle = '#061320'; g.fillRect(0, 0, N, 176);
+
+    // 交接区
+    const zx0 = X(L.zone[0]), zx1 = X(L.zone[1]);
+    g.fillStyle = 'rgba(183,238,85,.13)';
+    g.fillRect(zx0, 22, zx1 - zx0, 104);
+    g.strokeStyle = 'rgba(183,238,85,.65)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(zx0, 22); g.lineTo(zx0, 126); g.moveTo(zx1, 22); g.lineTo(zx1, 126); g.stroke();
+    g.fillStyle = '#8fbf4a'; g.font = '10px ui-monospace,Menlo,monospace';
+    g.fillText('交接区 ' + L.zone[0] + '–' + L.zone[1] + 'm', zx0 + 4, 34);
+
+    // 跑道基线
+    g.strokeStyle = '#1d3b4f'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, 126); g.lineTo(N - PAD, 126); g.stroke();
+    // 刻度
+    g.font = '9px ui-monospace,Menlo,monospace';
+    for (let m = 0; m <= SPAN; m += 2) {
+      const x = X(m);
+      g.strokeStyle = m % 10 === 0 ? '#3d6a84' : '#1f3d52';
+      g.beginPath(); g.moveTo(x, 126); g.lineTo(x, m % 10 === 0 ? 134 : 130); g.stroke();
+      if (m % 4 === 0) { g.fillStyle = '#4e7a92'; g.fillText(String(m), x - 4, 146); }
+    }
+
+    // 标记（接棒者起点）
+    const L2 = LEGS[idx];
+    const px = X(mark);
+    g.fillStyle = '#ffdf7a';
+    g.beginPath(); g.moveTo(px, 126); g.lineTo(px - 5, 136); g.lineTo(px + 5, 136); g.closePath(); g.fill();
+
+    if (t > 0) {
+      const xi = L2.v * t, xo = mark + 0.5 * L2.a * t * t;
+      // 来棒
+      g.fillStyle = '#ff6b81';
+      g.beginPath(); g.arc(X(Math.min(xi, SPAN)), 96, 7, 0, Math.PI * 2); g.fill();
+      // 接棒者
+      g.fillStyle = '#ffdf7a';
+      g.beginPath(); g.arc(X(Math.min(xo, SPAN)), 56, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#9cbccb'; g.font = '10px ui-monospace,Menlo,monospace';
+      g.fillText('来棒 ' + xi.toFixed(1) + 'm', PAD, 70);
+      g.fillText('接棒 ' + xo.toFixed(1) + 'm', PAD, 100);
+    }
+
+    // 相遇点
+    if (meet) {
+      const mx2 = X(Math.min(meet.x, SPAN));
+      const inside = meet.x >= L2.zone[0] && meet.x <= L2.zone[1];
+      g.strokeStyle = inside ? '#b7ee55' : '#ff6b81'; g.lineWidth = 1.5;
+      g.setLineDash([4, 3]);
+      g.beginPath(); g.moveTo(mx2, 16); g.lineTo(mx2, 126); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = inside ? '#b7ee55' : '#ff6b81'; g.font = '11px ui-monospace,Menlo,monospace';
+      g.fillText('接棒点 ' + meet.x.toFixed(1) + 'm', Math.min(mx2 + 6, N - 92), 24);
+      g.fillStyle = '#ffdf7a';
+      g.beginPath(); g.arc(mx2, 76, 6, 0, Math.PI * 2); g.fill();
+    }
+    if (phase === 'ready') {
+      g.fillStyle = '#3a5f76'; g.font = '11px ui-monospace,Menlo,monospace';
+      g.fillText('标记 ' + mark.toFixed(1) + ' 米 —— 鸣枪后两人从这里开始跑', PAD, 166);
+    }
+  }
+
+  function fire(){
+    if (phase !== 'ready') return;
+    const L = LEGS[idx];
+    meet = solve(L.v, L.a, mark);
+    phase = 'run';
+    t0 = performance.now();
+    btn.disabled = true;
+    say('枪响，来棒和接棒者同时出发……');
+    tick();
+  }
+
+  function tick(){
+    const L = LEGS[idx];
+    const el = (performance.now() - t0) / 1000;
+    const endT = meet ? meet.t : 3.0;
+    const t = Math.min(el, endT);
+    draw(t);
+    if (t >= endT) { settle(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function settle(){
+    const L = LEGS[idx];
+    const [z0, z1] = L.zone, mid = (z0 + z1) / 2;
+    if (!meet) {
+      pen += FOUL;
+      elPen.textContent = pen.toFixed(2);
+      say('追不上：接棒者从 ' + mark.toFixed(1) + ' 米起跑反而甩开了来棒，这一棒判犯规，罚 0.50 秒。换个标记再来。', 'bad');
+      afterPenalty(); return;
+    }
+    if (meet.x < z0 || meet.x > z1) {
+      pen += FOUL;
+      elPen.textContent = pen.toFixed(2);
+      say('接棒点 ' + meet.x.toFixed(1) + ' 米，在交接区 ' + z0 + '–' + z1 + ' 米' + (meet.x < z0 ? '之前' : '之后') + '，判犯规，罚 0.50 秒。', 'bad');
+      afterPenalty(); return;
+    }
+    const d = Math.abs(meet.x - mid);
+    const p = d * K;
+    pen += p;
+    elPen.textContent = pen.toFixed(2);
+    say('接棒点 ' + meet.x.toFixed(1) + ' 米，区内！离区中心 ' + mid + ' 米差 ' + d.toFixed(1) + ' 米，罚 ' + p.toFixed(2) + ' 秒。', 'ok');
+    idx++;
+    if (idx >= LEGS.length) { finalCheck(true); return; }
+    phase = 'gap'; btn.disabled = true;
+    setTimeout(loadLeg, 900);
+  }
+
+  function afterPenalty(){
+    if (pen > BUDGET) { finalCheck(false); return; }
+    phase = 'ready'; btn.disabled = false;
+    setTimeout(() => { if (phase === 'ready') draw(0); }, 420);
+  }
+
+  function finalCheck(cleared){
+    phase = 'done'; btn.disabled = true;
+    if (cleared && pen <= BUDGET) {
+      say('三棒交接完成，总罚时 ' + pen.toFixed(2) + ' 秒。', 'ok');
+      $('cNo').textContent = 'ARCHIVE 1253 · 交接有效';
+      $('cTitle').textContent = '三棒都落进了区里';
+      $('cBody').textContent = '三棒交接全部落在区内，总罚时 ' + pen.toFixed(2) + ' 秒，没有超过 1.20 秒的上限。教练把标记收进包里，说下一站还让你放。';
+      $('cFrag').textContent = 'FRAG-1253 · 已归档';
+      finish();
+    } else {
+      say('总罚时 ' + pen.toFixed(2) + ' 秒，超过 1.20 秒，整支接力队被取消成绩。', 'bad');
+      $('cNo').textContent = 'ARCHIVE 1253 · 交接超时';
+      $('cTitle').textContent = '罚时吃光了成绩';
+      $('cBody').textContent = '总罚时 ' + pen.toFixed(2) + ' 秒，比 1.20 秒的线多了 ' + (pen - BUDGET).toFixed(2) + ' 秒。接力队的成绩被划掉了，教练在纸上重新画了一条起跑线：再排一次。';
+      $('cFrag').textContent = 'FRAG-1253 · 未归档';
+      overlay.classList.add('on');
+    }
+  }
+
+  function reset(){
+    idx = 0; pen = 0; phase = 'ready'; meet = null; btn.disabled = false;
+    overlay.classList.remove('on');
+    slider.value = '5';
+    loadLeg();
+    say('第 1 棒：先把滑块拖到一个你觉得对的标记上，再鸣枪。', '');
+  }
+
+  function storeShard(){
+    let list = [];
+    try {
+      const prev = window.localStorage.getItem('gameArchiveFrag');
+      if (prev) { const dec = JSON.parse(prev); if (Array.isArray(dec)) list = dec; }
+    } catch (err) { list = []; }
+    if (list.indexOf('FRAG-1253') < 0) list.push('FRAG-1253');
+    try { window.localStorage.setItem('gameArchiveFrag', JSON.stringify(list)); } catch (err) {}
+  }
+  function finish(){
+    storeShard();
+    const box = document.getElementById('overlay');
+    if (box) box.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  slider.addEventListener('input', () => {
+    if (phase !== 'ready') return;
+    mark = parseFloat(slider.value);
+    outM.textContent = mark.toFixed(1);
+    meet = null;
+    draw(0);
+  });
+  btn.addEventListener('click', fire);
+  $('again').addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

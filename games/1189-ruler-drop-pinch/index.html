@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落尺一捏 · 档案 1189</title>
+<meta name="ga:title" content="落尺一捏">
+<meta name="ga:tagline" content="尺子什么时候松手，从来不预告；你只有往下捏的那一下。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:radial-gradient(560px 380px at 50% 0,#12362c,#06130f 74%);color:#cfe9dc;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a.back{position:fixed;left:12px;top:13px;z-index:40;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5c9183;text-decoration:none}
+a.back:hover{color:#9fe8c9}
+.tag{position:fixed;right:12px;top:13px;z-index:40;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.07em;color:#3a6357}
+.lab{width:100%;max-width:380px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(25px,7vw,33px);letter-spacing:.24em;text-indent:.24em;color:#e8f8ef;font-weight:700}
+.rule{margin:0 0 12px;font-size:12.5px;line-height:1.85;color:#86b3a4;text-align:left}
+.rule b{color:#9fe8c9;font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:8px 2px;border:1px solid #23493f;border-radius:8px;background:#0a1f19;font:10px/1.45 ui-monospace,Menlo,monospace;color:#6a9a8a}
+.hud b{font-size:14px;color:#9fe8c9}
+canvas{display:block;width:100%;height:auto;border:1px solid #23493f;border-radius:12px;background:#0d241d;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.msg{min-height:36px;margin:10px 0 0;font-size:12.5px;line-height:1.7;color:#86b3a4}
+.msg.ok{color:#9fe8c9}.msg.bad{color:#ff9a8f}
+.overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,9,.93)}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;padding:22px 20px;text-align:center;border:1px solid #37766a;border-radius:14px;background:linear-gradient(180deg,#0f2c24,#071712);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5c9183}
+.card h2{margin:12px 0 8px;font-size:21px;letter-spacing:.08em;color:#e8f8ef}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#86b3a4}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #37766a;border-radius:99px;background:#0a2a22;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#9fe8c9}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 8px;border:1px solid #37766a;border-radius:9px;background:#123a30;color:#e8f8ef;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1189 / ruler-drop-pinch</div>
+<main class="lab">
+  <h1>落尺一捏</h1>
+  <p class="rule">一把 40 厘米的尺子挂在捏线上面，<b>什么时候松手，它从来不预告</b>。尺子开始往下掉以后，你<b>点一下屏幕（或按空格）捏住它</b>，捏到的刻度就是你的成绩。捏在 <b>26 厘米以内</b>算合格；没捏住、尺子掉出画面算失手；松手之前就抢着捏，这一次也算用掉。五次里有三次合格即归档。</p>
+  <div class="hud"><span>第 <b id="hTry">1</b> / 5 次</span><span>合格 <b id="hGood">0</b> / 3</span><span>上次捏在 <b id="hCm">—</b></span></div>
+  <canvas id="ruler" width="360" height="430"></canvas>
+  <p class="msg" id="msg">尺子还挂在那儿。盯住它，别眨太久。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1189 · 尺子实验</div>
+    <h2 id="ctitle">五次三中，手比尺子快</h2>
+    <p id="ctext">它什么时候松手，你始终猜不到；可它一松手，你的手就到了。记录员在表格最后一栏写：反应合格。</p>
+    <span class="frag" id="cfrag">FRAG-1189 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再捏五次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('ruler'), g=cv.getContext('2d');
+  var W=cv.width, H=cv.height, RX=214, RW=50, PINCH=64, CM=9, GRAV=3600, LEN=40;
+  var LIMIT=26, MAXTRY=5, NEED=3;
+  var phase='ready', rulerTop=PINCH, fallT0=0, dropAt=0, used=0, good=0, lastCm=null, mark=null;
+  var pinch=0, pinchOn=false, over=false, prevT=0, ac=null, msg=document.getElementById('msg'), ov=document.getElementById('overlay');
+  var results=[];
+
+  function chime(f,dur,vol,kind){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), gn=ac.createGain();
+      o.type=kind||'sine'; o.frequency.setValueAtTime(f,t);
+      gn.gain.setValueAtTime(0.0001,t);
+      gn.gain.exponentialRampToValueAtTime(vol,t+0.018);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t+dur+0.05);
+    }catch(e){}
+  }
+  function note(t,c){ msg.textContent=t; msg.className='msg'+(c?' '+c:''); }
+  function hud(){
+    document.getElementById('hTry').textContent=Math.min(used+1,MAXTRY);
+    document.getElementById('hGood').textContent=good;
+    document.getElementById('hCm').textContent=lastCm===null?'—':lastCm.toFixed(1)+' cm';
+  }
+
+  function queueTry(){
+    if(over) return;
+    rulerTop=PINCH; mark=null; phase='ready';
+    setTimeout(function(){
+      if(over) return;
+      phase='wait'; dropAt=performance.now()+1100+Math.random()*2300;
+      note('挂好了……别猜，等它松手。','');
+    },700);
+  }
+
+  function settle(kind, cm){
+    used++;
+    phase='done';
+    pinchOn=false;
+    if(kind==='good'){
+      good++; results.push('good'); lastCm=cm;
+      chime(880,0.12,0.08); chime(1175,0.16,0.06);
+      note('捏在 '+cm.toFixed(1)+' cm —— 合格！','ok');
+    }else if(kind==='slow'){
+      results.push('slow'); lastCm=cm;
+      chime(320,0.16,0.08,'triangle');
+      note('捏在 '+cm.toFixed(1)+' cm —— 超过 '+LIMIT+' 了，不算。','bad');
+    }else if(kind==='miss'){
+      results.push('miss'); lastCm=null;
+      chime(140,0.3,0.15,'sawtooth');
+      note('尺子掉出画面了，手指慢了一拍。','bad');
+    }else{
+      results.push('early'); lastCm=null;
+      chime(200,0.18,0.1,'square');
+      note('抢了！尺子还没松手，这一次照样算用掉。','bad');
+    }
+    hud();
+    setTimeout(after,1650);
+  }
+
+  function after(){
+    if(over) return;
+    if(good>=NEED){ win(); return; }
+    if(used>=MAXTRY){ lose(); return; }
+    if(good+(MAXTRY-used)<NEED){ lose(); return; }
+    queueTry(); hud();
+  }
+
+  function win(){
+    over=true;
+    try{
+      var board=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(board)) board=[];
+      if(board.indexOf('FRAG-1189')<0){ board.push('FRAG-1189'); localStorage.setItem('gameArchiveFrag',JSON.stringify(board)); }
+    }catch(e){}
+    chime(660,0.13,0.08); chime(880,0.16,0.08); chime(1320,0.3,0.07);
+    setCard('ARCHIVE 1189 · 尺子实验','五次三中，手比尺子快','它什么时候松手，你始终猜不到；可它一松手，你的手就到了。记录员在表格最后一栏写：反应合格。','FRAG-1189 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=win;
+
+  function lose(){
+    over=true;
+    setCard('ARCHIVE 1189 · 尺子实验','尺子掉在地上','五次用完了，合格次数不够。记录员把尺子捡起来，在表格上画了一道斜杠：明天再来。','FRAG-1189 · 未收入');
+    setTimeout(function(){ ov.classList.add('on'); },420);
+  }
+
+  function setCard(cno,title,text,frag){
+    document.getElementById('cno').textContent=cno;
+    document.getElementById('ctitle').textContent=title;
+    document.getElementById('ctext').textContent=text;
+    document.getElementById('cfrag').textContent=frag;
+  }
+
+  function press(){
+    if(over) return;
+    pinchOn=true;
+    if(phase==='wait'){ settle('early'); }
+    else if(phase==='falling'){
+      var cm=(rulerTop-PINCH)/CM;
+      settle(cm<=LIMIT?'good':'slow', cm);
+    }
+  }
+
+  function frame(now){
+    var dt=(now-prevT)/1000; prevT=now;
+    if(!(dt>0)) dt=.016;
+    if(dt>.05) dt=.05;
+    if(!over){
+      if(phase==='wait' && now>=dropAt){ phase='falling'; fallT0=now; }
+      if(phase==='falling'){
+        var el=(now-fallT0)/1000;
+        rulerTop=PINCH+0.5*GRAV*el*el;
+        if(rulerTop>H-4){ rulerTop=H-4; settle('miss'); }
+      }
+      pinch += ((pinchOn?1:0)-pinch)*Math.min(1,22*dt);
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function draw(){
+    g.fillStyle='#0d241d'; g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(150,230,190,.06)'; g.lineWidth=1;
+    for(var x=0;x<=W;x+=18){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
+    for(var y=0;y<=H;y+=18){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+
+    // pinch line
+    g.save();
+    g.strokeStyle='rgba(255,214,130,.55)'; g.lineWidth=1.4; g.setLineDash([6,5]);
+    g.beginPath(); g.moveTo(40,PINCH); g.lineTo(W-8,PINCH); g.stroke();
+    g.restore();
+    g.fillStyle='rgba(255,214,130,.7)'; g.font='10px ui-monospace,Menlo,monospace';
+    g.fillText('捏 这 里', 46, PINCH-8);
+
+    // hanger peg (top)
+    if(phase==='ready'||phase==='wait'){
+      g.fillStyle='#8a6a4a'; g.fillRect(RX-14,PINCH-16,28,7);
+      g.fillStyle='#c9a06a'; g.fillRect(RX-3,PINCH-24,6,14);
+    }
+
+    // ruler
+    var top=rulerTop;
+    g.save();
+    g.fillStyle='rgba(0,0,0,.3)'; g.fillRect(RX-RW/2+5,top+5,RW,LEN*CM);
+    g.fillStyle='#f0e3b6'; g.fillRect(RX-RW/2,top,RW,LEN*CM);
+    g.strokeStyle='#b9a26a'; g.lineWidth=1.5; g.strokeRect(RX-RW/2,top,RW,LEN*CM);
+    g.strokeStyle='#3a3220';
+    for(var cm=0;cm<=LEN;cm++){
+      var yy=top+cm*CM;
+      if(yy>H+2||yy<0) continue;
+      var big=(cm%5===0);
+      g.lineWidth=big?1.8:1;
+      g.beginPath(); g.moveTo(RX-RW/2,yy); g.lineTo(RX-RW/2+(big?22:12),yy); g.stroke();
+      if(big&&cm>0){
+        g.fillStyle='#3a3220'; g.font='10px ui-monospace,Menlo,monospace';
+        g.fillText(String(cm),RX-2,yy+3.5);
+      }
+    }
+    g.restore();
+
+    // caught marker
+    if(lastCm!==null&&(phase==='done')){
+      var my=PINCH+lastCm*CM;
+      g.strokeStyle='rgba(255,120,100,.85)'; g.lineWidth=2;
+      g.beginPath(); g.moveTo(RX-RW/2-10,my); g.lineTo(RX+RW/2+10,my); g.stroke();
+    }
+
+    // two fingers pinching
+    var gap=42-30*pinch;
+    g.fillStyle='#e7c39c'; g.strokeStyle='#9a7a55'; g.lineWidth=1.5;
+    roundRect(RX-gap-26,PINCH-13,30,26,8,true);
+    roundRect(RX+gap-4,PINCH-13,30,26,8,true);
+
+    // history dots
+    for(var i=0;i<MAXTRY;i++){
+      var st=results[i];
+      var px=30+i*22, py=H-20;
+      g.beginPath(); g.arc(px,py,7,0,6.3);
+      if(st==='good'){ g.fillStyle='#6fe0a0'; g.fill(); }
+      else if(st){ g.fillStyle='rgba(255,120,110,.75)'; g.fill(); }
+      else { g.strokeStyle='rgba(160,210,190,.3)'; g.lineWidth=1.5; g.stroke(); }
+    }
+    g.fillStyle='rgba(160,210,190,.45)'; g.font='9px ui-monospace,Menlo,monospace';
+    g.fillText('五 次 里 三 次', 30+MAXTRY*22+4, H-17);
+
+    if(phase==='falling'){
+      g.fillStyle='rgba(255,255,255,'+(0.35+0.25*Math.sin(performance.now()/70))+')';
+      g.font='11px ui-monospace,Menlo,monospace';
+      g.fillText('快捏！', 20, 26);
+    }
+  }
+
+  function roundRect(x,y,w,h,r,fill){
+    g.beginPath();
+    g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+    g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+    g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y);
+    g.closePath();
+    if(fill) g.fill(); g.stroke();
+  }
+
+  function resetAll(){
+    ov.classList.remove('on');
+    over=false; phase='ready'; used=0; good=0; lastCm=null; results=[]; rulerTop=PINCH; pinch=0; pinchOn=false;
+    hud();
+    note('尺子还挂在那儿。盯住它，别眨太久。','');
+    queueTry();
+  }
+
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); press(); });
+  document.addEventListener('pointerup',function(){ pinchOn=false; });
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); if(!e.repeat) press(); }
+  });
+  document.addEventListener('keyup',function(){ pinchOn=false; });
+  document.getElementById('again').addEventListener('click',resetAll);
+
+  hud(); queueTry();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

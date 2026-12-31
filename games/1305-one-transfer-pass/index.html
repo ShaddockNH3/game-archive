@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一张换乘票 · 档案 1305</title>
+<meta name="ga:title" content="一张换乘票">
+<meta name="ga:tagline" content="三趟行程，换乘次数都写在票面上：多换一次票就作废，封闭的站还不能过。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 12px 34px;background:#f2f6f9;color:#22323d;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#6d8596;text-decoration:none;z-index:50}
+.back:hover{color:#0f6fa8}
+.plate{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#90a4b2;z-index:50}
+.frame{max-width:520px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(22px,6vw,30px);letter-spacing:.08em;color:#182a36;text-align:center}
+.tip{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#4f6574;text-align:center}
+.tip b{color:#0f6fa8}
+.ticket{border-radius:14px;background:#fff;border:1px solid #d5e0e8;box-shadow:0 3px 0 #e1eaf0;padding:10px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ticket .no{font:700 12px/1 ui-monospace,Menlo,monospace;color:#0f6fa8;background:#e8f3fa;border-radius:7px;padding:6px 8px;white-space:nowrap}
+.ticket .route{flex:1;min-width:150px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#182a36}
+.ticket .route i{font-style:normal;color:#0f6fa8;margin:0 5px}
+.ticket .bud{font:700 12px/1 ui-monospace,Menlo,monospace;color:#8a5a13;background:#fff5df;border:1px solid #f0d69a;border-radius:7px;padding:5px 8px;white-space:nowrap}
+.ticket .bud.zero{background:#fdeced;border-color:#f2b6ba;color:#b3393f}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 9px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#5d7283;padding:0 2px}
+.meta b{color:#182a36}
+.meta .shut{color:#b3393f}
+.mapwrap{position:relative;background:#fff;border:1px solid #d5e0e8;border-radius:16px;box-shadow:0 3px 0 #e1eaf0;padding:2px;margin-bottom:10px}
+.map{position:relative;width:100%;aspect-ratio:1/1}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.st{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:transparent;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.st .dot{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:3px solid var(--lc,#7d8f9c);transition:transform .12s}
+.st .nm{position:absolute;left:50%;top:15px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;line-height:1.25;padding:0 2px;border-radius:3px;color:#3c5261;background:rgba(255,255,255,.86);pointer-events:none}
+.st.inter .dot{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-color:#22323d;background:#fff}
+.st.term .dot{border-color:#182a36}
+.st.term .nm{font-weight:700;color:#182a36}
+.st.term .dot:after{content:"";position:absolute;inset:2px;border-radius:50%;background:#182a36}
+.st.on .dot{background:#182a36;border-color:#182a36;transform:scale(1.18)}
+.st.on .nm{background:#182a36;color:#fff;font-weight:700}
+.st.cur .dot{background:#0f6fa8;border-color:#0f6fa8;box-shadow:0 0 0 4px rgba(15,111,168,.22);transform:scale(1.3)}
+.st.cur .nm{background:#0f6fa8;color:#fff;font-weight:700}
+.st.shut{cursor:not-allowed}
+.st.shut .dot{background:#eef1f3;border-color:#c3ccd3;border-style:dashed;border-width:2.5px}
+.st.shut .nm{color:#a9b4bd;text-decoration:line-through}
+.st.shut .dot:after{content:"×";position:absolute;left:0;right:0;top:-5px;text-align:center;font:700 13px/1 ui-monospace,monospace;color:#b3393f}
+.st:disabled{cursor:default}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#5d7283;padding:0 3px 9px}
+.hud b{color:#182a36}
+.msg{min-height:38px;margin:0 0 9px;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid #d5e0e8;font-size:12.5px;line-height:1.6;color:#3c5261}
+.msg.ok{background:#eefaf2;border-color:#a8dcc0;color:#1f7a4d}
+.msg.bad{background:#fdf0f0;border-color:#f2b6ba;color:#b3393f}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #c9d7e0;background:#fff;color:#2d4556;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer;box-shadow:0 2px 0 #dde6ec}
+.row button:active{transform:translateY(1px);box-shadow:0 1px 0 #dde6ec}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-top:11px;font:10.5px/1 ui-monospace,Menlo,monospace;color:#5d7283}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.overlay{position:fixed;inset:0;background:rgba(14,34,48,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:22px 20px;text-align:center;box-shadow:0 24px 70px rgba(4,20,32,.55)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7d93a3}
+.card h2{margin:11px 0 9px;font-size:21px;letter-spacing:.05em;color:#162834}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#4f6574}
+.frag{display:inline-block;margin-bottom:15px;padding:5px 14px;border:1px solid #9ccfe8;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#0f6fa8;background:#eef7fd}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13.5px/1.2 "PingFang SC",sans-serif;color:#fff;background:#0f6fa8;border:0;border-radius:10px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1305 / one-transfer-pass</div>
+<main class="frame">
+  <h1>一张换乘票</h1>
+  <p class="tip">从起点开始，一站一站往下点，把它连到终点。<b>一条线直着坐不算换乘；换一条颜色的线，就用掉一次换乘</b>——票面上的次数用完就不能再换。灰色打叉的站临时封闭，既不能进也不能换乘。</p>
+  <div class="ticket">
+    <span class="no" id="tNo">第 1 / 3 趟</span>
+    <span class="route" id="tRoute">西苑 <i>→</i> 展览馆</span>
+    <span class="bud" id="tBud">换乘 ≤ 1 次</span>
+  </div>
+  <div class="meta" id="tMeta"></div>
+  <div class="mapwrap"><div class="map" id="map"><svg id="svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div>
+  <div class="hud"><span>已停靠 <b id="hStops">0</b> 站</span><span>已换乘 <b id="hTrans">0</b> 次</span><span>离终点还差 <b id="hLeft">—</b> 站</span></div>
+  <p class="msg" id="msg"></p>
+  <div class="row">
+    <button type="button" id="undo">撤回一步</button>
+    <button type="button" id="redo">重走本趟</button>
+  </div>
+  <div class="legend">
+    <span><i style="background:#d9463c"></i>红线</span>
+    <span><i style="background:#2f6fd0"></i>蓝线</span>
+    <span><i style="background:#2e9e63"></i>绿线</span>
+    <span><i style="background:#d99a1c"></i>黄线</span>
+    <span>◎ 换乘站</span>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1305 · 三趟到站</div>
+    <h2>换乘票没作废</h2>
+    <p>西苑绕到渔港再折回展览馆，北站一路坐到码头才换黄线，体育场那趟换足了三次——每一张票上的次数，你都是掐着用完的。检票闸机"嘀"了一声，放行。</p>
+    <span class="frag">FRAG-1305 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走三趟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LINES = {
+    R: { name:'红线', color:'#d9463c', pts:[[0,1],[1,1],[2,1],[3,1],[4,1],[4,2],[4,3],[4,4]] },
+    B: { name:'蓝线', color:'#2f6fd0', pts:[[1,0],[1,1],[1,2],[1,3],[1,4]] },
+    G: { name:'绿线', color:'#2e9e63', pts:[[3,0],[3,1],[3,2],[3,3],[3,4]] },
+    Y: { name:'黄线', color:'#d99a1c', pts:[[0,4],[1,4],[2,4],[3,4],[4,4]] }
+  };
+  var NAMES = {
+    '0,1':'西苑','1,1':'人民广场','2,1':'钟楼','3,1':'南门','4,1':'江口','4,2':'滨江','4,3':'码头','4,4':'渔港',
+    '1,0':'北站','1,2':'戏院','1,3':'书院','1,4':'花园','3,0':'塔山','3,2':'博物馆','3,3':'体育场','3,4':'大学城',
+    '0,4':'老城','2,4':'展览馆'
+  };
+  var TRIPS = [
+    { from:'0,1', to:'2,4', budget:1, closed:[], note:'绕远一点没关系，别换第二次。' },
+    { from:'1,0', to:'0,4', budget:2, closed:['1,3'], note:'书院站在检修；最顺的那条路要换三次，走不通。' },
+    { from:'3,3', to:'0,1', budget:3, closed:['3,1'], note:'南门站封闭；票上只剩三次换乘，一次也别浪费。' }
+  ];
+  // 站点与邻接表
+  var COORD = {}, ADJ = {}, ORDER = [];
+  Object.keys(LINES).forEach(function(id){
+    var L = LINES[id];
+    L.pts.forEach(function(pt, i){
+      var k = pt.join(',');
+      if(!COORD[k]){ COORD[k] = { col:pt[0], row:pt[1], lines:[] }; ORDER.push(k); }
+      COORD[k].lines.push(id);
+      if(i>0){
+        var a = L.pts[i-1].join(','), b = k;
+        (ADJ[a] = ADJ[a] || []).push({ to:b, line:id });
+        (ADJ[b] = ADJ[b] || []).push({ to:a, line:id });
+      }
+    });
+  });
+  function px(k){ return 10 + COORD[k].col * 20; }
+  function py(k){ return 10 + COORD[k].row * 19.5; }
+  function nameOf(k){ return NAMES[k] || k; }
+
+  var mapEl = document.getElementById('map'), svgEl = document.getElementById('svg');
+  var msgEl = document.getElementById('msg'), overlay = document.getElementById('overlay');
+  var tNo = document.getElementById('tNo'), tRoute = document.getElementById('tRoute'), tBud = document.getElementById('tBud'), tMeta = document.getElementById('tMeta');
+  var hStops = document.getElementById('hStops'), hTrans = document.getElementById('hTrans'), hLeft = document.getElementById('hLeft');
+  var stEls = {}, pathLine = null;
+
+  var tripIdx = 0, path = [], edgeColors = [], over = false, locked = false, ac = null;
+
+  function ping(f, d, v, wave){
+    if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ ac = null; } }
+    if(!ac) return;
+    if(ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+    try{
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = wave || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.03);
+    }catch(e){}
+  }
+  function say(text, cls){ msgEl.textContent = text; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function buildMap(){
+    // 底图线路
+    var html = '';
+    Object.keys(LINES).forEach(function(id){
+      var L = LINES[id];
+      html += '<polyline fill="none" stroke="' + L.color + '" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" points="' +
+        L.pts.map(function(p){ return px(p.join(',')) + ',' + py(p.join(',')); }).join(' ') + '"></polyline>';
+    });
+    html += '<polyline id="walk" fill="none" stroke="#16232c" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0" points=""></polyline>';
+    svgEl.innerHTML = html;
+    pathLine = document.getElementById('walk');
+    ORDER.forEach(function(k){
+      var c = COORD[k];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'st';
+      b.style.left = px(k) + '%'; b.style.top = py(k) + '%';
+      var color = LINES[c.lines[0]].color;
+      b.style.setProperty('--lc', color);
+      b.innerHTML = '<span class="dot"></span><span class="nm">' + nameOf(k) + '</span>';
+      if(c.lines.length > 1) b.classList.add('inter');
+      b.setAttribute('aria-label', nameOf(k));
+      b.addEventListener('click', function(){ tap(k); });
+      mapEl.appendChild(b);
+      stEls[k] = b;
+    });
+  }
+
+  function curTrip(){ return TRIPS[tripIdx]; }
+  function isClosed(k){ return curTrip().closed.indexOf(k) >= 0; }
+  function tip(){ return path.length ? path[path.length - 1] : null; }
+  function prevColor(){ return edgeColors.length ? edgeColors[edgeColors.length - 1] : null; }
+
+  function edgeBetween(a, b){
+    var list = ADJ[a] || [], out = [];
+    for(var i = 0; i < list.length; i++) if(list[i].to === b) out.push(list[i]);
+    return out;
+  }
+
+  function tap(k){
+    if(over || locked) return;
+    if(isClosed(k)){ say(nameOf(k) + ' 站临时封闭，列车越站通过。', 'bad'); ping(190, 0.12, 0.05, 'square'); return; }
+    var t = tip();
+    if(k === t){ return; }
+    var edges = edgeBetween(t, k);
+    if(!edges.length){
+      say('从「' + nameOf(t) + '」到「' + nameOf(k) + '」没有直连的线路——只能点与当前站相邻的下一站。', 'bad');
+      ping(200, 0.1, 0.04, 'triangle');
+      return;
+    }
+    if(path.indexOf(k) >= 0){
+      say('「' + nameOf(k) + '」这趟已经路过了，不能绕回去。', 'bad');
+      ping(200, 0.1, 0.04, 'triangle');
+      return;
+    }
+    var pc = prevColor();
+    var best = null;
+    edges.forEach(function(e){
+      var cost = (pc && e.line !== pc) ? 1 : 0;
+      if(!best || cost < best.cost) best = { line:e.line, cost:cost };
+    });
+    var used = edgeColors.filter(function(c, i){ return i > 0 && c !== edgeColors[i - 1]; }).length;
+    if(used + best.cost > curTrip().budget){
+      say('换乘票用完了：从' + (pc ? LINES[pc].name : '这里') + '换到' + LINES[best.line].name + '，就是第 ' + (used + 1) + ' 次换乘。换条路试试。', 'bad');
+      ping(170, 0.16, 0.055, 'sawtooth');
+      return;
+    }
+    path.push(k); edgeColors.push(best.line);
+    ping(best.cost ? 560 : 460, 0.08, 0.045, 'sine');
+    paint();
+    if(k === curTrip().to){ arrive(); return; }
+    var used2 = edgeColors.filter(function(c, i){ return i > 0 && c !== edgeColors[i - 1]; }).length;
+    say(best.cost ? ('在「' + nameOf(path[path.length - 2]) + '」换乘' + LINES[best.line].name + '，用掉一次换乘。') : ('沿' + LINES[best.line].name + '到达「' + nameOf(k) + '」。'), '');
+    if(best.cost && used2 === curTrip().budget){
+      say('已到达「' + nameOf(k) + '」。换乘次数用完了，接下来只能沿' + LINES[best.line].name + '坐到底。', '');
+    }
+  }
+
+  function arrive(){
+    var t = curTrip();
+    var used = edgeColors.filter(function(c, i){ return i > 0 && c !== edgeColors[i - 1]; }).length;
+    locked = true;
+    ping(660, 0.12, 0.06, 'sine');
+    setTimeout(function(){ ping(880, 0.18, 0.055, 'sine'); }, 130);
+    say('第 ' + (tripIdx + 1) + ' 趟到站：' + nameOf(t.from) + ' → ' + nameOf(t.to) + '，停靠 ' + (path.length - 1) + ' 站，换乘 ' + used + ' 次。', 'ok');
+    setTimeout(function(){
+      locked = false;
+      tripIdx++;
+      if(tripIdx >= TRIPS.length){ over = true; setTimeout(finish, 350); }
+      else { startTrip(); }
+    }, 1000);
+  }
+
+  function countTransfers(){
+    var n = 0;
+    for(var i = 1; i < edgeColors.length; i++) if(edgeColors[i] !== edgeColors[i - 1]) n++;
+    return n;
+  }
+
+  function paint(){
+    var t = curTrip();
+    var used = countTransfers();
+    Object.keys(stEls).forEach(function(k){
+      var b = stEls[k];
+      b.classList.toggle('on', path.indexOf(k) >= 0);
+      b.classList.toggle('cur', k === tip());
+      b.classList.toggle('term', k === t.from || k === t.to);
+      b.classList.toggle('shut', isClosed(k));
+    });
+    pathLine.setAttribute('points', path.map(function(k){ return px(k) + ',' + py(k); }).join(' '));
+    hStops.textContent = Math.max(0, path.length - 1);
+    hTrans.textContent = used;
+    hLeft.textContent = '—';
+    var tbud = t.budget - used;
+    tBud.textContent = '换乘 ≤ ' + t.budget + ' 次 · 还剩 ' + tbud + ' 次';
+    tBud.className = 'bud' + (tbud === 0 ? ' zero' : '');
+  }
+
+  function startTrip(){
+    var t = curTrip();
+    path = [t.from]; edgeColors = []; locked = false;
+    tNo.textContent = '第 ' + (tripIdx + 1) + ' / ' + TRIPS.length + ' 趟';
+    tRoute.innerHTML = nameOf(t.from) + ' <i>→</i> ' + nameOf(t.to);
+    tMeta.innerHTML = '<span>起点 <b>' + nameOf(t.from) + '</b></span><span>终点 <b>' + nameOf(t.to) + '</b></span><span class="' + (t.closed.length ? 'shut' : '') + '">封闭 ' + (t.closed.length ? t.closed.map(nameOf).join('、') : '无') + '</span><span>' + t.note + '</span>';
+    say('从「' + nameOf(t.from) + '」出发。点相邻的下一站，把它连到「' + nameOf(t.to) + '」。', '');
+    paint();
+  }
+
+  function undo(){
+    if(over || locked) return;
+    if(path.length <= 1){ say('已经回到起点，退无可退了。', ''); return; }
+    path.pop(); edgeColors.pop(); ping(320, 0.06, 0.04, 'sine');
+    say('撤回一步，现在在「' + nameOf(tip()) + '」。', '');
+    paint();
+  }
+  function redoTrip(){
+    if(over) return;
+    locked = false; startTrip();
+    ping(300, 0.07, 0.04, 'triangle');
+  }
+  function resetAll(){
+    overlay.classList.remove('on');
+    tripIdx = 0; over = false; locked = false;
+    startTrip();
+  }
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(arr)) arr = [];
+      if(arr.indexOf('FRAG-1305') < 0){ arr.push('FRAG-1305'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  document.getElementById('undo').addEventListener('click', undo);
+  document.getElementById('redo').addEventListener('click', redoTrip);
+  document.getElementById('again').addEventListener('click', resetAll);
+
+  buildMap();
+  startTrip();
+})();
+</script>
+</body>
+</html>

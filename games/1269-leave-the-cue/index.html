@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>走位：母球停哪 · 档案 1269</title>
+<meta name="ga:title" content="走位：母球停哪">
+<meta name="ga:tagline" content="光把球打进不算数：母球停下时还得压在圈里，下一杆才有得打；力道大一点，它就滚过头。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:52px 14px 34px;background:radial-gradient(700px 380px at 50% -10%,#1d3a2c,#060d09 72%);color:#f0ead8;font-family:"Songti SC","STSong",Georgia,"Microsoft YaHei",serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:13px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#8aa991;text-decoration:none;z-index:30}
+.back:hover{color:#f5d98a}
+.tag{position:fixed;right:13px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#527a61;z-index:30}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(22px,6.2vw,29px);letter-spacing:.1em;color:#faf3df}
+.rule{margin:0 auto 12px;max-width:370px;font-size:12.5px;line-height:1.85;color:#a4b9a6;text-align:center}
+.rule b{color:#f5d98a}
+.hud{display:flex;gap:6px;max-width:370px;margin:0 auto 10px}
+.hud div{flex:1;padding:6px 4px;border:1px solid #2c4a38;border-radius:4px;background:#0d1a13;text-align:center;font:10px/1.3 ui-monospace,Menlo,monospace;color:#84a08a;letter-spacing:.04em}
+.hud b{display:block;margin-top:3px;font:700 15px/1.2 ui-monospace,Menlo,monospace;color:#f5d98a}
+canvas{display:block;width:100%;max-width:370px;height:auto;margin:0 auto 10px;border-radius:12px;border:1px solid #2f4f3c;background:#07130d;touch-action:none;cursor:crosshair}
+.msg{min-height:38px;max-width:370px;margin:0 auto 10px;text-align:center;font-size:12.5px;line-height:1.6;color:#a4b9a6}
+.msg.ok{color:#b2e88e}.msg.bad{color:#ffa58c}
+.tip{max-width:370px;margin:0 auto 10px;font-size:11.5px;line-height:1.6;color:#7c977f;text-align:center}
+.rowbtns{display:flex;gap:8px;max-width:370px;margin:0 auto}
+.rowbtns button{flex:1;min-height:44px;border-radius:8px;border:1px solid #3a6248;background:#12301f;color:#f0ead8;font:700 13px/1.2 "Songti SC",Georgia,serif;letter-spacing:.16em;cursor:pointer}
+.rowbtns button:hover{background:#1a4129}
+.overlay{position:fixed;inset:0;background:rgba(3,8,5,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#162a1d,#08120c);border:1px solid #4a7a55;border-radius:12px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#82a988}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.08em;color:#faf3df}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a4b9a6}
+.card p b{color:#f5d98a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #4a7a55;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#f5d98a;background:#132218}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:700 13px/1.2 "Songti SC",Georgia,serif;color:#f0ead8;background:#1a3a26;border:1px solid #4a7a55;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1269 / leave-the-cue</div>
+<main class="wrap">
+  <h1>走位：母球停哪</h1>
+  <p class="rule">按住台面拖动来瞄准：<b>方向</b>指向按下的地方，<b>按得越远，力道越大</b>；松手出杆。这一杆要同时做到两件事——<b>彩球进袋</b>，并且<b>母球停稳时压在金色走位圈里</b>。彩球不进球、母球落袋、母球停出圈，都算这一杆没打成。</p>
+  <div class="hud">
+    <div>第几关<b id="hLv">1 / 5</b></div>
+    <div>试杆<b id="hTry">0</b></div>
+    <div>剩圈<b id="hZone">30</b></div>
+  </div>
+  <canvas id="felt" width="360" height="520"></canvas>
+  <p class="msg" id="msg">按住台面拖一下——白球会朝着你按下的方向走。</p>
+  <p class="tip">小提示：正对着撞上去，母球会停在原地；偏一点（厚薄不同），母球就会往旁边溜——溜到哪，就是你要算的走位。</p>
+  <div class="rowbtns"><button id="resetLv" type="button">重置本关</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1269 · 走位到位</div>
+    <h2 id="ctitle">五杆都停在圈里</h2>
+    <p id="ctext">彩球进袋只算一半；母球停在哪，才是下一杆的起点。五关，圈都压中了。</p>
+    <span class="frag" id="cfrag">FRAG-1269 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="retry" type="button">再摆五局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W = 360, H = 520, RAIL = 14, R = 8, PR = 15;
+  var LFT = RAIL, RGT = W - RAIL, TOP = RAIL, BOT = H - RAIL;
+  var POCKETS = [[18, 18], [342, 18], [18, 502], [342, 502], [14, 260], [346, 260]];
+  var FRIC = 260, STOPV = 8, MAXSPEED = 900;
+  var ZR = 34;
+
+  var LEVELS = [
+    { cue: [226, 248], obj: [93, 259],  zone: [109, 260], hint: [175, 0.83] },
+    { cue: [263, 194], obj: [298, 95],  zone: [283, 103], hint: [288, 0.47] },
+    { cue: [121, 320], obj: [94, 405],  zone: [150, 430], hint: [103, 0.47] },
+    { cue: [180, 185], obj: [288, 225], zone: [279, 211], hint: [18, 0.33] },
+    { cue: [261, 212], obj: [118, 245], zone: [133, 249], hint: [166, 0.44] }
+  ];
+
+  var cv = document.getElementById('felt');
+  var g = cv.getContext('2d');
+  var msgEl = document.getElementById('msg');
+
+  var lv = 0, tries = 0, fails = 0;
+  var cue = null, obj = null;
+  var phase = 'aim';         // aim | roll | settle | over
+  var aiming = false, aimX = 0, aimY = 0;
+  var acc = 0, last = 0;
+  var ac = null;
+  var settleLeft = 0, settleText = '', settleCls = '', settleNext = null;
+
+  function say(t, c) { msgEl.textContent = t; msgEl.className = 'msg' + (c ? ' ' + c : ''); }
+
+  function beep(f, len, vol, type) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + len + 0.04);
+    } catch (e) {}
+  }
+
+  function mkBall(p) { return { x: p[0], y: p[1], vx: 0, vy: 0, potted: false }; }
+
+  function setupLevel() {
+    var L = LEVELS[lv];
+    cue = mkBall(L.cue);
+    obj = mkBall(L.obj);
+    phase = 'aim';
+    aiming = false;
+    acc = 0;
+    fails = 0;
+    hud();
+  }
+
+  function hud() {
+    document.getElementById('hLv').textContent = (lv + 1) + ' / ' + LEVELS.length;
+    document.getElementById('hTry').textContent = tries;
+    document.getElementById('hZone').textContent = ZR;
+  }
+
+  /* ---------- 物理 ---------- */
+  function step(dt) {
+    var moving = false;
+    var balls = [cue, obj];
+    for (var i = 0; i < 2; i++) {
+      var b = balls[i];
+      if (b.potted) continue;
+      if (b.vx || b.vy) {
+        var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+        if (sp < STOPV) { b.vx = 0; b.vy = 0; continue; }
+        moving = true;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        var ns = Math.max(0, sp - FRIC * dt);
+        b.vx = b.vx / sp * ns; b.vy = b.vy / sp * ns;
+        for (var p = 0; p < POCKETS.length; p++) {
+          var pdx = b.x - POCKETS[p][0], pdy = b.y - POCKETS[p][1];
+          if (pdx * pdx + pdy * pdy < PR * PR) {
+            b.potted = true; b.vx = 0; b.vy = 0;
+            beep(180, 0.16, 0.1, 'triangle');
+            break;
+          }
+        }
+        if (b.potted) continue;
+        if (b.x < LFT + R) { b.x = LFT + R; b.vx = Math.abs(b.vx) * 0.84; }
+        if (b.x > RGT - R) { b.x = RGT - R; b.vx = -Math.abs(b.vx) * 0.84; }
+        if (b.y < TOP + R) { b.y = TOP + R; b.vy = Math.abs(b.vy) * 0.84; }
+        if (b.y > BOT - R) { b.y = BOT - R; b.vy = -Math.abs(b.vy) * 0.84; }
+      }
+    }
+    if (!cue.potted && !obj.potted) {
+      var dx = obj.x - cue.x, dy = obj.y - cue.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 0 && d < 2 * R) {
+        var nx = dx / d, ny = dy / d, ov = 2 * R - d;
+        cue.x -= nx * ov / 2; cue.y -= ny * ov / 2;
+        obj.x += nx * ov / 2; obj.y += ny * ov / 2;
+        var vcn = (cue.vx - obj.vx) * nx + (cue.vy - obj.vy) * ny;
+        if (vcn > 0) {
+          cue.vx -= vcn * nx; cue.vy -= vcn * ny;
+          obj.vx += vcn * nx; obj.vy += vcn * ny;
+          beep(300, 0.04, 0.07, 'square');
+        }
+      }
+    }
+    return moving;
+  }
+
+  function shoot(angle, power) {
+    var sp = Math.max(0.28, Math.min(1, power)) * MAXSPEED;
+    cue.vx = Math.cos(angle) * sp;
+    cue.vy = Math.sin(angle) * sp;
+    phase = 'roll';
+    acc = 0;
+    beep(220 + power * 220, 0.07, 0.1, 'triangle');
+    say('出杆！力道 ' + Math.round(power * 100) + '%。');
+  }
+
+  function endShot() {
+    var z = LEVELS[lv].zone;
+    var d = Math.hypot(cue.x - z[0], cue.y - z[1]);
+    if (cue.potted) {
+      fail('母球自己也落袋了——白给一杯。', 1);
+      return;
+    }
+    if (!obj.potted) {
+      fail('彩球没进。偏差、力道，或者根本就没对准。', 1);
+      return;
+    }
+    if (d <= ZR) {
+      phase = 'settle';
+      beep(680, 0.13, 0.11, 'triangle');
+      setTimeout(function () { beep(880, 0.16, 0.11, 'triangle'); }, 120);
+      say('彩球进袋，母球停进圈里（离圈心 ' + Math.round(d) + '）。', 'ok');
+      settleLeft = 0.95;
+      settleNext = 'next';
+      return;
+    }
+    fail('彩球进了，可母球停在外面（离圈心 ' + Math.round(d) + '，圈只有 ' + ZR + '）。', 1);
+  }
+
+  function fail(text, delay) {
+    phase = 'settle';
+    tries++;
+    fails++;
+    hud();
+    beep(170, 0.26, 0.13, 'sawtooth');
+    say(text, 'bad');
+    settleLeft = delay;
+    settleNext = 'retry';
+  }
+
+  function afterSettle() {
+    if (settleNext === 'next') {
+      if (lv + 1 >= LEVELS.length) {
+        phase = 'over';
+        finish();
+        return;
+      }
+      lv++;
+      setupLevel();
+      say('第 ' + (lv + 1) + ' 关：先想好母球停哪，再决定打多厚、打多重。');
+    } else {
+      var L = LEVELS[lv];
+      cue = mkBall(L.cue); obj = mkBall(L.obj);
+      phase = 'aim'; aiming = false; acc = 0;
+      if (fails >= 3) {
+        say('球摆回原位。教练在台面上比了一条青色虚线：照着它，力道大约 ' + Math.round(L.hint[1] * 100) + '%。');
+      } else {
+        say('球摆回原位。再来一杆。');
+      }
+    }
+  }
+
+  /* ---------- 输入 ---------- */
+  function toLocal(e) {
+    var r = cv.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * W / r.width,
+      y: (e.clientY - r.top) * H / r.height
+    };
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (phase !== 'aim') return;
+    e.preventDefault();
+    var p = toLocal(e);
+    aiming = true; aimX = p.x; aimY = p.y;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!aiming || phase !== 'aim') return;
+    var p = toLocal(e);
+    aimX = p.x; aimY = p.y;
+  });
+  function releaseAim() {
+    if (!aiming || phase !== 'aim') { aiming = false; return; }
+    aiming = false;
+    var dx = aimX - cue.x, dy = aimY - cue.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 8) { say('按得太近了——往远处拖一点，力道才够。'); return; }
+    shoot(Math.atan2(dy, dx), Math.max(0.28, Math.min(1, dist / 130)));
+  }
+  cv.addEventListener('pointerup', function (e) { releaseAim(); });
+  cv.addEventListener('pointercancel', function () { aiming = false; });
+
+  /* ---------- 绘制 ---------- */
+  function drawTable() {
+    // 木框
+    var wood = g.createLinearGradient(0, 0, W, H);
+    wood.addColorStop(0, '#6b4222');
+    wood.addColorStop(0.5, '#4c2c14');
+    wood.addColorStop(1, '#6b4222');
+    g.fillStyle = wood;
+    g.fillRect(0, 0, W, H);
+    // 台呢
+    g.fillStyle = '#0f5a3c';
+    g.fillRect(RAIL, RAIL, W - RAIL * 2, H - RAIL * 2);
+    g.strokeStyle = 'rgba(0,0,0,.35)';
+    g.lineWidth = 2;
+    g.strokeRect(RAIL, RAIL, W - RAIL * 2, H - RAIL * 2);
+    // 库边点
+    g.fillStyle = 'rgba(230,240,220,.35)';
+    for (var i = 1; i < 4; i++) {
+      g.beginPath(); g.arc(RAIL, RAIL + i * (H - 2 * RAIL) / 4, 2, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(W - RAIL, RAIL + i * (H - 2 * RAIL) / 4, 2, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(RAIL + i * (W - 2 * RAIL) / 4, RAIL, 2, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(RAIL + i * (W - 2 * RAIL) / 4, H - RAIL, 2, 0, Math.PI * 2); g.fill();
+    }
+    // 袋口
+    for (var p = 0; p < POCKETS.length; p++) {
+      g.beginPath(); g.arc(POCKETS[p][0], POCKETS[p][1], PR + 2, 0, Math.PI * 2);
+      g.fillStyle = '#0a0d0b'; g.fill();
+      g.strokeStyle = 'rgba(200,180,140,.25)'; g.lineWidth = 1.5; g.stroke();
+    }
+    // 开球线
+    g.strokeStyle = 'rgba(240,250,230,.16)';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(RAIL, 130); g.lineTo(W - RAIL, 130); g.stroke();
+    g.beginPath(); g.arc(180, 130, 3, 0, Math.PI * 2); g.fillStyle = 'rgba(240,250,230,.16)'; g.fill();
+  }
+
+  function drawZone() {
+    var z = LEVELS[lv].zone;
+    g.beginPath(); g.arc(z[0], z[1], ZR, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(245,217,138,.16)'; g.fill();
+    g.strokeStyle = 'rgba(245,217,138,.85)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.stroke();
+    g.setLineDash([]);
+    g.beginPath(); g.arc(z[0], z[1], 3, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(245,217,138,.9)'; g.fill();
+    g.fillStyle = 'rgba(245,217,138,.85)';
+    g.font = '700 10px ui-monospace,Menlo,monospace';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('走位圈', z[0], z[1] - ZR - 9);
+  }
+
+  function drawBall(b, color, rim) {
+    if (b.potted) return;
+    var grd = g.createRadialGradient(b.x - R * 0.35, b.y - R * 0.35, 1, b.x, b.y, R);
+    grd.addColorStop(0, '#fff');
+    grd.addColorStop(0.35, color);
+    grd.addColorStop(1, rim);
+    g.beginPath(); g.arc(b.x, b.y, R, 0, Math.PI * 2);
+    g.fillStyle = grd; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.stroke();
+  }
+
+  function drawAim() {
+    if (!aiming || phase !== 'aim') return;
+    var dx = aimX - cue.x, dy = aimY - cue.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 1) return;
+    var ux = dx / dist, uy = dy / dist;
+    var pw = Math.max(0.28, Math.min(1, dist / 130));
+    var len = 70 + pw * 120;
+    g.save();
+    g.setLineDash([7, 6]);
+    g.strokeStyle = 'rgba(255,255,255,.8)';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cue.x + ux * (R + 2), cue.y + uy * (R + 2));
+    g.lineTo(cue.x + ux * (R + len), cue.y + uy * (R + len));
+    g.stroke();
+    g.restore();
+    // 力道条
+    g.fillStyle = 'rgba(0,0,0,.45)';
+    g.fillRect(24, H - 34, W - 48, 12);
+    g.fillStyle = pw > 0.78 ? '#ff8c6a' : (pw > 0.5 ? '#f5d98a' : '#9fe08c');
+    g.fillRect(24, H - 34, (W - 48) * pw, 12);
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1;
+    g.strokeRect(24, H - 34, W - 48, 12);
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.font = '700 9px ui-monospace,Menlo,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('力道 ' + Math.round(pw * 100) + '%', 28, H - 40);
+  }
+
+  function paint() {
+    drawTable();
+    drawZone();
+    if (fails >= 3) drawHint();
+    drawAim();
+    drawBall(obj, '#e0563c', '#7a1f12');
+    drawBall(cue, '#f5f2e6', '#b9b6a6');
+  }
+
+  function drawHint() {
+    var h = LEVELS[lv].hint;
+    var a = h[0] * Math.PI / 180;
+    g.save();
+    g.setLineDash([3, 7]);
+    g.strokeStyle = 'rgba(150,235,255,.8)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(cue.x + Math.cos(a) * (R + 4), cue.y + Math.sin(a) * (R + 4));
+    g.lineTo(cue.x + Math.cos(a) * 150, cue.y + Math.sin(a) * 150);
+    g.stroke();
+    g.restore();
+    g.fillStyle = 'rgba(150,235,255,.9)';
+    g.font = '700 10px ui-monospace,Menlo,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('教练比划 → 力道约 ' + Math.round(h[1] * 100) + '%', 24, 28);
+  }
+
+  function loop(now) {
+    var dt = last ? Math.min(0.033, (now - last) / 1000) : 0;
+    last = now;
+    if (phase === 'roll') {
+      acc += dt;
+      var guard = 0;
+      while (acc >= 1 / 240 && guard++ < 40) {
+        step(1 / 240);
+        acc -= 1 / 240;
+      }
+      var stillMoving = (!cue.potted && (cue.vx || cue.vy)) || (!obj.potted && (obj.vx || obj.vy));
+      if (!stillMoving) endShot();
+    } else if (phase === 'settle') {
+      settleLeft -= dt;
+      if (settleLeft <= 0) { settlingDone(); }
+    }
+    paint();
+    requestAnimationFrame(loop);
+  }
+  function settlingDone() {
+    if (phase !== 'settle') return;
+    afterSettle();
+  }
+
+  function finish() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1269') < 0) {
+        arr.push('FRAG-1269');
+        localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+      }
+    } catch (e) {}
+    phase = 'over';
+    document.getElementById('cno').textContent = 'ARCHIVE 1269 · 走位到位';
+    document.getElementById('ctitle').textContent = '五杆都停在圈里';
+    document.getElementById('ctext').textContent = '彩球进袋只算一半；母球停在哪，才是下一杆的起点。五关，圈都压中了。';
+    document.getElementById('cfrag').textContent = 'FRAG-1269 · 已收入';
+    var o = document.getElementById('overlay');
+    if (o) o.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function restart() {
+    document.getElementById('overlay').classList.remove('on');
+    lv = 0; tries = 0;
+    setupLevel();
+    say('按住台面拖一下——白球会朝着你按下的方向走。');
+  }
+
+  document.getElementById('resetLv').addEventListener('click', function () {
+    if (phase === 'over' || phase === 'settle') return;
+    var L = LEVELS[lv];
+    cue = mkBall(L.cue); obj = mkBall(L.obj); phase = 'aim'; aiming = false; acc = 0;
+    say('球摆回原位，这一杆不算。');
+  });
+  document.getElementById('retry').addEventListener('click', restart);
+
+  setupLevel();
+  paint();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

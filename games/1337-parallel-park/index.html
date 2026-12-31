@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>侧方停车 · 档案 1337</title>
+<meta name="ga:title" content="侧方停车">
+<meta name="ga:tagline" content="前后各一辆车，中间空出两个车身；方向打晚一点蹭前车，打早一点蹭马路牙子。">
+<meta name="ga:category" content="classic">
+<style>
+:root{--sky:#1d2a40;--road:#3a4252;--curb:#c9c2ad;--walk:#b3ac97;--taxi:#ffd23f;--ink:#eef2f8;--dim:#93a0b8}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 12px 44px;background:linear-gradient(180deg,#0f1728,#1b2740 55%,#232f4a);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7f8fa9;text-decoration:none;z-index:30}
+.back:hover{color:var(--taxi)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4f6182;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto;text-align:center}
+h1{margin:0 0 6px;font-size:29px;letter-spacing:.2em;font-weight:800;color:#fff6d8}
+.rule{margin:0 auto 10px;max-width:400px;font-size:12.5px;line-height:1.85;color:#a3b0c8;text-align:left}
+.rule b{color:var(--taxi);font-weight:600}
+.hud{display:flex;gap:6px;max-width:360px;margin:0 auto 8px}
+.hud span{flex:1;padding:7px 4px;border-radius:8px;background:#131c30;border:1px solid #2a3854;font:10px/1.5 ui-monospace,Menlo,monospace;color:#7f8fa9;letter-spacing:.04em}
+.hud b{display:block;font-size:14px;color:var(--taxi);letter-spacing:0}
+.hud .bad b{color:#ff7b6b}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 6px;border-radius:12px;border:1px solid #2c3b59;background:#1d2a40;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.msg{min-height:42px;margin:0 auto 8px;max-width:372px;font-size:12px;line-height:1.7;color:#a3b0c8;text-align:left;padding:0 4px}
+.msg.ok{color:#8be0a8}
+.msg.bad{color:#ff8d7e}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:0 auto}
+.pad{min-height:54px;border-radius:12px;border:0;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad.steer{background:#1f2c45;color:#cfdaf0;border:1px solid #3a4d72}
+.pad.steer.on{background:#37517d;color:#fff}
+.pad.rev{background:linear-gradient(180deg,#4c6ab0,#2d4a88);color:#fff;box-shadow:0 4px 0 #1a2e59}
+.pad.fwd{background:linear-gradient(180deg,#3aa6a0,#1f7d78);color:#fff;box-shadow:0 4px 0 #12514d}
+.pad.rev.on{background:linear-gradient(180deg,#6c8ae0,#3d5aa8);transform:translateY(2px);box-shadow:0 2px 0 #1a2e59}
+.pad.fwd.on{background:linear-gradient(180deg,#55c8c2,#2a9b95);transform:translateY(2px);box-shadow:0 2px 0 #12514d}
+.tip{margin:10px auto 8px;max-width:360px;font:10px/1.7 ui-monospace,Menlo,monospace;color:#69799a;letter-spacing:.02em}
+.reset{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8ea2c2;background:transparent;border:1px dashed #3d4f73;border-radius:7px;padding:9px 14px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(5,8,16,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:15px;border:1px solid #3d4f73;background:linear-gradient(180deg,#1c2a45,#0d1526)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8ea2c2}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.08em;color:#fff6d8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a3b0c8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8a6d2e;background:#2a2110;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd77a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#eef2fb;background:#22324f;border:1px solid #3f547e;border-radius:9px;padding:10px 8px;cursor:pointer}
+.acts a{background:linear-gradient(180deg,#ffd65e,#e9a91c);color:#2a1c00;border-color:#a9801c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1337 / parallel-park</div>
+<main class="wrap">
+  <h1>侧方停车</h1>
+  <p class="rule">前后各停着一辆车，中间空出两个车身。把出租车倒进那个<b>虚线的格子</b>里，车身摆正，就算停好。<br>按住 <b>◀ 左打 / 右打 ▶</b> 打方向，按住 <b>▼ 倒车 / ▲ 前进</b> 挪车。车头车尾蹭到别人的车或者马路牙子，都算刮蹭——刮满 3 次，教练就让你下车。</p>
+  <div class="hud"><span class="bad">刮蹭 <b id="hScrape">0 / 3</b></span><span>方向盘 <b id="hSteer">回正</b></span><span>档位 <b id="hGear">空档</b></span></div>
+  <canvas id="lot" width="360" height="230"></canvas>
+  <p class="msg" id="msg">先按住「右打 ▶」再按住「▼ 倒车」，让车尾往路沿摆；车身斜到四十五度左右回正倒一段，再反打方向把车头摆进来。</p>
+  <div class="pads">
+    <button class="pad steer" id="pLeft" type="button">◀ 左打</button>
+    <button class="pad steer" id="pRight" type="button">右打 ▶</button>
+    <button class="pad rev" id="pRev" type="button">▼ 倒车</button>
+    <button class="pad fwd" id="pFwd" type="button">▲ 前进</button>
+  </div>
+  <p class="tip">按住不放才是一直打方向 · 键盘：← → 打方向，↓ 倒车，↑ 前进</p>
+  <button class="reset" id="reset" type="button">把车开回起点</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cardNo">ARCHIVE 1337 · 一次到位</div>
+    <h2 id="cardTitle">一把倒进去了</h2>
+    <p id="cardText">车尾贴着路沿滑进去，车头一摆就正了，前后各剩半臂的距离。这一格停得比旁边两辆都直。</p>
+    <span class="frag" id="cardFrag">FRAG-1337 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再停一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('lot'), ctx = cv.getContext('2d');
+  var V = 28, WB = 24, LOCK = 0.5, HALF = 10, REAR = -2, FRONT = 40;
+  var BAY = { x0: 134, x1: 218, y0: 149, y1: 188 };
+  var REAR_CAR = { x0: 92, x1: 134, y0: 158, y1: 178 };
+  var FRONT_CAR = { x0: 218, x1: 260, y0: 158, y1: 178 };
+  var CURB_Y = 188, LIMIT = 3;
+  var START = { rx: 229, ry: 116, th: 0 };
+
+  var car = { rx: START.rx, ry: START.ry, th: 0 };
+  var held = { left: false, right: false, rev: false, fwd: false };
+  var scrapes = 0, dead = false, won = false, flash = 0, msgT = 0, lastTs = 0, ac = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function ping(freq, dur, kind, vol){
+    try{
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = kind || 'square'; o.frequency.value = freq;
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + dur + 0.04);
+    }catch(e){}
+  }
+  function say(txt, cls){
+    var m = $('msg');
+    m.textContent = txt;
+    m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function corners(rx, ry, th){
+    var c = Math.cos(th), s = Math.sin(th);
+    var local = [[REAR, -HALF], [REAR, HALF], [FRONT, HALF], [FRONT, -HALF]];
+    var out = [];
+    for (var i = 0; i < 4; i++){
+      out.push([rx + local[i][0] * c - local[i][1] * s, ry + local[i][0] * s + local[i][1] * c]);
+    }
+    return out;
+  }
+  function rectPoly(r){
+    return [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
+  }
+  function overlap(a, b){
+    for (var k = 0; k < 2; k++){
+      var poly = k ? b : a;
+      for (var i = 0; i < poly.length; i++){
+        var p = poly[i], q = poly[(i + 1) % poly.length];
+        var nx = -(q[1] - p[1]), ny = q[0] - p[0];
+        var minA = 1e9, maxA = -1e9, minB = 1e9, maxB = -1e9, j, v;
+        for (j = 0; j < a.length; j++){ v = a[j][0] * nx + a[j][1] * ny; if (v < minA) minA = v; if (v > maxA) maxA = v; }
+        for (j = 0; j < b.length; j++){ v = b[j][0] * nx + b[j][1] * ny; if (v < minB) minB = v; if (v > maxB) maxB = v; }
+        if (maxA < minB || maxB < minA) return false;
+      }
+    }
+    return true;
+  }
+  function inspect(){
+    var pts = corners(car.rx, car.ry, car.th), i;
+    if (overlap(pts, rectPoly(REAR_CAR))) return 'rear';
+    if (overlap(pts, rectPoly(FRONT_CAR))) return 'front';
+    for (i = 0; i < 4; i++) if (pts[i][1] > CURB_Y) return 'curb';
+    var inside = true;
+    for (i = 0; i < 4; i++){
+      if (pts[i][0] < BAY.x0 || pts[i][0] > BAY.x1 || pts[i][1] < BAY.y0 || pts[i][1] > BAY.y1) inside = false;
+    }
+    if (inside && Math.abs(car.th) <= 0.15) return 'parked';
+    var off = false;
+    for (i = 0; i < 4; i++){
+      if (pts[i][0] < 2 || pts[i][0] > 358 || pts[i][1] < 2) off = true;
+    }
+    return off ? 'off' : 'ok';
+  }
+
+  function backToStart(){
+    car.rx = START.rx; car.ry = START.ry; car.th = 0;
+  }
+
+  function hit(kind){
+    scrapes++;
+    flash = 0.45;
+    backToStart();
+    ping(150, 0.25, 'sawtooth', 0.09);
+    $('hScrape').textContent = scrapes + ' / ' + LIMIT;
+    var why = kind === 'curb' ? '轮子蹭上了马路牙子' : (kind === 'rear' ? '车尾顶到了后面那辆车' : '车头蹭到了前面那辆车');
+    if (scrapes >= LIMIT){
+      dead = true;
+      say('第三次刮蹭：' + why + '。教练踩了副刹——下车，换人。', 'bad');
+      setTimeout(function(){ showCard(false); }, 900);
+    } else {
+      say('刮蹭！' + why + '。车已经摆回起点，还有 ' + (LIMIT - scrapes) + ' 次机会。', 'bad');
+    }
+    held.rev = false; held.fwd = false;
+  }
+
+  function parked(){
+    won = true;
+    held.rev = false; held.fwd = false;
+    ping(660, 0.1, 'sine', 0.06);
+    setTimeout(function(){ ping(880, 0.16, 'sine', 0.06); }, 120);
+    say('停好了。车身摆正，四个角都落在线里。', 'ok');
+    setTimeout(finish, 700);
+  }
+
+  function step(dt){
+    var steerIn = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+    var driveIn = (held.fwd ? 1 : 0) - (held.rev ? 1 : 0);
+    if (!driveIn) return;
+    var v = driveIn * V;
+    var th2 = car.th + v * Math.tan(steerIn * LOCK) / WB * dt;
+    var x2 = car.rx + v * Math.cos(car.th) * dt;
+    var y2 = car.ry + v * Math.sin(car.th) * dt;
+    car = { rx: x2, ry: y2, th: th2 };
+    var verdict = inspect();
+    if (verdict === 'rear' || verdict === 'front' || verdict === 'curb'){ hit(verdict); }
+    else if (verdict === 'off'){
+      backToStart();
+      say('开出了画面——车已经摆回起点。', '');
+    } else if (verdict === 'parked'){
+      parked();
+    }
+  }
+
+  function rr(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function body(rx, ry, th, paint, dark, isTaxi){
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.rotate(th);
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    rr(REAR + 2, -HALF + 2, FRONT - REAR, HALF * 2, 5); ctx.fill();
+    // 车轮
+    ctx.fillStyle = '#11151d';
+    rr(0, -HALF - 1.5, 9, 3, 1.2); ctx.fill();
+    rr(0, HALF - 1.5, 9, 3, 1.2); ctx.fill();
+    rr(29, -HALF - 1.5, 9, 3, 1.2); ctx.fill();
+    rr(29, HALF - 1.5, 9, 3, 1.2); ctx.fill();
+    // 车身
+    ctx.fillStyle = paint;
+    rr(REAR, -HALF, FRONT - REAR, HALF * 2, 5); ctx.fill();
+    // 车顶与车窗
+    ctx.fillStyle = dark;
+    rr(12, -HALF + 2, 17, HALF * 2 - 4, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(20,30,48,.78)';
+    rr(21, -HALF + 3, 7, HALF * 2 - 6, 2); ctx.fill();
+    rr(5, -HALF + 3, 6, HALF * 2 - 6, 2); ctx.fill();
+    if (isTaxi){
+      ctx.fillStyle = '#1a2030';
+      rr(14, -3.5, 8, 7, 1.5); ctx.fill();
+    }
+    ctx.fillStyle = '#fff3c2';
+    ctx.beginPath(); ctx.arc(FRONT - 1.5, -6, 1.7, 0, 6.3); ctx.arc(FRONT - 1.5, 6, 1.7, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#ff5a4a';
+    ctx.beginPath(); ctx.arc(REAR + 0.8, -6, 1.4, 0, 6.3); ctx.arc(REAR + 0.8, 6, 1.4, 0, 6.3); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, 360, 230);
+    // 上沿的人行道与楼影
+    ctx.fillStyle = '#243149'; ctx.fillRect(0, 0, 360, 30);
+    for (var bx = 10; bx < 360; bx += 46){
+      ctx.fillStyle = '#2f3f5c'; ctx.fillRect(bx, 4, 30, 22);
+      ctx.fillStyle = '#3f5478';
+      ctx.fillRect(bx + 4, 8, 6, 6); ctx.fillRect(bx + 14, 8, 6, 6); ctx.fillRect(bx + 4, 16, 6, 6); ctx.fillRect(bx + 14, 16, 6, 6);
+    }
+    // 路面
+    ctx.fillStyle = '#39414f'; ctx.fillRect(0, 30, 360, 158);
+    ctx.strokeStyle = 'rgba(230,236,248,.16)'; ctx.lineWidth = 1;
+    for (var ry = 50; ry < 150; ry += 24){
+      ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(360, ry); ctx.stroke();
+    }
+    ctx.setLineDash([12, 14]);
+    ctx.strokeStyle = 'rgba(230,236,248,.3)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 98); ctx.lineTo(360, 98); ctx.stroke();
+    ctx.setLineDash([]);
+    // 路沿与人行道
+    ctx.fillStyle = '#c9c2ad'; ctx.fillRect(0, 186, 360, 5);
+    ctx.fillStyle = '#b3ac97'; ctx.fillRect(0, 191, 360, 39);
+    ctx.strokeStyle = 'rgba(90,84,66,.28)'; ctx.lineWidth = 1;
+    for (var tx = 0; tx < 360; tx += 30){ ctx.beginPath(); ctx.moveTo(tx, 191); ctx.lineTo(tx - 6, 230); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(0, 210); ctx.lineTo(360, 210); ctx.stroke();
+
+    // 车位虚线
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(240,244,252,.7)'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(BAY.x0, BAY.y0, BAY.x1 - BAY.x0, BAY.y1 - BAY.y0);
+    ctx.setLineDash([]);
+    // 目标车影
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = won ? 'rgba(139,224,168,.95)' : 'rgba(139,224,168,.6)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(155, 158, 42, 20);
+    ctx.restore();
+
+    body(REAR_CAR.x0 + 21, 168, 0, '#64738c', '#4d5a72', false);
+    body(FRONT_CAR.x0 + 21, 168, 0, '#8a6a66', '#6b504d', false);
+    body(car.rx, car.ry, car.th, '#ffd23f', '#e0ab1a', true);
+
+    if (flash > 0){
+      ctx.fillStyle = 'rgba(255,80,60,' + (flash * 0.6).toFixed(3) + ')';
+      ctx.fillRect(0, 0, 360, 230);
+    }
+  }
+
+  function frame(ts){
+    var dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 0;
+    lastTs = ts;
+    if (flash > 0) flash = Math.max(0, flash - dt);
+    if (!dead && !won) step(dt);
+    draw();
+    $('hSteer').textContent = held.left && !held.right ? '左打' : (held.right && !held.left ? '右打' : '回正');
+    $('hGear').textContent = held.rev && !held.fwd ? '倒档' : (held.fwd && !held.rev ? '前进' : '空档');
+    $('pLeft').className = 'pad steer' + (held.left ? ' on' : '');
+    $('pRight').className = 'pad steer' + (held.right ? ' on' : '');
+    $('pRev').className = 'pad rev' + (held.rev ? ' on' : '');
+    $('pFwd').className = 'pad fwd' + (held.fwd ? ' on' : '');
+    requestAnimationFrame(frame);
+  }
+
+  function showCard(win){
+    var ov = $('overlay');
+    if (win){
+      $('cardNo').textContent = 'ARCHIVE 1337 · 一次到位';
+      $('cardTitle').textContent = '一把倒进去了';
+      $('cardText').textContent = '车尾贴着路沿滑进去，车头一摆就正了，前后各剩半臂的距离。这一格停得比旁边两辆都直。';
+      $('cardFrag').textContent = 'FRAG-1337 · 已收入';
+    } else {
+      $('cardNo').textContent = 'ARCHIVE 1337 · 刮蹭三次';
+      $('cardTitle').textContent = '教练踩了副刹';
+      $('cardText').textContent = '车尾摆得太早了。倒车打方向时，车头会先甩向反方向——离前车留够一个车门，再慢慢把车尾送进去。';
+      $('cardFrag').textContent = 'FRAG-1337 · 未收入';
+    }
+    ov.classList.add('on');
+  }
+
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1337') < 0){ arr.push('FRAG-1337'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    showCard(true);
+  }
+  window.__GA_FINISH = finish;
+
+  function resetAll(){
+    scrapes = 0; dead = false; won = false; flash = 0;
+    held.left = held.right = held.rev = held.fwd = false;
+    backToStart();
+    $('hScrape').textContent = '0 / ' + LIMIT;
+    $('overlay').classList.remove('on');
+    say('先按住「右打 ▶」再按住「▼ 倒车」，让车尾往路沿摆；车身斜到四十五度左右回正倒一段，再反打方向把车头摆进来。');
+  }
+
+  function bindHold(el, name){
+    el.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      held[name] = true;
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    var stop = function(){ held[name] = false; };
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+    el.addEventListener('lostpointercapture', stop);
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
+  bindHold($('pLeft'), 'left');
+  bindHold($('pRight'), 'right');
+  bindHold($('pRev'), 'rev');
+  bindHold($('pFwd'), 'fwd');
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft'){ held.left = true; e.preventDefault(); }
+    else if (e.key === 'ArrowRight'){ held.right = true; e.preventDefault(); }
+    else if (e.key === 'ArrowDown'){ held.rev = true; e.preventDefault(); }
+    else if (e.key === 'ArrowUp'){ held.fwd = true; e.preventDefault(); }
+  });
+  window.addEventListener('keyup', function(e){
+    if (e.key === 'ArrowLeft') held.left = false;
+    else if (e.key === 'ArrowRight') held.right = false;
+    else if (e.key === 'ArrowDown') held.rev = false;
+    else if (e.key === 'ArrowUp') held.fwd = false;
+  });
+  window.addEventListener('blur', function(){ held.left = held.right = held.rev = held.fwd = false; });
+
+  $('reset').addEventListener('click', resetAll);
+  $('again').addEventListener('click', resetAll);
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

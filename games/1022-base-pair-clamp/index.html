@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碱基配对钳 · 档案 1022</title>
+<meta name="ga:title" content="碱基配对钳">
+<meta name="ga:tagline" content="模板链摆在眼前，A 牵 T，G 牵 C，钳错三下这条链就断了。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{
+  --bg:#0a1020; --panel:#101a33; --line:#243561; --ink:#cfdcff; --dim:#7288b8;
+  --a:#4fd1c5; --t:#ff8f8f; --g:#ffd166; --c:#c39bff;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  min-height:100vh;padding:64px 12px 48px;
+  background:
+    radial-gradient(520px 300px at 15% -10%,rgba(79,209,197,.14),transparent 65%),
+    radial-gradient(520px 340px at 95% 0%,rgba(195,155,255,.13),transparent 65%),
+    linear-gradient(180deg,#0c1326,#070b16 70%);
+  color:var(--ink);font-family:var(--mono);
+}
+.back{position:fixed;left:12px;top:14px;font:11px/1 var(--mono);letter-spacing:.05em;color:#6d82b3;text-decoration:none;z-index:30}
+.back:hover{color:var(--a)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 var(--mono);letter-spacing:.09em;color:#4c5f8c;z-index:30}
+.wrap{width:100%;max-width:520px;margin:0 auto}
+header{text-align:center;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:clamp(26px,7vw,36px);letter-spacing:.14em;font-weight:700;color:#eaf2ff;text-shadow:0 0 22px rgba(79,209,197,.35)}
+.lead{margin:0 auto;max-width:420px;font-size:12px;line-height:1.9;color:#8ba0cd}
+.lead b{color:var(--a);font-weight:600}
+.panel{
+  position:relative;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,rgba(18,28,56,.94),rgba(11,18,36,.96));
+  padding:16px 12px 18px;box-shadow:0 18px 44px rgba(0,0,0,.45);
+}
+.panel:before{
+  content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(79,209,197,.06),transparent 35%,transparent 65%,rgba(195,155,255,.06));
+}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.hud .cell{border:1px solid #22325c;border-radius:8px;background:#0b142b;padding:8px 6px;text-align:center}
+.hud .k{display:block;font-size:9px;letter-spacing:.14em;color:#6278a8}
+.hud .v{display:block;margin-top:3px;font-size:15px;color:#eaf2ff;font-weight:700}
+.hud .v.warn{color:#ff9a9a}
+.strand{border:1px solid #22325c;border-radius:10px;background:#081023;padding:12px 6px;margin-bottom:12px}
+.rowlabel{text-align:center;font-size:9px;letter-spacing:.16em;color:#5e75a6;margin:2px 0 6px}
+.tplrow,.newrow{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.tplrow{margin-bottom:7px}
+.newrow{min-height:32px}
+.tile{
+  width:23px;height:30px;line-height:28px;text-align:center;font-size:13px;font-weight:700;
+  border-radius:5px;user-select:none;flex:0 0 auto;
+}
+.tile.tpl{background:#17244b;border:1px solid #3a4f8b;color:#cddaff}
+.tile.slot{border:1px dashed #34477a;background:#0b1630;color:transparent;transition:border-color .15s,background .15s}
+.tile.slot.cur{border-color:var(--a);box-shadow:0 0 0 2px rgba(79,209,197,.18),0 0 14px rgba(79,209,197,.25);animation:breathe 1.1s ease-in-out infinite}
+.tile.slot.done{color:#06121c;border-style:solid;animation:pop .22s ease-out}
+.tile.slot.done.bA{background:var(--a);border-color:var(--a)}
+.tile.slot.done.bT{background:var(--t);border-color:var(--t)}
+.tile.slot.done.bG{background:var(--g);border-color:var(--g)}
+.tile.slot.done.bC{background:var(--c);border-color:var(--c)}
+.tile.slot.bad{animation:shake .28s}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.keys button{
+  font:700 20px/1 var(--mono);padding:14px 0;min-height:52px;border-radius:10px;cursor:pointer;
+  background:#111d3d;border:1.5px solid #2c4276;color:#e6eeff;transition:transform .08s,background .15s;
+}
+.keys button:active{transform:translateY(2px)}
+.keys button[data-b="A"]{border-color:#2f8f88;color:var(--a)}
+.keys button[data-b="T"]{border-color:#a95a5a;color:var(--t)}
+.keys button[data-b="G"]{border-color:#a8873a;color:var(--g)}
+.keys button[data-b="C"]{border-color:#7c5eb0;color:var(--c)}
+.keys button:disabled{opacity:.35;cursor:default}
+.rulebar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+.rulebar span{font-size:10px;letter-spacing:.08em;padding:4px 9px;border-radius:99px;border:1px solid #2a3c6a;background:#0c1631;color:#8ba0cd}
+.rulebar b{color:#eaf2ff}
+.msg{min-height:20px;margin:0;text-align:center;font-size:12px;line-height:1.7;color:#8ba0cd}
+.msg.ok{color:#72e0d2}
+.msg.bad{color:#ff9898}
+.overlay{position:fixed;inset:0;background:rgba(3,6,14,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;border-radius:16px;padding:24px 20px;text-align:center;background:linear-gradient(180deg,#132145,#0b142c);border:1px solid #3a5a9e;box-shadow:0 0 60px rgba(79,209,197,.15)}
+.cno{font-size:10px;letter-spacing:.2em;color:#6f8cc4}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.1em;color:#f0f5ff}
+.card p{margin:0 0 16px;font-size:12px;line-height:1.9;color:#94a8d4}
+.card p b{color:var(--a)}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border-radius:99px;border:1px solid #2f8f88;background:#0a2624;color:#72e0d2;font-size:10px;letter-spacing:.14em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #34518f;background:#16274f;color:#e8f0ff;font:600 13px/1.2 var(--mono);text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1022 / base-pair-clamp</div>
+<main class="wrap">
+  <header>
+    <h1>碱基配对钳</h1>
+    <p class="lead">给出一条模板链，你要按互补规则钳出它的搭档：<b>A 对 T</b>，<b>G 对 C</b>。四条链由短到长，钳错 <b>3</b> 次，整条链就算报废。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <div class="cell"><span class="k">第几条链</span><span class="v" id="hRound">1 / 4</span></div>
+      <div class="cell"><span class="k">已配对</span><span class="v" id="hDone">0 / 6</span></div>
+      <div class="cell"><span class="k">钳错</span><span class="v" id="hBad">0 / 3</span></div>
+    </div>
+    <div class="strand">
+      <div class="rowlabel">模板链 5′ → 3′</div>
+      <div class="tplrow" id="tplrow"></div>
+      <div class="rowlabel">—— 互补链 3′ ← 5′ ——</div>
+      <div class="newrow" id="newrow"></div>
+    </div>
+    <div class="keys" id="keys">
+      <button type="button" data-b="A">A</button>
+      <button type="button" data-b="T">T</button>
+      <button type="button" data-b="G">G</button>
+      <button type="button" data-b="C">C</button>
+    </div>
+    <div class="rulebar">
+      <span><b>A</b> — <b>T</b></span><span><b>G</b> — <b>C</b></span><span>也可用键盘 A / T / G / C</span>
+    </div>
+    <p class="msg" id="msg">看准最左边亮起的那一格，选它对应的碱基。</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1022 · 配对完成</div>
+    <h2 id="ctitle">双链稳稳合拢</h2>
+    <p id="ctext">四条链，从 6 个碱基一直到 12 个碱基，没有一处错配。值班员把这对双螺旋卷进档案筒，贴上编号 <b>1022</b>。</p>
+    <span class="frag" id="cfrag">FRAG-1022 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再配一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LENGTHS = [6, 8, 10, 12];
+  var COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
+  var POOL = ['A', 'T', 'G', 'C'];
+  var MAX_MISS = 3;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var tplRow = $('tplrow'), newRow = $('newrow'), msg = $('msg');
+  var overlay = $('overlay'), keyWrap = $('keys');
+
+  var seq = [], idx = 0, at = 0, misses = 0, level = 0;
+  var frozen = false, won = false, ctx = null;
+
+  function beep(freq, dur, kind, gainPeak) {
+    if (!ctx) { return; }
+    try {
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = kind || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gainPeak || 0.08, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.04);
+    } catch (e) { /* 静音也不影响游戏 */ }
+  }
+  function unlockAudio() {
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
+    }
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+  }
+
+  function makeChain(n) {
+    var out = [];
+    while (out.length < n) {
+      var c = POOL[Math.floor(Math.random() * 4)];
+      if (out.length >= 2 && out[out.length - 1] === c && out[out.length - 2] === c) { continue; }
+      out.push(c);
+    }
+    return out;
+  }
+
+  function setMsg(text, tone) {
+    msg.textContent = text;
+    msg.className = 'msg' + (tone ? ' ' + tone : '');
+  }
+
+  function paintHud() {
+    $('hRound').textContent = (level + 1) + ' / ' + LENGTHS.length;
+    $('hDone').textContent = at + ' / ' + seq.length;
+    $('hBad').textContent = misses + ' / ' + MAX_MISS;
+    $('hBad').classList.toggle('warn', misses > 0);
+  }
+
+  function renderChain() {
+    tplRow.innerHTML = '';
+    newRow.innerHTML = '';
+    seq.forEach(function (ch, i) {
+      var a = document.createElement('span');
+      a.className = 'tile tpl';
+      a.textContent = ch;
+      tplRow.appendChild(a);
+
+      var b = document.createElement('span');
+      b.className = 'tile slot' + (i < at ? ' done b' + COMP[ch] : '') + (i === at ? ' cur' : '');
+      b.textContent = i < at ? COMP[ch] : '';
+      b.dataset.i = String(i);
+      newRow.appendChild(b);
+    });
+  }
+
+  function startLevel() {
+    seq = makeChain(LENGTHS[level]);
+    at = 0;
+    frozen = false;
+    renderChain();
+    paintHud();
+    setMsg(level === 0 ? '从最左边亮起的一格开始，选它的互补碱基。' : '新链来了，长度 ' + seq.length + '，继续。', '');
+  }
+
+  function clearKeys(flag) {
+    Array.prototype.forEach.call(keyWrap.querySelectorAll('button'), function (b) { b.disabled = flag; });
+  }
+
+  function press(base) {
+    if (frozen || won) { return; }
+    unlockAudio();
+    var want = COMP[seq[at]];
+    var slotEl = newRow.children[at];
+    if (base === want) {
+      at++;
+      beep(520 + at * 30, 0.09, 'triangle', 0.07);
+      slotEl.className = 'tile slot done b' + base;
+      slotEl.textContent = base;
+      if (at < seq.length) {
+        newRow.children[at].classList.add('cur');
+        paintHud();
+        setMsg('对上了：' + seq[at - 1] + ' 牵 ' + base + '。继续。', 'ok');
+      } else {
+        paintHud();
+        frozen = true;
+        if (level === LENGTHS.length - 1) {
+          won = true;
+          setMsg('最后一条链也合拢了。', 'ok');
+          beep(660, 0.16, 'sine', 0.09);
+          setTimeout(function () { beep(880, 0.3, 'sine', 0.09); }, 150);
+          setTimeout(finish, 760);
+        } else {
+          setMsg('第 ' + (level + 1) + ' 条链配对完成，准备下一条……', 'ok');
+          beep(700, 0.18, 'sine', 0.09);
+          level++;
+          setTimeout(function () { if (!won) { startLevel(); } }, 760);
+        }
+      }
+    } else {
+      misses++;
+      beep(150, 0.18, 'sawtooth', 0.06);
+      slotEl.classList.remove('bad');
+      void slotEl.offsetWidth;
+      slotEl.classList.add('bad');
+      paintHud();
+      if (misses >= MAX_MISS) {
+        frozen = true;
+        setMsg('错满三次，这条链断了。', 'bad');
+        setTimeout(showLose, 520);
+      } else {
+        setMsg('配错了：' + seq[at] + ' 不该配 ' + base + '。再看一眼。', 'bad');
+      }
+    }
+  }
+
+  function showLose() {
+    $('cno').textContent = 'ARCHIVE 1022 · 配对中止';
+    $('ctitle').textContent = '链断了';
+    $('ctext').innerHTML = '错满三次，碱基钳卡在最后一格。<br>换一条新链，从头再来一遍。';
+    $('cfrag').textContent = 'FRAG-1022 · 未收入';
+    overlay.classList.add('on');
+  }
+
+  function saveFrag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) { arr = []; }
+      if (arr.indexOf('FRAG-1022') === -1) {
+        arr.push('FRAG-1022');
+        localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+      }
+    } catch (e) { /* 存储不可用就跳过 */ }
+  }
+
+  function finish() {
+    saveFrag();
+    $('cno').textContent = 'ARCHIVE 1022 · 配对完成';
+    $('ctitle').textContent = '双链稳稳合拢';
+    $('ctext').innerHTML = '四条链，从 6 个碱基一直到 12 个碱基，没有一处错配。值班员把这对双螺旋卷进档案筒，贴上编号 <b>1022</b>。';
+    $('cfrag').textContent = 'FRAG-1022 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function resetAll() {
+    overlay.classList.remove('on');
+    level = 0; misses = 0; won = false; frozen = false;
+    clearKeys(false);
+    startLevel();
+  }
+
+  keyWrap.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-b]');
+    if (btn) { press(btn.dataset.b); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    var k = (ev.key || '').toUpperCase();
+    if (COMP[k]) { press(k); }
+  });
+  $('again').addEventListener('click', resetAll);
+
+  startLevel();
+})();
+</script>
+</body>
+</html>

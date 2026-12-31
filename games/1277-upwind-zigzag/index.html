@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迎风的折线 · 档案 1277</title>
+<meta name="ga:title" content="迎风的折线">
+<meta name="ga:tagline" content="正对风帆吃不住劲，只能斜着抢风：迎风一格三分钟，横风两分钟，顺风一分钟。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 40px;background:radial-gradient(600px 400px at 50% 0,#123a5c,#071a2b 72%);color:#e3f0f8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#6aa3c4;text-decoration:none;z-index:20}
+.back:hover{color:#ffd88a}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#3f6f90;z-index:20}
+main{width:100%;max-width:470px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(25px,7vw,34px);letter-spacing:.16em;color:#f2e7c8}
+.rule{margin:0 auto 12px;max-width:420px;font-size:12.5px;line-height:1.85;color:#a3c1d6;text-align:center}
+.rule b{color:#ffd88a}
+.wind{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8fd0ff}
+.wind i{display:inline-block;width:2px;height:14px;background:#8fd0ff;position:relative}
+.wind i::after{content:"";position:absolute;left:-4px;bottom:0;border:5px solid transparent;border-top-color:#8fd0ff;border-bottom:0}
+.hud{display:flex;gap:6px;margin-bottom:8px}
+.hud div{flex:1;border:1px solid #1d4a66;border-radius:6px;background:#0a2536;padding:7px 4px;text-align:center}
+.hud span{display:block;font:9.5px/1.4 ui-monospace,Menlo,monospace;color:#6c96b0;letter-spacing:.05em}
+.hud b{display:block;font-size:15px;color:#ffd88a;margin-top:1px}
+.hud b.over{color:#ff8a78}
+.board{position:relative;border:1px solid #1d4a66;border-radius:10px;background:#092234;padding:8px;margin-bottom:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.grid{display:grid;gap:4px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:6px;border:1px solid #14384f;background:#0d2f45;display:flex;align-items:center;justify-content:center;font-size:13px;color:#4f7791;user-select:none;cursor:default;overflow:hidden}
+.cell.reef{border-color:#2a4a5c;background:repeating-linear-gradient(45deg,#1b2f3d 0 5px,#162835 5px 10px);color:#7f98a8;font-size:11px}
+.cell.buoy{border-color:#c98a2e;background:#3a2a0c;color:#ffd88a;font-size:15px;font-weight:700}
+.cell.start{border-color:#2f7a8c;background:#0f3345;color:#6fb6c9;font-size:11px}
+.cell.trail{background:#123a52;border-color:#2a6c88}
+.cell.here{border-color:#ffd88a;background:#5a3d0c;color:#fff3d6;font-size:15px;font-weight:700;box-shadow:0 0 12px rgba(255,216,138,.4)}
+.cell.next{border-color:#59e0a4;background:#0d3b32;color:#d8fff0;cursor:pointer;font-size:15px;font-weight:700}
+.cell.next:hover{background:#12524a}
+.cell.buoy.next{font-size:12px;letter-spacing:0}
+.cell .cost{position:absolute;right:2px;bottom:1px;font:8px/1 ui-monospace,Menlo,monospace;color:#7dffc4;letter-spacing:0}
+.cell.blocked{border-style:dashed;border-color:#5a3a2a}
+.msg{min-height:36px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.6;color:#a3c1d6}
+.msg.ok{color:#7dffc4}.msg.bad{color:#ff9b85}
+.btns{display:flex;gap:6px}
+.btns button{flex:1;min-height:44px;border:1px solid #235d7c;border-radius:8px;background:#0c3147;color:#d6ecf7;font:600 13px/1 "PingFang SC",sans-serif;cursor:pointer}
+.btns button:disabled{opacity:.32;cursor:default}
+.btns .primary{border-color:#c98a2e;background:#3a2a0c;color:#ffe3b0;flex:1.3}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,16,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:355px;max-height:90vh;overflow:auto;padding:24px 20px;border:1px solid #c98a2e;border-radius:12px;background:linear-gradient(180deg,#0d2c42,#071a29);text-align:center}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a3803a}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.12em;color:#f5ecd4}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a3c1d6}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px solid #c98a2e;border-radius:99px;background:#211a0c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#ffd88a}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border:1px solid #2f7a9c;border-radius:9px;background:#0e3450;color:#e2f3fc;font:600 13px/1.2 "PingFang SC",sans-serif;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1277 / upwind-zigzag</div>
+<main>
+  <h1>迎风的折线</h1>
+  <p class="rule">风从正上方往下吹。正对风走不了，你只能一格一格挪：<b>迎风斜走 3 分钟</b>、<b>横走 2 分钟</b>、<b>顺风走 1 分钟</b>。<br>点当前格的绿边邻格出发，在限定航时内抵达浮标。礁石绕不开，三段航程全过才算抢到风。</p>
+
+  <div class="wind"><i></i>风 向 下 吹 · 只能走八邻格</div>
+
+  <div class="hud">
+    <div><span>航 段</span><b id="hRound">1 / 3</b></div>
+    <div><span>已 用</span><b id="hSpent">0 分</b></div>
+    <div><span>限 额</span><b id="hLimit">15 分</b></div>
+  </div>
+
+  <div class="board"><div class="grid" id="grid"></div></div>
+
+  <p class="msg" id="msg">点绿色邻格，一格一格往浮标挪。</p>
+  <div class="btns">
+    <button id="undoBtn" type="button">退一步</button>
+    <button id="reBtn" type="button">重走本段</button>
+    <button id="allBtn" class="primary" type="button">重开全程</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small>ARCHIVE 1277 · 三段迎风航程</small>
+    <h2>抢到风了</h2>
+    <p>三段折线一次比一次贴风。浮标被帆板擦着绕过时，你才明白：<b>正对风的路是走不通的，可风从来没说过不让你走。</b></p>
+    <span class="frag">FRAG-1277 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="replay" type="button">再抢一次风</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var COURSES = [
+    { limit: 15, rows: ['......', '...B..', '......', '......', '......', 'S.....'] },
+    { limit: 18, rows: ['.......', '....B..', '..#....', '.......', '.....#.', '.#.....', 'S......'] },
+    { limit: 21, rows: ['...B....', '........', '..#..#..', '........', '.....#..', '..#.....', 'S.......'] }
+  ];
+
+  function $(x) { return document.getElementById(x); }
+  var grid = $('grid'), msg = $('msg'), overlay = $('overlay');
+  var hRound = $('hRound'), hSpent = $('hSpent'), hLimit = $('hLimit');
+  var undoBtn = $('undoBtn'), reBtn = $('reBtn');
+
+  var round = 0, H = 0, W = 0, rows = [], cells = [], pos = { r: 0, c: 0 }, goal = { r: 0, c: 0 };
+  var spent = 0, stack = [], passed = false, doneAll = false, snd = null;
+
+  function moveCost(dr, dc) {
+    if (dr === 0 && dc === 0) return -2;
+    if (dr === -1) return dc === 0 ? -1 : 3;
+    if (dr === 0) return 2;
+    return 1;
+  }
+
+  function ping(hz, ms, kind) {
+    try {
+      if (!snd) snd = new (window.AudioContext || window.webkitAudioContext)();
+      if (snd.state === 'suspended') snd.resume();
+      var o = snd.createOscillator(), g = snd.createGain(), t = snd.currentTime;
+      o.type = kind || 'sine';
+      o.frequency.setValueAtTime(hz, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.085, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+      o.connect(g);
+      g.connect(snd.destination);
+      o.start(t);
+      o.stop(t + ms / 1000 + 0.03);
+    } catch (e) {}
+  }
+
+  function say(t, k) { msg.textContent = t; msg.className = k ? 'msg ' + k : 'msg'; }
+
+  function loadRound() {
+    var co = COURSES[round];
+    rows = co.rows;
+    H = rows.length;
+    W = rows[0].length;
+    grid.style.gridTemplateColumns = 'repeat(' + W + ',1fr)';
+    grid.innerHTML = '';
+    cells = [];
+    for (var r = 0; r < H; r++) {
+      var line = [];
+      for (var c = 0; c < W; c++) {
+        var d = document.createElement('div');
+        d.className = 'cell';
+        d.dataset.r = r;
+        d.dataset.c = c;
+        d.addEventListener('click', onCell);
+        grid.appendChild(d);
+        line.push(d);
+        if (rows[r].charAt(c) === 'S') pos = { r: r, c: c };
+        if (rows[r].charAt(c) === 'B') goal = { r: r, c: c };
+      }
+      cells.push(line);
+    }
+    spent = 0;
+    stack = [];
+    passed = false;
+    undoBtn.disabled = true;
+    paint();
+  }
+
+  function isReef(r, c) { return rows[r].charAt(c) === '#'; }
+
+  function paint() {
+    for (var r = 0; r < H; r++) {
+      for (var c = 0; c < W; c++) {
+        var d = cells[r][c], cls = 'cell', label = '', note = '';
+        if (isReef(r, c)) {
+          cls = 'cell reef';
+          label = '礁';
+        } else if (r === goal.r && c === goal.c) {
+          var gdr = r - pos.r, gdc = c - pos.c;
+          var gcost = (Math.abs(gdr) <= 1 && Math.abs(gdc) <= 1) ? moveCost(gdr, gdc) : -2;
+          if (gcost > 0 && !passed && !doneAll) {
+            cls = 'cell buoy next';
+            label = '标' + gcost + '分';
+          } else {
+            cls = 'cell buoy';
+            label = '浮标';
+          }
+        } else if (r === pos.r && c === pos.c) {
+          cls = 'cell here';
+          label = '帆';
+        } else {
+          if (rows[r].charAt(c) === 'S') { cls = 'cell start'; label = '起'; }
+          var dr = r - pos.r, dc = c - pos.c;
+          if (Math.abs(dr) <= 1 && Math.abs(dc) <= 1) {
+            var cost = moveCost(dr, dc);
+            if (cost > 0) {
+              cls = 'cell next';
+              label = cost + '分';
+              note = '';
+            } else if (cost === -1) {
+              cls = 'cell blocked';
+              label = '×';
+              note = '';
+            }
+          }
+        }
+        if (d.className !== cls) d.className = cls;
+        if (d.textContent !== label) d.textContent = label;
+      }
+    }
+    hRound.textContent = (round + 1) + ' / ' + COURSES.length;
+    hSpent.textContent = spent + ' 分';
+    hSpent.className = spent > COURSES[round].limit ? 'over' : '';
+    hLimit.textContent = COURSES[round].limit + ' 分';
+    undoBtn.disabled = stack.length === 0 || passed || doneAll;
+  }
+
+  function onCell(ev) {
+    if (passed || doneAll) return;
+    var el = ev.currentTarget;
+    var r = +el.dataset.r, c = +el.dataset.c;
+    var dr = r - pos.r, dc = c - pos.c;
+    if (dr === 0 && dc === 0) return;
+    if (isReef(r, c)) { say('那里是礁石，帆板过不去。', 'bad'); return; }
+    if (Math.abs(dr) > 1 || Math.abs(dc) > 1) { say('一次只能挪一格：点紧挨着你的那八格里亮起来的绿格。', ''); return; }
+    var cost = moveCost(dr, dc);
+    if (cost === -1) { say('正对风走不了——帆会兜不住风。改从左上、右上斜着抢。', 'bad'); ping(170, 130, 'sawtooth'); return; }
+    step(r, c, cost);
+  }
+
+  function dirName(dr, dc) {
+    var h = dc === 1 ? '右' : dc === -1 ? '左' : '';
+    var v = dr === -1 ? '上' : dr === 1 ? '下' : '';
+    return (h + v) || '原地';
+  }
+
+  function step(r, c, cost) {
+    var dr = r - pos.r, dc = c - pos.c;
+    stack.push({ r: pos.r, c: pos.c, cost: cost });
+    pos = { r: r, c: c };
+    spent += cost;
+    ping(420 + cost * 70, 70, 'triangle');
+    if (r === goal.r && c === goal.c) {
+      arrive();
+    } else {
+      say('向' + dirName(dr, dc) + '挪一格，花了 ' + cost + ' 分钟，已用 ' + spent + ' 分。', '');
+    }
+    paint();
+  }
+
+  function arrive() {
+    var co = COURSES[round];
+    if (spent <= co.limit) {
+      passed = true;
+      if (round === COURSES.length - 1) {
+        doneAll = true;
+        say('第三段也到了：' + spent + ' 分，限额 ' + co.limit + ' 分。三段全过！', 'ok');
+        ping(660, 120, 'triangle');
+        setTimeout(function () { ping(880, 220, 'triangle'); }, 130);
+        setTimeout(function () { if (doneAll) finish(); }, 700);
+      } else {
+        say('到浮标了：' + spent + ' 分（限额 ' + co.limit + ' 分）。下一段出发。', 'ok');
+        ping(660, 130, 'triangle');
+        round += 1;
+        setTimeout(loadRound, 500);
+      }
+    } else {
+      say('到是到了，可用时 ' + spent + ' 分钟，超了 ' + (spent - co.limit) + ' 分钟。按「重走本段」再试一次。', 'bad');
+      ping(150, 260, 'sawtooth');
+    }
+    paint();
+  }
+
+  function undo() {
+    if (!stack.length || passed || doneAll) return;
+    var last = stack.pop();
+    spent -= last.cost;
+    pos = { r: last.r, c: last.c };
+    ping(260, 70, 'sine');
+    say('退回一格，已用 ' + spent + ' 分。', '');
+    paint();
+  }
+
+  function resetRound() {
+    if (doneAll) return;
+    ping(220, 90, 'sine');
+    loadRound();
+    say('本段重走：已用 0 分，限额 ' + COURSES[round].limit + ' 分。', '');
+  }
+
+  function resetAll() {
+    round = 0;
+    passed = false;
+    doneAll = false;
+    overlay.classList.remove('on');
+    loadRound();
+    say('点绿色邻格，一格一格往浮标挪。', '');
+  }
+
+  function finish() {
+    try {
+      var saved = localStorage.getItem('gameArchiveFrag');
+      var arr = saved ? JSON.parse(saved) : [];
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1277') < 0) arr.push('FRAG-1277');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+
+  undoBtn.addEventListener('click', undo);
+  reBtn.addEventListener('click', resetRound);
+  $('allBtn').addEventListener('click', resetAll);
+  $('replay').addEventListener('click', resetAll);
+  window.__GA_FINISH = finish;
+  loadRound();
+})();
+</script>
+</body>
+</html>

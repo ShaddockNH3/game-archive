@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>树皮上的指纹 · 档案 1044</title>
+<meta name="ga:title" content="树皮上的指纹">
+<meta name="ga:tagline" content="六种树的皮，六种摸得出来的脾气；闭上眼靠手，睁开眼靠认。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background:#efe7d4;color:#3a3327;font-family:"Songti SC","STSong",Georgia,serif;background-image:radial-gradient(#e0d5bb 1px,transparent 1px);background-size:22px 22px}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f6248;text-decoration:none;z-index:30}
+.back:hover{color:#2f5a2a}
+.tag{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8f8268;z-index:30}
+main{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(24px,7vw,31px);letter-spacing:.14em;text-align:center;color:#2f2a1f}
+.rule{margin:0 auto 12px;font-size:12.5px;line-height:1.85;color:#5e5540;text-align:center}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:6px 4px;border:1px solid #cdbf9f;border-radius:3px;background:#f7f1e2;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7b6d50;text-align:center}
+.hud b{display:block;font-size:14px;color:#2f5a2a;letter-spacing:.02em}
+.prompt{margin:0 0 10px;text-align:center;font-size:15px;color:#4b4232;letter-spacing:.06em}
+.prompt b{font-size:20px;color:#8a3b1e;border-bottom:2px solid #c79a52;padding:0 4px 2px;letter-spacing:.14em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tile{position:relative;padding:0;border:1px solid #b9a982;border-radius:6px;background:#d8caa8;cursor:pointer;overflow:hidden;aspect-ratio:1/1;box-shadow:0 2px 0 #bfb08d}
+.tile canvas{display:block;width:100%;height:100%}
+.tile .lab{position:absolute;left:0;right:0;bottom:0;padding:5px 4px;font-size:12px;letter-spacing:.1em;color:#f7f1e2;background:rgba(40,60,32,.86);transform:translateY(102%);transition:transform .25s}
+.tile.found{border-color:#2f5a2a;box-shadow:0 0 0 2px #2f5a2a inset}
+.tile.found .lab{transform:none}
+.tile.no{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tile.found{cursor:default}
+.msg{min-height:38px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.8;color:#6a6047}
+.msg.ok{color:#2f6a32}
+.msg.bad{color:#a33d22}
+.restart{display:block;margin:0 auto;padding:9px 18px;border:1px dashed #a89a78;border-radius:4px;background:transparent;color:#7a6d52;font-family:inherit;font-size:12px;cursor:pointer;min-height:40px}
+.overlay{position:fixed;inset:0;background:rgba(40,34,22,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#f7f1e2;border:1px solid #8a7b56;border-radius:6px;padding:24px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a7b56}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.1em;color:#2f2a1f}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#5e5540}
+.card p b{color:#8a3b1e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #8a7b56;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f5a2a;background:#e8f0dc}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;font-size:13px;color:#f7f1e2;background:#4a5a30;border:1px solid #2f3d1c;border-radius:4px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1044 / bark-grain-match</div>
+<main>
+  <h1>树皮上的指纹</h1>
+  <p class="rule">六种树，六种树皮。每轮点名叫一种树，你得在六块树皮里把它认出来。摸错三次，这本图鉴就合上了。</p>
+  <div class="hud"><span>第几轮<b id="hRound">1 / 6</b></span><span>摸对<b id="hRight">0</b></span><span>摸错<b id="hMiss">0 / 3</b></span></div>
+  <p class="prompt" id="prompt">找出：<b>—</b></p>
+  <div class="grid" id="grid"></div>
+  <p class="msg" id="msg"></p>
+  <button class="restart" id="restart" type="button">重新洗牌，再摸一遍</button>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1044 · 图鉴合上</div>
+    <h2>六张树皮，全认出来了</h2>
+    <p>白桦的白、松树的鳞、悬铃木的迷彩、山毛榉的滑、橡树的深沟、樱桃的横纹。<br>树不会跑，它们的指纹都留在原地——下次进山，你带着这本图鉴。</p>
+    <span class="frag">FRAG-1044 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再摸一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=200, H=200, TOTAL=6, MAXMISS=3;
+  var cv=null, g=null;
+  var round=0, right=0, miss=0, target=0, dead=false, locked=false, seedBase=1;
+
+  function $(id){ return document.getElementById(id); }
+  var gridEl=$('grid'), msgEl=$('msg'), promptEl=$('prompt'), overlay=$('overlay');
+
+  function mulberry(a){
+    return function(){
+      a|=0; a=a+0x6D2B79F5|0;
+      var t=Math.imul(a^a>>>15, 1|a);
+      t=t+Math.imul(t^t>>>7, 61|t)^t;
+      return ((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+
+  var SPECIES=[
+    {name:'白桦', hint:'白桦的皮白得像纸，一道道横向的皮孔，偶尔一个黑疤。', paint:function(g,R){
+      g.fillStyle='#f3efe5'; g.fillRect(0,0,W,H);
+      var i;
+      for(i=0;i<26;i++){ g.fillStyle='rgba(196,186,168,'+(0.10+R()*0.14)+')'; g.fillRect(R()*W,0,4+R()*14,H); }
+      for(i=0;i<30;i++){
+        g.fillStyle=(R()<0.14)?'#2f2c28':'rgba(58,54,48,.82)';
+        g.beginPath(); g.ellipse(R()*W, R()*H, 10+R()*42, 1.4+R()*2.6, 0, 0, 6.2832); g.fill();
+      }
+      for(i=0;i<3;i++){
+        g.fillStyle='rgba(45,40,35,.9)';
+        g.beginPath(); g.ellipse(30+R()*140, 24+R()*150, 10+R()*18, 6+R()*11, 0, 0, 6.2832); g.fill();
+      }
+    }},
+    {name:'松树', hint:'松树的皮红褐，一块块鳞片压着长，裂成不规则的方块。', paint:function(g,R){
+      g.fillStyle='#7b4a2d'; g.fillRect(0,0,W,H);
+      var i, cols=['#8b5734','#6f4227','#96603c','#5f3a22','#845130'];
+      for(i=0;i<46;i++){
+        var x=R()*W, y=R()*H, w=20+R()*26, h=14+R()*22;
+        g.fillStyle=cols[Math.floor(R()*cols.length)];
+        g.beginPath();
+        g.moveTo(x-w*0.5+R()*6, y-h*0.5+R()*5);
+        g.lineTo(x+w*0.5-R()*7, y-h*0.42+R()*5);
+        g.lineTo(x+w*0.44-R()*6, y+h*0.5-R()*5);
+        g.lineTo(x-w*0.5+R()*6, y+h*0.42-R()*5);
+        g.closePath(); g.fill();
+        g.strokeStyle='rgba(42,24,13,.75)'; g.lineWidth=1.4; g.stroke();
+      }
+    }},
+    {name:'悬铃木', hint:'悬铃木的皮像迷彩：奶白、橄榄、土黄的斑块一块块补上去。', paint:function(g,R){
+      g.fillStyle='#cfc6a6'; g.fillRect(0,0,W,H);
+      var i, cols=['#e7ddc1','#7e8c60','#a17f54','#5e6e46','#d8cba4','#b7a37c'];
+      for(i=0;i<46;i++){
+        g.fillStyle=cols[Math.floor(R()*cols.length)];
+        g.beginPath(); g.ellipse(R()*W, R()*H, 12+R()*24, 10+R()*20, R()*3.14, 0, 6.2832); g.fill();
+      }
+      for(i=0;i<10;i++){
+        g.fillStyle='rgba(70,60,45,.3)';
+        g.beginPath(); g.ellipse(R()*W, R()*H, 5, 1.2, 0, 0, 6.2832); g.fill();
+      }
+    }},
+    {name:'山毛榉', hint:'山毛榉灰得发银，滑得像一块石头，几乎摸不着裂纹。', paint:function(g,R){
+      var grd=g.createLinearGradient(0,0,W,H);
+      grd.addColorStop(0,'#a2a89e'); grd.addColorStop(.5,'#8d9389'); grd.addColorStop(1,'#7d8479');
+      g.fillStyle=grd; g.fillRect(0,0,W,H);
+      var i;
+      for(i=0;i<54;i++){
+        g.strokeStyle='rgba(60,72,62,.09)'; g.lineWidth=1;
+        var yy=i*3.8+R()*2;
+        g.beginPath(); g.moveTo(0,yy); g.lineTo(W,yy+R()*3); g.stroke();
+      }
+      for(i=0;i<9;i++){
+        g.fillStyle='rgba(192,198,186,.55)';
+        g.beginPath(); g.ellipse(R()*W, R()*H, 4+R()*8, 1+R()*1.2, 0, 0, 6.2832); g.fill();
+      }
+      for(i=0;i<2;i++){
+        g.fillStyle='rgba(80,86,76,.35)';
+        g.beginPath(); g.ellipse(R()*W, R()*H, 7, 9, 0, 0, 6.2832); g.fill();
+      }
+    }},
+    {name:'橡树', hint:'橡树的皮深褐，一道道深沟竖着往下走，又深又粗。', paint:function(g,R){
+      g.fillStyle='#5d4a37'; g.fillRect(0,0,W,H);
+      var i, k;
+      for(i=0;i<12;i++){
+        var x=i*18+R()*10;
+        g.strokeStyle='#241a11'; g.lineWidth=4+R()*4;
+        g.beginPath(); g.moveTo(x,-5);
+        for(k=1;k<=8;k++) g.lineTo(x+Math.sin(k*1.3+i)*5+R()*4-2, k*27);
+        g.stroke();
+      }
+      for(i=0;i<70;i++){
+        g.fillStyle=(R()<0.5)?'rgba(126,101,72,.55)':'rgba(40,30,20,.5)';
+        g.fillRect(R()*W, R()*H, 2+R()*7, 3+R()*10);
+      }
+    }},
+    {name:'樱桃', hint:'樱桃的皮暗红发亮，一道道细的横纹绕着树干走。', paint:function(g,R){
+      var grd=g.createLinearGradient(0,0,W,0);
+      grd.addColorStop(0,'#5f332b'); grd.addColorStop(.45,'#7f483c'); grd.addColorStop(1,'#5a2f28');
+      g.fillStyle=grd; g.fillRect(0,0,W,H);
+      var i, x;
+      for(i=0;i<34;i++){
+        var yy=i*6.2+R()*4;
+        g.strokeStyle='rgba(38,20,17,'+(0.35+R()*0.3)+')';
+        g.lineWidth=1+R()*1.6;
+        g.beginPath(); g.moveTo(-4,yy);
+        for(x=0;x<=W;x+=20) g.lineTo(x, yy+Math.sin(x*0.05+i)*3);
+        g.stroke();
+      }
+      for(i=0;i<26;i++){
+        g.fillStyle='rgba(190,120,100,.45)';
+        g.beginPath(); g.ellipse(R()*W, R()*H, 4+R()*12, 1.1+R()*0.9, 0, 0, 6.2832); g.fill();
+      }
+    }}
+  ];
+
+  function shuffled(a){
+    var b=a.slice(), i, j, t;
+    for(i=b.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=b[i]; b[i]=b[j]; b[j]=t; }
+    return b;
+  }
+
+  function buildTiles(){
+    gridEl.innerHTML='';
+    var order=shuffled([0,1,2,3,4,5]), i;
+    for(i=0;i<order.length;i++){
+      (function(sp){
+        var b=document.createElement('button');
+        b.type='button'; b.className='tile'; b.dataset.sp=sp;
+        var c=document.createElement('canvas');
+        c.width=W; c.height=H;
+        var cg=c.getContext('2d');
+        SPECIES[sp].paint(cg, mulberry(seedBase*131 + sp*977 + 7));
+        b.appendChild(c);
+        var lab=document.createElement('span');
+        lab.className='lab'; lab.textContent=SPECIES[sp].name;
+        b.appendChild(lab);
+        b.addEventListener('click', function(){ pick(b, sp); });
+        gridEl.appendChild(b);
+      })(order[i]);
+    }
+  }
+
+  function say(t, cls){ msgEl.textContent=t; msgEl.className='msg'+(cls?' '+cls:''); }
+  function hud(){
+    $('hRound').textContent=Math.min(round+1,TOTAL)+' / '+TOTAL;
+    $('hRight').textContent=right;
+    $('hMiss').textContent=miss+' / '+MAXMISS;
+  }
+
+  function startRound(){
+    locked=false;
+    target=round;
+    promptEl.innerHTML='找出：<b>'+SPECIES[target].name+'</b>';
+    hud();
+  }
+
+  function pick(btn, sp){
+    if(locked||dead) return;
+    if(sp===target){
+      locked=true;
+      right++;
+      btn.classList.add('found');
+      say('摸对了：'+SPECIES[target].hint,'ok');
+      hud();
+      round++;
+      if(round>=TOTAL){ setTimeout(finish, 700); return; }
+      setTimeout(startRound, 800);
+    }else{
+      miss++;
+      btn.classList.add('no');
+      setTimeout(function(){ btn.classList.remove('no'); }, 360);
+      say('这不是'+SPECIES[target].name+'。'+SPECIES[target].hint,'bad');
+      hud();
+      if(miss>=MAXMISS){
+        dead=true;
+        say('摸错三次，这本图鉴合上了。点下面重新洗牌，再摸一遍。','bad');
+      }
+    }
+  }
+
+  function reset(){
+    round=0; right=0; miss=0; dead=false; locked=false;
+    seedBase++;
+    overlay.classList.remove('on');
+    msgEl.textContent=''; msgEl.className='msg';
+    buildTiles();
+    startRound();
+  }
+
+  $('restart').addEventListener('click', reset);
+  $('again').addEventListener('click', reset);
+
+  function finish(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag');
+      var list=[];
+      try{ list=JSON.parse(raw||'[]'); }catch(pe){ list=[]; }
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-1044')<0) list.push('FRAG-1044');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(list));
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  buildTiles();
+  startRound();
+})();
+</script>
+</body>
+</html>

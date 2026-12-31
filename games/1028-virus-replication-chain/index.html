@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>病毒复制链 · 档案 1028</title>
+<meta name="ga:title" content="病毒复制链">
+<meta name="ga:tagline" content="病毒每复制一轮，RNA 就长一截；照着亮起的顺序按回去，按错三次就被接管。">
+<meta name="ga:category" content="classic">
+<style>
+:root{
+  --void:#0a0518; --panel:#150b2e; --edge:#3b2365; --violet:#b388ff; --neon:#ff6bd6;
+  --lime:#7dffb3; --lemon:#ffe066; --aqua:#58d6ff; --ember:#ff6f7d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  min-height:100vh;padding:64px 12px 44px;color:#ece3ff;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),
+    radial-gradient(560px 380px at 50% -6%,#33186b 0,#160b30 46%,#070312 100%);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8f7cb8;text-decoration:none;z-index:30}
+.back:hover{color:var(--neon)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#5a4785;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+header{text-align:center;margin-bottom:12px}
+h1{
+  margin:0 0 8px;font-size:clamp(27px,7.4vw,36px);letter-spacing:.1em;font-weight:800;
+  background:linear-gradient(92deg,#7dffb3,#58d6ff 35%,#b388ff 65%,#ff6bd6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 16px rgba(255,107,214,.35));
+}
+.rule{margin:0 auto;max-width:395px;font-size:12px;line-height:1.85;color:#a898cc}
+.rule b{color:var(--neon);font-weight:600}
+.hud{display:flex;gap:7px;margin-bottom:11px}
+.hud .cell{flex:1;border:1px solid var(--edge);border-radius:11px;background:rgba(21,11,46,.82);padding:7px 4px;text-align:center}
+.hud .cell span{display:block;font-size:9px;letter-spacing:.14em;color:#8a79b5}
+.hud .cell b{display:block;margin-top:2px;font:700 15px/1.3 ui-monospace,Menlo,monospace;color:#f2ecff}
+.hud .cell b.hurt{color:var(--ember)}
+.lab{
+  border:1px solid var(--edge);border-radius:18px;padding:14px 12px 14px;
+  background:linear-gradient(180deg,rgba(28,15,58,.94),rgba(12,6,27,.96));
+  box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 44px rgba(179,136,255,.05);
+}
+.core{display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
+.virus{width:112px;height:112px;filter:drop-shadow(0 0 12px rgba(255,107,214,.4));transition:transform .2s}
+.virus.active{animation:throb .52s ease-in-out infinite}
+@keyframes throb{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.09) rotate(6deg)}}
+.status{margin:6px 0 7px;font:600 12px/1.5 "PingFang SC",sans-serif;letter-spacing:.06em;color:#c9b8ef;text-align:center;min-height:18px}
+.status.play{color:var(--neon)}.status.go{color:var(--lime)}.status.pain{color:var(--ember)}
+.chain{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:14px}
+.chain i{display:block;width:12px;height:12px;border-radius:50%;border:1.5px solid #6b4da3;background:#1a0f38;transition:background .12s,border-color .12s,transform .12s}
+.chain i.on{background:var(--lime);border-color:var(--lime);box-shadow:0 0 10px rgba(125,255,179,.6);transform:scale(1.12)}
+.pads{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pad{
+  position:relative;min-height:84px;border-radius:15px;cursor:pointer;border:1.5px solid var(--edge);
+  background:linear-gradient(180deg,#241245,#160a2e);color:#e9e0ff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .07s,background .12s,box-shadow .12s,border-color .12s;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.pad b{font:800 27px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.pad em{font-style:normal;font-size:10px;letter-spacing:.12em;color:#9a87c4}
+.pad .key{position:absolute;right:8px;top:7px;font:9px/1 ui-monospace,Menlo,monospace;color:#7a66a8;border:1px solid #4a3478;border-radius:4px;padding:2px 4px}
+.pad:active{transform:scale(.97)}
+.pad.p0 b{color:var(--lime)} .pad.p0.lit{background:linear-gradient(180deg,#1f6b46,#124029);border-color:var(--lime);box-shadow:0 0 26px rgba(125,255,179,.5)}
+.pad.p1 b{color:var(--ember)} .pad.p1.lit{background:linear-gradient(180deg,#6e2531,#3f141c);border-color:var(--ember);box-shadow:0 0 26px rgba(255,111,125,.5)}
+.pad.p2 b{color:var(--lemon)} .pad.p2.lit{background:linear-gradient(180deg,#6d5c1c,#3e340d);border-color:var(--lemon);box-shadow:0 0 26px rgba(255,224,102,.5)}
+.pad.p3 b{color:var(--aqua)} .pad.p3.lit{background:linear-gradient(180deg,#1c5770,#0f3343);border-color:var(--aqua);box-shadow:0 0 26px rgba(88,214,255,.5)}
+.pads.locked .pad{opacity:.82}
+.pads.locked .pad:active{transform:none}
+.pad.wrong{animation:jolt .26s}
+@keyframes jolt{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-1deg)}75%{transform:translateX(7px) rotate(1deg)}}
+.msg{min-height:20px;margin:11px 0 0;text-align:center;font-size:12px;line-height:1.7;color:#a898cc}
+.msg.ok{color:#9bf2c2}.msg.bad{color:#ff98a2}
+.overlay{position:fixed;inset:0;background:rgba(4,2,12,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:355px;max-height:90vh;overflow:auto;text-align:center;padding:24px 20px;border-radius:18px;border:1px solid #4a2e80;background:linear-gradient(180deg,#1d103c,#0d0620);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 40px rgba(179,136,255,.12)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8f7cb8}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.08em;color:#f3edff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a898cc}
+.card p b{color:var(--neon)}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border-radius:99px;border:1px solid #7a3c8e;background:#250f33;color:#ff9fe6;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:12px;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.acts a{background:#3a1e63;border:1px solid #6b47a8;color:#f3edff}
+.acts button{background:transparent;border:1px dashed #5a3d90;color:#c2b0e8}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1028 / virus-replication-chain</div>
+<main class="wrap">
+  <header>
+    <h1>病毒复制链</h1>
+    <p class="rule">病毒每复制一轮，RNA 链就长一个碱基。先看四块垫子依次亮起（听音调也行），再按<b>同样的顺序</b>按回去。链长从 <b>3</b> 一路涨到 <b>9</b>；按错 <b>3</b> 次，细胞就被接管。键盘可用 A / U / G / C 或 1–4。</p>
+  </header>
+  <div class="hud">
+    <div class="cell"><span>轮次</span><b id="hRound">1 / 7</b></div>
+    <div class="cell"><span>链长</span><b id="hLen">3</b></div>
+    <div class="cell"><span>失误</span><b id="hLives">0 / 3</b></div>
+  </div>
+  <section class="lab">
+    <div class="core">
+      <svg class="virus" id="virus" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="vg" cx="36%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#ffc1f1"/>
+            <stop offset="45%" stop-color="#b14ce0"/>
+            <stop offset="100%" stop-color="#4a1670"/>
+          </radialGradient>
+        </defs>
+        <g stroke="#ff6bd6" stroke-width="3.4" stroke-linecap="round">
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(0 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(30 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(60 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(90 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(120 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(150 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(180 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(210 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(240 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(270 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(300 60 60)"/>
+          <line x1="60" y1="18" x2="60" y2="5" transform="rotate(330 60 60)"/>
+        </g>
+        <circle cx="60" cy="60" r="34" fill="url(#vg)" stroke="#ff9fe6" stroke-width="2"/>
+        <path d="M44 56 Q52 44 62 52 T80 56 Q74 74 60 72 T44 66 Z" fill="none" stroke="#ffe3fa" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+        <circle cx="49" cy="50" r="4" fill="#ffe3fa" opacity=".85"/>
+        <circle cx="73" cy="66" r="3" fill="#ffe3fa" opacity=".65"/>
+      </svg>
+      <div class="status" id="status">准备复制……</div>
+      <div class="chain" id="chain" aria-label="本轮链长"></div>
+    </div>
+    <div class="pads" id="pads">
+      <button type="button" class="pad p0" data-base="0"><span class="key">A / 1</span><b>A</b><em>腺嘌呤</em></button>
+      <button type="button" class="pad p1" data-base="1"><span class="key">U / 2</span><b>U</b><em>尿嘧啶</em></button>
+      <button type="button" class="pad p2" data-base="2"><span class="key">G / 3</span><b>G</b><em>鸟嘌呤</em></button>
+      <button type="button" class="pad p3" data-base="3"><span class="key">C / 4</span><b>C</b><em>胞嘧啶</em></button>
+    </div>
+    <p class="msg" id="msg">看它怎么复制，再照着按回去。</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1028 · 复制完成</div>
+    <h2 id="ctitle">九碱基长链，滚动复制</h2>
+    <p id="ctext">从 3 个碱基到 9 个碱基，一条链也没按错。病毒衣壳安静下来，样本被装进编号 <b>1028</b> 的冷柜。</p>
+    <span class="frag" id="cfrag">FRAG-1028 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新感染</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const BASES = ['A', 'U', 'G', 'C'];
+  const FREQ = [329.63, 392.0, 440.0, 523.25];
+  const START_LEN = 3, MAX_ROUNDS = 7, LIVES = 3, STEP_MS = 520, LEAD_MS = 380;
+
+  const $ = (id) => document.getElementById(id);
+  const padEls = Array.prototype.slice.call(document.querySelectorAll('.pad'));
+  const padsBox = $('pads'), chainBox = $('chain'), statusEl = $('status');
+  const overlay = $('overlay'), msgEl = $('msg'), virusEl = $('virus');
+
+  let seq = [];
+  let roundNo = 0, lives = 0, cursor = 0;
+  let phase = 'idle';
+  let finished = false, audio = null;
+  let timers = [];
+  let padTimers = [0, 0, 0, 0];
+
+  function setMsg(text, kind) {
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function later(fn, ms) {
+    const id = setTimeout(function () {
+      if (finished) { return; }
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+  function dropTimers() {
+    for (let i = 0; i < timers.length; i++) { clearTimeout(timers[i]); }
+    timers = [];
+  }
+
+  function tone(freq, dur, type, gain) {
+    if (!audio) { return; }
+    try {
+      const t = audio.currentTime;
+      const osc = audio.createOscillator(), amp = audio.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      amp.gain.setValueAtTime(0.0001, t);
+      amp.gain.exponentialRampToValueAtTime(gain || 0.08, t + 0.015);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(amp); amp.connect(audio.destination);
+      osc.start(t); osc.stop(t + dur + 0.04);
+    } catch (e) {}
+  }
+  function audioWake() {
+    if (!audio) {
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+    }
+    if (audio && audio.state === 'suspended') { try { audio.resume(); } catch (e) {} }
+  }
+
+  function lightPad(i, ms) {
+    const el = padEls[i];
+    el.classList.add('lit');
+    if (padTimers[i]) { clearTimeout(padTimers[i]); }
+    padTimers[i] = setTimeout(function () {
+      el.classList.remove('lit');
+      padTimers[i] = 0;
+    }, ms);
+  }
+
+  function buildChain() {
+    chainBox.innerHTML = '';
+    for (let i = 0; i < seq.length; i++) {
+      const dot = document.createElement('i');
+      chainBox.appendChild(dot);
+    }
+  }
+  function fillChain(n) {
+    const dots = chainBox.children;
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('on', i < n);
+    }
+  }
+
+  function refreshHud() {
+    $('hRound').textContent = (roundNo + 1) + ' / ' + MAX_ROUNDS;
+    $('hLen').textContent = String(seq.length);
+    $('hLives').textContent = lives + ' / ' + LIVES;
+    $('hLives').className = lives > 0 ? 'hurt' : '';
+  }
+
+  function playback() {
+    if (finished) { return; }
+    phase = 'playback';
+    cursor = 0;
+    fillChain(0);
+    padsBox.classList.add('locked');
+    virusEl.classList.add('active');
+    setStatus('病毒正在复制…… 看仔细', 'play');
+    setMsg('别急着按，先记住顺序。', '');
+    seq.forEach(function (base, i) {
+      later(function () {
+        lightPad(base, 300);
+        tone(FREQ[base], 0.27, 'triangle', 0.09);
+      }, LEAD_MS + i * STEP_MS);
+    });
+    later(function () {
+      virusEl.classList.remove('active');
+      padsBox.classList.remove('locked');
+      phase = 'input';
+      cursor = 0;
+      setStatus('轮到你了：照着顺序按 ' + seq.length + ' 个', 'go');
+      setMsg('从第一个亮过的碱基开始按。', '');
+    }, LEAD_MS + seq.length * STEP_MS + 230);
+  }
+
+  function wrongPad(i) {
+    lives++;
+    tone(110, 0.3, 'sawtooth', 0.09);
+    const el = padEls[i];
+    el.classList.remove('wrong');
+    void el.offsetWidth;
+    el.classList.add('wrong');
+    refreshHud();
+    if (lives >= LIVES) {
+      phase = 'dead';
+      dropTimers();
+      virusEl.classList.remove('active');
+      setStatus('细胞被接管了。', 'pain');
+      setMsg('按错三次，病毒占满了整个细胞。', 'bad');
+      setTimeout(function () { showLose(); }, 520);
+      return;
+    }
+    phase = 'wait';
+    padsBox.classList.add('locked');
+    setStatus('按错了！还剩 ' + (LIVES - lives) + ' 次机会，重新看一遍', 'pain');
+    setMsg('顺序里第 ' + (cursor + 1) + ' 个不是这个。再听一次。', 'bad');
+    later(function () { playback(); }, 900);
+  }
+
+  function completeRound() {
+    phase = 'wait';
+    padsBox.classList.add('locked');
+    fillChain(seq.length);
+    tone(660, 0.12, 'sine', 0.09);
+    later(function () { tone(990, 0.22, 'sine', 0.09); }, 120);
+    if (roundNo >= MAX_ROUNDS - 1) {
+      phase = 'done';
+      setStatus('链长 ' + seq.length + '，复制完成！', 'go');
+      setMsg('最后一轮也对了。', 'ok');
+      setTimeout(function () { finish(); }, 800);
+      return;
+    }
+    roundNo++;
+    seq.push(Math.floor(Math.random() * 4));
+    buildChain();
+    refreshHud();
+    setStatus('第 ' + roundNo + ' 轮完成，链又长了一个', 'go');
+    setMsg('下一轮回放马上开始，链长 ' + seq.length + '。', 'ok');
+    later(function () {
+      virusEl.classList.remove('active');
+      playback();
+    }, 1050);
+  }
+
+  function pressPad(i) {
+    if (phase !== 'input' || finished) { return; }
+    audioWake();
+    lightPad(i, 170);
+    tone(FREQ[i], 0.16, 'triangle', 0.08);
+    if (i === seq[cursor]) {
+      cursor++;
+      fillChain(cursor);
+      if (cursor >= seq.length) {
+        completeRound();
+      } else {
+        setMsg('对：第 ' + cursor + ' 个对上了，继续。', 'ok');
+      }
+    } else {
+      wrongPad(i);
+    }
+  }
+
+  function storeFragment() {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) { arr = []; }
+      if (arr.indexOf('FRAG-1028') === -1) { arr.push('FRAG-1028'); }
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function finish() {
+    finished = true;
+    dropTimers();
+    virusEl.classList.remove('active');
+    padsBox.classList.add('locked');
+    storeFragment();
+    $('cno').textContent = 'ARCHIVE 1028 · 复制完成';
+    $('ctitle').textContent = '九碱基长链，滚动复制';
+    $('ctext').innerHTML = '从 3 个碱基到 9 个碱基，一条链也没按错。病毒衣壳安静下来，样本被装进编号 <b>1028</b> 的冷柜。';
+    $('cfrag').textContent = 'FRAG-1028 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function showLose() {
+    finished = true;
+    $('cno').textContent = 'ARCHIVE 1028 · 细胞失守';
+    $('ctitle').textContent = '被病毒接管了';
+    $('ctext').textContent = '按错三次，RNA 链铺满了细胞核。值班员拉下冷柜闸门：先看仔细，再出手。';
+    $('cfrag').textContent = 'FRAG-1028 · 未收入';
+    overlay.classList.add('on');
+  }
+
+  function restart() {
+    dropTimers();
+    finished = false;
+    overlay.classList.remove('on');
+    roundNo = 0;
+    lives = 0;
+    cursor = 0;
+    phase = 'idle';
+    seq = [];
+    for (let i = 0; i < START_LEN; i++) { seq.push(Math.floor(Math.random() * 4)); }
+    buildChain();
+    refreshHud();
+    setMsg('看它怎么复制，再照着按回去。', '');
+    setStatus('正在准备第一轮……', '');
+    later(function () { playback(); }, 650);
+  }
+
+  padsBox.addEventListener('click', function (ev) {
+    const btn = ev.target.closest('.pad');
+    if (btn) { pressPad(Number(btn.dataset.base)); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    const raw = ev.key || '';
+    const low = raw.toLowerCase();
+    let idx = -1;
+    if (low === 'a' || raw === '1') { idx = 0; }
+    else if (low === 'u' || raw === '2') { idx = 1; }
+    else if (low === 'g' || raw === '3') { idx = 2; }
+    else if (low === 'c' || raw === '4') { idx = 3; }
+    if (idx >= 0) {
+      ev.preventDefault();
+      pressPad(idx);
+    }
+  });
+  $('again').addEventListener('click', restart);
+  document.addEventListener('pointerdown', audioWake, { once: true });
+
+  restart();
+})();
+</script>
+</body>
+</html>

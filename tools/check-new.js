@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 新增档案体检（110–1001）：node tools/check-new.js [起始] [结束] [--smoke] [--verbose]
+// 新增档案体检（110–1501）：node tools/check-new.js [起始] [结束] [--smoke] [--verbose]
 // 静态检查：目录/命名/meta/单文件约定/内联脚本语法/CSS 配平/结局钩子/批次内相似度
 // --smoke：启动一次无头 Chrome，逐份以 390 宽打开 → 调 window.__GA_FINISH() → 校验结局层、FRAG 入库、无报错、无横向溢出
 const fs = require('fs');
@@ -13,7 +13,7 @@ const smoke = rawArgs.includes('--smoke');
 const verbose = rawArgs.includes('--verbose');
 const nums = rawArgs.filter((a) => /^\d+$/.test(a)).map(Number);
 const from = nums[0] || 110;
-const to = nums[1] || nums[0] || 1001;
+const to = nums[1] || nums[0] || 1501;
 const CATS = ['ad', 'puzzle', 'mystery', 'meta', 'classic'];
 
 const numStr = (n) => String(n).padStart(3, '0');

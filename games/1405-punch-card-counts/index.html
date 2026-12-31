@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打孔卡：哪几格打穿了 · 档案 1405</title>
+<meta name="ga:title" content="打孔卡：哪几格打穿了">
+<meta name="ga:tagline" content="打孔卡只告诉你每行每列有几个孔，剩下的，得你自己决定打在哪里。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 44px;background:#15302a;background-image:radial-gradient(560px 300px at 50% 0,#1f463c,#0e211c 74%);color:#d9e8d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:12px;font:12px/1 ui-monospace,Menlo,monospace;color:#7ba993;text-decoration:none;z-index:20}
+.back:hover{color:#f2c14e}
+.plate{position:fixed;right:12px;top:12px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f8577;z-index:20}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(21px,6.4vw,28px);letter-spacing:.06em;color:#f4ecd2;font-weight:800}
+.rule{margin:0 auto 12px;max-width:410px;font-size:12.5px;line-height:1.85;color:#9fbfae;text-align:center}
+.rule b{color:#f2c14e}
+.hud{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hud span{font:11px/1.4 ui-monospace,Menlo,monospace;padding:5px 11px;border-radius:4px;background:#1b3d34;border:1px solid #2d5a4d;color:#8fb4a2;white-space:nowrap}
+.hud b{color:#f2c14e}
+.punchcard{width:min(100%,360px);margin:0 auto 10px;padding:12px 12px 14px;border-radius:6px;background:#f3ecd6;box-shadow:0 12px 0 #c9bd9b,0 20px 34px rgba(0,0,0,.45);color:#23372e;position:relative}
+.punchcard::before,.punchcard::after{content:"";position:absolute;top:0;width:10px;height:10px;background:#15302a}
+.punchcard::before{left:0;clip-path:polygon(0 0,100% 0,0 100%)}
+.punchcard::after{right:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;padding-bottom:6px;border-bottom:1px dashed #c0b48e;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7d7250}
+.sheet{display:grid;gap:3px;align-items:center}
+.ctop,.cleft{display:flex;align-items:center;justify-content:center;gap:3px;font:700 12px/1 ui-monospace,Menlo,monospace;color:#3c5a4c;font-variant-numeric:tabular-nums}
+.cleft{justify-content:flex-end;padding-right:3px}
+.ctop i,.cleft i{font-style:normal;min-width:12px;text-align:center}
+.cell{aspect-ratio:1;width:100%;border:1px solid #d3c7a2;border-radius:3px;background:#fbf6e7;padding:0;cursor:pointer;display:block}
+.cell:hover{background:#fffdf3;border-color:#a99f7c}
+.cell.punch{background:#17332b;border-color:#0c211b;box-shadow:inset 0 2px 0 #0a1a15,inset 0 -1px 0 #2c5a4c}
+.ctop.bad,.cleft.bad{color:#c0392b;text-decoration:underline wavy #c0392b 1px}
+.msg{min-height:22px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.7;color:#9fbfae}
+.msg.ok{color:#8fe3a8}.msg.bad{color:#ff9d86}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.row button{font:700 13.5px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;min-height:46px;padding:11px 20px;border-radius:6px;cursor:pointer}
+#submitBtn{background:#f2c14e;color:#23372e;border:1px solid #c99a2a;box-shadow:0 3px 0 #a87d1c}
+#submitBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #a87d1c}
+#clearBtn{background:#1b3d34;color:#a9c9b9;border:1px solid #2d5a4d}
+.overlay{position:fixed;inset:0;background:rgba(4,12,10,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:372px;max-height:90vh;overflow:auto;background:#f3ecd6;color:#23372e;border-radius:8px;padding:24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8b8060}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.04em}
+.card p{margin:0 0 16px;font-size:13px;line-height:1.9;color:#5b5a44}
+.frag{display:inline-block;margin-bottom:18px;padding:5px 14px;border-radius:4px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#f3ecd6;background:#17332b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:5px;text-decoration:none;font:700 13.5px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.acts a{background:#17332b;color:#f3ecd6;border:1px solid #0c211b}
+.acts button{background:#fbf6e7;color:#23372e;border:1px solid #c0b48e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1405 / punch-card-counts</div>
+<main class="wrap">
+  <h1>打孔卡：哪几格打穿了</h1>
+  <p class="rule">左边和上边的数字是<b>孔数</b>——那一边该打几个孔（连着几个就写几，断开的空格把数字也断开）。点格子打孔，再点一次补回去。打好后按「送进读卡机」；对不上就白读一次，三次读完这张卡就报废。</p>
+  <div class="hud"><span>卡片 <b id="hCard">1</b> / 3</span><span>已打 <b id="hHoles">0</b> 孔</span><span>读卡机会 <b id="hLives">3</b></span></div>
+  <div class="punchcard">
+    <div class="cardhead"><span id="cardLabel">PUNCH CARD № 01</span><span id="cardDim">6 × 6</span></div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+  <p class="msg" id="msg">照着孔数，把孔打在格子上。</p>
+  <div class="row">
+    <button type="button" id="submitBtn">送进读卡机</button>
+    <button type="button" id="clearBtn">整张重打</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1405 · 读卡记录</div>
+    <h2 id="ctitle">三张卡，一张没退</h2>
+    <p id="ctext">读卡机咔嗒咔嗒吐出三张卡，孔位全都对得上。最后一张的边角上，有人用铅笔写了个很小的数字——正好是这里的编号。</p>
+    <span class="frag" id="cfrag">FRAG-1405 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再领三张卡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const PLAN = [
+    { n: 6, density: 0.46 },
+    { n: 6, density: 0.52 },
+    { n: 7, density: 0.44 }
+  ];
+  const $ = (id) => document.getElementById(id);
+  const sheetEl = $('sheet');
+  let cardIdx = 0, lives = 3, n = 6, rowClues = [], colClues = [], holes = [], locked = false, stopped = false, ac = null;
+
+  function thock(freq, dur, wave) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const osc = ac.createOscillator(), gain = ac.createGain(), now = ac.currentTime;
+      osc.type = wave || 'square'; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(now); osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+  function note(text, kind) { const m = $('msg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  function runLengths(line) {
+    const out = []; let run = 0;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i]) run++;
+      else if (run) { out.push(run); run = 0; }
+    }
+    if (run) out.push(run);
+    return out.length ? out : [0];
+  }
+  function same(a, b) { return a.length === b.length && a.every((v, i) => v === b[i]); }
+
+  function draft(size, density) {
+    let grid, rowsFilled, colsFilled;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      grid = []; rowsFilled = 0; colsFilled = 0;
+      for (let r = 0; r < size; r++) {
+        const line = [];
+        for (let c = 0; c < size; c++) line.push(Math.random() < density ? 1 : 0);
+        grid.push(line);
+      }
+      for (let r = 0; r < size; r++) if (grid[r].some((v) => v)) rowsFilled++;
+      for (let c = 0; c < size; c++) { let any = 0; for (let r = 0; r < size; r++) any += grid[r][c]; if (any) colsFilled++; }
+      const total = grid.reduce((s, row) => s + row.reduce((x, y) => x + y, 0), 0);
+      if (rowsFilled >= size - 1 && colsFilled >= size - 1 && total >= size * 2 && total <= size * size - size) break;
+    }
+    return grid;
+  }
+
+  function captureClues(target) {
+    rowClues = target.map(runLengths);
+    colClues = [];
+    for (let c = 0; c < n; c++) {
+      const col = [];
+      for (let r = 0; r < n; r++) col.push(target[r][c]);
+      colClues.push(runLengths(col));
+    }
+  }
+
+  function paintSheet() {
+    sheetEl.style.gridTemplateColumns = '34px repeat(' + n + ', 1fr)';
+    let out = '<div class="corner"></div>';
+    for (let c = 0; c < n; c++) out += '<div class="ctop" data-c="' + c + '">' + colClues[c].map((v) => '<i>' + v + '</i>').join('') + '</div>';
+    for (let r = 0; r < n; r++) {
+      out += '<div class="cleft" data-r="' + r + '">' + rowClues[r].map((v) => '<i>' + v + '</i>').join('') + '</div>';
+      for (let c = 0; c < n; c++) {
+        out += '<button type="button" class="cell' + (holes[r][c] ? ' punch' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="第' + (r + 1) + '行第' + (c + 1) + '列"></button>';
+      }
+    }
+    sheetEl.innerHTML = out;
+    bumpCount();
+  }
+
+  function bumpCount() {
+    let total = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) total += holes[r][c];
+    $('hHoles').textContent = total;
+  }
+  function bumpHud() {
+    $('hCard').textContent = cardIdx + 1;
+    $('hLives').textContent = lives;
+    $('cardLabel').textContent = 'PUNCH CARD № 0' + (cardIdx + 1);
+    $('cardDim').textContent = n + ' × ' + n;
+  }
+
+  function loadCard(i) {
+    cardIdx = i;
+    n = PLAN[i].n;
+    const target = draft(n, PLAN[i].density);
+    captureClues(target);
+    holes = [];
+    for (let r = 0; r < n; r++) { holes.push([]); for (let c = 0; c < n; c++) holes[r].push(0); }
+    locked = false;
+    paintSheet();
+    bumpHud();
+    note('照着孔数，把孔打在格子上。', '');
+  }
+
+  function wipeMarks() {
+    Array.prototype.forEach.call(sheetEl.querySelectorAll('.bad'), (node) => node.classList.remove('bad'));
+  }
+
+  function toggleCell(btn) {
+    if (locked || stopped) return;
+    const r = +btn.getAttribute('data-r'), c = +btn.getAttribute('data-c');
+    holes[r][c] = holes[r][c] ? 0 : 1;
+    btn.classList.toggle('punch', !!holes[r][c]);
+    wipeMarks();
+    thock(holes[r][c] ? 190 : 120, 0.05, 'triangle');
+    bumpCount();
+  }
+
+  function submit() {
+    if (locked || stopped) return;
+    wipeMarks();
+    const badRows = [], badCols = [];
+    for (let r = 0; r < n; r++) if (!same(runLengths(holes[r]), rowClues[r])) badRows.push(r);
+    for (let c = 0; c < n; c++) {
+      const col = [];
+      for (let r = 0; r < n; r++) col.push(holes[r][c]);
+      if (!same(runLengths(col), colClues[c])) badCols.push(c);
+    }
+    if (!badRows.length && !badCols.length) {
+      locked = true;
+      thock(660, 0.1, 'sine');
+      setTimeout(() => thock(990, 0.16, 'sine'), 110);
+      note('咔嗒——读卡机认了这张卡。', 'ok');
+      setTimeout(() => {
+        if (cardIdx + 1 < PLAN.length) loadCard(cardIdx + 1);
+        else winAll();
+      }, 800);
+      return;
+    }
+    lives--;
+    badRows.forEach((r) => { const node = sheetEl.querySelector('.cleft[data-r="' + r + '"]'); if (node) node.classList.add('bad'); });
+    badCols.forEach((c) => { const node = sheetEl.querySelector('.ctop[data-c="' + c + '"]'); if (node) node.classList.add('bad'); });
+    thock(110, 0.24, 'sawtooth');
+    bumpHud();
+    if (lives <= 0) {
+      stopped = true; locked = true;
+      note('读卡机第三次把卡退了出来。', 'bad');
+      setTimeout(failAll, 620);
+    } else {
+      const parts = [];
+      if (badRows.length) parts.push('第 ' + badRows.map((r) => r + 1).join('、') + ' 行');
+      if (badCols.length) parts.push('第 ' + badCols.map((c) => c + 1).join('、') + ' 列');
+      note('对不上：' + parts.join('，') + '。', 'bad');
+    }
+  }
+
+  function clearCard() {
+    if (locked || stopped) return;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) holes[r][c] = 0;
+    wipeMarks();
+    paintSheet();
+    note('卡面擦干净了，重新打孔。', '');
+    thock(140, 0.08, 'triangle');
+  }
+
+  function showCard(cno, title, text, frag) {
+    $('cno').textContent = cno; $('ctitle').textContent = title;
+    $('ctext').textContent = text; $('cfrag').textContent = frag;
+  }
+  function finish() {
+    try {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]'); } catch (err) { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1405') === -1) { arr.push('FRAG-1405'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+    showCard('ARCHIVE 1405 · 读卡记录', '三张卡，一张没退',
+      '读卡机咔嗒咔嗒吐出三张卡，孔位全都对得上。最后一张的边角上，有人用铅笔写了个很小的数字——正好是这里的编号。',
+      'FRAG-1405 · 已收入');
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function winAll() { stopped = true; finish(); }
+  function failAll() {
+    showCard('ARCHIVE 1405 · 卡片报废', '读卡机不肯再读了',
+      '三次机会全用完了。管理员把废卡往抽屉里一塞：先看那些写着 0 的边——一根孔都没有的那一行，整行就都不用打。',
+      'FRAG-1405 · 未收入');
+    $('overlay').classList.add('on');
+  }
+  function resetAll() {
+    $('overlay').classList.remove('on');
+    lives = 3; stopped = false; locked = false;
+    loadCard(0);
+  }
+
+  sheetEl.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('button.cell');
+    if (btn) toggleCell(btn);
+  });
+  $('submitBtn').addEventListener('click', submit);
+  $('clearBtn').addEventListener('click', clearCard);
+  $('again').addEventListener('click', resetAll);
+
+  loadCard(0);
+})();
+</script>
+</body>
+</html>

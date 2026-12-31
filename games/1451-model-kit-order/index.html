@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型拼装顺序 · 档案 1451</title>
+<meta name="ga:title" content="模型拼装顺序">
+<meta name="ga:tagline" content="说明书只写了「谁要先于谁」，不写步骤号；件拿错一件就卡不进去，三盒模型，全靠你自己排工序。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 44px;background:linear-gradient(180deg,#eef1f4,#dde3e9);color:#2f3a46;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;z-index:30;font:11px/1 ui-monospace,Menlo,monospace;color:#6f8090;text-decoration:none}
+.back:hover{color:#d2542c}
+.tag{position:fixed;right:12px;top:13px;z-index:30;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8b9aa8}
+.wrap{width:100%;max-width:470px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(22px,6vw,29px);letter-spacing:.1em;color:#26303b}
+.rule{margin:0 0 10px;font-size:12.5px;line-height:1.85;color:#5b6b7b}
+.rule b{color:#d2542c}
+.hud{display:flex;gap:6px;margin:0 0 8px}
+.hud div{flex:1;padding:6px 4px;border:1px solid #c7d1db;border-radius:7px;background:#f7f9fb;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#7e8f9f}
+.hud b{display:block;font-size:15px;color:#26303b;margin-top:1px}
+.box{border:1px solid #c7d1db;border-radius:10px;background:#f7f9fb;margin:0 0 10px;overflow:hidden;box-shadow:0 8px 18px rgba(70,90,110,.12)}
+svg.model{display:block;width:100%;height:auto;background:linear-gradient(180deg,#f3f6f9,#e6ecf2)}
+svg.model .part{opacity:0;transform:translateY(-10px);transition:opacity .4s ease,transform .4s cubic-bezier(.3,1.5,.6,1);transform-box:fill-box;transform-origin:center}
+svg.model .part.on{opacity:1;transform:none}
+.manual{margin:0;padding:10px 14px 10px 30px;font-size:12.5px;line-height:1.85;color:#44525f;background:#fff;border-top:1px solid #d9e1e9}
+.manual li{margin:0 0 3px}
+.manual li:last-child{margin-bottom:0}
+.manual b{color:#c24a24}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:8px;border:1px dashed #b9c6d2;border-radius:10px;background:#f1f5f8}
+.shelf .lb{flex:1 1 100%;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7e8f9f}
+.partbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #a9bbc9;background:#fff;font:600 13px/1.2 "PingFang SC",sans-serif;color:#2f3a46;cursor:pointer;box-shadow:0 2px 0 #b7c4cf}
+.partbtn i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#9db4c0}
+.partbtn:active{transform:translateY(2px);box-shadow:0 0 0 #b7c4cf}
+.partbtn.inst{opacity:.35;border-style:dashed;background:#e6ecf2;box-shadow:none;cursor:default;text-decoration:line-through}
+.partbtn.shake{animation:shk .24s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:40px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.65;color:#5b6b7b}
+.msg.ok{color:#1f7a4d;font-weight:600}.msg.bad{color:#d2542c;font-weight:600}
+.ctrl{display:flex;gap:8px}
+.ctrl button{flex:1 1 130px;min-height:42px;padding:10px 8px;border-radius:8px;border:1px solid #a9bbc9;background:#fff;font:600 12.5px/1.2 "PingFang SC",sans-serif;color:#44525f;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(25,35,45,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#f7f9fb;border:1px solid #b9c6d2;border-radius:12px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7e8f9f}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.12em;color:#26303b}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#5b6b7b}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border:1px solid #c24a24;border-radius:6px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#c24a24;background:#fdf0ea}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#2f3a46;background:#fff;border:1px solid #a9bbc9;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1451 / model-kit-order</div>
+<main class="wrap">
+  <h1>模型拼装顺序</h1>
+  <p class="rule">三盒模型，说明书丢了步骤号，只剩<b>「谁要先于谁」</b>的几句话。从零件框里点零件来装：<b>它的「前置件」还没装，就卡不进去</b>（算一次失误，三次失误整盒拆开）。把每个零件都合规地装上，这一盒就成了。</p>
+  <div class="hud">
+    <div>第几盒<b id="hBox">1 / 3</b></div>
+    <div>已装<b id="hDone">0 / 5</b></div>
+    <div>失误<b id="hErr">0 / 3</b></div>
+  </div>
+  <div class="box">
+    <svg class="model" id="model" viewBox="0 0 300 160" role="img" aria-label="模型拼装示意"></svg>
+    <ol class="manual" id="manual"></ol>
+  </div>
+  <div class="shelf" id="shelf"></div>
+  <p class="msg" id="msg"></p>
+  <div class="ctrl"><button type="button" id="resetBtn">拆开这一盒重装</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1451 · 三盒模型</div>
+    <h2>一盒不剩地装完了</h2>
+    <p>滑翔机、机器人、小火车——三盒模型按工序装得严丝合缝，桌面上没有一颗多余的零件。<br>装完最后一盒，你发现零件框背面印着一行小字：「顺序对了，东西自己会站住。」</p>
+    <span class="frag">FRAG-1451 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再装三盒</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LEVELS = [
+    {
+      name: '滑翔机',
+      parts: [
+        { id: 'body', name: '机身', color: '#8a9cb0', need: [] },
+        { id: 'lwing', name: '左翼', color: '#9db4c0', need: ['body'] },
+        { id: 'rwing', name: '右翼', color: '#9db4c0', need: ['body'] },
+        { id: 'tail', name: '尾翼', color: '#c4a35a', need: ['lwing', 'rwing'] },
+        { id: 'canopy', name: '座舱', color: '#7fd1e0', need: ['tail'] }
+      ],
+      manual: [
+        '两片机翼都要插在机身上：<b>机身</b> 先于 左翼、右翼。',
+        '尾翼要同时压住左右两片机翼：<b>左翼、右翼</b> 先于 尾翼。',
+        '座舱盖要扣在尾翼前面：<b>尾翼</b> 先于 座舱。'
+      ]
+    },
+    {
+      name: '机器人',
+      parts: [
+        { id: 'feet', name: '双脚', color: '#7d8a99', need: [] },
+        { id: 'torso', name: '躯干', color: '#9aa9b9', need: ['feet'] },
+        { id: 'armL', name: '左臂', color: '#7f95aa', need: ['torso'] },
+        { id: 'armR', name: '右臂', color: '#7f95aa', need: ['torso'] },
+        { id: 'pack', name: '背包', color: '#d2542c', need: ['armL', 'armR'] },
+        { id: 'head', name: '头', color: '#e0b84c', need: ['torso', 'pack'] }
+      ],
+      manual: [
+        '<b>双脚</b> 先于 躯干——脚站稳了，躯干才扣得上。',
+        '<b>躯干</b> 先于 左臂、右臂、头。',
+        '<b>左臂、右臂</b> 先于 背包——背包要扣在两条手臂上。',
+        '<b>背包</b> 先于 头——头最后扣。'
+      ]
+    },
+    {
+      name: '小火车',
+      parts: [
+        { id: 'wheels', name: '车轮', color: '#6d7b8a', need: [] },
+        { id: 'chassis', name: '底盘', color: '#8a9cb0', need: ['wheels'] },
+        { id: 'boiler', name: '锅炉', color: '#b8794a', need: ['chassis'] },
+        { id: 'funnel', name: '烟囱', color: '#5a6b7c', need: ['boiler'] },
+        { id: 'coal', name: '煤斗', color: '#3f4c5a', need: ['boiler'] },
+        { id: 'cab', name: '驾驶室', color: '#c4a35a', need: ['chassis', 'coal'] },
+        { id: 'hook', name: '车钩', color: '#d2542c', need: ['chassis', 'cab'] }
+      ],
+      manual: [
+        '<b>车轮</b> 先于 底盘——轮子装好，底盘才立得住。',
+        '<b>底盘</b> 先于 锅炉、驾驶室、车钩。',
+        '<b>锅炉</b> 先于 烟囱、煤斗。',
+        '<b>煤斗</b> 先于 驾驶室——煤斗夹在锅炉和驾驶室中间。',
+        '<b>驾驶室</b> 先于 车钩——车钩最后挂到底盘尾部。'
+      ]
+    }
+  ];
+
+  var box = 0, installed = {}, errs = 0, locked = false, finished = false, shelfOrder = [];
+  var svg = document.getElementById('model');
+  var shelf = document.getElementById('shelf');
+  var msgEl = document.getElementById('msg');
+  var overlay = document.getElementById('overlay');
+  var sfx = null;
+
+  function bell(freq, dur, wave) {
+    try {
+      if (!sfx) sfx = new (window.AudioContext || window.webkitAudioContext)();
+      if (sfx.state === 'suspended') sfx.resume();
+      var o = sfx.createOscillator(), g = sfx.createGain(), t = sfx.currentTime;
+      o.type = wave || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.045, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function say(t, cls) { msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+  function partById(L, id) {
+    for (var i = 0; i < L.parts.length; i++) if (L.parts[i].id === id) return L.parts[i];
+    return null;
+  }
+
+  function modelSVG(i) {
+    if (i === 0) {
+      return '<g class="part" data-p="body"><rect x="58" y="74" width="184" height="18" rx="9" fill="#8a9cb0"/><rect x="58" y="74" width="30" height="18" rx="9" fill="#71839a"/></g>' +
+        '<g class="part" data-p="lwing"><polygon points="100,76 162,76 130,34" fill="#9db4c0" stroke="#7f97a8" stroke-width="1.5"/></g>' +
+        '<g class="part" data-p="rwing"><polygon points="100,86 162,86 130,126" fill="#9db4c0" stroke="#7f97a8" stroke-width="1.5"/></g>' +
+        '<g class="part" data-p="tail"><rect x="232" y="54" width="12" height="34" rx="4" fill="#c4a35a"/><rect x="226" y="80" width="26" height="8" rx="3" fill="#b08f48"/></g>' +
+        '<g class="part" data-p="canopy"><ellipse cx="126" cy="68" rx="17" ry="10" fill="#7fd1e0" stroke="#4aa9bb" stroke-width="1.5"/></g>';
+    }
+    if (i === 1) {
+      return '<g class="part" data-p="feet"><rect x="116" y="128" width="28" height="16" rx="5" fill="#7d8a99"/><rect x="156" y="128" width="28" height="16" rx="5" fill="#7d8a99"/></g>' +
+        '<g class="part" data-p="torso"><rect x="108" y="72" width="84" height="58" rx="12" fill="#9aa9b9"/><rect x="128" y="86" width="44" height="22" rx="5" fill="#c3cfda"/></g>' +
+        '<g class="part" data-p="armL"><rect x="80" y="74" width="24" height="50" rx="10" fill="#7f95aa"/></g>' +
+        '<g class="part" data-p="armR"><rect x="196" y="74" width="24" height="50" rx="10" fill="#7f95aa"/></g>' +
+        '<g class="part" data-p="pack"><rect x="116" y="56" width="68" height="16" rx="6" fill="#d2542c"/></g>' +
+        '<g class="part" data-p="head"><circle cx="150" cy="38" r="24" fill="#e0b84c"/><circle cx="141" cy="35" r="4" fill="#3b4450"/><circle cx="159" cy="35" r="4" fill="#3b4450"/><rect x="143" y="46" width="14" height="4" rx="2" fill="#3b4450"/></g>';
+    }
+    return '<g class="part" data-p="wheels"><circle cx="92" cy="112" r="14" fill="#6d7b8a"/><circle cx="140" cy="112" r="14" fill="#6d7b8a"/><circle cx="188" cy="112" r="14" fill="#6d7b8a"/><circle cx="92" cy="112" r="5" fill="#c9d3dc"/><circle cx="140" cy="112" r="5" fill="#c9d3dc"/><circle cx="188" cy="112" r="5" fill="#c9d3dc"/></g>' +
+      '<g class="part" data-p="chassis"><rect x="56" y="94" width="196" height="14" rx="5" fill="#8a9cb0"/></g>' +
+      '<g class="part" data-p="boiler"><rect x="74" y="56" width="94" height="38" rx="16" fill="#b8794a"/><circle cx="96" cy="75" r="11" fill="#d9a06f"/></g>' +
+      '<g class="part" data-p="funnel"><rect x="98" y="30" width="15" height="28" fill="#5a6b7c"/><rect x="93" y="26" width="25" height="8" rx="3" fill="#45535f"/></g>' +
+      '<g class="part" data-p="coal"><rect x="168" y="56" width="36" height="26" rx="7" fill="#3f4c5a"/><circle cx="178" cy="64" r="4" fill="#5d6c7b"/><circle cx="190" cy="66" r="3.4" fill="#5d6c7b"/></g>' +
+      '<g class="part" data-p="cab"><rect x="206" y="42" width="44" height="52" rx="8" fill="#c4a35a"/><rect x="216" y="50" width="20" height="16" rx="3" fill="#87c6d6"/></g>' +
+      '<g class="part" data-p="hook"><path d="M252 100 a8 8 0 1 0 8 8" fill="none" stroke="#d2542c" stroke-width="5" stroke-linecap="round"/></g>';
+  }
+
+  function shuffle(a) {
+    var r = a.slice(), i, j, t;
+    for (i = r.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+
+  function countInstalled() {
+    var c = 0;
+    for (var k in installed) if (installed[k]) c++;
+    return c;
+  }
+
+  function hud() {
+    var L = LEVELS[box];
+    document.getElementById('hBox').textContent = (box + 1) + ' / ' + LEVELS.length;
+    document.getElementById('hDone').textContent = countInstalled() + ' / ' + L.parts.length;
+    document.getElementById('hErr').textContent = errs + ' / 3';
+  }
+
+  function renderShelf() {
+    var L = LEVELS[box], html = '<span class="lb">零件框 · ' + L.name + ' · 点一件装上去</span>', i, p;
+    for (i = 0; i < shelfOrder.length; i++) {
+      p = shelfOrder[i];
+      html += '<button type="button" class="partbtn' + (installed[p.id] ? ' inst' : '') + '" data-id="' + p.id + '"' + (installed[p.id] ? ' disabled' : '') + '><i style="background:' + p.color + '"></i>' + p.name + '</button>';
+    }
+    shelf.innerHTML = html;
+  }
+
+  function renderModel() {
+    var L = LEVELS[box];
+    svg.innerHTML = modelSVG(box);
+    for (var i = 0; i < L.parts.length; i++) {
+      var p = L.parts[i];
+      if (installed[p.id]) {
+        var g = svg.querySelector('.part[data-p="' + p.id + '"]');
+        if (g) g.classList.add('on');
+      }
+    }
+  }
+
+  function renderManual() {
+    var L = LEVELS[box], html = '';
+    for (var i = 0; i < L.manual.length; i++) html += '<li>' + L.manual[i] + '</li>';
+    document.getElementById('manual').innerHTML = html;
+  }
+
+  function startBox(i) {
+    box = i; installed = {}; errs = 0; locked = false;
+    var L = LEVELS[box];
+    shelfOrder = shuffle(L.parts);
+    renderModel(); renderManual(); renderShelf(); hud();
+    say('第 ' + (box + 1) + ' 盒「' + L.name + '」：先读说明书，再想第一步该装哪件。', '');
+  }
+
+  function install(id) {
+    if (locked || finished) return;
+    var L = LEVELS[box], p = partById(L, id);
+    if (!p || installed[id]) return;
+    var missing = [], i;
+    for (i = 0; i < p.need.length; i++) if (!installed[p.need[i]]) missing.push(p.need[i]);
+    if (missing.length) {
+      errs++;
+      bell(130, 0.2, 'sawtooth');
+      var btn = shelf.querySelector('.partbtn[data-id="' + id + '"]');
+      if (btn) { btn.classList.add('shake'); (function (b) { setTimeout(function () { b.classList.remove('shake'); }, 260); })(btn); }
+      var names = missing.map(function (m) { var q = partById(L, m); return '「' + q.name + '」'; }).join('、');
+      say('「' + p.name + '」卡不进去——说明书上写着要先装 ' + names + '。', 'bad');
+      hud();
+      if (errs >= 3) {
+        locked = true;
+        say('连着装错三次，零件全崩开了——这一盒拆开重装，重新读说明书。', 'bad');
+        setTimeout(function () { startBox(box); }, 1500);
+      }
+      return;
+    }
+    installed[id] = true;
+    bell(500 + countInstalled() * 55, 0.07, 'triangle');
+    renderShelf(); renderModel(); hud();
+    if (countInstalled() >= L.parts.length) {
+      locked = true;
+      bell(660, 0.14, 'triangle'); bell(880, 0.22, 'triangle');
+      say('「' + L.name + '」装好了，一件不缺。', 'ok');
+      if (box + 1 >= LEVELS.length) {
+        finished = true;
+        setTimeout(finish, 800);
+      } else {
+        var next = box + 1;
+        setTimeout(function () { startBox(next); }, 950);
+      }
+      return;
+    }
+    say('「' + p.name + '」装上了。下一步装哪件？', '');
+  }
+
+  function finish() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1451') < 0) arr.push('FRAG-1451');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  shelf.addEventListener('click', function (ev) {
+    var el = ev.target;
+    while (el && el !== shelf && !el.classList.contains('partbtn')) el = el.parentNode;
+    if (el && el !== shelf) install(el.dataset.id);
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (locked || finished) return;
+    startBox(box);
+    say('零件全拆回框里了，重新来。', '');
+  });
+  document.getElementById('again').addEventListener('click', function () {
+    overlay.classList.remove('on');
+    finished = false;
+    startBox(0);
+  });
+
+  startBox(0);
+})();
+</script>
+</body>
+</html>

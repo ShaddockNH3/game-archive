@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>别让花粉线打结 · 档案 1017</title>
+<meta name="ga:title" content="别让花粉线打结">
+<meta name="ga:tagline" content="同色的两朵花要牵一根花粉线，线只准走格子、不准交叉，也不准蹭到别的花。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 42px;background:linear-gradient(170deg,#fdf4f7 0%,#eaf6e2 55%,#dff0d8 100%);color:#33452a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:14px;top:15px;font-size:12px;color:#7a8f66;text-decoration:none;z-index:30;background:#fff;border-radius:99px;padding:5px 10px;box-shadow:0 2px 0 #cfe4c2}
+.back:hover{color:#3f6a2c}
+.tag{position:fixed;right:14px;top:16px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8aa57a;z-index:30}
+.garden{width:100%;max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(22px,6.6vw,30px);letter-spacing:.06em;color:#2f4a22;font-weight:800}
+.brief{margin:0 auto 12px;max-width:394px;text-align:center;font-size:12.5px;line-height:1.8;color:#5d7550}
+.brief b{color:#2f4a22}
+.tally{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.8);box-shadow:0 2px 0 #cfe4c2;font-size:12.5px;color:#5d7550}
+.tally b{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#2f4a22}
+.swatches{display:flex;gap:5px}
+.swatches i{width:12px;height:12px;border-radius:50%;display:block;border:1.5px solid rgba(0,0,0,.12)}
+.box{border-radius:22px;background:#fff;padding:9px;box-shadow:0 5px 0 #cfe4c2,0 16px 32px rgba(60,100,40,.14)}
+canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;cursor:pointer}
+.tip{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;line-height:1.6;color:#5d7550;font-weight:600}
+.tip.good{color:#2e8b4e}
+.tip.bad{color:#c0503a}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.foot button{font:600 13px/1 inherit;font-family:inherit;padding:10px 20px;min-height:42px;border-radius:99px;border:1.5px solid #b8d5a6;background:#fff;color:#3f6a2c;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(28,48,24,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;background:#fffaf6;border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(20,40,10,.4)}
+.card .cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8aa57a}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.05em;color:#2f4a22}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5d7550}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 16px;border-radius:99px;background:#e6f4dc;border:1px dashed #9cc282;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#3f6a2c}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border-radius:99px;font-family:inherit;font-size:13px;cursor:pointer;padding:11px 8px}
+.acts a{background:#3f6a2c;color:#f4fbe9;border:0}
+.acts button{background:#fff;color:#3f6a2c;border:1.5px solid #b8d5a6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1017 / pollen-line-tangle</div>
+<main class="garden">
+  <h1>别让花粉线打结</h1>
+  <p class="brief">两畦花圃，每畦三对同色的花。<br>从一朵花按住拖到它的同色花，<b>一格一格走</b>；线不能交叉、不能走石头，也不能从别的花身上过。<br>三对全牵上，这一畦就算授好粉了。</p>
+  <div class="tally">
+    <span>已授粉 <b id="hDone">0 / 3</b></span>
+    <span>花圃 <b id="hBoard">1 / 2</b></span>
+    <span class="swatches"><i style="background:#e2577d"></i><i style="background:#eba72b"></i><i style="background:#7b62e8"></i></span>
+  </div>
+  <div class="box"><canvas id="bed" width="320" height="320"></canvas></div>
+  <p class="tip" id="tip">从任意一朵花开始，按住往它的同色伙伴那拖。</p>
+  <div class="foot"><button type="button" id="btnClear">清空这一畦</button><button type="button" id="btnRestart">从第一畦重来</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1017 · 两畦都授完了</div>
+    <h2>花粉一根都没打结</h2>
+    <p>每根线都找到了它的另一头，也没踩到谁的地盘。<br>过几天，这几朵花背后会各鼓起一个小果荚。</p>
+    <span class="frag">FRAG-1017 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再授一遍粉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var N=5, CELL=64, SZ=N*CELL;
+  var COLORS=['#e2577d','#eba72b','#7b62e8'];
+  var NAMES=['蔷薇','金盏','紫藤'];
+  var BOARDS=[
+    {pairs:[{a:[0,0],b:[3,0]},{a:[4,1],b:[4,4]},{a:[1,2],b:[3,4]}], blocks:[[2,1],[0,4],[2,2],[0,2],[3,1]]},
+    {pairs:[{a:[0,0],b:[0,2]},{a:[4,0],b:[2,4]},{a:[1,1],b:[1,4]}], blocks:[[1,0],[0,3],[3,1],[3,2],[3,3],[4,1],[4,2]]}
+  ];
+  var cv=document.getElementById('bed'), g=cv.getContext('2d');
+  var boardNo=0, board=null, paths=[], blocks=null, ends=null;
+  var drag=-1, over=false, locked=false, ac=null;
+
+  function idx(x,y){ return y*N+x; }
+  function xy(i){ return [i%N, Math.floor(i/N)]; }
+  function tip(t,c){ var el=document.getElementById('tip'); el.textContent=t; el.className='tip'+(c?' '+c:''); }
+
+  function chime(f,d,vol){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),ga=ac.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f,t);
+      ga.gain.setValueAtTime(0.0001,t);
+      ga.gain.exponentialRampToValueAtTime(vol||0.05,t+0.015);
+      ga.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(ga); ga.connect(ac.destination); o.start(t); o.stop(t+d+0.04);
+    }catch(e){}
+  }
+
+  function loadBoard(n){
+    boardNo=n; board=BOARDS[n];
+    blocks=new Set(board.blocks.map(function(p){ return idx(p[0],p[1]); }));
+    ends=new Map();
+    board.pairs.forEach(function(p,i){
+      ends.set(idx(p.a[0],p.a[1]),{pair:i, which:0});
+      ends.set(idx(p.b[0],p.b[1]),{pair:i, which:1});
+    });
+    paths=board.pairs.map(function(p){ return [idx(p.a[0],p.a[1])]; });
+    drag=-1; over=false; locked=false;
+    document.getElementById('hBoard').textContent=(n+1)+' / '+BOARDS.length;
+    document.getElementById('hDone').textContent='0 / '+board.pairs.length;
+    tip('第 '+(n+1)+' 畦：从任意一朵花开始，按住往它的同色伙伴那拖。');
+    paint();
+  }
+
+  function complete(i){
+    var p=paths[i], pr=board.pairs[i];
+    if(p.length<2) return false;
+    var a=idx(pr.a[0],pr.a[1]), b=idx(pr.b[0],pr.b[1]);
+    var first=p[0], last=p[p.length-1];
+    return (first===a&&last===b)||(first===b&&last===a);
+  }
+
+  function occupant(i, skipPair){
+    for(var k=0;k<paths.length;k++){
+      if(k===skipPair) continue;
+      if(paths[k].indexOf(i)>=0) return true;
+    }
+    return false;
+  }
+
+  function paint(){
+    g.clearRect(0,0,SZ,SZ);
+    // 花圃底
+    g.fillStyle='#eef7e6'; g.fillRect(0,0,SZ,SZ);
+    // 格子
+    for(var y=0;y<N;y++) for(var x=0;x<N;x++){
+      g.fillStyle=(x+y)%2?'#e3f1d8':'#ecf7e3';
+      g.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4);
+    }
+    // 石头
+    blocks.forEach(function(i){
+      var c=xy(i), cx=c[0]*CELL+CELL/2, cy=c[1]*CELL+CELL/2;
+      g.fillStyle='#9aa19b';
+      g.beginPath(); g.ellipse(cx,cy+2,20,15,0,0,Math.PI*2); g.fill();
+      g.fillStyle='rgba(255,255,255,.32)';
+      g.beginPath(); g.ellipse(cx-6,cy-4,8,5,-0.4,0,Math.PI*2); g.fill();
+    });
+    // 花粉线
+    for(var k=0;k<paths.length;k++){
+      var p=paths[k];
+      if(p.length<2) continue;
+      g.strokeStyle=COLORS[k]; g.lineWidth=15; g.lineCap='round'; g.lineJoin='round';
+      g.globalAlpha=complete(k)?0.92:0.72;
+      g.beginPath();
+      for(var j=0;j<p.length;j++){
+        var c2=xy(p[j]), px=c2[0]*CELL+CELL/2, py=c2[1]*CELL+CELL/2;
+        if(j===0) g.moveTo(px,py); else g.lineTo(px,py);
+      }
+      g.stroke();
+      g.globalAlpha=1;
+      g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=3;
+      g.beginPath();
+      for(var j2=0;j2<p.length;j2++){
+        var c3=xy(p[j2]), qx=c3[0]*CELL+CELL/2, qy=c3[1]*CELL+CELL/2;
+        if(j2===0) g.moveTo(qx,qy); else g.lineTo(qx,qy);
+      }
+      g.stroke();
+    }
+    // 花
+    for(var m=0;m<board.pairs.length;m++){
+      var pr=board.pairs[m];
+      drawFlower(idx(pr.a[0],pr.a[1]), COLORS[m], complete(m));
+      drawFlower(idx(pr.b[0],pr.b[1]), COLORS[m], complete(m));
+    }
+  }
+
+  function drawFlower(i,color,done){
+    var c=xy(i), cx=c[0]*CELL+CELL/2, cy=c[1]*CELL+CELL/2;
+    if(done){
+      g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=3;
+      g.beginPath(); g.arc(cx,cy,25,0,Math.PI*2); g.stroke();
+    }
+    for(var pt=0;pt<5;pt++){
+      var a=pt*Math.PI*2/5-Math.PI/2;
+      g.fillStyle=color;
+      g.beginPath();
+      g.ellipse(cx+Math.cos(a)*12, cy+Math.sin(a)*12, 8.5, 8.5, 0, 0, Math.PI*2);
+      g.fill();
+    }
+    g.fillStyle='#fff8dc';
+    g.beginPath(); g.arc(cx,cy,6.5,0,Math.PI*2); g.fill();
+    g.strokeStyle='rgba(0,0,0,.12)'; g.lineWidth=1.4;
+    g.beginPath(); g.arc(cx,cy,6.5,0,Math.PI*2); g.stroke();
+  }
+
+  function cellFromEvent(ev){
+    var rc=cv.getBoundingClientRect();
+    var px=(ev.clientX-rc.left)*SZ/rc.width, py=(ev.clientY-rc.top)*SZ/rc.height;
+    if(px<0||py<0||px>=SZ||py>=SZ) return -1;
+    return idx(Math.floor(px/CELL), Math.floor(py/CELL));
+  }
+
+  function countDone(){
+    var n=0;
+    for(var i=0;i<paths.length;i++) if(complete(i)) n++;
+    return n;
+  }
+
+  function startDrag(i){
+    if(over||locked) return;
+    if(ends.has(i)){
+      var e=ends.get(i);
+      paths[e.pair]=[i];
+      drag=e.pair;
+      chime(300+e.pair*70,0.05,0.035);
+      paint(); refreshTally();
+      return;
+    }
+    for(var k=0;k<paths.length;k++){
+      var pos=paths[k].indexOf(i);
+      if(pos>=0){
+        paths[k]=paths[k].slice(0,pos+1);
+        drag=k;
+        paint(); refreshTally();
+        return;
+      }
+    }
+  }
+
+  function moveDrag(i){
+    if(drag<0||over||locked||i<0) return;
+    var p=paths[drag], last=p[p.length-1];
+    if(i===last) return;
+    var a=xy(last), b=xy(i);
+    if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])!==1) return;   // 必须一格一格走
+    if(p.length>=2 && p[p.length-2]===i){ p.pop(); paint(); refreshTally(); return; }   // 往回退一格
+    if(blocks.has(i)) return;
+    var e=ends.get(i);
+    if(e){
+      if(e.pair!==drag) return;                 // 别的花身上不能过
+      if(p[0]===i) return;                      // 回到起点，不算
+      p.push(i);
+      var closedPair=drag;
+      drag=-1;
+      chime(500+closedPair*60,0.12,0.05);
+      chime(720,0.16,0.04);
+      afterMove();
+      return;
+    }
+    if(p.indexOf(i)>=0) return;
+    if(occupant(i,drag)) return;                // 别的线占着
+    p.push(i);
+    paint(); refreshTally();
+  }
+
+  function refreshTally(){
+    var n=countDone();
+    document.getElementById('hDone').textContent=n+' / '+board.pairs.length;
+  }
+
+  function afterMove(){
+    paint();
+    refreshTally();
+    var n=countDone();
+    if(n>=board.pairs.length){
+      locked=true;
+      if(boardNo>=BOARDS.length-1){
+        over=true;
+        tip('两畦都牵好了，花粉一根都没打结。','good');
+        setTimeout(function(){ if(over) finish(); },520);
+        return;
+      }
+      tip('这一畦三对都牵上了。下一畦端上来。','good');
+      setTimeout(function(){ if(!over) loadBoard(boardNo+1); }, 620);
+    }else{
+      tip('牵上一根。还剩 '+(board.pairs.length-n)+' 根。','good');
+    }
+  }
+
+  cv.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();
+    var i=cellFromEvent(ev);
+    if(i<0) return;
+    startDrag(i);
+  });
+  cv.addEventListener('pointermove',function(ev){
+    if(drag<0) return;
+    moveDrag(cellFromEvent(ev));
+  });
+  window.addEventListener('pointerup',function(){ drag=-1; });
+  window.addEventListener('pointercancel',function(){ drag=-1; });
+
+  function clearBoard(){
+    if(over) return;
+    paths=board.pairs.map(function(p){ return [idx(p.a[0],p.a[1])]; });
+    drag=-1; locked=false;
+    paint(); refreshTally();
+    tip('这一畦清空了，重新牵。');
+  }
+
+  document.getElementById('btnClear').addEventListener('click',clearBoard);
+  document.getElementById('btnRestart').addEventListener('click',function(){
+    if(over) return;
+    loadBoard(0);
+  });
+  document.getElementById('again').addEventListener('click',function(){
+    document.getElementById('overlay').classList.remove('on');
+    loadBoard(0);
+  });
+
+  function finish(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1017')<0){ arr.push('FRAG-1017'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=finish;
+
+  loadBoard(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>锋面停在哪 · 档案 1085</title>
+<meta name="ga:title" content="锋面停在哪">
+<meta name="ga:tagline" content="冷锋的雨落在锋后，暖锋的雨落在锋前；哪块田要雨、哪块田怕涝，全写在地头的木牌上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:#f6efe0;background-image:repeating-linear-gradient(0deg,rgba(120,95,60,.035) 0 1px,transparent 1px 26px);color:#3a2e1c;font-family:"Songti SC","STSong",Georgia,serif}
+.back{position:fixed;left:13px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#886b45;text-decoration:none;z-index:30}
+.back:hover{color:#7a3a17}
+.plate{position:fixed;right:13px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.07em;color:#a58e6d;z-index:30}
+.wrap{width:min(100%,460px);margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:28px;letter-spacing:.2em;color:#4a2f14}
+.guide{margin:0 0 12px;padding:10px 12px;border:1px dashed #c5ae86;border-radius:4px;background:rgba(255,252,244,.7);font-size:12px;line-height:1.85;color:#6a5536}
+.guide p{margin:0 0 4px}
+.guide p:last-child{margin-bottom:0}
+.guide b{color:#7a3a17}
+.cold-t{color:#19528f}
+.warm-t{color:#b0451b}
+.hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a6545}
+.hud b{color:#4a2f14;font-size:13px}
+.fieldwrap{border:1px solid #c9b58f;border-radius:5px;background:#fffdf6;padding:12px 10px 8px;margin-bottom:10px;box-shadow:0 8px 20px rgba(110,85,40,.12)}
+.cells{display:flex;margin-bottom:8px}
+.cell{flex:1 1 0;min-width:0;margin:0 1px;padding:5px 0 4px;border:1.5px solid #c9b58f;border-radius:4px;text-align:center;background:#fbf6ea;transition:background .15s,border-color .15s}
+.cell b{display:block;font:700 14px/1.2 ui-monospace,Menlo,monospace}
+.cell span{display:block;font-size:9px;line-height:1.4;font-family:"PingFang SC",sans-serif;color:#8a7555}
+.cell.need{border-color:#3d7eb0;background:#e8f2fb}
+.cell.need span{color:#2d6a99}
+.cell.dry{border-color:#c08a4b;background:#fbf9e9}
+.cell.dry span{color:#9a6a2a}
+.cell.free{border-style:dashed}
+.cell.wet{background:#cfe6fb}
+.cell.need.wet{background:#bfe3c6;border-color:#3f8c4f}
+.cell.need.wet span{color:#2c6b3a}
+.cell.dry.wet{background:#f6c8bd;border-color:#b23c22}
+.cell.dry.wet span{color:#8f2b16}
+.gaps{display:flex}
+.gap{flex:1 1 0;min-width:0;margin:0 1px;min-height:42px;padding:3px 0 2px;border:1px solid #c9b58f;border-radius:4px;background:#f4ecd8;color:#7a6545;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.gap b{display:block;font-size:15px;line-height:1.1}
+.gap span{display:block;font-size:9px;line-height:1.3;font-family:"PingFang SC",sans-serif}
+.gap:active{background:#e9dec2}
+.gap.cold{border-color:#2d6a99;background:#dfeefb;color:#154a7d}
+.gap.warm{border-color:#bd5a26;background:#fbebdc;color:#96400f}
+.gap:disabled{opacity:.55;cursor:default}
+.foot{display:flex;gap:8px;margin-bottom:8px}
+.foot button{flex:1;min-height:46px;border:0;border-radius:5px;font:700 15px/1 inherit;letter-spacing:.12em;cursor:pointer;padding:10px 4px}
+.foot .run{background:#4a2f14;color:#f8efd9;flex:2}
+.foot .run:disabled,.foot .tidy:disabled{opacity:.4;cursor:default}
+.foot .tidy{background:#fffdf6;color:#6a5536;border:1px solid #c9b58f !important}
+.say{min-height:44px;margin:0;padding:9px 11px;border:1px solid #d8c7a4;border-radius:4px;background:#fffdf6;font-size:12.5px;line-height:1.75;color:#6a5536;font-family:"PingFang SC",sans-serif}
+.say.ok{color:#2c6b3a;border-color:#8fbf9a}
+.say.bad{color:#9a2f1b;border-color:#d3a08f}
+.overlay{position:fixed;inset:0;background:rgba(38,28,14,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:362px;max-height:90vh;overflow:auto;border-radius:5px;background:#fffdf6;border-top:6px solid #4a2f14;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.sheet .code{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#96774c}
+.sheet h2{margin:12px 0 9px;font-size:22px;letter-spacing:.1em;color:#4a2f14}
+.sheet p{margin:0 0 15px;font-size:12.5px;line-height:1.9;color:#6a5536;font-family:"PingFang SC",sans-serif}
+.sheet .frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border:1px solid #c9b58f;border-radius:99px;background:#f4ecd8;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7a3a17}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sheet .acts a,.sheet .acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:4px;font:600 13px/1.2 "PingFang SC",sans-serif;text-decoration:none;cursor:pointer}
+.sheet .acts a{background:#4a2f14;color:#f8efd9;border:1px solid #4a2f14}
+.sheet .acts button{background:#fffdf6;color:#4a2f14;border:1px solid #c9b58f}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1085 / front-rainband</div>
+<main class="wrap">
+  <h1>锋面停在哪</h1>
+  <div class="guide">
+    <p><b class="cold-t">▲ 冷锋</b>：冷空气从西边压过来，雨带落在锋后——<b>左边两格</b>。</p>
+    <p><b class="warm-t">◠ 暖锋</b>：暖空气爬上去，雨带落在锋前——<b>右边两格</b>。</p>
+    <p>点田块之间的缝按钮切换「空 / 冷锋 / 暖锋」。让所有写着<b>需雨</b>的田都淋到雨，写着<b>怕涝</b>的田一滴也别落；写着<b>随意</b>的田不管。连过三关归档，总共只有三次修订机会。</p>
+  </div>
+  <div class="hud"><span>第 <b id="hLv">1</b> / 3 关</span><span>修订机会 <b id="hLeft">3</b></span><span id="hTip">点缝摆锋面</span></div>
+  <section class="fieldwrap">
+    <div class="cells" id="cells"></div>
+    <div class="gaps" id="gaps"></div>
+  </section>
+  <div class="foot">
+    <button class="run" id="run" type="button">过 境 核 对</button>
+    <button class="tidy" id="tidy" type="button">重 摆</button>
+  </div>
+  <p class="say" id="say"></p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="code" id="oCode">ARCHIVE 1085 · 雨带归档</div>
+    <h2 id="oTitle">三块田，一块都没涝</h2>
+    <p id="oText">冷锋压着雨走，暖锋拉着雨走，锋线停在哪里，雨就落在哪里。</p>
+    <span class="frag" id="oFrag">FRAG-1085 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新推演</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const LEVELS = [{ N: 7, want: 2 }, { N: 8, want: 2 }, { N: 8, want: 3 }];
+  const cellsBox = document.getElementById('cells');
+  const gapsBox = document.getElementById('gaps');
+  const sayBox = document.getElementById('say');
+  const runBtn = document.getElementById('run');
+  const tidyBtn = document.getElementById('tidy');
+
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[rnd(arr.length)];
+
+  function bandOf(N, gap, type) {
+    if (type === 'cold') return gap >= 2 ? [gap - 2, gap - 1] : [];
+    if (type === 'warm') return gap <= N - 2 ? [gap, gap + 1] : [];
+    return [];
+  }
+  function optsFor(N, gap) {
+    const o = [''];
+    if (gap >= 2) o.push('cold');
+    if (gap <= N - 2) o.push('warm');
+    return o;
+  }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function singleFrontFits(N, state) {
+    for (let g = 1; g < N; g++) {
+      for (const t of ['cold', 'warm']) {
+        const band = bandOf(N, g, t);
+        if (!band.length) continue;
+        let ok = true;
+        for (let c = 0; c < N; c++) {
+          const wet = band.indexOf(c) >= 0;
+          if (state[c] === 'need' && !wet) ok = false;
+          if (state[c] === 'dry' && wet) ok = false;
+        }
+        if (ok) return true;
+      }
+    }
+    return false;
+  }
+  function buildLevel(N, want) {
+    for (let tries = 0; tries < 600; tries++) {
+      const sol = {};
+      const gaps = shuffle(Array.from({ length: N - 1 }, (_, k) => k + 1));
+      let cnt = 0;
+      for (const g of gaps) {
+        if (cnt >= want) break;
+        const o = optsFor(N, g).filter((x) => x);
+        if (!o.length) continue;
+        if (Math.random() < 0.62) { sol[g] = pick(o); cnt++; }
+      }
+      if (cnt < want) continue;
+      const rain = new Set();
+      Object.keys(sol).forEach((k) => bandOf(N, +k, sol[k]).forEach((c) => rain.add(c)));
+      if (rain.size < 3 || rain.size > N - 1) continue;
+      const state = [];
+      for (let c = 0; c < N; c++) state.push(rain.has(c) ? 'need' : 'dry');
+      // 放松几个格子，变成「随意」
+      (function loosen() {
+        const rained = Array.from(rain);
+        if (rained.length >= 4 && Math.random() < 0.7) state[pick(rained)] = 'free';
+        const drys = [];
+        for (let c = 0; c < N; c++) if (state[c] === 'dry') drys.push(c);
+        if (drys.length >= 3) state[pick(drys)] = 'free';
+      })();
+      let needN = 0, dryN = 0;
+      state.forEach((s) => { if (s === 'need') needN++; if (s === 'dry') dryN++; });
+      if (needN < 2 || dryN < 1) continue;
+      if (singleFrontFits(N, state)) continue;
+      return { N: N, state: state, sol: sol };
+    }
+    // 极端兜底：一个保证能解的固定布局
+    const state = ['need', 'need', 'dry', 'free', 'need', 'need', 'dry'];
+    return { N: 7, state: state, sol: { 2: 'cold', 6: 'cold' } };
+  }
+
+  let lv = 0, chances = 3, board = null, place = {}, cleared = false, dead = false, actx = null;
+
+  function ping(freq, len, vol) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime, o = actx.createOscillator(), gn = actx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + len + 0.05);
+    } catch (e) {}
+  }
+
+  function rainSet() {
+    const wet = new Set();
+    for (let g = 1; g < board.N; g++) {
+      const t = place[g];
+      if (t) bandOf(board.N, g, t).forEach((c) => wet.add(c));
+    }
+    return wet;
+  }
+
+  function paint() {
+    const N = board.N, wet = rainSet();
+    let h = '';
+    for (let c = 0; c < N; c++) {
+      const st = board.state[c], w = wet.has(c);
+      let cls = 'cell ' + st + (w ? ' wet' : '');
+      let mark = String(c + 1);
+      if (st === 'need' && w) mark = '✓';
+      if (st === 'dry' && w) mark = '✗';
+      if (st === 'need' && !w) mark = '…';
+      const tag = st === 'need' ? '需雨' : st === 'dry' ? '怕涝' : '随意';
+      h += '<div class="' + cls + '"><b>' + mark + '</b><span>' + tag + '</span></div>';
+    }
+    cellsBox.innerHTML = h;
+    let g = '';
+    for (let i = 1; i < N; i++) {
+      const t = place[i] || '';
+      const ico = t === 'cold' ? '▲' : t === 'warm' ? '◠' : '·';
+      const wd = t === 'cold' ? '冷锋' : t === 'warm' ? '暖锋' : '空';
+      g += '<button type="button" class="gap ' + (t || 'none') + '" data-gi="' + i + '"><b>' + ico + '</b><span>' + wd + '</span></button>';
+    }
+    gapsBox.innerHTML = g;
+    gapsBox.style.padding = '0 ' + (100 / (N * 2)) + '%';
+    document.getElementById('hLv').textContent = Math.min(lv + 1, 3);
+    document.getElementById('hLeft').textContent = Math.max(0, chances);
+  }
+
+  function say(t, kind) {
+    sayBox.textContent = t;
+    sayBox.className = 'say' + (kind ? ' ' + kind : '');
+  }
+
+  function lock(v) {
+    const bs = gapsBox.querySelectorAll('button');
+    for (let i = 0; i < bs.length; i++) bs[i].disabled = v;
+    runBtn.disabled = v; tidyBtn.disabled = v;
+  }
+
+  function startLevel() {
+    const spec = LEVELS[lv];
+    board = buildLevel(spec.N, spec.want);
+    place = {};
+    cleared = false;
+    lock(false);
+    paint();
+    say('第 ' + (lv + 1) + ' 关：把 ' + spec.want + ' 条锋面摆在合适的缝上，让需雨的田都淋到、怕涝的田别淹着。', '');
+  }
+
+  gapsBox.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || cleared || dead || b.disabled) return;
+    const gi = +b.dataset.gi;
+    const o = optsFor(board.N, gi);
+    const cur = place[gi] || '';
+    const next = o[(o.indexOf(cur) + 1) % o.length];
+    if (next) place[gi] = next; else delete place[gi];
+    ping(next === 'cold' ? 520 : next === 'warm' ? 660 : 300, 0.06, 0.05);
+    paint();
+  });
+
+  runBtn.addEventListener('click', () => {
+    if (cleared || dead) return;
+    const N = board.N, wet = rainSet();
+    const thirsty = [], drowned = [];
+    for (let c = 0; c < N; c++) {
+      if (board.state[c] === 'need' && !wet.has(c)) thirsty.push(c + 1);
+      if (board.state[c] === 'dry' && wet.has(c)) drowned.push(c + 1);
+    }
+    if (!thirsty.length && !drowned.length) {
+      cleared = true;
+      lock(true);
+      paint();
+      say('过境核对：雨带干干净净落在该落的地方。', 'ok');
+      ping(660, 0.12, 0.08); setTimeout(() => ping(880, 0.16, 0.06), 120);
+      setTimeout(() => {
+        lv++;
+        if (lv >= LEVELS.length) { end(true); return; }
+        startLevel();
+      }, 950);
+    } else {
+      chances--;
+      const bits = [];
+      if (drowned.length) bits.push('第 ' + drowned.join('、') + ' 格怕涝，却被雨带扫到了');
+      if (thirsty.length) bits.push('第 ' + thirsty.join('、') + ' 格还旱着');
+      say('不行：' + bits.join('；') + '。', 'bad');
+      ping(170, 0.24, 0.09);
+      document.getElementById('hLeft').textContent = Math.max(0, chances);
+      if (chances <= 0) { dead = true; setTimeout(() => end(false), 750); }
+    }
+  });
+
+  tidyBtn.addEventListener('click', () => {
+    if (cleared || dead) return;
+    place = {};
+    paint();
+    say('锋面全撤了，重新摆。', '');
+  });
+
+  function save() {
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1085') < 0) { arr.push('FRAG-1085'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+  }
+
+  function end(win) {
+    if (win) {
+      document.getElementById('oCode').textContent = 'ARCHIVE 1085 · 雨带归档';
+      document.getElementById('oTitle').textContent = '三块田，一块都没涝';
+      document.getElementById('oText').textContent = '冷锋把雨带在身后，暖锋把雨带在身前。摆对了位置，田里该下的都下了，该收的也都收了。';
+      document.getElementById('oFrag').textContent = 'FRAG-1085 · 已收入';
+      save();
+    } else {
+      document.getElementById('oCode').textContent = 'ARCHIVE 1085 · 修订用完';
+      document.getElementById('oTitle').textContent = '三次修订，雨带还是落在了别人田里';
+      document.getElementById('oText').textContent = '记住两件事：冷锋的雨在左边两格，暖锋的雨在右边两格；田埂上的缝，就是锋面能停的地方。';
+      document.getElementById('oFrag').textContent = 'FRAG-1085 · 未收入';
+    }
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH = function () {
+    save();
+    document.getElementById('oCode').textContent = 'ARCHIVE 1085 · 雨带归档';
+    document.getElementById('oFrag').textContent = 'FRAG-1085 · 已收入';
+    const o = document.getElementById('overlay'); if (o) o.classList.add('on');
+  };
+
+  document.getElementById('again').addEventListener('click', () => {
+    lv = 0; chances = 3; cleared = false; dead = false;
+    document.getElementById('overlay').classList.remove('on');
+    startLevel();
+  });
+
+  startLevel();
+})();
+</script>
+</body>
+</html>

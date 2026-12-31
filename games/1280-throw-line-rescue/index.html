@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>救生抛绳 · 档案 1280</title>
+<meta name="ga:title" content="救生抛绳">
+<meta name="ga:tagline" content="四只绳包，一个顺着水漂走的人：拖出角度和力气，松手就得一次落在他手边。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 36px;background:linear-gradient(180deg,#0b3a44,#041c25 70%);color:#e6f4f1;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#70b1ae;text-decoration:none;z-index:20}
+.back:hover{color:#b9f5ec}
+.tag{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.07em;color:#4a7f7c;z-index:20}
+main{width:100%;max-width:388px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.18em;color:#f0fbf7}
+.rule{margin:0 0 10px;font-size:12px;line-height:1.8;color:#9fc4c1;text-align:center}
+.rule b{color:#ffd166}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.hud div{border:1px solid #1c565a;border-radius:6px;background:#082c34;padding:6px 3px;text-align:center}
+.hud span{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;color:#5f9593;letter-spacing:.03em}
+.hud b{display:block;font-size:14px;color:#ffd166;margin-top:1px}
+canvas{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 8px;border:1px solid #1c565a;border-radius:10px;background:#06222c;touch-action:none;cursor:crosshair}
+.msg{min-height:22px;margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.6;color:#9fc4c1}
+.msg.ok{color:#8dffc8}.msg.bad{color:#ff9c85}
+.act{display:block;width:100%;min-height:52px;border:1px solid #2d8e86;border-radius:12px;background:linear-gradient(180deg,#0f5a56,#093b38);color:#ecfffb;font:700 17px/1 "PingFang SC",sans-serif;letter-spacing:.2em;cursor:pointer}
+.act:disabled{opacity:.45;cursor:default}
+.mini{display:block;width:100%;margin-top:6px;min-height:38px;border:1px dashed #1c565a;border-radius:8px;background:transparent;color:#6ea3a0;font:12px/1 "PingFang SC",sans-serif;cursor:pointer}
+.tips{margin:8px 0 0;text-align:center;font:10.5px/1.7 ui-monospace,Menlo,monospace;color:#588a88;letter-spacing:.02em}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,13,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;border:1px solid #2d8e86;border-radius:14px;background:linear-gradient(180deg,#093038,#041a20);text-align:center}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#4f8e88}
+.card h2{margin:12px 0 10px;font-size:23px;letter-spacing:.1em;color:#effffb}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fc4c1}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px solid #2d8e86;border-radius:99px;background:#06292b;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8dffc8}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border:1px solid #2d8e86;border-radius:9px;background:#0c3f44;color:#e2fffb;font:600 13px/1.2 "PingFang SC",sans-serif;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1280 / throw-line-rescue</div>
+<main>
+  <h1>救生抛绳</h1>
+  <p class="rule">泳者被水推着往右漂，你只有 <b>四只绳包</b>。在画面上<b>按住往目标方向拖</b>再松手：拖得越长力气越大，方向就是角度。绳包会沿抛物线落下——落在他手边 <b>1.5 米</b>内才算套住。<br>键盘也可以：↑↓ 调角度，←→ 调力气，空格抛出。</p>
+
+  <div class="hud">
+    <div><span>绳 包</span><b id="hBag">4 / 4</b></div>
+    <div><span>角 度</span><b id="hAng">-38°</b></div>
+    <div><span>力 气</span><b id="hPow">35%</b></div>
+    <div><span>漂 流</span><b id="hTime">0.0 s</b></div>
+  </div>
+
+  <canvas id="cv" width="360" height="420"></canvas>
+
+  <p class="msg" id="msg">按住画面往左上方拖，松手就把绳包甩出去。</p>
+  <button class="act" id="act" type="button">抛 出 绳 包</button>
+  <button class="mini" id="resetBtn" type="button">重新来过</button>
+  <p class="tips">拖拽 = 角度 + 力气 · 松手即抛 · 空格也可以抛</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small>ARCHIVE 1280 · 救生员考核</small>
+    <h2>绳到了他手里</h2>
+    <p>绳包落在泳者手边，他一把抓住，整个人被绳拽着斜斜靠回岸边。<br>考核表上这一栏写着：<b>抛绳 · 通过</b>。</p>
+    <span class="frag">FRAG-1280 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="replay" type="button">再考一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var W = 360, H = 420, SHORE = 248, TY = 330, OX = 56, OY = 236, G = 620, BAGS = 4, REACH = 30;
+  var cv = document.getElementById('cv');
+  var g = cv.getContext('2d');
+  var msg = document.getElementById('msg'), actBtn = document.getElementById('act'), overlay = document.getElementById('overlay');
+  var hBag = document.getElementById('hBag'), hAng = document.getElementById('hAng'), hPow = document.getElementById('hPow'), hTime = document.getElementById('hTime');
+
+  var state = 'aim';
+  var bags = BAGS, sx = 186, drift = 17, ang = -38, pow = 0.35;
+  var proj = null, trail = [], ripple = null, drag = null, clock = 0, prevT = 0, snd = null;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function tone(hz, len, kind) {
+    try {
+      if (!snd) snd = new (window.AudioContext || window.webkitAudioContext)();
+      if (snd.state === 'suspended') snd.resume();
+      var o = snd.createOscillator(), gn = snd.createGain(), t = snd.currentTime;
+      o.type = kind || 'sine';
+      o.frequency.setValueAtTime(hz, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(0.09, t + 0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(gn);
+      gn.connect(snd.destination);
+      o.start(t);
+      o.stop(t + len + 0.03);
+    } catch (e) {}
+  }
+
+  function say(t, k) { msg.textContent = t; msg.className = k ? 'msg ' + k : 'msg'; }
+
+  function launchSpeed(p) { return 170 + p * 300; }
+
+  function hud() {
+    hBag.textContent = bags + ' / ' + BAGS;
+    hAng.textContent = Math.round(ang) + '°';
+    hPow.textContent = Math.round(pow * 100) + '%';
+    hTime.textContent = clock.toFixed(1) + ' s';
+  }
+
+  function simulate() {
+    var pts = [];
+    var v = launchSpeed(pow), a = ang * Math.PI / 180;
+    var x = OX, y = OY, vx = v * Math.cos(a), vy = v * Math.sin(a);
+    var step = 0.03;
+    for (var i = 0; i < 90; i++) {
+      vy += G * step;
+      x += vx * step;
+      y += vy * step;
+      pts.push([x, y]);
+      if (y >= TY || x > W + 30) break;
+    }
+    return pts;
+  }
+
+  function startThrow() {
+    if (state !== 'aim' || bags <= 0) return;
+    bags -= 1;
+    var v = launchSpeed(pow), a = ang * Math.PI / 180;
+    proj = { x: OX, y: OY, vx: v * Math.cos(a), vy: v * Math.sin(a) };
+    trail = [[OX, OY]];
+    state = 'fly';
+    actBtn.disabled = true;
+    say('甩出去了！', '');
+    tone(430, 0.1, 'triangle');
+    hud();
+  }
+
+  function settle(px) {
+    var off = Math.abs(px - sx);
+    ripple = { x: px, y: TY, t: 0, ok: off <= REACH };
+    proj = null;
+    if (off <= REACH && px > -6 && px < W + 6) {
+      state = 'done';
+      say('套住了！绳包离泳者只有 ' + (off / 20).toFixed(1) + ' 米。', 'ok');
+      tone(660, 0.12, 'triangle');
+      setTimeout(function () { tone(920, 0.22, 'triangle'); }, 130);
+      setTimeout(function () { if (state === 'done') finish(); }, 750);
+      return;
+    }
+    if (bags <= 0) {
+      state = 'done';
+      say('最后一只也落在 ' + (off / 20).toFixed(1) + ' 米外——绳包用完了，重新来过。', 'bad');
+      tone(150, 0.3, 'sawtooth');
+      actBtn.textContent = '再 来 一 次';
+      actBtn.disabled = false;
+      return;
+    }
+    state = 'aim';
+    actBtn.disabled = false;
+    say('偏了 ' + (off / 20).toFixed(1) + ' 米。还剩 ' + bags + ' 只绳包：拖得长一点或者短一点。', 'bad');
+    tone(230, 0.14, 'sine');
+  }
+
+  function tick(ts) {
+    var dt = prevT ? Math.min(0.045, (ts - prevT) / 1000) : 0;
+    prevT = ts;
+    if (state === 'aim' || state === 'fly') {
+      clock += dt;
+      sx += drift * dt;
+      if (sx > W - 20) {
+        sx = W - 20;
+        if (state === 'aim') {
+          state = 'done';
+          say('泳者被水冲出了画面……重新来过。', 'bad');
+          actBtn.textContent = '再 来 一 次';
+          actBtn.disabled = false;
+        }
+      }
+    }
+    if (state === 'fly' && proj) {
+      var chunks = 4, sub = dt / chunks;
+      for (var i = 0; i < chunks && state === 'fly'; i++) {
+        proj.vy += G * sub;
+        proj.x += proj.vx * sub;
+        proj.y += proj.vy * sub;
+        if (proj.y >= TY || proj.x > W + 20 || proj.x < -20) {
+          settle(proj.x);
+          break;
+        }
+      }
+      if (state === 'fly' && proj) trail.push([proj.x, proj.y]);
+    }
+    if (ripple) { ripple.t += dt; if (ripple.t > 1.1) ripple = null; }
+    hud();
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function render() {
+    var sky = g.createLinearGradient(0, 0, 0, SHORE);
+    sky.addColorStop(0, '#12414c');
+    sky.addColorStop(1, '#0c2f36');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, SHORE);
+
+    g.fillStyle = '#1d5c4a';
+    g.fillRect(0, SHORE - 26, W, 26);
+    g.fillStyle = '#2b7a55';
+    g.fillRect(0, SHORE - 8, W, 8);
+
+    g.fillStyle = '#e8e2c8';
+    g.fillRect(28, SHORE - 74, 8, 74);
+    g.fillRect(70, SHORE - 74, 8, 74);
+    g.fillRect(24, SHORE - 80, 58, 10);
+
+    g.beginPath();
+    g.arc(56, SHORE - 92, 10, 0, Math.PI * 2);
+    g.fillStyle = '#ffd9a8';
+    g.fill();
+    g.fillStyle = '#e04b3a';
+    g.fillRect(48, SHORE - 96, 16, 5);
+    g.fillStyle = '#e04b3a';
+    g.fillRect(48, SHORE - 80, 16, 26);
+
+    var sea = g.createLinearGradient(0, SHORE, 0, H);
+    sea.addColorStop(0, '#0e5f7e');
+    sea.addColorStop(1, '#052a3f');
+    g.fillStyle = sea;
+    g.fillRect(0, SHORE, W, H - SHORE);
+
+    g.strokeStyle = 'rgba(160,230,240,.16)';
+    g.lineWidth = 2;
+    for (var y = SHORE + 22; y < H; y += 34) {
+      g.beginPath();
+      for (var x = 0; x <= W; x += 10) {
+        var yy = y + Math.sin((x + clock * 30) / 22) * 3;
+        if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy);
+      }
+      g.stroke();
+    }
+
+    g.beginPath();
+    g.arc(sx, TY - 12, 11, 0, Math.PI * 2);
+    g.fillStyle = '#ffd9a8';
+    g.fill();
+    g.beginPath();
+    g.arc(sx, TY - 14, 11, Math.PI, 0);
+    g.fillStyle = '#1b4f8a';
+    g.fill();
+    g.strokeStyle = '#ffd9a8';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(sx + 6, TY - 6);
+    g.lineTo(sx + 24, TY - 26);
+    g.stroke();
+    g.beginPath();
+    g.arc(sx, TY - 2, 26 + Math.sin(clock * 5) * 3, 0.3, Math.PI - 0.3);
+    g.strokeStyle = 'rgba(180,240,255,.35)';
+    g.lineWidth = 2;
+    g.stroke();
+
+    g.setLineDash([5, 6]);
+    g.strokeStyle = 'rgba(255,209,102,.35)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(0, TY);
+    g.lineTo(W, TY);
+    g.stroke();
+    g.setLineDash([]);
+
+    if (state === 'aim' && !drag) {
+      var pts = simulate();
+      for (var i = 0; i < pts.length; i += 2) {
+        g.globalAlpha = 0.25 + 0.5 * (1 - i / pts.length);
+        g.beginPath();
+        g.arc(pts[i][0], pts[i][1], 2.6, 0, Math.PI * 2);
+        g.fillStyle = '#ffd166';
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+
+    if (drag) {
+      g.strokeStyle = 'rgba(255,209,102,.7)';
+      g.lineWidth = 2;
+      g.setLineDash([4, 4]);
+      g.beginPath();
+      g.moveTo(drag.x0, drag.y0);
+      g.lineTo(drag.x1, drag.y1);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(drag.x1, drag.y1, 5, 0, Math.PI * 2);
+      g.fillStyle = '#ffd166';
+      g.fill();
+    }
+
+    if (trail.length > 1) {
+      g.strokeStyle = 'rgba(255,209,102,.85)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(trail[0][0], trail[0][1]);
+      for (var j = 1; j < trail.length; j++) g.lineTo(trail[j][0], trail[j][1]);
+      g.stroke();
+    }
+    if (proj) {
+      g.fillStyle = '#ff9a3d';
+      g.strokeStyle = '#7a3d06';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.rect(proj.x - 7, proj.y - 9, 14, 18);
+      g.fill();
+      g.stroke();
+    }
+
+    if (ripple) {
+      g.globalAlpha = Math.max(0, 1 - ripple.t / 1.1);
+      g.strokeStyle = ripple.ok ? '#8dffc8' : '#ff9c85';
+      g.lineWidth = 2;
+      for (var r = 0; r < 3; r++) {
+        g.beginPath();
+        g.arc(ripple.x, ripple.y, 6 + ripple.t * 46 + r * 9, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+
+    g.fillStyle = 'rgba(230,250,255,.75)';
+    g.font = '10px ui-monospace,Menlo,monospace';
+    g.fillText('抛绳点', 90, SHORE - 84);
+  }
+
+  function draw() { render(); }
+
+  function toCanvas(ev) {
+    var box = cv.getBoundingClientRect();
+    return {
+      x: (ev.clientX - box.left) / box.width * W,
+      y: (ev.clientY - box.top) / box.height * H
+    };
+  }
+
+  function applyDrag() {
+    var dx = drag.x1 - drag.x0, dy = drag.y1 - drag.y0;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len > 6) {
+      ang = clamp(Math.atan2(dy, dx) * 180 / Math.PI, -82, -8);
+      pow = clamp(len / 130, 0.05, 1);
+      hud();
+    }
+    return len;
+  }
+
+  cv.addEventListener('pointerdown', function (ev) {
+    if (state !== 'aim' || bags <= 0) return;
+    ev.preventDefault();
+    var p = toCanvas(ev);
+    drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  cv.addEventListener('pointermove', function (ev) {
+    if (!drag) return;
+    var p = toCanvas(ev);
+    drag.x1 = p.x;
+    drag.y1 = p.y;
+    applyDrag();
+  });
+  function dropDrag(ev) {
+    if (!drag) return;
+    var len = applyDrag();
+    drag = null;
+    if (len > 18) startThrow();
+  }
+  cv.addEventListener('pointerup', dropDrag);
+  cv.addEventListener('pointercancel', function () { drag = null; });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowUp') { ang = clamp(ang - 3, -82, -8); hud(); ev.preventDefault(); }
+    if (ev.key === 'ArrowDown') { ang = clamp(ang + 3, -82, -8); hud(); ev.preventDefault(); }
+    if (ev.key === 'ArrowLeft') { pow = clamp(pow - 0.04, 0.05, 1); hud(); ev.preventDefault(); }
+    if (ev.key === 'ArrowRight') { pow = clamp(pow + 0.04, 0.05, 1); hud(); ev.preventDefault(); }
+    if (ev.code === 'Space' || ev.key === 'Enter') { ev.preventDefault(); startThrow(); }
+  });
+
+  function reset() {
+    state = 'aim';
+    bags = BAGS;
+    sx = 186;
+    ang = -38;
+    pow = 0.35;
+    proj = null;
+    trail = [];
+    ripple = null;
+    drag = null;
+    clock = 0;
+    actBtn.disabled = false;
+    actBtn.textContent = '抛 出 绳 包';
+    overlay.classList.remove('on');
+    say('按住画面往左上方拖，松手就把绳包甩出去。', '');
+    hud();
+  }
+
+  function finish() {
+    try {
+      var raw = localStorage.getItem('gameArchiveFrag');
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1280') < 0) arr.push('FRAG-1280');
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(arr));
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+
+  actBtn.addEventListener('click', function () {
+    if (state === 'done' && bags <= 0) { reset(); return; }
+    if (state === 'done') { reset(); return; }
+    startThrow();
+  });
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('replay').addEventListener('click', reset);
+
+  window.__GA_FINISH = finish;
+  reset();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

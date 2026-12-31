@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今晚你当报站员 · 档案 1310</title>
+<meta name="ga:title" content="今晚你当报站员">
+<meta name="ga:tagline" content="车厢广播今晚归你管：车头进到广播区里再按键报站，早了晚了都算播错。最后一站，念的是你自己。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 12px 40px;background:#07080f;background-image:radial-gradient(520px 300px at 50% -20px,#1d1a3d,#07080f 74%);color:#f2b45c;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6a6a8f;text-decoration:none;z-index:40}
+.back:hover{color:#ffc46b}
+.plate{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4b4b70;z-index:40}
+.wrap{max-width:500px;margin:0 auto}
+h1{margin:0 0 7px;font-size:clamp(21px,5.8vw,28px);letter-spacing:.1em;color:#ffe0ad;text-align:center}
+.brief{margin:0 0 12px;font-size:12.5px;line-height:1.78;color:#9a97bd;text-align:center}
+.brief b{color:#ffc46b}
+.lcd{border:2px solid #2c2a52;border-radius:10px;background:#05060c;padding:10px 12px 9px;margin-bottom:9px;box-shadow:inset 0 0 24px rgba(255,170,60,.08),0 4px 0 #12122a;position:relative;overflow:hidden}
+.lcd .top{display:flex;justify-content:space-between;font:10px/1.4 ui-monospace,Menlo,monospace;color:#7b6a3c;letter-spacing:.14em}
+.lcd .main{margin-top:5px;font:700 clamp(22px,7vw,32px)/1.25 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#ffb347;text-shadow:0 0 12px rgba(255,160,50,.45);min-height:40px;white-space:nowrap;overflow:hidden}
+.lcd .main.idle{color:#5a4a28;text-shadow:none}
+.lcd .main.go{animation:glow .35s infinite alternate}
+@keyframes glow{from{text-shadow:0 0 8px rgba(255,160,50,.45)}to{text-shadow:0 0 20px rgba(255,200,90,.95)}}
+.lcd .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3a3350;margin-right:5px;vertical-align:middle}
+.hud{display:flex;gap:7px;margin-bottom:9px}
+.hud div{flex:1;background:#0c0d1c;border:1px solid #26274a;border-radius:8px;padding:6px 3px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;color:#77759e}
+.hud b{display:block;font-size:15px;color:#ffc46b}
+.hud .miss b{color:#ff6b6b;letter-spacing:.16em}
+.rail{position:relative;border:1px solid #26274a;border-radius:10px;background:#0a0b18;padding:14px 6px 6px;margin-bottom:9px;overflow:hidden}
+.rail:before{content:"";position:absolute;left:0;right:0;top:26px;height:3px;background:#1e2044}
+.cells{display:flex;position:relative}
+.cell{flex:1;position:relative;height:74px;text-align:center}
+.cell .zone{position:absolute;left:62%;right:0;top:14px;height:28px;border-radius:4px 0 0 4px;background:repeating-linear-gradient(135deg,rgba(255,180,70,.10) 0 5px,transparent 5px 10px);border:1px dashed rgba(255,180,70,.28);border-right:0}
+.cell.hot .zone{background:rgba(255,180,70,.32);border-color:#ffc46b}
+.cell .node{position:absolute;left:100%;top:19px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#2a2b4f;border:1px solid #44457a;z-index:2}
+.cell:last-child .node{left:100%}
+.cell .nm{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:100%;text-align:center;font-size:9.5px;line-height:1.3;color:#7f7da6;white-space:nowrap}
+.cell.done .node{background:#5fe08f;border-color:#5fe08f;box-shadow:0 0 8px #5fe08f}
+.cell.done .nm{color:#66c98d}
+.cell.missed .node{background:#e0563f;border-color:#e0563f}
+.cell.missed .nm{color:#c06a5c;text-decoration:line-through}
+.cell .tick{position:absolute;left:50%;top:62px;transform:translateX(-50%);font:9px/1 ui-monospace,Menlo,monospace;color:#5fe08f;opacity:0}
+.cell.done .tick{opacity:1}
+.head{position:absolute;top:14px;width:34px;height:26px;border-radius:6px 10px 10px 6px;background:linear-gradient(180deg,#ffd27a,#ff8c2e);box-shadow:0 0 12px rgba(255,150,50,.55);z-index:3;display:flex;align-items:center;justify-content:center;font:700 10px/1 ui-monospace,monospace;color:#3a1e00;transform:translateX(-100%)}
+.msg{min-height:40px;margin:0 0 9px;padding:8px 11px;border-radius:9px;background:#0c0d1c;border:1px solid #26274a;font-size:12.5px;line-height:1.6;color:#a5a2c9}
+.msg.ok{color:#7fe6a4;border-color:#2a5a44}
+.msg.bad{color:#ff9a86;border-color:#5f3030}
+.buttons{display:flex;gap:8px}
+.announce{flex:1;min-height:60px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffd27a,#f08a1f);color:#3a1e00;font:700 19px/1.2 "PingFang SC",sans-serif;letter-spacing:.26em;cursor:pointer;box-shadow:0 5px 0 #a55e0c}
+.announce:active{transform:translateY(3px);box-shadow:0 2px 0 #a55e0c}
+.reset{flex:0 0 auto;min-height:60px;padding:0 14px;border-radius:12px;border:1px dashed #3a3b66;background:transparent;color:#8b88b4;font:600 12.5px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.hint{text-align:center;font:10px/1.6 ui-monospace,Menlo,monospace;color:#55547a;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(4,4,10,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#0e0f1f;border:1px solid #34355f;border-radius:14px;padding:22px 20px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#77759e}
+.card h2{margin:11px 0 9px;font-size:21px;letter-spacing:.06em;color:#ffe0ad}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#9a97bd}
+.frag{display:inline-block;margin-bottom:15px;padding:5px 14px;border:1px solid #7a5a2a;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffc46b;background:#20180a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13.5px/1.2 "PingFang SC",sans-serif;color:#2a1800;background:#ffc46b;border:0;border-radius:9px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1310 / next-station-announcer</div>
+<main class="wrap">
+  <h1>今晚你当报站员</h1>
+  <p class="brief">环线列车的车厢广播今晚交给你。车头开进<b>斜纹广播区</b>、还没到站的时候，按「报站」（或空格键）——早了是空播，过了站是漏报，<b>错满三次今晚停播</b>。<br>连续报对一整圈 8 站收工——每一站的名字，你都应该眼熟。</p>
+  <div class="lcd">
+    <div class="top"><span>环线 · 内圈</span><span id="lcdCount">已报 0 / 8</span></div>
+    <div class="main idle" id="lcdMain">本次列车 · 下一站：——</div>
+  </div>
+  <div class="hud">
+    <div>连报站<b id="hDone">0 / 8</b></div>
+    <div class="miss">失误<b id="hMiss">○ ○ ○</b></div>
+    <div>车速<b id="hSpeed">1.0×</b></div>
+  </div>
+  <div class="rail" id="rail">
+    <div class="cells" id="cells"></div>
+    <div class="head" id="head">车头</div>
+  </div>
+  <p class="msg" id="msg">按「报站」或空格开始今晚的第一条广播。</p>
+  <div class="buttons">
+    <button type="button" class="announce" id="announceBtn">报 站</button>
+    <button type="button" class="reset" id="resetBtn">重开本班</button>
+  </div>
+  <div class="hint">广播区 = 每站前的斜纹段 · 键盘：空格 = 报站</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1310 · 播音结束</div>
+    <h2 id="ctitle">最后一站：档案室</h2>
+    <p id="ctext">「叮咚——各位乘客，本次列车终点站到了。」你念完最后一句，才发现报站器里传出的不是你的声音，而是这份档案自己的。今晚的报站员，签名栏上写着：1310。</p>
+    <span class="frag" id="cfrag">FRAG-1310 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再值一晚上</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STATIONS = ['赶地铁', '终点站', '错车调度', '地铁铺轨', '轨道切换', '赶地铁', '终点站', '档案室'];
+  var ZONE_FROM = 0.62;
+  var V0 = 0.44, V_GROW = 1.085, V_MAX = 0.86, MAX_MISS = 3;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var cellsEl = $('cells'), headEl = $('head');
+  var lcdMain = $('lcdMain'), lcdCount = $('lcdCount'), msgEl = $('msg'), overlay = $('overlay');
+  var hDone = $('hDone'), hMiss = $('hMiss'), hSpeed = $('hSpeed');
+
+  var pos = 0, streak = 0, miss = 0, state = [];
+  var running = false, over = false, rafId = 0, lastTs = 0, cellEls = [], audio = null;
+
+  function tone(freq, dur, wave, vol){
+    if(!audio){ try{ audio = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audio = null; } }
+    if(!audio) return;
+    if(audio.state === 'suspended'){ try{ audio.resume(); }catch(e){} }
+    try{
+      var t0 = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = wave || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+    }catch(e){}
+  }
+  function dingdong(){
+    tone(880, 0.24, 'sine', 0.055);
+    setTimeout(function(){ tone(659, 0.34, 'sine', 0.055); }, 230);
+  }
+  function say(t, cls){ msgEl.textContent = t; msgEl.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function speedNow(){ return Math.min(V_MAX, V0 * Math.pow(V_GROW, streak)); }
+
+  function buildRail(){
+    cellsEl.innerHTML = '';
+    cellEls = [];
+    STATIONS.forEach(function(name){
+      var c = document.createElement('div');
+      c.className = 'cell';
+      c.innerHTML = '<div class="zone"></div><div class="node"></div><span class="nm">' + name + '</span><span class="tick">✓</span>';
+      cellsEl.appendChild(c);
+      cellEls.push(c);
+    });
+  }
+  function paintHud(){
+    hDone.textContent = streak + ' / ' + STATIONS.length;
+    var s = '';
+    for(var i = 0; i < MAX_MISS; i++) s += (i < miss ? '●' : '○') + (i < MAX_MISS - 1 ? ' ' : '');
+    hMiss.textContent = s;
+    hSpeed.textContent = (speedNow() / V0).toFixed(1) + '×';
+    lcdCount.textContent = '连报 ' + streak + ' / ' + STATIONS.length;
+  }
+  function inWindow(){
+    if(!running) return -1;
+    var i = Math.floor(pos);
+    if(i >= STATIONS.length) return -1;
+    if((pos - i) >= ZONE_FROM && state[i] === 0) return i;
+    return -1;
+  }
+
+  function render(){
+    var hot = inWindow();
+    for(var i = 0; i < cellEls.length; i++){
+      cellEls[i].classList.toggle('hot', i === hot);
+      cellEls[i].classList.toggle('done', state[i] === 1);
+      cellEls[i].classList.toggle('missed', state[i] === 2);
+    }
+    headEl.style.left = (Math.min(1, pos / STATIONS.length) * 100) + '%';
+    var txt;
+    if(hot >= 0){ txt = '下一站：' + STATIONS[hot]; lcdMain.className = 'main go'; }
+    else { txt = '本次列车 · 下一站：……'; lcdMain.className = 'main idle'; }
+    lcdMain.innerHTML = '<span class="dot"></span>' + txt;
+  }
+
+  function loop(ts){
+    if(!running) return;
+    if(!lastTs) lastTs = ts;
+    var dt = Math.min(0.06, (ts - lastTs) / 1000);
+    lastTs = ts;
+    var before = Math.floor(pos);
+    pos += speedNow() * dt;
+    var after = Math.floor(pos);
+    if(after > before){
+      if(before < STATIONS.length && state[before] === 0){
+        state[before] = 2; streak = 0; miss++;
+        tone(150, 0.22, 'sawtooth', 0.065);
+        say('漏报了「' + STATIONS[before] + '」——车已经过站了。失误 ' + miss + ' / ' + MAX_MISS + '。', 'bad');
+        paintHud();
+        if(miss >= MAX_MISS){ lose(); return; }
+      }
+      if(after >= STATIONS.length){
+        pos = pos - STATIONS.length;
+        state = STATIONS.map(function(){ return 0; });
+        if(streak > 0){ streak = 0; }
+        say('列车绕回起点，广播词重新数：这一圈要连续报对 ' + STATIONS.length + ' 站。', '');
+        paintHud();
+      }
+    }
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function announce(){
+    if(over || !running) return;
+    var hot = inWindow();
+    if(hot >= 0){
+      state[hot] = 1; streak++;
+      dingdong();
+      say('叮咚——「下一站：' + STATIONS[hot] + '」。报得正好，连报 ' + streak + ' 站。', 'ok');
+      paintHud(); render();
+      if(streak >= STATIONS.length){ win(); }
+    } else {
+      var i = Math.floor(pos);
+      if(i < STATIONS.length && state[i] === 1){
+        say('这一站已经报过了，别重复播。', 'bad');
+        return;
+      }
+      miss++; streak = 0;
+      tone(160, 0.18, 'square', 0.06);
+      say('报早了——车头还没进斜纹广播区呢。失误 ' + miss + ' / ' + MAX_MISS + '。', 'bad');
+      paintHud(); render();
+      if(miss >= MAX_MISS){ lose(); }
+    }
+  }
+
+  function win(){
+    if(over) return;
+    running = false; over = true; cancelAnimationFrame(rafId);
+    tone(660, 0.12, 'sine', 0.05);
+    setTimeout(function(){ tone(880, 0.12, 'sine', 0.05); }, 120);
+    setTimeout(function(){ tone(1046, 0.22, 'sine', 0.05); }, 240);
+    say('八条广播一条不差。最后一条是：「下一站：档案室」。', 'ok');
+    lcdMain.textContent = '下一站：档案室';
+    lcdMain.className = 'main';
+    setTimeout(finish, 800);
+  }
+  function lose(){
+    if(over) return;
+    running = false; over = true; cancelAnimationFrame(rafId);
+    $('cno').textContent = 'ARCHIVE 1310 · 播音中止';
+    $('ctitle').textContent = '失误三次，今晚停播';
+    $('ctext').textContent = '报早了是空播，报晚了是漏报。广播室的门从外面锁上，屏幕上还在滚动一行字：「下一站：再来一次」。';
+    $('cfrag').textContent = 'FRAG-1310 · 未收入';
+    overlay.classList.add('on');
+  }
+
+  function resetAll(){
+    cancelAnimationFrame(rafId);
+    pos = 0; streak = 0; miss = 0; state = STATIONS.map(function(){ return 0; });
+    running = true; over = false; lastTs = 0;
+    overlay.classList.remove('on');
+    $('cno').textContent = 'ARCHIVE 1310 · 播音结束';
+    $('ctitle').textContent = '最后一站：档案室';
+    $('ctext').textContent = '「叮咚——各位乘客，本次列车终点站到了。」你念完最后一句，才发现报站器里传出的不是你的声音，而是这份档案自己的。今晚的报站员，签名栏上写着：1310。';
+    $('cfrag').textContent = 'FRAG-1310 · 已收入';
+    paintHud(); render();
+    say('车动了！等车头开进斜纹广播区再按「报站」。', '');
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(arr)) arr = [];
+      if(arr.indexOf('FRAG-1310') < 0){ arr.push('FRAG-1310'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  $('announceBtn').addEventListener('click', announce);
+  $('resetBtn').addEventListener('click', resetAll);
+  $('again').addEventListener('click', resetAll);
+  document.addEventListener('keydown', function(ev){
+    if(ev.code === 'Space' || ev.key === ' '){ ev.preventDefault(); announce(); }
+  });
+
+  buildRail();
+  resetAll();
+})();
+</script>
+</body>
+</html>

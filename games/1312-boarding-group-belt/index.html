@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登机口只认这一组 · 档案 1312</title>
+<meta name="ga:title" content="登机口只认这一组">
+<meta name="ga:tagline" content="广播念到第几组，传送带上就只刷那一组——刷错三次，闸机当场锁死。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 40px;background:radial-gradient(120% 70% at 50% 0,#16324a,#070e18 70%);color:#dbe6f0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.back{position:fixed;left:14px;top:14px;font:12px/1 ui-monospace,Menlo,monospace;color:#7f9bb3;text-decoration:none;z-index:40}
+.back:hover{color:#ffc65c}
+.no{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5a7b94;z-index:40}
+main{width:100%;max-width:430px;margin:0 auto}
+h1{margin:6px 0 6px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;color:#ffe2a8}
+.lead{margin:0 0 14px;text-align:center;font-size:12.5px;line-height:1.8;color:#8fa9be}
+.lead b{color:#ffc65c}
+.board{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #2a4055;border-radius:10px;background:linear-gradient(180deg,#101f2e,#0a1521);padding:10px 12px;margin-bottom:10px}
+.flap{display:flex;align-items:baseline;gap:6px}
+.flap .lab{font:10px/1 ui-monospace,monospace;color:#5f7c93;letter-spacing:.14em}
+#grp{display:inline-block;min-width:46px;text-align:center;font:700 34px/1 ui-monospace,Menlo,monospace;color:#ffcf6b;background:#1b1207;border:1px solid #5b4218;border-radius:6px;padding:4px 8px 2px;text-shadow:0 0 12px rgba(255,180,60,.55)}
+#grp.flip{animation:flp .22s linear}
+@keyframes flp{0%{transform:rotateX(0)}45%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+.hud{display:flex;flex-direction:column;gap:6px;font:11px/1 ui-monospace,monospace;color:#7f9bb3;text-align:right}
+.hud b{color:#e8f0f8}
+.stage{border-radius:12px;overflow:hidden;border:1px solid #24405a;background:#081220;line-height:0}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.msg{min-height:2.5em;margin:8px 0 0;text-align:center;font-size:12px;line-height:1.7;color:#8fa9be}
+.msg.ok{color:#6fd6a8}
+.msg.bad{color:#ff8f7f}
+.btnrow{display:flex;justify-content:center;margin-top:4px}
+.mid{font:12px/1 inherit;padding:9px 18px;border-radius:999px;border:1px solid #33526e;background:#102338;color:#bcd2e5;cursor:pointer;font-family:inherit}
+.mid:hover{border-color:#ffc65c;color:#ffc65c}
+.overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,9,16,.86);opacity:0;visibility:hidden;transition:opacity .22s}
+.overlay.on{opacity:1;visibility:visible}
+.card{width:100%;max-width:360px;border-radius:14px;padding:22px 20px 18px;background:linear-gradient(180deg,#132538,#0c1a2a);border:1px solid #2f4c66;text-align:center}
+.frag{display:inline-block;font:700 11px/1 ui-monospace,monospace;letter-spacing:.14em;color:#1a1206;background:#ffc65c;border-radius:999px;padding:6px 12px}
+.card h2{margin:12px 0 6px;font-size:19px;color:#ffe2a8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#93aec2}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row a,.row button{font:12px/1 inherit;padding:10px 16px;border-radius:999px;text-decoration:none;cursor:pointer;border:1px solid #33526e;background:#102338;color:#cfe3f4;font-family:inherit}
+.row a:hover,.row button:hover{border-color:#ffc65c;color:#ffc65c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<span class="no">No.1312 / boarding-group-belt</span>
+<main>
+  <h1>登机口只认这一组</h1>
+  <p class="lead">点传送带上属于<b>当前广播组</b>的登机牌，把它刷进闸机。刷错一次记一错，<b>错满三次</b>闸机锁死；送满 <b>12</b> 位就起飞。</p>
+  <div class="board">
+    <div class="flap"><span class="lab">正在登机</span><b id="grp">1</b><span class="lab">组</span></div>
+    <div class="hud"><span>已登机 <b id="score">0</b> / 12</span><span>失误 <b id="miss">0</b> / 3</span></div>
+  </div>
+  <div class="stage"><canvas id="cv" width="360" height="340"></canvas></div>
+  <p class="msg" id="msg">广播响了：现在登机第 1 组。</p>
+  <div class="btnrow"><button class="mid" id="reboot">重新排队</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <span class="frag" id="fragbadge">FRAG-1312</span>
+    <h2 id="ot">舱门关了，起飞</h2>
+    <p id="ob">十二张登机牌一张不差地刷进了闸机。广播里念的那一组，你一次也没听岔。</p>
+    <div class="row"><a href="../../index.html">回到档案室</a><button id="again">再玩一次</button></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var W=360,H=340;
+var CC=['','#d8574a','#e9a23b','#2fa58a','#7a6fd8'];
+var NEED=12, ALLOW=3;
+var passes=[], target=1, score=0, miss=0, state='run';
+var spawnT=0.5, phase=0, last=0, ac=null;
+
+function $(id){ return document.getElementById(id); }
+function audio(){
+  if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+  if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+  return ac;
+}
+function tone(f1,f2,dur,type,vol,delay){
+  var c=audio(); if(!c) return;
+  var t=c.currentTime+(delay||0);
+  var o=c.createOscillator(), g=c.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f1,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function rr(x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function newTarget(old){
+  var list=[1,2,3,4].filter(function(g){ return g!==old; });
+  return list[Math.floor(Math.random()*list.length)];
+}
+function spawn(){
+  var g=1+Math.floor(Math.random()*4);
+  var bars=[]; for(var i=0;i<7;i++) bars.push(1+Math.floor(Math.random()*2));
+  passes.push({x:W+14,y:172,grp:g,bars:bars,pop:0,flash:0,dead:false});
+}
+function hud(flip){
+  $('score').textContent=score;
+  $('miss').textContent=miss;
+  var g=$('grp');
+  g.textContent=target;
+  if(flip){ g.classList.remove('flip'); void g.offsetWidth; g.classList.add('flip'); }
+}
+function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+function drawSky(){
+  var lg=ctx.createLinearGradient(0,0,0,H);
+  lg.addColorStop(0,'#14304a'); lg.addColorStop(.55,'#0b1b2b'); lg.addColorStop(1,'#07111c');
+  ctx.fillStyle=lg; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<5;i++){
+    var lx=34+i*73;
+    var gl=ctx.createRadialGradient(lx,18,2,lx,18,44);
+    gl.addColorStop(0,'rgba(255,214,140,.30)'); gl.addColorStop(1,'rgba(255,214,140,0)');
+    ctx.fillStyle=gl; ctx.fillRect(lx-44,0,88,72);
+    ctx.fillStyle='#ffd98c'; rr(lx-14,10,28,5,2); ctx.fill();
+  }
+  ctx.fillStyle='rgba(8,18,30,.78)'; rr(16,42,156,34,5); ctx.fill();
+  ctx.strokeStyle='#2b4a63'; ctx.lineWidth=1; rr(16,42,156,34,5); ctx.stroke();
+  ctx.fillStyle='#5b7e99'; ctx.font='10px ui-monospace,Menlo,monospace';
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('GATE 1312 · 登机中', 26, 59);
+  ctx.fillStyle='#16222f'; ctx.fillRect(0,148,W,132);
+  ctx.fillStyle='#1e2d3c'; ctx.fillRect(0,154,W,120);
+  ctx.save(); ctx.beginPath(); ctx.rect(0,154,W,120); ctx.clip();
+  ctx.fillStyle='#26374a';
+  for(var x=-74+(phase%38); x<W+60; x+=38){
+    ctx.beginPath(); ctx.moveTo(x,154); ctx.lineTo(x+15,154); ctx.lineTo(x+67,274); ctx.lineTo(x+52,274); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle='#3d5b76'; ctx.fillRect(0,148,W,4); ctx.fillRect(0,274,W,4);
+  ctx.fillStyle='#0a1522'; ctx.fillRect(0,278,W,H-278);
+  ctx.fillStyle='#122233'; ctx.fillRect(0,278,W,3);
+}
+function drawPass(p){
+  var x=p.x, y=p.y, w=58, h=76;
+  ctx.save();
+  if(p.pop>0){
+    var k=Math.min(1,p.pop);
+    ctx.globalAlpha=1-k*k;
+    ctx.translate(x+w/2,y+h/2-k*34); ctx.scale(1+k*.35,1+k*.35); ctx.translate(-(x+w/2),-(y+h/2));
+  }
+  ctx.fillStyle='rgba(0,0,0,.35)'; rr(x+2,y+5,w,h,7); ctx.fill();
+  ctx.fillStyle=p.flash>0?'#ffd0c8':'#f7f1e0'; rr(x,y,w,h,7); ctx.fill();
+  ctx.save(); rr(x,y,w,h,7); ctx.clip();
+  ctx.fillStyle=p.flash>0?'#c0392b':CC[p.grp]; ctx.fillRect(x,y,w,18);
+  ctx.restore();
+  ctx.fillStyle='#fff'; ctx.font='700 8px ui-monospace,Menlo,monospace';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('GROUP', x+w/2, y+10);
+  ctx.fillStyle='#1c2c3b'; ctx.font='700 30px ui-monospace,Menlo,monospace'; ctx.textBaseline='alphabetic';
+  ctx.fillText(String(p.grp), x+w/2, y+51);
+  var bx=x+9;
+  for(var i=0;i<p.bars.length;i++){
+    ctx.fillStyle='#41566a'; ctx.fillRect(bx, y+58, p.bars[i]===1?2:3, 11);
+    bx += p.bars[i]===1?5:6;
+  }
+  if(p.flash>0){ ctx.strokeStyle='#ff6b5b'; ctx.lineWidth=2; rr(x-1,y-1,w+2,h+2,8); ctx.stroke(); }
+  ctx.restore();
+}
+function drawDispenser(){
+  ctx.fillStyle='#0d1a28'; rr(316,132,60,166,8); ctx.fill();
+  ctx.strokeStyle='#31506b'; ctx.lineWidth=1.5; rr(316,132,60,166,8); ctx.stroke();
+  ctx.fillStyle='#ffcf6b'; ctx.beginPath(); ctx.arc(346,150,4,0,6.3); ctx.fill();
+  ctx.fillStyle='#3a5876'; ctx.fillRect(324,196,44,7);
+  ctx.fillStyle='#27435c'; ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('登机牌口', 346, 286);
+}
+function drawAll(){
+  drawSky();
+  for(var i=0;i<passes.length;i++){ if(passes[i].pop<1) drawPass(passes[i]); }
+  drawDispenser();
+}
+function tap(p){
+  if(p.dead||state!=='run') return;
+  if(p.grp===target){
+    p.pop=0.001;
+    score++;
+    tone(660,990,0.16,'triangle',0.12);
+    tone(990,1320,0.14,'triangle',0.1,0.09);
+    target=newTarget(target);
+    hud(true);
+    if(score>=NEED){ state='won'; say('第 '+p.grp+' 组，刷上了。十二位旅客全部登机，舱门关闭。','ok'); setTimeout(finish,420); return; }
+    say('刷上了：第 '+p.grp+' 组。广播换到第 '+target+' 组。','ok');
+  } else {
+    p.flash=0.45; p.dead=true;
+    miss++;
+    tone(180,90,0.28,'square',0.12);
+    hud(false);
+    if(miss>=ALLOW){ state='lost'; say('闸机响了：这张是第 '+p.grp+' 组，不是第 '+target+' 组。闸机锁了。','bad'); setTimeout(loseOver,400); return; }
+    say('刷错了：这张是第 '+p.grp+' 组，现在只收第 '+target+' 组。','bad');
+  }
+}
+cv.addEventListener('pointerdown', function(e){
+  if(state!=='run') return;
+  e.preventDefault();
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)*(W/r.width);
+  var y=(e.clientY-r.top)*(H/r.height);
+  for(var i=passes.length-1;i>=0;i--){
+    var p=passes[i];
+    if(p.dead||p.pop>0) continue;
+    if(x>=p.x&&x<=p.x+58&&y>=p.y&&y<=p.y+76){ tap(p); return; }
+  }
+});
+function frame(ts){
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(state==='run'){
+    phase += dt*64;
+    spawnT -= dt;
+    if(spawnT<=0){ spawn(); spawnT=Math.max(0.72,1.2-score*0.035); }
+    var sp=50+score*1.6;
+    for(var i=0;i<passes.length;i++){
+      passes[i].x -= sp*dt;
+      if(passes[i].flash>0) passes[i].flash -= dt;
+    }
+  }
+  for(var j=0;j<passes.length;j++){ if(passes[j].pop>0) passes[j].pop += dt*2.6; }
+  passes = passes.filter(function(p){ return p.x>-70 && p.pop<1; });
+  drawAll();
+  requestAnimationFrame(frame);
+}
+function winOver(){
+  $('fragbadge').textContent='FRAG-1312 · 已收入';
+  $('ot').textContent='舱门关了，起飞';
+  $('ob').textContent='十二张登机牌一张不差地刷进了闸机。广播里念的那一组，你一次也没听岔。';
+  $('overlay').classList.add('on');
+}
+function loseOver(){
+  $('fragbadge').textContent='FRAG-1312 · 未收入';
+  $('ot').textContent='闸机锁了';
+  $('ob').textContent='错满三次。值班员探出头来，让你把队伍重新排一遍。';
+  $('overlay').classList.add('on');
+}
+function finish(){
+  try{
+    var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+    if(!Array.isArray(arr)) arr=[];
+    if(arr.indexOf('FRAG-1312')<0){ arr.push('FRAG-1312'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+  }catch(e){}
+  if(state==='run') state='won';
+  winOver();
+}
+window.__GA_FINISH=finish;
+function reset(){
+  passes=[]; target=1+Math.floor(Math.random()*4); score=0; miss=0; state='run'; spawnT=0.5;
+  $('overlay').classList.remove('on');
+  hud(true);
+  say('广播响了：现在登机第 '+target+' 组。');
+}
+$('again').addEventListener('click',reset);
+$('reboot').addEventListener('click',reset);
+hud(false);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

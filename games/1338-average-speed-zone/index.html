@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>区间测速 · 档案 1338</title>
+<meta name="ga:title" content="区间测速">
+<meta name="ga:tagline" content="两个龙门架之间八公里，只认平均速度；前面抢出来的三秒，后面得一分一分还回去。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--board:#0d6b45;--board2:#0a5536;--sign:#f6f7f1;--ink:#16241d;--paper:#eef1ec;--line:#cfd8cf;--bad:#c0392b;--good:#177a46;--amber:#d68910}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 44px;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5e7468;text-decoration:none;z-index:30}
+.back:hover{color:var(--board)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8ea296;z-index:30}
+.wrap{width:100%;max-width:480px;margin:0 auto}
+h1{margin:0 0 8px;font-size:28px;letter-spacing:.24em;text-align:center;font-weight:800}
+.boardtxt{margin:0 auto 12px;max-width:440px;font-size:12.5px;line-height:1.85;color:#3c5046}
+.boardtxt b{color:var(--board)}
+.dash{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+.big{flex:1.25;border-radius:12px;background:linear-gradient(180deg,var(--board),var(--board2));color:#fff;padding:10px 12px;text-align:center;box-shadow:0 4px 0 #073a25}
+.big span{display:block;font-size:10px;letter-spacing:.16em;opacity:.8}
+.big b{display:inline-block;font:800 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:0;margin:2px 4px 0 0}
+.big em{font:600 11px/1 ui-monospace,Menlo,monospace;font-style:normal;opacity:.85}
+.big.mid{background:linear-gradient(180deg,#b9770e,#8a5a08);box-shadow:0 4px 0 #5e3d05}
+.big.bad{background:linear-gradient(180deg,#c0392b,#96281d);box-shadow:0 4px 0 #6a1a12}
+.side{flex:1;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 10px;font:11px/1.7 ui-monospace,Menlo,monospace;color:#5e7468}
+.side b{display:block;font-size:19px;color:var(--ink);letter-spacing:0}
+.gauge{position:relative;height:26px;border-radius:8px;background:#dfe5dd;margin:0 auto 12px;overflow:hidden}
+.gauge .zone{position:absolute;top:0;bottom:0;left:25%;width:50%;background:repeating-linear-gradient(135deg,#9ad6ae 0 8px,#84c99b 8px 16px)}
+.gauge .zone span{position:absolute;left:0;right:0;top:5px;text-align:center;font:600 10px/1.4 ui-monospace,Menlo,monospace;color:#0c4a2a;letter-spacing:.06em}
+.gauge .mark{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:#16241d;transition:left .1s linear}
+.gauge .mk{position:absolute;top:0;bottom:0;width:1px;background:rgba(22,36,29,.22)}
+.segs{display:flex;flex-direction:column;gap:7px}
+.seg{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 11px 7px}
+.seg .top{display:flex;align-items:baseline;gap:6px}
+.seg .k{font:800 11px/1 ui-monospace,Menlo,monospace;padding:3px 5px;border-radius:4px;background:var(--board);color:#fff;letter-spacing:.02em}
+.seg .nm{flex:1;font-size:13px;font-weight:600}
+.seg .lim{font:10px/1 ui-monospace,Menlo,monospace;color:#7a8c82}
+.seg .spd{font:800 19px/1 ui-monospace,Menlo,monospace;color:var(--board);min-width:1.5em;text-align:right}
+.seg .u{font:10px/1 ui-monospace,Menlo,monospace;color:#7a8c82}
+.seg input[type=range]{display:block;width:100%;margin:7px 0 3px;accent-color:#0d6b45;height:22px}
+.seg .bot{display:flex;justify-content:space-between;font:10px/1.4 ui-monospace,Menlo,monospace;color:#7a8c82}
+.seg .bot .tt{color:#3c5046}
+.seg.hot{border-color:#e3b5ae;background:#fdf4f2}
+.seg.hot .spd{color:var(--bad)}
+.msg{min-height:40px;margin:10px 0 8px;font-size:12.5px;line-height:1.75;color:#3c5046;text-align:center}
+.msg.bad{color:var(--bad)}
+.msg.ok{color:var(--good)}
+.ctl{display:flex;gap:8px}
+.ctl button{font-family:inherit;cursor:pointer;min-height:48px;border-radius:10px}
+.run{flex:2;border:0;font-size:15px;font-weight:800;letter-spacing:.16em;color:#fff;background:linear-gradient(180deg,#12925e,#0a6a43);box-shadow:0 5px 0 #064227}
+.run:active{transform:translateY(3px);box-shadow:0 2px 0 #064227}
+.lite{flex:1;font-size:12px;color:#5e7468;background:transparent;border:1px dashed #a9b8ad}
+.overlay{position:fixed;inset:0;background:rgba(12,28,20,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;background:#fbfcf9;border:1px solid var(--line)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7a8c82}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.08em}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#3c5046}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9cc0ad;background:#eaf4ee;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#177a46}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font:600 13px/1.2 "PingFang SC",sans-serif;color:#fff;background:#0d6b45;border:1px solid #0d6b45;border-radius:9px;padding:10px 8px;cursor:pointer}
+.acts button{background:#fff;color:#0d6b45}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1338 / average-speed-zone</div>
+<main class="wrap">
+  <h1>区间测速</h1>
+  <p class="boardtxt">两座龙门架之间一共 <b>8 公里</b>，分成八段，每段各有自己的限速牌，油门只许踩到牌子上的数。<br>可真正拍照算数的是<b>全程平均速度</b>：不能高过 <b>60 km/h</b>（总用时不能少于 8 分 00 秒）；但也别磨蹭到 <b>10 分 00 秒</b> 以上——后车会把你按成筛子。<br>拖动每一段的速度条（步进 5 km/h），再看一眼平均表，然后去过龙门架。</p>
+
+  <div class="dash">
+    <div class="big" id="avgBox"><span>全 程 平 均</span><b id="avgNum">63.4</b><em>km/h</em></div>
+    <div class="side">总用时<b id="totT">7:34</b>合规窗口 8:00 – 10:00</div>
+  </div>
+  <div class="gauge" aria-hidden="true">
+    <div class="zone"><span>合 规 窗 口 8:00 – 10:00</span></div>
+    <div class="mk" style="left:25%"></div><div class="mk" style="left:75%"></div>
+    <div class="mark" id="mark"></div>
+  </div>
+
+  <div class="segs" id="segs"></div>
+  <p class="msg" id="msg">现在每一段都顶着限速跑：平均 63.4 km/h，超了。找一段松一松油门。</p>
+  <div class="ctl">
+    <button class="run" id="run" type="button">过 龙 门 架</button>
+    <button class="lite" id="reset" type="button">恢复各段限速</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cardNo">ARCHIVE 1338 · 区间通过</div>
+    <h2 id="cardTitle">平均速度刚好落在窗口里</h2>
+    <p id="cardText">两座龙门架同时亮了一下，罚单没来。前面每一段多踩的一脚，都被后面某一段松掉的那几秒找了回来。</p>
+    <span class="frag" id="cardFrag">FRAG-1338 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新配速</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SEGS = [
+    { k: 'K1', name: '入口直道', lim: 80 },
+    { k: 'K2', name: '老桥', lim: 60 },
+    { k: 'K3', name: '施工段', lim: 40 },
+    { k: 'K4', name: '下坡直道', lim: 100 },
+    { k: 'K5', name: '匝道汇入', lim: 70 },
+    { k: 'K6', name: '集镇路口', lim: 50 },
+    { k: 'K7', name: '河堤路', lim: 90 },
+    { k: 'K8', name: '终点前弯', lim: 60 }
+  ];
+  var ZONE_CAP = 60, FLOOR = 8, CEIL = 10, DIST = 8;
+  var speed = SEGS.map(function(s){ return s.lim; });
+  var done = false;
+  var segBox = document.getElementById('segs');
+
+  function $(id){ return document.getElementById(id); }
+
+  function totalMin(){
+    var t = 0;
+    for (var i = 0; i < speed.length; i++) t += 60 / speed[i];
+    return t;
+  }
+  function mmss(t){
+    var sec = Math.round(t * 60);
+    var m = Math.floor(sec / 60);
+    sec = sec % 60;
+    return m + ':' + (sec < 10 ? '0' + sec : sec);
+  }
+  function timeLabel(sec){
+    if (sec < 60) return sec + ' 秒';
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m + ' 分 ' + (r < 10 ? '0' : '') + r + ' 秒';
+  }
+  function segTime(i){ return 3600 / speed[i]; }
+
+  function markState(){
+    var t = totalMin(), avg = DIST / (t / 60);
+    var box = $('avgBox');
+    box.className = 'big' + (avg > ZONE_CAP + 0.001 ? ' bad' : (t > CEIL + 0.001 ? ' mid' : ''));
+    $('avgNum').textContent = avg.toFixed(1);
+    $('totT').textContent = mmss(t);
+    var pct = Math.max(0, Math.min(100, (t - 7) / 4 * 100));
+    $('mark').style.left = pct + '%';
+    for (var i = 0; i < SEGS.length; i++){
+      var row = segBox.querySelector('.seg[data-i="' + i + '"]');
+      if (!row) continue;
+      row.querySelector('.spd').textContent = speed[i];
+      row.querySelector('.tt').textContent = timeLabel(Math.round(segTime(i)));
+      if (speed[i] === 30) row.classList.add('hot'); else row.classList.remove('hot');
+    }
+    return { t: t, avg: avg };
+  }
+
+  function build(){
+    segBox.innerHTML = SEGS.map(function(s, i){
+      return '<div class="seg" data-i="' + i + '">' +
+        '<div class="top"><span class="k">' + s.k + '</span><span class="nm">' + s.name + '</span>' +
+        '<span class="lim">限速 ' + s.lim + '</span><span class="spd">' + speed[i] + '</span><span class="u">km/h</span></div>' +
+        '<input type="range" min="30" max="' + s.lim + '" step="5" value="' + speed[i] + '" data-i="' + i + '" aria-label="' + s.name + '速度">' +
+        '<div class="bot"><span>1 公里</span><span class="tt">' + timeLabel(Math.round(3600 / speed[i])) + '</span></div>' +
+        '</div>';
+    }).join('');
+    markState();
+  }
+
+  segBox.addEventListener('input', function(e){
+    var el = e.target;
+    if (!el || el.type !== 'range' || done) return;
+    var i = Number(el.getAttribute('data-i'));
+    speed[i] = Number(el.value);
+    markState();
+  });
+
+  function passGate(){
+    if (done) return;
+    var st = markState();
+    var msg = $('msg');
+    if (st.avg > ZONE_CAP + 0.01){
+      msg.className = 'msg bad';
+      msg.textContent = '龙门架闪了一下：全程平均 ' + st.avg.toFixed(1) + ' km/h，超过 60。罚单会寄到你家：超速 ' + (st.avg - ZONE_CAP).toFixed(1) + ' km/h。至少得让总用时到 8 分 00 秒。';
+      return;
+    }
+    if (st.t > CEIL + 0.001){
+      msg.className = 'msg bad';
+      msg.textContent = '没超速，可全程用了 ' + mmss(st.t) + '，平均只有 ' + st.avg.toFixed(1) + ' km/h。后面那列车队按了整整一路喇叭——10 分 00 秒以内必须到。';
+      return;
+    }
+    done = true;
+    msg.className = 'msg ok';
+    msg.textContent = '通过：全程 ' + mmss(st.t) + '，平均 ' + st.avg.toFixed(1) + ' km/h——既没超速，也没磨蹭。';
+    setTimeout(finish, 560);
+  }
+
+  function finish(){
+    try{
+      var arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1338') < 0){ arr.push('FRAG-1338'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+    var st = markState();
+    $('cardText').textContent = '全程 ' + mmss(st.t) + '，平均 ' + st.avg.toFixed(1) + ' km/h。两座龙门架同时亮了一下，罚单没来——前面每一段多踩的一脚，都被后面某一段松掉的那几秒找了回来。';
+    $('cardFrag').textContent = 'FRAG-1338 · 已收入';
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function resetAll(){
+    done = false;
+    speed = SEGS.map(function(s){ return s.lim; });
+    $('overlay').classList.remove('on');
+    $('msg').className = 'msg';
+    $('msg').textContent = '现在每一段都顶着限速跑：平均 63.4 km/h，超了。找一段松一松油门。';
+    build();
+  }
+
+  $('run').addEventListener('click', passGate);
+  $('reset').addEventListener('click', resetAll);
+  $('again').addEventListener('click', resetAll);
+
+  build();
+})();
+</script>
+</body>
+</html>

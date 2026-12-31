@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>避雷针覆盖圈 · 档案 1095</title>
+<meta name="ga:title" content="避雷针覆盖圈">
+<meta name="ga:tagline" content="一根针罩住屋顶上一整圈方格；雷落下来，只认没被罩住的那些菱形。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--bg:#0b181d;--tile:#102a31;--edge:#1e3f48;--copper:#e2ab4f;--sky:#8fe1ff}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:58px 14px 44px;background-color:var(--bg);background-image:linear-gradient(rgba(46,96,112,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(46,96,112,.14) 1px,transparent 1px);background-size:24px 24px;color:#cfe2e8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:13px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6c94a4;text-decoration:none;z-index:40}
+.back:hover{color:var(--copper)}
+.tag{position:fixed;right:13px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#48697a;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.kicker{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.28em;color:#5d8798;text-align:center;margin-bottom:6px}
+h1{margin:0 0 8px;font-size:clamp(25px,6.6vw,32px);letter-spacing:.2em;text-align:center;color:#f4e4c2;font-weight:700}
+.rule{margin:0 auto 12px;max-width:390px;font-size:12.5px;line-height:1.85;color:#94b0bb}
+.rule b{color:var(--copper);font-weight:600}
+.hud{display:flex;gap:6px;margin-bottom:10px}
+.hud span{flex:1;padding:8px 4px;text-align:center;border:1px solid var(--edge);border-radius:6px;background:rgba(13,32,38,.85);font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#7da3b2}
+.hud b{display:block;font-size:15px;color:#f2d9a2;letter-spacing:.02em}
+.hud.nope{animation:nope .32s linear}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;max-width:342px;margin:0 auto;padding:8px;border:1px solid var(--edge);border-radius:8px;background:rgba(7,20,25,.92);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.board.win{animation:flashok .7s ease-out}
+@keyframes flashok{0%{box-shadow:0 0 0 0 rgba(140,230,170,.7),0 10px 30px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 16px rgba(140,230,170,0),0 10px 30px rgba(0,0,0,.35)}}
+.cell{position:relative;z-index:1;aspect-ratio:1/1;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #1d3d47;border-radius:4px;background:var(--tile);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,box-shadow .12s}
+.cell:hover{border-color:#2f6577}
+.cell.need::before{content:"";display:block;width:11px;height:11px;background:var(--copper);transform:rotate(45deg);box-shadow:0 0 7px rgba(226,171,79,.55);transition:background .12s,box-shadow .12s}
+.cell.cov{background:#163845;box-shadow:inset 0 0 0 1px #2b6076}
+.cell.need.ok::before{background:#68dc8e;box-shadow:0 0 9px rgba(104,220,142,.8)}
+.cell.rod{background:#1e4757;z-index:3;border-color:#3b7d96}
+.pin{display:none;position:absolute;left:50%;top:50%;width:4px;height:30px;margin-left:-2px;margin-top:-27px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#d9f7ff,#3f9fc2);box-shadow:0 0 9px rgba(143,225,255,.75);pointer-events:none}
+.pin::after{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#c9f4ff;box-shadow:0 0 10px #9fe8ff}
+.rod .pin{display:block}
+.row{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.btn{font:600 13.5px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#08171c;background:linear-gradient(180deg,#f0c877,#d39c45);border:1px solid #f4d99f;border-radius:7px;padding:11px 22px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:#9bbac6;border-color:#2b5261}
+.msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9ab5c0}
+.msg.ok{color:#9de6b3}.msg.bad{color:#f2a78f}
+.overlay{position:fixed;inset:0;background:rgba(3,9,12,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:70}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#143039,#0a1a1f);border:1px solid #3d6d7c;border-radius:12px;padding:24px 20px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#6f99a8}
+.card h2{margin:12px 0 8px;font-size:22px;letter-spacing:.12em;color:#f6e7c4}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#94b2bd}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border:1px solid #8a6a2e;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#f0c877;background:#1c1810}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 110px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;color:#e9f4f7;background:#1c4553;border:1px solid #3a7182;border-radius:8px;padding:11px 8px;min-height:42px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1095 / rod-cover-roof</div>
+<main class="wrap">
+  <div class="kicker">屋顶防雷作业单 · 第 1095 号</div>
+  <h1>避雷针覆盖圈</h1>
+  <p class="rule">6×6 的屋顶上，画着<b>金色菱形</b>的格子住着怕雷的仪器。点一格就架一根避雷针——针能罩住它自己连同周围一圈（3×3）；再点一次就拔掉。避雷针<b>按配额发放</b>，把全部菱形罩住，这一层就算合闸。</p>
+  <div class="hud" id="hud"><span>屋顶层<b id="lvl">1 / 4</b></span><span>避雷针<b><i id="used" style="font-style:normal">0</i> / <i id="budget" style="font-style:normal">2</i></b></span><span>露在外头<b id="left">0</b></span></div>
+  <div class="board" id="board"></div>
+  <p class="msg" id="msg"></p>
+  <div class="row">
+    <button class="btn ghost" id="clearBtn" type="button">拔光这一层</button>
+    <button class="btn ghost" id="restartBtn" type="button">从第一层重来</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1095 · 四层屋顶已合闸</div>
+    <h2 id="ctitle">雷落下来，全罩住了</h2>
+    <p id="ctext">四层屋顶的菱形一个没漏。每一根避雷针都站在该站的那一格上，雷公绕着走。</p>
+    <span class="frag" id="cfrag">FRAG-1095 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再巡一遍屋顶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=6, H=6, N=W*H;
+  var LEVELS=[
+    {budget:2, targets:[[3,0],[4,0],[5,0],[3,1],[5,1],[1,2],[3,2],[4,2],[5,2],[1,3],[2,3],[3,3],[1,4],[2,4],[3,4]]},
+    {budget:3, targets:[[4,0],[5,0],[5,1],[0,2],[1,2],[2,2],[5,2],[0,3],[2,3],[4,3],[5,3],[0,4],[1,4],[2,4],[4,4],[5,4],[4,5],[5,5]]},
+    {budget:3, targets:[[0,0],[1,0],[2,0],[5,0],[0,1],[1,1],[4,1],[0,3],[1,3],[0,4],[1,4],[2,4],[0,5],[1,5]]},
+    {budget:4, targets:[[3,0],[4,0],[5,0],[1,1],[2,1],[3,1],[4,1],[5,1],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[4,4],[5,4],[0,5],[1,5],[4,5],[5,5]]}
+  ];
+  var board=document.getElementById('board'), msgEl=document.getElementById('msg');
+  var lvl=0, rods={}, cells=[], needSet={}, locked=false, timer=0, ctx=null;
+
+  function beep(freq, dur){
+    try{
+      if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      var t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.11,t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.16));
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+(dur||0.16)+0.03);
+    }catch(e){}
+  }
+  function say(text, kind){ msgEl.textContent=text; msgEl.className='msg'+(kind?' '+kind:''); }
+  function shakeHud(){
+    var h=document.getElementById('hud');
+    h.classList.remove('nope'); void h.offsetWidth; h.classList.add('nope');
+  }
+
+  function level(){ return LEVELS[lvl]; }
+
+  function buildLevel(){
+    clearTimeout(timer);
+    var L=level();
+    rods={}; locked=false;
+    needSet={};
+    L.targets.forEach(function(p){ needSet[p[1]*W+p[0]]=true; });
+    board.innerHTML=''; board.classList.remove('win'); cells=[];
+    for(var i=0;i<N;i++){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='cell'+(needSet[i]?' need':'');
+      b.setAttribute('aria-label','屋顶格子 '+((i%W)+1)+' 列 '+ (Math.floor(i/W)+1) +' 行');
+      var pin=document.createElement('span'); pin.className='pin'; b.appendChild(pin);
+      (function(idx){ b.addEventListener('click', function(){ tap(idx); }); })(i);
+      board.appendChild(b); cells.push(b);
+    }
+    document.getElementById('budget').textContent=L.budget;
+    document.getElementById('lvl').textContent=(lvl+1)+' / '+LEVELS.length;
+    paint();
+    say('第 '+(lvl+1)+' 层：这一层批了 '+L.budget+' 根针。把 '+L.targets.length+' 个金色菱形全罩进 3×3 的针圈里。');
+  }
+
+  function coverage(){
+    var cov={};
+    Object.keys(rods).forEach(function(k){
+      var i=+k, x=i%W, y=Math.floor(i/W);
+      for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){
+        var nx=x+dx, ny=y+dy;
+        if(nx>=0&&nx<W&&ny>=0&&ny<H) cov[ny*W+nx]=true;
+      }
+    });
+    return cov;
+  }
+
+  function paint(){
+    var cov=coverage(), left=0, covered=0;
+    for(var i=0;i<N;i++){
+      var b=cells[i], need=!!needSet[i], inCov=!!cov[i], hasRod=!!rods[i];
+      b.classList.toggle('cov', inCov);
+      b.classList.toggle('rod', hasRod);
+      var ok=need&&inCov;
+      b.classList.toggle('ok', ok);
+      if(need&&!ok) left++;
+      if(need&&ok) covered++;
+    }
+    document.getElementById('used').textContent=Object.keys(rods).length;
+    document.getElementById('left').textContent=left;
+    return {left:left, covered:covered};
+  }
+
+  function tap(i){
+    if(locked) return;
+    if(rods[i]){
+      delete rods[i]; beep(210,0.12);
+      var r0=paint();
+      say('拔掉了一根。已罩住 '+r0.covered+' 格，还有 '+r0.left+' 个菱形露在圈外。');
+      return;
+    }
+    if(Object.keys(rods).length>=level().budget){
+      beep(110,0.2); shakeHud();
+      say('针用完了：这一层只批了 '+level().budget+' 根。先点一根拨掉的，再挪到别处。','bad');
+      return;
+    }
+    rods[i]=true; beep(560,0.14);
+    var r=paint();
+    if(r.left===0){ passLevel(); return; }
+    say('针圈罩住了 '+r.covered+' 个菱形，还差 '+r.left+' 个。');
+  }
+
+  function passLevel(){
+    locked=true;
+    board.classList.add('win');
+    beep(660,0.18); setTimeout(function(){ beep(880,0.22); }, 110);
+    say('合闸！这一层的菱形全在针圈里了。','ok');
+    timer=setTimeout(function(){
+      if(lvl+1>=LEVELS.length){ winAll(); }
+      else { lvl++; buildLevel(); }
+    }, 950);
+  }
+
+  function storeFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1095')<0){ arr.push('FRAG-1095'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function setCard(c,t,x,f){
+    document.getElementById('cno').textContent=c;
+    document.getElementById('ctitle').textContent=t;
+    document.getElementById('ctext').textContent=x;
+    document.getElementById('cfrag').textContent=f;
+  }
+  function winAll(){
+    storeFrag();
+    setCard('ARCHIVE 1095 · 四层屋顶已合闸','雷落下来，全罩住了','四层屋顶的菱形一个没漏。每一根避雷针都站在该站的那一格上，雷公绕着走。','FRAG-1095 · 已收入');
+    document.getElementById('overlay').classList.add('on');
+  }
+  function resetAll(){
+    clearTimeout(timer);
+    lvl=0; locked=false;
+    document.getElementById('overlay').classList.remove('on');
+    buildLevel();
+  }
+  function clearLevel(){
+    if(locked) return;
+    rods={}; paint(); beep(180,0.12);
+    say('这一层的针都拔光了，重新摆。');
+  }
+
+  window.__GA_FINISH=function(){
+    try{
+      clearTimeout(timer);
+      locked=true;
+      storeFrag();
+      setCard('ARCHIVE 1095 · 四层屋顶已合闸','雷落下来，全罩住了','四层屋顶的菱形一个没漏。每一根避雷针都站在该站的那一格上，雷公绕着走。','FRAG-1095 · 已收入');
+      document.getElementById('overlay').classList.add('on');
+    }catch(e){}
+  };
+
+  document.getElementById('clearBtn').addEventListener('click', clearLevel);
+  document.getElementById('restartBtn').addEventListener('click', resetAll);
+  document.getElementById('again').addEventListener('click', resetAll);
+  buildLevel();
+})();
+</script>
+</body>
+</html>

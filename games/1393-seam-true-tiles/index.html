@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一缝不斜 · 档案 1393</title>
+<meta name="ga:title" content="一缝不斜">
+<meta name="ga:tagline" content="四边花色各不相同的瓷砖铺满一面墙，只能两块两块地对换，直到横缝竖缝全都对上。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--paper:#f5eee2;--tile:#fbf7ee;--ink:#332f2a;--soft:#8a8072;--red:#c9583d;--line:#d8cdb9}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 46px;color:var(--ink);font-family:"Songti SC","Noto Serif SC",Georgia,serif;background:var(--paper);background-image:radial-gradient(circle at 14px 14px,rgba(160,140,110,.16) 1.4px,transparent 1.5px);background-size:28px 28px}
+.back{position:fixed;left:14px;top:13px;z-index:30;font:11px/1 ui-monospace,Menlo,monospace;color:#9a8d79;text-decoration:none}
+.back:hover{color:var(--red)}
+.tag{position:fixed;right:14px;top:13px;z-index:30;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#b3a58e}
+.hall{width:100%;max-width:480px;margin:0 auto}
+.top{text-align:center;margin-bottom:14px}
+.kicker{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--red)}
+h1{margin:6px 0 8px;font-size:clamp(28px,8vw,38px);letter-spacing:.22em;font-weight:700}
+.lead{margin:0 auto;max-width:420px;font-size:12.5px;line-height:1.9;color:#6e6455}
+.lead b{color:var(--red)}
+.board-wrap{position:relative;background:#e9dfcd;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 10px 24px -18px rgba(80,60,30,.6)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.cell{position:relative;aspect-ratio:1/1}
+.tile{position:absolute;inset:0;border:0;padding:0;margin:0;border-radius:4px;background:var(--tile);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(120,100,70,.18), 0 2px 3px -1px rgba(90,70,40,.25);transition:transform .12s ease}
+.tile:active{transform:scale(.96)}
+.tile.sel{outline:3px solid var(--red);outline-offset:1px;transform:scale(.94);z-index:5}
+.tile .core{position:absolute;left:22%;right:22%;top:22%;bottom:22%;border-radius:2px;background:linear-gradient(135deg,#fdfaf3,#efe7d6);box-shadow:inset 0 0 0 1px rgba(150,130,95,.22)}
+.edge{position:absolute;border-radius:2px}
+.edge.t{left:0;right:0;top:0;height:15%}
+.edge.b{left:0;right:0;bottom:0;height:15%}
+.edge.l{top:0;bottom:0;left:0;width:15%}
+.edge.r{top:0;bottom:0;right:0;width:15%}
+.edge.c0{background:#c9583d}.edge.c1{background:#5c8c66}.edge.c2{background:#41628f}.edge.c3{background:#d8a33f}
+.edge.c-1{background:repeating-linear-gradient(45deg,#e5dac5 0 4px,#d6c9b0 4px 8px)}
+.edge.bad{box-shadow:inset 0 0 0 2.5px #ff2f16;animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{box-shadow:inset 0 0 0 2.5px rgba(255,47,22,.15)}}
+.hud{display:flex;gap:8px;margin:12px 0 10px}
+.hud div{flex:1;border:1px solid var(--line);border-radius:8px;background:#fbf6ec;padding:8px 4px;text-align:center}
+.hud span{display:block;font:9.5px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--soft)}
+.hud b{display:block;margin-top:2px;font:700 18px/1.2 ui-monospace,Menlo,monospace;color:var(--ink)}
+.hud b.warn{color:var(--red)}
+.hud b.good{color:#3f8a58}
+.msg{min-height:44px;margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#6e6455}
+.msg.ok{color:#3f8a58}.msg.no{color:var(--red)}
+.ops{display:flex;gap:8px}
+.ops button{flex:1;min-height:46px;border-radius:8px;border:1px solid #cbbca4;background:#fbf6ec;color:var(--ink);font:700 14px/1.2 "Songti SC",serif;letter-spacing:.12em;cursor:pointer}
+.ops button.primary{background:var(--red);border-color:#a4432d;color:#fff7ee}
+.overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(52,42,28,.86)}
+.overlay.on{display:flex}
+.card{width:100%;max-width:368px;max-height:90vh;overflow:auto;border-radius:12px;border:1px solid #d8c9ae;background:linear-gradient(180deg,#fdf9f0,#f1e7d5);padding:26px 22px;text-align:center;box-shadow:0 20px 50px -20px rgba(40,25,5,.7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#b2a288}
+.card h2{margin:12px 0 10px;font-size:24px;letter-spacing:.18em}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:2;color:#6e6455}
+.card p b{color:var(--red)}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 15px;border:1px solid var(--red);border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:8px;border:1px solid #cbbca4;background:#f6ecda;color:var(--ink);text-decoration:none;font:700 13px/1.2 "Songti SC",serif;cursor:pointer}
+.acts button{background:var(--red);border-color:#a4432d;color:#fff7ee}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1393 / seam-true-tiles</div>
+<main class="hall">
+  <div class="top">
+    <div class="kicker">泥 瓦 工 的 下 午</div>
+    <h1>一缝不斜</h1>
+    <p class="lead">十六块方砖，四边各印一种花色（<b>陶红 · 苔绿 · 靛蓝 · 蜜黄</b>）。相邻两块碰着的那条边必须同色，外圈贴着墙、不算数。点两块换位，把每一道缝都对上。</p>
+  </div>
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="hud">
+    <div><span>错 缝</span><b id="mm">0</b></div>
+    <div><span>换过几手</span><b id="mv">0</b></div>
+    <div><span>已对上的缝</span><b id="ok">0</b></div>
+  </div>
+  <p class="msg" id="msg">点亮的两块会换成彼此的位置；红边的缝就是还没对上的。</p>
+  <div class="ops">
+    <button type="button" class="primary" id="shuffle">重新打乱</button>
+    <button type="button" id="hint">让一路缝给我看</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1393 · 瓦工验收</div>
+    <h2>一缝不斜</h2>
+    <p>十六块砖，二十四处碰边：<b>陶红对陶红，苔绿对苔绿</b>，一道都没歪。<br>靠尺横过来、竖过去，缝都是直的——这面墙，过了。</p>
+    <span class="frag">FRAG-1393 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再铺一面</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var N = 4, COLORS = 4;
+  var slots = [];          // 当前位置上摆的砖
+  var picked = -1;         // 当前选中的格子
+  var moves = 0, solved = false, audio = null;
+  var boardEl = document.getElementById('board'), msgEl = document.getElementById('msg');
+
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function audioCtx() {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { audio = null; } }
+    if (audio && audio.state === 'suspended') { try { audio.resume(); } catch (e) {} }
+    return audio;
+  }
+  function tone(freq, ms, kind, vol) {
+    var c = audioCtx(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain(), now = c.currentTime;
+    o.type = kind || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol || 0.08, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + (ms || 120) / 1000);
+    o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + (ms || 120) / 1000 + 0.03);
+  }
+
+  // 生成一副“本来就铺好了”的砖，再打乱
+  function makeSolved() {
+    var g = [], k;
+    for (k = 0; k < N * N; k++) g.push({ t: -1, r: -1, b: -1, l: -1 });
+    for (var r = 0; r < N; r++) for (var c = 0; c < N - 1; c++) {
+      var a = rnd(COLORS); g[r * N + c].r = a; g[r * N + c + 1].l = a;
+    }
+    for (var r2 = 0; r2 < N - 1; r2++) for (var c2 = 0; c2 < N; c2++) {
+      var b = rnd(COLORS); g[r2 * N + c2].b = b; g[(r2 + 1) * N + c2].t = b;
+    }
+    return g;
+  }
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function misPairs() {
+    var list = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var p = r * N + c, here = slots[p];
+      if (c < N - 1) {
+        var right = slots[p + 1];
+        if (here.r !== right.l) list.push([p, 'r', p + 1, 'l']);
+      }
+      if (r < N - 1) {
+        var below = slots[p + N];
+        if (here.b !== below.t) list.push([p, 'b', p + N, 't']);
+      }
+    }
+    return list;
+  }
+
+  function draw() {
+    var bad = misPairs();
+    var badSet = {};
+    bad.forEach(function (pair) {
+      badSet[pair[0] + pair[1]] = 1;
+      badSet[pair[2] + pair[3]] = 1;
+    });
+    boardEl.innerHTML = '';
+    for (var p = 0; p < N * N; p++) {
+      var t = slots[p];
+      var cell = document.createElement('div'); cell.className = 'cell';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.dataset.p = p;
+      btn.className = 'tile' + (p === picked ? ' sel' : '');
+      btn.setAttribute('aria-label', '第 ' + (p + 1) + ' 格瓷砖');
+      var core = document.createElement('span'); core.className = 'core'; btn.appendChild(core);
+      ['t', 'r', 'b', 'l'].forEach(function (side) {
+        var e = document.createElement('span');
+        e.className = 'edge ' + side + ' c' + t[side] + (badSet[p + side] ? ' bad' : '');
+        btn.appendChild(e);
+      });
+      cell.appendChild(btn);
+      boardEl.appendChild(cell);
+    }
+    var total = 2 * N * (N - 1);
+    document.getElementById('mm').textContent = bad.length;
+    document.getElementById('mm').className = bad.length ? 'warn' : 'good';
+    document.getElementById('ok').textContent = (total - bad.length) + '/' + total;
+  }
+
+  function layoutFresh() {
+    var base = makeSolved();
+    do { slots = shuffled(base); } while (misPairs().length === 0);
+    picked = -1; moves = 0;
+    document.getElementById('mv').textContent = '0';
+    msgEl.textContent = '点亮的两块会换成彼此的位置；红边的缝就是还没对上的。';
+    msgEl.className = 'msg';
+    draw();
+  }
+
+  function onPick(pos) {
+    if (solved) return;
+    if (picked < 0) { picked = pos; tone(440, 70, 'sine', 0.05); draw(); return; }
+    if (picked === pos) { picked = -1; draw(); return; }
+    var tmp = slots[picked]; slots[picked] = slots[pos]; slots[pos] = tmp;
+    picked = -1; moves++;
+    document.getElementById('mv').textContent = moves;
+    tone(330, 90, 'triangle', 0.07);
+    var left = misPairs().length;
+    draw();
+    if (left === 0) {
+      solved = true;
+      msgEl.textContent = '二十四条碰边全部对上——一缝不斜。';
+      msgEl.className = 'msg ok';
+      [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, 260, 'sine', 0.08); }, i * 120); });
+      setTimeout(finish, 900);
+    } else {
+      msgEl.textContent = '换好了：还剩 ' + left + ' 条缝没对上。';
+      msgEl.className = 'msg';
+    }
+  }
+
+  function hint() {
+    if (solved) return;
+    var bad = misPairs();
+    if (!bad.length) return;
+    var pair = bad[rnd(bad.length)];
+    var a = pair[0], b = pair[1];
+    // 找出能和 a 这条边对上的另一块砖在哪儿，把它俩一起点亮
+    var want = slots[a][b];
+    var target = -1;
+    for (var p = 0; p < N * N; p++) {
+      if (p === a) continue;
+      if (slots[p][b === 'r' ? 'l' : 't'] === want && slots[p] !== slots[a]) { target = p; break; }
+    }
+    msgEl.textContent = target < 0
+      ? '第 ' + (a + 1) + ' 格朝' + (b === 'r' ? '右' : '下') + '那条边，花色没找到搭子——先动别处试试。'
+      : '听听：第 ' + (a + 1) + ' 格朝' + (b === 'r' ? '右' : '下') + '的边，要找花色相同的那一块（第 ' + (target + 1) + ' 格那块可以试试）。';
+    msgEl.className = 'msg';
+    var tiles = boardEl.querySelectorAll('.tile');
+    if (tiles[a]) { tiles[a].classList.add('sel'); }
+    if (target >= 0 && tiles[target]) { tiles[target].style.outline = '3px dashed #3f8a58'; }
+    tone(600, 60, 'square', 0.04);
+  }
+
+  function finish() {
+    var key = 'gameArchiveFrag';
+    var arr = [];
+    try { arr = JSON.parse(window.localStorage.getItem(key) || '[]'); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    if (arr.indexOf('FRAG-1393') === -1) {
+      arr.push('FRAG-1393');
+      try { window.localStorage.setItem(key, JSON.stringify(arr)); } catch (e2) {}
+    }
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH = finish;
+  boardEl.addEventListener('click', function (ev) {
+    var el = ev.target;
+    while (el && el !== boardEl && !(el.classList && el.classList.contains('tile'))) el = el.parentNode;
+    if (!el || el === boardEl) return;
+    onPick(+el.dataset.p);
+  });
+  document.getElementById('shuffle').addEventListener('click', function () {
+    if (solved) return;
+    layoutFresh();
+    tone(280, 80, 'triangle', 0.06);
+  });
+  document.getElementById('hint').addEventListener('click', hint);
+  document.getElementById('again').addEventListener('click', function () {
+    solved = false;
+    document.getElementById('overlay').classList.remove('on');
+    layoutFresh();
+  });
+  layoutFresh();
+})();
+</script>
+</body>
+</html>

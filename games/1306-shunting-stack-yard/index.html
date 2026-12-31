@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>调车线只有一条 · 档案 1306</title>
+<meta name="ga:title" content="调车线只有一条">
+<meta name="ga:tagline" content="到达的车厢顺序是乱的，正线只认 1 到 N；你手里只有一条尽头线，先进去的只能后出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 36px;background:#101826;background-image:linear-gradient(180deg,#0c1320 0,#16223a 46%,#0d1523 100%);color:#dbe6f2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6c82a0;text-decoration:none;z-index:40}
+.back:hover{color:#ffc65c}
+.plate{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4a5d78;z-index:40}
+.wrap{max-width:470px;margin:0 auto}
+h1{margin:0 0 7px;font-size:clamp(21px,5.8vw,28px);letter-spacing:.1em;color:#f0f5fb;text-align:center}
+.brief{margin:0 0 12px;font-size:12.5px;line-height:1.78;color:#93a7c2;text-align:center}
+.brief b{color:#ffc65c}
+.strip{display:flex;gap:8px;align-items:stretch;background:#0e1829;border:1px solid #223551;border-radius:8px;padding:9px 9px;margin-bottom:8px;min-height:60px}
+.tag{flex:0 0 52px;display:flex;flex-direction:column;justify-content:center;font:700 11px/1.5 "PingFang SC",sans-serif;letter-spacing:.1em;color:#7f97b6}
+.tag small{font:9px/1.4 ui-monospace,Menlo,monospace;color:#4f6684;letter-spacing:0}
+.cars{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:38px}
+.slot{width:34px;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 16px/1 ui-monospace,Menlo,monospace;position:relative}
+.car{background:linear-gradient(180deg,#ffd36b,#e9a52e);color:#3a2500;box-shadow:0 2px 0 #a9741a}
+.car.head{box-shadow:0 0 0 2px #fff3cf,0 2px 0 #a9741a}
+.car.top{background:linear-gradient(180deg,#8fd3ff,#4b9ede);color:#062038;box-shadow:0 0 0 2px #cfeaff}
+.car.used{background:#24344d;color:#5c7696;box-shadow:none}
+.slot.blank{border:1.5px dashed #2d4668;color:#3d5a80;font-weight:400;font-size:13px}
+.arrowmark{font:700 12px/1 ui-monospace,monospace;color:#5b7699;margin:0 1px}
+.none{font:11px/1 ui-monospace,monospace;color:#3f5778}
+.counters{display:flex;gap:8px;margin:2px 0 10px}
+.counters div{flex:1;background:#0e1829;border:1px solid #223551;border-radius:8px;padding:6px 4px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;color:#6c82a0}
+.counters b{display:block;font-size:14px;color:#ffc65c}
+.msg{min-height:40px;margin:0 0 9px;padding:8px 11px;border-radius:8px;background:#0e1829;border:1px solid #223551;font-size:12.5px;line-height:1.6;color:#a8bcd6}
+.msg.ok{color:#8fe6a8;border-color:#2a5a44}
+.msg.bad{color:#ff9d8a;border-color:#5f3030}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns button{min-height:48px;border-radius:9px;border:1px solid #2b4264;background:#17263e;color:#dbe6f2;font:700 14px/1.2 "PingFang SC",sans-serif;letter-spacing:.06em;cursor:pointer}
+.btns button:active{background:#21385a}
+.btns button.push{background:linear-gradient(180deg,#ffcf66,#e2a233);color:#332000;border-color:#b98323}
+.btns button.pop{background:linear-gradient(180deg,#79c7f7,#3d8dcf);color:#05203a;border-color:#2e73b0}
+.btns button.small{min-height:40px;font-size:12.5px;font-weight:600;color:#93a7c2;background:transparent;border-style:dashed}
+.btns button:disabled{opacity:.4;cursor:default}
+.keys{margin-top:8px;text-align:center;font:10px/1.5 ui-monospace,Menlo,monospace;color:#4f6684}
+.overlay{position:fixed;inset:0;background:rgba(5,10,19,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:#132036;border:1px solid #2d4668;border-radius:12px;padding:22px 20px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6c82a0}
+.card h2{margin:11px 0 9px;font-size:21px;letter-spacing:.06em;color:#f0f5fb}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#93a7c2}
+.frag{display:inline-block;margin-bottom:15px;padding:5px 14px;border:1px solid #6b5527;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffc65c;background:#241c0c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13.5px/1.2 "PingFang SC",sans-serif;color:#0e1829;background:#ffc65c;border:0;border-radius:9px;padding:11px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1306 / shunting-stack-yard</div>
+<main class="wrap">
+  <h1>调车线只有一条</h1>
+  <p class="brief">到达线里的车厢顺序是乱的，正线只认 <b>1、2、3……一直到最后一节</b>。<br>点「推入」把到达线最前面那节送进调车线；点「放行」把调车线<b>最外面那一节</b>（蓝色）拉上正线。尽头线只有一条：<b>先进去的，只能后出来</b>。放错一节，正线就接不上。</p>
+  <div class="strip"><div class="tag">到达线<small>车头在左</small></div><div class="cars" id="incoming"></div></div>
+  <div class="strip"><div class="tag">调车线<small>尽头线</small></div><div class="cars" id="stack"></div></div>
+  <div class="strip"><div class="tag">正线<small>目标 1→N</small></div><div class="cars" id="outgoing"></div></div>
+  <div class="counters"><div>编组<b id="cLevel">1 / 3</b></div><div>已出车<b id="cOut">0</b></div><div>操作<b id="cMoves">0</b></div></div>
+  <p class="msg" id="msg"></p>
+  <div class="btns">
+    <button type="button" class="push" id="pushBtn">推入调车线 ←</button>
+    <button type="button" class="pop" id="popBtn">放行到正线 →</button>
+    <button type="button" class="small" id="undoBtn">撤回上一步</button>
+    <button type="button" class="small" id="restartBtn">重来这一组</button>
+  </div>
+  <div class="keys">键盘：← 推入 · → 放行 · Z 撤回</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 1306 · 编组完成</div>
+    <h2>三组车，一条尽头线，全对上号</h2>
+    <p>五节、六节、七节，三组都靠同一条调车线拆开重排。先把该压的压住，再把该放的放出来——1 到 N 上了正线，机车挂头，发车。</p>
+    <span class="frag">FRAG-1306 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再编一组</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LEVELS = [
+    { seq:[4,2,1,3,5], label:'五节编组' },
+    { seq:[4,1,3,2,6,5], label:'六节编组' },
+    { seq:[1,6,3,2,5,4,7], label:'七节编组' }
+  ];
+  var lv = 0, incoming = [], stack = [], out = [], history = [], moves = 0, locked = false, ac = null;
+  var elIn = document.getElementById('incoming'), elStack = document.getElementById('stack'), elOut = document.getElementById('outgoing');
+  var elMsg = document.getElementById('msg'), overlay = document.getElementById('overlay');
+
+  function blip(f, dur, kind, vol){
+    if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ ac = null; } }
+    if(!ac) return;
+    if(ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+    try{
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = kind || 'square'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.04, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+    }catch(e){}
+  }
+  function say(t, k){ elMsg.textContent = t; elMsg.className = 'msg' + (k ? ' ' + k : ''); }
+  function goal(){ return incoming.length + stack.length + out.length; }
+
+  function draw(){
+    var N = goal();
+    elIn.innerHTML = '';
+    if(!incoming.length){ elIn.innerHTML = '<span class="none">（空）</span>'; }
+    incoming.forEach(function(n, i){
+      var d = document.createElement('div'); d.className = 'slot car' + (i === 0 ? ' head' : '');
+      d.textContent = n; elIn.appendChild(d);
+    });
+    if(incoming.length > 1){ elIn.appendChild(makeArrow('→')); }
+
+    elStack.innerHTML = '';
+    if(!stack.length){ elStack.innerHTML = '<span class="none">（空）</span>'; }
+    stack.forEach(function(n, i){
+      var d = document.createElement('div'); d.className = 'slot car' + (i === stack.length - 1 ? ' top' : '');
+      d.textContent = n; elStack.appendChild(d);
+    });
+    if(stack.length) elStack.appendChild(makeArrow('▸ 出口'));
+
+    elOut.innerHTML = '';
+    for(var i = 0; i < N; i++){
+      var d = document.createElement('div');
+      if(i < out.length){ d.className = 'slot car'; d.textContent = out[i]; }
+      else { d.className = 'slot blank'; d.textContent = (i + 1); }
+      elOut.appendChild(d);
+    }
+    document.getElementById('cLevel').textContent = (lv + 1) + ' / ' + LEVELS.length;
+    document.getElementById('cOut').textContent = out.length + ' / ' + N;
+    document.getElementById('cMoves').textContent = String(moves);
+    document.getElementById('undoBtn').disabled = !history.length || locked;
+    document.getElementById('pushBtn').disabled = !incoming.length || locked;
+    document.getElementById('popBtn').disabled = !stack.length || locked;
+  }
+  function makeArrow(t){
+    var s = document.createElement('span'); s.className = 'arrowmark'; s.textContent = t; return s;
+  }
+
+  function push(){
+    if(locked || !incoming.length) return;
+    var car = incoming.shift();
+    stack.push(car); history.push({ t:'push', car:car }); moves++;
+    blip(300 + car * 30, 0.07, 'square', 0.04);
+    say(car + ' 号车厢压进了调车线，压在最里面。');
+    draw();
+  }
+  function pop(){
+    if(locked || !stack.length) return;
+    var need = out.length + 1, car = stack[stack.length - 1];
+    if(car !== need){
+      blip(150, 0.18, 'sawtooth', 0.06);
+      say('不行：正线下一个位置要的是 ' + need + ' 号车厢，可调车线出口顶着的却是 ' + car + ' 号。要么先推别的车进去把它压住，要么另想办法。', 'bad');
+      return;
+    }
+    stack.pop(); out.push(car); history.push({ t:'pop', car:car }); moves++;
+    blip(520 + car * 45, 0.08, 'triangle', 0.045);
+    var N = goal();
+    if(out.length === N){ levelDone(); return; }
+    say(car + ' 号车厢挂上正线。下一节要 ' + (car + 1) + ' 号。', '');
+    draw();
+  }
+  function undo(){
+    if(locked || !history.length) return;
+    var h = history.pop();
+    if(h.t === 'push'){ stack.pop(); incoming.unshift(h.car); }
+    else { out.pop(); stack.push(h.car); }
+    moves = Math.max(0, moves - 1);
+    blip(210, 0.06, 'sine', 0.035);
+    say('撤回一步。调车线出口：' + (stack.length ? stack[stack.length - 1] + ' 号' : '空') + '。', '');
+    draw();
+  }
+  function levelDone(){
+    locked = true;
+    blip(660, 0.12, 'triangle', 0.05);
+    setTimeout(function(){ blip(880, 0.18, 'triangle', 0.05); }, 130);
+    say(LEVELS[lv].label + '完成！正线 ' + out.join(' - ') + '，用了 ' + moves + ' 步。', 'ok');
+    draw();
+    setTimeout(function(){
+      locked = false;
+      lv++;
+      if(lv >= LEVELS.length){ finish(); return; }
+      loadLevel();
+    }, 950);
+  }
+  function loadLevel(){
+    var L = LEVELS[lv];
+    incoming = L.seq.slice(); stack = []; out = []; history = []; moves = 0; locked = false;
+    say('第 ' + (lv + 1) + ' 组 · ' + L.label + '：到达顺序 ' + L.seq.join(' ') + '。把 1 到 ' + L.seq.length + ' 按顺序送上正线。', '');
+    draw();
+  }
+  function restart(){
+    if(locked) return;
+    stack = []; out = []; history = []; moves = 0;
+    incoming = LEVELS[lv].seq.slice();
+    blip(240, 0.08, 'sine', 0.04);
+    say('这一组已复位，从头再来。', '');
+    draw();
+  }
+  function resetAll(){
+    overlay.classList.remove('on');
+    lv = 0; loadLevel();
+  }
+  function finish(){
+    try{
+      var list = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(list)) list = [];
+      if(list.indexOf('FRAG-1306') < 0){ list.push('FRAG-1306'); localStorage.setItem('gameArchiveFrag', JSON.stringify(list)); }
+    }catch(e){}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  document.getElementById('pushBtn').addEventListener('click', push);
+  document.getElementById('popBtn').addEventListener('click', pop);
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('restartBtn').addEventListener('click', restart);
+  document.getElementById('again').addEventListener('click', resetAll);
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'ArrowLeft'){ ev.preventDefault(); push(); }
+    else if(ev.key === 'ArrowRight'){ ev.preventDefault(); pop(); }
+    else if(ev.key === 'z' || ev.key === 'Z'){ undo(); }
+  });
+
+  loadLevel();
+})();
+</script>
+</body>
+</html>

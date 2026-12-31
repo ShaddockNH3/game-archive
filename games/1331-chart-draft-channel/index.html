@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃水五米 · 档案 1331</title>
+<meta name="ga:title" content="吃水五米">
+<meta name="ga:tagline" content="海图上每个数字，就是那一格的水深。吃水五米的船，只走数字不小于五的格子；步数额度只有最短路加两步。">
+<meta name="ga:category" content="classic">
+<style>
+:root{--paper:#f6efdd;--ink:#1c3543;--dim:#66808c;--line:#cdbf9f;--gold:#e2622a;--deep:#14506e;--shoal:#ecd9b2;--green:#2a7a63;--red:#c0392b;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;background:radial-gradient(600px 340px at 50% -60px,#e8f1ee,#c9d8d6 78%);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.back{position:fixed;left:14px;top:14px;font:11px/1 var(--mono);color:#587681;text-decoration:none;z-index:30}
+.back:hover{color:var(--gold)}
+.plate{position:fixed;right:14px;top:14px;font:9.5px/1 var(--mono);letter-spacing:.06em;color:#8ba3aa;z-index:30}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+header{text-align:center;margin-bottom:9px}
+h1{margin:0 0 7px;font-size:clamp(26px,7.6vw,34px);letter-spacing:.24em;font-weight:800;color:#0f3b4e}
+.rule{margin:0 auto;max-width:400px;font-size:12px;line-height:1.85;color:#506b76}
+.rule b{color:var(--gold);font-weight:700}
+.hud{display:grid;grid-template-columns:1.25fr 1fr 1.15fr 1fr;gap:5px;margin-bottom:8px}
+.hud div{background:#fbf8ef;border:1px solid var(--line);border-radius:7px;padding:6px 4px 5px;text-align:center}
+.hud span{display:block;font:9px/1.4 var(--mono);letter-spacing:.08em;color:#93a5a8}
+.hud b{font:700 13px/1.3 var(--mono);color:#123d4f}
+.hud i{font:9px/1 var(--mono);font-style:normal;color:#93a5a8}
+.hud .hull b{color:var(--red);letter-spacing:.06em;font-size:12px}
+.hud .hull b .off{color:#d9c7a8}
+#chart{display:grid;gap:3px;background:var(--paper);padding:7px;border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 0 #bccdca;margin-bottom:8px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:5px;border:1px solid rgba(70,95,105,.16);display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--mono);cursor:pointer;padding:0;transition:transform .06s;color:#1a5866;background:#cfe9e4}
+.cell.deep{background:#a9d6d6}
+.cell.shoal{background:var(--shoal);color:#9a7846;background-image:repeating-linear-gradient(45deg,rgba(160,125,70,.16) 0 3px,transparent 3px 7px)}
+.cell:active{transform:scale(.94)}
+.cell.route{background:#3a88b6;color:#eef9ff;border-color:#1f5f85}
+.cell.head{background:var(--gold);color:#fff;border-color:#b74b1a;box-shadow:0 0 0 2px rgba(226,98,42,.28)}
+.cell .mark{position:absolute;top:1px;right:2px;font:700 7.5px/1.2 var(--mono);color:#b23c2a;letter-spacing:0}
+.cell.goal{outline:2px solid var(--red);outline-offset:-2px}
+.cell.route.goal{outline-color:#fff}
+.cell.head .mark{color:#fff7e8}
+.cell.flash{animation:flash .3s}
+@keyframes flash{50%{background:#f0b6ab}}
+.msg{min-height:36px;margin:0 0 8px;text-align:center;font-size:12px;line-height:1.7;color:#506b76;padding:0 4px}
+.msg.ok{color:var(--green);font-weight:600}
+.msg.bad{color:var(--red);font-weight:600}
+.row{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.row button{font:600 12.5px/1.2 inherit;letter-spacing:.06em;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:#fbf8ef;color:#3f6470;cursor:pointer}
+.row button#clearBtn{border-color:#1f5f85;background:#1f5f85;color:#e6f4fb}
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font:10px/1.5 var(--mono);color:#7b939a}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend .l1{background:#a9d6d6}
+.legend .l2{background:#cfe9e4}
+.legend .l3{background:var(--shoal)}
+.legend .l4{background:#3a88b6}
+.legend .l5{background:var(--gold)}
+.overlay{position:fixed;inset:0;background:rgba(9,30,40,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:var(--paper);border-radius:10px;padding:24px 20px;text-align:center;border-top:6px solid var(--gold)}
+.card .no{font:10px/1.4 var(--mono);letter-spacing:.22em;color:#93a5a8}
+.card h2{margin:12px 0 10px;font-size:23px;letter-spacing:.14em;color:#0f3b4e}
+.card p{margin:0 0 16px;font-size:12px;line-height:1.95;color:#5f7a84}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid var(--gold);color:#b6501c;font:700 10.5px/1 var(--mono);letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 13px/1.2 inherit;padding:12px 8px;min-height:44px;border-radius:8px;cursor:pointer;border:1px solid #1f5f85;background:#1f5f85;color:#e6f4fb}
+.acts a{background:transparent;color:#2c5c74}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1331 / chart-draft-channel</div>
+<main class="wrap">
+  <header>
+    <h1>吃 水 五 米</h1>
+    <p class="rule">海图上每个格子里的数字，就是那一格的水深（米）。<b>数字小于吃水的格子进不去</b>——那是浅滩和礁石。<br>从「起」格出发，上下左右一格一格挪到<b>红色浮标</b>；步数额度只有最短路再加两步。点自己走过的最后一格，可以退回来。</p>
+  </header>
+
+  <div class="hud">
+    <div><span>海图</span><b id="chartTxt">甲 · 7×7</b></div>
+    <div><span>吃水</span><b id="draftTxt">4.0</b><i> 米</i></div>
+    <div><span>步数</span><b id="stepTxt">0 / 16</b></div>
+    <div class="hull"><span>船壳</span><b id="hullTxt">♥♥♥</b></div>
+  </div>
+
+  <div id="chart"></div>
+
+  <p class="msg" id="msg">先找一条路：数字不小于吃水的格子才走得通。</p>
+
+  <div class="row">
+    <button id="clearBtn" type="button">重画路线</button>
+    <button id="resetBtn" type="button">换一套海图</button>
+  </div>
+
+  <div class="legend">
+    <span><i class="l1"></i>深水</span>
+    <span><i class="l2"></i>刚好够</span>
+    <span><i class="l3"></i>浅滩（走不进）</span>
+    <span><i class="l4"></i>你的路线</span>
+    <span><i class="l5"></i>船头</span>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="no">ARCHIVE 1331 · 三张海图</div>
+    <h2>三张海图，都走通了</h2>
+    <p>数字浅一分，就不是这条路。<br>你把三张海图折成手风琴的样子，盖了个「航路校正」的章，插进了 1331 号。</p>
+    <span class="frag">FRAG-1331 · 已归档</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走三张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LEVELS = [
+    { name: '甲', C: 7, R: 7, T: 4 },
+    { name: '乙', C: 8, R: 8, T: 5 },
+    { name: '丙', C: 9, R: 9, T: 6 }
+  ];
+  var HULLS = 3;
+
+  var elChart = document.getElementById('chart');
+  var elMsg = document.getElementById('msg');
+  var elChartTxt = document.getElementById('chartTxt');
+  var elDraft = document.getElementById('draftTxt');
+  var elStep = document.getElementById('stepTxt');
+  var elHull = document.getElementById('hullTxt');
+  var overlay = document.getElementById('overlay');
+
+  var level = 0, depth = [], opt = 0, budget = 0, path = [], hull = HULLS, phase = 'play', ac = null, epoch = 0;
+
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function note(f, d, k, v) {
+    var c = audio(); if (!c) return;
+    try {
+      var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = k || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v || 0.055, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+
+  function lv() { return LEVELS[level]; }
+  function say(t, c) { elMsg.textContent = t; elMsg.className = 'msg' + (c ? ' ' + c : ''); }
+
+  /* ---------- 寻路 ---------- */
+  function solve(d, T, C, R) {
+    var dist = [], y, x, i;
+    for (y = 0; y < R; y++) { dist.push([]); for (x = 0; x < C; x++) dist[y].push(-1); }
+    dist[R - 1][0] = 0;
+    var q = [[0, R - 1]], dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (q.length) {
+      var cur = q.shift();
+      for (i = 0; i < 4; i++) {
+        var nx = cur[0] + dirs[i][0], ny = cur[1] + dirs[i][1];
+        if (nx < 0 || ny < 0 || nx >= C || ny >= R) continue;
+        if (dist[ny][nx] !== -1) continue;
+        if (d[ny][nx] < T) continue;
+        dist[ny][nx] = dist[cur[1]][cur[0]] + 1;
+        q.push([nx, ny]);
+      }
+    }
+    return dist[0][C - 1];
+  }
+
+  function genGrid(C, R, T, unsafe) {
+    var d = [], y, x;
+    for (y = 0; y < R; y++) {
+      var row = [];
+      for (x = 0; x < C; x++) {
+        if (Math.random() < unsafe) row.push(1 + Math.floor(Math.random() * (T - 1)));
+        else row.push(T + Math.floor(Math.random() * (10 - T)));
+      }
+      d.push(row);
+    }
+    d[R - 1][0] = T + Math.floor(Math.random() * (10 - T));
+    d[0][C - 1] = T + Math.floor(Math.random() * (10 - T));
+    return d;
+  }
+
+  function buildChart(C, R, T) {
+    var man = C + R - 2, i, g, o;
+    for (i = 0; i < 420; i++) {
+      g = genGrid(C, R, T, 0.43);
+      o = solve(g, T, C, R);
+      if (o >= man + 3 && o <= man + Math.round(man * 0.85)) return { depth: g, opt: o, budget: o + 2 };
+    }
+    for (i = 0; i < 400; i++) {
+      g = genGrid(C, R, T, 0.36);
+      o = solve(g, T, C, R);
+      if (o >= man) return { depth: g, opt: o, budget: o + 2 };
+    }
+    g = genGrid(C, R, T, 0);
+    o = solve(g, T, C, R);
+    return { depth: g, opt: o, budget: o + 2 };
+  }
+
+  /* ---------- 渲染 ---------- */
+  function steps() { return path.length - 1; }
+  function inPath(x, y) {
+    for (var i = 0; i < path.length; i++) if (path[i][0] === x && path[i][1] === y) return true;
+    return false;
+  }
+
+  function draw() {
+    var L = lv(), C = L.C, R = L.R, T = L.T;
+    elChart.style.gridTemplateColumns = 'repeat(' + C + ', 1fr)';
+    elChart.innerHTML = '';
+    for (var y = 0; y < R; y++) {
+      for (var x = 0; x < C; x++) {
+        var d = depth[y][x];
+        var b = document.createElement('button');
+        b.type = 'button';
+        var cls = 'cell ' + (d < T ? 'shoal' : (d >= T + 2 ? 'deep' : ''));
+        var onPath = inPath(x, y);
+        if (onPath) cls = (x === path[path.length - 1][0] && y === path[path.length - 1][1]) ? 'cell head' : 'cell route';
+        if (x === C - 1 && y === 0) cls += ' goal';
+        b.className = cls;
+        b.setAttribute('data-x', x);
+        b.setAttribute('data-y', y);
+        var mark = '';
+        if (x === 0 && y === R - 1) mark = '<span class="mark">起</span>';
+        if (x === C - 1 && y === 0) mark += '<span class="mark">终</span>';
+        b.innerHTML = d + mark;
+        b.addEventListener('click', makeClick(x, y, b));
+        elChart.appendChild(b);
+      }
+    }
+    paintHud();
+  }
+
+  function makeClick(x, y, btn) {
+    return function () { walk(x, y, btn); };
+  }
+
+  function paintHud() {
+    var L = lv();
+    elChartTxt.textContent = L.name + ' · ' + L.C + '×' + L.R;
+    elDraft.textContent = L.T.toFixed(1);
+    elStep.textContent = steps() + ' / ' + budget;
+    var h = '';
+    for (var i = 0; i < HULLS; i++) h += i < hull ? '♥' : '<span class="off">♥</span>';
+    elHull.innerHTML = h;
+  }
+
+  /* ---------- 走 ---------- */
+  function resetPath() {
+    path = [[0, lv().R - 1]];
+    draw();
+  }
+
+  function walk(x, y, btn) {
+    if (phase !== 'play') return;
+    audio();
+    var L = lv(), C = L.C, R = L.R, T = L.T;
+    var head = path[path.length - 1];
+    if (x === head[0] && y === head[1]) {
+      if (path.length > 1) {
+        path.pop();
+        draw();
+        say('退回一格。现在走了 ' + steps() + ' 步，还能走 ' + (budget - steps()) + ' 步。', '');
+      }
+      return;
+    }
+    if (Math.abs(x - head[0]) + Math.abs(y - head[1]) !== 1) {
+      say('只能从船头那一格，上下左右挪一格。', '');
+      return;
+    }
+    if (depth[y][x] < T) {
+      btn.classList.add('flash');
+      setTimeout(function () { btn.classList.remove('flash'); }, 320);
+      hull--;
+      note(170, 0.24, 'sawtooth', 0.07);
+      var txt = '这一格水深 ' + depth[y][x] + ' 米，吃水 ' + T.toFixed(1) + ' 米——搁浅！船壳 -1。';
+      if (hull <= 0) {
+        hull = HULLS;
+        say(txt + ' 擦了三次，回起点补板吧，海图还在。', 'bad');
+        resetPath();
+        return;
+      }
+      say(txt + ' 还剩 ' + hull + ' 块船板。', 'bad');
+      paintHud();
+      return;
+    }
+    path.push([x, y]);
+    var used = steps();
+    if (x === C - 1 && y === 0) {
+      if (used <= budget) { levelDone(used); return; }
+      say('浮标就在眼前，可这一步已经走出额度了（' + used + ' / ' + budget + '）。', 'bad');
+      resetPath();
+      return;
+    }
+    if (used > budget) {
+      note(150, 0.3, 'sawtooth', 0.07);
+      say('步数用完了：已经走了 ' + used + ' 步，额度只有 ' + budget + ' 步。潮水把船推回了起点——重画路线。', 'bad');
+      resetPath();
+      return;
+    }
+    note(420 + used * 22, 0.05, 'triangle', 0.04);
+    draw();
+    say('第 ' + used + ' 步，水深 ' + depth[y][x] + ' 米，够走。还剩 ' + (budget - used) + ' 步。', '');
+  }
+
+  function levelDone(used) {
+    phase = 'wait';
+    note(523, 0.14, 'sine', 0.08);
+    setTimeout(function () { note(784, 0.35, 'sine', 0.08); }, 140);
+    say('到浮标了：' + used + ' 步，最短 ' + opt + ' 步。', 'ok');
+    draw();
+    var e = epoch;
+    if (level >= LEVELS.length - 1) {
+      setTimeout(function () { if (e === epoch) { phase = 'won'; finish(); } }, 1100);
+      return;
+    }
+    setTimeout(function () {
+      if (e !== epoch) return;
+      level++;
+      newChart();
+    }, 1300);
+  }
+
+  function newChart() {
+    var L = lv();
+    var c = buildChart(L.C, L.R, L.T);
+    depth = c.depth;
+    opt = c.opt;
+    budget = c.budget;
+    hull = HULLS;
+    path = [[0, L.R - 1]];
+    phase = 'play';
+    say(L.name + ' 号海图：吃水 ' + L.T.toFixed(1) + ' 米，步数额度 ' + budget + ' 步。从「起」格出发。', '');
+    draw();
+  }
+
+  function finish() {
+    try {
+      var raw = localStorage.getItem('gameArchiveFrag');
+      var arr = [];
+      try { arr = JSON.parse(raw || '[]'); } catch (e) { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf('FRAG-1331') < 0) { arr.push('FRAG-1331'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function reset() {
+    epoch++;
+    level = 0;
+    overlay.classList.remove('on');
+    newChart();
+  }
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    if (phase !== 'play') return;
+    resetPath();
+    say('路线擦干净了，从「起」格重来。', '');
+  });
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('again').addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

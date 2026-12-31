@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>压线 · 档案 1299</title>
+<meta name="ga:title" content="压线">
+<meta name="ga:tagline" content="球只要碰到一丁点白线就是界内——十球之内，五秒钟喊出界内还是界外。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;background:radial-gradient(500px 300px at 50% -40px,#1f3d48,#081216 74%);color:#e9f3f5;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;z-index:20;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#7da3ad;text-decoration:none}
+.back:hover{color:#f6e04a}
+.plate{position:fixed;right:12px;top:13px;z-index:20;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#4d7480}
+main{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(26px,7.6vw,34px);font-weight:900;letter-spacing:.3em;text-indent:.3em;color:#f2fafb}
+.rule{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#93b4bd}
+.rule b{color:#f6e04a;font-weight:600}
+.hud{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.hud span{padding:6px 11px;border:1px solid #1c4a58;border-radius:6px;background:#0a2129;font:11px/1.2 ui-monospace,Menlo,monospace;color:#7fa5af}
+.hud b{color:#f6e04a;font-size:13px}
+.frame{padding:5px;border:1px solid #1c4a58;border-radius:8px;background:#06171c;margin-bottom:8px}
+canvas{display:block;width:100%;height:auto;border-radius:5px;touch-action:manipulation}
+.tbar{height:6px;border-radius:3px;background:#122f39;overflow:hidden;margin-bottom:10px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#66d9c6,#f6e04a 60%,#ff7a5c)}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.row button{flex:1;min-height:52px;padding:12px 8px;border-radius:10px;font:800 17px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;cursor:pointer}
+.row button:active{transform:translateY(1px)}
+#bin{border:1px solid #2f9a78;background:#12493a;color:#b9f7e2}
+#bout{border:1px solid #a04a3c;background:#4a1d19;color:#ffb9ab}
+.row button:disabled{opacity:.4;cursor:default}
+.msg{min-height:40px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#93b4bd}
+.msg.ok{color:#9ff0c6}
+.msg.bad{color:#ff9d8c}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,13,.94);z-index:60}
+.overlay.on{display:flex}
+.judgecard{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:12px;border:1px solid #2a6374;background:linear-gradient(180deg,#0e2c36,#07181e)}
+.jc-top{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5d8f9c}
+.judgecard h2{margin:12px 0 8px;font-size:22px;color:#f2fafb;letter-spacing:.05em}
+.judgecard p{margin:0 0 14px;font-size:12.5px;line-height:1.85;color:#93b4bd}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 12px;border-radius:99px;border:1px solid #2a6374;background:#08222b;color:#f6e04a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:700 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:12px 8px;min-height:44px;border-radius:8px;background:#12414f;border:1px solid #2a6374;color:#e9f3f5;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1299 / line-touch-in</div>
+<main>
+  <h1>压线</h1>
+  <p class="rule">你是网球场的边线裁判。球落在边线附近，你只有<b>五秒</b>喊出来：<b>界内</b>，还是<b>界外</b>？规矩只有一条——只要球碰到一丁点白线，就算界内。十球里判对八球过关。</p>
+  <div class="hud"><span>第 <b id="hRound">1</b> / 10 球</span><span>判对 <b id="hRight">0</b></span><span>判错 <b id="hBad">0</b></span></div>
+  <div class="frame"><canvas id="court" width="400" height="340"></canvas></div>
+  <div class="tbar"><i id="tfill"></i></div>
+  <div class="row"><button id="bin" type="button">界内 IN</button><button id="bout" type="button">界外 OUT</button></div>
+  <p class="msg" id="msg">球落下来了——界内还是界外？</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="judgecard">
+    <div class="jc-top" id="jctop">ARCHIVE 1299 · 判罚被接受</div>
+    <h2 id="jctitle">十球，你的眼睛够毒</h2>
+    <p id="jctext">球碰到一点点白线，就是界内。差一个像素出界，也还是界外。</p>
+    <span class="frag" id="jcfrag">FRAG-1299 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再判十球</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cv = document.getElementById('court'), g = cv.getContext('2d');
+  var W = 400, H = 340, X0 = 44, X1 = 356, Y0 = 36, Y1 = 304, RAD = 8;
+  var TOTAL = 10, NEED = 8, SHOT = 5000;
+  var KINDS = ['in', 'in', 'line', 'line', 'edge', 'nearOut', 'nearOut', 'out', 'out'];
+  var round = 0, right = 0, wrong = 0, cur = null, locked = true, closed = false, choice = null, expireT = 0, ac = null;
+  var bar = document.getElementById('tfill'), msg = document.getElementById('msg'), ov = document.getElementById('overlay');
+  var bIn = document.getElementById('bin'), bOut = document.getElementById('bout');
+
+  function say(t, cls){
+    msg.textContent = t;
+    msg.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+  function tone(f, d, wave){
+    try{
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      var t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = wave || 'sine'; o.frequency.setValueAtTime(f, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(0.08, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(t); o.stop(t + d + 0.03);
+    }catch(e){}
+  }
+
+  function makeBall(){
+    var kind = KINDS[(Math.random() * KINDS.length) | 0];
+    var d;
+    if(kind === 'in') d = RAD + 5 + Math.random() * 20;
+    else if(kind === 'line') d = (Math.random() - 0.5) * RAD * 1.1;
+    else if(kind === 'edge') d = -(RAD - (0.8 + Math.random() * 1.6));
+    else if(kind === 'nearOut') d = -(RAD + 1.5 + Math.random() * 2.5);
+    else d = -(RAD + 8 + Math.random() * 10);
+    var edge = (Math.random() * 4) | 0;
+    var cx, cy;
+    if(edge === 0){ cy = Y0 + d; cx = X0 + 70 + Math.random() * (X1 - X0 - 140); }
+    else if(edge === 1){ cy = Y1 - d; cx = X0 + 70 + Math.random() * (X1 - X0 - 140); }
+    else if(edge === 2){ cx = X0 + d; cy = Y0 + 70 + Math.random() * (Y1 - Y0 - 140); }
+    else { cx = X1 - d; cy = Y0 + 70 + Math.random() * (Y1 - Y0 - 140); }
+    var touch = d + RAD;
+    return { kind: kind, cx: cx, cy: cy, d: d, touch: touch, in: touch >= 0, edge: edge };
+  }
+
+  function paintBall(cx, cy){
+    g.beginPath(); g.arc(cx, cy, RAD, 0, 6.2832);
+    g.fillStyle = '#dce83c'; g.fill();
+    g.lineWidth = 1.2; g.strokeStyle = '#7d8a12'; g.stroke();
+    g.beginPath(); g.arc(cx - RAD * 0.9, cy, RAD * 1.45, -0.95, 0.95);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.stroke();
+  }
+  function highlightEdge(ball, col){
+    g.strokeStyle = col; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath();
+    if(ball.edge === 0){ g.moveTo(ball.cx - 26, Y0 + 1.5); g.lineTo(ball.cx + 26, Y0 + 1.5); }
+    else if(ball.edge === 1){ g.moveTo(ball.cx - 26, Y1 - 1.5); g.lineTo(ball.cx + 26, Y1 - 1.5); }
+    else if(ball.edge === 2){ g.moveTo(X0 + 1.5, ball.cy - 26); g.lineTo(X0 + 1.5, ball.cy + 26); }
+    else { g.moveTo(X1 - 1.5, ball.cy - 26); g.lineTo(X1 - 1.5, ball.cy + 26); }
+    g.stroke();
+    g.lineCap = 'butt';
+  }
+
+  function paint(){
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#2c6b46'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#2e6ba6'; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+    g.fillStyle = 'rgba(255,255,255,.05)';
+    for(var s = 0; s < 6; s += 2) g.fillRect(X0 + s * (X1 - X0) / 6, Y0, (X1 - X0) / 6, Y1 - Y0);
+    var midY = (Y0 + Y1) / 2, s1 = Y0 + (Y1 - Y0) * 0.28, s2 = Y0 + (Y1 - Y0) * 0.72;
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(X0, s1); g.lineTo(X1, s1); g.stroke();
+    g.beginPath(); g.moveTo(X0, s2); g.lineTo(X1, s2); g.stroke();
+    g.beginPath(); g.moveTo((X0 + X1) / 2, s1); g.lineTo((X0 + X1) / 2, s2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(X0 - 8, midY); g.lineTo(X1 + 8, midY); g.stroke();
+    g.strokeStyle = '#f4fbff'; g.lineWidth = 3;
+    g.strokeRect(X0 + 1.5, Y0 + 1.5, X1 - X0 - 3, Y1 - Y0 - 3);
+    if(!cur) return;
+    if(locked){
+      highlightEdge(cur, cur.in ? '#7df58e' : '#ff7a66');
+      g.beginPath(); g.arc(cur.cx, cur.cy, RAD + 3, 0, 6.2832);
+      g.strokeStyle = cur.in ? '#7df58e' : '#ff7a66'; g.lineWidth = 2.5; g.stroke();
+    }
+    paintBall(cur.cx, cur.cy);
+  }
+
+  function freezeBar(){
+    var w = getComputedStyle(bar).width;
+    bar.style.transition = 'none';
+    bar.style.width = w;
+  }
+  function startTimer(){
+    clearTimeout(expireT);
+    bar.style.transition = 'none';
+    bar.style.width = '100%';
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + SHOT + 'ms linear';
+    bar.style.width = '0%';
+    expireT = setTimeout(function(){ if(!locked) judge(null); }, SHOT);
+  }
+  function nextBall(){
+    cur = makeBall();
+    choice = null; locked = false;
+    bIn.disabled = false; bOut.disabled = false;
+    say('球落下来了——界内还是界外？', '');
+    paint();
+    startTimer();
+  }
+  function fact(){
+    return cur.touch >= 0
+      ? '球压住边线 ' + cur.touch.toFixed(1) + ' 像素'
+      : '球离线还差 ' + (-cur.touch).toFixed(1) + ' 像素';
+  }
+  function judge(sayIn){
+    if(locked || closed) return;
+    locked = true;
+    clearTimeout(expireT);
+    freezeBar();
+    choice = sayIn;
+    bIn.disabled = true; bOut.disabled = true;
+    var ok = sayIn !== null && sayIn === cur.in;
+    if(ok) right++; else wrong++;
+    document.getElementById('hRight').textContent = right;
+    document.getElementById('hBad').textContent = wrong;
+    paint();
+    var head = sayIn === null ? '超时，这一球算丢了。' : (ok ? '判得对：' : '判错了：');
+    say(head + fact() + (cur.in ? ' → 界内。' : ' → 界外。'), ok ? 'ok' : 'bad');
+    tone(ok ? 820 : 180, ok ? 0.12 : 0.22);
+    round++;
+    document.getElementById('hRound').textContent = Math.min(round + 1, TOTAL);
+    if(round >= TOTAL){
+      closed = true;
+      setTimeout(function(){ if(right >= NEED) win(); else lose(); }, 1150);
+    } else {
+      setTimeout(function(){ if(!closed) nextBall(); }, 1150);
+    }
+  }
+
+  function putCard(top, title, text, frag){
+    document.getElementById('jctop').textContent = top;
+    document.getElementById('jctitle').textContent = title;
+    document.getElementById('jctext').textContent = text;
+    document.getElementById('jcfrag').textContent = frag;
+  }
+  function storeFrag(){
+    try{
+      var list = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if(!Array.isArray(list)) list = [];
+      if(list.indexOf('FRAG-1299') < 0){ list.push('FRAG-1299'); localStorage.setItem('gameArchiveFrag', JSON.stringify(list)); }
+    }catch(e){}
+  }
+  function win(){
+    clearTimeout(expireT); locked = true; closed = true;
+    storeFrag();
+    putCard('ARCHIVE 1299 · 判罚被接受', '十球，你的眼睛够毒', '球碰到一点点白线，就是界内。差一个像素出界，也还是界外。', 'FRAG-1299 · 已收入');
+    ov.classList.add('on');
+  }
+  function lose(){
+    clearTimeout(expireT); locked = true; closed = true;
+    putCard('ARCHIVE 1299 · 判罚被推翻', '十球只判对 ' + right + ' 球', '球压住白线哪怕一丁点，也算界内；球边和白线之间只要有缝，就是界外。', 'FRAG-1299 · 未收入');
+    ov.classList.add('on');
+  }
+  window.__GA_FINISH = win;
+
+  function resetAll(){
+    clearTimeout(expireT);
+    round = 0; right = 0; wrong = 0; closed = false; locked = true; cur = null;
+    ov.classList.remove('on');
+    putCard('ARCHIVE 1299 · 判罚被接受', '十球，你的眼睛够毒', '球碰到一点点白线，就是界内。差一个像素出界，也还是界外。', 'FRAG-1299 · 已收入');
+    document.getElementById('hRound').textContent = '1';
+    document.getElementById('hRight').textContent = '0';
+    document.getElementById('hBad').textContent = '0';
+    nextBall();
+  }
+  bIn.addEventListener('click', function(){ judge(true); });
+  bOut.addEventListener('click', function(){ judge(false); });
+  document.getElementById('again').addEventListener('click', resetAll);
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'i' || ev.key === 'I' || ev.key === 'ArrowLeft') judge(true);
+    else if(ev.key === 'o' || ev.key === 'O' || ev.key === 'ArrowRight') judge(false);
+  });
+  nextBall();
+})();
+</script>
+</body>
+</html>

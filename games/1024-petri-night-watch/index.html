@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>培养皿守夜人 · 档案 1024</title>
+<meta name="ga:title" content="培养皿守夜人">
+<meta name="ga:tagline" content="夜里菌落悄悄往外爬，你每夜只够按下一片抑菌纸，撑到天亮别超十格。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{
+  --night:#101a2b; --night2:#0a1220; --mist:#8fa9c4; --cream:#f2eed8;
+  --agar:#d9e6a2; --agar2:#c3d98a; --germ:#5e9c40; --germ2:#2f6a2c;
+  --paper:#e8f3f7; --warn:#ffce6b; --bad:#ff8d7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  min-height:100vh;padding:64px 12px 46px;
+  background:
+    radial-gradient(1.5px 1.5px at 18% 12%,rgba(255,255,255,.55) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 8%,rgba(255,255,255,.4) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 70% 22%,rgba(255,255,255,.3) 50%,transparent 51%),
+    radial-gradient(2px 2px at 30% 26%,rgba(255,255,255,.25) 50%,transparent 51%),
+    linear-gradient(180deg,#17263b 0,#0d1626 55%,#070d17 100%);
+  color:#e8eef6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.back{position:fixed;left:12px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7f96b0;text-decoration:none;z-index:30}
+.back:hover{color:var(--warn)}
+.tag{position:fixed;right:12px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#546a84;z-index:30}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+header{text-align:center;margin-bottom:14px}
+h1{margin:0 0 8px;font-size:clamp(25px,6.8vw,33px);letter-spacing:.12em;color:#f6f2df;font-weight:700}
+.rule{margin:0 auto;max-width:400px;font-size:12.5px;line-height:1.85;color:#93a9c2}
+.rule b{color:var(--warn);font-weight:600}
+.desk{
+  border-radius:20px;padding:14px 12px 16px;border:1px solid #24364f;
+  background:linear-gradient(180deg,rgba(25,39,58,.92),rgba(12,21,35,.95));
+  box-shadow:0 20px 44px rgba(0,0,0,.45);
+}
+.hud{display:flex;gap:8px;margin-bottom:12px}
+.hud .stat{flex:1;border-radius:10px;background:#0d1a2c;border:1px solid #21344c;text-align:center;padding:7px 4px}
+.hud .stat span{display:block;font-size:9px;letter-spacing:.16em;color:#6f87a3}
+.hud .stat b{display:block;margin-top:3px;font:700 15px/1.3 ui-monospace,Menlo,monospace;color:#f2eed8}
+.hud .stat b.hot{color:var(--bad)}
+.dishwrap{display:flex;justify-content:center;margin-bottom:10px}
+.dish{
+  width:100%;max-width:330px;aspect-ratio:1/1;
+  display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:4px;
+  padding:12px;border-radius:26px;
+  background:radial-gradient(120% 140% at 30% 20%,#ecf4c6 0%,var(--agar) 45%,var(--agar2) 100%);
+  border:3px solid #8fa96a;outline:6px solid rgba(255,255,255,.05);
+  box-shadow:inset 0 0 28px rgba(70,100,40,.35),0 14px 28px rgba(0,0,0,.45);
+}
+.cell{
+  border:0;padding:0;margin:0;background:transparent;border-radius:50%;cursor:pointer;
+  position:relative;transition:transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.cell:hover{background:rgba(255,255,255,.25)}
+.cell.germ{
+  background:radial-gradient(circle at 34% 30%,#9fd277 0%,var(--germ) 42%,var(--germ2) 100%);
+  box-shadow:0 0 0 2px rgba(60,110,45,.35),0 2px 5px rgba(20,50,20,.35);
+}
+.cell.germ::after{
+  content:"";position:absolute;right:16%;top:16%;width:22%;height:22%;border-radius:50%;
+  background:rgba(255,255,255,.45);
+}
+.cell.new{animation:bloom .4s ease-out}
+.cell.cleared{animation:wipe .4s ease-out}
+.cell.germ:hover{background:radial-gradient(circle at 34% 30%,#b3e08e 0%,#6eae4c 42%,#3c7a36 100%)}
+.cell.cleared:hover{background:rgba(255,255,255,.3)}
+@keyframes bloom{0%{transform:scale(.2);opacity:.2}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes wipe{0%{box-shadow:0 0 0 8px rgba(232,243,247,.9);transform:scale(1.08)}100%{box-shadow:0 0 0 0 rgba(232,243,247,0);transform:scale(1)}}
+.ops{display:flex;gap:8px;align-items:center}
+#nightBtn{
+  flex:1;min-height:48px;border-radius:12px;cursor:pointer;
+  font:600 15px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;
+  color:#241c06;background:linear-gradient(180deg,#ffd97e,#e8ad3e);border:1px solid #b98526;
+  box-shadow:0 4px 0 #8f6320;transition:transform .08s,box-shadow .08s;
+}
+#nightBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6320}
+#nightBtn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 #8f6320}
+.msg{min-height:20px;margin:10px 0 10px;text-align:center;font-size:12px;line-height:1.7;color:#9cb2c9}
+.msg.ok{color:#b6e58c}.msg.bad{color:var(--bad)}.msg.hint{color:var(--warn)}
+.foot{margin:10px 0 0;text-align:center;font-size:10.5px;line-height:1.7;color:#6f87a3}
+.overlay{position:fixed;inset:0;background:rgba(4,9,18,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;text-align:center;padding:24px 20px;border-radius:20px;border:1px solid #38516d;background:linear-gradient(180deg,#1a2b42,#0c1626);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#7f96b0}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.08em;color:#f6f2df}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a4b8cd}
+.card p b{color:var(--warn)}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 14px;border-radius:99px;border:1px solid #6c8a5a;background:#1a2a17;color:#b6e58c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:12px;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.acts a{background:#2a4260;border:1px solid #40618a;color:#eaf1f8}
+.acts button{background:transparent;border:1px dashed #4a6584;color:#a8bdd4}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1024 / petri-night-watch</div>
+<main class="wrap">
+  <header>
+    <h1>培养皿守夜人</h1>
+    <p class="rule">培养皿里有 3 处菌落。每入夜一次，每处菌落都会往外爬 <b>2 格</b>；你手上有 <b>3 片</b>抑菌纸，每夜至多拍下一片（清空以它为中心的 <b>3×3</b> 九格）。撑过 7 夜，天亮时皿里菌落不超过 <b>10 格</b>，就算守住。</p>
+  </header>
+  <section class="desk">
+    <div class="hud">
+      <div class="stat"><span>夜</span><b id="hNight">0 / 7</b></div>
+      <div class="stat"><span>菌落</span><b id="hCount">3</b></div>
+      <div class="stat"><span>抑菌纸</span><b id="hPaper">3 / 3</b></div>
+    </div>
+    <div class="dishwrap"><div class="dish" id="dish"></div></div>
+    <p class="msg" id="msg">点任意一格拍下抑菌纸，或者直接入夜。</p>
+    <div class="ops">
+      <button id="nightBtn" type="button">入夜 · 第 1 夜</button>
+    </div>
+    <p class="foot">青绿色圆点就是菌落。每夜只能拍一片纸；纸上没有后悔药。</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1024 · 守夜成功</div>
+    <h2 id="ctitle">天亮了，皿里一片清爽</h2>
+    <p id="ctext">七夜过去，菌落被压在天亮线以下。值班记录本上画下最后一个对勾，编号 <b>1024</b>，归档。</p>
+    <span class="frag" id="cfrag">FRAG-1024 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再守一夜</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SIZE = 7, NIGHTS = 7, PAPERS = 3, LIMIT = 10, FLOOD = 30, GROW = 2;
+  var board = new Array(SIZE * SIZE).fill(0);
+  var nightIdx = 0, paperLeft = PAPERS, paperThisNight = false;
+  var busy = false, over = false, cells = [];
+  var audioCtx = null;
+
+  function el(id) { return document.getElementById(id); }
+  var dishEl = el('dish'), msgEl = el('msg'), nightBtn = el('nightBtn'), overlay = el('overlay');
+
+  function ping(freq, ms, wave, peak) {
+    if (!audioCtx) { return; }
+    try {
+      var now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = wave || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(peak || 0.06, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + ms);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + ms + 0.04);
+    } catch (e) {}
+  }
+  function audioOn() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
+  }
+
+  function countGerms() {
+    var n = 0;
+    for (var i = 0; i < board.length; i++) { if (board[i]) { n++; } }
+    return n;
+  }
+
+  function say(text, kind) {
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function refreshHud() {
+    el('hNight').textContent = nightIdx + ' / ' + NIGHTS;
+    var c = countGerms();
+    el('hCount').textContent = String(c);
+    el('hCount').classList.toggle('hot', c > LIMIT);
+    el('hPaper').textContent = paperLeft + ' / ' + PAPERS;
+    if (nightIdx >= NIGHTS) {
+      nightBtn.disabled = true;
+      nightBtn.textContent = '天亮了';
+    } else {
+      nightBtn.textContent = '入夜 · 第 ' + (nightIdx + 1) + ' 夜';
+    }
+  }
+
+  function paintCell(i, flash) {
+    var b = board[i];
+    var c = cells[i];
+    c.className = 'cell' + (b ? ' germ' : '') + (flash ? ' ' + flash : '');
+  }
+
+  function buildDish() {
+    dishEl.innerHTML = '';
+    cells = [];
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cell';
+        b.setAttribute('aria-label', '第 ' + (Math.floor(idx / SIZE) + 1) + ' 行第 ' + (idx % SIZE + 1) + ' 列');
+        b.addEventListener('click', function () { placePaper(idx); });
+        dishEl.appendChild(b);
+        cells.push(b);
+      })(i);
+    }
+  }
+
+  function seedColonies() {
+    board.fill(0);
+    var placed = [];
+    var tries = 0;
+    while (placed.length < 3 && tries < 400) {
+      tries++;
+      var x = Math.floor(Math.random() * 49);
+      var r = Math.floor(x / SIZE), c = x % SIZE;
+      var ok = true;
+      for (var k = 0; k < placed.length; k++) {
+        var pr = Math.floor(placed[k] / SIZE), pc = placed[k] % SIZE;
+        if (Math.abs(pr - r) + Math.abs(pc - c) < 4) { ok = false; break; }
+      }
+      if (ok && !board[x]) { board[x] = 1; placed.push(x); }
+    }
+    // 兜底：若随机一直冲突，就补足三个不同的格子
+    var fallback = [10, 24, 38];
+    var need = 3 - placed.length;
+    for (var f = 0; f < fallback.length && need > 0; f++) {
+      if (!board[fallback[f]]) { board[fallback[f]] = 1; need--; }
+    }
+  }
+
+  function components() {
+    var seen = new Array(SIZE * SIZE).fill(0), groups = [];
+    for (var i = 0; i < board.length; i++) {
+      if (board[i] && !seen[i]) {
+        var stack = [i], group = [];
+        seen[i] = 1;
+        while (stack.length) {
+          var cur = stack.pop(); group.push(cur);
+          var r = Math.floor(cur / SIZE), c = cur % SIZE;
+          var nb = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]];
+          for (var k = 0; k < 4; k++) {
+            var nr = nb[k][0], nc = nb[k][1];
+            if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) { continue; }
+            var j = nr * SIZE + nc;
+            if (board[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+          }
+        }
+        groups.push(group);
+      }
+    }
+    return groups;
+  }
+
+  function spreadOnce() {
+    var groups = components();
+    var fresh = [];
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g], frontier = [];
+      for (var k = 0; k < group.length; k++) {
+        var r = Math.floor(group[k] / SIZE), c = group[k] % SIZE;
+        var dirs = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]];
+        for (var d = 0; d < 4; d++) {
+          var nr = dirs[d][0], nc = dirs[d][1];
+          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) { continue; }
+          var j = nr * SIZE + nc;
+          if (!board[j] && frontier.indexOf(j) < 0 && fresh.indexOf(j) < 0) { frontier.push(j); }
+        }
+      }
+      for (var step = 0; step < GROW && frontier.length; step++) {
+        var pick = Math.floor(Math.random() * frontier.length);
+        var cellIdx = frontier.splice(pick, 1)[0];
+        if (board[cellIdx]) { continue; }
+        board[cellIdx] = 1;
+        fresh.push(cellIdx);
+      }
+    }
+    return fresh;
+  }
+
+  function placePaper(idx) {
+    if (busy || over) { return; }
+    if (nightIdx >= NIGHTS) { return; }
+    if (paperLeft <= 0) { say('抑菌纸用完了，只能入夜了。', 'bad'); return; }
+    if (paperThisNight) { say('这一夜已经拍过一片了，点「入夜」让菌落继续爬。', 'hint'); return; }
+    audioOn();
+    var r = Math.floor(idx / SIZE), c = idx % SIZE;
+    var touched = [];
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        var nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) { continue; }
+        var j = nr * SIZE + nc;
+        if (board[j]) { board[j] = 0; touched.push(j); paintCell(j, 'cleared'); }
+      }
+    }
+    paperLeft--;
+    paperThisNight = true;
+    ping(520, 0.1, 'triangle', 0.06);
+    refreshHud();
+    if (touched.length) {
+      say('一片按下去，清掉了 ' + touched.length + ' 格菌落。', 'ok');
+    } else {
+      say('这一按落空了，周围没有菌落。', 'hint');
+    }
+    if (countGerms() === 0) {
+      over = true;
+      setTimeout(function () { finish(); }, 520);
+    }
+  }
+
+  function goNight() {
+    if (busy || over || nightIdx >= NIGHTS) { return; }
+    audioOn();
+    busy = true;
+    nightBtn.disabled = true;
+    var fresh = spreadOnce();
+    nightIdx++;
+    for (var i = 0; i < fresh.length; i++) { paintCell(fresh[i], 'new'); }
+    ping(180, 0.22, 'sine', 0.06);
+    paperThisNight = false;
+    refreshHud();
+    var c = countGerms();
+    if (c > FLOOD) {
+      say('菌落铺满了培养皿，失控了！', 'bad');
+      over = true;
+      busy = false;
+      setTimeout(function () { showLose('培养皿长满了', '菌落涨到 ' + c + ' 格，培养皿守不住了。值班员把盖子扣上，长叹一口气。'); }, 560);
+      return;
+    }
+    if (nightIdx >= NIGHTS) {
+      busy = false;
+      if (c <= LIMIT) {
+        say('天亮了！只剩 ' + c + ' 格菌落，守住了。', 'ok');
+        over = true;
+        setTimeout(function () { finish(); }, 640);
+      } else {
+        say('天亮了，可还有 ' + c + ' 格菌落，超过上限 ' + LIMIT + '。', 'bad');
+        over = true;
+        setTimeout(function () { showLose('天亮了，却没收住', '天亮时皿里还剩 ' + c + ' 格菌落，比上限多了 ' + (c - LIMIT) + ' 格。这一夜，算没守住。'); }, 640);
+      }
+      return;
+    }
+    say('第 ' + nightIdx + ' 夜过去，新爬出 ' + fresh.length + ' 格菌落。', c > LIMIT ? 'hint' : '');
+    setTimeout(function () {
+      if (!over) {
+        busy = false;
+        nightBtn.disabled = false;
+        refreshHud();
+        if (paperLeft <= 0) { say('抑菌纸用完了，没得选了，直接入夜吧。', 'hint'); }
+      }
+    }, 380);
+  }
+
+  function saveFragment() {
+    try {
+      var prev = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(prev)) { prev = []; }
+      if (prev.indexOf('FRAG-1024') === -1) { prev.push('FRAG-1024'); }
+      localStorage.setItem('gameArchiveFrag', JSON.stringify(prev));
+    } catch (e) {}
+  }
+
+  function finish() {
+    saveFragment();
+    el('cno').textContent = 'ARCHIVE 1024 · 守夜成功';
+    el('ctitle').textContent = '天亮了，皿里一片清爽';
+    el('ctext').innerHTML = '七夜过去，菌落被压在天亮线以下。值班记录本上画下最后一个对勾，编号 <b>1024</b>，归档。';
+    el('cfrag').textContent = 'FRAG-1024 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function showLose(title, text) {
+    el('cno').textContent = 'ARCHIVE 1024 · 守夜失败';
+    el('ctitle').textContent = title;
+    el('ctext').textContent = text;
+    el('cfrag').textContent = 'FRAG-1024 · 未收入';
+    overlay.classList.add('on');
+  }
+
+  function restart() {
+    overlay.classList.remove('on');
+    board.fill(0);
+    nightIdx = 0; paperLeft = PAPERS; paperThisNight = false;
+    busy = false; over = false;
+    nightBtn.disabled = false;
+    seedColonies();
+    buildDish();
+    for (var i = 0; i < board.length; i++) { paintCell(i); }
+    refreshHud();
+    say('点任意一格拍下抑菌纸，或者直接入夜。', '');
+  }
+
+  nightBtn.addEventListener('click', goNight);
+  el('again').addEventListener('click', restart);
+
+  seedColonies();
+  buildDish();
+  for (var i = 0; i < board.length; i++) { paintCell(i); }
+  refreshHud();
+})();
+</script>
+</body>
+</html>

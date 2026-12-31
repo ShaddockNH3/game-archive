@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刨平：一刨不多一刨不少 · 档案 1423</title>
+<meta name="ga:title" content="刨平：一刨不多一刨不少">
+<meta name="ga:tagline" content="板面高高低低，刨子只肯啃最高的那一段；刨空一下，这块料就少了一口。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 42px;background:linear-gradient(180deg,#241a12 0,#170f0a 46%,#0d0806 100%);color:#efe3cd;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.back{position:fixed;left:12px;top:13px;font:11px/1 ui-monospace,Menlo,monospace;color:#b08d5f;text-decoration:none;z-index:30}
+.back:hover{color:#ffd08a}
+.no{position:fixed;right:12px;top:13px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7a6142;z-index:30}
+.box{width:100%;max-width:420px;margin:0 auto}
+h1{margin:6px 0 10px;text-align:center;font-size:clamp(21px,5.6vw,28px);letter-spacing:.06em;color:#ffe9c2;font-weight:800}
+.rule{margin:0 0 12px;padding:10px 12px;border-left:3px solid #c98a3e;background:rgba(201,138,62,.08);font-size:12.5px;line-height:1.9;color:#c9b493;border-radius:0 6px 6px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.stat{background:#1e140d;border:1px solid #45311c;border-radius:6px;padding:7px 2px;text-align:center}
+.stat i{display:block;font:9px/1.3 ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.08em;color:#9b7f5a}
+.stat b{display:block;font:700 18px/1.3 ui-monospace,Menlo,monospace;color:#ffd08a}
+.stat.warn b{color:#ff8a6d}
+.stage{position:relative;border:1px solid #45311c;border-radius:8px;overflow:hidden;margin-bottom:10px;background:#120c08}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.bar{display:flex;gap:8px;margin-bottom:8px}
+button{flex:1;min-height:44px;padding:11px 8px;border-radius:6px;border:1px solid #a5722f;background:linear-gradient(180deg,#e0a34a,#b87327);color:#211409;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+button.flat{background:transparent;border-style:dashed;border-color:#6f5636;color:#c9b493}
+button:disabled{opacity:.4;cursor:default}
+.talk{min-height:20px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#c9b493}
+.talk.good{color:#9fe3a0}.talk.bad{color:#ff9678}
+.overlay{position:fixed;inset:0;background:rgba(7,4,2,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;background:#1d140d;border:1px solid #a5722f;border-radius:10px;padding:24px 20px;text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#b08d5f}
+.card h2{margin:12px 0 10px;font-size:21px;color:#ffe9c2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#c9b493}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border:1px dashed #a5722f;border-radius:6px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd08a}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:13px;font-family:inherit;color:#ffe9c2;background:#33230f;border:1px solid #6f5636;border-radius:6px;padding:12px 8px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="no">No.1423 / plane-flat-budget</div>
+<div class="box">
+  <h1>刨平：一刨不多一刨不少</h1>
+  <p class="rule">板面高高低低。<b>点一下某一列</b>（或 ← → 选中后按回车），刨子就从那一列顶上推过去：<b>只有当前最高的一段</b>（不比左右邻居矮、且高于最矮处）才刨得动，那一列薄一层。刨在低处会崩口，还照样耗掉一次刨程。刨数只备了「最少刨数 + 2 下」——在刨数用光之前，把板面刨成一条线。</p>
+  <div class="stats">
+    <div class="stat" id="stStrokes"><i>剩余刨数</i><b id="vStrokes">0</b></div>
+    <div class="stat"><i>还差层数</i><b id="vGap">0</b></div>
+    <div class="stat"><i>刨花</i><b id="vCurls">0</b></div>
+    <div class="stat" id="stNicks"><i>崩口</i><b id="vNicks">0</b></div>
+  </div>
+  <div class="stage"><canvas id="plank" width="360" height="240"></canvas></div>
+  <div class="bar">
+    <button id="newBtn" type="button" class="flat">换一块料</button>
+  </div>
+  <p class="talk" id="talk">板子已经架好，先从最高的那段下手。</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1423 · 刨面验收</div>
+    <h2 id="ctitle">板面平了</h2>
+    <p id="ctext">一列不差。</p>
+    <span class="frag" id="cfrag">FRAG-1423 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="againBtn" type="button">再刨一块</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLS = 9, BASE_Y = 198, UNIT = 22, X0 = 18, CW = 36;
+  const cv = document.getElementById('plank');
+  const g = cv.getContext('2d');
+  const talk = document.getElementById('talk');
+  const overlay = document.getElementById('overlay');
+  let h = [], strokes = 0, curls = 0, nicks = [], cursor = 0, phase = 'play';
+  let particles = [], shake = -1, shakeT = 0, flash = -1, flashT = 0, planeX = -1, planeT = 0;
+  let sound = null, tick = 0;
+
+  const colX = i => X0 + i * CW;
+  const colCenter = i => colX(i) + 17;
+
+  function bleep(freq, dur, kind, vol) {
+    if (!sound) { try { sound = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { sound = null; } }
+    if (!sound) return;
+    if (sound.state === 'suspended') { try { sound.resume(); } catch (e) {} }
+    const t = sound.currentTime, o = sound.createOscillator(), gn = sound.createGain();
+    o.type = kind || 'square'; o.frequency.setValueAtTime(freq, t);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(vol || 0.07, t + 0.015);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn); gn.connect(sound.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  function makeBoard() {
+    let arr, distinct, min, pot;
+    do {
+      arr = Array.from({ length: COLS }, () => 1 + Math.floor(Math.random() * 6));
+      distinct = new Set(arr).size;
+      min = Math.min(...arr);
+      pot = arr.reduce((s, v) => s + v - min, 0);
+    } while (distinct < 3 || pot < 10 || pot > 26);
+    h = arr;
+    nicks = Array(COLS).fill(0);
+    strokes = pot + 2;
+    curls = 0;
+    cursor = arr.indexOf(Math.max(...arr));
+    phase = 'play';
+    particles = []; shake = -1; flash = -1;
+    planeX = colCenter(cursor);
+    updateHud();
+    setTalk('板子已经架好，先从最高的那段下手。', '');
+  }
+
+  let gapNow = 0;
+  function updateHud() {
+    const mn = Math.min(...h);
+    gapNow = h.reduce((s, v) => s + v - mn, 0);
+    document.getElementById('vStrokes').textContent = strokes;
+    document.getElementById('vGap').textContent = gapNow;
+    document.getElementById('vCurls').textContent = curls;
+    document.getElementById('vNicks').textContent = nicks.reduce((a, b) => a + b, 0);
+  }
+  function setTalk(t, cls) { talk.textContent = t; talk.className = 'talk' + (cls ? ' ' + cls : ''); }
+
+  function finish() {
+    try {
+      const raw = localStorage.getItem('gameArchiveFrag');
+      let ls = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(ls)) ls = [];
+      if (ls.indexOf('FRAG-1423') < 0) { ls.push('FRAG-1423'); localStorage.setItem('gameArchiveFrag', JSON.stringify(ls)); }
+    } catch (e) {}
+    document.getElementById('cno').textContent = 'ARCHIVE 1423 · 刨面验收';
+    document.getElementById('ctitle').textContent = '板面平了';
+    document.getElementById('cfrag').textContent = 'FRAG-1423 · 已收入';
+    overlay.classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function showLose() {
+    document.getElementById('cno').textContent = 'ARCHIVE 1423 · 料废了';
+    document.getElementById('ctitle').textContent = '刨数用光了';
+    document.getElementById('ctext').textContent = '板面还差 ' + gapNow + ' 层没刨齐，刨子却已经推不动了。崩口 ' + nicks.reduce((a, b) => a + b, 0) + ' 处，这块料只能垫桌脚。换一块，记住：只啃最高的那段。';
+    document.getElementById('cfrag').textContent = 'FRAG-1423 · 未收入';
+    overlay.classList.add('on');
+  }
+
+  function spawnCurls(i, good) {
+    const topY = BASE_Y - h[i] * UNIT;
+    const n = good ? 5 : 8;
+    for (let k = 0; k < n; k++) {
+      particles.push({
+        x: colCenter(i) + (Math.random() * 26 - 13),
+        y: topY + (Math.random() * 8 - 4),
+        vx: (Math.random() - 0.5) * (good ? 80 : 140),
+        vy: good ? -(50 + Math.random() * 70) : -(30 + Math.random() * 90),
+        r: 2 + Math.random() * 3,
+        life: 0.6 + Math.random() * 0.35,
+        max: 0.95,
+        tone: good ? '#f0c37a' : '#ff8a63'
+      });
+    }
+  }
+
+  function tryCut(i) {
+    if (phase !== 'play') return;
+    if (i < 0 || i >= COLS) return;
+    cursor = i;
+    const mn = Math.min(...h);
+    const left = i > 0 ? h[i - 1] : -1;
+    const right = i < COLS - 1 ? h[i + 1] : -1;
+    const valid = h[i] > mn && h[i] >= left && h[i] >= right;
+    strokes--;
+    if (valid) {
+      h[i]--; curls++;
+      spawnCurls(i, true);
+      flash = i; flashT = 1;
+      bleep(210 + h[i] * 22, 0.09, 'triangle', 0.08);
+    } else {
+      nicks[i]++;
+      shake = i; shakeT = 1;
+      spawnCurls(i, false);
+      bleep(95, 0.16, 'sawtooth', 0.08);
+    }
+    updateHud();
+    if (gapNow === 0) {
+      phase = 'win';
+      setTalk('板面平了！刨花 ' + curls + ' 卷，崩口 ' + nicks.reduce((a, b) => a + b, 0) + ' 处。', 'good');
+      bleep(523, 0.1, 'triangle', 0.09);
+      setTimeout(() => { bleep(659, 0.1, 'triangle', 0.09); }, 110);
+      setTimeout(() => { bleep(784, 0.16, 'triangle', 0.09); }, 220);
+      document.getElementById('ctext').textContent = '一列不差，板面刨成了一条线。共出刨花 ' + curls + ' 卷，崩口 ' + nicks.reduce((a, b) => a + b, 0) + ' 处，刨子还剩 ' + strokes + ' 程。木匠把板子翻过来，在背面写了个「平」字。';
+      setTimeout(finish, 620);
+      return;
+    }
+    if (strokes <= 0) {
+      phase = 'lose';
+      setTalk('刨数用光了，板面还没齐。', 'bad');
+      setTimeout(showLose, 420);
+      return;
+    }
+    if (valid) {
+      setTalk('好一刨。' + (h[i] === mn || h[i] < Math.max(...h) ? '这一列已经齐了。' : '继续找最高的那段。'), '');
+    } else {
+      const reason = h[i] <= mn ? '这一列已经在最矮处了' : '旁边还有比它高的';
+      setTalk('崩口！' + reason + '，刨子啃空了，还白耗一程。', 'bad');
+    }
+  }
+
+  function pill(x, y, w, hh, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + hh - r); g.quadraticCurveTo(x + w, y + hh, x + w - r, y + hh);
+    g.lineTo(x + r, y + hh); g.quadraticCurveTo(x, y + hh, x, y + hh - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function render() {
+    // 背景
+    const bg = g.createLinearGradient(0, 0, 0, 240);
+    bg.addColorStop(0, '#1a120c'); bg.addColorStop(1, '#0e0805');
+    g.fillStyle = bg; g.fillRect(0, 0, 360, 240);
+
+    // 台面
+    g.fillStyle = '#2b1d12';
+    g.fillRect(0, 210, 360, 30);
+    g.fillStyle = '#3d2a1a';
+    g.fillRect(0, 210, 360, 3);
+
+    // 目标线（最矮处）
+    const mn = Math.min(...h);
+    const targetY = BASE_Y - mn * UNIT;
+    g.save();
+    g.strokeStyle = 'rgba(140,220,240,.55)';
+    g.setLineDash([6, 5]);
+    g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(6, targetY); g.lineTo(354, targetY); g.stroke();
+    g.restore();
+    g.fillStyle = 'rgba(140,220,240,.85)';
+    g.font = '9px ui-monospace,Menlo,monospace';
+    g.fillText('刨齐这条线', 8, targetY - 4);
+
+    // 刻度尺
+    g.fillStyle = 'rgba(255,220,170,.22)';
+    g.font = '8px ui-monospace,Menlo,monospace';
+    for (let lv = 1; lv <= 6; lv++) {
+      const y = BASE_Y - lv * UNIT;
+      g.fillRect(2, y, 5, 1);
+      g.fillText(String(lv), 8, y + 3);
+    }
+
+    // 木板各列
+    for (let i = 0; i < COLS; i++) {
+      let ox = 0;
+      if (shake === i && shakeT > 0) ox = Math.sin(shakeT * 42) * 3.2;
+      const x = colX(i) + ox;
+      const top = BASE_Y - h[i] * UNIT;
+      const grd = g.createLinearGradient(0, top, 0, BASE_Y);
+      grd.addColorStop(0, '#e8c184'); grd.addColorStop(0.35, '#d2a25f'); grd.addColorStop(1, '#9c6a33');
+      g.fillStyle = grd;
+      g.fillRect(x, top, 32, h[i] * UNIT);
+      // 顶面高光
+      g.fillStyle = '#f8e0b3';
+      g.fillRect(x, top, 32, 3);
+      if (flash === i && flashT > 0) {
+        g.fillStyle = 'rgba(255,246,214,' + (flashT * 0.55).toFixed(3) + ')';
+        g.fillRect(x, top, 32, h[i] * UNIT);
+      }
+      // 木纹
+      g.strokeStyle = 'rgba(96,58,22,.28)';
+      g.lineWidth = 1;
+      for (let k = 1; k < h[i]; k++) {
+        const yy = BASE_Y - k * UNIT + 6;
+        g.beginPath(); g.moveTo(x + 4, yy); g.lineTo(x + 28, yy + Math.sin(k + i) * 1.5); g.stroke();
+      }
+      // 崩口标记
+      for (let n = 0; n < Math.min(nicks[i], 3); n++) {
+        g.fillStyle = '#5a2a16';
+        g.beginPath();
+        g.moveTo(x + 32, top + 6 + n * 7);
+        g.lineTo(x + 24, top + 10 + n * 7);
+        g.lineTo(x + 32, top + 14 + n * 7);
+        g.closePath(); g.fill();
+      }
+      // 高度数字
+      g.fillStyle = 'rgba(60,34,12,.72)';
+      g.font = 'bold 11px ui-monospace,Menlo,monospace';
+      g.fillText(String(h[i]), x + 13, top + 15);
+      // 光标
+      if (i === cursor && phase === 'play') {
+        g.strokeStyle = 'rgba(255,232,170,.9)';
+        g.lineWidth = 1.6;
+        g.strokeRect(x + 1, top - 1, 30, h[i] * UNIT + 1);
+      }
+    }
+    g.fillStyle = '#2b1d12';
+    g.fillRect(0, BASE_Y, 360, 12);
+
+    // 刨子
+    const px = planeX;
+    const pcol = Math.max(0, Math.min(COLS - 1, Math.round((px - 35) / CW)));
+    let ptop = BASE_Y - h[pcol] * UNIT;
+    if (phase === 'lose' || phase === 'win') ptop += 0;
+    g.save();
+    g.translate(px, ptop);
+    g.fillStyle = '#5b3416';
+    pill(-26, -30, 52, 26, 5); g.fill();
+    g.fillStyle = '#8a5726';
+    pill(-24, -28, 48, 10, 4); g.fill();
+    g.fillStyle = '#c4c9d2';
+    g.beginPath(); g.moveTo(-5, -6); g.lineTo(5, -6); g.lineTo(2, 6); g.lineTo(-2, 6); g.closePath(); g.fill();
+    g.fillStyle = '#3e2410';
+    pill(12, -36, 8, 14, 3); g.fill();
+    g.restore();
+
+    // 刨花粒子
+    for (const p of particles) {
+      g.globalAlpha = Math.max(0, Math.min(1, p.life / 0.35));
+      g.strokeStyle = p.tone;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r + (1 - p.life / p.max) * 4, Math.PI * 0.15, Math.PI * 1.35);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
+  function loop() {
+    tick++;
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - 0.07);
+    if (flashT > 0) flashT = Math.max(0, flashT - 0.08);
+    if (cursor >= 0) {
+      const tx = colCenter(cursor);
+      planeX += (tx - planeX) * 0.35;
+    }
+    const dt = 0.016;
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function toCol(e) {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * 360 / r.width;
+    return Math.floor((x - X0) / CW);
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    tryCut(toCol(e));
+  });
+  window.addEventListener('keydown', e => {
+    if (phase !== 'play') return;
+    if (e.key === 'ArrowLeft' || e.key === 'a') { cursor = Math.max(0, cursor - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd') { cursor = Math.min(COLS - 1, cursor + 1); e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === ' ') { tryCut(cursor); e.preventDefault(); }
+  });
+
+  document.getElementById('newBtn').addEventListener('click', () => { overlay.classList.remove('on'); makeBoard(); });
+  document.getElementById('againBtn').addEventListener('click', () => { overlay.classList.remove('on'); makeBoard(); });
+
+  makeBoard();
+  planeX = colCenter(cursor);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

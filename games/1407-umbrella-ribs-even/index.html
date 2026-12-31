@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸伞补骨 · 档案 1407</title>
+<meta name="ga:title" content="纸伞补骨">
+<meta name="ga:tagline" content="伞只剩一根骨还在，剩下的几根要你自己插上去——匀了，伞才撑得开。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;background:#f6eedb;background-image:radial-gradient(520px 300px at 50% 0,#fffaf0,#efe2c4 76%);color:#4a3323;font-family:"Songti SC","Noto Serif SC",Georgia,serif;-webkit-font-smoothing:antialiased}
+.back{position:fixed;left:14px;top:14px;font:12px/1 ui-monospace,Menlo,monospace;color:#9a6b4a;text-decoration:none;z-index:20}
+.back:hover{color:#a83a24}
+.plate{position:fixed;right:14px;top:14px;font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#b39372;z-index:20}
+.wrap{width:100%;max-width:430px;margin:0 auto;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(26px,7.5vw,34px);letter-spacing:.18em;color:#8b2f1d}
+.rule{margin:0 auto 12px;max-width:396px;font-size:12.5px;line-height:1.9;color:#7a5c42}
+.rule b{color:#8b2f1d}
+.hud{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.hud span{font:11px/1.4 ui-monospace,Menlo,monospace;padding:5px 12px;border-radius:99px;background:#fffaf0;border:1px solid #e2cfa8;color:#907050;white-space:nowrap}
+.hud b{color:#8b2f1d}
+.stage{position:relative;width:min(100%,340px);margin:0 auto 8px}
+canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #e2cfa8;background:#fbf4e4;box-shadow:0 12px 26px rgba(130,90,40,.18);touch-action:manipulation;cursor:crosshair}
+.readout{font:11px/1.5 ui-monospace,Menlo,monospace;color:#907050;min-height:18px;margin-bottom:8px}
+.readout b{color:#8b2f1d}
+.msg{min-height:24px;margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#907050}
+.msg.ok{color:#2f7a45}.msg.bad{color:#b0341f}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.row button{font:600 13.5px/1.2 "Songti SC",Georgia,serif;letter-spacing:.12em;min-height:44px;padding:11px 22px;border-radius:6px;cursor:pointer;background:#fffaf0;color:#8b2f1d;border:1px solid #d9bf94}
+.row button:active{transform:translateY(1px)}
+.overlay{position:fixed;inset:0;background:rgba(36,20,10,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.card{width:100%;max-width:372px;max-height:90vh;overflow:auto;background:#fbf4e4;border:1px solid #e2cfa8;border-top:6px solid #8b2f1d;border-radius:8px;padding:24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a08670}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.08em;color:#8b2f1d}
+.card p{margin:0 0 16px;font-size:13px;line-height:2;color:#7a5c42}
+.frag{display:inline-block;margin-bottom:18px;padding:5px 14px;border-radius:99px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8b2f1d;background:#fff3dd;border:1px solid #e2cfa8}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:6px;text-decoration:none;font:600 13.5px/1.2 "Songti SC",Georgia,serif;cursor:pointer}
+.acts a{background:#8b2f1d;color:#fff3dd;border:1px solid #6a2012}
+.acts button{background:#fffaf0;color:#8b2f1d;border:1px solid #d9bf94}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="plate">No.1407 / umbrella-ribs-even</div>
+<main class="wrap">
+  <h1>纸伞补骨</h1>
+  <p class="rule">伞铺接了一把缺骨的纸伞。伞骨要<b>等分一圈</b>：相邻两根的夹角必须一样大，伞才撑得圆。点伞沿上该插骨的位置把它们补齐——偏太多，这根竹条就废了。三把伞，三次机会。</p>
+  <div class="hud"><span>第 <b id="hRound">1</b> / 3 把</span><span>还差 <b id="hNeed">5</b> 根</span><span>废 <b id="hMiss">0</b> / 3</span></div>
+  <div class="stage"><canvas id="cv" width="340" height="340"></canvas></div>
+  <div class="readout" id="readout">指针 <b id="rDeg">—</b> · 每根间隔 <b id="rGap">60</b>°</div>
+  <p class="msg" id="msg">把指针移到伞沿上，点一下就是一根骨。</p>
+  <div class="row"><button type="button" id="resetBtn">换一张伞纸</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1407 · 伞铺取件</div>
+    <h2 id="ctitle">三把伞，骨距都匀了</h2>
+    <p id="ctext">六等分、八等分、十二等分，竹骨一根根插进去，撑开时伞面绷得没有一丝皱。老师傅说，会用 360 整除的人，走夜路伞都不漏。</p>
+    <span class="frag" id="cfrag">FRAG-1407 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再补三把</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const cv = document.getElementById('cv'), g = cv.getContext('2d');
+  const CX = 170, CY = 170, RIM = 122, HUB_R = 15;
+  const PLANS = [{ n: 6, given: 1 }, { n: 8, given: 1 }, { n: 12, given: 2 }];
+  const $ = (id) => document.getElementById(id);
+  let idx = 0, n = 6, offset = 0, ribs = [], lives = 3, locked = false, stopped = false;
+  let hoverDeg = null, flash = null, ac = null;
+
+  function clack(f, d, w) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime;
+      o.type = w || 'triangle'; o.frequency.setValueAtTime(f, t);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(0.09, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d + 0.04);
+    } catch (e) {}
+  }
+  function say(t, kind) { const m = $('msg'); m.textContent = t; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+  function rad(deg) { return deg * Math.PI / 180; }
+  function norm(deg) { return ((deg % 360) + 360) % 360; }
+  function angDiff(a, b) { let d = Math.abs(norm(a) - norm(b)); return d > 180 ? 360 - d : d; }
+  function slotDeg(k) { return norm(offset + k * 360 / n); }
+
+  function remaining() { return ribs.filter((v) => !v).length; }
+  function hud() {
+    $('hRound').textContent = idx + 1;
+    $('hNeed').textContent = remaining();
+    $('hMiss').textContent = lives;
+    $('rGap').textContent = (360 / n).toFixed(360 / n % 1 === 0 ? 0 : 1);
+  }
+  function hoverRead() {
+    $('rDeg').textContent = hoverDeg === null ? '—' : Math.round(hoverDeg) + '°';
+  }
+
+  function placeUmbrella(i, resetLives) {
+    if (resetLives) lives = 3;
+    idx = i;
+    n = PLANS[i].n;
+    offset = Math.random() * 360;
+    ribs = [];
+    for (let k = 0; k < n; k++) ribs.push(false);
+    ribs[0] = true;
+    if (PLANS[i].given > 1) {
+      let k2 = 1 + Math.floor(Math.random() * (n - 1));
+      ribs[k2] = true;
+    }
+    locked = false;
+    flash = null;
+    hoverDeg = null;
+    hoverRead();
+    hud();
+    draw();
+    say('已有的骨是棕色的。照着它们的间隔，把缺的骨点上去。', '');
+  }
+
+  function draw() {
+    g.clearRect(0, 0, 340, 340);
+    // 伞面
+    const grad = g.createRadialGradient(CX - 24, CY - 30, 12, CX, CY, RIM);
+    grad.addColorStop(0, '#fdf2d6');
+    grad.addColorStop(0.75, '#f3dfb4');
+    grad.addColorStop(1, '#e8cc93');
+    g.beginPath(); g.arc(CX, CY, RIM, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = '#c59b5c'; g.stroke();
+    // 伞沿小锯齿
+    g.strokeStyle = 'rgba(160,115,60,.35)'; g.lineWidth = 1;
+    for (let d = 0; d < 360; d += 6) {
+      const a = rad(d);
+      g.beginPath();
+      g.moveTo(CX + Math.cos(a) * (RIM - 5), CY + Math.sin(a) * (RIM - 5));
+      g.lineTo(CX + Math.cos(a) * (RIM - 1), CY + Math.sin(a) * (RIM - 1));
+      g.stroke();
+    }
+    // 指针引导线
+    if (hoverDeg !== null && !locked) {
+      const a = rad(hoverDeg);
+      g.save();
+      g.setLineDash([5, 5]); g.strokeStyle = 'rgba(70,110,170,.55)'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(CX + Math.cos(a) * HUB_R, CY + Math.sin(a) * HUB_R); g.lineTo(CX + Math.cos(a) * RIM, CY + Math.sin(a) * RIM); g.stroke();
+      g.restore();
+    }
+    // 伞骨
+    for (let k = 0; k < n; k++) {
+      if (!ribs[k]) continue;
+      const a = rad(slotDeg(k));
+      g.beginPath();
+      g.moveTo(CX + Math.cos(a) * HUB_R, CY + Math.sin(a) * HUB_R);
+      g.lineTo(CX + Math.cos(a) * (RIM - 3), CY + Math.sin(a) * (RIM - 3));
+      g.strokeStyle = locked ? '#2f7a45' : '#8a5a2b';
+      g.lineWidth = 3.2; g.lineCap = 'round';
+      g.stroke();
+      g.beginPath();
+      g.arc(CX + Math.cos(a) * (RIM - 6), CY + Math.sin(a) * (RIM - 6), 3.2, 0, Math.PI * 2);
+      g.fillStyle = locked ? '#2f7a45' : '#b07a3c'; g.fill();
+    }
+    // 伞头
+    g.beginPath(); g.arc(CX, CY, HUB_R, 0, Math.PI * 2); g.fillStyle = '#6f4420'; g.fill();
+    g.beginPath(); g.arc(CX, CY, 6, 0, Math.PI * 2); g.fillStyle = '#d9b06a'; g.fill();
+    // 点错的位置打红叉
+    if (flash) {
+      const a = rad(flash.deg), r1 = RIM - 16, r2 = RIM + 6;
+      g.strokeStyle = '#c0392b'; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(CX + Math.cos(a) * r1 - 5, CY + Math.sin(a) * r1 - 5); g.lineTo(CX + Math.cos(a) * r2 + 5, CY + Math.sin(a) * r2 + 5); g.stroke();
+      g.beginPath(); g.moveTo(CX + Math.cos(a) * r1 + 5, CY + Math.sin(a) * r1 - 5); g.lineTo(CX + Math.cos(a) * r2 - 5, CY + Math.sin(a) * r2 + 5); g.stroke();
+    }
+  }
+
+  function evDeg(ev) {
+    const r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * (340 / r.width) - CX;
+    const y = (ev.clientY - r.top) * (340 / r.height) - CY;
+    if (Math.hypot(x, y) < 46 || Math.hypot(x, y) > RIM + 46) return null;
+    return norm(Math.atan2(y, x) * 180 / Math.PI);
+  }
+  cv.addEventListener('pointermove', function (ev) {
+    if (stopped || locked) return;
+    const d = evDeg(ev);
+    if (d === null) { hoverDeg = null; hoverRead(); return; }
+    hoverDeg = d; hoverRead(); draw();
+  });
+  cv.addEventListener('pointerleave', function () { hoverDeg = null; hoverRead(); draw(); });
+  cv.addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (locked || stopped) return;
+    const deg = evDeg(ev);
+    if (deg === null) { say('往伞沿那边点，伞心插不下骨。', ''); return; }
+    // 最近的一格
+    let bestK = -1, bestD = 999;
+    for (let k = 0; k < n; k++) {
+      const d = angDiff(deg, slotDeg(k));
+      if (d < bestD) { bestD = d; bestK = k; }
+    }
+    const tol = (360 / n) * 0.34;
+    if (bestD > tol) {
+      missAt(deg, '偏了：离最近该插的位置还差 ' + Math.round(bestD) + '°，骨距不匀了。');
+      return;
+    }
+    if (ribs[bestK]) { say('这根骨已经在了。', ''); clack(300, 0.05, 'sine'); return; }
+    ribs[bestK] = true;
+    clack(440 + bestK * 24, 0.08, 'triangle');
+    hud();
+    if (remaining() === 0) {
+      locked = true;
+      clack(660, 0.14, 'sine'); setTimeout(() => clack(880, 0.2, 'sine'), 120);
+      say('骨到齐了——撑开，一圈匀得像月牙。', 'ok');
+      draw();
+      setTimeout(function () {
+        if (idx + 1 < PLANS.length) placeUmbrella(idx + 1, false);
+        else winAll();
+      }, 900);
+    } else {
+      say('插上了，还差 ' + remaining() + ' 根。', 'ok');
+      draw();
+    }
+  });
+  function missAt(deg, text) {
+    lives--;
+    flash = { deg: deg };
+    clack(120, 0.22, 'sawtooth');
+    hud(); draw();
+    setTimeout(function () { flash = null; draw(); }, 520);
+    if (lives <= 0) {
+      stopped = true;
+      say('竹条掰废三根，这把伞的纸也皱了。', 'bad');
+      setTimeout(failAll, 620);
+    } else {
+      say(text, 'bad');
+    }
+  }
+
+  function setCard(cno, title, text, frag) {
+    $('cno').textContent = cno; $('ctitle').textContent = title;
+    $('ctext').textContent = text; $('cfrag').textContent = frag;
+  }
+  function finish() {
+    stopped = true;
+    try {
+      let arr = JSON.parse(localStorage.getItem('gameArchiveFrag') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (!arr.includes('FRAG-1407')) { arr.push('FRAG-1407'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    } catch (e) {}
+    setCard('ARCHIVE 1407 · 伞铺取件', '三把伞，骨距都匀了',
+      '六等分、八等分、十二等分，竹骨一根根插进去，撑开时伞面绷得没有一丝皱。老师傅说，会用 360 整除的人，走夜路伞都不漏。',
+      'FRAG-1407 · 已收入');
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH = finish;
+
+  function winAll() { finish(); }
+  function failAll() {
+    setCard('ARCHIVE 1407 · 伞没撑开', '竹条废了三根',
+      '伞铺的老师傅把歪掉的伞合上：一根骨插歪，后面的就全跟着歪。先看那根已经插好的骨——整圈 360°，除以伞骨数，就是每一根的间隔。',
+      'FRAG-1407 · 未收入');
+    $('overlay').classList.add('on');
+  }
+  function restart() {
+    $('overlay').classList.remove('on');
+    stopped = false; locked = false;
+    placeUmbrella(0, true);
+  }
+  $('again').addEventListener('click', restart);
+  $('resetBtn').addEventListener('click', function () {
+    if (stopped) return;
+    placeUmbrella(idx, false);
+  });
+
+  placeUmbrella(0, true);
+})();
+</script>
+</body>
+</html>
