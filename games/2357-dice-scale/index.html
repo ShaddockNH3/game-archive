@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骰子天平 · 档案 2357</title>
+<meta name="ga:title" content="骰子天平">
+<meta name="ga:tagline" content="八颗骰子里有一颗不对劲：要么重一分，要么轻一分。一台天平只称三回，找得出它吗？">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#2b2a24;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#eef0e8,#d9ddcf 55%,#bcc3b0)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6c7562;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#858e7c;z-index:40}
+.wrap{max-width:420px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.2em;text-indent:.2em;color:#26271e;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:375px;text-align:center;font-size:12.5px;line-height:1.82;color:#59604e}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6c7562}
+.hud b{color:#26271e;font-size:14px}
+.frame{padding:13px 12px 12px;border-radius:14px;border:1px solid #a9b29c;background:linear-gradient(180deg,#fbfcf6,#e4e8dc);box-shadow:0 5px 0 #a9b29c,0 14px 26px rgba(50,60,40,.18)}
+.scale{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:stretch;margin-bottom:11px}
+.pan{min-height:78px;padding:7px 6px;border-radius:10px;border:1px solid #a9b29c;background:rgba(255,255,255,.55);display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}
+.pan.left{border-color:#6f9cc0;background:rgba(160,200,230,.25)}
+.pan.right{border-color:#d9906a;background:rgba(240,190,160,.25)}
+.pan small{display:block;width:100%;text-align:center;font:10px/1.3 ui-monospace,Menlo,monospace;color:#6c7562}
+.pan .minidie{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fffdf4,#e0d4b6);border:1px solid #a8956c;font:800 14px/1 "Songti SC","STSong",serif;color:#2a241a}
+.balanceMark{display:flex;align-items:center;justify-content:center;font:700 12px/1.3 ui-monospace,Menlo,monospace;color:#6c7562;width:46px;text-align:center}
+.result{margin:0 0 10px;padding:9px 10px;border-radius:10px;border:1px dashed #a9b29c;background:rgba(255,252,244,.6);text-align:center;font:12px/1.7 ui-monospace,Menlo,monospace;color:#59604e;min-height:44px}
+.result b{color:#a8321a;font-family:"Songti SC","STSong",serif;font-size:15px}
+.dice{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:11px}
+.die{position:relative;aspect-ratio:1/1;border:0;border-radius:10px;padding:0;cursor:pointer;background:linear-gradient(165deg,#fffdf4,#e6dcc0);box-shadow:0 3px 0 #a8956c,0 0 0 1px #a8956c;font:800 22px/1 "Songti SC","STSong",serif;color:#2a241a;transition:transform .08s,box-shadow .1s}
+.die:hover{transform:translateY(-3px)}
+.die.onL{box-shadow:0 3px 0 #6f9cc0,0 0 0 3px #6f9cc0;background:linear-gradient(165deg,#eaf3fb,#c9dff0)}
+.die.onR{box-shadow:0 3px 0 #d9906a,0 0 0 3px #d9906a;background:linear-gradient(165deg,#fbeee4,#f0d0b8)}
+.die:disabled{cursor:default;opacity:.75}
+.acc{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);min-height:24px;padding:0 8px;border-radius:6px;border:1px solid #a8321a;background:#a8321a;color:#fff3e2;font:600 10px/22px inherit;white-space:nowrap;cursor:pointer}
+.accRow{height:0}
+.actions{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.actions button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #a9b29c;background:#fbfcf6;color:#4a4f42;font:600 13px/1 inherit;cursor:pointer}
+.actions .weigh{background:linear-gradient(180deg,#7fb56a,#4f8a3c);color:#f4ffe8;border-color:#356a28;box-shadow:0 4px 0 #2a5220}
+.actions .clear{background:#eef1e7}
+.actions button:disabled{opacity:.38;cursor:default;box-shadow:none}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#59604e}
+.msg.ok{color:#2f6a2a}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #a9b29c;border-radius:9px;font-size:11.5px;line-height:1.85;color:#6c7562}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#26271e;color:#eef0e8;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,24,14,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #a9b29c;background:linear-gradient(180deg,#fbfcf6,#dde3d2)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6c7562}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#26271e}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#59604e}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2357 / dice-scale</div>
+<main class="wrap">
+  <h1>骰子天平</h1>
+  <p class="sub">八颗骰子里混进了一颗<b>分量不对的</b>：要么重一点，要么轻一点，看不出来。<br>你有一台天平，只准称三回。五盘中找出四盘，验骰子的师傅就收你当徒弟。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 盘</span><span>还能称 <b id="left">3</b> 回</span><span>指对 <b id="right">0</b></span></div>
+  <section class="frame">
+    <div class="scale">
+      <div class="pan left" id="panL"><small>左 盘</small></div>
+      <div class="balanceMark" id="mark">待 称</div>
+      <div class="pan right" id="panR"><small>右 盘</small></div>
+    </div>
+    <div class="result" id="result">点骰子：一下放左盘，再一下放右盘，再一下放回去。</div>
+    <div class="dice" id="dice"></div>
+    <div class="actions">
+      <button class="weigh" id="weigh" type="button">称 一 称</button>
+      <button class="clear" id="clear" type="button">都放回去</button>
+    </div>
+    <p class="msg" id="msg" role="status">先挑三颗放左盘，三颗放右盘。</p>
+  </section>
+  <p class="tip"><b>老秤匠的窍门：</b>两边放一样多，才称得出轻重。三颗对三颗，剩两颗在旁边看着：天平一歪，答案就落在盘里；天平一平，答案就在盘外。三回，够你把八颗逐个摘出来了。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2357 · 验完了</small>
+    <h2 id="ctitle">五盘验对四盘，秤匠服了</h2>
+    <p id="ctext">秤匠把那一颗不对劲的骰子丢进另置的小罐，罐里已经躺着好几颗：「这些都不肯安分。」他瞟了一眼骰盒：「多半是 2306 号公证处退回来的那批——公证过，却不肯一样重。」</p>
+    <span class="frag" id="cfrag">FRAG-2357 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再验五盘</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=8, ROUNDS=5, MAXWRONG=2, TRIES=3;
+  var oddIdx=0, oddHeavy=true, state=[], weighLeft=TRIES, round=0, right=0, wrong=0, over=false, locked=false, accused=false;
+  var $=function(id){return document.getElementById(id)};
+  var diceEl=$('dice');
+
+  function build(){
+    diceEl.innerHTML='';
+    for(var i=0;i<N;i++){
+      (function(idx){
+        var wrap=document.createElement('div');
+        wrap.style.position='relative';
+        var b=document.createElement('button');
+        b.type='button'; b.className='die'; b.textContent=(idx+1);
+        b.addEventListener('click',function(){ cycle(idx); });
+        wrap.appendChild(b);
+        diceEl.appendChild(wrap);
+      })(i);
+    }
+  }
+  function dieBtn(i){ return diceEl.children[i].querySelector('.die'); }
+
+  function newRound(){
+    oddIdx=Math.floor(Math.random()*N);
+    oddHeavy=Math.random()<0.5;
+    state=new Array(N).fill(0);
+    weighLeft=TRIES; accused=false; locked=false;
+    $('rd').textContent=round+1;
+    $('left').textContent=weighLeft;
+    $('mark').textContent='待 称';
+    $('result').textContent='点骰子：一下放左盘，再一下放右盘，再一下放回去。';
+    $('msg').textContent='先挑三颗放左盘，三颗放右盘。'; $('msg').className='msg';
+    render();
+  }
+
+  function render(){
+    for(var i=0;i<N;i++){
+      var b=dieBtn(i);
+      b.className='die'+(state[i]===1?' onL':(state[i]===2?' onR':''));
+      b.disabled=accused;
+    }
+    renderPan('panL',1); renderPan('panR',2);
+  }
+  function renderPan(id,which){
+    var box=$(id);
+    box.innerHTML='<small>'+(which===1?'左 盘':'右 盘')+'</small>';
+    for(var i=0;i<N;i++) if(state[i]===which){
+      var d=document.createElement('div'); d.className='minidie'; d.textContent=(i+1); box.appendChild(d);
+    }
+  }
+
+  function cycle(i){
+    if(locked||over||accused) return;
+    state[i]=(state[i]+1)%3;
+    blip(360+i*14,0.05);
+    render();
+    $('msg').textContent='放好了就按「称一称」。两边要一样多。'; $('msg').className='msg';
+  }
+
+  function weigh(){
+    if(locked||over||accused) return;
+    var L=[],R=[];
+    for(var i=0;i<N;i++){ if(state[i]===1) L.push(i); if(state[i]===2) R.push(i); }
+    if(!L.length||L.length!==R.length){
+      $('msg').textContent='两边放的不一样多（左 '+L.length+' 颗，右 '+R.length+' 颗）——天平称不出名堂。'; $('msg').className='msg bad';
+      return;
+    }
+    if(weighLeft<=0){ $('msg').textContent='三次已经称完了，该指认了。'; $('msg').className='msg bad'; return; }
+    weighLeft--;
+    $('left').textContent=weighLeft;
+    var sumL=0, sumR=0;
+    L.forEach(function(i){ sumL+=(i===oddIdx?(oddHeavy?11:9):10); });
+    R.forEach(function(i){ sumR+=(i===oddIdx?(oddHeavy?11:9):10); });
+    var m='天平：';
+    var res;
+    if(sumL>sumR){ res='左盘沉了下去'; $('mark').textContent='左 重'; }
+    else if(sumL<sumR){ res='右盘沉了下去'; $('mark').textContent='右 重'; }
+    else { res='两边水平'; $('mark').textContent='一 样'; }
+    m+='<b>'+res+'</b>。';
+    if(weighLeft<=0) m+=' 三次用完了——看准了，点对应骰子下面的「就是它」。';
+    else m+=' 还能称 '+weighLeft+' 回。';
+    $('result').innerHTML=m;
+    blip(sumL===sumR?400:300,0.08);
+    $('msg').textContent=weighLeft<=0?'该指认了。':'再摆一次，还是直接指认？'; $('msg').className='msg';
+    // 显示指认按钮
+    showAccuse();
+  }
+
+  function showAccuse(){
+    [].forEach.call(diceEl.children,function(w){ if(w.querySelector('.acc')) return; });
+    for(var i=0;i<N;i++){
+      if(diceEl.children[i].querySelector('.acc')) continue;
+      (function(idx){
+        var a=document.createElement('button');
+        a.type='button'; a.className='acc'; a.textContent='就是它';
+        a.addEventListener('click',function(e){ e.stopPropagation(); accuse(idx); });
+        diceEl.children[idx].appendChild(a);
+        diceEl.children[idx].style.marginBottom='22px';
+      })(i);
+    }
+  }
+  function hideAccuse(){
+    [].forEach.call(diceEl.children,function(w){
+      var a=w.querySelector('.acc'); if(a) w.removeChild(a);
+      w.style.marginBottom='';
+    });
+  }
+
+  function accuse(i){
+    if(locked||over||accused) return;
+    accused=true; locked=true;
+    hideAccuse();
+    var okk=(i===oddIdx);
+    for(var k=0;k<N;k++) dieBtn(k).disabled=true;
+    if(okk){
+      right++; blip(680,0.1,'triangle');
+      $('msg').textContent='就是 '+ (oddIdx+1) +' 号！它'+(oddHeavy?'偏重':'偏轻')+'一点。'; $('msg').className='msg ok';
+    } else {
+      wrong++; blip(140,0.22,'sawtooth');
+      $('msg').textContent='错了：不对劲的是 '+ (oddIdx+1) +' 号（它'+(oddHeavy?'偏重':'偏轻')+'），你指了 '+(i+1)+' 号。'; $('msg').className='msg bad';
+    }
+    $('right').textContent=right;
+    setTimeout(function(){
+      round++;
+      if(wrong>=MAXWRONG){ over=true; finish(false); return; }
+      if(round>=ROUNDS){ over=true; finish(right>=4); return; }
+      newRound();
+    },1700);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2357')<0){ s.push('FRAG-2357'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2357 · 验完了':'ARCHIVE 2357 · 验错了';
+    $('ctitle').textContent=win?'五盘验对四盘，秤匠服了':'验错两盘，秤匠摇摇头';
+    $('ctext').textContent=win
+      ?'秤匠把那一颗不对劲的骰子丢进另置的小罐，罐里已经躺着好几颗：「这些都不肯安分。」他瞟了一眼骰盒：「多半是 2306 号公证处退回来的那批——公证过，却不肯一样重。」'
+      :'验错两盘，秤匠把天平一抹：「三颗对三颗，剩两颗在外面看。秤一歪，答案在盘里；秤一平，答案在盘外。」他把天平推回给你，让你再称。';
+    $('cfrag').textContent=win?'FRAG-2357 · 已收入':'FRAG-2357 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=false; round=0; right=0; wrong=0;
+    hideAccuse();
+    $('right').textContent='0';
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('weigh').addEventListener('click',weigh);
+  $('clear').addEventListener('click',function(){
+    if(locked||over||accused) return;
+    state=new Array(N).fill(0);
+    render();
+    $('result').textContent='骰子都放回去了。重新摆。';
+  });
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  document.querySelector('h1').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='天平底座上刻着：「此秤借自 2331 号取两枚的庄家，他只用两颗骰子——八颗的活儿，得靠 2306 号公证处开的保证书。保证书说：八颗之中，必有一颗不老实。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3600);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

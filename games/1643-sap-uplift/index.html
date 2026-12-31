@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>树液上行 · 档案 1643</title>
+<meta name="ga:title" content="树液上行">
+<meta name="ga:tagline" content="树根到叶尖隔着一整段树干，管子被拧乱了。点瓦片把管子拧通，让树液一路顶上去。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;padding:56px 16px 46px;color:#dce9d6;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:#0d1a14;background-image:radial-gradient(600px 360px at 50% -8%,#1f3a28,transparent 72%),radial-gradient(380px 300px at 0% 100%,#16281e,transparent 70%);background-repeat:no-repeat}
+.back{position:fixed;left:14px;top:14px;font:600 12px/1 ui-monospace,Menlo,monospace;color:#84a88c;text-decoration:none;z-index:40}
+.back:hover{color:#e8b04a}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#486253;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:4px 0 8px;font:800 clamp(30px,9vw,40px)/1.1 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#e8c274;cursor:pointer;user-select:none;text-shadow:0 0 24px rgba(232,176,74,.2)}
+.head .sub{margin:0 auto;max-width:400px;font-size:12.5px;line-height:1.85;color:#a3baa9}
+.head .sub b{color:#e8b04a}
+.board{position:relative;padding:14px 13px 14px;border-radius:16px;border:1px solid #294436;background:linear-gradient(180deg,#16281f,#0c1711);box-shadow:0 3px 0 #08120d,0 16px 34px rgba(0,0,0,.45)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 2px 10px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#84a88c}
+.bar b{color:#e8c274;font-size:13px}
+.bar .bad b{color:#f08c6a}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:min(100%,332px);margin:0 auto;padding:6px;border-radius:12px;background:#0a130e;border:1px solid #22382b}
+.tile{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #243a2d;background:radial-gradient(circle at 40% 35%,#1b3125,#122019);cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+.tile:hover{border-color:#3c5f47}
+.tile:active{filter:brightness(1.15)}
+.tile.src{border-color:#7a5a26;background:radial-gradient(circle at 50% 60%,#3a2c14,#1c1509);cursor:pointer}
+.tile.sink{border-color:#4c7a3e;background:radial-gradient(circle at 50% 40%,#1e3a1e,#0f1d0f);cursor:pointer}
+.pipe{width:100%;height:100%;display:block;transition:transform .16s cubic-bezier(.2,.8,.3,1)}
+.pt{stroke:#d9a24a;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.cap{stroke-width:2}
+.cap.root{fill:#c98a3a;stroke:#7a4c1c}
+.cap.leaf{fill:#8fc46a;stroke:#4f7a3a}
+.grid.flow .pt{stroke:#9fe07e;filter:drop-shadow(0 0 5px rgba(160,224,126,.7))}
+.grid.flow .cap.leaf{fill:#c4f0a0}
+.tip{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a3baa9}
+.tip.ok{color:#9fe07e}.tip.no{color:#f08c6a}
+.legend{margin:10px 0 0;padding:8px 11px;border:1px dashed #294436;border-radius:9px;background:rgba(8,18,13,.5);font-size:11.5px;line-height:1.8;color:#84a88c}
+.legend b{color:#e8b04a}
+.secret{display:none;margin:11px 0 0;padding:10px 12px;border-left:3px solid #e8b04a;background:rgba(232,176,74,.08);font:12px/1.85 "Songti SC","STSong",serif;color:#e2d4ad}
+.secret.on{display:block}
+.footline{display:flex;justify-content:center;margin-top:13px}
+.footline button{min-height:38px;padding:8px 20px;border:1px solid #294436;border-radius:9px;background:#111e17;color:#84a88c;font:600 12.5px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,7,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:26px 20px 20px;text-align:center;border-radius:16px;border:1px solid #3d5c44;background:linear-gradient(180deg,#182b20,#0b1410);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#84a88c}
+.card h2{margin:10px 0 12px;font:800 23px/1.4 "Songti SC","STSong",serif;letter-spacing:.12em;color:#e8c274}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a3baa9}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 15px;border-radius:99px;border:1px solid #8a6a35;background:#141f18;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e8c274}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:11px;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;border:1px solid #3d5c44;background:#14241c;color:#dce9d6}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1643 / sap-uplift</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="titleH">树液上行</h1>
+    <p class="sub">从树根到叶尖，中间隔着一整段树干，被谁拧乱了。<br><b>点瓦片把管子拧通</b>，让树液从底下的根一路顶到顶上的叶。三段树干，每段只有 42 次拧动机会。</p>
+  </div>
+  <section class="board">
+    <div class="bar">
+      <span>第 <b id="lvi">1</b> / 3 段树干</span>
+      <span>已接通 <b id="doneN">0</b></span>
+      <span class="bad">剩余拧动 <b id="bud">42</b></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="tip" id="tip">点在瓦片上，管子顺时针拧一格。把根和叶接上。</p>
+    <p class="legend"><b>认管：</b>底下的圆头是<b>树根</b>（只能往上接），顶上的叶尖是<b>叶片</b>。直管、弯管点一下拧 90°；树根焊死了拧不动，叶片也拧不动。管口要对着相邻的管口才算接上。</p>
+    <div class="secret" id="secret"></div>
+  </section>
+  <div class="footline"><button id="resetBtn" type="button">重新生根</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">档案 1643 · 树液到顶</div>
+    <h2 id="ctitle">三段树干，全接通了</h2>
+    <p id="ctext">树液到顶了。</p>
+    <span class="frag" id="cfrag">FRAG-1643 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再拧一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NS='http://www.w3.org/2000/svg';
+  var W=5, H=6, BUDGET=42, LEVELS=3;
+  var DX=[0,1,0,-1], DY=[-1,0,1,0];
+  var tiles=[], els=[], srcIdx=0, sinkIdx=0, level=1, doneN=0, budget=BUDGET, locked=false;
+  var srcHits=0, titleHits=0, audio=null;
+  var $=function(id){ return document.getElementById(id); };
+  var grid=$('grid');
+
+  function edge(d){ return d===0?[20,0]:d===1?[40,20]:d===2?[20,40]:[0,20]; }
+  function dirTo(c,r,c2,r2){
+    if(r2===r-1) return 0;
+    if(c2===c+1) return 1;
+    if(r2===r+1) return 2;
+    return 3;
+  }
+  function tone(f, ms, type){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.08,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+  function say(t, cls){ var el=$('tip'); el.textContent=t; el.className='tip'+(cls?' '+cls:''); }
+
+  function genPath(){
+    var c=2, r=5, seen={'2,5':1}, path=[[2,5]], side=0, guard=0;
+    while(r>0 && guard<90){
+      guard++;
+      var canL = c-1>=0 && !seen[(c-1)+','+r];
+      var canR = c+1<W && !seen[(c+1)+','+r];
+      if((canL||canR) && side<2 && Math.random()<0.5){
+        if(canL && canR) c += (Math.random()<0.5 ? -1 : 1);
+        else if(canL) c--;
+        else c++;
+        side++;
+      } else {
+        r--; side=0;
+      }
+      seen[c+','+r]=1;
+      path.push([c,r]);
+    }
+    return path;
+  }
+
+  function makeSvg(t){
+    var s=document.createElementNS(NS,'svg');
+    s.setAttribute('viewBox','0 0 40 40');
+    s.setAttribute('class','pipe');
+    s.style.transform='rotate('+(t.rot*90)+'deg)';
+    if(t.type==='src' || t.type==='sink'){
+      var e=edge(t.dirs[0]);
+      var ln=document.createElementNS(NS,'line');
+      ln.setAttribute('x1','20'); ln.setAttribute('y1','20');
+      ln.setAttribute('x2',String(e[0])); ln.setAttribute('y2',String(e[1]));
+      ln.setAttribute('class','pt');
+      var circ=document.createElementNS(NS,'circle');
+      circ.setAttribute('cx','20'); circ.setAttribute('cy','20'); circ.setAttribute('r','7');
+      circ.setAttribute('class','cap '+(t.type==='src'?'root':'leaf'));
+      s.appendChild(ln); s.appendChild(circ);
+    } else {
+      var p=document.createElementNS(NS,'path');
+      p.setAttribute('class','pt'); p.setAttribute('fill','none');
+      var a=edge(t.dirs[0]), b=edge(t.dirs[1]);
+      if(t.type==='straight') p.setAttribute('d','M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1]);
+      else p.setAttribute('d','M'+a[0]+' '+a[1]+' L20 20 L'+b[0]+' '+b[1]);
+      s.appendChild(p);
+    }
+    return s;
+  }
+
+  function renderGrid(){
+    grid.innerHTML=''; els=[];
+    for(var i=0;i<W*H;i++){
+      (function(idx){
+        var t=tiles[idx];
+        var d=document.createElement('div');
+        d.className='tile'+(t.type==='src'?' src':'')+(t.type==='sink'?' sink':'');
+        d.setAttribute('role','button');
+        var svg=makeSvg(t);
+        d.appendChild(svg);
+        d.addEventListener('click', function(){ tapTile(idx); });
+        grid.appendChild(d);
+        els.push(svg);
+      })(i);
+    }
+  }
+
+  function genLevel(){
+    grid.classList.remove('flow');
+    var path=genPath(), i, p;
+    tiles=[];
+    for(i=0;i<W*H;i++) tiles.push({type:'decoy', dirs:[0,2], rot:0});
+    for(p=0;p<path.length;p++){
+      var c=path[p][0], r=path[p][1], idx=r*W+c;
+      var prev=path[p-1], next=path[p+1], dirs=[];
+      if(prev) dirs.push(dirTo(c,r,prev[0],prev[1]));
+      if(next) dirs.push(dirTo(c,r,next[0],next[1]));
+      if(!prev){ tiles[idx]={type:'src', dirs:dirs, rot:0}; srcIdx=idx; }
+      else if(!next){ tiles[idx]={type:'sink', dirs:dirs, rot:0}; sinkIdx=idx; }
+      else {
+        var opposite=(dirs[0]+2)%4===dirs[1];
+        tiles[idx]={type: opposite?'straight':'elbow', dirs:dirs, rot:1+Math.floor(Math.random()*3)};
+      }
+    }
+    for(i=0;i<W*H;i++){
+      if(tiles[i].type==='decoy'){
+        var st=Math.random()<0.5;
+        tiles[i]={type: st?'straight':'elbow', dirs: st?[0,2]:[0,1], rot:Math.floor(Math.random()*4)};
+      }
+    }
+    budget=BUDGET;
+    $('bud').textContent=budget;
+    $('lvi').textContent=level;
+    renderGrid();
+  }
+
+  function eff(t){ return t.dirs.map(function(d){ return (d+t.rot)%4; }); }
+  function has(t,d){ return eff(t).indexOf(d)>=0; }
+
+  function connected(){
+    var seen={}, q=[srcIdx];
+    seen[srcIdx]=1;
+    while(q.length){
+      var idx=q.shift();
+      var c=idx%W, r=Math.floor(idx/W), t=tiles[idx];
+      for(var d=0;d<4;d++){
+        if(!has(t,d)) continue;
+        var nc=c+DX[d], nr=r+DY[d];
+        if(nc<0||nc>=W||nr<0||nr>=H) continue;
+        var ni=nr*W+nc;
+        if(seen[ni]) continue;
+        if(!has(tiles[ni],(d+2)%4)) continue;
+        seen[ni]=1; q.push(ni);
+      }
+    }
+    return !!seen[sinkIdx];
+  }
+
+  function tapTile(idx){
+    if(locked) return;
+    var t=tiles[idx];
+    if(t.type==='src'){
+      srcHits++;
+      if(srcHits===3) say('树根温温的，底下压着什么东西。','');
+      if(srcHits>=5){
+        $('secret').classList.add('on');
+        $('secret').textContent='把树根抬起来，底下压着一张发潮的老图，上面写：「1641 号石墙上的苔藓，也是这么一滴一滴往上走的——只是它走得慢，一千年长一寸。」';
+      }
+      return;
+    }
+    if(t.type==='sink'){
+      say('叶片的接口是焊死的，拧不动。','');
+      return;
+    }
+    t.rot=(t.rot+1)%4;
+    els[idx].style.transform='rotate('+(t.rot*90)+'deg)';
+    budget--;
+    $('bud').textContent=budget;
+    tone(360, 45, 'triangle');
+    if(connected()){
+      winLevel();
+      return;
+    }
+    if(budget<=0){
+      locked=true;
+      say('拧动次数用完了，树液在管子里凉透，流不动了。','no');
+      setTimeout(function(){ endGame(false); }, 850);
+    } else {
+      say('拧了一格。还差 '+budget+' 次。','');
+    }
+  }
+
+  function winLevel(){
+    locked=true;
+    grid.classList.add('flow');
+    tone(560, 120, 'sine');
+    setTimeout(function(){ tone(760, 160, 'sine'); }, 110);
+    doneN=level;
+    $('doneN').textContent=doneN;
+    say('通了！树液从根一路顶到叶尖，叶片抖了一下。','ok');
+    setTimeout(function(){
+      if(level>=LEVELS){
+        endGame(true);
+      } else {
+        level++;
+        locked=false;
+        grid.classList.remove('flow');
+        genLevel();
+        say('下一段树干。管子又拧乱了，再数一数剩几次拧动。','');
+      }
+    }, 1000);
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1643')<0){ arr.push('FRAG-1643'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function endGame(win){
+    if(win) saveFrag();
+    $('cno').textContent=win?'档案 1643 · 树液到顶':'档案 1643 · 树液凉了';
+    $('ctitle').textContent=win?'三段树干，全接通了':'拧完了，树液没走到叶尖';
+    $('ctext').textContent=win
+      ?'三段树干，42 次拧动一格不多，全都接通了。树液从根出发，绕过每一道弯，最后顶到叶尖，叶片轻轻一颤。管理员说，这片叶子今年春天的心思，总算传上去了。'
+      :'拧动次数用完了，树液停在半路，慢慢凉了下去。别急，管子的接法是有数的：先认准树根往上该走哪一格，再顺着往下找叶片。重新生根，再来一遍。';
+    $('cfrag').textContent=win?'FRAG-1643 · 已收入':'FRAG-1643 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  function restart(){
+    level=1; doneN=0; locked=false; srcHits=0;
+    $('doneN').textContent='0';
+    $('overlay').classList.remove('on');
+    genLevel();
+    say('点在瓦片上，管子顺时针拧一格。把根和叶接上。','');
+  }
+
+  window.__GA_FINISH=function(){
+    locked=true;
+    doneN=LEVELS;
+    $('doneN').textContent=doneN;
+    grid.classList.add('flow');
+    endGame(true);
+  };
+
+  $('resetBtn').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+  $('titleH').addEventListener('click', function(){
+    titleHits++;
+    if(titleHits===5) say('标题的「上」字往上飘了一格，又落回原处。','');
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

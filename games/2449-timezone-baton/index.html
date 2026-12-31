@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时差接力 · 档案 2449</title>
+<meta name="ga:title" content="时差接力">
+<meta name="ga:tagline" content="一根接力棒从北京传到东京、开罗、伦敦、纽约。每传一站，表就得拨一次——拨错了，棒就掉在地上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e8f1f8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(600px 420px at 20% -6%,#1e3f5c,#0d2032 60%,#07131e)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d9db8;text-decoration:none;z-index:40}
+.back:hover{color:#7fe0ff}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5b7a94;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 8px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.18em;text-indent:.18em;color:#eaf6ff}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.9;color:#a7c2d6}
+.head p b{color:#7fe0ff;font-weight:600}
+.route{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d9db8}
+.route span{flex:1;text-align:center;padding:4px 0}
+.route span.on{color:#0b1c2b;background:#7fe0ff;border-radius:99px;font-weight:700}
+.route span.done{color:#7fe0ff}
+.board{padding:14px 13px 13px;border-radius:16px;border:1px solid #2a4a66;background:linear-gradient(180deg,#0f2639,#081826);box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.ticket{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;border:1px dashed #3a6285;background:rgba(10,30,48,.7)}
+.ticket .from,.ticket .to{flex:1;min-width:0}
+.ticket em{display:block;font-style:normal;font-size:11px;color:#7d9db8;margin-bottom:3px}
+.ticket b{display:block;font:700 15px/1.3 "Songti SC","STSong","SimSun",serif;color:#eaf6ff;letter-spacing:.06em}
+.ticket .tm{display:block;margin-top:3px;font:700 20px/1.2 ui-monospace,Menlo,monospace;color:#7fe0ff}
+.ticket .arrow{flex:0 0 auto;font-size:18px;color:#3a6285}
+.ticket .to .tm{color:#ffd98a}
+.ask{margin:12px 2px 8px;font-size:13px;line-height:1.8;color:#c6d9e6;text-align:center}
+.ask b{color:#ffd98a}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:52px;border-radius:11px;border:1px solid #2a4a66;background:#10293c;color:#eaf6ff;font:700 19px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.opts button:active{background:#17384f}
+.opts button:disabled{opacity:.5;cursor:default}
+.opts button.right{border-color:#5fbf8a;background:#123a2a;color:#bdf3d2}
+.opts button.wrong{border-color:#c9613f;background:#3a1c14;color:#ffbba6}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a7c2d6}
+.msg.ok{color:#8fe0b4}.msg.no{color:#ff9c88}
+.zones{margin:12px 0 0;padding:10px 11px;border:1px dashed #2a4a66;border-radius:10px;background:rgba(8,20,32,.6);font-size:11.5px;line-height:1.9;color:#8fb0c8}
+.zones b{color:#ffd98a;font-weight:600}
+.zones i{font-style:normal;color:#7fe0ff;font-family:ui-monospace,Menlo,monospace}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7d9db8}
+.hud b{color:#7fe0ff;font-size:13px}
+.hud .bad b{color:#ff9c88}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2a4a66;border-radius:10px;background:#0f2639;color:#7d9db8;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88%;padding:10px 16px;border-radius:10px;background:#ffd98a;color:#12222f;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(4,12,20,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:15px;border:1px solid #2a4a66;background:linear-gradient(180deg,#0f2639,#081826)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7d9db8}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#eaf6ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#a7c2d6}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2a4a66;background:#0b1f2f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7fe0ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #2a4a66;background:#10293c;color:#eaf6ff;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2449 / timezone-baton</div>
+<main class="wrap">
+  <header class="head">
+    <h1>时差接力</h1>
+    <p>一根接力棒，从北京出发，经东京、开罗、伦敦，一路传到纽约。<br>每落一站，你得把<b>当地时间</b>算对再递出去——算错了，棒子就掉在半路上。</p>
+  </header>
+  <div class="route" id="route"></div>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 4 棒</span>
+    <span>传对 <b id="okN">0</b> 棒</span>
+    <span class="bad">掉棒 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="board">
+    <div class="ticket">
+      <div class="from"><em>上一棒</em><b id="fromCity">北京</b><span class="tm" id="fromTime">14:00</span></div>
+      <span class="arrow">→</span>
+      <div class="to"><em>交给</em><b id="toCity">东京</b><span class="tm" id="toTime">??:??</span></div>
+    </div>
+    <p class="ask" id="ask">东京现在几点？</p>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg">选一个时间，把棒子递过去。</p>
+  </section>
+  <p class="zones"><b>各站时区（比 UTC 快多少）：</b><br>北京 <i>+8</i> · 东京 <i>+9</i> · 开罗 <i>+2</i> · 伦敦 <i>+0</i> · 纽约 <i>−5</i> · 悉尼 <i>+11</i><br>换站就按两个站的时差加减，跨过 0 点就绕一圈（23:00 往后 2 小时是 01:00）。</p>
+  <div class="foot"><button id="resetBtn" type="button">重新发棒</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2449 · 接力完成</div>
+    <h2 id="ctitle">四棒，一棒没掉</h2>
+    <p id="ctext">北京 14:00 的太阳，传到纽约已经是凌晨 1 点。接力棒交到终点时还带着上一站的温度——时差把它偷走的那几个小时，全记在了表里。</p>
+    <span class="frag" id="cfrag">FRAG-2449 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再传一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ZONE={'北京':8,'东京':9,'开罗':2,'伦敦':0,'纽约':-5,'悉尼':11};
+  var CHAIN=['北京','东京','开罗','伦敦','纽约'];
+  var START=14*60+0;
+  var MAXBAD=3;
+  var round=0, okN=0, badN=0, curCity='北京', curMin=START, over=false, locked=false, audio=null, tapCount=0, egg=false;
+  function $(i){ return document.getElementById(i); }
+  function two(n){ return (n<10?'0':'')+n; }
+  function fmt(mins){ mins=((mins%1440)+1440)%1440; return two(Math.floor(mins/60))+':'+two(mins%60); }
+
+  function ping(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function drawRoute(){
+    $('route').innerHTML=CHAIN.map(function(c,i){
+      var cls=i===round?'on':(i<round?'done':'');
+      return '<span class="'+cls+'">'+c+'</span>';
+    }).join('');
+  }
+
+  function newRound(){
+    locked=false;
+    var to=CHAIN[round+1];
+    var diff=ZONE[to]-ZONE[curCity];
+    var right=curMin+diff*60;
+    $('fromCity').textContent=curCity;
+    $('fromTime').textContent=fmt(curMin);
+    $('toCity').textContent=to;
+    $('toTime').textContent='??:??';
+    $('ask').innerHTML=curCity+' 的 '+fmt(curMin)+'，递到<b>'+to+'</b>，那边几点？';
+    $('roundN').textContent=round+1;
+    var seen={}; seen[right]=1;
+    var cands=[right+60, right-60, right+diff*60, right-diff*60, right+180, right-30];
+    cands.sort(function(){ return Math.random()-0.5; });
+    var opts=[right];
+    for(var i=0;i<cands.length && opts.length<4;i++){
+      var v=cands[i];
+      if(!seen[v]){ seen[v]=1; opts.push(v); }
+    }
+    opts.sort(function(){ return Math.random()-0.5; });
+    $('opts').innerHTML=opts.map(function(v){
+      return '<button type="button" data-v="'+v+'">'+fmt(v)+'</button>';
+    }).join('');
+    say('选一个时间，把棒子递过去。','');
+    drawRoute();
+  }
+
+  function answer(v, btn){
+    if(over || locked) return;
+    var to=CHAIN[round+1];
+    var diff=ZONE[to]-ZONE[curCity];
+    var right=curMin+diff*60;
+    if(v===right){
+      locked=true;
+      var bs=$('opts').querySelectorAll('button');
+      for(var i=0;i<bs.length;i++) bs[i].disabled=true;
+      btn.classList.add('right');
+      okN++; $('okN').textContent=okN;
+      $('toTime').textContent=fmt(right);
+      ping(880,110,'sine'); setTimeout(function(){ ping(1170,130,'sine'); },90);
+      say('传对了：'+curCity+' '+fmt(curMin)+' → '+to+' '+fmt(right)+'（时差 '+(diff>0?'+':'')+diff+' 小时）。','ok');
+      curCity=to; curMin=right; round++;
+      if(round>=CHAIN.length-1){ over=true; setTimeout(function(){ finish(true); },900); return; }
+      setTimeout(function(){ if(!over) newRound(); },1050);
+    } else {
+      badN++; $('badN').textContent=badN;
+      btn.classList.add('wrong');
+      ping(160,200,'sawtooth');
+      say('掉棒了。'+to+' 比 '+curCity+' '+(diff>0?'快 '+diff:'慢 '+(-diff))+' 个小时，不是随便拨一拨。','no');
+      if(badN>=MAXBAD){ over=true; setTimeout(function(){ finish(false); },750); }
+    }
+  }
+
+  function save(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2449')<0){ arr.push('FRAG-2449'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(won){
+    $('cno').textContent=won?'ARCHIVE 2449 · 接力完成':'ARCHIVE 2449 · 棒掉地上了';
+    $('ctitle').textContent=won?'四棒，一棒没掉':'时差把你绕晕了';
+    $('ctext').textContent=won
+      ?'北京 14:00 的太阳，传到纽约已经是凌晨 1 点。接力棒交到终点时还带着上一站的温度——时差把它偷走的那几个小时，全记在了表里。'
+      :'连着掉棒三次，组委会把接力棒收了回去：「每过一站，时间就变一次脸。先想清楚是快还是慢，再抬手。」';
+    $('cfrag').textContent=won?'FRAG-2449 · 已收入':'FRAG-2449 · 未收入';
+  }
+  function finish(won){ if(won) save(); fill(won); $('overlay').classList.add('on'); }
+
+  $('opts').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b || b.disabled) return;
+    answer(parseInt(b.getAttribute('data-v'),10), b);
+  });
+
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); }, 4000);
+  }
+  $('route').addEventListener('click', function(){
+    tapCount++;
+    if(tapCount>=5 && !egg){
+      egg=true;
+      toast('你把线路图点了五下。纽约比北京慢 13 小时——此刻你手里这杯下午茶，在那儿还是昨天凌晨。');
+    }
+  });
+
+  $('resetBtn').addEventListener('click', restart);
+  $('again').addEventListener('click', function(){ $('overlay').classList.remove('on'); restart(); });
+
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    save(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    round=0; okN=0; badN=0; over=false; curCity='北京'; curMin=START;
+    $('overlay').classList.remove('on');
+    $('okN').textContent='0'; $('badN').textContent='0';
+    newRound();
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

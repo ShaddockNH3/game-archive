@@ -15003,6 +15003,10006 @@ window.GAME_ARCHIVE = {
       "category": "ad",
       "status": "done",
       "fragment": "FRAG-1501"
+    },
+    {
+      "no": "1502",
+      "slug": "tide-gauge-dial",
+      "path": "games/1502-tide-gauge-dial/index.html",
+      "title": "潮汐刻度盘",
+      "tagline": "老潮位站的刻度盘只剩一根指针：六次涨潮，每次都把水面停进通告写的窄缝里。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1502"
+    },
+    {
+      "no": "1503",
+      "slug": "beacon-sweep",
+      "path": "games/1503-beacon-sweep/index.html",
+      "title": "灯塔扫海",
+      "tagline": "光柱一圈圈转，夜里的小船只露一次面：照到它的那一瞬按下去，才算接上了这班岗。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1503"
+    },
+    {
+      "no": "1504",
+      "slug": "net-memory",
+      "path": "games/1504-net-memory/index.html",
+      "title": "补网人的方格",
+      "tagline": "渔网破了七个洞，补之前先看一眼：洞的位置只亮三秒，收网之后要凭记性一格格点回去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1504"
+    },
+    {
+      "no": "1505",
+      "slug": "herring-tally",
+      "path": "games/1505-herring-tally/index.html",
+      "title": "数鲱鱼的人",
+      "tagline": "鱼群贴着一层雾游过，只有红鳍的要记数。你按下「记一笔」的次数，必须和海里真正的数对得上。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1505"
+    },
+    {
+      "no": "1506",
+      "slug": "whale-fall-days",
+      "path": "games/1506-whale-fall-days/index.html",
+      "title": "鲸落四十九日",
+      "tagline": "一头鲸沉到海底，四十九天里来了五批住户。卡片上不写日期，只写它们吃到了哪一层。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1506"
+    },
+    {
+      "no": "1507",
+      "slug": "lamp-seventh-gear",
+      "path": "games/1507-lamp-seventh-gear/index.html",
+      "title": "第七档灯语",
+      "tagline": "灯塔只报四档潮位，五到七档的旋钮早被拆了；除非你回一封信，否则永远看不到第七档闪什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1507"
+    },
+    {
+      "no": "1508",
+      "slug": "salt-pan-triad",
+      "path": "games/1508-salt-pan-triad/index.html",
+      "title": "盐场三晒",
+      "tagline": "盐池一格三变：卤、盐、晶。翻动一格，前后左右跟着变；十八耙之内，要让满池都结成晶。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1508"
+    },
+    {
+      "no": "1509",
+      "slug": "deep-elevator-ad",
+      "path": "games/1509-deep-elevator-ad/index.html",
+      "title": "深海观光电梯",
+      "tagline": "试乘广告：按住是下沉，松手是上浮，把轿厢悬在观光层十二秒，就算你体验过了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1509"
+    },
+    {
+      "no": "1510",
+      "slug": "bubble-net-catch",
+      "path": "games/1510-bubble-net-catch/index.html",
+      "title": "气泡网捕鱼",
+      "tagline": "九宫格里冒泡的地方有鱼：趁它还没沉下去点一下，就是一网。水母混在里面，点错了可不退票。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1510"
+    },
+    {
+      "no": "1511",
+      "slug": "pearl-breath",
+      "path": "games/1511-pearl-breath/index.html",
+      "title": "采珠一口气",
+      "tagline": "广告时间：按住下潜，松手上浮，一口气里捞齐三颗珠。捞偏一次，气就少一截。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1511"
+    },
+    {
+      "no": "1512",
+      "slug": "drift-bottle-post",
+      "path": "games/1512-drift-bottle-post/index.html",
+      "title": "漂流瓶分拣员",
+      "tagline": "沙滩上每天冲上来一堆瓶子：写值班记录的归档，许愿的、打广告的、空白纸的，统统塞回海里。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1512"
+    },
+    {
+      "no": "1513",
+      "slug": "crab-derby",
+      "path": "games/1513-crab-derby/index.html",
+      "title": "招潮蟹赛跑",
+      "tagline": "广告插播：三只招潮蟹，一条湿沙跑道。挑一只，然后拼命点「催它」——蟹不看你，蟹只看节奏。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1513"
+    },
+    {
+      "no": "1514",
+      "slug": "kelp-ladder",
+      "path": "games/1514-kelp-ladder/index.html",
+      "title": "海带梯",
+      "tagline": "涨潮时海带长成一把梯子，每格都写着一个数。从底下一行往上爬，五格之和要刚好等于今日潮号。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1514"
+    },
+    {
+      "no": "1515",
+      "slug": "sonar-pong",
+      "path": "games/1515-sonar-pong/index.html",
+      "title": "声呐乒乓",
+      "tagline": "潜艇里只有一块声呐屏：回波当球打，你的艇在下，对方的艇在上。先接到五分的那艘，才准上浮。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1515"
+    },
+    {
+      "no": "1516",
+      "slug": "anchor-chain",
+      "path": "games/1516-anchor-chain/index.html",
+      "title": "锚链配重",
+      "tagline": "老锚要配一段刚好够沉的链子：六节链环各有各的分量，挑几节挂在锚上，总重要和潮汐表写的一模一样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1516"
+    },
+    {
+      "no": "1517",
+      "slug": "tidepool-shrink",
+      "path": "games/1517-tidepool-shrink/index.html",
+      "title": "潮池缩小",
+      "tagline": "潮水一退，池子只剩二十五个小水洼，五个藏着活物。舀一勺水看周围有几只，十二勺之内把它们全请出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1517"
+    },
+    {
+      "no": "1518",
+      "slug": "fishing-forecast",
+      "path": "games/1518-fishing-forecast/index.html",
+      "title": "渔汛预报器",
+      "tagline": "广告：这台机器能预报下一趟渔汛——前提是你先看懂它前几趟是怎么报的。四道题，错三道自动续订。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1518"
+    },
+    {
+      "no": "1519",
+      "slug": "octopus-jar",
+      "path": "games/1519-octopus-jar/index.html",
+      "title": "章鱼出罐",
+      "tagline": "一只章鱼被装进了玻璃罐，罐里还有三道弯。方向键带它走到罐口，步数用完前出不去，它就干在里头了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1519"
+    },
+    {
+      "no": "1520",
+      "slug": "shrimp-sort",
+      "path": "games/1520-shrimp-sort/index.html",
+      "title": "虾皮分拣台",
+      "tagline": "广告：晒场招临时工，传送带上什么都有——小虾留下，别的挑出去。手慢一秒，或者挑错一回，都记一次错。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1520"
+    },
+    {
+      "no": "1521",
+      "slug": "sunken-archive",
+      "path": "games/1521-sunken-archive/index.html",
+      "title": "沉没的档案室",
+      "tagline": "海面下也有一间档案室，编号牌被藤壶盖住了；翻开那一份，会看见一页不该出现在水下的借阅记录。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1521"
+    },
+    {
+      "no": "1522",
+      "slug": "drowned-bell",
+      "path": "games/1522-drowned-bell/index.html",
+      "title": "沉钟",
+      "tagline": "退潮时海底会传来钟声，四口沉钟各响各的调。听清它敲的顺序，再照着敲回去——敲错三回，它就再也不响了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1522"
+    },
+    {
+      "no": "1523",
+      "slug": "jellyfish-lift",
+      "path": "games/1523-jellyfish-lift/index.html",
+      "title": "水母电梯",
+      "tagline": "水母一吞一吐地上下浮，像一部没装按钮的电梯。它飘进门框的那一瞬按「搭一程」，八层楼就到了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1523"
+    },
+    {
+      "no": "1524",
+      "slug": "brine-hydrometer",
+      "path": "games/1524-brine-hydrometer/index.html",
+      "title": "卤水比重",
+      "tagline": "晒盐前先量卤：两个没有刻度的木桶，一只装满、一只倒空，只能互相倒。三步里量出指定斤数，量不出就重来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1524"
+    },
+    {
+      "no": "1525",
+      "slug": "hook-knot",
+      "path": "games/1525-hook-knot/index.html",
+      "title": "系钩三圈",
+      "tagline": "鱼钩要在钩柄上绕三圈才系得牢。绳圈从外往回收，收进钩眼那一小圈时按下去，一圈算一圈。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1525"
+    },
+    {
+      "no": "1526",
+      "slug": "coral-typewriter",
+      "path": "games/1526-coral-typewriter/index.html",
+      "title": "珊瑚打字机",
+      "tagline": "广告：这台打字机只印英文标语，键帽是珊瑚做的。照着屏幕敲三行，敲错六次，墨带就会被珊瑚吃掉。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1526"
+    },
+    {
+      "no": "1527",
+      "slug": "fish-market-code",
+      "path": "games/1527-fish-market-code/index.html",
+      "title": "鱼市暗语",
+      "tagline": "老鱼市不讲价，只报暗语：龟是零，虾是一，鲨是九。六句暗语翻过来又翻回去，翻错三句，摊主就收摊。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1527"
+    },
+    {
+      "no": "1528",
+      "slug": "seagull-steal",
+      "path": "games/1528-seagull-steal/index.html",
+      "title": "海鸥抢薯条",
+      "tagline": "广告：码头长椅上一盒薯条，海鸥排着队来抢。看见它落下来就点一下把它赶走——手慢一秒，少一根。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1528"
+    },
+    {
+      "no": "1529",
+      "slug": "compass-nine",
+      "path": "games/1529-compass-nine/index.html",
+      "title": "九向罗盘",
+      "tagline": "罗盘有九个方向，连「原地不动」也算一向。从海图正中出发，照着一串方位走完，点出最后站的那一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1529"
+    },
+    {
+      "no": "1530",
+      "slug": "net-maze",
+      "path": "games/1530-net-maze/index.html",
+      "title": "网眼迷宫",
+      "tagline": "一张四乘四的渔网，要从左上角一口气走到右下角，十六个网眼一个不漏、一个不重。走进死胡同，线就断了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1530"
+    },
+    {
+      "no": "1531",
+      "slug": "ferry-timetable",
+      "path": "games/1531-ferry-timetable/index.html",
+      "title": "渡轮时刻表",
+      "tagline": "潮汐港的渡轮从不贴时刻表，只用几句话告诉你谁先谁后。读完三组口供，指出那条船几点开。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1531"
+    },
+    {
+      "no": "1532",
+      "slug": "lanternfish",
+      "path": "games/1532-lanternfish/index.html",
+      "title": "提灯的鱼",
+      "tagline": "深海里一群小鱼提着灯游过去，灯只亮三秒。灯灭之后，说出刚才一共有几盏——数错三次，它们就沉下去了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1532"
+    },
+    {
+      "no": "1533",
+      "slug": "salt-shanty",
+      "path": "games/1533-salt-shanty/index.html",
+      "title": "盐工号子",
+      "tagline": "广告：盐场号子彩铃，十六拍一循环。拍点走到线前就喊一声「嘿哟」，合拍十二拍，这一卷就送给你。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1533"
+    },
+    {
+      "no": "1534",
+      "slug": "lowtide-treasure",
+      "path": "games/1534-lowtide-treasure/index.html",
+      "title": "退潮寻宝",
+      "tagline": "潮退了，沙滩上翻出十六块小石板，底下扣着八对海货。一次翻两块，配成对就留下；翻二十六次还配不齐，潮就回来了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1534"
+    },
+    {
+      "no": "1535",
+      "slug": "ballast-tanks",
+      "path": "games/1535-ballast-tanks/index.html",
+      "title": "压载水舱",
+      "tagline": "潜艇下潜前要配平：四只水舱各按一个数，左舷等于右舷、艏部一栏有定数。三处差一点，艇身就歪着往下沉。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1535"
+    },
+    {
+      "no": "1536",
+      "slug": "kelp-abacus",
+      "path": "games/1536-kelp-abacus/index.html",
+      "title": "海带算盘",
+      "tagline": "四颗海带珠，加减乘除随你用，每用一次就少一颗。把四颗并成一颗，得数要正好等于梁上刻的那个数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1536"
+    },
+    {
+      "no": "1537",
+      "slug": "fishing-lights",
+      "path": "games/1537-fishing-lights/index.html",
+      "title": "渔火点点",
+      "tagline": "夜里的渔船围成一圈，一条船亮灯，左右两条也跟着眨。要点到整圈都亮；点乱了，就得在步数用完前找回亮的那一圈。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1537"
+    },
+    {
+      "no": "1538",
+      "slug": "tide-power",
+      "path": "games/1538-tide-power/index.html",
+      "title": "潮汐发电站",
+      "tagline": "广告：潮水一涨一落，水位经过中线的那一刻水轮机转得最快。六次开闸都踩在线上，今晚的灯就由你点亮。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1538"
+    },
+    {
+      "no": "1539",
+      "slug": "bottle-cipher",
+      "path": "games/1539-bottle-cipher/index.html",
+      "title": "瓶中信密码",
+      "tagline": "瓶里的信被蜡封过，每个字母都往后挪了几格。拧动铜环一格一格试，直到那串乱码变回候选表里的某个词。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1539"
+    },
+    {
+      "no": "1540",
+      "slug": "reef-restore",
+      "path": "games/1540-reef-restore/index.html",
+      "title": "珊瑚礁修复",
+      "tagline": "退潮后的礁盘是一张空白方格，每行每列都标着要栽几株珊瑚。珊瑚不能挨着种——挨着就抢水，三副礁盘，栽错三次，礁就白化了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1540"
+    },
+    {
+      "no": "1541",
+      "slug": "whale-song-match",
+      "path": "games/1541-whale-song-match/index.html",
+      "title": "鲸歌翻译官",
+      "tagline": "五段鲸歌，五种说法。左边的波形是原声，右边是译稿——一段一段对上，译错三次，这一卷录音就作废。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1541"
+    },
+    {
+      "no": "1542",
+      "slug": "suiken-library-card",
+      "path": "games/1542-suiken-library-card/index.html",
+      "title": "海底借书卡",
+      "tagline": "别的借书卡都写着日期，只有夹在最后那本书里的那张，归还日期是「明天」——它借走的那本书，我们这儿还没上架。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1542"
+    },
+    {
+      "no": "1543",
+      "slug": "buoy-route",
+      "path": "games/1543-buoy-route/index.html",
+      "title": "浮标航线",
+      "tagline": "小艇顶着浮标走：人站到浮标后面，一推它才往前挪一格。三片水域，把浮标推到泊位上，步数用完就搁浅。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1543"
+    },
+    {
+      "no": "1544",
+      "slug": "fisherman-wish",
+      "path": "games/1544-fisherman-wish/index.html",
+      "title": "渔夫与金鱼·续",
+      "tagline": "老渔夫又捞到了那条金鱼，这回它先开口：「老规矩，三个愿望。不过，你要不要先问问我叫什么？」",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1544"
+    },
+    {
+      "no": "1545",
+      "slug": "tide-door",
+      "path": "games/1545-tide-door/index.html",
+      "title": "潮水门牌",
+      "tagline": "潮水漫过旧巷，四扇门各有各的门槛。只敲门槛高过潮位、又离水最近的那一扇——敲错了，门后没人。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1545"
+    },
+    {
+      "no": "1546",
+      "slug": "beam-shutter",
+      "path": "games/1546-beam-shutter/index.html",
+      "title": "遮光板",
+      "tagline": "灯塔的光要穿过一排可转动的遮光板才照得到船。点格子把它转九十度，把光从左边一路接到右边。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1546"
+    },
+    {
+      "no": "1547",
+      "slug": "fish-scale-calendar",
+      "path": "games/1547-fish-scale-calendar/index.html",
+      "title": "鱼鳞日历",
+      "tagline": "鱼鳞上的圈就是它的年历：头一年长三圈，往后每年只长两圈。数清一圈圈，算出这条鱼几岁。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1547"
+    },
+    {
+      "no": "1548",
+      "slug": "hot-spring-resort",
+      "path": "games/1548-hot-spring-resort/index.html",
+      "title": "深海热泉度假村",
+      "tagline": "广告：三眼热泉，三个水温。客人越来越烫脚，你得赶在他皱眉之前，把他请进对的那一眼泉。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1548"
+    },
+    {
+      "no": "1549",
+      "slug": "trawl-haul",
+      "path": "games/1549-trawl-haul/index.html",
+      "title": "拖网打捞",
+      "tagline": "沉船上的东西一件件往下漂：能换钱的是鱼，不能碰的是旧瓶子。拖着网左右接，二十五秒里捞够十五条。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1549"
+    },
+    {
+      "no": "1550",
+      "slug": "moon-tide-calendar",
+      "path": "games/1550-moon-tide-calendar/index.html",
+      "title": "月相潮汐",
+      "tagline": "八张月亮卡片被打乱了。按月亮一个月的圆缺顺序点一遍：从看不见的新月开始，到最后一弯残月结束。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1550"
+    },
+    {
+      "no": "1551",
+      "slug": "dolphin-echo",
+      "path": "games/1551-dolphin-echo/index.html",
+      "title": "海豚回声",
+      "tagline": "海豚看不见雾里的鱼，只靠回声定位。点一格发一声，空水会告诉你离最近的鱼还差几格；十二声之内把三条鱼找齐。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1551"
+    },
+    {
+      "no": "1552",
+      "slug": "salted-whale-song",
+      "path": "games/1552-salted-whale-song/index.html",
+      "title": "盐渍鲸歌",
+      "tagline": "四罐盐渍鲸歌，三罐是同一段录音，只有一罐被人偷偷改了半个音。找出来——听错三次，整批罐头就得倒掉。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1552"
+    },
+    {
+      "no": "1553",
+      "slug": "crab-stack",
+      "path": "games/1553-crab-stack/index.html",
+      "title": "螃蟹叠叠乐",
+      "tagline": "退潮后螃蟹们一只叠一只，谁都不肯先下来。看准上上下下的那一只，一钳子按下去：叠歪出去的边角会被钳掉，叠空就全塌。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1553"
+    },
+    {
+      "no": "1554",
+      "slug": "harbor-auction",
+      "path": "games/1554-harbor-auction/index.html",
+      "title": "渔港竞拍",
+      "tagline": "广告：一键代拍刚上岸的鱼筐。价钱一秒一秒往上跳，落槌早了你赚，落槌晚了你亏——三筐加起来赚够六十块才算赢。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1554"
+    },
+    {
+      "no": "1555",
+      "slug": "jelly-count",
+      "path": "games/1555-jelly-count/index.html",
+      "title": "水母计数",
+      "tagline": "夜潮里水母分三批漂过，每一批只亮一会儿。三批都过完，说出你一共看见了多少只——数错三轮，潮水就退了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1555"
+    },
+    {
+      "no": "1556",
+      "slug": "dive-table",
+      "path": "games/1556-dive-table/index.html",
+      "title": "减压停留",
+      "tagline": "潜水电脑算好了每一站该停几分钟，可它不会替你加。把这几站的时间加起来，选对总停留时间，才准上浮。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1556"
+    },
+    {
+      "no": "1557",
+      "slug": "bulb-change",
+      "path": "games/1557-bulb-change/index.html",
+      "title": "灯塔换灯泡",
+      "tagline": "广告：按住就拧，松手就停。把灯泡拧进绿区才算拧紧；拧得太少松垮垮，拧过头就碎在你手里。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1557"
+    },
+    {
+      "no": "1558",
+      "slug": "chart-coords",
+      "path": "games/1558-chart-coords/index.html",
+      "title": "海图坐标",
+      "tagline": "海图上一列字母、一行数字，报坐标先说列、后说行。照着暗礁、灯塔、沉船的坐标点过去——点偏三次，船就撞礁。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1558"
+    },
+    {
+      "no": "1559",
+      "slug": "tide-pendulum",
+      "path": "games/1559-tide-pendulum/index.html",
+      "title": "潮汐钟摆",
+      "tagline": "老座钟的摆锤停了，得靠你一把一把推回来：第一下推左端，第二下推右端，左右轮着来。推错边，或者推空，都算白推。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1559"
+    },
+    {
+      "no": "1560",
+      "slug": "coral-path",
+      "path": "games/1560-coral-path/index.html",
+      "title": "珊瑚迷阵",
+      "tagline": "礁盘被潮水打散成八块珊瑚和一处空位。点一块挨着空位的珊瑚，它就滑过来。滑动次数有限，归不了位，礁盘就乱了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1560"
+    },
+    {
+      "no": "1561",
+      "slug": "pickle-recipe",
+      "path": "games/1561-pickle-recipe/index.html",
+      "title": "腌鱼配方",
+      "tagline": "广告：老坛腌鱼的方子只给看两秒。看完把步骤按先后点一遍——先抹盐还是先剖鱼，点错三次，这坛鱼就臭了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1561"
+    },
+    {
+      "no": "1562",
+      "slug": "gull-memory",
+      "path": "games/1562-gull-memory/index.html",
+      "title": "海鸥记忆",
+      "tagline": "五只海鸥站在木桩上，只有一只脚上套着红环。它们当着你的面跳来跳去换位置——跳完，指出戴红环的那一只。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1562"
+    },
+    {
+      "no": "1563",
+      "slug": "wreck-salvage",
+      "path": "games/1563-wreck-salvage/index.html",
+      "title": "沉船打捞",
+      "tagline": "潜水钟一次只吊得动十斤。舱里五件东西各有各的分量和价码——挑几件挂上钩，重量不能超，价钱要够数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1563"
+    },
+    {
+      "no": "1564",
+      "slug": "kelp-weave",
+      "path": "games/1564-kelp-weave/index.html",
+      "title": "海带编织",
+      "tagline": "编海带席只记一个纹样：压一下、挑一下，周而复始。织带后面三结被手挡住了——按纹样推出该压还是该挑。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1564"
+    },
+    {
+      "no": "1565",
+      "slug": "foghorn",
+      "path": "games/1565-foghorn/index.html",
+      "title": "雾号",
+      "tagline": "雾里的灯看不见，只听得见号角。五声长短凑成一个数字——哨兵报的是「几号浮标」，听错三次，船就摸错航标。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1565"
+    },
+    {
+      "no": "1566",
+      "slug": "net-patch",
+      "path": "games/1566-net-patch/index.html",
+      "title": "渔网补丁",
+      "tagline": "一张五乘五的渔网，斜对角两边本该一模一样（像照镜子，只是镜子斜着放）。补丁被风吹乱了几个，按对角线把它们补回去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1566"
+    },
+    {
+      "no": "1567",
+      "slug": "tide-finale",
+      "path": "games/1567-tide-finale/index.html",
+      "title": "潮汐终章",
+      "tagline": "大潮退到最远，沙滩上露出一排展柜，每一格里都是这一路见过的东西。看展签，认编号——六件展品，认错三次，潮水就漫回来。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1567"
+    },
+    {
+      "no": "1568",
+      "slug": "last-ferry",
+      "path": "games/1568-last-ferry/index.html",
+      "title": "末班渡轮",
+      "tagline": "1568 号泊位的末班渡轮不售票、只等人，而且只在潮水回头时靠岸。别上错那些亮着灯的加班船；要是你曾在哪儿回过一封信，它或许会早一点来。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1568"
+    },
+    {
+      "no": "1569",
+      "slug": "tide-tick-chart",
+      "path": "games/1569-tide-tick-chart/index.html",
+      "title": "潮汐刻度图",
+      "tagline": "潮水一刻不停，刻度盘上只有一小段算「正好」。读准八次，这一班潮才算交得出去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1569"
+    },
+    {
+      "no": "1570",
+      "slug": "bottle-post-office",
+      "path": "games/1570-bottle-post-office/index.html",
+      "title": "漂流瓶邮局",
+      "tagline": "潮水每天送来十二只瓶子：红蜡封的投递，蓝蜡封的退回，木塞的要看字迹泡花没有。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1570"
+    },
+    {
+      "no": "1571",
+      "slug": "lighthouse-roster",
+      "path": "games/1571-lighthouse-roster/index.html",
+      "title": "灯塔值班表",
+      "tagline": "四位守灯人、四个夜晚、四条规矩。把班排对，灯才肯夜夜亮着。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1571"
+    },
+    {
+      "no": "1572",
+      "slug": "customs-declaration",
+      "path": "games/1572-customs-declaration/index.html",
+      "title": "海关申报单",
+      "tagline": "六份入岛申报，总价要等于数量乘单价，来源岛只有四座。圈出三份不实的，圈错两次就换你写检查。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1572"
+    },
+    {
+      "no": "1573",
+      "slug": "treasure-contour",
+      "path": "games/1573-treasure-contour/index.html",
+      "title": "等高线寻宝",
+      "tagline": "一张被雾罩住的等高线图：只能走到相邻、且高低差不超过一格的地方。十五步内，走到那个叉。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1573"
+    },
+    {
+      "no": "1574",
+      "slug": "fog-pilot",
+      "path": "games/1574-fog-pilot/index.html",
+      "title": "雾中引航",
+      "tagline": "六段雾航，照着左舷右舷算船头。雾最浓的那一段，罗盘上会多出一格没有刻度的方向。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1574"
+    },
+    {
+      "no": "1575",
+      "slug": "coconut-ration",
+      "path": "games/1575-coconut-ration/index.html",
+      "title": "椰子配给",
+      "tagline": "五筐椰子，人数一天比一天多。每人拿整只、不许切开，剩下的记在账上——分错三次，今晚没椰汁喝。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1575"
+    },
+    {
+      "no": "1576",
+      "slug": "kelp-knots",
+      "path": "games/1576-kelp-knots/index.html",
+      "title": "海带结",
+      "tagline": "九团海带缠成了结，点一个结，它自己和上下左右的邻居一起翻个面。八手之内，全解开。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1576"
+    },
+    {
+      "no": "1577",
+      "slug": "bottle-morse",
+      "path": "games/1577-bottle-morse/index.html",
+      "title": "瓶中摩斯",
+      "tagline": "三只瓶子，三串点和划。照着一张残破的码表，把四个字母拼出来，瓶里的信才算读完。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1577"
+    },
+    {
+      "no": "1578",
+      "slug": "buoy-sequence",
+      "path": "games/1578-buoy-sequence/index.html",
+      "title": "浮标闪点",
+      "tagline": "五只浮标，一轮一轮地闪。看一遍，照着顺序点回去；闪到第八轮，你的眼睛就记住整条航道了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1578"
+    },
+    {
+      "no": "1579",
+      "slug": "chart-errata",
+      "path": "games/1579-chart-errata/index.html",
+      "title": "海图勘误",
+      "tagline": "左边是母图，右边是新描的图，有六格抄错了。一格格对过去，点出抄错的那六格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1579"
+    },
+    {
+      "no": "1580",
+      "slug": "anchor-drop",
+      "path": "games/1580-anchor-drop/index.html",
+      "title": "落锚定位",
+      "tagline": "海图上有一条水深曲线，这一锚要落在指定水深上。拖到曲线上差不多的位置，放锚。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1580"
+    },
+    {
+      "no": "1581",
+      "slug": "isle-ferry-board",
+      "path": "games/1581-isle-ferry-board/index.html",
+      "title": "跳岛渡轮",
+      "tagline": "六班渡轮，每班开往一座岛。乘客只问一句「最晚哪班赶得上」，你要替他把到达时刻算明白。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1581"
+    },
+    {
+      "no": "1582",
+      "slug": "salt-ledger",
+      "path": "games/1582-salt-ledger/index.html",
+      "title": "盐账本",
+      "tagline": "每页四本盐账，只有一本算得平。入、出、再入，三笔加减之后，结余对得上的那一本才是真账。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1582"
+    },
+    {
+      "no": "1583",
+      "slug": "gull-snatch",
+      "path": "games/1583-gull-snatch/index.html",
+      "title": "海鸥叼鱼",
+      "tagline": "栈桥上的海鸥一只只冒头，有的叼着鱼，有的空着嘴。只点叼鱼的那几只，四十五秒叼满十二条。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1583"
+    },
+    {
+      "no": "1584",
+      "slug": "compass-mending",
+      "path": "games/1584-compass-mending/index.html",
+      "title": "罗盘医匠",
+      "tagline": "八根指针，半数倒着。点一根，它和左右邻居一起翻面。九手之内，让八根指针全朝上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1584"
+    },
+    {
+      "no": "1585",
+      "slug": "drift-words",
+      "path": "games/1585-drift-words/index.html",
+      "title": "字句漂流",
+      "tagline": "潮水把一句话冲成了碎片。把词块按原来的次序点回去，五句话拼全，信才算寄到。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1585"
+    },
+    {
+      "no": "1586",
+      "slug": "crane-stack",
+      "path": "games/1586-crane-stack/index.html",
+      "title": "港口吊臂",
+      "tagline": "吊臂左右摆，木箱跟着晃。看准摆到稳当的位置再落箱，六只叠稳，租金全免。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1586"
+    },
+    {
+      "no": "1587",
+      "slug": "pearl-dive-breath",
+      "path": "games/1587-pearl-dive-breath/index.html",
+      "title": "采珠人的一口气",
+      "tagline": "按住下潜，松开上浮，一口气只有一百。五颗珍珠挂在深处，摸齐了还得留口气浮回水面。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1587"
+    },
+    {
+      "no": "1588",
+      "slug": "seventh-tide",
+      "path": "games/1588-seventh-tide/index.html",
+      "title": "无人岛第七次潮",
+      "tagline": "潮水一夜来六次，每次只来得及抱走一样东西。听说还有第七次——只留给每次都空着手数浪的人。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1588"
+    },
+    {
+      "no": "1589",
+      "slug": "fold-the-map",
+      "path": "games/1589-fold-the-map/index.html",
+      "title": "折图寻宝",
+      "tagline": "四四一十六格的海图，叉和藏宝格分在两处。沿中线对折四次，让两个记号叠进同一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1589"
+    },
+    {
+      "no": "1590",
+      "slug": "lamp-speak",
+      "path": "games/1590-lamp-speak/index.html",
+      "title": "灯塔灯语",
+      "tagline": "灯闪三下：短或长。三下连起来，在灯语表里查出一个字母。四组闪完，这封信才算读明白。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1590"
+    },
+    {
+      "no": "1591",
+      "slug": "island-levy",
+      "path": "games/1591-island-levy/index.html",
+      "title": "岛民缴税",
+      "tagline": "五个年头，每年定一次税率。收得太轻修不起堤，收得太重民心就散——五年后要看国库，也要看人心。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1591"
+    },
+    {
+      "no": "1592",
+      "slug": "driftwood-bridge",
+      "path": "games/1592-driftwood-bridge/index.html",
+      "title": "浮木搭桥",
+      "tagline": "崖口裂开一道缝，滩上漂着五块浮木。挑几块拼起来，总长正好搭过缝——多一寸少一寸都过不去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1592"
+    },
+    {
+      "no": "1593",
+      "slug": "shark-fin-tally",
+      "path": "games/1593-shark-fin-tally/index.html",
+      "title": "数鲨鱼鳍",
+      "tagline": "一片水里游着鲨、鱼和礁石。只数露出水面的鳍，一条一条数，数错三次就得从头再数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1593"
+    },
+    {
+      "no": "1594",
+      "slug": "customs-luggage",
+      "path": "games/1594-customs-luggage/index.html",
+      "title": "海关开箱",
+      "tagline": "十二只封好的箱子，六对货物两两成双。一次翻两只，翻到一样的就归库，二十六手之内要全开完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1594"
+    },
+    {
+      "no": "1595",
+      "slug": "swell-forecast",
+      "path": "games/1595-swell-forecast/index.html",
+      "title": "浪高预报",
+      "tagline": "前四天的浪高写在板上，第五天由你报。先看相邻两天的差，找出规律，再把明天的数拨出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1595"
+    },
+    {
+      "no": "1596",
+      "slug": "chart-slide",
+      "path": "games/1596-chart-slide/index.html",
+      "title": "海图滑块",
+      "tagline": "一张海图被切成八块，还缺了一角。每次只能把挨着空位的那块滑过去，六十手之内拼回原样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1596"
+    },
+    {
+      "no": "1597",
+      "slug": "tidepool-find",
+      "path": "games/1597-tidepool-find/index.html",
+      "title": "潮池寻物",
+      "tagline": "退潮后的潮池里混着沙、石、水、泡、浪、泥。八样活物藏在其中，一只一只点出来，别点到死的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1597"
+    },
+    {
+      "no": "1598",
+      "slug": "isle-postman",
+      "path": "games/1598-isle-postman/index.html",
+      "title": "岛际邮差",
+      "tagline": "从码头出发，把五封信送到五座岛，再回到码头。里程表摊在你面前，全程不许超过二十六里。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1598"
+    },
+    {
+      "no": "1599",
+      "slug": "buoy-keeper",
+      "path": "games/1599-buoy-keeper/index.html",
+      "title": "守浮标人",
+      "tagline": "五只浮标，七夜潮水，每夜灯油就那么几罐。油给少了灯会灭，给多了罐子装不下。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1599"
+    },
+    {
+      "no": "1600",
+      "slug": "salt-marsh-maze",
+      "path": "games/1600-salt-marsh-maze/index.html",
+      "title": "盐沼迷宫",
+      "tagline": "退潮后的盐沼里，芦苇长得像墙。用方向键或下面的方向按钮，从左上角走到右下角的出口。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1600"
+    },
+    {
+      "no": "1601",
+      "slug": "log-rewrite",
+      "path": "games/1601-log-rewrite/index.html",
+      "title": "航海日志涂改",
+      "tagline": "日志里五个词被人涂改过，每个空位点一下换一个词。把五处都改回原样，这本日志才算读得通。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1601"
+    },
+    {
+      "no": "1602",
+      "slug": "knot-speed",
+      "path": "games/1602-knot-speed/index.html",
+      "title": "测速绳结",
+      "tagline": "一根打了十二个结的测速绳从船边滑过，每过一个结就按一下。按准九个以上，这一班船速才算量出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1602"
+    },
+    {
+      "no": "1603",
+      "slug": "beacon-relay",
+      "path": "games/1603-beacon-relay/index.html",
+      "title": "灯塔接力",
+      "tagline": "五座灯塔，五条交接规矩。按顺序点灯，点错一步后面就排不成——每一下都得是还能接下去的那一下。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1603"
+    },
+    {
+      "no": "1604",
+      "slug": "coconut-wire",
+      "path": "games/1604-coconut-wire/index.html",
+      "title": "椰子电话",
+      "tagline": "一句话从岛这头传到那头，每传一手就有一个词被听错。对比前后两手，点出被听错的那个词。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1604"
+    },
+    {
+      "no": "1605",
+      "slug": "isle-games",
+      "path": "games/1605-isle-games/index.html",
+      "title": "孤岛运动会",
+      "tagline": "发令枪还没响就按，算抢跑；枪响了才按，看谁手快。五轮抢跑赛，平均五百二十毫秒以内才算及格。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1605"
+    },
+    {
+      "no": "1606",
+      "slug": "map-scale",
+      "path": "games/1606-map-scale/index.html",
+      "title": "比例尺换算",
+      "tagline": "图上几厘米，乘以比例尺的分母，再换成公里。五道题，敲错三次就得回去重上地理课。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1606"
+    },
+    {
+      "no": "1607",
+      "slug": "coral-type",
+      "path": "games/1607-coral-type/index.html",
+      "title": "珊瑚排字",
+      "tagline": "珊瑚上刻着一串字母，按顺序敲出来。每敲一下，剩下的字母就重新排一遍队，眼睛得跟得上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1607"
+    },
+    {
+      "no": "1608",
+      "slug": "bottle-fishing",
+      "path": "games/1608-bottle-fishing/index.html",
+      "title": "捞瓶",
+      "tagline": "十只瓶子顺着潮沟漂过来。等它漂进那张网口，再点它——点早了晚了都算扑空。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1608"
+    },
+    {
+      "no": "1609",
+      "slug": "isle-archivist",
+      "path": "games/1609-isle-archivist/index.html",
+      "title": "岛屿档案员",
+      "tagline": "八张卡片要归进四个抽屉。可架子上偶尔会掉下一张没有编号的卡片——四个抽屉都不收它。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1609"
+    },
+    {
+      "no": "1610",
+      "slug": "tide-putt",
+      "path": "games/1610-tide-putt/index.html",
+      "title": "潮汐推杆",
+      "tagline": "球洞在多少格远，潮水就往回推多少格。推杆的力要盖过潮水，又得正好停在洞边——三个洞，三杆。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1610"
+    },
+    {
+      "no": "1611",
+      "slug": "chart-mirror",
+      "path": "games/1611-chart-mirror/index.html",
+      "title": "海图镜像",
+      "tagline": "右边那张图有几格被左右对调了。点一格，它和它右边那一格一起翻面——十四手之内，把图翻回原样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1611"
+    },
+    {
+      "no": "1612",
+      "slug": "captain-diary",
+      "path": "games/1612-captain-diary/index.html",
+      "title": "船长日记",
+      "tagline": "日记被墨水泡出了五个空。五块词签各用一次，填回空里，让船长的这一页重新读得通。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1612"
+    },
+    {
+      "no": "1613",
+      "slug": "lamp-count",
+      "path": "games/1613-lamp-count/index.html",
+      "title": "灯塔数灯",
+      "tagline": "灯塔亮一下、暗一下，再亮一下。六轮，每轮亮的次数都不一样，数清楚，再报数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1613"
+    },
+    {
+      "no": "1614",
+      "slug": "isle-bakery",
+      "path": "games/1614-isle-bakery/index.html",
+      "title": "岛上烘焙",
+      "tagline": "一炉椰子面包，配方五步不能乱。照着单子点配料，点错三次，这炉面包就烤成了砖头。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1614"
+    },
+    {
+      "no": "1615",
+      "slug": "customs-raid",
+      "path": "games/1615-customs-raid/index.html",
+      "title": "缉私科",
+      "tagline": "六只木箱，其中一只灌了沙、比别的沉。天平只让称三回，称完指出哪一只——指错三回，放走真货。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1615"
+    },
+    {
+      "no": "1616",
+      "slug": "sandcastle-tide",
+      "path": "games/1616-sandcastle-tide/index.html",
+      "title": "沙堡与潮",
+      "tagline": "潮水一秒涨两格，沙堡要靠你一铲一铲堆上去。堆到二十五格，潮就够不着它了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1616"
+    },
+    {
+      "no": "1617",
+      "slug": "star-fix",
+      "path": "games/1617-star-fix/index.html",
+      "title": "星位定位",
+      "tagline": "三座灯塔各报一个距离，海面四四一十六格。横竖一格算一里，点出同时符合三个数的那一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1617"
+    },
+    {
+      "no": "1618",
+      "slug": "ship-in-bottle",
+      "path": "games/1618-ship-in-bottle/index.html",
+      "title": "瓶中海船",
+      "tagline": "瓶里要装一条船，七个零件有先后：船身先立，桅杆才立得住；瓶塞永远最后。点错一步，瓶口就塞死了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1618"
+    },
+    {
+      "no": "1619",
+      "slug": "isle-radio",
+      "path": "games/1619-isle-radio/index.html",
+      "title": "海岛电台",
+      "tagline": "四个电台藏在 88 到 108 兆赫之间。拧旋钮、按收听，信号条越满越近——找对频率，才听得清。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1619"
+    },
+    {
+      "no": "1620",
+      "slug": "chest-code",
+      "path": "games/1620-chest-code/index.html",
+      "title": "宝箱密码",
+      "tagline": "四位密码，每位数都是 1 到 6。每猜一次，锁会告诉你：几个位置对了、几个数字对了但站错了位。六次机会。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1620"
+    },
+    {
+      "no": "1621",
+      "slug": "tide-organ",
+      "path": "games/1621-tide-organ/index.html",
+      "title": "潮声琴",
+      "tagline": "四根弦，松紧各不相同。听参考音、再听弦音，看指针偏左偏右，把它一格一格拧回正中。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1621"
+    },
+    {
+      "no": "1622",
+      "slug": "isle-vote",
+      "path": "games/1622-isle-vote/index.html",
+      "title": "岛主选举",
+      "tagline": "九张承诺票，四拨选民各要各的价。许诺凑够五十票才能当选，可票只有九张——给谁，得算。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1622"
+    },
+    {
+      "no": "1623",
+      "slug": "tide-window",
+      "path": "games/1623-tide-window/index.html",
+      "title": "潮窗",
+      "tagline": "一张潮位表，六点到十八点，每小时一格。船要连续两个钟头水深够数才能卸货——最早几点开工？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1623"
+    },
+    {
+      "no": "1624",
+      "slug": "gull-post",
+      "path": "games/1624-gull-post/index.html",
+      "title": "海鸥邮差",
+      "tagline": "六六三十六格海面，海鸥从左上角出发。它飞过的每一段路都写在纸条上，点出它最后落在哪一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1624"
+    },
+    {
+      "no": "1625",
+      "slug": "chart-ink",
+      "path": "games/1625-chart-ink/index.html",
+      "title": "海图墨迹",
+      "tagline": "一张旧海图被墨迹盖了八处，只有七次擦拭机会。擦出三个数字，按位置读成密码，再开图。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1625"
+    },
+    {
+      "no": "1626",
+      "slug": "reef-sound",
+      "path": "games/1626-reef-sound/index.html",
+      "title": "暗礁听音",
+      "tagline": "声呐扫过三块礁石：两块回的是同一个音，一块不一样。听（或看波纹）把不一样的那块找出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1626"
+    },
+    {
+      "no": "1627",
+      "slug": "isle-roster",
+      "path": "games/1627-isle-roster/index.html",
+      "title": "岛务排班",
+      "tagline": "一周七天，三位守灯人轮班。五条规矩贴在墙上，点每一天换人，排齐了按「交班」。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1627"
+    },
+    {
+      "no": "1628",
+      "slug": "rum-barrel",
+      "path": "games/1628-rum-barrel/index.html",
+      "title": "朗姆桶",
+      "tagline": "一只五升桶、一只三升桶，没有刻度。倒来倒去，十手之内，要让五升桶里正好剩四升。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1628"
+    },
+    {
+      "no": "1629",
+      "slug": "beacon-fuel",
+      "path": "games/1629-beacon-fuel/index.html",
+      "title": "灯塔燃油",
+      "tagline": "油压自己往下掉，你按一下「打气」它就往上跳。让油压待在绿区里，撑过二十五秒，这盏灯就亮稳了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1629"
+    },
+    {
+      "no": "1630",
+      "slug": "chart-snapshot",
+      "path": "games/1630-chart-snapshot/index.html",
+      "title": "海图快照",
+      "tagline": "一张海图只让你看三秒，然后合上。记住那几格亮着记号的地方，一格一格点回来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1630"
+    },
+    {
+      "no": "1631",
+      "slug": "driftwood-craft",
+      "path": "games/1631-driftwood-craft/index.html",
+      "title": "浮木工艺",
+      "tagline": "工坊墙上钉着三张浮木拼样：鱼、锚、灯塔。照着拼样，在木板上点出同样的格子，点错三次这块板就劈了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1631"
+    },
+    {
+      "no": "1632",
+      "slug": "harbor-queue",
+      "path": "games/1632-harbor-queue/index.html",
+      "title": "港口排队",
+      "tagline": "六条船堵在港池里，号牌乱成一团。点相邻的两条船把它们换位，把 1 到 6 排回顺序。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1632"
+    },
+    {
+      "no": "1633",
+      "slug": "isle-timezone",
+      "path": "games/1633-isle-timezone/index.html",
+      "title": "岛时区",
+      "tagline": "码头几点，各岛就跟着快几小时或慢几小时。五道题，把时间差算清楚，别让约好的船等你。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1633"
+    },
+    {
+      "no": "1634",
+      "slug": "last-ferry-check",
+      "path": "games/1634-last-ferry-check/index.html",
+      "title": "末班船检票口",
+      "tagline": "末班船只认三种票：蓝章、票号大于四千、二十三点四十前登船。五张票里有一张不对，把它拦下来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1634"
+    },
+    {
+      "no": "1635",
+      "slug": "shaky-cartographer",
+      "path": "games/1635-shaky-cartographer/index.html",
+      "title": "制图师的手抖",
+      "tagline": "手一直在抖，笔尖跟着晃。沿着那条虚带把海岸线描完；当然，也可以故意描到图外面去。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1635"
+    },
+    {
+      "no": "1636",
+      "slug": "leaf-vein-rubbing",
+      "path": "games/1636-leaf-vein-rubbing/index.html",
+      "title": "叶脉拓印",
+      "tagline": "叶脉只亮几秒，光一灭就得凭记忆在拓纸上复原。五片叶，拓偏三次，拓本作废。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1636"
+    },
+    {
+      "no": "1637",
+      "slug": "toadstool-field-guide",
+      "path": "games/1637-toadstool-field-guide/index.html",
+      "title": "毒蕈图鉴",
+      "tagline": "口袋书只剩四条判据：先看伤口，再看帽色，再看环。十朵山菌，说错三次，你就得进山洗胃。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1637"
+    },
+    {
+      "no": "1638",
+      "slug": "wide-ring-narrow-year",
+      "path": "games/1638-wide-ring-narrow-year/index.html",
+      "title": "宽轮窄年",
+      "tagline": "树芯上一圈一岁：圈宽是雨水，圈窄是旱年。对着这段十年树芯答七个问题，错两次就当柴烧。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1638"
+    },
+    {
+      "no": "1639",
+      "slug": "branch-counterweight",
+      "path": "games/1639-branch-counterweight/index.html",
+      "title": "枝头称重",
+      "tagline": "一根枝条架在枢轴上，左枝已挂好秤砣。在右枝凑出同样的「重量×距离」，再松手——三次松错，枝子就折了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1639"
+    },
+    {
+      "no": "1640",
+      "slug": "dandelion-gap",
+      "path": "games/1640-dandelion-gap/index.html",
+      "title": "蒲公英迫降",
+      "tagline": "拖住绒球往后拉，松手放飞：风在偏，落点不能偏。五块空地上各要落一颗种子，绒球只有四个。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1640"
+    },
+    {
+      "no": "1641",
+      "slug": "moss-telegraph",
+      "path": "games/1641-moss-telegraph/index.html",
+      "title": "苔藓电报",
+      "tagline": "向阳的苔藓写着五封电报，背阴那一面还压着第六封——石缝，敲三下。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1641"
+    },
+    {
+      "no": "1642",
+      "slug": "cone-scale-drop",
+      "path": "games/1642-cone-scale-drop/index.html",
+      "title": "松果弹鳞",
+      "tagline": "松果是山里的湿度计：干透了鳞片才张得开。等鳞片张到最开那一瞬，把种子弹出去。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1642"
+    },
+    {
+      "no": "1643",
+      "slug": "sap-uplift",
+      "path": "games/1643-sap-uplift/index.html",
+      "title": "树液上行",
+      "tagline": "树根到叶尖隔着一整段树干，管子被拧乱了。点瓦片把管子拧通，让树液一路顶上去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1643"
+    },
+    {
+      "no": "1644",
+      "slug": "bark-cipher-key",
+      "path": "games/1644-bark-cipher-key/index.html",
+      "title": "树皮暗号",
+      "tagline": "六段树皮，六棵树，六段不会直说的暗号。认错三次，档案柜就自动落锁。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1644"
+    },
+    {
+      "no": "1645",
+      "slug": "squirrel-larder",
+      "path": "games/1645-squirrel-larder/index.html",
+      "title": "松鼠粮窖",
+      "tagline": "橡果只亮几秒就被盖进树洞。三窖粮，越藏越多，全凭你那点记性。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1645"
+    },
+    {
+      "no": "1646",
+      "slug": "root-through-stone",
+      "path": "games/1646-root-through-stone/index.html",
+      "title": "根须穿石",
+      "tagline": "种子落在石缝里，根往湿处走。把根尖从最底下的土缝，一段一段领到顶上的那滴水。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1646"
+    },
+    {
+      "no": "1647",
+      "slug": "nursery-ledger",
+      "path": "games/1647-nursery-ledger/index.html",
+      "title": "苗圃账本",
+      "tagline": "接手苗圃时账上只剩 40 文、三株空龄苗。买苗、浇水、施肥、卖苗，六季之后账上要见 88 文。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1647"
+    },
+    {
+      "no": "1648",
+      "slug": "bamboo-joints",
+      "path": "games/1648-bamboo-joints/index.html",
+      "title": "竹节攀援",
+      "tagline": "实的竹节一把抓住，空的竹节千万别动。二十四节，手要比眼睛快，也要比手更稳。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1648"
+    },
+    {
+      "no": "1649",
+      "slug": "fern-unfurl",
+      "path": "games/1649-fern-unfurl/index.html",
+      "title": "蕨芽舒卷",
+      "tagline": "六张蕨芽，六种卷法：从最紧的拳卷到最舒展的一片。排错一次，露水就少一滴。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1649"
+    },
+    {
+      "no": "1650",
+      "slug": "canopy-layers",
+      "path": "games/1650-canopy-layers/index.html",
+      "title": "林中四层",
+      "tagline": "金雕的巢在最高处，蘑菇贴着地皮长。读完一句线索，把它放进森林剖面的那一层。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1650"
+    },
+    {
+      "no": "1651",
+      "slug": "sawdust-count",
+      "path": "games/1651-sawdust-count/index.html",
+      "title": "锯末算数",
+      "tagline": "一根木头锯成四段要几刀？一锯下去，锯末往下落，数错刀的人也在往下掉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1651"
+    },
+    {
+      "no": "1652",
+      "slug": "nest-weaving",
+      "path": "games/1652-nest-weaving/index.html",
+      "title": "补巢",
+      "tagline": "一夜大风，把鸟巢吹掉了一半。照着剩下的那半边，把另一半一格一格编回原位。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1652"
+    },
+    {
+      "no": "1653",
+      "slug": "fairy-ring-dance",
+      "path": "games/1653-fairy-ring-dance/index.html",
+      "title": "蘑菇圈舞",
+      "tagline": "雨后的草地，蘑菇绕着圈一朵一朵亮。它亮到哪朵，你就得记住哪朵——八轮之后，圈才能跳完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1653"
+    },
+    {
+      "no": "1654",
+      "slug": "lichen-clock",
+      "path": "games/1654-lichen-clock/index.html",
+      "title": "地衣钟",
+      "tagline": "地衣一年只长两毫米，像一只不会停的钟。量一量它的直径，读出这块石头晒了多少年的太阳。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1654"
+    },
+    {
+      "no": "1655",
+      "slug": "hollow-post-office",
+      "path": "games/1655-hollow-post-office/index.html",
+      "title": "树洞邮局",
+      "tagline": "树洞回信，只回写出来的那一封；没寄出的那一封，它也在等。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1655"
+    },
+    {
+      "no": "1656",
+      "slug": "graft-splice",
+      "path": "games/1656-graft-splice/index.html",
+      "title": "嫁接对穗",
+      "tagline": "六个接穗躺在案上，各自说着自己的脾气；六株砧木在筐里等着。脾气对上了才长得到一块儿。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1656"
+    },
+    {
+      "no": "1657",
+      "slug": "light-gap-grab",
+      "path": "games/1657-light-gap-grab/index.html",
+      "title": "林窗争光",
+      "tagline": "大树倒了，露出一片林窗。三株苗，每株只能截住自己头顶和身旁的光——怎么摆，才截得最多？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1657"
+    },
+    {
+      "no": "1658",
+      "slug": "mycelium-booster",
+      "path": "games/1658-mycelium-booster/index.html",
+      "title": "菌丝速长剂",
+      "tagline": "广告说一夜成林，你只管拼命点。十五秒内把苗催到 100%，礼包掉下来别客气。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1658"
+    },
+    {
+      "no": "1659",
+      "slug": "axe-mark-case",
+      "path": "games/1659-axe-mark-case/index.html",
+      "title": "斧痕查案",
+      "tagline": "四个伐木人，四种下斧的脾气。对着树桩上的三道痕迹，说出这一斧是谁落的。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1659"
+    },
+    {
+      "no": "1660",
+      "slug": "canopy-leaper",
+      "path": "games/1660-canopy-leaper/index.html",
+      "title": "枝头纵跃",
+      "tagline": "按住蓄力，松手起跳：跳近了掉下去，跳远了越过去。八根枝，三条命，全看手上的分寸。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1660"
+    },
+    {
+      "no": "1661",
+      "slug": "seed-bank-sort",
+      "path": "games/1661-seed-bank-sort/index.html",
+      "title": "种子库分拣",
+      "tagline": "每粒种子只摊开五秒钟：看它打算怎么出远门，就把它拨进那个抽屉。十二粒，错三粒，库房关门。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1661"
+    },
+    {
+      "no": "1662",
+      "slug": "moss-lights-out",
+      "path": "games/1662-moss-lights-out/index.html",
+      "title": "苔藓毯",
+      "tagline": "点一格，这一格和它上下左右的苔藓一起翻面。步数有限，要让整块石头重新绿满。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1662"
+    },
+    {
+      "no": "1663",
+      "slug": "fern-fractal-count",
+      "path": "games/1663-fern-fractal-count/index.html",
+      "title": "蕨叶数枝",
+      "tagline": "一片蕨叶上，羽片左右成对，每片羽片上又排着小羽片。一格一格数太慢——用乘法，数完六片。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1663"
+    },
+    {
+      "no": "1664",
+      "slug": "shrub-topiary",
+      "path": "games/1664-shrub-topiary/index.html",
+      "title": "修剪灌木",
+      "tagline": "塔形的灌木一修剪就跑野。新枝冒出来就剪，剪慢了它木质化。三十秒，走形四处就算白剪。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1664"
+    },
+    {
+      "no": "1665",
+      "slug": "ant-acacia",
+      "path": "games/1665-ant-acacia/index.html",
+      "title": "蚁栖金合欢",
+      "tagline": "金合欢把空心的刺让给蚂蚁住，蚂蚁替它守叶子。六波来犯，点哪一处，就往哪一处派兵。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1665"
+    },
+    {
+      "no": "1666",
+      "slug": "pollen-runner",
+      "path": "games/1666-pollen-runner/index.html",
+      "title": "花粉信使",
+      "tagline": "抱住一团花粉，穿过雨点、落枝和叶子，二十秒内送到花上。手指往哪边拖，它就往哪边飞。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1666"
+    },
+    {
+      "no": "1667",
+      "slug": "stump-bench-ad",
+      "path": "games/1667-stump-bench-ad/index.html",
+      "title": "树桩板凳",
+      "tagline": "原木树桩凳，原价 199，今日 99 起砍。砍一刀它就跑，追着砍到 9.9 元成交——二十五秒。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1667"
+    },
+    {
+      "no": "1668",
+      "slug": "wood-wide-web",
+      "path": "games/1668-wood-wide-web/index.html",
+      "title": "林下暗网",
+      "tagline": "树根底下，菌丝把六棵树连成一张网。只给一串打乱的天数：算出信号是从哪一棵出发的。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1668"
+    },
+    {
+      "no": "1669",
+      "slug": "bonsai-silhouette",
+      "path": "games/1669-bonsai-silhouette/index.html",
+      "title": "盆景一寸",
+      "tagline": "样板挂在案头，手上的盆景多长了几枝。多出来的剪掉，定型的千万别碰——三刀剪错，这盆就废了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1669"
+    },
+    {
+      "no": "1670",
+      "slug": "amber-drop",
+      "path": "games/1670-amber-drop/index.html",
+      "title": "琥珀一滴",
+      "tagline": "松脂从树皮上滴下来，一滴一滴都裹着时间。拿小碗接住金黄的，别接清澈的——十二块琥珀，掺不得水。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1670"
+    },
+    {
+      "no": "1671",
+      "slug": "bud-two-leaves",
+      "path": "games/1671-bud-two-leaves/index.html",
+      "title": "一芽二叶",
+      "tagline": "采茶只认一个标准：一芽二叶。多一片叶不算，少一个芽也不算，每枝只给你两秒半。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1671"
+    },
+    {
+      "no": "1672",
+      "slug": "bamboo-rain",
+      "path": "games/1672-bamboo-rain/index.html",
+      "title": "竹听夜雨",
+      "tagline": "一滴雨落下来，打竹竿、打竹叶、打瓦片、打水洼，声音各不相同。闭上眼听，说它是落在哪儿的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1672"
+    },
+    {
+      "no": "1673",
+      "slug": "compost-layers",
+      "path": "games/1673-compost-layers/index.html",
+      "title": "堆肥千层",
+      "tagline": "粗的垫底，绿的盖褐的，引子放在最后，顶上再覆一层土。六样材料，按五条规矩一层一层堆上去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1673"
+    },
+    {
+      "no": "1674",
+      "slug": "woodpecker-beat",
+      "path": "games/1674-woodpecker-beat/index.html",
+      "title": "啄木鼓点",
+      "tagline": "树干里住着一只啄木鸟，它敲的节拍是稳的。跟着鼓点，一拍一下，二十四拍，别抢、别漏。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1674"
+    },
+    {
+      "no": "1675",
+      "slug": "treehouse-inn",
+      "path": "games/1675-treehouse-inn/index.html",
+      "title": "树屋试睡券",
+      "tagline": "试睡员上岗前，得亲手把六件家具搬上树台。木板架在树杈上：放偏一寸，连人带床一起翻下去。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1675"
+    },
+    {
+      "no": "1676",
+      "slug": "shadow-sundial",
+      "path": "games/1676-shadow-sundial/index.html",
+      "title": "树影测时",
+      "tagline": "表盘上刻着十二个钟点，影子每离正午一个钟点就长一格。可影子，还认得两格没刻度的。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1676"
+    },
+    {
+      "no": "1677",
+      "slug": "squirrel-raid",
+      "path": "games/1677-squirrel-raid/index.html",
+      "title": "松鼠抢粮",
+      "tagline": "一群松鼠叼着橡果从坡上跑过，横着跑、竖着跑、斜着跑。点中它，橡果就回来了；跑掉三只，这一坡就空了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1677"
+    },
+    {
+      "no": "1678",
+      "slug": "vine-swing",
+      "path": "games/1678-vine-swing/index.html",
+      "title": "藤蔓秋千",
+      "tagline": "按住蹬藤，荡起来；松手那一瞬间，藤条把你甩向对面的枝。落点会提前画在枝上——对上了再松。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1678"
+    },
+    {
+      "no": "1679",
+      "slug": "seed-trio",
+      "path": "games/1679-seed-trio/index.html",
+      "title": "发芽三件套",
+      "tagline": "水、空气、合适的温度——三样缺一不可，光倒未必。六组对照实验摆在这儿，读表，推结论。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1679"
+    },
+    {
+      "no": "1680",
+      "slug": "lookout-smoke",
+      "path": "games/1680-lookout-smoke/index.html",
+      "title": "瞭望塔值班",
+      "tagline": "八个方向，八片林子。哪一片先冒烟，就点哪一片——报错了是误报，没看见是漏报，三回就下岗。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1680"
+    },
+    {
+      "no": "1681",
+      "slug": "moss-slide",
+      "path": "games/1681-moss-slide/index.html",
+      "title": "苔藓滑块",
+      "tagline": "八块苔藓一块石，被谁推得七零八落。每次只许把一块推进空位，步数有限，把号码重新排回原样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1681"
+    },
+    {
+      "no": "1682",
+      "slug": "bark-rubbing",
+      "path": "games/1682-bark-rubbing/index.html",
+      "title": "树皮拓片",
+      "tagline": "十六张拓片扣在桌上，八种树皮各成一对。翻两张，纹理对上了就收进册子；错配太多，墨就干了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1682"
+    },
+    {
+      "no": "1683",
+      "slug": "acorn-bridge",
+      "path": "games/1683-acorn-bridge/index.html",
+      "title": "橡果搭桥",
+      "tagline": "橡果一颗一颗往上垒，垒成桥墩。上面的橡果在晃，偏出去就塌——十颗垒齐，桥就通了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1683"
+    },
+    {
+      "no": "1684",
+      "slug": "leaf-blower-ad",
+      "path": "games/1684-leaf-blower-ad/index.html",
+      "title": "落叶吹风机",
+      "tagline": "广告试玩：按住就吹，把飘下来的叶子统统吹出石板路。吹走十二片就算数，落地三片这台机器就不灵了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1684"
+    },
+    {
+      "no": "1685",
+      "slug": "lost-landmark",
+      "path": "games/1685-lost-landmark/index.html",
+      "title": "迷林认路",
+      "tagline": "山路上六处路标，走过一遍就记在心里。羊皮纸地图丢了，剩下几个问题——答错三次，就得在原地过夜。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1685"
+    },
+    {
+      "no": "1686",
+      "slug": "mushroom-broker",
+      "path": "games/1686-mushroom-broker/index.html",
+      "title": "山菌行",
+      "tagline": "五天，一份货，手里最多攥一份山菌。每天只能买一回或卖一回，价格表全摊在眼前——最多能挣到几文？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1686"
+    },
+    {
+      "no": "1687",
+      "slug": "bamboo-slip",
+      "path": "games/1687-bamboo-slip/index.html",
+      "title": "竹简编次",
+      "tagline": "八片竹简散在案上，写着壹到捌。每次只许换两片的位置，换够次数之前，得让它们按顺序躺好。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1687"
+    },
+    {
+      "no": "1688",
+      "slug": "earthworm-till",
+      "path": "games/1688-earthworm-till/index.html",
+      "title": "蚯蚓松土",
+      "tagline": "六六三十六格板结的土，一条蚯蚓从角落钻进去。每挪一格松一格，步数有限，得把整块地都走松。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1688"
+    },
+    {
+      "no": "1689",
+      "slug": "resin-still",
+      "path": "games/1689-resin-still/index.html",
+      "title": "松脂蒸馏",
+      "tagline": "割、收、融、滤、蒸、凝——六道工序被谁抄乱了。按先后来，点错一道，锅里的松脂就糊了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1689"
+    },
+    {
+      "no": "1690",
+      "slug": "linden-honey-ad",
+      "path": "games/1690-linden-honey-ad/index.html",
+      "title": "椴树蜜",
+      "tagline": "广告试玩：按住摇把，把摇蜜机摇进绿区，再松一点、再按一点。转速压住十二秒，这罐椴树蜜才算摇出来了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1690"
+    },
+    {
+      "no": "1691",
+      "slug": "wood-grain-spot",
+      "path": "games/1691-wood-grain-spot/index.html",
+      "title": "木纹找茬",
+      "tagline": "两块木板号称是同一棵树对剖的，木纹该一模一样。盯着它们——有几格被人动过手脚，找出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1691"
+    },
+    {
+      "no": "1692",
+      "slug": "truffle-sniff",
+      "path": "games/1692-truffle-sniff/index.html",
+      "title": "松露寻踪",
+      "tagline": "松露埋在六六三十六格土里，闻得到，看不见。每挖一锹，土告诉你「离它还有几格」——八锹之内，把它挖出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1692"
+    },
+    {
+      "no": "1693",
+      "slug": "vine-pattern-lock",
+      "path": "games/1693-vine-pattern-lock/index.html",
+      "title": "藤蔓九宫",
+      "tagline": "九格里有一根藤，从哪一格爬到哪一格，路线只亮三秒。照着它，一笔把藤重新描出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1693"
+    },
+    {
+      "no": "1694",
+      "slug": "ring-merge",
+      "path": "games/1694-ring-merge/index.html",
+      "title": "年轮合并",
+      "tagline": "两圈一样宽的年轮挨在一起，就并成一圈更老、更宽的。滑动、合并，在十六格里长出一圈一百二十八。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1694"
+    },
+    {
+      "no": "1695",
+      "slug": "root-snake",
+      "path": "games/1695-root-snake/index.html",
+      "title": "根须蔓延",
+      "tagline": "一条根尖在土里一格一格往前探，喝到水就长一截。六滴水喝齐，根就扎稳了——撞了墙或者咬到自己，就断了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1695"
+    },
+    {
+      "no": "1696",
+      "slug": "fallen-leaf-stack",
+      "path": "games/1696-fallen-leaf-stack/index.html",
+      "title": "落叶堆叠",
+      "tagline": "三堆落叶，每堆一到六十四片。每猜一次，风会告诉你「多了」还是「少了」——六次之内，把它猜出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1696"
+    },
+    {
+      "no": "1697",
+      "slug": "seed-blindbox-ad",
+      "path": "games/1697-seed-blindbox-ad/index.html",
+      "title": "种子盲盒",
+      "tagline": "广告：稀有种子概率 20%，每 10 盒保底 1 个稀有。盒子里是椴树还是狗尾草，拆开才知道——手气，也看算术。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1697"
+    },
+    {
+      "no": "1698",
+      "slug": "cabin-riddle-lock",
+      "path": "games/1698-cabin-riddle-lock/index.html",
+      "title": "林间谜锁",
+      "tagline": "林中小屋门上挂着一把三位数的转盘锁。三个转盘各有一句线索：年轮、蜂箱、蘑菇。转对了才开得了门。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1698"
+    },
+    {
+      "no": "1699",
+      "slug": "twin-nursery",
+      "path": "games/1699-twin-nursery/index.html",
+      "title": "两片苗圃",
+      "tagline": "东边一片，西边一片，各有一个洒水壶。地干得比人喝得快——两边都要顾，顾了三十秒，苗才齐。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1699"
+    },
+    {
+      "no": "1700",
+      "slug": "acorn-rps",
+      "path": "games/1700-acorn-rps/index.html",
+      "title": "橡果猜拳",
+      "tagline": "松鼠跟你猜拳，输的给一颗橡果。它每一局出什么，都跟你的上一局有关——看记录，摸它的脾气。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1700"
+    },
+    {
+      "no": "1701",
+      "slug": "moon-bloom",
+      "path": "games/1701-moon-bloom/index.html",
+      "title": "月下花开",
+      "tagline": "那株花一年只开一夜，开在哪一夜，得看月亮。瞧月相，听线索，猜它今夜开不开。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1701"
+    },
+    {
+      "no": "1702",
+      "slug": "fourth-tree",
+      "path": "games/1702-fourth-tree/index.html",
+      "title": "第四棵树",
+      "tagline": "平面图上四个格子，只画了三棵树：松、桦、柳，剩下一个空格。看三秒，答六问——可那一格，真的只是空着吗？",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1702"
+    },
+    {
+      "no": "1703",
+      "slug": "pasture-bell-sequence",
+      "path": "games/1703-pasture-bell-sequence/index.html",
+      "title": "晨钟未响",
+      "tagline": "牧场晨钟一响，六栏牲口要跟着钟点依次应声；记得住顺序，才叫得齐这一早。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1703"
+    },
+    {
+      "no": "1704",
+      "slug": "counting-sheep-tangle",
+      "path": "games/1704-counting-sheep-tangle/index.html",
+      "title": "数羊数出了岔子",
+      "tagline": "睡不着的人数羊。可栅栏里混进了狗和鸭，只报头与脚，剩下的得你自己掰扯清楚。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1704"
+    },
+    {
+      "no": "1705",
+      "slug": "night-vet-rounds",
+      "path": "games/1705-night-vet-rounds/index.html",
+      "title": "夜诊兽医",
+      "tagline": "凌晨两点，五个小病人排队。药柜里每瓶都写着适用与禁忌——开错三张方，天就亮了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1705"
+    },
+    {
+      "no": "1706",
+      "slug": "ridge-irrigation",
+      "path": "games/1706-ridge-irrigation/index.html",
+      "title": "田埂分水",
+      "tagline": "四四方方一片田，水渠每段都能转。把主渠的水引到三块田里，一段没接通，稻子就干着。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1706"
+    },
+    {
+      "no": "1707",
+      "slug": "waggle-eight-angle",
+      "path": "games/1707-waggle-eight-angle/index.html",
+      "title": "蜜蜂八字舞",
+      "tagline": "侦察蜂回来跳一段摇摆舞：摆尾几回、朝哪个方向，就藏着花田的远近。看懂了，才找得到蜜。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1707"
+    },
+    {
+      "no": "1708",
+      "slug": "seventh-herding-round",
+      "path": "games/1708-seventh-herding-round/index.html",
+      "title": "第七圈牧羊",
+      "tagline": "赶六圈羊回栏，圈圈有灯。老牧工只嘱咐一句：顶上那个缺口永远不亮，别对着它喊。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1708"
+    },
+    {
+      "no": "1709",
+      "slug": "snail-derby-green",
+      "path": "games/1709-snail-derby-green/index.html",
+      "title": "蜗牛大赛",
+      "tagline": "田埂赌局，五场蜗牛赛。看状态押一只，开跑后再给它递叶子加油——押错两场，草帽就归别人。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1709"
+    },
+    {
+      "no": "1710",
+      "slug": "coop-lights-out",
+      "path": "games/1710-coop-lights-out/index.html",
+      "title": "鸡舍熄灯",
+      "tagline": "九盏灯吊在九间鸡窝上头。点一盏，它和上下左右一起翻个面——全按灭了，鸡才肯睡。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1710"
+    },
+    {
+      "no": "1711",
+      "slug": "migrant-roll-call",
+      "path": "games/1711-migrant-roll-call/index.html",
+      "title": "候鸟点名",
+      "tagline": "名单上写着全员到齐。可每一年，雁阵里都混进一只不在名单上的——把它点出来，冬天才算数完。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1711"
+    },
+    {
+      "no": "1712",
+      "slug": "worm-tunnel-turn",
+      "path": "games/1712-worm-tunnel-turn/index.html",
+      "title": "蚯蚓翻土",
+      "tagline": "一条蚯蚓，一片板结的地。按方向让它往前拱一格，吃够六片落叶就松完土；撞墙、撞石头、咬到自己，都算翻车。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1712"
+    },
+    {
+      "no": "1713",
+      "slug": "four-stomach-clock",
+      "path": "games/1713-four-stomach-clock/index.html",
+      "title": "四个胃的钟",
+      "tagline": "牛有四个胃，各有各的活。草料从食道口落下来之前，把它送进该去的那个胃——送错三口，它就倒嚼不出来了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1713"
+    },
+    {
+      "no": "1714",
+      "slug": "nine-lives-shell",
+      "path": "games/1714-nine-lives-shell/index.html",
+      "title": "九命猫箱",
+      "tagline": "三只纸箱，猫躲进其中一只，箱子开始换位。它换了五轮，从四个来回换到八个来回——你得一直盯着它。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1714"
+    },
+    {
+      "no": "1715",
+      "slug": "paddy-pest-pick",
+      "path": "games/1715-paddy-pest-pick/index.html",
+      "title": "稻田点虫",
+      "tagline": "稻叶上爬的虫，有的是贼，有的是帮手。只点害虫，别碰益虫——误伤一只，稻草人也会摇头。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1715"
+    },
+    {
+      "no": "1716",
+      "slug": "hive-split-shift",
+      "path": "games/1716-hive-split-shift/index.html",
+      "title": "分蜂台",
+      "tagline": "一箱蜂，七个晴天。工蜂分去采蜜、育儿还是筑巢，你说了算；第七天收箱时，蜜要够，蜂也要够。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1716"
+    },
+    {
+      "no": "1717",
+      "slug": "dosage-slip-vet",
+      "path": "games/1717-dosage-slip-vet/index.html",
+      "title": "兽医的处方笺",
+      "tagline": "体重乘剂量，首剂要加倍，一瓶装多少、要开几瓶向上取整。五张处方，算错三张，药房不敢发药。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1717"
+    },
+    {
+      "no": "1718",
+      "slug": "goose-formation-call",
+      "path": "games/1718-goose-formation-call/index.html",
+      "title": "鹅队列",
+      "tagline": "一群鹅要排成队，各有各的讲究：谁站头一个，谁不肯挨着谁。换两次位置，把四条讲究同时排对。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1718"
+    },
+    {
+      "no": "1719",
+      "slug": "foxtail-cat-tease",
+      "path": "games/1719-foxtail-cat-tease/index.html",
+      "title": "狗尾草逗猫",
+      "tagline": "一根狗尾巴草，一只盯得很紧的猫。草要不停地晃，兴趣才涨；可猫爪落下的地方，你得提前挪开。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1719"
+    },
+    {
+      "no": "1720",
+      "slug": "pond-oxygen-knob",
+      "path": "games/1720-pond-oxygen-knob/index.html",
+      "title": "鱼塘溶氧",
+      "tagline": "一塘鱼，八个时辰，一台三档增氧机。夜里藻类也抢氧，档位开小了鱼翻塘，开大了电表跳闸。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1720"
+    },
+    {
+      "no": "1721",
+      "slug": "migrant-baggage",
+      "path": "games/1721-migrant-baggage/index.html",
+      "title": "候鸟行李",
+      "tagline": "迁徙前夜，背包限重，东西却都想带上。每件有重量、也有“路上有多管用”的分值——凑到目标才算打点妥当。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1721"
+    },
+    {
+      "no": "1722",
+      "slug": "second-drawer-vet",
+      "path": "games/1722-second-drawer-vet/index.html",
+      "title": "兽医的第二抽屉",
+      "tagline": "药柜九格，四对药两两相配；只有第二格锁着，锁的答案写在三张作废处方的存根上。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1722"
+    },
+    {
+      "no": "1723",
+      "slug": "frog-call-count",
+      "path": "games/1723-frog-call-count/index.html",
+      "title": "数青蛙",
+      "tagline": "田里两只蛙，左边低音，右边高音，你只数右边那只。叫声一圈一圈荡开，数岔三回，天就亮了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1723"
+    },
+    {
+      "no": "1724",
+      "slug": "least-fence-line",
+      "path": "games/1724-least-fence-line/index.html",
+      "title": "最少围栏",
+      "tagline": "四乘五的草场，牛散在几处。点格子把它圈进围栏里，围栏用的段数越少越好——一格也不能漏。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1724"
+    },
+    {
+      "no": "1725",
+      "slug": "chicken-feather-post",
+      "path": "games/1725-chicken-feather-post/index.html",
+      "title": "鸡毛信",
+      "tagline": "一句话从村东传到村西，经三个村民各改一道口风。原话在这儿，规矩在下面——算算传到终点，变成了哪一句。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1725"
+    },
+    {
+      "no": "1726",
+      "slug": "pasture-rotation",
+      "path": "games/1726-pasture-rotation/index.html",
+      "title": "牧草轮作",
+      "tagline": "四畦四带，四种牧草。每行每列都不能重样，点格子换草种——这块地轮对了，牛才有下一季的草。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1726"
+    },
+    {
+      "no": "1727",
+      "slug": "litterbox-physics",
+      "path": "games/1727-litterbox-physics/index.html",
+      "title": "猫砂盆的哲学",
+      "tagline": "每天铲的不是砂，是边界。结团的铲走，松的留着，外来的捡出来——分错三样，猫就不肯进去了。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1727"
+    },
+    {
+      "no": "1728",
+      "slug": "duckling-crossing",
+      "path": "games/1728-duckling-crossing/index.html",
+      "title": "小鸭过河",
+      "tagline": "鸭妈妈撑船，一次只带一样。她不在的时候，鹅会欺负小鸭，小鸭会偷吃小鱼——三样都到对岸才算数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1728"
+    },
+    {
+      "no": "1729",
+      "slug": "beekeeper-smoke",
+      "path": "games/1729-beekeeper-smoke/index.html",
+      "title": "蜂农的烟",
+      "tagline": "按住喷烟，松开回烟。烟量要卡在中间那条带里，太轻蜂群躁，太重蜂群呛——稳住八秒，才算镇住这一箱。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1729"
+    },
+    {
+      "no": "1730",
+      "slug": "vet-thermometer-read",
+      "path": "games/1730-vet-thermometer-read/index.html",
+      "title": "兽医的体温表",
+      "tagline": "体温计插好了，水银停在哪一格？每小格半度，读准了再念给主人听——读岔三回，病人还得再夹一次。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1730"
+    },
+    {
+      "no": "1731",
+      "slug": "ridge-night-voices",
+      "path": "games/1731-ridge-night-voices/index.html",
+      "title": "田埂夜话",
+      "tagline": "夜里蹲在田埂上，闭着眼听：几声叫、什么节奏、落在哪儿。三段线索凑一块，才知道草丛里刚过去的是谁。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1731"
+    },
+    {
+      "no": "1732",
+      "slug": "mend-spider-web",
+      "path": "games/1732-mend-spider-web/index.html",
+      "title": "补蛛网",
+      "tagline": "夜里一场雨，把蛛网扯出八处缺口。先点一个结点，再点另一个结点，把断了的丝接上——丝就那么多，接错一处就废一缕。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1732"
+    },
+    {
+      "no": "1733",
+      "slug": "ranch-ledger-sum",
+      "path": "games/1733-ranch-ledger-sum/index.html",
+      "title": "牧场账本",
+      "tagline": "六笔进出，一笔写错了数，结余却还是对的。哪一行的收支跟结余的变化对不上？找出来，账才算清。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1733"
+    },
+    {
+      "no": "1734",
+      "slug": "sheepdog-whistle-go",
+      "path": "games/1734-sheepdog-whistle-go/index.html",
+      "title": "牧羊犬口令",
+      "tagline": "方向键就是口令：上下左右，把羊一只只推进栏里。羊挡路就顶它走——顶不动，就得换条道绕。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1734"
+    },
+    {
+      "no": "1735",
+      "slug": "silkworm-seven-days",
+      "path": "games/1735-silkworm-seven-days/index.html",
+      "title": "蚕宝宝七日",
+      "tagline": "蚕一天比一天能吃：第一天一片，第二天两片，第三天四片……第七天要吃几片？算岔三回，桑叶不够了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1735"
+    },
+    {
+      "no": "1736",
+      "slug": "banding-ring-match",
+      "path": "games/1736-banding-ring-match/index.html",
+      "title": "候鸟环志",
+      "tagline": "六只鸟落在网边，每只脚上一枚环号。看几秒，环号就盖上——再问你：B-07 那只，站在哪儿？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1736"
+    },
+    {
+      "no": "1737",
+      "slug": "frog-lily-leap",
+      "path": "games/1737-frog-lily-leap/index.html",
+      "title": "青蛙跳票",
+      "tagline": "按住蓄力，松手起跳。荷叶一张比一张小，跳远了落水，跳近了也落水——凭手感估那一下。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1737"
+    },
+    {
+      "no": "1738",
+      "slug": "piggy-bank-coins",
+      "path": "games/1738-piggy-bank-coins/index.html",
+      "title": "猪猪存钱罐",
+      "tagline": "第四代自动开盖存钱罐试用：每天攒够一个数，挑出正好的硬币投进去。投多了，它当场吐出来。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1738"
+    },
+    {
+      "no": "1739",
+      "slug": "ant-rain-relay",
+      "path": "games/1739-ant-rain-relay/index.html",
+      "title": "蚂蚁搬家",
+      "tagline": "石板缝里有水，路得绕。从食物那格出发，一格一格把路线接起来，再让蚂蚁排队走——步子有限，绕远了赶不上雨。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1739"
+    },
+    {
+      "no": "1740",
+      "slug": "beeswax-candle-dip",
+      "path": "games/1740-beeswax-candle-dip/index.html",
+      "title": "蜂蜡烛",
+      "tagline": "蘸蜡要跟着鼓点：鼓一响就蘸一下，十六下蘸完，蜡烛才匀。抢拍、拖拍，烛身就起疙瘩。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1740"
+    },
+    {
+      "no": "1741",
+      "slug": "pasture-weather-eye",
+      "path": "games/1741-pasture-weather-eye/index.html",
+      "title": "牧场气象台",
+      "tagline": "云往哪边烧、燕子飞多低、牛肯不肯进圈——都不说破。看三四条迹象，报出明天是什么天。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1741"
+    },
+    {
+      "no": "1742",
+      "slug": "catnip-afterglow",
+      "path": "games/1742-catnip-afterglow/index.html",
+      "title": "猫薄荷之后",
+      "tagline": "猫闻了猫薄荷，开始满屋子乱窜。它每停一下只停半秒——趁那半秒点住它，连抓十二次，它才肯消停。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1742"
+    },
+    {
+      "no": "1743",
+      "slug": "ridge-end-count",
+      "path": "games/1743-ridge-end-count/index.html",
+      "title": "田埂尽头的数",
+      "tagline": "田埂尽头有个人在数东西，数一件，记一下。十二件都要数到——数到第六件之后，留意那个被跳过去的空位。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1743"
+    },
+    {
+      "no": "1744",
+      "slug": "vet-waiting-order",
+      "path": "games/1744-vet-waiting-order/index.html",
+      "title": "兽医候诊室",
+      "tagline": "五只病号挤在长凳上，谁嗓门大不代表谁最急。照着墙上的分诊表，一个一个叫号——叫错三次，队伍就乱了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1744"
+    },
+    {
+      "no": "1745",
+      "slug": "snail-courier-slow",
+      "path": "games/1745-snail-courier-slow/index.html",
+      "title": "蜗牛快递",
+      "tagline": "蜗牛送快递，白天往上爬一段，夜里往下滑一截。井口那扇小窗就是收件点——爬到那天，就不下滑了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1745"
+    },
+    {
+      "no": "1746",
+      "slug": "paddy-field-art",
+      "path": "games/1746-paddy-field-art/index.html",
+      "title": "稻田画",
+      "tagline": "别人用彩稻在田里作画，你只有两种秧苗。照着样图一格一格插——插歪一格，整幅画就缺个角。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1746"
+    },
+    {
+      "no": "1747",
+      "slug": "bee-dance-lesson",
+      "path": "games/1747-bee-dance-lesson/index.html",
+      "title": "蜜蜂舞蹈课",
+      "tagline": "老师说过：摆尾的方向不是花田的方向，是花田减去太阳。太阳会挪，你得先把太阳减掉再转盘。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1747"
+    },
+    {
+      "no": "1748",
+      "slug": "ranch-night-watch",
+      "path": "games/1748-ranch-night-watch/index.html",
+      "title": "牧场守夜",
+      "tagline": "夜里北坡有动静：狗叫不叫、地上有没有新爪印。狼真来了才值得拉铃——但不是每一声狗叫都算数。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1748"
+    },
+    {
+      "no": "1749",
+      "slug": "duck-detective-row",
+      "path": "games/1749-duck-detective-row/index.html",
+      "title": "鸭子侦探",
+      "tagline": "两幅荷塘图并排摆着，有一幅被谁悄悄动过手脚。找出不一样的地方，一处不少——鸭子侦探从不说“大概”。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1749"
+    },
+    {
+      "no": "1750",
+      "slug": "frog-choir-cue",
+      "path": "games/1750-frog-choir-cue/index.html",
+      "title": "青蛙合唱",
+      "tagline": "三声部青蛙合唱，谱子从荷叶上往下飘。音符落到横线上的那一下，拍中它对应的那只蛙——漏两拍，指挥就不唱了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1750"
+    },
+    {
+      "no": "1751",
+      "slug": "cowbell-scale-ring",
+      "path": "games/1751-cowbell-scale-ring/index.html",
+      "title": "牛铃回声",
+      "tagline": "五只牛铃挂在栏上，老牛先摇一串给你听。你要敲回来——不过山里回声是倒着的：最后响的那只，最先敲。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1751"
+    },
+    {
+      "no": "1752",
+      "slug": "pet-trim-parlor",
+      "path": "games/1752-pet-trim-parlor/index.html",
+      "title": "宠物美容",
+      "tagline": "客人说：毛要左右对称，还得尽量少剪。你只有一把推子——点哪撮，剪哪撮，别多剪一撮。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1752"
+    },
+    {
+      "no": "1753",
+      "slug": "grasshopper-scale",
+      "path": "games/1753-grasshopper-scale/index.html",
+      "title": "蚱蜢秤",
+      "tagline": "六只蚱蜢，五只一样重，剩下一只不是偏重就是偏轻。只许上两次秤，把它认出来——这是秤的事，不是运气的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1753"
+    },
+    {
+      "no": "1754",
+      "slug": "vole-tunnel-maze",
+      "path": "games/1754-vole-tunnel-maze/index.html",
+      "title": "田鼠地道",
+      "tagline": "十乘十的土，底下全是田鼠打的地道。从入口摸到粮仓，别踩进它设的塌方坑——踩三回，地道就封了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1754"
+    },
+    {
+      "no": "1755",
+      "slug": "migrant-window",
+      "path": "games/1755-migrant-window/index.html",
+      "title": "候鸟过境",
+      "tagline": "四群鸟要过境，夜夜只放一群走。风向、月亮、有没有雨，每群都有讲究。排错一夜，整群就得在冷风里再等一天。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1755"
+    },
+    {
+      "no": "1756",
+      "slug": "cat-day-push",
+      "path": "games/1756-cat-day-push/index.html",
+      "title": "猫的一天",
+      "tagline": "八个小时刻，每个时刻三个选择。你以为在过自己的一天——其实每个选项，都在问猫同不同意。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1756"
+    },
+    {
+      "no": "1757",
+      "slug": "ranch-post-run",
+      "path": "games/1757-ranch-post-run/index.html",
+      "title": "牧场邮差",
+      "tagline": "五乘五的草场，三封信要送。方向键走路，一步算一步——送完三封得在限额之内，绕远了就算超时。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1757"
+    },
+    {
+      "no": "1758",
+      "slug": "spider-webinar",
+      "path": "games/1758-spider-webinar/index.html",
+      "title": "蜘蛛网课",
+      "tagline": "一份只有六步、却自称七步的教程。每一步都要照它说的点——它说的和它写的，有时候不是一回事。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1758"
+    },
+    {
+      "no": "1759",
+      "slug": "cricket-pitch-ear",
+      "path": "games/1759-cricket-pitch-ear/index.html",
+      "title": "蛐蛐儿",
+      "tagline": "四只蛐蛐儿关在四个罐里，各叫各的音。一只只点过去听，挑出叫得最高的那只——耳朵比眼睛靠得住。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1759"
+    },
+    {
+      "no": "1760",
+      "slug": "vet-plaster-fit",
+      "path": "games/1760-vet-plaster-fit/index.html",
+      "title": "兽医的石膏",
+      "tagline": "腿骨断了三截，石膏块摆在盘子里。把每一块拖到虚线框里，对上了自己会咬住；手一滑掉出托盘，就得重来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1760"
+    },
+    {
+      "no": "1761",
+      "slug": "duckpond-sluice",
+      "path": "games/1761-duckpond-sluice/index.html",
+      "title": "鸭塘水闸",
+      "tagline": "三个塘，装得下 8 升、5 升、3 升水，眼下只有大塘是满的。只许整塘倒，一直倒到一边满或一边空——把水平成 4 升和 4 升。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1761"
+    },
+    {
+      "no": "1762",
+      "slug": "corn-maze-map",
+      "path": "games/1762-corn-maze-map/index.html",
+      "title": "玉米迷宫",
+      "tagline": "玉米长得比人高，走进去只看得见身旁一格。靠记忆认路：走过的地方会记得，没走过的，黑着。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1762"
+    },
+    {
+      "no": "1763",
+      "slug": "alpaca-shear-timing",
+      "path": "games/1763-alpaca-shear-timing/index.html",
+      "title": "羊驼理发",
+      "tagline": "羊驼身上打了八个毛结。按住一个结别松手，等推子把它“吃”掉；松早了，它会回头瞪你——瞪三次，今天这毛不剪了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1763"
+    },
+    {
+      "no": "1764",
+      "slug": "hive-thermostat",
+      "path": "games/1764-hive-thermostat/index.html",
+      "title": "蜂群恒温",
+      "tagline": "蜂巢要一直暖在 33 到 37 度之间。天冷了就抱团，天热了就扇风——八个时辰，每一下都得算在点上。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1764"
+    },
+    {
+      "no": "1765",
+      "slug": "ridge-lost-things",
+      "path": "games/1765-ridge-lost-things/index.html",
+      "title": "田埂拾遗",
+      "tagline": "草叶泥土堆里落了一路小东西：针、扣、铜钱、钥匙、钩针。一样一样找出来。点错三回，天黑看不清了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1765"
+    },
+    {
+      "no": "1766",
+      "slug": "fourth-season-farm",
+      "path": "games/1766-fourth-season-farm/index.html",
+      "title": "第四个季节",
+      "tagline": "春耕、夏耘、秋收、冬藏——田里的事，都写在景里，不写在日历上。十二件事，各归各季。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1766"
+    },
+    {
+      "no": "1767",
+      "slug": "cat-step-count",
+      "path": "games/1767-cat-step-count/index.html",
+      "title": "猫的步数",
+      "tagline": "猫从客厅走到窗台，走出一条线，线边上写着数。哪一格踩了、哪一格没踩，照着边上的数点出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1767"
+    },
+    {
+      "no": "1768",
+      "slug": "migrant-late-clock",
+      "path": "games/1768-migrant-late-clock/index.html",
+      "title": "候鸟迟到",
+      "tagline": "黄昏起飞，飞几个钟头，跨过一夜才落地。起飞时刻和飞行时长都写在环志单上——算算它几点到，别让它等。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1768"
+    },
+    {
+      "no": "1769",
+      "slug": "the-never-counted",
+      "path": "games/1769-the-never-counted/index.html",
+      "title": "从未数过的那只",
+      "tagline": "牧场主每天早晨都要数一遍栏里的牲口，账本上永远写着同一个数。今天轮到你数——照着账本，数对了就记上。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1769"
+    },
+    {
+      "no": "1770",
+      "slug": "gear-mesh-hour",
+      "path": "games/1770-gear-mesh-hour/index.html",
+      "title": "咬合良辰",
+      "tagline": "五个齿轮咬成一串，拨一个，旁边那个也跟着转。把它们全拨到刻痕朝上，钟才肯报时。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1770"
+    },
+    {
+      "no": "1771",
+      "slug": "night-plumber",
+      "path": "games/1771-night-plumber/index.html",
+      "title": "夜班水管工",
+      "tagline": "凌晨两点的地下室，五乘五的管子只肯转九十度。把水从左上角一路接到右下角，漏一滴就算加班。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1771"
+    },
+    {
+      "no": "1772",
+      "slug": "oil-and-justice",
+      "path": "games/1772-oil-and-justice/index.html",
+      "title": "机油与正义",
+      "tagline": "修车铺半夜漏油，油滴冒头就拍一张吸油纸。别打猫——猫是来监工的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1772"
+    },
+    {
+      "no": "1773",
+      "slug": "vise-orders",
+      "path": "games/1773-vise-orders/index.html",
+      "title": "台钳上的订单",
+      "tagline": "修铺的单子一张接一张：看清单子上要修什么，再从六把工具里挑对那一把。挑错三回，师傅收摊。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1773"
+    },
+    {
+      "no": "1774",
+      "slug": "loose-three-tight-two",
+      "path": "games/1774-loose-three-tight-two/index.html",
+      "title": "松三圈紧两圈",
+      "tagline": "老钳工只教你一句话：松三圈，紧两圈。按住扳手看扭矩往上爬，爬到绿带里就松手。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1774"
+    },
+    {
+      "no": "1775",
+      "slug": "seventh-drawer",
+      "path": "games/1775-seventh-drawer/index.html",
+      "title": "第七个抽屉",
+      "tagline": "工具箱上写着「六个抽屉，第七个不存在」。六张工单修完，箱底那条缝就开始发痒了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1775"
+    },
+    {
+      "no": "1776",
+      "slug": "boiler-whisper",
+      "path": "games/1776-boiler-whisper/index.html",
+      "title": "锅炉在低声说话",
+      "tagline": "老锅炉不喊不叫，只低声嘟囔。添一把煤，压力往上冒；松手不管，它自己往下掉。守住那口安稳气。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1776"
+    },
+    {
+      "no": "1777",
+      "slug": "spring-afternoon",
+      "path": "games/1777-spring-afternoon/index.html",
+      "title": "弹簧迟到的下午",
+      "tagline": "那扇门认弹簧，不认人。拉一格松紧，试着把门装回去：太紧它甩脸，太松它晃悠。六次机会。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1777"
+    },
+    {
+      "no": "1778",
+      "slug": "nut-sort-night",
+      "path": "games/1778-nut-sort-night/index.html",
+      "title": "螺母分拣夜班",
+      "tagline": "流水线一晚只送一种螺母下来：六毫米、十毫米、十四毫米。它落到盘底之前，你得把它分进对的筐。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1778"
+    },
+    {
+      "no": "1779",
+      "slug": "steam-pipe-concert",
+      "path": "games/1779-steam-pipe-concert/index.html",
+      "title": "蒸汽管路音乐会",
+      "tagline": "六根废蒸汽管，各唱各的调。它们先唱一遍，你再照着放一次气——错一个音，整排管子就一起走调。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1779"
+    },
+    {
+      "no": "1780",
+      "slug": "small-wrench",
+      "path": "games/1780-small-wrench/index.html",
+      "title": "小号扳手",
+      "tagline": "螺母对边多少，就用开口刚好套得进的那把扳手。锈了就按规矩多半号——别嫌小号扳手寒碜。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1780"
+    },
+    {
+      "no": "1781",
+      "slug": "friday-fuse",
+      "path": "games/1781-friday-fuse/index.html",
+      "title": "星期五的保险丝",
+      "tagline": "十六格保险丝，按一格，它和上下左右一起跳。全车间都要亮着下班，星期五可不等人。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1781"
+    },
+    {
+      "no": "1782",
+      "slug": "one-millimeter",
+      "path": "games/1782-one-millimeter/index.html",
+      "title": "车床上的一毫米",
+      "tagline": "刀架自己往前走，不等人。看准那一毫米宽的绿线，按下「停刀」——切长切短，料就废了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1782"
+    },
+    {
+      "no": "1783",
+      "slug": "pulley-scheme",
+      "path": "games/1783-pulley-scheme/index.html",
+      "title": "滑轮组的小心思",
+      "tagline": "一个动滑轮，拉力减一半。载荷和手劲都写在牌子上，该挂几个动滑轮，才能既拉得动又不多绕绳子？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1783"
+    },
+    {
+      "no": "1784",
+      "slug": "oil-change-rite",
+      "path": "games/1784-oil-change-rite/index.html",
+      "title": "换机油仪式",
+      "tagline": "举升、放油、换芯、加新油、点火、拔尺——七步一步不能颠倒。按钮是打乱的，仪式是有顺序的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1784"
+    },
+    {
+      "no": "1785",
+      "slug": "bellows-breath",
+      "path": "games/1785-bellows-breath/index.html",
+      "title": "风箱的一口气",
+      "tagline": "按住风箱蓄一口气，松手就把炭火吹出去。炉口只有那么宽，气长了飞过头，气短了落在半路。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1785"
+    },
+    {
+      "no": "1786",
+      "slug": "cog-rail-train",
+      "path": "games/1786-cog-rail-train/index.html",
+      "title": "齿轨小火车",
+      "tagline": "矿洞里的齿轨是活的，隔一夜就自己长歪。方向键只能顺着没有墙的道走，煤车到站就发车，超了步数就脱轨。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1786"
+    },
+    {
+      "no": "1787",
+      "slug": "soldering-ballad",
+      "path": "games/1787-soldering-ballad/index.html",
+      "title": "烙铁小调",
+      "tagline": "十二个焊点，烙铁不能跳、不能回头、不能抬起。从左上角下笔，一笔走过全部焊点——线拉直了，锡才肯听话。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1787"
+    },
+    {
+      "no": "1788",
+      "slug": "screwdriver-rhythm",
+      "path": "games/1788-screwdriver-rhythm/index.html",
+      "title": "螺丝刀交响",
+      "tagline": "十二颗螺丝，一颗一拍。指针滑进右端那格里，手腕就跟着拧一圈——早了滑牙，晚了空转。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1788"
+    },
+    {
+      "no": "1789",
+      "slug": "blinking-blueprint",
+      "path": "games/1789-blinking-blueprint/index.html",
+      "title": "会眨眼的蓝图",
+      "tagline": "照着蓝图把十六格机器拼回去。图纸第三行第四格，好像总在眨眼——别急着说那只是油墨。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1789"
+    },
+    {
+      "no": "1790",
+      "slug": "keyway-tumbler",
+      "path": "games/1790-keyway-tumbler/index.html",
+      "title": "锁芯里的钥匙",
+      "tagline": "五根弹子上下起伏，剪切线只认碰巧路过的那一根。看准了再按，按错一次，锁芯就多拧你一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1790"
+    },
+    {
+      "no": "1791",
+      "slug": "hammer-mic",
+      "path": "games/1791-hammer-mic/index.html",
+      "title": "锤子与麦克风",
+      "tagline": "锤子落在左边、右边，还是正中间？麦克风只负责把它录下来，声音从哪边来，你得自己听。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1791"
+    },
+    {
+      "no": "1792",
+      "slug": "belt-philosophy",
+      "path": "games/1792-belt-philosophy/index.html",
+      "title": "传送带的哲学",
+      "tagline": "每一班的规矩都不一样：铁做的留下，能装水的留下，圆的留下。东西从带上滑过，你得在它到头之前表态。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1792"
+    },
+    {
+      "no": "1793",
+      "slug": "oil-pressure-diary",
+      "path": "games/1793-oil-pressure-diary/index.html",
+      "title": "油压日记",
+      "tagline": "油压低过两格，停；高过五格，也停；卡在边上，就记一笔再看。八天的班，日记得一个字一个字看。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1793"
+    },
+    {
+      "no": "1794",
+      "slug": "rust-stitch",
+      "path": "games/1794-rust-stitch/index.html",
+      "title": "铁锈缝合线",
+      "tagline": "一块锈了半边的铁皮，只能沿着锈走针。从最上面一行的锈，一针一针缝到最下面一行——碰到没锈的地方，针就断了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1794"
+    },
+    {
+      "no": "1795",
+      "slug": "copper-coil-count",
+      "path": "games/1795-copper-coil-count/index.html",
+      "title": "铜线圈计数",
+      "tagline": "绕一只线圈要多少圈，绕一盒要多少米，两堆线圈差几圈——绕线机的账，一圈都不能算错。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1795"
+    },
+    {
+      "no": "1796",
+      "slug": "rainy-bike-stall",
+      "path": "games/1796-rainy-bike-stall/index.html",
+      "title": "雨天修车摊",
+      "tagline": "雨把零件盒冲翻了，十六张牌扣了一地。同样的两样凑成一对，才能摆回摊上；翻错三次，雨就下大了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1796"
+    },
+    {
+      "no": "1797",
+      "slug": "humming-motor",
+      "path": "games/1797-humming-motor/index.html",
+      "title": "嗡嗡响的电动机",
+      "tagline": "四台电动机，额定转速一块比一块高，声音也该一块比一块尖。有一台在撒谎，你得听出来是哪台。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1797"
+    },
+    {
+      "no": "1798",
+      "slug": "spark-relay",
+      "path": "games/1798-spark-relay/index.html",
+      "title": "火花塞接力",
+      "tagline": "四只火花塞按 1、3、4、2 的顺序接力点火。只点那一只该点的——别的亮了又灭，是逗你玩的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1798"
+    },
+    {
+      "no": "1799",
+      "slug": "toolbox-roulette",
+      "path": "games/1799-toolbox-roulette/index.html",
+      "title": "工具箱轮盘",
+      "tagline": "三只工具箱，一只藏着金扳手。看清它在哪只里，然后——眼睛别眨，它们开始换了。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1799"
+    },
+    {
+      "no": "1800",
+      "slug": "third-hand",
+      "path": "games/1800-third-hand/index.html",
+      "title": "第三只握钳的手",
+      "tagline": "满墙都是握着钳子的手，只有一只握的不是。找出来，别让师傅等——他计时的时候从来不说话。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1800"
+    },
+    {
+      "no": "1801",
+      "slug": "leak-organ",
+      "path": "games/1801-leak-organ/index.html",
+      "title": "漏水风琴",
+      "tagline": "六根漏气的管子，各吹各的音。先挨个听一遍，再按照从低到高的顺序，把它们一根一根堵上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1801"
+    },
+    {
+      "no": "1802",
+      "slug": "ratchet-clack",
+      "path": "games/1802-ratchet-clack/index.html",
+      "title": "棘轮的咔嗒",
+      "tagline": "扳手每转一格，棘轮就「咔」一声。客户要几响声的扳手，你得先把齿数听清楚，再报数——数错了，齿就崩了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1802"
+    },
+    {
+      "no": "1803",
+      "slug": "broken-watchmaker",
+      "path": "games/1803-broken-watchmaker/index.html",
+      "title": "坏钟表匠",
+      "tagline": "钟面磨花了，时针分针都看不清。老师傅只留下两句口述：时针夹在哪两个数之间，分针还差多久回到十二。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1803"
+    },
+    {
+      "no": "1804",
+      "slug": "alloy-recipes",
+      "path": "games/1804-alloy-recipes/index.html",
+      "title": "合金配方表",
+      "tagline": "青铜九份铜一份锡，黄铜七份铜三份锌。一炉要出多少斤，各抓多少料？配方错了，整炉只能拿去垫桌脚。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1804"
+    },
+    {
+      "no": "1805",
+      "slug": "crane-cable",
+      "path": "games/1805-crane-cable/index.html",
+      "title": "吊车与钢缆",
+      "tagline": "一根横杆，左边挂着货，右边挂着配重。重量乘臂长，两边得一样大——配重挂远了就翻，挂近了也翻。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1805"
+    },
+    {
+      "no": "1806",
+      "slug": "tap-and-die",
+      "path": "games/1806-tap-and-die/index.html",
+      "title": "攻丝与套扣",
+      "tagline": "攻丝有口诀：进三圈，退一圈。每把丝锥脾气不同，节奏也不同——看清前面几圈，接上下一圈。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1806"
+    },
+    {
+      "no": "1807",
+      "slug": "wobbling-fan",
+      "path": "games/1807-wobbling-fan/index.html",
+      "title": "摇晃的风扇",
+      "tagline": "老风扇一通电就往一边歪，你得在它倒下之前扶住——左歪往右扶，右歪往左扶。撑过十八秒，它就不摇了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1807"
+    },
+    {
+      "no": "1808",
+      "slug": "volt-verdict",
+      "path": "games/1808-volt-verdict/index.html",
+      "title": "电压表的判决",
+      "tagline": "量程要盖得住，还要盖得紧。直流、交流、电阻，五只档位摆在那儿——先看清要量的是什么，再拧旋钮。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1808"
+    },
+    {
+      "no": "1809",
+      "slug": "last-screw",
+      "path": "games/1809-last-screw/index.html",
+      "title": "最后一颗螺丝",
+      "tagline": "三颗螺丝，一颗比一颗拧得急。倒计时一响，手就得跟上——最后那颗，全厂只有你拧得动。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1809"
+    },
+    {
+      "no": "1810",
+      "slug": "station-thirteen",
+      "path": "games/1810-station-thirteen/index.html",
+      "title": "第十三号工位",
+      "tagline": "排班表上一共十二个工位，单子一张一张来，接对了就亮灯。可排班表背面，总透出一点不属于十二个格子的墨迹。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1810"
+    },
+    {
+      "no": "1811",
+      "slug": "gear-solitaire",
+      "path": "games/1811-gear-solitaire/index.html",
+      "title": "齿轮接龙",
+      "tagline": "每只齿轮都写着「进来多少转、出去多少转」。从第一只的输出接下一只的输入，一路接到目标转速。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1811"
+    },
+    {
+      "no": "1812",
+      "slug": "silent-bellows",
+      "path": "games/1812-silent-bellows/index.html",
+      "title": "无声的风箱",
+      "tagline": "风箱不会响，只在木盖上给你三句话。三个数字互不相同，加起来、相减、奇偶——凑齐了，锁就开。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1812"
+    },
+    {
+      "no": "1813",
+      "slug": "nail-in-wall",
+      "path": "games/1813-nail-in-wall/index.html",
+      "title": "墙里的钉子",
+      "tagline": "那面墙里的钉子会自己走，从左边溜到右边，再溜回来。看准了再敲——一锤三下，敲进墙里；敲空三回，墙皮先掉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1813"
+    },
+    {
+      "no": "1814",
+      "slug": "oil-slide",
+      "path": "games/1814-oil-slide/index.html",
+      "title": "油壶滑动",
+      "tagline": "九格里八只油壶，一只空着。空位旁边的那只能推进去——把油壶按 1 到 8 排好，油路才通。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1814"
+    },
+    {
+      "no": "1815",
+      "slug": "blue-wrench",
+      "path": "games/1815-blue-wrench/index.html",
+      "title": "蓝扳手",
+      "tagline": "四个人，四把不同颜色的扳手。有人说蓝扳手不见了——它没丢，只是藏在几句谁拿什么颜色的话里。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1815"
+    },
+    {
+      "no": "1816",
+      "slug": "thermometer-tango",
+      "path": "games/1816-thermometer-tango/index.html",
+      "title": "温度计探戈",
+      "tagline": "病人烧在三十七度上下，加一把火它就蹿，松一松手它就滑。扶着那根水银柱，在绿带里跳满二十秒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1816"
+    },
+    {
+      "no": "1817",
+      "slug": "bolt-pattern",
+      "path": "games/1817-bolt-pattern/index.html",
+      "title": "螺栓图案",
+      "tagline": "十六个螺孔，有几颗螺栓会先亮一下，再一齐熄灭。亮过的是哪几颗，你得记住——记错一颗，板子就废。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1817"
+    },
+    {
+      "no": "1818",
+      "slug": "gearbox-ghost",
+      "path": "games/1818-gearbox-ghost/index.html",
+      "title": "变速箱里的幽灵",
+      "tagline": "十六个齿位里藏着四个幽灵。掀开一格，数字会告诉你周围八格有几个幽灵。把四个都插上旗，别碰着它们。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1818"
+    },
+    {
+      "no": "1819",
+      "slug": "numbered-screws",
+      "path": "games/1819-numbered-screws/index.html",
+      "title": "按编号拧螺丝",
+      "tagline": "十六颗螺丝乱在板上，编号从一到十六。按顺序一颗一颗拧，三十秒——先拧 1 号，别跟号码过不去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1819"
+    },
+    {
+      "no": "1820",
+      "slug": "rusty-lighthouse",
+      "path": "games/1820-rusty-lighthouse/index.html",
+      "title": "生锈的灯塔",
+      "tagline": "灯还亮着，只是光拐错了弯。点镜子把它翻个面，把光从左上引到右下的灯室——十四次翻面，光到不了，船就只能摸黑。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1820"
+    },
+    {
+      "no": "1821",
+      "slug": "steam-startup",
+      "path": "games/1821-steam-startup/index.html",
+      "title": "蒸汽机启动规程",
+      "tagline": "压力、温度、转速，三根指针各走各的，谁也不等谁。三格同时亮绿的那一瞬，拉闸并汽——早了冲坏，晚了熄火。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1821"
+    },
+    {
+      "no": "1822",
+      "slug": "tool-shelf",
+      "path": "games/1822-tool-shelf/index.html",
+      "title": "工具架叠叠乐",
+      "tagline": "一层架子就那么多格。挑几件工具刚好填满、不多不少，才放得稳。多一格塞不进，少一格晃荡。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1822"
+    },
+    {
+      "no": "1823",
+      "slug": "quiet-anvil",
+      "path": "games/1823-quiet-anvil/index.html",
+      "title": "安静的砧",
+      "tagline": "铁匠不说话，只敲砧。听清楚那几下敲的是越来越急，还是越来越慢，或者不紧不慢——答错三回，他就不再敲了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1823"
+    },
+    {
+      "no": "1824",
+      "slug": "oil-stain-oracle",
+      "path": "games/1824-oil-stain-oracle/index.html",
+      "title": "油渍预言",
+      "tagline": "车底漏下来的一滩油，凑近看，竟是个数字。别问它怎么来的，看清楚它是几——油渍不撒谎，只不肯好好写。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1824"
+    },
+    {
+      "no": "1825",
+      "slug": "left-handed-thread",
+      "path": "games/1825-left-handed-thread/index.html",
+      "title": "左旋螺纹",
+      "tagline": "左旋的螺纹，旋向是反的；刻在左旋螺纹上的编号，也得从镜子里读。别信你第一眼看见的那个数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1825"
+    },
+    {
+      "no": "1826",
+      "slug": "humming-fridge",
+      "path": "games/1826-humming-fridge/index.html",
+      "title": "会唱歌的冰箱",
+      "tagline": "那台旧冰箱里藏着一瓶没喝完的汽水。你点哪儿，它就哼一声——离那瓶汽水越近，调子越高。八步之内找到它。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1826"
+    },
+    {
+      "no": "1827",
+      "slug": "bolt-tournament",
+      "path": "games/1827-bolt-tournament/index.html",
+      "title": "螺栓锦标赛",
+      "tagline": "对手是一只机械臂，五秒一局，谁拧得多谁赢。三局两胜——它不会累，你只能比它再快一点。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1827"
+    },
+    {
+      "no": "1828",
+      "slug": "fast-clock",
+      "path": "games/1828-fast-clock/index.html",
+      "title": "走快一刻钟的钟",
+      "tagline": "这只钟每天快一刻钟，师傅懒得修，只在门口挂了句口诀：它显示几点，就减掉它快的那些分钟。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1828"
+    },
+    {
+      "no": "1829",
+      "slug": "jammed-drawer",
+      "path": "games/1829-jammed-drawer/index.html",
+      "title": "卡住的抽屉",
+      "tagline": "那只抽屉不吃力气，只认口令：牌子亮「拉」你就拉，亮「推」你就推。反着来一次，它就卡死一格。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1829"
+    },
+    {
+      "no": "1830",
+      "slug": "lantern-mechanic",
+      "path": "games/1830-lantern-mechanic/index.html",
+      "title": "提灯修理工",
+      "tagline": "五盏提灯，灯油烧得一样快，可点着的先后不一样。哪盏暗下去就赶紧添油——别让任何一盏灭在你手里。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1830"
+    },
+    {
+      "no": "1831",
+      "slug": "rube-weekend",
+      "path": "games/1831-rube-weekend/index.html",
+      "title": "鲁布·戈德堡的周末",
+      "tagline": "猫、牛奶、地毯、老鼠、水壶、咖啡——六件事一环扣一环。顺序挑错一格，整条机关就停在半路上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1831"
+    },
+    {
+      "no": "1832",
+      "slug": "grease-monkey-math",
+      "path": "games/1832-grease-monkey-math/index.html",
+      "title": "油猴算账",
+      "tagline": "扳手几把、机油几桶、抹布几块，单价都写在单子上。先把每样乘清，再加起来——算错一笔，油猴就得多干一个钟头。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1832"
+    },
+    {
+      "no": "1833",
+      "slug": "piston-sonnet",
+      "path": "games/1833-piston-sonnet/index.html",
+      "title": "活塞十四行诗",
+      "tagline": "活塞只有四个动作：吸气、压缩、做功、排气。有人把它写成了四行诗，可诗只给你看四秒，然后你得把其中一行认回来。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1833"
+    },
+    {
+      "no": "1834",
+      "slug": "vending-wrench",
+      "path": "games/1834-vending-wrench/index.html",
+      "title": "自动售扳手机",
+      "tagline": "一台老售货机，只卖扳手。它不找零，也不收多——投进去的硬币，得正好是那台扳手的价钱。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1834"
+    },
+    {
+      "no": "1835",
+      "slug": "apprentice-clock",
+      "path": "games/1835-apprentice-clock/index.html",
+      "title": "学徒的钟",
+      "tagline": "师傅敲钟，徒弟记。师傅只教一句规矩：倒着来——他先敲的那一下，你要留到最后再按。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1835"
+    },
+    {
+      "no": "1836",
+      "slug": "final-screw",
+      "path": "games/1836-final-screw/index.html",
+      "title": "档案室的最后一颗螺丝",
+      "tagline": "门框上五颗螺丝，把凹槽转到红刻痕那儿就算紧。可档案室的最后一颗螺丝，你越用力拧，它越往回弹——按住它别放。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1836"
+    },
+    {
+      "no": "1837",
+      "slug": "strip-gauge",
+      "path": "games/1837-strip-gauge/index.html",
+      "title": "剥线工的尺",
+      "tagline": "按住剥线钳，涨到白线区间就松手；剥长了铜芯露太多，剥短了插不进端子。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1837"
+    },
+    {
+      "no": "1838",
+      "slug": "ohm-bands",
+      "path": "games/1838-ohm-bands/index.html",
+      "title": "色环七秒",
+      "tagline": "前两环是数字，第三环是倍率，七秒内报出阻值；报慢一格，电阻就凉了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1838"
+    },
+    {
+      "no": "1839",
+      "slug": "relay-choir",
+      "path": "games/1839-relay-choir/index.html",
+      "title": "继电合唱团",
+      "tagline": "按一只继电器，它和上下左右四只一起亮；十六只全亮，合唱才算合上拍。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1839"
+    },
+    {
+      "no": "1840",
+      "slug": "bearing-finder",
+      "path": "games/1840-bearing-finder/index.html",
+      "title": "天线偏了三度",
+      "tagline": "没人告诉你信号在哪边，只有五格信号表在说话；转到满格，再锁住。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1840"
+    },
+    {
+      "no": "1841",
+      "slug": "morse-drill",
+      "path": "games/1841-morse-drill/index.html",
+      "title": "滴答训练班",
+      "tagline": "灯亮一下是滴，亮久一点是答；八组信号，听不出就多盯一会儿灯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1841"
+    },
+    {
+      "no": "1842",
+      "slug": "night-frequency",
+      "path": "games/1842-night-frequency/index.html",
+      "title": "零点之后的频率",
+      "tagline": "调频 87 到 108，五个台都在明处；有些位置白天是空的，零点以后不一定。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1842"
+    },
+    {
+      "no": "1843",
+      "slug": "fuse-blame",
+      "path": "games/1843-fuse-blame/index.html",
+      "title": "保险丝又烧了",
+      "tagline": "五台电器一起开，总闸多出一格余量还是跳了；钳表只有四次机会，量出谁多吃了电。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1843"
+    },
+    {
+      "no": "1844",
+      "slug": "patch-tangle",
+      "path": "games/1844-patch-tangle/index.html",
+      "title": "配线架的结",
+      "tagline": "五根跳线在配线架上绞成一团；点右边两个插孔就能对调，十步之内让它们各走各的直线。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1844"
+    },
+    {
+      "no": "1845",
+      "slug": "lamp-watch",
+      "path": "games/1845-lamp-watch/index.html",
+      "title": "路灯巡夜",
+      "tagline": "六盏路灯按次序眨眼，你要照原样再点一遍；错一次，整条街重新眨。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1845"
+    },
+    {
+      "no": "1846",
+      "slug": "key-tapper",
+      "path": "games/1846-key-tapper/index.html",
+      "title": "电报手键",
+      "tagline": "短按是滴，长按是答；照着纸上那一行符号，用一根手指把它敲出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1846"
+    },
+    {
+      "no": "1847",
+      "slug": "volt-balance",
+      "path": "games/1847-volt-balance/index.html",
+      "title": "电压掉了一格",
+      "tagline": "三只旋钮各补一点电压，底压加上它们正好够数；差半格，整台机器还是不肯醒。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1847"
+    },
+    {
+      "no": "1848",
+      "slug": "solder-spots",
+      "path": "games/1848-solder-spots/index.html",
+      "title": "焊锡点",
+      "tagline": "松香一冒烟，焊点就该点了；二十个焊点焊满即送试用装，晾凉五个就当你手生。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1848"
+    },
+    {
+      "no": "1849",
+      "slug": "window-signal",
+      "path": "games/1849-window-signal/index.html",
+      "title": "信号在窗边",
+      "tagline": "屋里信号一格一格地晃，你举着手机走格子；满格的那一格就在某扇窗旁边。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1849"
+    },
+    {
+      "no": "1850",
+      "slug": "trace-rotate",
+      "path": "games/1850-trace-rotate/index.html",
+      "title": "走线迷宫",
+      "tagline": "点一格，那截线就转九十度；让电从左上的进线口一路走到右下角那盏灯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1850"
+    },
+    {
+      "no": "1851",
+      "slug": "neon-buzz",
+      "path": "games/1851-neon-buzz/index.html",
+      "title": "霓虹嗡嗡",
+      "tagline": "四根灯管一齐嗡嗡响，哪根暗下去就点哪根；撑满三十秒，招牌就算亮着。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1851"
+    },
+    {
+      "no": "1852",
+      "slug": "pigeon-relay",
+      "path": "games/1852-pigeon-relay/index.html",
+      "title": "载波信鸽",
+      "tagline": "鸽子只往低处飞：只能挪到上下左右数字更小的塔台；飞错方向，它会在半路打转。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1852"
+    },
+    {
+      "no": "1853",
+      "slug": "ohm-tutor",
+      "path": "games/1853-ohm-tutor/index.html",
+      "title": "欧姆定律补习班",
+      "tagline": "U 等于 I 乘 R，三个字母来回换位置；八道题，错三道今晚留下擦黑板。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1853"
+    },
+    {
+      "no": "1854",
+      "slug": "diagram-copy",
+      "path": "games/1854-diagram-copy/index.html",
+      "title": "抄图员",
+      "tagline": "上面是原件，下面是抄件；抄错了五格，逐格点出来，点错一格就当你看走眼。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1854"
+    },
+    {
+      "no": "1855",
+      "slug": "static-snow",
+      "path": "games/1855-static-snow/index.html",
+      "title": "雪花噪点",
+      "tagline": "满屏雪花里有一张脸，只比噪点亮一点；看出来了，就点它。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1855"
+    },
+    {
+      "no": "1856",
+      "slug": "second-aerial",
+      "path": "games/1856-second-aerial/index.html",
+      "title": "第二根天线",
+      "tagline": "十二个频道，三档节目；第一根天线管画面，第二根管画面之间的那点空。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1856"
+    },
+    {
+      "no": "1857",
+      "slug": "switchboard",
+      "path": "games/1857-switchboard/index.html",
+      "title": "总机接线生",
+      "tagline": "十二通电话排队进来，插孔每通都重新排过；看准号码，插对了才算接通。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1857"
+    },
+    {
+      "no": "1858",
+      "slug": "bulb-ordinal",
+      "path": "games/1858-bulb-ordinal/index.html",
+      "title": "第几盏灯",
+      "tagline": "从第几盏起，每数几盏停一下，第几次停在谁头上——算出来，点那盏灯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1858"
+    },
+    {
+      "no": "1859",
+      "slug": "ground-hum",
+      "path": "games/1859-ground-hum/index.html",
+      "title": "地线哼鸣",
+      "tagline": "喇叭里一直有个嗡嗡声，来自地线环路；把反相旋钮转到那个频率上，它就哑了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1859"
+    },
+    {
+      "no": "1860",
+      "slug": "exit-light",
+      "path": "games/1860-exit-light/index.html",
+      "title": "应急灯亮了",
+      "tagline": "安全出口的灯说灭就灭，灭了才该按；按早了是误报，按晚了是漏报。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1860"
+    },
+    {
+      "no": "1861",
+      "slug": "wire-rhyme",
+      "path": "games/1861-wire-rhyme/index.html",
+      "title": "线色口诀",
+      "tagline": "红黄蓝红黄蓝红黄……下一根该接什么颜色？看准了再点，错三次重背口诀。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1861"
+    },
+    {
+      "no": "1862",
+      "slug": "swing-line",
+      "path": "games/1862-swing-line/index.html",
+      "title": "吊线",
+      "tagline": "横梁上的重物一被风吹就歪，左歪按左、右歪按右；撑满二十二秒，线就不算白吊。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1862"
+    },
+    {
+      "no": "1863",
+      "slug": "breaker-load",
+      "path": "games/1863-breaker-load/index.html",
+      "title": "配电箱值班",
+      "tagline": "八只空气开关，每只标着安培数；要合出不多不少的那一格电流，多一分跳闸，少一分不够。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1863"
+    },
+    {
+      "no": "1864",
+      "slug": "rotary-spin",
+      "path": "games/1864-rotary-spin/index.html",
+      "title": "拨号盘",
+      "tagline": "老式转盘停不下来，号码得等它转到指针对准时按下去；六位号码，按错三次重拨。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1864"
+    },
+    {
+      "no": "1865",
+      "slug": "lamp-letter",
+      "path": "games/1865-lamp-letter/index.html",
+      "title": "灯下的信",
+      "tagline": "灯泡忽明忽暗，信纸上有四处墨迹晕开了；每处都给你三个读法，读错了灯就暗一格。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1865"
+    },
+    {
+      "no": "1866",
+      "slug": "probe-path",
+      "path": "games/1866-probe-path/index.html",
+      "title": "表笔寻踪",
+      "tagline": "十六个测试点被打乱了顺序，表笔从 1 点起，一路点到 16；四十秒，点错三次重来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1866"
+    },
+    {
+      "no": "1867",
+      "slug": "bedtime-radio",
+      "path": "games/1867-bedtime-radio/index.html",
+      "title": "睡前收音机",
+      "tagline": "十一点四十七分，收音机还在响；关也关不掉，只能一句一句把它哄睡——或者被它哄睡。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1867"
+    },
+    {
+      "no": "1868",
+      "slug": "cable-hang",
+      "path": "games/1868-cable-hang/index.html",
+      "title": "吊线风铃",
+      "tagline": "左边挂着砝码，右边那只可以挪；挪到两边一样重，横梁才会平，风铃才肯响。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1868"
+    },
+    {
+      "no": "1869",
+      "slug": "twin-ear",
+      "path": "games/1869-twin-ear/index.html",
+      "title": "两只耳朵",
+      "tagline": "先响一个音，再响一个音；只问一句：后一个比前一个高，还是低。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1869"
+    },
+    {
+      "no": "1870",
+      "slug": "paper-tape",
+      "path": "games/1870-paper-tape/index.html",
+      "title": "纸带上的话",
+      "tagline": "收报机吐出一条纸带，五个孔一组：实心算一，空心算零；换成数字，再换成字母。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1870"
+    },
+    {
+      "no": "1871",
+      "slug": "bulb-audit",
+      "path": "games/1871-bulb-audit/index.html",
+      "title": "灯泡盘点",
+      "tagline": "一箱灯泡亮给你看一秒半，然后全灭；数清楚亮了几只，报个数就行。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1871"
+    },
+    {
+      "no": "1872",
+      "slug": "pole-climb",
+      "path": "games/1872-pole-climb/index.html",
+      "title": "爬杆作业",
+      "tagline": "杆上不断掉瓷瓶，三根脚扣线只能选一条；躲开它们，撑满十八秒就算上去了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1872"
+    },
+    {
+      "no": "1873",
+      "slug": "one-bar",
+      "path": "games/1873-one-bar/index.html",
+      "title": "一格信号",
+      "tagline": "十六个格子，只有一格有信号；点一格，它只告诉你信号在更小还是更大的一边。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1873"
+    },
+    {
+      "no": "1874",
+      "slug": "midnight-dj",
+      "path": "games/1874-midnight-dj/index.html",
+      "title": "零点点歌台",
+      "tagline": "四通电话打进直播间，都说了一句没头没尾的话；从三首歌里挑一首，放对了才算接住。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1874"
+    },
+    {
+      "no": "1875",
+      "slug": "sign-letters",
+      "path": "games/1875-sign-letters/index.html",
+      "title": "招牌不亮",
+      "tagline": "五个字缺了几个笔画；按一个字，它和它右边那个一起变——十步之内把招牌点亮。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1875"
+    },
+    {
+      "no": "1876",
+      "slug": "wire-measure",
+      "path": "games/1876-wire-measure/index.html",
+      "title": "量线",
+      "tagline": "一根线在方格纸上拐来拐去，每格十厘米；把它的总长数出来，报个数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1876"
+    },
+    {
+      "no": "1877",
+      "slug": "nameless-relay",
+      "path": "games/1877-nameless-relay/index.html",
+      "title": "无名中继站",
+      "tagline": "五封电报，按抬头转出去就行；只有一封没写去处——它在那儿躺了很久了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1877"
+    },
+    {
+      "no": "1878",
+      "slug": "plug-turn",
+      "path": "games/1878-plug-turn/index.html",
+      "title": "插头转一转",
+      "tagline": "四个插头，四个插座，每个都缺一个口；点一下插头转九十度，转到缺口对上为止。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1878"
+    },
+    {
+      "no": "1879",
+      "slug": "surge-fuse",
+      "path": "games/1879-surge-fuse/index.html",
+      "title": "浪涌保护",
+      "tagline": "六个浪涌一个接一个来，三只保险丝各有各的余量；投错了，那只就炸了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1879"
+    },
+    {
+      "no": "1880",
+      "slug": "freq-hop",
+      "path": "games/1880-freq-hop/index.html",
+      "title": "跳频",
+      "tagline": "信号在六个频道之间跳，跳法只有三步长；看清前面五跳，猜下一跳落在哪。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1880"
+    },
+    {
+      "no": "1881",
+      "slug": "static-ear",
+      "path": "games/1881-static-ear/index.html",
+      "title": "静电听众",
+      "tagline": "三段雪花里，只有一段藏着声音；它不响，只是比别的更整齐。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1881"
+    },
+    {
+      "no": "1882",
+      "slug": "bulb-sort",
+      "path": "games/1882-bulb-sort/index.html",
+      "title": "灯泡分拣",
+      "tagline": "灯泡从流水线上滚下来，号码是双数进左箱、单数进右箱；手慢一拍，它就滚下去了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1882"
+    },
+    {
+      "no": "1883",
+      "slug": "diagram-memory",
+      "path": "games/1883-diagram-memory/index.html",
+      "title": "图纸记忆",
+      "tagline": "十六个格子里有几个会亮一下，然后全灭；凭记忆把它们点回来，多点一格都算错。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1883"
+    },
+    {
+      "no": "1884",
+      "slug": "eel-shift",
+      "path": "games/1884-eel-shift/index.html",
+      "title": "电鳗放电",
+      "tagline": "指针来回摆，摆进绿区的那一瞬按下去，灯才亮；八盏灯，手抖三次今晚就别碰它。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1884"
+    },
+    {
+      "no": "1885",
+      "slug": "shortwave-name",
+      "path": "games/1885-shortwave-name/index.html",
+      "title": "短波远方的名字",
+      "tagline": "短波里有人报了一个名字，可每个字母都往后挪了三位；挪回来，那才是他。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1885"
+    },
+    {
+      "no": "1886",
+      "slug": "mirror-signal",
+      "path": "games/1886-mirror-signal/index.html",
+      "title": "镜面反射",
+      "tagline": "一束光从左边进来，要在右边出去；每面小镜子点一下就翻个面，把光拐对弯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1886"
+    },
+    {
+      "no": "1887",
+      "slug": "relay-race",
+      "path": "games/1887-relay-race/index.html",
+      "title": "继电器接力",
+      "tagline": "两只继电器轮流合闸，左一下右一下，谁连按两下谁就卡住；二十四下接完，灯才亮。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1887"
+    },
+    {
+      "no": "1888",
+      "slug": "lamp-oil",
+      "path": "games/1888-lamp-oil/index.html",
+      "title": "灯油账",
+      "tagline": "一盏灯要亮七个晚上，油只够三个晚上；钱不多，油价每天不一样，买早了压手，买晚了断油。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1888"
+    },
+    {
+      "no": "1889",
+      "slug": "code-wheel",
+      "path": "games/1889-code-wheel/index.html",
+      "title": "码盘",
+      "tagline": "三位密码：三个数加起来是一个数，乘起来是另一个数；把三只码盘拨对，锁才开。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1889"
+    },
+    {
+      "no": "1890",
+      "slug": "trip-breaker",
+      "path": "games/1890-trip-breaker/index.html",
+      "title": "跳闸",
+      "tagline": "六只空开排成一排，说跳就跳；哪只跳了，两秒内把它扳回去，扳慢了整排都跟着跳。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1890"
+    },
+    {
+      "no": "1891",
+      "slug": "wire-follow",
+      "path": "games/1891-wire-follow/index.html",
+      "title": "绕线",
+      "tagline": "四根线从左边绕到右边，扭成一团；顺着指定的那一根摸过去，点它另一头的孔。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1891"
+    },
+    {
+      "no": "1892",
+      "slug": "hum-match",
+      "path": "games/1892-hum-match/index.html",
+      "title": "哼鸣校准",
+      "tagline": "三台变压器哼得各有高低；先挨个听，再按从低到高的次序点一遍。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1892"
+    },
+    {
+      "no": "1893",
+      "slug": "silence-hour",
+      "path": "games/1893-silence-hour/index.html",
+      "title": "静默时段",
+      "tagline": "直播里的静默时段要撑满十秒；手不能松，旁边冒出来的按钮也不能碰。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1893"
+    },
+    {
+      "no": "1894",
+      "slug": "lamp-flower",
+      "path": "games/1894-lamp-flower/index.html",
+      "title": "灯花",
+      "tagline": "二十五朵灯花，每朵顶上都结着一粒黑芯；有一朵没结，找出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1894"
+    },
+    {
+      "no": "1895",
+      "slug": "knob-home",
+      "path": "games/1895-knob-home/index.html",
+      "title": "旋钮归位",
+      "tagline": "三只旋钮互相牵着：转一只，别的也跟着动。把三只都转回零，才算关机。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1895"
+    },
+    {
+      "no": "1896",
+      "slug": "two-keys",
+      "path": "games/1896-two-keys/index.html",
+      "title": "两只手键",
+      "tagline": "纸上印着一串「左、右」交替的长短音；照着敲，敲错一下，线那头就「嘟」一声。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1896"
+    },
+    {
+      "no": "1897",
+      "slug": "lamp-grid",
+      "path": "games/1897-lamp-grid/index.html",
+      "title": "灯阵",
+      "tagline": "左边是样阵，右边是你的阵；点一格亮一格，十步之内把右边的阵摆成左边的样子。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1897"
+    },
+    {
+      "no": "1898",
+      "slug": "receiver-log",
+      "path": "games/1898-receiver-log/index.html",
+      "title": "收报机",
+      "tagline": "纸带一个个吐数字，累计到指定的数就按「停」；按早了少了，按晚了过了，都算废纸。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1898"
+    },
+    {
+      "no": "1899",
+      "slug": "spark-gap",
+      "path": "games/1899-spark-gap/index.html",
+      "title": "火花隙",
+      "tagline": "火花一跳一跳，节奏是死的；在它跳起来的那一下按下去，八次，一次都不能抢。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1899"
+    },
+    {
+      "no": "1900",
+      "slug": "zero-hour",
+      "path": "games/1900-zero-hour/index.html",
+      "title": "零点电台",
+      "tagline": "零点整，主播问了三个问题；答案都不在这台收音机里，在别的档案里。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1900"
+    },
+    {
+      "no": "1901",
+      "slug": "aerial-forest",
+      "path": "games/1901-aerial-forest/index.html",
+      "title": "天线林",
+      "tagline": "八根天线朝着八个方向；按从低到高的角度，把它们一根根点过去。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1901"
+    },
+    {
+      "no": "1902",
+      "slug": "last-bulb",
+      "path": "games/1902-last-bulb/index.html",
+      "title": "最后一盏",
+      "tagline": "整条街只剩这一盏灯还亮着；它一直在暗下去，你只能点它，撑过二十秒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1902"
+    },
+    {
+      "no": "1903",
+      "slug": "signal-end",
+      "path": "games/1903-signal-end/index.html",
+      "title": "信号尽头",
+      "tagline": "这里没有旋钮，只有三个空栏；三句话分别藏在三个地方，凑齐了，门才开。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1903"
+    },
+    {
+      "no": "1904",
+      "slug": "page-corner-fold",
+      "path": "games/1904-page-corner-fold/index.html",
+      "title": "折角",
+      "tagline": "借书的人爱折角。看一遍他折过哪几页，再原样折回去——折错三次，这本书就归他了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1904"
+    },
+    {
+      "no": "1905",
+      "slug": "card-catalog-run",
+      "path": "games/1905-card-catalog-run/index.html",
+      "title": "借书卡长跑",
+      "tagline": "柜台前排起长队，每张卡只在你手里停三秒：逾期，还是在借？看错三张，队尾那位就开始咳嗽了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1905"
+    },
+    {
+      "no": "1906",
+      "slug": "spine-align",
+      "path": "games/1906-spine-align/index.html",
+      "title": "书脊对齐",
+      "tagline": "八本书被读者抽得乱七八糟。点两本互换，把书脊按高矮排成一条线——顺手十次之内，架子就平了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1906"
+    },
+    {
+      "no": "1907",
+      "slug": "margin-beetle",
+      "path": "games/1907-margin-beetle/index.html",
+      "title": "页边蠹鱼",
+      "tagline": "一条蠹鱼在书页里钻了五个洞，只留下几句自述。根据它的话，猜出它此刻停在哪一页。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1907"
+    },
+    {
+      "no": "1908",
+      "slug": "dogear-defence",
+      "path": "games/1908-dogear-defence/index.html",
+      "title": "狗耳朵保卫战",
+      "tagline": "新书试读广告：书角一翘起来就得赶紧按下去。护住十五个页角，这本样书才肯送给你。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1908"
+    },
+    {
+      "no": "1909",
+      "slug": "catalogue-zero",
+      "path": "games/1909-catalogue-zero/index.html",
+      "title": "目录里的第零章",
+      "tagline": "把散落的章题与首句一一对回去，目录就复原了。别跳过第一行——那一行是空的，可它记得自己叫什么。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1909"
+    },
+    {
+      "no": "1910",
+      "slug": "bookmark-ladder",
+      "path": "games/1910-bookmark-ladder/index.html",
+      "title": "书签梯",
+      "tagline": "够不到最上层那本书，只好把书签一张张叠成梯子。挑几张、叠到刻度线，多一寸都算塌。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1910"
+    },
+    {
+      "no": "1911",
+      "slug": "fogged-lens",
+      "path": "games/1911-fogged-lens/index.html",
+      "title": "镜片起雾",
+      "tagline": "老花镜一凑近就起雾。用手指把镜片擦开一角，看清纸上那一个字，再告诉馆员你读到了什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1911"
+    },
+    {
+      "no": "1912",
+      "slug": "overdue-lamp",
+      "path": "games/1912-overdue-lamp/index.html",
+      "title": "逾期还书灯",
+      "tagline": "闭馆灯牌的广告小游戏：钟面上的分针转得飞快，等它扫进应还时刻那一格再盖章——早一分晚一分，都算逾期。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1912"
+    },
+    {
+      "no": "1913",
+      "slug": "foxing-rubbing",
+      "path": "games/1913-foxing-rubbing/index.html",
+      "title": "霉斑拓印",
+      "tagline": "老纸受潮，霉斑一块块晕开。拓一下，这一块和它上下左右都跟着翻面——把整页翻回干净，纸才算保住。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1913"
+    },
+    {
+      "no": "1914",
+      "slug": "dewey-queue",
+      "path": "games/1914-dewey-queue/index.html",
+      "title": "杜威十进制排队",
+      "tagline": "还回来的书一本本往架上插。每本只能插进它该在的那道缝里，插错三次，架子就又不讲道理了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1914"
+    },
+    {
+      "no": "1915",
+      "slug": "spine-cipher",
+      "path": "games/1915-spine-cipher/index.html",
+      "title": "书脊暗码",
+      "tagline": "一排旧书的书脊上烫着数字，一二三四地排着，读出来却是一个词。按顺序点字母，把它拼回人话。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1915"
+    },
+    {
+      "no": "1916",
+      "slug": "page-turner",
+      "path": "games/1916-page-turner/index.html",
+      "title": "翻页人",
+      "tagline": "朗读会的节拍器一响，你就得跟着翻页。十六拍里错三拍，全屋人都会抬头看你。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1916"
+    },
+    {
+      "no": "1917",
+      "slug": "errata-hunt",
+      "path": "games/1917-errata-hunt/index.html",
+      "title": "勘误猎人",
+      "tagline": "原稿和校样并排摊着，校样里混进了一个错字。点出它，这一页就算校过；点错三次，你得从头再校。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1917"
+    },
+    {
+      "no": "1918",
+      "slug": "librarian-hush",
+      "path": "games/1918-librarian-hush/index.html",
+      "title": "请勿出声",
+      "tagline": "阅览室里，有人小声说话就按「嘘」；只是翻书、挪椅子的，别碰。碰错三回，全屋的视线都扎过来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1918"
+    },
+    {
+      "no": "1919",
+      "slug": "card-pocket-sort",
+      "path": "games/1919-card-pocket-sort/index.html",
+      "title": "借书卡插袋",
+      "tagline": "十二张卡扣在桌上，一半是书名，一半是作者。翻开两张，凑成同一本书的，才算插对了袋。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1919"
+    },
+    {
+      "no": "1920",
+      "slug": "index-maze",
+      "path": "games/1920-index-maze/index.html",
+      "title": "索引迷宫",
+      "tagline": "索引不是路，是路的名字。按着「见」「另见」「参见」的指示在书架间穿行，从起点的条目走到那本被藏起来的书。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1920"
+    },
+    {
+      "no": "1921",
+      "slug": "ink-blot-fold",
+      "path": "games/1921-ink-blot-fold/index.html",
+      "title": "墨渍对折",
+      "tagline": "纸的左半边沾了墨，右半边还是白的。把纸对折压一压，墨会印到对面——你要做的，是先把右半边点成和左半边镜像一样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1921"
+    },
+    {
+      "no": "1922",
+      "slug": "shelf-gap",
+      "path": "games/1922-shelf-gap/index.html",
+      "title": "书架缺口",
+      "tagline": "一排书脊上的卷号连成一条规矩，中间缺了一本。看规律，把缺口补上——补错三回，这一排就当没编过。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1922"
+    },
+    {
+      "no": "1923",
+      "slug": "marginalia-code",
+      "path": "games/1923-marginalia-code/index.html",
+      "title": "页边批注",
+      "tagline": "借书的人把话写在了页边，一行一行。把批注的第一个字连起来读——页缝里那半句，还没算进去。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1923"
+    },
+    {
+      "no": "1924",
+      "slug": "bookmobile-route",
+      "path": "games/1924-bookmobile-route/index.html",
+      "title": "流动书车",
+      "tagline": "书车每晚要经过每一格书架，一格不能漏，也不能走回头路。点相邻的格子接着走，走到死胡同就得掉头。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1924"
+    },
+    {
+      "no": "1925",
+      "slug": "bookmark-knot",
+      "path": "games/1925-bookmark-knot/index.html",
+      "title": "书签打结",
+      "tagline": "八张书签缠成一团，编号全乱了。点空白旁边的那张，让它滑过去——六十步之内把 1 到 8 顺回来，结就解开了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1925"
+    },
+    {
+      "no": "1926",
+      "slug": "quiet-stamp",
+      "path": "games/1926-quiet-stamp/index.html",
+      "title": "盖章无声",
+      "tagline": "闭馆后的还书章不能出声。按住章柄，等力道圈走到绿环就松手——早松盖不实，晚松会「咚」一声。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1926"
+    },
+    {
+      "no": "1927",
+      "slug": "page-count",
+      "path": "games/1927-page-count/index.html",
+      "title": "数页人",
+      "tagline": "旧书店雇你数页：从第几页到第几页、缺了几页、读了多少天。八道题，错三道上工钱就没了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1927"
+    },
+    {
+      "no": "1928",
+      "slug": "folio-flip",
+      "path": "games/1928-folio-flip/index.html",
+      "title": "对开页",
+      "tagline": "摊开一本书，左页和右页的页码加起来总是一个定数。把十二个页码两两配对，凑成那个数，书才算摊平。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1928"
+    },
+    {
+      "no": "1929",
+      "slug": "ladder-search",
+      "path": "games/1929-ladder-search/index.html",
+      "title": "梯上找书",
+      "tagline": "书架上的索书号是排好序的，可你只有四次机会翻开。点一本，它会告诉你该往左还是往右——像爬梯子，一步不能多。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1929"
+    },
+    {
+      "no": "1930",
+      "slug": "call-number",
+      "path": "games/1930-call-number/index.html",
+      "title": "索书号",
+      "tagline": "借书卡被水洇过，索书号只剩下几个墨点。猜三位数字，目录卡只回你两种记号：位置对的、数字对的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1930"
+    },
+    {
+      "no": "1931",
+      "slug": "reader-silhouette",
+      "path": "games/1931-reader-silhouette/index.html",
+      "title": "读者的影子",
+      "tagline": "闭馆前，馆员只记得影子的样子：戴没戴帽子、手里拿着什么、个头高矮。四张影子卡，看描述，挑出那个人。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1931"
+    },
+    {
+      "no": "1932",
+      "slug": "spine-repair",
+      "path": "games/1932-spine-repair/index.html",
+      "title": "补书脊",
+      "tagline": "一本散了线的旧书摊在修补台上，工序全被打乱了。按先后的次序点，一步不能倒——倒一步，浆糊就干了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1932"
+    },
+    {
+      "no": "1933",
+      "slug": "glue-pot",
+      "path": "games/1933-glue-pot/index.html",
+      "title": "浆糊熬制",
+      "tagline": "修补室用的浆糊得自己熬：按住就加热，松手就降温。把温度稳在绿带里熬够八秒，熬糊三锅就没了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1933"
+    },
+    {
+      "no": "1934",
+      "slug": "archive-dust",
+      "path": "games/1934-archive-dust/index.html",
+      "title": "档案馆的灰",
+      "tagline": "三十六只档案盒积了三十年的灰，其中一只底下压着一份没人认领的卷宗。点开盒子，灰的厚薄会告诉你离它多远。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1934"
+    },
+    {
+      "no": "1935",
+      "slug": "footnote-jump",
+      "path": "games/1935-footnote-jump/index.html",
+      "title": "脚注跳跃",
+      "tagline": "正文里的小字标着注码，一条注又指向另一条注。从注 1 出发，顺着「见注几」一路跳下去，跳到说「无注」的那条为止。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1935"
+    },
+    {
+      "no": "1936",
+      "slug": "whisper-index",
+      "path": "games/1936-whisper-index/index.html",
+      "title": "窃窃索引",
+      "tagline": "闭馆后，索引卡会互相窃窃私语。听清它说的那句话，猜出它念的是哪一条目——听岔三次，它就再也不吭声了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1936"
+    },
+    {
+      "no": "1937",
+      "slug": "press-roller",
+      "path": "games/1937-press-roller/index.html",
+      "title": "滚筒印刷",
+      "tagline": "三个字模滚筒转得飞快。看准目标词，把每个滚筒停在它该停的字母上——停错三次，这一版就得重排。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1937"
+    },
+    {
+      "no": "1938",
+      "slug": "signature-gather",
+      "path": "games/1938-signature-gather/index.html",
+      "title": "配帖",
+      "tagline": "装订前要把散页配成帖，可这一帖的句子被裁成了五段，顺序全乱。按读得通的次序点回去，配错三次就得重裁。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1938"
+    },
+    {
+      "no": "1939",
+      "slug": "reading-seat",
+      "path": "games/1939-reading-seat/index.html",
+      "title": "阅览室座位",
+      "tagline": "四张椅子一字排开，四位读者各有各的讲究：谁挨着谁、谁不坐两头。把人都安顿好，错三回就得重新排队。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1939"
+    },
+    {
+      "no": "1940",
+      "slug": "pencil-eraser",
+      "path": "games/1940-pencil-eraser/index.html",
+      "title": "橡皮擦",
+      "tagline": "有人在稿纸上画满了铅笔点，交稿时间只剩二十五秒。点中一个擦掉一个，擦够十八个才交得了差。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1940"
+    },
+    {
+      "no": "1941",
+      "slug": "page-number-riddle",
+      "path": "games/1941-page-number-riddle/index.html",
+      "title": "页码谜",
+      "tagline": "十二张页码卡扣在桌上，馆员报一个数，你就得翻出那张卡。记不住位置，翻空三次就换不了下一张。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1941"
+    },
+    {
+      "no": "1942",
+      "slug": "microfilm-reel",
+      "path": "games/1942-microfilm-reel/index.html",
+      "title": "缩微胶卷",
+      "tagline": "整卷胶卷缩在阅读机上，一帧一帧都是旧报的残影。把它拖到目标帧，让那一帧停进取景框正中，再按「定格」。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1942"
+    },
+    {
+      "no": "1943",
+      "slug": "typo-card",
+      "path": "games/1943-typo-card/index.html",
+      "title": "卡片打错字",
+      "tagline": "目录抽屉里的卡片按索书号排得好好的，只有一张打错了号，夹在中间格外别扭。把它抽出来，抽屉才推得回去。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1943"
+    },
+    {
+      "no": "1944",
+      "slug": "seventh-reading-room",
+      "path": "games/1944-seventh-reading-room/index.html",
+      "title": "第七阅览室",
+      "tagline": "馆员提灯巡过六间阅览室，灯在哪间亮，你就得按着原路再走一遍。六间都走完就闭馆——可墙缝里好像还漏着一点光。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1944"
+    },
+    {
+      "no": "1945",
+      "slug": "book-drop",
+      "path": "games/1945-book-drop/index.html",
+      "title": "还书箱",
+      "tagline": "还书箱快满了，书只能一本本往上叠。等晃动的书脊对准下面的书，按下去——偏得太多，整摞就倒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1945"
+    },
+    {
+      "no": "1946",
+      "slug": "marginalia-match",
+      "path": "games/1946-marginalia-match/index.html",
+      "title": "批注配对",
+      "tagline": "有人在页边的字母格子里藏了五个词，横竖都有。看准要找的那个词，按顺序把它的字母一个一个点出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1946"
+    },
+    {
+      "no": "1947",
+      "slug": "wormhole-index",
+      "path": "games/1947-wormhole-index/index.html",
+      "title": "蠹鱼洞",
+      "tagline": "蠹鱼在书页里咬出一条道，从左边一直通到右边。点一格，它身上的洞就转九十度——把这条道接起来，它才肯爬出去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1947"
+    },
+    {
+      "no": "1948",
+      "slug": "folio-balance",
+      "path": "games/1948-folio-balance/index.html",
+      "title": "书页天平",
+      "tagline": "修补室有一架老天平，用来称纸。把五本书分别放上左右两盘，让两边一样重——称偏三次，秤砣就得重新校。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1948"
+    },
+    {
+      "no": "1949",
+      "slug": "reading-lamp",
+      "path": "games/1949-reading-lamp/index.html",
+      "title": "台灯调光",
+      "tagline": "阅览室的台灯要调成和对面那盏一模一样的颜色。三个旋钮：红、绿、蓝。调偏三次，馆员就过来关灯了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1949"
+    },
+    {
+      "no": "1950",
+      "slug": "silent-page",
+      "path": "games/1950-silent-page/index.html",
+      "title": "无字页",
+      "tagline": "这一页印过字，只是墨褪光了。猜一个字母，对的就浮出来，错的就多一个洞——六次猜错，整页就真的白了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1950"
+    },
+    {
+      "no": "1951",
+      "slug": "stamp-date",
+      "path": "games/1951-stamp-date/index.html",
+      "title": "还书日期章",
+      "tagline": "借书卡上盖着借出日期，还期写着「借十四天」「借二十一天」。算准了再盖章——盖错三次，这本就得算逾期。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1951"
+    },
+    {
+      "no": "1952",
+      "slug": "shelf-climb",
+      "path": "games/1952-shelf-climb/index.html",
+      "title": "攀架",
+      "tagline": "书架的隔板缺了一块又一块，你踩着书车一路往前跳。跳空三次，就掉进书堆里了；跳够二十格，够着最上层。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1952"
+    },
+    {
+      "no": "1953",
+      "slug": "library-ad",
+      "path": "games/1953-library-ad/index.html",
+      "title": "图书馆广告",
+      "tagline": "「本馆读者，人人爱看广告」——两张海报并排贴着，只有一格不一样。找出它，这张广告才准你跳过。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1953"
+    },
+    {
+      "no": "1954",
+      "slug": "bookmark-sort",
+      "path": "games/1954-bookmark-sort/index.html",
+      "title": "书签归类",
+      "tagline": "一抽屉的书签全倒在了桌上，红的蓝的黄的混在一起。数清指定那一种有几张——数错三次，就得重头再分。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1954"
+    },
+    {
+      "no": "1955",
+      "slug": "atlas-foldout",
+      "path": "games/1955-atlas-foldout/index.html",
+      "title": "地图折页",
+      "tagline": "一张折了三折的旧地图，折痕把图压成了几个点。按 1、2、3 的顺序把点连起来，地图上的那条路才显出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1955"
+    },
+    {
+      "no": "1956",
+      "slug": "cross-reference",
+      "path": "games/1956-cross-reference/index.html",
+      "title": "互见条目",
+      "tagline": "两条条目在索引里交叉了，交点上的那个字母被磨掉了。看两条词，猜出它们共用的那个字母——猜错三次，交叉就断了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1956"
+    },
+    {
+      "no": "1957",
+      "slug": "spine-spelling",
+      "path": "games/1957-spine-spelling/index.html",
+      "title": "书脊拼字",
+      "tagline": "一排书脊上的元音全掉光了，只剩辅音。看剩下的字母，把缺的 A、E、I、O、U 一个一个填回去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1957"
+    },
+    {
+      "no": "1958",
+      "slug": "reading-pace",
+      "path": "games/1958-reading-pace/index.html",
+      "title": "阅读速度",
+      "tagline": "馆员只给你看三秒。一行字读完就消失，然后回答一个关于它的问题——读得快不算本事，记住了才算。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1958"
+    },
+    {
+      "no": "1959",
+      "slug": "night-shelver",
+      "path": "games/1959-night-shelver/index.html",
+      "title": "夜班上架",
+      "tagline": "闭馆后只剩你和一个还书车。三只书车各有各的容量，要把一堆书全装进去——装不下三次，今晚就下不了班。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1959"
+    },
+    {
+      "no": "1960",
+      "slug": "bookplate-match",
+      "path": "games/1960-bookplate-match/index.html",
+      "title": "藏书章",
+      "tagline": "一本旧书的扉页上盖着藏书章，印泥歪了。左边是原章，右边四个候选里只有一个是它转了个方向——别选到照镜子的那个。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1960"
+    },
+    {
+      "no": "1961",
+      "slug": "card-drawer",
+      "path": "games/1961-card-drawer/index.html",
+      "title": "卡片抽屉",
+      "tagline": "目录柜最底下那只抽屉上了四位密码锁，锁旁贴着一张馆员留的条子：几个关于数字的说法。把滚轮拨对，抽屉才开。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1961"
+    },
+    {
+      "no": "1962",
+      "slug": "book-sniff",
+      "path": "games/1962-book-sniff/index.html",
+      "title": "闻书识人",
+      "tagline": "老馆员不看书名，只闻一闻：纸的年头、墨的味道、夹过什么东西。他每说一句，你就把范围缩小一点，直到指认出那一本。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1962"
+    },
+    {
+      "no": "1963",
+      "slug": "page-tear",
+      "path": "games/1963-page-tear/index.html",
+      "title": "撕页",
+      "tagline": "有人把一页纸撕成了几片，每一片只差一个字母。一次只改一个字母，从这个词走到那个词——走错三次，这页就真撕了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1963"
+    },
+    {
+      "no": "1964",
+      "slug": "paper-weight",
+      "path": "games/1964-paper-weight/index.html",
+      "title": "压书石",
+      "tagline": "新补好的书页要拿压书石压平。石头放左边还是右边、放多远，全看力矩——两边一转平，书页才服帖。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1964"
+    },
+    {
+      "no": "1965",
+      "slug": "card-flip",
+      "path": "games/1965-card-flip/index.html",
+      "title": "卡片翻面",
+      "tagline": "借书卡的编号从 1 排到 12。翻开一张，猜下一张比它大还是比它小——翻错三次，这副卡就收回去。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1965"
+    },
+    {
+      "no": "1966",
+      "slug": "library-dice",
+      "path": "games/1966-library-dice/index.html",
+      "title": "借书骰",
+      "tagline": "借阅台底下藏着一对骰子：两颗一起掷，七点赔三倍，大或小赔一倍。从六枚筹码赢到十二枚，或者输光。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1966"
+    },
+    {
+      "no": "1967",
+      "slug": "concordance",
+      "path": "games/1967-concordance/index.html",
+      "title": "字句索引",
+      "tagline": "索引卡上摘了六句话，每句都挖掉了一个词。看前后的字，把最合的那一个填回去——填错三次，索引就白做了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1967"
+    },
+    {
+      "no": "1968",
+      "slug": "return-stack",
+      "path": "games/1968-return-stack/index.html",
+      "title": "待还书堆",
+      "tagline": "还回来的书乱成一摞，只能从最上面拿。手里只有三个暂存位，得让书按 1 到 8 的顺序上架——没有一步可以乱。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1968"
+    },
+    {
+      "no": "1969",
+      "slug": "reading-chain",
+      "path": "games/1969-reading-chain/index.html",
+      "title": "阅读链",
+      "tagline": "一个人读完一本，下一本的书名得接得上前一本的最后一个字母。八本连成一条链，接错三次，这条链就断了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1969"
+    },
+    {
+      "no": "1970",
+      "slug": "last-page",
+      "path": "games/1970-last-page/index.html",
+      "title": "最后一页",
+      "tagline": "这本册子没有目录，也没有页码表。你只能一页一页往后翻，可翻到第八页时，字迹说：最后一页其实在前头。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1970"
+    },
+    {
+      "no": "1971",
+      "slug": "wok-eighteen-toss",
+      "path": "games/1971-wok-eighteen-toss/index.html",
+      "title": "铁锅十八铲",
+      "tagline": "猛火灶只认一件事：每铲之间隔一小会儿。十八铲落齐才算有镬气，按快了糊、按慢了粘。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1971"
+    },
+    {
+      "no": "1972",
+      "slug": "soy-three-tenths",
+      "path": "games/1972-soy-three-tenths/index.html",
+      "title": "酱油三分满",
+      "tagline": "按住倒、松手停。老主顾只认勺子上的刻度：三分就是三分，多一分他齁。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1972"
+    },
+    {
+      "no": "1973",
+      "slug": "seventh-in-queue",
+      "path": "games/1973-seventh-in-queue/index.html",
+      "title": "排队第七位",
+      "tagline": "你排在第七位，两队只能选一队。别听谁喊得响，把前面每个人要花的时间加一遍再迈脚。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1973"
+    },
+    {
+      "no": "1974",
+      "slug": "chili-not-hot",
+      "path": "games/1974-chili-not-hot/index.html",
+      "title": "辣椒不辣",
+      "tagline": "老实人辣椒酱的试辣广告：翻两瓣辣椒，辣度加起来正好是九，才算配得上这罐酱。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1974"
+    },
+    {
+      "no": "1975",
+      "slug": "midnight-trike",
+      "path": "games/1975-midnight-trike/index.html",
+      "title": "夜宵三轮车",
+      "tagline": "油只够跑三十格。先送哪家、后送哪家，三轮车拐错一个弯，鸡翅就凉在路上了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1975"
+    },
+    {
+      "no": "1976",
+      "slug": "half-price-second",
+      "path": "games/1976-half-price-second/index.html",
+      "title": "第二份，半价",
+      "tagline": "烤冷面海报上的规矩：第二份半价，第三份原价，第四份又半价。海报背面也这么写吗？",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1976"
+    },
+    {
+      "no": "1977",
+      "slug": "oden-compartments",
+      "path": "games/1977-oden-compartments/index.html",
+      "title": "关东煮的格子",
+      "tagline": "九格汤锅，一格空着。萝卜、鸡蛋、竹轮各归各位，汤要一直滚着，你只有九十步。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1977"
+    },
+    {
+      "no": "1978",
+      "slug": "rider-no-turn",
+      "path": "games/1978-rider-no-turn/index.html",
+      "title": "外卖骑手不转弯",
+      "tagline": "骑手只会变道，不会转弯。水坑往上冒，餐盒往下落，左边右边自己看——撞三次，这单就超时了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1978"
+    },
+    {
+      "no": "1979",
+      "slug": "crispy-rice-crust",
+      "path": "games/1979-crispy-rice-crust/index.html",
+      "title": "炒饭的锅巴",
+      "tagline": "火不等人。锅太凉翻不出锅巴，太热就糊，一锅饭要翻到锅巴自己翘起来才算成。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1979"
+    },
+    {
+      "no": "1980",
+      "slug": "stool-setup",
+      "path": "games/1980-stool-setup/index.html",
+      "title": "折凳摆摊",
+      "tagline": "一块四四见方的地，六张折凳要刚好塞满。摆不下的时候，城管也快来了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1980"
+    },
+    {
+      "no": "1981",
+      "slug": "two-youtiao",
+      "path": "games/1981-two-youtiao/index.html",
+      "title": "油条两根",
+      "tagline": "两根油条一碗豆浆八块，一根油条一碗豆浆五块。别问老板，老板只会说：你算嘛。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1981"
+    },
+    {
+      "no": "1982",
+      "slug": "crooked-parasol",
+      "path": "games/1982-crooked-parasol/index.html",
+      "title": "遮阳伞歪了",
+      "tagline": "夜风一阵一阵地推，遮阳伞左摇右晃。往哪边扶、扶多快，全看你；它翻过去三次，今晚就白摆了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1982"
+    },
+    {
+      "no": "1983",
+      "slug": "qr-close-stall",
+      "path": "games/1983-qr-close-stall/index.html",
+      "title": "二维码收摊",
+      "tagline": "摊上的收款码被汤泼花了。到账语音只报总价，不报是谁——今晚六笔账，得自己认。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1983"
+    },
+    {
+      "no": "1984",
+      "slug": "syrup-shop-ice",
+      "path": "games/1984-syrup-shop-ice/index.html",
+      "title": "糖水铺的冰",
+      "tagline": "四桶糖水，客人只肯按冰的顺序点。看一遍、听一遍，照原样按回去——记错一桶，冰就白敲了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1984"
+    },
+    {
+      "no": "1985",
+      "slug": "five-yuan-skewer",
+      "path": "games/1985-five-yuan-skewer/index.html",
+      "title": "五块钱的串",
+      "tagline": "顾客递来一张票子：随便配，凑够数就行。签子有定额，钱要正好，多一分都不行。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1985"
+    },
+    {
+      "no": "1986",
+      "slug": "sweet-potato-scale",
+      "path": "games/1986-sweet-potato-scale/index.html",
+      "title": "烤红薯的秤",
+      "tagline": "红薯放在左盘，砝码只有 1、3、9、27 克四枚，两边都能搁。每次只给六下，称准了才肯卖。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1986"
+    },
+    {
+      "no": "1987",
+      "slug": "sizzle-sound",
+      "path": "games/1987-sizzle-sound/index.html",
+      "title": "爆炒的声音",
+      "tagline": "灶上一共四种响动：下锅、爆炒、收汁、糊了。闭上眼听火苗跳的拍子，听岔一次，那锅菜就当没做过。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1987"
+    },
+    {
+      "no": "1988",
+      "slug": "no-scallion-noodles",
+      "path": "games/1988-no-scallion-noodles/index.html",
+      "title": "牛肉面不要葱",
+      "tagline": "七张票子七种喊法：老样子、跟前面那位一样、老样子但不要葱。听岔了，端上去就是一场事故。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1988"
+    },
+    {
+      "no": "1989",
+      "slug": "vendor-memory",
+      "path": "games/1989-vendor-memory/index.html",
+      "title": "摊主的记性",
+      "tagline": "三拨客人，每人只报一次要吃什么。记性只有八秒，忘一个，就得把烤炉重新点一遍。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-1989"
+    },
+    {
+      "no": "1990",
+      "slug": "after-closing",
+      "path": "games/1990-after-closing/index.html",
+      "title": "打烊之后",
+      "tagline": "收摊了，灯还亮着。最暗那张凳子上还坐着一位客人，只说一句：和昨天一样。你确定要开灯吗？",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1990"
+    },
+    {
+      "no": "1991",
+      "slug": "menu-backside",
+      "path": "games/1991-menu-backside/index.html",
+      "title": "菜单背面",
+      "tagline": "巷口那家摊的菜单，每道菜的第一个字连起来念，是另一句话。翻过来之前，没人知道老板想说什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1991"
+    },
+    {
+      "no": "1992",
+      "slug": "charcoal-grill",
+      "path": "games/1992-charcoal-grill/index.html",
+      "title": "烧烤炭火",
+      "tagline": "一炉炭只够烧这些秒。六张单子挑着接，烤得完的才是钱，炭烧过头就只剩灰。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1992"
+    },
+    {
+      "no": "1993",
+      "slug": "stinky-tofu-wait",
+      "path": "games/1993-stinky-tofu-wait/index.html",
+      "title": "臭豆腐的等待",
+      "tagline": "油锅不给看钟，只给一个数字：炸 2.0 秒。按住、心里数、松手，差半秒就白炸一块。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1993"
+    },
+    {
+      "no": "1994",
+      "slug": "oden-broth",
+      "path": "games/1994-oden-broth/index.html",
+      "title": "关东煮的汤",
+      "tagline": "一锅只装八勺汤，一壶只够续三回。客人一勺一勺舀，续早了溢出来，续晚了见锅底。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1994"
+    },
+    {
+      "no": "1995",
+      "slug": "egg-stuffed-pancake",
+      "path": "games/1995-egg-stuffed-pancake/index.html",
+      "title": "鸡蛋灌饼",
+      "tagline": "擀面、抹油酥、灌蛋、翻面、刷酱、卷饼——谁先谁后，摊主只念一遍。点错一步，饼就破给你看。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1995"
+    },
+    {
+      "no": "1996",
+      "slug": "one-wet-wipe",
+      "path": "games/1996-one-wet-wipe/index.html",
+      "title": "湿纸巾一张",
+      "tagline": "老板每单都往袋子里塞湿纸巾。塞几张，从来不明说——看三单，猜第四单。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-1996"
+    },
+    {
+      "no": "1997",
+      "slug": "third-lamp-alley",
+      "path": "games/1997-third-lamp-alley/index.html",
+      "title": "巷口第三盏灯",
+      "tagline": "巷口六盏灯、六个摊，每晚总有一处不对劲。记住它们本来的样子，再认一次。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-1997"
+    },
+    {
+      "no": "1998",
+      "slug": "braised-order",
+      "path": "games/1998-braised-order/index.html",
+      "title": "卤味的顺序",
+      "tagline": "一锅卤水，要同时出锅，就得让最耐煮的先下去。时间都写在牌子上，手别抖。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-1998"
+    },
+    {
+      "no": "1999",
+      "slug": "till-three-am",
+      "path": "games/1999-till-three-am/index.html",
+      "title": "夜宵到凌晨三点",
+      "tagline": "四个窗口同时来人，谁的单子先凉谁先走。从九点忙到三点，漏掉五单，今晚就白摆了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-1999"
+    },
+    {
+      "no": "2000",
+      "slug": "archive-2000",
+      "path": "games/2000-archive-2000/index.html",
+      "title": "第两千份档案",
+      "tagline": "摊主把每一张单子都编了号，从 1971 排到 2000。墙上这几张，偏偏少了一个号。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2000"
+    },
+    {
+      "no": "2001",
+      "slug": "zongzi-leaf",
+      "path": "games/2001-zongzi-leaf/index.html",
+      "title": "粽子叶",
+      "tagline": "粽叶转起来，要在叶尖对准米口的那一瞬按停。停偏三次，米就漏了一锅。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2001"
+    },
+    {
+      "no": "2002",
+      "slug": "sweet-savory-soy",
+      "path": "games/2002-sweet-savory-soy/index.html",
+      "title": "甜豆浆咸豆浆",
+      "tagline": "甜的是白糖桂圆，咸的是榨菜虾皮，可油条段偏偏谁也说不清。十八样料落下来，三样分错，整桶倒掉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2002"
+    },
+    {
+      "no": "2003",
+      "slug": "griddle-words",
+      "path": "games/2003-griddle-words/index.html",
+      "title": "铁板上的字",
+      "tagline": "字被铲散了，在铁板上滋啦乱跳。按对顺序拼回去，才看得出今晚卖的是什么菜。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2003"
+    },
+    {
+      "no": "2004",
+      "slug": "jianbing-eggs",
+      "path": "games/2004-jianbing-eggs/index.html",
+      "title": "煎饼果子加几个蛋",
+      "tagline": "老板边摊饼边报数：「加两个、再加一个、那位减一个」。手快嘴更快，五句话里藏着一笔蛋账。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2004"
+    },
+    {
+      "no": "2005",
+      "slug": "skewer-flip",
+      "path": "games/2005-skewer-flip/index.html",
+      "title": "烤串翻面",
+      "tagline": "四根串同时烤，正面的火候一到就得翻；手慢了，那一面就焦成炭。翻早了一样废。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2005"
+    },
+    {
+      "no": "2006",
+      "slug": "ice-jelly-toppings",
+      "path": "games/2006-ice-jelly-toppings/index.html",
+      "title": "冰粉的料",
+      "tagline": "「三种料，正好六块。」顾客只报数字不报名字，你得在八样料里挑出刚好凑数的那些。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2006"
+    },
+    {
+      "no": "2007",
+      "slug": "steamer-stack",
+      "path": "games/2007-steamer-stack/index.html",
+      "title": "蒸笼叠叠",
+      "tagline": "三根柱子，四层蒸笼，大的不能压小的。从左边整叠挪到右边，最多二十六手，手一滑就塌。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2007"
+    },
+    {
+      "no": "2008",
+      "slug": "delivery-note",
+      "path": "games/2008-delivery-note/index.html",
+      "title": "外卖备注",
+      "tagline": "「别敲门，狗会叫，它不咬人但会记仇。」备注写得像遗言，你得读懂它到底想让你干什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2008"
+    },
+    {
+      "no": "2009",
+      "slug": "hot-soy-mouth",
+      "path": "games/2009-hot-soy-mouth/index.html",
+      "title": "豆浆烫嘴",
+      "tagline": "刚出锅八十八度，凉得比耐心快。落到四十四到五十四度之间才敢下嘴，三口喝完，多一口都不等。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2009"
+    },
+    {
+      "no": "2010",
+      "slug": "ring-toss",
+      "path": "games/2010-ring-toss/index.html",
+      "title": "夜市套圈",
+      "tagline": "按住蓄力，松手出圈。圈飞多远，全在你手上那点力气——差半个圈，奖品就归摊主自己了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2010"
+    },
+    {
+      "no": "2011",
+      "slug": "boss-away",
+      "path": "games/2011-boss-away/index.html",
+      "title": "老板不在",
+      "tagline": "老板临走只说了一句：名单上的人记账，别的人收钱。可柜台底下还锁着一只抽屉，密码像是三个数相乘。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2011"
+    },
+    {
+      "no": "2012",
+      "slug": "fried-skewer-stick",
+      "path": "games/2012-fried-skewer-stick/index.html",
+      "title": "炸串的竹签",
+      "tagline": "收摊的竹签根根码好：两根、四根、六根……下一把该是多少根？数错一次，老板就把整筒倒去重数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2012"
+    },
+    {
+      "no": "2013",
+      "slug": "luosifen-decibels",
+      "path": "games/2013-luosifen-decibels/index.html",
+      "title": "螺蛳粉的分贝",
+      "tagline": "酸笋一勺一勺往里加，分贝一截一截往上顶。到八十五才够味，过了一百，客人捂着鼻子就走了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2013"
+    },
+    {
+      "no": "2014",
+      "slug": "cheung-fun-drawer",
+      "path": "games/2014-cheung-fun-drawer/index.html",
+      "title": "肠粉一抽屉",
+      "tagline": "九个抽屉，拉开一格，它和上下左右的格子一起翻个面。要把九格全翻成「熟」，只有十下手。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2014"
+    },
+    {
+      "no": "2015",
+      "slug": "grill-order-board",
+      "path": "games/2015-grill-order-board/index.html",
+      "title": "烧烤摊的点单板",
+      "tagline": "六张单子一字排开，竹夹子一松，全被风吹乱了。趁还记得，把它们按原样夹回去。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2015"
+    },
+    {
+      "no": "2016",
+      "slug": "chili-powder-ratio",
+      "path": "games/2016-chili-powder-ratio/index.html",
+      "title": "辣椒面配比",
+      "tagline": "辣椒、花椒、芝麻，按比例配。给你总重和比例，问其中一样几克——手一抖，整锅都呛。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2016"
+    },
+    {
+      "no": "2017",
+      "slug": "four-am-market",
+      "path": "games/2017-four-am-market/index.html",
+      "title": "凌晨四点的菜市场",
+      "tagline": "要买十二斤，三个摊各有各的存货和价钱。从最便宜的摊买起，预算就这么一点。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2017"
+    },
+    {
+      "no": "2018",
+      "slug": "folding-table",
+      "path": "games/2018-folding-table/index.html",
+      "title": "折叠小桌",
+      "tagline": "大桌坐六人，中桌四人，小桌两人。客人来了几位，就得刚好坐满，多一个座也算摆错。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2018"
+    },
+    {
+      "no": "2019",
+      "slug": "grilled-cold-noodle",
+      "path": "games/2019-grilled-cold-noodle/index.html",
+      "title": "烤冷面",
+      "tagline": "铁板上一张冷面，酱得刷匀。七秒之内涂满八成半，漏一角，这一张就卷不成。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2019"
+    },
+    {
+      "no": "2020",
+      "slug": "wonton-count",
+      "path": "games/2020-wonton-count/index.html",
+      "title": "馄饨的个数",
+      "tagline": "碗盖揭开一秒，馄饨漂了一碗。盖上，问你刚才有几个——多数一个，老板就多下一碗。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2020"
+    },
+    {
+      "no": "2021",
+      "slug": "youtiao-heat",
+      "path": "games/2021-youtiao-heat/index.html",
+      "title": "炸油条的火候",
+      "tagline": "油温一百七十五到一百九十五度才下得了油条。三个火门：关、中、大，手一懒，油锅就起烟。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2021"
+    },
+    {
+      "no": "2022",
+      "slug": "tanghulu-string",
+      "path": "games/2022-tanghulu-string/index.html",
+      "title": "糖葫芦的串法",
+      "tagline": "红的是山楂，黄的是橘子，紫的是葡萄，白的是糯米。一根签子串出花样，下一颗该轮到谁？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2022"
+    },
+    {
+      "no": "2023",
+      "slug": "upstairs-order",
+      "path": "games/2023-upstairs-order/index.html",
+      "title": "楼上的订单",
+      "tagline": "六层楼，每层两户，只有一户亮着灯点了外卖。它给了三句线索，没给门牌号。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2023"
+    },
+    {
+      "no": "2024",
+      "slug": "no-change-oden",
+      "path": "games/2024-no-change-oden/index.html",
+      "title": "关东煮不用找零",
+      "tagline": "「不用找了」是客气话，零钱还是要给的。一元、两元、五元的硬币各只有几枚，凑对数目为止。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2024"
+    },
+    {
+      "no": "2025",
+      "slug": "blackout-market",
+      "path": "games/2025-blackout-market/index.html",
+      "title": "夜市断电",
+      "tagline": "先是几盏灯亮着，然后「啪」的一声全黑了。摸黑把刚才亮过的那格点回来，点错就踩进汤桶里。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2025"
+    },
+    {
+      "no": "2026",
+      "slug": "pan-fried-sound",
+      "path": "games/2026-pan-fried-sound/index.html",
+      "title": "水煎包的滋滋声",
+      "tagline": "锅盖一盖，只剩「滋、滋、滋」——数清楚响了几下再掀盖。数岔三次，这一锅底就焦了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2026"
+    },
+    {
+      "no": "2027",
+      "slug": "cart-left-right",
+      "path": "games/2027-cart-left-right/index.html",
+      "title": "摊车往左还是往右",
+      "tagline": "「往左」「不要往左」「往左？不，往右」「千万别往左」——摊车只听最后一句，你听清了吗？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2027"
+    },
+    {
+      "no": "2028",
+      "slug": "sausage-roller",
+      "path": "games/2028-sausage-roller/index.html",
+      "title": "烤肠机的滚轮",
+      "tagline": "烤肠在滚轮上转，得卡进那条缝里才烤得匀。拖动滑块，把标记挪进金缝——缝一次比一次窄。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2028"
+    },
+    {
+      "no": "2029",
+      "slug": "noodle-cook-clock",
+      "path": "games/2029-noodle-cook-clock/index.html",
+      "title": "一碗面的出锅时间",
+      "tagline": "下锅三点整，煮四分二十秒——几点出锅？几碗面同时煮，谁先捞，你得排出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2029"
+    },
+    {
+      "no": "2030",
+      "slug": "tofu-recipe",
+      "path": "games/2030-tofu-recipe/index.html",
+      "title": "臭豆腐的配方",
+      "tagline": "卤水缸里泡着三样「引子」，四选一，可以重复。你猜一串，缸只回你「几颗对位、几颗对料」——闻出来的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2030"
+    },
+    {
+      "no": "2031",
+      "slug": "market-broadcast",
+      "path": "games/2031-market-broadcast/index.html",
+      "title": "夜市的广播",
+      "tagline": "喇叭里喊：「2 号摊右边那家把火关小」「从右往左数第 2 家」——六家摊，别点错了人。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2031"
+    },
+    {
+      "no": "2032",
+      "slug": "closing-lights",
+      "path": "games/2032-closing-lights/index.html",
+      "title": "收摊的灯",
+      "tagline": "八盏灯排成一排，按一盏，它和右边那盏一起灭或亮。天亮前要把灯全关了，十二下手够不够？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2032"
+    },
+    {
+      "no": "2033",
+      "slug": "menu-price",
+      "path": "games/2033-menu-price/index.html",
+      "title": "菜单上的价",
+      "tagline": "菜单上写的是单价，结账时还要加一元打包费，满二十减三块。算总价，别把优惠算反了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2033"
+    },
+    {
+      "no": "2034",
+      "slug": "egg-inventory",
+      "path": "games/2034-egg-inventory/index.html",
+      "title": "煎饼摊的鸡蛋库存",
+      "tagline": "一早上只有十个蛋，来了十二拨客人，每人要一两个。补货只够补两回，看准了再喊。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2034"
+    },
+    {
+      "no": "2035",
+      "slug": "last-spicy",
+      "path": "games/2035-last-spicy/index.html",
+      "title": "最后一次加辣",
+      "tagline": "顾客说「加辣」「不要辣」「再来一点」——「再来一点」是什么意思，得看你上一勺给了什么。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2035"
+    },
+    {
+      "no": "2036",
+      "slug": "last-order-dawn",
+      "path": "games/2036-last-order-dawn/index.html",
+      "title": "凌晨的最后一单",
+      "tagline": "只剩十四分钟，最后一单在巷子另一头等你。走哪条路、过哪座桥、几点进楼——加起来，别迟到。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2036"
+    },
+    {
+      "no": "2037",
+      "slug": "stall-2037",
+      "path": "games/2037-stall-2037/index.html",
+      "title": "第2037号摊位",
+      "tagline": "这条街的最后一个摊位，摊主是你。来的人不点菜，只递一张小票——上面写着前面某个摊说过的一句话。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2037"
+    },
+    {
+      "no": "2038",
+      "slug": "change-tray",
+      "path": "games/2038-change-tray/index.html",
+      "title": "退币口的零头",
+      "tagline": "换币机应找六毛八，盘里的硬币却怎么凑都不太对——它总多给一枚，也总在等你发现。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2038"
+    },
+    {
+      "no": "2039",
+      "slug": "joystick-drift",
+      "path": "games/2039-joystick-drift/index.html",
+      "title": "摇杆不肯回中",
+      "tagline": "这台机台的摇杆松了，手一松就往旁边歪；按住反方向的键，把游标摁回中心圈里，稳稳撑过八秒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2039"
+    },
+    {
+      "no": "2040",
+      "slug": "last-life-30",
+      "path": "games/2040-last-life-30/index.html",
+      "title": "一命三十秒",
+      "tagline": "投一个币只有一条命；像素雨从屏幕顶上落下来，撑满三十秒，就算你今天手气好。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2040"
+    },
+    {
+      "no": "2041",
+      "slug": "zeroth-rank",
+      "path": "games/2041-zeroth-rank/index.html",
+      "title": "第零名",
+      "tagline": "机厅排行榜上多出一行不属于任何人的分数；八条记录里，有一条的除法除不尽。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2041"
+    },
+    {
+      "no": "2042",
+      "slug": "claw-strength",
+      "path": "games/2042-claw-strength/index.html",
+      "title": "爪力百分之百",
+      "tagline": "抓娃娃机的广告说本机爪力 100%；可刻度盘上，总有一段写着「看缘分」。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2042"
+    },
+    {
+      "no": "2043",
+      "slug": "eternal-coin-slot",
+      "path": "games/2043-eternal-coin-slot/index.html",
+      "title": "投币口",
+      "tagline": "投币口永远差一点就吞下去；说明书第三条小声说，先看看那两颗螺丝。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2043"
+    },
+    {
+      "no": "2044",
+      "slug": "pinball-rain",
+      "path": "games/2044-pinball-rain/index.html",
+      "title": "弹珠台的雨",
+      "tagline": "三颗钢珠，两块挡板，一颗颗从顶上落下来；凑够一百二十分，雨才肯停。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2044"
+    },
+    {
+      "no": "2045",
+      "slug": "empty-player-two",
+      "path": "games/2045-empty-player-two/index.html",
+      "title": "双人摇杆空座",
+      "tagline": "旁边的 2P 座位一直空着，可那根摇杆自己会动；它打一遍，你得照着打一遍。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2045"
+    },
+    {
+      "no": "2046",
+      "slug": "pixel-mender",
+      "path": "games/2046-pixel-mender/index.html",
+      "title": "像素修补匠",
+      "tagline": "老机台的屏幕左右本该对称，总有几个坏点不对劲；工数用完之前，把这屏修齐。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2046"
+    },
+    {
+      "no": "2047",
+      "slug": "arcade-nightwatch",
+      "path": "games/2047-arcade-nightwatch/index.html",
+      "title": "机厅值夜",
+      "tagline": "打烊后八台机台各自报数，可每晚总有一台在没人投币时自己转着。三夜，找出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2047"
+    },
+    {
+      "no": "2048",
+      "slug": "roster-arcade",
+      "path": "games/2048-roster-arcade/index.html",
+      "title": "谁值最后一班",
+      "tagline": "机厅的排班表撕了一半，只剩几句交接留言；把店员排进各班，让每句话都对得上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2048"
+    },
+    {
+      "no": "2049",
+      "slug": "combo-keeper",
+      "path": "games/2049-combo-keeper/index.html",
+      "title": "连击别断",
+      "tagline": "音符一颗一颗砸到判定线上；踩准节拍打中十五颗，连击一断，前面就白打了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2049"
+    },
+    {
+      "no": "2050",
+      "slug": "move-input",
+      "path": "games/2050-move-input/index.html",
+      "title": "搓招口诀",
+      "tagline": "拳谱上五句口诀，一行一行照着搓；方向键加一个 A，搓错了就从头再念一遍。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2050"
+    },
+    {
+      "no": "2051",
+      "slug": "claw-bill",
+      "path": "games/2051-claw-bill/index.html",
+      "title": "娃娃机账单",
+      "tagline": "抓了几趟娃娃，账单摊了一桌；算清每只娃娃实际花了多少钱，才知道谁被抓了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2051"
+    },
+    {
+      "no": "2052",
+      "slug": "brick-feel",
+      "path": "games/2052-brick-feel/index.html",
+      "title": "打砖块的手感",
+      "tagline": "老机台的挡板有点粘手，球一打出去就回不来；二十四块砖，三条命，碎完为止。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2052"
+    },
+    {
+      "no": "2053",
+      "slug": "cabinet-maze",
+      "path": "games/2053-cabinet-maze/index.html",
+      "title": "机厅里找那台机",
+      "tagline": "打烊后的机厅变成一座迷宫，只有一台机还亮着；七十几步内走到它跟前。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2053"
+    },
+    {
+      "no": "2054",
+      "slug": "burn-in",
+      "path": "games/2054-burn-in/index.html",
+      "title": "屏幕记得上一局",
+      "tagline": "关机以后，显像管还留着残影；四张旧画面里，哪两张叠起来正好是它。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2054"
+    },
+    {
+      "no": "2055",
+      "slug": "coin-eater",
+      "path": "games/2055-coin-eater/index.html",
+      "title": "吞币的胃口",
+      "tagline": "这台机台的胃口越投越大：吞币率写在屏上，见好就收的人才能把币带走。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2055"
+    },
+    {
+      "no": "2056",
+      "slug": "frame-duel",
+      "path": "games/2056-frame-duel/index.html",
+      "title": "帧数对拍",
+      "tagline": "对手的呼吸会先告诉你他要出什么——七成是真的，三成是骗你的；看准了再对拍。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2056"
+    },
+    {
+      "no": "2057",
+      "slug": "thirteenth-slot",
+      "path": "games/2057-thirteenth-slot/index.html",
+      "title": "第十三格",
+      "tagline": "十二格机台，一格不多；可墙角那段墙纸，摸上去好像多了一格。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2057"
+    },
+    {
+      "no": "2058",
+      "slug": "blank-name-slot",
+      "path": "games/2058-blank-name-slot/index.html",
+      "title": "名字栏是空白的",
+      "tagline": "打到第十名，名字那栏却是空的；输入面板磨掉了键帽，你得自己摸清哪个键出哪颗字。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2058"
+    },
+    {
+      "no": "2059",
+      "slug": "dance-pad",
+      "path": "games/2059-dance-pad/index.html",
+      "title": "脚垫认得你的脚",
+      "tagline": "四块脚垫四色灯，方块顺着四条道往下掉；踩准二十下，踩空三次歌就停。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2059"
+    },
+    {
+      "no": "2060",
+      "slug": "coin-date-order",
+      "path": "games/2060-coin-date-order/index.html",
+      "title": "摇币问年",
+      "tagline": "机厅的旧硬币不标年份，只留一句话；算清它们各自的年头，从早到晚排成一排。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2060"
+    },
+    {
+      "no": "2061",
+      "slug": "smell-museum",
+      "path": "games/2061-smell-museum/index.html",
+      "title": "机厅气味博物馆",
+      "tagline": "闭馆以后，气味被装进六只玻璃罐；揭开盖子闻一闻，猜出它原来待在哪台机器上。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2061"
+    },
+    {
+      "no": "2062",
+      "slug": "manual-blank-page",
+      "path": "games/2062-manual-blank-page/index.html",
+      "title": "维修手册缺页",
+      "tagline": "机台手册缺了一页，还混进一条不该在的歪招；把卡片按顺序排好，把歪招挑出去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2062"
+    },
+    {
+      "no": "2063",
+      "slug": "coin-pusher-fall",
+      "path": "games/2063-coin-pusher-fall/index.html",
+      "title": "推币机瀑布",
+      "tagline": "推板把台上的币一枚枚挤下来，像一场金色的小雨；拿杯子左右接，接满十二枚。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2063"
+    },
+    {
+      "no": "2064",
+      "slug": "jackpot-lemons",
+      "path": "games/2064-jackpot-lemons/index.html",
+      "title": "三个柠檬",
+      "tagline": "投一枚币，三个转轮一起转；等柠檬转到中线，一个一个按停——三个都是柠檬，才叫大奖。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2064"
+    },
+    {
+      "no": "2065",
+      "slug": "fingerprint-stick",
+      "path": "games/2065-fingerprint-stick/index.html",
+      "title": "摇杆上的指纹",
+      "tagline": "机台被人动了手脚，摇杆球头留下一枚指纹；四条口供摆着，看谁全对得上。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2065"
+    },
+    {
+      "no": "2066",
+      "slug": "shutter-lock",
+      "path": "games/2066-shutter-lock/index.html",
+      "title": "卷帘门的密码锁",
+      "tagline": "歇业时卷帘门的四位数字锁还锁着；每猜一次，它只说对了几位、错位了几位。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2066"
+    },
+    {
+      "no": "2067",
+      "slug": "lamps-out",
+      "path": "games/2067-lamps-out/index.html",
+      "title": "关灯关门",
+      "tagline": "按一台机台，它和左右上下的邻居一起翻个面；要在电量用完前，把一厅的灯全关掉。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2067"
+    },
+    {
+      "no": "2068",
+      "slug": "tile-jump",
+      "path": "games/2068-tile-jump/index.html",
+      "title": "亮过的地砖",
+      "tagline": "打烊后地砖会记住白天踩过的脚印：哪几块亮过，你就得原样踩回来；踩错三次就摸黑走。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2068"
+    },
+    {
+      "no": "2069",
+      "slug": "last-ten-coins",
+      "path": "games/2069-last-ten-coins/index.html",
+      "title": "最后十个币",
+      "tagline": "兜里就剩这些币，三台机台各有各的吐法；怎么分，才能在关门前凑够数？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2069"
+    },
+    {
+      "no": "2070",
+      "slug": "scrambled-name",
+      "path": "games/2070-scrambled-name/index.html",
+      "title": "名字被搅乱了",
+      "tagline": "排行榜上的名字被谁打散了，字块还在屏幕里乱跳；按顺序把它们点回来，别超时。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2070"
+    },
+    {
+      "no": "2071",
+      "slug": "mirror-dance",
+      "path": "games/2071-mirror-dance/index.html",
+      "title": "跳舞机上的人",
+      "tagline": "跳舞机上永远亮着「有人正在跳」；屏幕里那个人做一个动作，你就在一秒内跟着做一个。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2071"
+    },
+    {
+      "no": "2072",
+      "slug": "claw-gone",
+      "path": "games/2072-claw-gone/index.html",
+      "title": "娃娃机里的娃娃去哪了",
+      "tagline": "打烊后，娃娃机里少了一只最旧的娃娃；空位上贴着便条：「它自己走的。」",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2072"
+    },
+    {
+      "no": "2073",
+      "slug": "no-aircon",
+      "path": "games/2073-no-aircon/index.html",
+      "title": "三十五度的机厅",
+      "tagline": "空调坏了，只剩一台备用风扇和半格电；五十秒内，别让厅里冲到三十五度。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2073"
+    },
+    {
+      "no": "2074",
+      "slug": "inverse-invaders",
+      "path": "games/2074-inverse-invaders/index.html",
+      "title": "换你当外星人",
+      "tagline": "轮到你了：底下那艘小碟子是你的，上面那些拿枪的小人才是「玩家」——把他们打下来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2074"
+    },
+    {
+      "no": "2075",
+      "slug": "light-gun",
+      "path": "games/2075-light-gun/index.html",
+      "title": "光枪只用六发",
+      "tagline": "枪里只有六发子弹，靶子飞得不算快；这一局你得打中四只，才算没白瞄。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2075"
+    },
+    {
+      "no": "2076",
+      "slug": "glass-crack",
+      "path": "games/2076-glass-crack/index.html",
+      "title": "碎屏还原",
+      "tagline": "屏幕被谁敲裂成九块，拼不回原样就开不了机；挪动碎块，把它们拼回原来的顺序。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2076"
+    },
+    {
+      "no": "2077",
+      "slug": "score-backlight",
+      "path": "games/2077-score-backlight/index.html",
+      "title": "记分牌的坏灯管",
+      "tagline": "记分牌上有几根灯管坏了，数字缺胳膊少腿；从四个候选里，认出它本来是谁。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2077"
+    },
+    {
+      "no": "2078",
+      "slug": "closing-tape",
+      "path": "games/2078-closing-tape/index.html",
+      "title": "结业录像",
+      "tagline": "十二帧录像里有一帧多了一个影子；放完之后，别急着把带子退回去。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2078"
+    },
+    {
+      "no": "2079",
+      "slug": "queue-hall",
+      "path": "games/2079-queue-hall/index.html",
+      "title": "再等一分钟",
+      "tagline": "三台机、七个人，每个人都有自己的耐心；点一个人让他上机，点「过一分钟」让时间走。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2079"
+    },
+    {
+      "no": "2080",
+      "slug": "joystick-stack",
+      "path": "games/2080-joystick-stack/index.html",
+      "title": "摇杆套娃",
+      "tagline": "摇杆一节一节往上叠，落偏一点就削掉一截；叠到第八节，它才肯停。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2080"
+    },
+    {
+      "no": "2081",
+      "slug": "bar-mole",
+      "path": "games/2081-bar-mole/index.html",
+      "title": "锤子只认仓鼠",
+      "tagline": "地洞里钻出来的都是仓鼠，可偶尔也钻出一块「维修中」的牌子；打中仓鼠算一只，敲到牌子倒扣。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2081"
+    },
+    {
+      "no": "2082",
+      "slug": "one-credit-run",
+      "path": "games/2082-one-credit-run/index.html",
+      "title": "一币定终身",
+      "tagline": "一枚币，一条命，一根手指：点一下让小鸟往上扑一下，穿过八道门，就算今天没白来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2082"
+    },
+    {
+      "no": "2083",
+      "slug": "smuggling-cabinet",
+      "path": "games/2083-smuggling-cabinet/index.html",
+      "title": "别让光扫到",
+      "tagline": "三台旧机台要趁夜搬上卡车；巡逻的手电来回扫，被照到三回，今晚就白干了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2083"
+    },
+    {
+      "no": "2084",
+      "slug": "hallkeeper-ledger",
+      "path": "games/2084-hallkeeper-ledger/index.html",
+      "title": "厅长的账本",
+      "tagline": "机厅一天的进出都记在这本账上，可有一格被墨水糊了；算清它，账才平。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2084"
+    },
+    {
+      "no": "2085",
+      "slug": "twin-stick-choir",
+      "path": "games/2085-twin-stick-choir/index.html",
+      "title": "双摇杆的合唱",
+      "tagline": "两个摇杆得一起往对的方向推，灯才会亮；一个往左一个往右，才是这台机认的「合唱」。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2085"
+    },
+    {
+      "no": "2086",
+      "slug": "plunger-spring",
+      "path": "games/2086-plunger-spring/index.html",
+      "title": "弹珠台的弹簧",
+      "tagline": "按住弹簧攒劲，松手把弹珠弹上去；劲太小够不着顶上的靶台，劲太大就撞了顶棚。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2086"
+    },
+    {
+      "no": "2087",
+      "slug": "coin-button-hold",
+      "path": "games/2087-coin-button-hold/index.html",
+      "title": "退币键的一秒",
+      "tagline": "退币键按轻了没反应，按重了也没反应；按住它，正好按住那么久，币才退给你。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2087"
+    },
+    {
+      "no": "2088",
+      "slug": "leaderboard-else",
+      "path": "games/2088-leaderboard-else/index.html",
+      "title": "里世界的排行榜",
+      "tagline": "里世界的榜单有条古怪的规矩：名字要倒着写、分数要是负数；哪一行坏了规矩？",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2088"
+    },
+    {
+      "no": "2089",
+      "slug": "outrun-curve",
+      "path": "games/2089-outrun-curve/index.html",
+      "title": "弯道在等你",
+      "tagline": "街机上的赛车只有左右两个键，路却一直在弯；沿着路中间开，别让轮子蹭出界。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2089"
+    },
+    {
+      "no": "2090",
+      "slug": "block-well",
+      "path": "games/2090-block-well/index.html",
+      "title": "方块落井",
+      "tagline": "方块一条一条落进井里，填满一行就消一行；消掉六行过关，堆到井口就算满了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2090"
+    },
+    {
+      "no": "2091",
+      "slug": "pump-pressure",
+      "path": "games/2091-pump-pressure/index.html",
+      "title": "气球要打到线",
+      "tagline": "打气机噗噗响，打一下胀一点，松一下漏一点；打到红线才算成，打过头就「砰」。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2091"
+    },
+    {
+      "no": "2092",
+      "slug": "inverse-stick",
+      "path": "games/2092-inverse-stick/index.html",
+      "title": "摇杆反着来",
+      "tagline": "这根摇杆接反了：你按左，它往右。四十秒里把杯子挪到金币上十回，看是你的手快，还是它拧得过来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2092"
+    },
+    {
+      "no": "2093",
+      "slug": "bulb-pairs",
+      "path": "games/2093-bulb-pairs/index.html",
+      "title": "灯管又闪了",
+      "tagline": "机厅的灯管又闪了：四个症状、四条病根，配错一对，灯就多闪一下。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2093"
+    },
+    {
+      "no": "2094",
+      "slug": "ticket-prize",
+      "path": "games/2094-ticket-prize/index.html",
+      "title": "票券兑换处",
+      "tagline": "兑换处不讲钱，只讲换：一只玩偶换三只挂件，一只挂件换四张贴纸——那两只玩偶能换几张？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2094"
+    },
+    {
+      "no": "2095",
+      "slug": "hall-cat",
+      "path": "games/2095-hall-cat/index.html",
+      "title": "街机厅的猫",
+      "tagline": "打烊后猫钻进了一只纸箱；三只箱子来回换位，盯住它藏的那一只。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2095"
+    },
+    {
+      "no": "2096",
+      "slug": "sound-imitate",
+      "path": "games/2096-sound-imitate/index.html",
+      "title": "听声辨机",
+      "tagline": "机台不会说话，可它一响你就知道：这是投币、是中奖、还是打气筒——戴上耳朵，听六回。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2096"
+    },
+    {
+      "no": "2097",
+      "slug": "one-player-hall",
+      "path": "games/2097-one-player-hall/index.html",
+      "title": "一人厅",
+      "tagline": "今晚只有一台机、一位客人、一段描述；把里面不该出现的那些细节，一个一个点出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2097"
+    },
+    {
+      "no": "2098",
+      "slug": "typo-ledger",
+      "path": "games/2098-typo-ledger/index.html",
+      "title": "机台错字簿",
+      "tagline": "值班记录上错字连篇，可机台认死理：一个字不对，它就不认这台机。把错的那个字换成对的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2098"
+    },
+    {
+      "no": "2099",
+      "slug": "joystick-weight",
+      "path": "games/2099-joystick-weight/index.html",
+      "title": "摇杆的重量",
+      "tagline": "几根摇杆里有一根被掏空了一点，掂不出来，只能上秤；三次称量，把轻的那根挑出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2099"
+    },
+    {
+      "no": "2100",
+      "slug": "final-coin",
+      "path": "games/2100-final-coin/index.html",
+      "title": "最后一枚币",
+      "tagline": "就剩这一枚币了：绿灯亮就按，红灯亮千万别按；十二次都对，才算把这枚币打完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2100"
+    },
+    {
+      "no": "2101",
+      "slug": "demolition-hall",
+      "path": "games/2101-demolition-hall/index.html",
+      "title": "拆哪台先",
+      "tagline": "机台一台压着一台：没断电的先拆不得。按规矩来，看看该先动哪一台。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2101"
+    },
+    {
+      "no": "2102",
+      "slug": "last-putt",
+      "path": "games/2102-last-putt/index.html",
+      "title": "弹珠台的最后一颗",
+      "tagline": "台面是斜的，球会自己往低处滚；从球往反方向拉，松手就是这一杆。两颗洞，每颗三杆。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2102"
+    },
+    {
+      "no": "2103",
+      "slug": "cctv-aisle",
+      "path": "games/2103-cctv-aisle/index.html",
+      "title": "监控里的影子",
+      "tagline": "四格监控对着空厅，机台一动不动；可偶尔会有一格里多出一个影子——看到就立刻点它，别乱点。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2103"
+    },
+    {
+      "no": "2104",
+      "slug": "archive-arcade",
+      "path": "games/2104-archive-arcade/index.html",
+      "title": "档案室是台街机",
+      "tagline": "这一批里有四份不是普通档案，它们记得自己；最后一份，就是你面前的这台街机。投它一个币。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2104"
+    },
+    {
+      "no": "2105",
+      "slug": "lantern-order",
+      "path": "games/2105-lantern-order/index.html",
+      "title": "点灯人的记性",
+      "tagline": "灯市开张前，六盏灯要按老规矩依次亮。点灯人记性不好，只好请你替他记。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2105"
+    },
+    {
+      "no": "2106",
+      "slug": "sugar-drawing",
+      "path": "games/2106-sugar-drawing/index.html",
+      "title": "糖画不描第二遍",
+      "tagline": "三十秒，十一笔。糖一凉就凝，手一抖就废。老街糖画摊的试玩广告，糖龙归你。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2106"
+    },
+    {
+      "no": "2107",
+      "slug": "riddle-corner",
+      "path": "games/2107-riddle-corner/index.html",
+      "title": "灯谜摊的第三排",
+      "tagline": "前两排灯谜一炷香就猜完了，第三排一直没人敢站过去——摊主说，猜错三次要替他看摊。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2107"
+    },
+    {
+      "no": "2108",
+      "slug": "firework-store",
+      "path": "games/2108-firework-store/index.html",
+      "title": "烟花仓库值夜",
+      "tagline": "万家乐烟花厂急招值夜员：哪里冒火星，就往哪里拍一巴掌。拍漏三处，今晚就算放了个大烟花。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2108"
+    },
+    {
+      "no": "2109",
+      "slug": "ring-toss-fair",
+      "path": "games/2109-ring-toss-fair/index.html",
+      "title": "庙会套圈",
+      "tagline": "五个圈，三件奖品，摊主还总在旁边扇风。力度条停在奖品那一格，才算套中。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2109"
+    },
+    {
+      "no": "2110",
+      "slug": "ninth-panel",
+      "path": "games/2110-ninth-panel/index.html",
+      "title": "走马灯第九面",
+      "tagline": "八面灯画被谁转乱了，转回原样它才肯转起来。可老人们说，这盏灯其实有九面——第九面还空着。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2110"
+    },
+    {
+      "no": "2111",
+      "slug": "sky-lantern-load",
+      "path": "games/2111-sky-lantern-load/index.html",
+      "title": "孔明灯超载",
+      "tagline": "一盏灯能托起多少张许愿牌，是有定数的。挑牌、称重、松手——轻了飞不高，重了就当场烧成一团。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2111"
+    },
+    {
+      "no": "2112",
+      "slug": "tangyuan-pot",
+      "path": "games/2112-tangyuan-pot/index.html",
+      "title": "汤圆下锅",
+      "tagline": "生的沉底，熟的浮起，浮过头就煮烂了。十颗汤圆要全须全尾地捞出来，破三颗就只好自己吃掉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2112"
+    },
+    {
+      "no": "2113",
+      "slug": "lantern-frame",
+      "path": "games/2113-lantern-frame/index.html",
+      "title": "灯笼铺的骨架",
+      "tagline": "糊纸之前，先得把篾条编对花样。八张骨架图纸，每张缺一格——补错了，整只灯笼往一边歪。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2113"
+    },
+    {
+      "no": "2114",
+      "slug": "typo-riddle",
+      "path": "games/2114-typo-riddle/index.html",
+      "title": "灯谜上的错字",
+      "tagline": "摊主把七条灯谜抄上了灯纸，每条都写错了一个字。你指出来，他才肯重抄一遍。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2114"
+    },
+    {
+      "no": "2115",
+      "slug": "flower-lamp-judge",
+      "path": "games/2115-flower-lamp-judge/index.html",
+      "title": "花灯评比",
+      "tagline": "五届花灯评比，评委只肯说半句评语。听着这些拐弯的话，把四盏灯从高到低排成一榜。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2115"
+    },
+    {
+      "no": "2116",
+      "slug": "stall-rent",
+      "path": "games/2116-stall-rent/index.html",
+      "title": "夜市摊位费",
+      "tagline": "七个晚上，三个位置，每晚上交的租金一分不能少。备的货卖不掉就馊，备少了又只能干看——七天后，摊位费得挣出一百七十块。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2116"
+    },
+    {
+      "no": "2117",
+      "slug": "dough-figure",
+      "path": "games/2117-dough-figure/index.html",
+      "title": "捏面人",
+      "tagline": "红黄蓝白四团面，两两一揉就换色。客人要什么色，你都得揉出来——揉错三次，面就硬了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2117"
+    },
+    {
+      "no": "2118",
+      "slug": "candied-skewer",
+      "path": "games/2118-candied-skewer/index.html",
+      "title": "糖葫芦的算盘",
+      "tagline": "客人要的是一整把，你收钱之前得先数清一共几颗山楂。五把，每把十五秒，数错三回今晚白干。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2118"
+    },
+    {
+      "no": "2119",
+      "slug": "iron-flower",
+      "path": "games/2119-iron-flower/index.html",
+      "title": "打铁花",
+      "tagline": "铁水舀起来，木板一拍，满天都是花的那个瞬间——你得踩准节拍，一拍都不能空。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2119"
+    },
+    {
+      "no": "2120",
+      "slug": "lion-dance-beat",
+      "path": "games/2120-lion-dance-beat/index.html",
+      "title": "舞狮鼓点",
+      "tagline": "鼓响一声要蹲，鼓响两声要跃，锣一响就得定住不动。狮头在你手里，听错三拍，就得钻回狮被里重来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2120"
+    },
+    {
+      "no": "2121",
+      "slug": "stilt-balance",
+      "path": "games/2121-stilt-balance/index.html",
+      "title": "踩高跷",
+      "tagline": "两根高跷，一阵乱风。往左倾就压右，往右倾就压左——撑过三十秒，才算没在庙会上摔个屁股墩。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2121"
+    },
+    {
+      "no": "2122",
+      "slug": "puppet-curtain",
+      "path": "games/2122-puppet-curtain/index.html",
+      "title": "皮影不散场",
+      "tagline": "幕布后面挂满了翻过来的皮影。一翻两翻，把成对的影人请出来；六十秒内六对凑齐，戏才唱得下去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2122"
+    },
+    {
+      "no": "2123",
+      "slug": "yuanxiao-roll",
+      "path": "games/2123-yuanxiao-roll/index.html",
+      "title": "滚元宵",
+      "tagline": "簸箕里一颗元宵，要滚够二十下才圆。它往下掉，你只能用簸箕边把它颠起来——颠漏三次，粉就散了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2123"
+    },
+    {
+      "no": "2124",
+      "slug": "lost-lantern-desk",
+      "path": "games/2124-lost-lantern-desk/index.html",
+      "title": "灯会走失登记处",
+      "tagline": "灯会上走失的，不止是人。你是今晚的值班员，照着描述把走失者认出来——登记簿翻到最后，还有一页没人填过。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2124"
+    },
+    {
+      "no": "2125",
+      "slug": "market-scale",
+      "path": "games/2125-market-scale/index.html",
+      "title": "夜市的秤",
+      "tagline": "夜市那杆秤每回都多报二两，摊主偏说这是「老规矩」。五道账，你得把那二两一笔笔减回去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2125"
+    },
+    {
+      "no": "2126",
+      "slug": "monkey-gong",
+      "path": "games/2126-monkey-gong/index.html",
+      "title": "耍猴的锣",
+      "tagline": "锣一响，猴子就出拳。石头剪子布，你得赢它——赢不过，它就把你的帽子摘走。三顶帽子，输光为止。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2126"
+    },
+    {
+      "no": "2127",
+      "slug": "rabbit-lord",
+      "path": "games/2127-rabbit-lord/index.html",
+      "title": "兔儿爷",
+      "tagline": "摊主把兔儿爷举起来给你看一眼，就盖上布。盔、脸、袍三样颜色，你得凭记性给它上回去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2127"
+    },
+    {
+      "no": "2128",
+      "slug": "newyear-rubbing",
+      "path": "games/2128-newyear-rubbing/index.html",
+      "title": "年画拓印",
+      "tagline": "三块雕版：墨线、朱红、靛蓝。每块都偏了几格，你得靠一次次试印，把它们一格一格拨回正中间。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2128"
+    },
+    {
+      "no": "2129",
+      "slug": "dragon-snake",
+      "path": "games/2129-dragon-snake/index.html",
+      "title": "舞龙灯",
+      "tagline": "龙灯一节跟着一节，在庙会的方砖地上绕。十二盏灯都叼进嘴里，这条龙才算舞圆了。撞墙撞自己，龙就散架。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2129"
+    },
+    {
+      "no": "2130",
+      "slug": "river-lantern",
+      "path": "games/2130-river-lantern/index.html",
+      "title": "放河灯",
+      "tagline": "三盏河灯，六道水口。水上漂着别的灯就走，水色发白底下有礁，水声发闷是回水湾——选错一道，就少一盏。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2130"
+    },
+    {
+      "no": "2131",
+      "slug": "fortune-stall",
+      "path": "games/2131-fortune-stall/index.html",
+      "title": "庙会算命",
+      "tagline": "算命先生一晚只肯写三条批语，其中只有一条对得上你的今晚。挑错了，他摇头；挑对了，他收摊。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2131"
+    },
+    {
+      "no": "2132",
+      "slug": "pitch-pot",
+      "path": "games/2132-pitch-pot/index.html",
+      "title": "投壶",
+      "tagline": "壶离你几步，就看你把箭杆抬多高。虚线会跟着你的手走，可风不会——六矢四中，才算会投壶。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2132"
+    },
+    {
+      "no": "2133",
+      "slug": "goldfish-scoop",
+      "path": "games/2133-goldfish-scoop/index.html",
+      "title": "捞金鱼",
+      "tagline": "纸网一沾水就软，点空了就破。盆里六条金鱼游来游去，捞满八条算赢——纸网只给你三张。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2133"
+    },
+    {
+      "no": "2134",
+      "slug": "paper-cut-sym",
+      "path": "games/2134-paper-cut-sym/index.html",
+      "title": "窗花对折",
+      "tagline": "窗花左右对折，两边本该一模一样。可每一张都多剪了一刀——八张窗花，把剪错的那一格找出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2134"
+    },
+    {
+      "no": "2135",
+      "slug": "riddle-arena",
+      "path": "games/2135-riddle-arena/index.html",
+      "title": "灯谜擂台",
+      "tagline": "擂台上的灯谜一盏只亮十息。抢答对了留台，答错或超时就下台——六盏灯，你得站稳到最后。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2135"
+    },
+    {
+      "no": "2136",
+      "slug": "firework-fuse",
+      "path": "games/2136-firework-fuse/index.html",
+      "title": "烟花引信",
+      "tagline": "引信被谁绕乱了，铁皮管一节一节接不上。点管子把它转个方向，让火星从左头一路烧到烟花那头。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2136"
+    },
+    {
+      "no": "2137",
+      "slug": "wish-lantern",
+      "path": "games/2137-wish-lantern/index.html",
+      "title": "许愿灯",
+      "tagline": "许愿灯上只能写四个字，字还被风吹散了。照着一句白话的意思，把四个字按顺序捡回来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2137"
+    },
+    {
+      "no": "2138",
+      "slug": "filling-ratio",
+      "path": "games/2138-filling-ratio/index.html",
+      "title": "元宵馅料",
+      "tagline": "芝麻、花生、白糖，比例差一分就腻。五盆馅，每盆只给比例和总数——你自己的手，得把份量凑齐。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2138"
+    },
+    {
+      "no": "2139",
+      "slug": "oden-queue",
+      "path": "games/2139-oden-queue/index.html",
+      "title": "关东煮排队",
+      "tagline": "排在最前面的那位一口气点了四样，还非要按顺序夹。夹错了，汤勺敲锅边；敲三回，今晚的队就白排了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2139"
+    },
+    {
+      "no": "2140",
+      "slug": "gate-counter",
+      "path": "games/2140-gate-counter/index.html",
+      "title": "灯会把门人",
+      "tagline": "灯会门口只数提着灯进去的人。人流一波接一波，提灯的、空手的、牵狗的混在一块儿——数岔三回，今晚的灯就不归你看了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2140"
+    },
+    {
+      "no": "2141",
+      "slug": "stage-order",
+      "path": "games/2141-stage-order/index.html",
+      "title": "戏台出将入相",
+      "tagline": "四个人要上戏台，谁唱生、谁唱旦、谁画花脸、谁逗人笑，只凭开场前那几句闲话。四出戏，挂牌挂错三次就别上台了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2141"
+    },
+    {
+      "no": "2142",
+      "slug": "guess-fist",
+      "path": "games/2142-guess-fist/index.html",
+      "title": "猜枚",
+      "tagline": "庄家手里一枚铜钱，握在左手还是右手？他有三条老规矩，从不破例——看懂了规矩，六局里赢四局不难。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2142"
+    },
+    {
+      "no": "2143",
+      "slug": "cup-tracking",
+      "path": "games/2143-cup-tracking/index.html",
+      "title": "压宝",
+      "tagline": "三只碗，一枚铜钱。碗开始转圈换位，转得越来越快——眼睛跟得住，五局里押中三局，今晚的铜钱你带走。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2143"
+    },
+    {
+      "no": "2144",
+      "slug": "lantern-maze",
+      "path": "games/2144-lantern-maze/index.html",
+      "title": "灯会出口",
+      "tagline": "灯会的巷子绕成一座迷宫。三盏引路灯散在里头，得先捡齐，出口才肯放你走。走错路不要紧，别在里头转晕。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2144"
+    },
+    {
+      "no": "2145",
+      "slug": "riddle-under",
+      "path": "games/2145-riddle-under/index.html",
+      "title": "灯谜底下的底",
+      "tagline": "三道灯谜，三个谜底。可摊主说，谜底只是面子——底下那三个字连起来，才是这盏灯真正要问的。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2145"
+    },
+    {
+      "no": "2146",
+      "slug": "lion-pluck",
+      "path": "games/2146-lion-pluck/index.html",
+      "title": "采青",
+      "tagline": "狮子要踩遍每一根梅花桩，一根不落，最后一口咬到青。桩与桩之间只能走横竖邻着的那一根——踩错就退回来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2146"
+    },
+    {
+      "no": "2147",
+      "slug": "firecracker-stack",
+      "path": "games/2147-firecracker-stack/index.html",
+      "title": "炮仗铺",
+      "tagline": "四串炮仗，从大到小摞在左架上。一次只能挪一串，大的不能压在小的上头——二十七步内全搬到右架，才算学会码货。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2147"
+    },
+    {
+      "no": "2148",
+      "slug": "tangyuan-match",
+      "path": "games/2148-tangyuan-match/index.html",
+      "title": "汤圆配对",
+      "tagline": "十二张点单，六种口味组合，每种各来了两位客人。把点的一模一样的两张配成一对——四十五秒，配完才准下锅。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2148"
+    },
+    {
+      "no": "2149",
+      "slug": "color-by-lamp",
+      "path": "games/2149-color-by-lamp/index.html",
+      "title": "灯下填色",
+      "tagline": "灯下看色最容易花眼。先点颜色，再点格子：数字是几就蘸几号色。二十五格填满，六十秒——点错了三回，灯就灭。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2149"
+    },
+    {
+      "no": "2150",
+      "slug": "patrol-roster",
+      "path": "games/2150-patrol-roster/index.html",
+      "title": "巡逻排班",
+      "tagline": "四条巷子，四个更次，四位巡夜人。每条巷每人只巡一次，每个更次每条巷只有一个人——把空着的格子填上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2150"
+    },
+    {
+      "no": "2151",
+      "slug": "change-math",
+      "path": "games/2151-change-math/index.html",
+      "title": "夜市找零",
+      "tagline": "八笔账，每笔只给十秒。顾客递来一张整钱，买了多少、该找多少，你得在灯灭之前把数敲出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2151"
+    },
+    {
+      "no": "2152",
+      "slug": "shadow-film-eye",
+      "path": "games/2152-shadow-film-eye/index.html",
+      "title": "拉洋片",
+      "tagline": "洋片匣子只给你看四息。灯有几盏、鱼有几条、牌子上写的什么字——看过的，别让它跑掉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2152"
+    },
+    {
+      "no": "2153",
+      "slug": "hoop-wait",
+      "path": "games/2153-hoop-wait/index.html",
+      "title": "套圈的等待",
+      "tagline": "圈得在手里握够时辰才套得稳。摊主报一个数，你就按住，按心里数到那个数再松手——早了晚了，圈都偏。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2153"
+    },
+    {
+      "no": "2154",
+      "slug": "riddle-chain-word",
+      "path": "games/2154-riddle-chain-word/index.html",
+      "title": "灯谜接龙",
+      "tagline": "上一句的末字，是下一句的头字。别被同音字骗了——接错了，龙就断了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2154"
+    },
+    {
+      "no": "2155",
+      "slug": "firework-color",
+      "path": "games/2155-firework-color/index.html",
+      "title": "烟花颜色",
+      "tagline": "烟花炸开，字和色偏偏对不上：红的写着「蓝」，蓝的写着「黄」。听清规则——这一发是点颜色，还是点字。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2155"
+    },
+    {
+      "no": "2156",
+      "slug": "sugar-spin",
+      "path": "games/2156-sugar-spin/index.html",
+      "title": "糖画转盘",
+      "tagline": "转盘上有八样糖画，客人点哪样，你就得让指针停在那一格。转得越来越快——停歪三回，这锅糖就得重熬。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2156"
+    },
+    {
+      "no": "2157",
+      "slug": "ticket-queue",
+      "path": "games/2157-ticket-queue/index.html",
+      "title": "灯会门票",
+      "tagline": "卖票的老头不肯直接收钱，先问你：票缝上那个三位数，能算出来吗？五张票根，算错三回，今晚就进不去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2157"
+    },
+    {
+      "no": "2158",
+      "slug": "night-noise",
+      "path": "games/2158-night-noise/index.html",
+      "title": "夜市的耳朵",
+      "tagline": "夜市四个角，各有一种响动：锣、鼓、铃、箫。只听一声，转瞬就没了——你得记住是哪一角在响。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2158"
+    },
+    {
+      "no": "2159",
+      "slug": "radical-lantern",
+      "path": "games/2159-radical-lantern/index.html",
+      "title": "灯谜拆字",
+      "tagline": "偏旁走散了，两半各站一边。把它们拼回去，认得出来才算猜中——六回，拼错三回就去抄字帖。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2159"
+    },
+    {
+      "no": "2160",
+      "slug": "map-lines",
+      "path": "games/2160-map-lines/index.html",
+      "title": "灯会连线图",
+      "tagline": "管事画了一张灯会连线图，要你一笔画完——每一条线只能走一次，不能描两遍。走错了就退回上一盏灯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2160"
+    },
+    {
+      "no": "2161",
+      "slug": "fair-spot",
+      "path": "games/2161-fair-spot/index.html",
+      "title": "庙会找不同",
+      "tagline": "两条摊子看着一模一样，其实只有一处不同：谁家少了一样、多了一样。一眼扫过去，把那一格点出来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2161"
+    },
+    {
+      "no": "2162",
+      "slug": "lantern-out",
+      "path": "games/2162-lantern-out/index.html",
+      "title": "灯笼阵",
+      "tagline": "四四一十六盏灯，点一盏就带亮带灭它上下左右四邻。把整阵灯全灭掉，才算把今晚的灯会送走。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2162"
+    },
+    {
+      "no": "2163",
+      "slug": "ledger-check",
+      "path": "games/2163-ledger-check/index.html",
+      "title": "夜市账本",
+      "tagline": "一晚上四笔账，外加一个合计。账本上有一处算错了——哪一行对不上，你就把它圈出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2163"
+    },
+    {
+      "no": "2164",
+      "slug": "riddle-machine",
+      "path": "games/2164-riddle-machine/index.html",
+      "title": "猜谜机器",
+      "tagline": "庙会角落里摆着一台铁皮机器：左边进一对词，右边吐一对词，中间缺一个。它不解释，你自己看出它想说什么。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2164"
+    },
+    {
+      "no": "2165",
+      "slug": "lantern-broadcast",
+      "path": "games/2165-lantern-broadcast/index.html",
+      "title": "灯会广播",
+      "tagline": "广播念一遍就没了，风一吹，字就散。四段广播，每段只念四息——听完了，答它问的那一句。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2165"
+    },
+    {
+      "no": "2166",
+      "slug": "firework-score",
+      "path": "games/2166-firework-score/index.html",
+      "title": "烟花编排",
+      "tagline": "烟火师傅说，烟花不是乱炸的：一朵红、一朵黄、一朵红、一朵黄……排错了，天就花了。看前一串，接下一朵。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2166"
+    },
+    {
+      "no": "2167",
+      "slug": "fair-line-sim",
+      "path": "games/2167-fair-line-sim/index.html",
+      "title": "庙会长队",
+      "tagline": "四条队排到庙门口，你在其中一条。十回之内轮不到，糖葫芦就卖完了。是一直排，还是换条队？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2167"
+    },
+    {
+      "no": "2168",
+      "slug": "riddle-crevice",
+      "path": "games/2168-riddle-crevice/index.html",
+      "title": "字缝里的灯",
+      "tagline": "有些话不写在明面上，只藏在每句的头一个字里。四行诗摆在这儿，把缝里那句话抽出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2168"
+    },
+    {
+      "no": "2169",
+      "slug": "drum-memory",
+      "path": "games/2169-drum-memory/index.html",
+      "title": "鼓点记性",
+      "tagline": "四面鼓，鼓师敲一遍，你得倒着敲回来。正着敲谁都会——倒着敲，才知道刚才那几下到底记在哪儿了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2169"
+    },
+    {
+      "no": "2170",
+      "slug": "last-stall",
+      "path": "games/2170-last-stall/index.html",
+      "title": "最后一家摊",
+      "tagline": "灯会散场，只剩你家还亮着。七个晚上，灯油和汤料都有限——大锅、小火、还是歇一晚，你说了算。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2170"
+    },
+    {
+      "no": "2171",
+      "slug": "lantern-file",
+      "path": "games/2171-lantern-file/index.html",
+      "title": "灯笼编号",
+      "tagline": "档案室的灯笼架上挂着六盏灯，每盏拴一个编号。按编号从小到大挂好——排完别急着走，架子最里头还挂着一盏没写数的。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2171"
+    },
+    {
+      "no": "2172",
+      "slug": "sheep-ledger",
+      "path": "games/2172-sheep-ledger/index.html",
+      "title": "数羊会计",
+      "tagline": "十批羊从栅栏前过，每批只亮一会儿；把它们数准记进账本，漏记不超过两批，今晚的账才平得了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2172"
+    },
+    {
+      "no": "2173",
+      "slug": "false-awake",
+      "path": "games/2173-false-awake/index.html",
+      "title": "假醒第七次",
+      "tagline": "每次假醒，卧室都会少一样东西。对着清点表找出少了哪一样，连醒七层，才轮到真正的早晨。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2173"
+    },
+    {
+      "no": "2174",
+      "slug": "alarm-roulette",
+      "path": "games/2174-alarm-roulette/index.html",
+      "title": "闹钟轮盘",
+      "tagline": "三只数字轮各转各的，你要在它们转到 7:00 时逐只按下停住。一晚只有三次拨铃机会。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2174"
+    },
+    {
+      "no": "2175",
+      "slug": "fridge-three-am",
+      "path": "games/2175-fridge-three-am/index.html",
+      "title": "凌晨三点的冰箱",
+      "tagline": "三点整，冰箱门开着，冷气哗哗往外漏。五十五秒内把十样东西放回该去的格子，灯才会灭。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2175"
+    },
+    {
+      "no": "2176",
+      "slug": "sleep-position",
+      "path": "games/2176-sleep-position/index.html",
+      "title": "睡姿推理",
+      "tagline": "大通铺上五个人，谁挨着谁只留在几句闲话里。把人按线索摆回铺位，三晚都摆对才准熄灯。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2176"
+    },
+    {
+      "no": "2177",
+      "slug": "seventh-dream",
+      "path": "games/2177-seventh-dream/index.html",
+      "title": "梦的第七层",
+      "tagline": "六层楼，六道梦里的怪题；电梯面板最下面还空着一格——它要去的地方，不在楼层表上。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2177"
+    },
+    {
+      "no": "2178",
+      "slug": "ninth-snooze",
+      "path": "games/2178-ninth-snooze/index.html",
+      "title": "第九次贪睡",
+      "tagline": "贪睡的间隔一次比一次短：9 分、8 分、7 分……「起床」键却越缩越小，还会自己挪窝。7:45 之前起来的，不算你。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2178"
+    },
+    {
+      "no": "2179",
+      "slug": "snore-metronome",
+      "path": "games/2179-snore-metronome/index.html",
+      "title": "鼾声节拍器",
+      "tagline": "室友的鼾声是分小节的：先听一遍，再照着一拍一拍还原呼与噜。三个小节都跟得上，夜里才算安静。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2179"
+    },
+    {
+      "no": "2180",
+      "slug": "duvet-war",
+      "path": "games/2180-duvet-war/index.html",
+      "title": "抢被子战争",
+      "tagline": "广告复刻：暖眠蚕丝被的「抢被实测」。连点拽回被子，三局两胜——对手会翻身、会偷袭，也会装睡。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2180"
+    },
+    {
+      "no": "2181",
+      "slug": "dream-tax",
+      "path": "games/2181-dream-tax/index.html",
+      "title": "解梦报税",
+      "tagline": "梦里捡的钱也要报税：钱三成、吃一成、飞免、被追加惊吓费。八张梦境票据，算错三张就请你补觉。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2181"
+    },
+    {
+      "no": "2182",
+      "slug": "fence-jumper",
+      "path": "games/2182-fence-jumper/index.html",
+      "title": "羊跳栅栏",
+      "tagline": "十二只羊排着队跑向栅栏，在它抬腿的那一瞬间点下去。跳过九只，今晚才数得到一百；撞栏三只，睡前功亏一篑。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2182"
+    },
+    {
+      "no": "2183",
+      "slug": "hypnagogic-words",
+      "path": "games/2183-hypnagogic-words/index.html",
+      "title": "入睡前幻词",
+      "tagline": "快睡着时眼前会闪过几个词，一晃就没。记住它们，再从一堆近义词里把闪过的挑出来——三轮全对，才算真的困了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2183"
+    },
+    {
+      "no": "2184",
+      "slug": "lullaby-sheet",
+      "path": "games/2184-lullaby-sheet/index.html",
+      "title": "摇篮曲残谱",
+      "tagline": "谱子被撕成五段，只剩一片原谱还在。按箭头对上旋律，把五段排回原样，再哼一遍——跑调三次，孩子就彻底醒了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2184"
+    },
+    {
+      "no": "2185",
+      "slug": "pillow-dodge",
+      "path": "games/2185-pillow-dodge/index.html",
+      "title": "枕头躲避战",
+      "tagline": "半夜有人往床上扔枕头，一个接一个。拖动你的脑袋左右闪，撑够二十秒、只挨两下以内，才算睡熟了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2185"
+    },
+    {
+      "no": "2186",
+      "slug": "nightlight-radar",
+      "path": "games/2186-nightlight-radar/index.html",
+      "title": "小夜灯雷达",
+      "tagline": "屋里藏着三样看不见的东西。点一格，小夜灯报出它离最近的藏物有几步；十六次机会，全找出来才敢关灯。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2186"
+    },
+    {
+      "no": "2187",
+      "slug": "lucid-anchor",
+      "path": "games/2187-lucid-anchor/index.html",
+      "title": "清醒梦锚点",
+      "tagline": "梦是一根漂来漂去的线：低了就睡沉，高了就惊醒，正中那段才是清醒梦。点「锚定」把它拽回来，稳住二十四秒。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2187"
+    },
+    {
+      "no": "2188",
+      "slug": "midnight-microwave",
+      "path": "games/2188-midnight-microwave/index.html",
+      "title": "午夜微波炉",
+      "tagline": "半夜热夜宵，微波炉的按键只剩五个：一分半、一分、十秒、五秒、退三十秒。三份夜宵，时间得掐得一分不差。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2188"
+    },
+    {
+      "no": "2189",
+      "slug": "sleep-debt",
+      "path": "games/2189-sleep-debt/index.html",
+      "title": "睡眠债市",
+      "tagline": "十个晚上，每晚只能选一种睡法。熬夜赚绩效、早睡还债、午睡回血——第七天查账：睡眠债压到八小时以内才算还清。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2189"
+    },
+    {
+      "no": "2190",
+      "slug": "dream-ladder",
+      "path": "games/2190-dream-ladder/index.html",
+      "title": "梦里爬梯",
+      "tagline": "七朵云排成一条上天的路。按住蓄力、松手起跳，落点正好踩上下一朵云才算数；失足三次，梦境就塌回地面。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2190"
+    },
+    {
+      "no": "2191",
+      "slug": "sleepwalk-room",
+      "path": "games/2191-sleepwalk-room/index.html",
+      "title": "梦游第三间",
+      "tagline": "闭着眼从床上走到走廊尽头，途中会撞到东西。预览时若眼尖，会看见某块地砖上还画着一道虚线门。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2191"
+    },
+    {
+      "no": "2192",
+      "slug": "wool-quota",
+      "path": "games/2192-wool-quota/index.html",
+      "title": "剪羊毛定额",
+      "tagline": "羊背上十五团毛，三只粉耳朵混在里面。按住拖过毛团就剪下，拖过耳朵可要挨罚——二十二秒内剪够十二团。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2192"
+    },
+    {
+      "no": "2193",
+      "slug": "alarm-code-lock",
+      "path": "games/2193-alarm-code-lock/index.html",
+      "title": "闹钟密码锁",
+      "tagline": "闹钟被四位密码锁锁着，猜错七次它就响到天亮。每猜一次只告诉你：几位数位置对了，几位数位置不对。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2193"
+    },
+    {
+      "no": "2194",
+      "slug": "sunrise-snooze",
+      "path": "games/2194-sunrise-snooze/index.html",
+      "title": "日出贪睡",
+      "tagline": "闹钟要刚好卡在日出那一刻响。拖滑杆设定贪睡多久：早了叫醒自己，晚了晒到屁股。连对三天，才算出师。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2194"
+    },
+    {
+      "no": "2195",
+      "slug": "dream-postbox",
+      "path": "games/2195-dream-postbox/index.html",
+      "title": "梦境邮筒",
+      "tagline": "投信口只吃梦。三栏各选一张，凑成一封合规矩的梦信；规矩是邮筒当夜定的，选错一格，信就原样退回来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2195"
+    },
+    {
+      "no": "2196",
+      "slug": "blanket-fort",
+      "path": "games/2196-blanket-fort/index.html",
+      "title": "被窝堡垒",
+      "tagline": "枕头被子书本零食，一样样往上摞。上面那块一直左右晃，松手时叠歪了就会少一截——摞够十层，堡垒就成了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2196"
+    },
+    {
+      "no": "2197",
+      "slug": "sleepwalk-maze",
+      "path": "games/2197-sleepwalk-maze/index.html",
+      "title": "梦游迷宫",
+      "tagline": "梦游的人闭着眼，只认得自己事先排好的那串步子。先把走法编进队列，再按「闭眼走」——中途改不了主意。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2197"
+    },
+    {
+      "no": "2198",
+      "slug": "snore-choir",
+      "path": "games/2198-snore-choir/index.html",
+      "title": "鼾声合唱团",
+      "tagline": "四位室友，四种鼾声，排练的时候按顺序起落。听一遍他们的合唱，再点人把这段鼾复现出来——三个乐句，错三次就散伙。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2198"
+    },
+    {
+      "no": "2199",
+      "slug": "midnight-toast",
+      "path": "games/2199-midnight-toast/index.html",
+      "title": "深夜烤面包",
+      "tagline": "两片面包各烤各的，熟度条一路往上涨。金黄色的那一段一到，就按对应的「弹出」——早一秒是白的，晚一秒就焦。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2199"
+    },
+    {
+      "no": "2200",
+      "slug": "sheep-bingo",
+      "path": "games/2200-sheep-bingo/index.html",
+      "title": "绵羊宾果",
+      "tagline": "主持人一个个念号，念到几号就在羊群里把那只圈出来。圈满一整行，喊一声宾果；漏圈三次，今晚数羊作废。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2200"
+    },
+    {
+      "no": "2201",
+      "slug": "dream-patch",
+      "path": "games/2201-dream-patch/index.html",
+      "title": "梦境补丁说明",
+      "tagline": "每晚梦境都会打补丁，上一版和这一版并排贴出来。有一行被悄悄改了一个词——把它找出来，梦境才不会在半夜出错。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2201"
+    },
+    {
+      "no": "2202",
+      "slug": "insomnia-countdown",
+      "path": "games/2202-insomnia-countdown/index.html",
+      "title": "失眠倒数",
+      "tagline": "医生教的土办法：从一千开始倒数，每一步比上一步多减一。第一减七，第二减八……数满十二步还没算错，人也就累了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2202"
+    },
+    {
+      "no": "2203",
+      "slug": "pillow-stack",
+      "path": "games/2203-pillow-stack/index.html",
+      "title": "枕头叠叠",
+      "tagline": "三张床，五只大小不一的枕头，要整摞从左边搬到右边。每次只能挪一只，大枕头不许压在小枕头上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2203"
+    },
+    {
+      "no": "2204",
+      "slug": "lift-thirteen",
+      "path": "games/2204-lift-thirteen/index.html",
+      "title": "电梯十三层",
+      "tagline": "电梯里只剩八个楼层按钮，和一块写着「13」的空位。点按钮让它滑进空位，把 1 到 8 排回原位，十三层才会出现。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2204"
+    },
+    {
+      "no": "2205",
+      "slug": "dream-fishing",
+      "path": "games/2205-dream-fishing/index.html",
+      "title": "梦溪垂钓",
+      "tagline": "梦溪里游着六种鱼，每种成双。翻开浮标看鱼名，两两配对把同一对钓上来——钩空了八次，溪水就把浮标全冲回原位。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2205"
+    },
+    {
+      "no": "2206",
+      "slug": "yawn-spread",
+      "path": "games/2206-yawn-spread/index.html",
+      "title": "哈欠传染",
+      "tagline": "旁边的人一个一个打哈欠，你看见就忍不住要跟。认准「哈欠」才点，别的生理反应一律忍住——漏跟两次，全办公室都知道你醒着。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2206"
+    },
+    {
+      "no": "2207",
+      "slug": "ninety-minute",
+      "path": "games/2207-ninety-minute/index.html",
+      "title": "九十分钟",
+      "tagline": "一个睡眠周期九十分钟，躺下还要十五分钟才睡得着。给了起床时间，从四个点里挑出该上床的那个，整周期起床才不头重。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2207"
+    },
+    {
+      "no": "2208",
+      "slug": "night-thermostat",
+      "path": "games/2208-night-thermostat/index.html",
+      "title": "半夜空调",
+      "tagline": "半夜热醒，室温三十度，窗外还在升温。拿遥控器一度一度地调，让室温稳在安全带里撑满十八秒——冷一分、热一分都算醒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2208"
+    },
+    {
+      "no": "2209",
+      "slug": "sheep-mines",
+      "path": "games/2209-sheep-mines/index.html",
+      "title": "羊圈扫雷",
+      "tagline": "五五方格的羊圈里趴着五只睡着的羊，踩上去就醒。翻开的格子会告诉你，周围八格里有几只正在睡。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2209"
+    },
+    {
+      "no": "2210",
+      "slug": "bedtime-branch",
+      "path": "games/2210-bedtime-branch/index.html",
+      "title": "睡前故事接龙",
+      "tagline": "每念一段，就选一次往下怎么讲。讲对了，孩子的呼吸慢慢匀下来；讲岔了，他眼睛一瞪：「然后呢？」",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2210"
+    },
+    {
+      "no": "2211",
+      "slug": "dream-piano",
+      "path": "games/2211-dream-piano/index.html",
+      "title": "梦境钢琴",
+      "tagline": "音符从梦里落下来，落到琴键那一线时按下去。十二个音，接到九个才算弹完；漏三个，钢琴就把你摇醒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2211"
+    },
+    {
+      "no": "2212",
+      "slug": "mirror-bedroom",
+      "path": "games/2212-mirror-bedroom/index.html",
+      "title": "镜中卧室",
+      "tagline": "镜子那头的你总慢半拍，灯亮在哪，他的手就落在左右相反的位置。可若你故意按错三次——他会自己转过身来。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2212"
+    },
+    {
+      "no": "2213",
+      "slug": "sleep-mask-tailor",
+      "path": "games/2213-sleep-mask-tailor/index.html",
+      "title": "眼罩裁缝",
+      "tagline": "五位客人，五只眼罩。每张脸要留两厘米松量，布料只认头围，不认人。先挑脸，再挑眼罩，量错三次今晚没得睡。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2213"
+    },
+    {
+      "no": "2214",
+      "slug": "midnight-song",
+      "path": "games/2214-midnight-song/index.html",
+      "title": "凌晨点歌台",
+      "tagline": "凌晨两点，收音机有三个台藏在雪花里。转动旋钮，信号条顶到满格时按「锁定」——拧空三次，今晚只剩沙沙声。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2214"
+    },
+    {
+      "no": "2215",
+      "slug": "snore-auction",
+      "path": "games/2215-snore-auction/index.html",
+      "title": "鼾声分贝拍卖",
+      "tagline": "拍卖行今晚拍三声鼾：冰箱的、室友的、空调外机的。出价不能超过真实分贝，超了当场流拍——只能一分一分往上探。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2215"
+    },
+    {
+      "no": "2216",
+      "slug": "sleep-paralysis",
+      "path": "games/2216-sleep-paralysis/index.html",
+      "title": "鬼压床呼吸",
+      "tagline": "半夜醒了，身子动不了。别挣——跟着圈走：圈涨时按住吸气四秒，圈缩时松手呼气六秒。五轮呼吸不乱，那东西就走了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2216"
+    },
+    {
+      "no": "2217",
+      "slug": "fort-blueprint",
+      "path": "games/2217-fort-blueprint/index.html",
+      "title": "被窝施工图",
+      "tagline": "五五方格的施工图上，每行每列只标了要铺几块被褥。照着数字把格子涂满，三张图纸都盖上章，工头才肯让你钻进去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2217"
+    },
+    {
+      "no": "2218",
+      "slug": "dream-dictionary",
+      "path": "games/2218-dream-dictionary/index.html",
+      "title": "梦境词典",
+      "tagline": "词典排页工夜里梦游着上了工：六个词条散在桌上，得按拼音顺序一页页排回去。排错两次，督工就把整叠词条扫回抽屉。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2218"
+    },
+    {
+      "no": "2219",
+      "slug": "clock-tower",
+      "path": "games/2219-clock-tower/index.html",
+      "title": "闹钟高塔",
+      "tagline": "六只闹钟叠成一座歪歪扭扭的塔，一只接一只地响。哪只响就拍停哪只，十五轮之内拍停十二轮，整栋楼的觉都算你保住的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2219"
+    },
+    {
+      "no": "2220",
+      "slug": "backward-stars",
+      "path": "games/2220-backward-stars/index.html",
+      "title": "倒着数星星",
+      "tagline": "二十五颗星，星上写着 1 到 25。正着数太简单，今晚倒着来：从 25 一路点到 1，点错两次，数到一半就得从头数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2220"
+    },
+    {
+      "no": "2221",
+      "slug": "sheep-crossing",
+      "path": "games/2221-sheep-crossing/index.html",
+      "title": "羊群过马路",
+      "tagline": "八只羊排在马路这边等，车一辆接一辆。绿灯只在你按下时亮，每次亮起就有羊迈步——所以每半秒都得看清路口有没有车。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2221"
+    },
+    {
+      "no": "2222",
+      "slug": "dream-typewriter",
+      "path": "games/2222-dream-typewriter/index.html",
+      "title": "梦中打字机",
+      "tagline": "梦里那台打字机只会敲英文单词，键帽全被打乱了。照着纸条上的词，一个字母一个字母敲准，九个词都敲对才算打完一页。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2222"
+    },
+    {
+      "no": "2223",
+      "slug": "duvet-fold",
+      "path": "games/2223-duvet-fold/index.html",
+      "title": "叠被子",
+      "tagline": "五六个步骤卡被打乱了，旁边只留了几条谁先谁后的线索。按线索把叠被子的顺序排对，排错两次，被子就皱成一团。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2223"
+    },
+    {
+      "no": "2224",
+      "slug": "midnight-kettle",
+      "path": "games/2224-midnight-kettle/index.html",
+      "title": "半夜烧水",
+      "tagline": "半夜烧一壶水，厨房里没有温度计。水汽一冒就快了：看着它，数五到八下按「关火」——早一秒是温的，晚一秒就噗出来了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2224"
+    },
+    {
+      "no": "2225",
+      "slug": "sleepwalk-home",
+      "path": "games/2225-sleepwalk-home/index.html",
+      "title": "梦游回家",
+      "tagline": "闭着眼的人只听口令：直走几步、左转、右转。照着念完这一串，直接点出他最后会站在哪一格——三回都点准，才算是把人领回了家。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2225"
+    },
+    {
+      "no": "2226",
+      "slug": "dream-censor",
+      "path": "games/2226-dream-censor/index.html",
+      "title": "梦的审查员",
+      "tagline": "每晚梦里会混进一样不该出现的东西。五样里挑出那个走错片场的，八组都挑对，今夜才算过审。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2226"
+    },
+    {
+      "no": "2227",
+      "slug": "night-nod",
+      "path": "games/2227-night-nod/index.html",
+      "title": "夜班假寐",
+      "tagline": "值夜班的人眼皮一点一点往下掉。撑到快闭上、又还没全闭上的那一瞬按「睁眼」——早一秒是挤眉弄眼，晚一秒就真睡着了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2227"
+    },
+    {
+      "no": "2228",
+      "slug": "sheep-rope",
+      "path": "games/2228-sheep-rope/index.html",
+      "title": "羊跳绳",
+      "tagline": "绳子一圈一圈抡下来，羊站在正中间。绳到脚底前那一小截按「跳」——早一跃是空跳，晚一跃就绊倒。二十下里绊倒不超过两次，才叫跳得进门。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2228"
+    },
+    {
+      "no": "2229",
+      "slug": "dream-lift-music",
+      "path": "games/2229-dream-lift-music/index.html",
+      "title": "梦境电梯曲",
+      "tagline": "电梯每停一层叮一声，音有高有低。听清这一声比上一声是高还是低——十五次里判错两次，电梯就把你送回了底层。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2229"
+    },
+    {
+      "no": "2230",
+      "slug": "pillow-memory",
+      "path": "games/2230-pillow-memory/index.html",
+      "title": "枕头记忆",
+      "tagline": "一只袜子藏在三只枕头中间一只的下头。看清是哪只，然后枕头开始换位——换到你看不清为止。三晚，一晚比一晚快。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2230"
+    },
+    {
+      "no": "2231",
+      "slug": "music-box-midnight",
+      "path": "games/2231-music-box-midnight/index.html",
+      "title": "午夜八音盒",
+      "tagline": "八音盒里有三只咬在一起的齿轮盘，各刻着 0 到 5。每摇一次只会带动两只，转六下回到原位——把三只都转回 0，曲子才会响。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2231"
+    },
+    {
+      "no": "2232",
+      "slug": "insomnia-math",
+      "path": "games/2232-insomnia-math/index.html",
+      "title": "失眠心算",
+      "tagline": "越睡不着越算数：两位数乘一位数，四选一，十秒内答出来。八道全对，脑子累了就睡着了；错三道，只会越算越精神。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2232"
+    },
+    {
+      "no": "2233",
+      "slug": "dream-survey",
+      "path": "games/2233-dream-survey/index.html",
+      "title": "梦境测绘",
+      "tagline": "梦里测绘员只带一支铅笔：图上这片阴影占了多少格？一格一格数清楚，五张图都报对，测绘图纸才收得进档案。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2233"
+    },
+    {
+      "no": "2234",
+      "slug": "snore-sorter",
+      "path": "games/2234-snore-sorter/index.html",
+      "title": "鼾声分拣机",
+      "tagline": "分拣机吃进一整筐夜里的声音，要按「人的、电器的、外头的」分三筐。它累坏了，只问你：这一筐里某一类有几个？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2234"
+    },
+    {
+      "no": "2235",
+      "slug": "sleeping-bag",
+      "path": "games/2235-sleeping-bag/index.html",
+      "title": "睡袋打包",
+      "tagline": "一只睡袋只有十二格，东西却摊了一地。挑几样正好塞满：多一格扣不上，少一格还晃。三只睡袋都刚好装满，才算收拾利索。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2235"
+    },
+    {
+      "no": "2236",
+      "slug": "moon-window",
+      "path": "games/2236-moon-window/index.html",
+      "title": "月亮窗户",
+      "tagline": "每晚拉开窗帘，窗外挂着不同的月亮。农历日子对上月相才算看懂夜——五晚都认对，这一窗夜色才归你。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2236"
+    },
+    {
+      "no": "2237",
+      "slug": "dream-knight",
+      "path": "games/2237-dream-knight/index.html",
+      "title": "梦里跳马",
+      "tagline": "棋盘上走「日」字，一格都不能重复。从起点的马跳到靶子，三趟都跳到，才算把这盘梦走通。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2237"
+    },
+    {
+      "no": "2238",
+      "slug": "dont-click-sheep",
+      "path": "games/2238-dont-click-sheep/index.html",
+      "title": "别点那只羊",
+      "tagline": "规则只有一条：别点那只羊。它会自己走动，会说话，会求你。它一直在数你点了几下——数到第五下，它就不装了。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2238"
+    },
+    {
+      "no": "2239",
+      "slug": "twelve-second-develop",
+      "path": "games/2239-twelve-second-develop/index.html",
+      "title": "显影十二秒",
+      "tagline": "按住倒药水，松手得刚刚好：四张相纸，每张只给你一个十二秒的窗口。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2239"
+    },
+    {
+      "no": "2240",
+      "slug": "clips-on-drying-line",
+      "path": "games/2240-clips-on-drying-line/index.html",
+      "title": "晾片绳上的夹子",
+      "tagline": "六张湿相纸，一张绳子：先冲出来的挂左边。挂反三回，绳子会断。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2240"
+    },
+    {
+      "no": "2241",
+      "slug": "red-light-blink",
+      "path": "games/2241-red-light-blink/index.html",
+      "title": "红灯亮起请闭眼",
+      "tagline": "只按红灯。白灯是别人暗房漏过来的定影完成信号，按了就替人家交一卷。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2241"
+    },
+    {
+      "no": "2242",
+      "slug": "seventh-row-after-show",
+      "path": "games/2242-seventh-row-after-show/index.html",
+      "title": "散场后的第七排",
+      "tagline": "灯灭之前，有几把椅子亮了一下。散场以后你得说出来，是哪几把。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2242"
+    },
+    {
+      "no": "2243",
+      "slug": "faded-group-restore",
+      "path": "games/2243-faded-group-restore/index.html",
+      "title": "补好这张褪色合影",
+      "tagline": "九块相纸被水泡散了，点两块就能换位。看太阳找回原来的天。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2243"
+    },
+    {
+      "no": "2244",
+      "slug": "thirteenth-on-film",
+      "path": "games/2244-thirteenth-on-film/index.html",
+      "title": "底片上的第十三个人",
+      "tagline": "十二个人的合影，名单上却写了十三个名字；多出来的那个，影子不跟别人一个方向。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2244"
+    },
+    {
+      "no": "2245",
+      "slug": "rewind-thirty-seven",
+      "path": "games/2245-rewind-thirty-seven/index.html",
+      "title": "倒带要刚好三十七格",
+      "tagline": "按住倒带键，磁带一格一格往回缩。松手时停在三十七，多一格少一格都算扯了带。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2245"
+    },
+    {
+      "no": "2246",
+      "slug": "straighten-the-frame",
+      "path": "games/2246-straighten-the-frame/index.html",
+      "title": "扶正那张歪照片",
+      "tagline": "地平线都斜到屋檐上去了。一格格拧回来，拧到绿色标线压住地平线，再按装框。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2246"
+    },
+    {
+      "no": "2247",
+      "slug": "odd-roll-out",
+      "path": "games/2247-odd-roll-out/index.html",
+      "title": "哪一卷不是同一天",
+      "tagline": "四卷胶卷放在一起，三卷是一天拍的，剩下一卷混了进来。每条线索都写在卷壳上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2247"
+    },
+    {
+      "no": "2248",
+      "slug": "studio-price-list",
+      "path": "games/2248-studio-price-list/index.html",
+      "title": "老相馆价目表",
+      "tagline": "国营照相馆广告：客人留下一个数，你得从价目表里凑出正好的那一单，一分不多一分不少。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2248"
+    },
+    {
+      "no": "2249",
+      "slug": "video-hall-scheduler",
+      "path": "games/2249-video-hall-scheduler/index.html",
+      "title": "录像厅排片员的夜班",
+      "tagline": "五卷带子，五个场次，老板留了五条死规矩。点两个场次换位，规矩全打勾才准开场。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2249"
+    },
+    {
+      "no": "2250",
+      "slug": "dirty-head-cleaner",
+      "path": "games/2250-dirty-head-cleaner/index.html",
+      "title": "磁头脏了",
+      "tagline": "屏幕上冒出一团雪花白点，点一下就擦掉。擦慢了，画面就糊成一片，得倒回去重看。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2250"
+    },
+    {
+      "no": "2251",
+      "slug": "photo-pairs-flip",
+      "path": "games/2251-photo-pairs-flip/index.html",
+      "title": "翻相册，找同一个人",
+      "tagline": "十二张背面朝上的照片，六个人，每人出现两次——一次证件照，一次生活照。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2251"
+    },
+    {
+      "no": "2252",
+      "slug": "developer-recipe",
+      "path": "games/2252-developer-recipe/index.html",
+      "title": "显影液配比",
+      "tagline": "只有一只三格杯和一只五格杯，三只量筒要各配到指定刻度。倒过头，整盘药水就废了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2252"
+    },
+    {
+      "no": "2253",
+      "slug": "scratches-on-film",
+      "path": "games/2253-scratches-on-film/index.html",
+      "title": "胶片上的划痕",
+      "tagline": "同一格胶片洗出两张，三处图案被划坏了。左右随便点，点中划痕才算数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2253"
+    },
+    {
+      "no": "2254",
+      "slug": "title-fragments",
+      "path": "games/2254-title-fragments/index.html",
+      "title": "片名残片",
+      "tagline": "录像带标签被水泡烂了，只剩几个散字。把字按顺序点回来，拼出原来的片名。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2254"
+    },
+    {
+      "no": "2255",
+      "slug": "match-title-halves",
+      "path": "games/2255-match-title-halves/index.html",
+      "title": "对上片名",
+      "tagline": "六张残标签，一半在前一半在后。左右各点一张，念着顺口就是一对；配错三回，标签全混。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2255"
+    },
+    {
+      "no": "2256",
+      "slug": "projector-speed-balance",
+      "path": "games/2256-projector-speed-balance/index.html",
+      "title": "放映机转速不稳",
+      "tagline": "转速针一歪，银幕上的人就抖。按住左右把它拨回绿区，稳住六秒，这一场才算放完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2256"
+    },
+    {
+      "no": "2257",
+      "slug": "negative-in-dark",
+      "path": "games/2257-negative-in-dark/index.html",
+      "title": "底片不能见光",
+      "tagline": "暗房地上全是漏进来的光斑。带着一张没冲的底片，从门口摸到显影槽，别踩亮的地方。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2257"
+    },
+    {
+      "no": "2258",
+      "slug": "darkroom-back-door",
+      "path": "games/2258-darkroom-back-door/index.html",
+      "title": "暗房后门",
+      "tagline": "门锁是三位数，钟停了，药水剩半瓶。后墙比别处凉一点——大概只是漏风。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2258"
+    },
+    {
+      "no": "2259",
+      "slug": "step-order-shuffle",
+      "path": "games/2259-step-order-shuffle/index.html",
+      "title": "冲洗流程不能乱",
+      "tagline": "显影、停显、定影、水洗……八张工序牌被人打乱在台面上。按顺序点回去，错一步，整卷作废。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2259"
+    },
+    {
+      "no": "2260",
+      "slug": "mend-the-tear",
+      "path": "games/2260-mend-the-tear/index.html",
+      "title": "照片撕成了两半",
+      "tagline": "合影被撕出五个洞，碎片只剩右半边。把左右两半对成一个整符号，趁相纸还没卷边。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2260"
+    },
+    {
+      "no": "2261",
+      "slug": "poster-by-the-door",
+      "path": "games/2261-poster-by-the-door/index.html",
+      "title": "录像厅门口的海报",
+      "tagline": "今晚门口挂什么字，决定了谁进来。听清客人想看什么，从六块字牌里挑对的贴上去。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2261"
+    },
+    {
+      "no": "2262",
+      "slug": "face-in-the-static",
+      "path": "games/2262-face-in-the-static/index.html",
+      "title": "雪花点里的脸",
+      "tagline": "没信号的频道全是雪花，可每隔一阵，雪花里会浮出一张脸不到一秒。点中它，别让它又散掉。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2262"
+    },
+    {
+      "no": "2263",
+      "slug": "acetate-overlay",
+      "path": "games/2263-acetate-overlay/index.html",
+      "title": "三张透明片的叠影",
+      "tagline": "三张透明片各有一个白点，一转就带动别的片。让三个点同时压到顶端那条准线上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2263"
+    },
+    {
+      "no": "2264",
+      "slug": "page-forty-four",
+      "path": "games/2264-page-forty-four/index.html",
+      "title": "相册第四十四页",
+      "tagline": "相册第四十四页空了，四个孩子各说了一句话。把真假数清楚，就知道是谁抽走的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2264"
+    },
+    {
+      "no": "2265",
+      "slug": "label-phone-number",
+      "path": "games/2265-label-phone-number/index.html",
+      "title": "标签上的电话",
+      "tagline": "六卷录像带的标签各写着一句谜语，谜底是一位数字。按出来，就是那个没人接的电话号码。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2265"
+    },
+    {
+      "no": "2266",
+      "slug": "film-can-weights",
+      "path": "games/2266-film-can-weights/index.html",
+      "title": "胶片罐别压塌柜子",
+      "tagline": "三层木柜，每层最多压八斤。六只铁罐大小不一，摆错一层，柜板就塌给你看。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2266"
+    },
+    {
+      "no": "2267",
+      "slug": "shutter-sound",
+      "path": "games/2267-shutter-sound/index.html",
+      "title": "快门声听辨",
+      "tagline": "柜台上三台旧相机，快门响法各不相同。听一耳朵，说出刚才是哪一台响的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2267"
+    },
+    {
+      "no": "2268",
+      "slug": "colorize-the-print",
+      "path": "games/2268-colorize-the-print/index.html",
+      "title": "给旧照片上色",
+      "tagline": "四块颜色：蓝、黄、红、绿。照片背面写着四条交代，全对上了，这张才算上完色。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2268"
+    },
+    {
+      "no": "2269",
+      "slug": "ticket-night-check",
+      "path": "games/2269-ticket-night-check/index.html",
+      "title": "查票的晚上",
+      "tagline": "今晚只放 21:00 场、6 月 12 日、五排以内的票。十张票一张张递过来，放错一个，门口就要闹。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2269"
+    },
+    {
+      "no": "2270",
+      "slug": "apprentice-first-day",
+      "path": "games/2270-apprentice-first-day/index.html",
+      "title": "暗房学徒的第一天",
+      "tagline": "师父把一卷胶卷交给你就出门了：水温、摇盘、停显、水洗、晾干。每一步都只有两个选择。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2270"
+    },
+    {
+      "no": "2271",
+      "slug": "odd-face-out",
+      "path": "games/2271-odd-face-out/index.html",
+      "title": "同一张脸，不一样的那张",
+      "tagline": "九张证件照挂在墙上，八张一模一样。多出来的那一点，可能是帽子，是眼镜，也可能只是一粒耳钉。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2271"
+    },
+    {
+      "no": "2272",
+      "slug": "sort-by-length",
+      "path": "games/2272-sort-by-length/index.html",
+      "title": "按长度码带子",
+      "tagline": "六卷录像带，标签上写着时长。短的放左边，长的放右边；点两卷就能换位。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2272"
+    },
+    {
+      "no": "2273",
+      "slug": "channel-thirteen",
+      "path": "games/2273-channel-thirteen/index.html",
+      "title": "调出一个不存在的频道",
+      "tagline": "粗调十三格，微调十一格。雪花里藏着一个没有登记的台，沙沙声会告诉你离它还有多远。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2273"
+    },
+    {
+      "no": "2274",
+      "slug": "repair-shop-day",
+      "path": "games/2274-repair-shop-day/index.html",
+      "title": "旧照片修复店",
+      "tagline": "三个客人，三张破照片，一双手。先修谁的，谁等得急——每点一下，就过去了十分钟。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2274"
+    },
+    {
+      "no": "2275",
+      "slug": "double-expose-match",
+      "path": "games/2275-double-expose-match/index.html",
+      "title": "两次曝光凑一张",
+      "tagline": "目标图案挂在墙上。四张底片里挑两张叠在一起，亮点合起来要跟目标一模一样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2275"
+    },
+    {
+      "no": "2276",
+      "slug": "redroom-morse",
+      "path": "games/2276-redroom-morse/index.html",
+      "title": "红灯打的暗号",
+      "tagline": "暗房的红灯会闪：短一下是点，长一下是划。照着墙上那张表，把它打的那一个字母念出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2276"
+    },
+    {
+      "no": "2277",
+      "slug": "slide-the-gap",
+      "path": "games/2277-slide-the-gap/index.html",
+      "title": "移出缺的那一格",
+      "tagline": "九格底片滑来滑去，一格是空的。点空位旁边的片子，让它滑进去；八格归位，整张镜头就圆了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2277"
+    },
+    {
+      "no": "2278",
+      "slug": "soaked-receipt",
+      "path": "games/2278-soaked-receipt/index.html",
+      "title": "收据水泡了，找零多少",
+      "tagline": "三张泡过水的收据，字还没晕。把账一样样加起来，算出该找客人多少钱，一分也不能差。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2278"
+    },
+    {
+      "no": "2279",
+      "slug": "thirteenth-unclaimed",
+      "path": "games/2279-thirteenth-unclaimed/index.html",
+      "title": "第13卷无人认领",
+      "tagline": "取件处五张单子、五卷片子，照日期和张数发对。架子最里头还蹲着一卷，没有单号。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2279"
+    },
+    {
+      "no": "2280",
+      "slug": "flip-the-reflections",
+      "path": "games/2280-flip-the-reflections/index.html",
+      "title": "把倒影都翻正",
+      "tagline": "九格倒影里一半朝左一半朝右。点一格，它和它上下两格一起翻身。全朝右，才算照齐了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2280"
+    },
+    {
+      "no": "2281",
+      "slug": "photo-domino-chain",
+      "path": "games/2281-photo-domino-chain/index.html",
+      "title": "照片接龙",
+      "tagline": "六张照片，边上各印着「接前」「接后」两个年份：后一张接前一张，剩下一张是混进来的。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2281"
+    },
+    {
+      "no": "2282",
+      "slug": "frame-number-pattern",
+      "path": "games/2282-frame-number-pattern/index.html",
+      "title": "帧号找规律",
+      "tagline": "放映员记帧号有个怪脾气：每一格都照着上头的规矩来。照着前面的数，算出问号那一格。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2282"
+    },
+    {
+      "no": "2283",
+      "slug": "word-search-titles",
+      "path": "games/2283-word-search-titles/index.html",
+      "title": "旧报纸里找片名",
+      "tagline": "一张旧报纸的广告版，三个片名混在字里：横着或竖着，不会倒着写。点第一个字和最后一个字，把它们圈出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2283"
+    },
+    {
+      "no": "2284",
+      "slug": "impossible-date",
+      "path": "games/2284-impossible-date/index.html",
+      "title": "哪张照片的日期不存在",
+      "tagline": "四张照片的角上都盖着橙色日期戳。其中有一张的日子，日历上翻不到——闰年的二月也会骗人。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2284"
+    },
+    {
+      "no": "2285",
+      "slug": "darkroom-plumbing",
+      "path": "games/2285-darkroom-plumbing/index.html",
+      "title": "暗房的水管",
+      "tagline": "水从左上角进来，要流到右下角的显影槽。二十五节管子全被拧歪了，点一下转九十度。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2285"
+    },
+    {
+      "no": "2286",
+      "slug": "sheet-of-prints",
+      "path": "games/2286-sheet-of-prints/index.html",
+      "title": "一张相纸能裁几张",
+      "tagline": "一张大相纸，要裁成一张张小照。边角料不能拼，只能整张整张地排——算算能裁出几张。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2286"
+    },
+    {
+      "no": "2287",
+      "slug": "develop-time-chart",
+      "path": "games/2287-develop-time-chart/index.html",
+      "title": "显影时间换算表",
+      "tagline": "水温定底数，相纸和药液再加减。三样凑齐，算出这一炉要显影几分钟。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2287"
+    },
+    {
+      "no": "2288",
+      "slug": "wipe-it-bright",
+      "path": "games/2288-wipe-it-bright/index.html",
+      "title": "擦亮这张照片",
+      "tagline": "东光相纸广告：一块脏玻璃压在海报上，按住擦一擦，擦掉八成，底下的字自己会亮。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2288"
+    },
+    {
+      "no": "2289",
+      "slug": "dark-bag-sequence",
+      "path": "games/2289-dark-bag-sequence/index.html",
+      "title": "暗袋里摸出顺序",
+      "tagline": "手伸进暗袋，四个指位一个接一个亮一下。记住了，再按同样顺序摸一遍。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2289"
+    },
+    {
+      "no": "2290",
+      "slug": "note-on-the-back",
+      "path": "games/2290-note-on-the-back/index.html",
+      "title": "照片背面写了什么",
+      "tagline": "四张照片，背面都有几行字。把四张翻过来读一遍，再回答三件事——1987 年 6 月 12 日晚上到底谁来了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2290"
+    },
+    {
+      "no": "2291",
+      "slug": "eight-beat-agitate",
+      "path": "games/2291-eight-beat-agitate/index.html",
+      "title": "摇盘八拍",
+      "tagline": "药水得晃，又不能晃乱。看准指针扫到中间那一下按下：八拍一轮，每轮至少踩中六拍。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2291"
+    },
+    {
+      "no": "2292",
+      "slug": "count-the-figures",
+      "path": "games/2292-count-the-figures/index.html",
+      "title": "底片上有几个人影",
+      "tagline": "一张没冲的底片对着灯，上面黑压压一片。数清楚有几个影子，再说出那个数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2292"
+    },
+    {
+      "no": "2293",
+      "slug": "copy-the-order",
+      "path": "games/2293-copy-the-order/index.html",
+      "title": "暗房抄写单",
+      "tagline": "师父念一张单子，只念一遍。念完单子就扣过去，你得按原样把它抄出来，顺序都不能错。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2293"
+    },
+    {
+      "no": "2294",
+      "slug": "caps-upside-down",
+      "path": "games/2294-caps-upside-down/index.html",
+      "title": "胶卷盒盖反了",
+      "tagline": "一排胶卷盒，盖子上的字朝一个方向。只有一只盖反了，字被翻了个面——找出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2294"
+    },
+    {
+      "no": "2295",
+      "slug": "exposure-dial",
+      "path": "games/2295-exposure-dial/index.html",
+      "title": "把错曝的照片调回来",
+      "tagline": "三张照片都曝错了：不是太暗就是太亮。拨曝光补偿，一档半档地找回来，再按显影。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2295"
+    },
+    {
+      "no": "2296",
+      "slug": "darkroom-roster",
+      "path": "games/2296-darkroom-roster/index.html",
+      "title": "值班表别排错",
+      "tagline": "四个人，四个班，四条规矩。把名字排进班次里，哪条对不上就打叉——全打上勾才算排好。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2296"
+    },
+    {
+      "no": "2297",
+      "slug": "beam-to-the-paper",
+      "path": "games/2297-beam-to-the-paper/index.html",
+      "title": "把光引到相纸上",
+      "tagline": "左上来的光，要从右边第四行走出去照到相纸。格子里是镜子，点一下它换个面。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2297"
+    },
+    {
+      "no": "2298",
+      "slug": "move-the-reels",
+      "path": "games/2298-move-the-reels/index.html",
+      "title": "把四卷带子挪过去",
+      "tagline": "四卷带子套在一根柱子上，大的在下小的在上。一次挪一卷，小的可以压大的，大的不能压小的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2298"
+    },
+    {
+      "no": "2299",
+      "slug": "water-stained-word",
+      "path": "games/2299-water-stained-word/index.html",
+      "title": "水渍盖住了那个字",
+      "tagline": "暗房墙上的旧字条被水渍泡了，每条四个字，各糊掉一个。念着顺的，就是原来那个字。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2299"
+    },
+    {
+      "no": "2300",
+      "slug": "cat-in-the-album",
+      "path": "games/2300-cat-in-the-album/index.html",
+      "title": "相册里的猫",
+      "tagline": "九张照片里有一张，角落亮着两点黄——猫躲在那张相片的暗处。点它，冷热会告诉你远近。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2300"
+    },
+    {
+      "no": "2301",
+      "slug": "stuck-darkroom-lid",
+      "path": "games/2301-stuck-darkroom-lid/index.html",
+      "title": "显影罐的盖子",
+      "tagline": "罐盖锈住了，得一直顺着一个方向转：三圈才开。手往回转，越拧越紧，紧过头就拧死了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2301"
+    },
+    {
+      "no": "2302",
+      "slug": "seating-chart",
+      "path": "games/2302-seating-chart/index.html",
+      "title": "老录像厅座位表",
+      "tagline": "五排六座，卖了大半。只剩一排还留着一对挨在一起的空座——看准了，点下去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2302"
+    },
+    {
+      "no": "2303",
+      "slug": "last-night-at-hall",
+      "path": "games/2303-last-night-at-hall/index.html",
+      "title": "录像厅最后一夜",
+      "tagline": "明天就拆了。柜台上剩三卷带子，你挑哪一卷放最后一场，今晚的结局就不一样。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2303"
+    },
+    {
+      "no": "2304",
+      "slug": "crop-out-the-stranger",
+      "path": "games/2304-crop-out-the-stranger/index.html",
+      "title": "裁掉多余的半个头",
+      "tagline": "合影的边上挤进来一个陌生的半个头。拖动取景框，把自家人框好，把那个人留在框外。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2304"
+    },
+    {
+      "no": "2305",
+      "slug": "projectionist-last-row",
+      "path": "games/2305-projectionist-last-row/index.html",
+      "title": "最后一排的放映员",
+      "tagline": "放映员把机器让给你：今晚放什么，你挑。甲乙两卷都在架上，最里头那一格，好像还空着。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2305"
+    },
+    {
+      "no": "2306",
+      "slug": "dice-notary",
+      "path": "games/2306-dice-notary/index.html",
+      "title": "骰子公证处",
+      "tagline": "三颗骰子转个不停，落槌的一瞬点数之和要正好等于公证书上的数——差一点，公证无效。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2306"
+    },
+    {
+      "no": "2307",
+      "slug": "board-halfturn",
+      "path": "games/2307-board-halfturn/index.html",
+      "title": "棋盘转了半圈",
+      "tagline": "翻一颗棋子，对面那格也跟着翻。把十六格全翻成白面，只许你翻十二下。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2307"
+    },
+    {
+      "no": "2308",
+      "slug": "last-tile-tenpai",
+      "path": "games/2308-last-tile-tenpai/index.html",
+      "title": "摸到最后一张",
+      "tagline": "十四张牌摊在灯下，只问你一句：这手牌胡，还是不胡？答错两次，牌桌就收摊。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2308"
+    },
+    {
+      "no": "2309",
+      "slug": "card-count-drill",
+      "path": "games/2309-card-count-drill/index.html",
+      "title": "记牌员培训",
+      "tagline": "七张牌从眼前滑过去，然后问你哪一张根本没来过。牌室招人，只看记性，不看手气。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2309"
+    },
+    {
+      "no": "2310",
+      "slug": "sliding-parlor",
+      "path": "games/2310-sliding-parlor/index.html",
+      "title": "华容道值班",
+      "tagline": "牌室打烊后，八块木牌还堵在出口。把空位挪出来，让它们各回各位，你才下得了班。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2310"
+    },
+    {
+      "no": "2311",
+      "slug": "thirteenth-seat",
+      "path": "games/2311-thirteenth-seat/index.html",
+      "title": "第十三个座位",
+      "tagline": "牌室清点时只有十二个座位，可每次关灯，都像有谁还坐在角落。跟着灯记顺序——顺便看看那把空椅子。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2311"
+    },
+    {
+      "no": "2312",
+      "slug": "dice-stack-rent",
+      "path": "games/2312-dice-stack-rent/index.html",
+      "title": "骰子叠租",
+      "tagline": "房东说叠到第八颗就免租。拖着一颗颗骰子往塔上放，手一抖歪出去，这月的租照收。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2312"
+    },
+    {
+      "no": "2313",
+      "slug": "night-shift-solitaire",
+      "path": "games/2313-night-shift-solitaire/index.html",
+      "title": "接龙守夜人",
+      "tagline": "深夜牌室只剩你一个：从摊开的二十张牌里，找出能与台面那张接上的下一张。接够十二张，天就亮了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2313"
+    },
+    {
+      "no": "2314",
+      "slug": "second-move-gomoku",
+      "path": "games/2314-second-move-gomoku/index.html",
+      "title": "后手四子棋",
+      "tagline": "你执白后手，黑棋先落天元。六六的棋盘，先连成四子者赢——对面那位不聪明，但很记仇。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2314"
+    },
+    {
+      "no": "2315",
+      "slug": "hold-the-bank",
+      "path": "games/2315-hold-the-bank/index.html",
+      "title": "二十一，停手",
+      "tagline": "牌面只认点数，超过二十一就爆。你可以在任何一刻喊停、把钱揣进兜里——贪那张牌的人，都去后厨洗碗了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2315"
+    },
+    {
+      "no": "2316",
+      "slug": "swap-tile-poem",
+      "path": "games/2316-swap-tile-poem/index.html",
+      "title": "九块拼图认字",
+      "tagline": "九块字牌先在灯下亮四秒，然后扣过去打乱。凭记忆点两块互换，把三行句子拼回原样。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2316"
+    },
+    {
+      "no": "2317",
+      "slug": "mahjong-pong-rush",
+      "path": "games/2317-mahjong-pong-rush/index.html",
+      "title": "碰牌反应课",
+      "tagline": "对面出牌一张接一张滑过来，只有碰上你手里那三对牌才能喊「碰」。反应慢半拍是漏碰，手快是诈碰。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2317"
+    },
+    {
+      "no": "2318",
+      "slug": "knight-rounds",
+      "path": "games/2318-knight-rounds/index.html",
+      "title": "骑士巡夜",
+      "tagline": "马走日，格走夜。二十五格每格只能踩一次，一匹骑士要把整间牌室走完，才轮到天亮。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2318"
+    },
+    {
+      "no": "2319",
+      "slug": "dice-net-fold",
+      "path": "games/2319-dice-net-fold/index.html",
+      "title": "骰子展开图",
+      "tagline": "一张纸板上摊着六个数，折成方块之后，哪个数会和哪个数脸对脸？摊主只问六回，错两回就请你走人。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2319"
+    },
+    {
+      "no": "2320",
+      "slug": "color-card-chain",
+      "path": "games/2320-color-card-chain/index.html",
+      "title": "变色接牌",
+      "tagline": "红黄绿蓝四种牌，同色或同数就能接。手里的牌先出完的人赢——对面那位出牌，从不犹豫。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2320"
+    },
+    {
+      "no": "2321",
+      "slug": "boardwalk-rent",
+      "path": "games/2321-boardwalk-rent/index.html",
+      "title": "环城收租",
+      "tagline": "掷骰子绕城八格，落脚的空铺子就买下来，往后每次路过都收得到租。二十回合内买齐四块地，这条街才算你的。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2321"
+    },
+    {
+      "no": "2322",
+      "slug": "card-back-riddle",
+      "path": "games/2322-card-back-riddle/index.html",
+      "title": "牌背上的字",
+      "tagline": "牌面扣着一张字，牌背写着一句谜。四张牌里，只有一张翻过来恰好是它——翻开就翻不回去了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2322"
+    },
+    {
+      "no": "2323",
+      "slug": "reversi-corner",
+      "path": "games/2323-reversi-corner/index.html",
+      "title": "四角翻转棋",
+      "tagline": "六六棋盘，夹住对方的子就翻成自己的颜色。你执黑先行，四角四个格子谁先占住，谁就多半能笑到最后。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2323"
+    },
+    {
+      "no": "2324",
+      "slug": "mind-read-deck",
+      "path": "games/2324-mind-read-deck/index.html",
+      "title": "读牌师的学徒",
+      "tagline": "八张牌，客人心里想一张。你只能问三句，问得巧，三句句句砍掉一半；问得笨，剩下一堆牌陪你干瞪眼。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2324"
+    },
+    {
+      "no": "2325",
+      "slug": "extra-card",
+      "path": "games/2325-extra-card/index.html",
+      "title": "多出来的一张",
+      "tagline": "十六张牌，八对，翻到全配上就算清点完毕。可牌盒边上永远多扣着一张，谁也没数过它——牌盒编号 2325。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2325"
+    },
+    {
+      "no": "2326",
+      "slug": "block-turn-desk",
+      "path": "games/2326-block-turn-desk/index.html",
+      "title": "桌角方块转一转",
+      "tagline": "十六个箭头各指一方。点一枚铜钉，它周围那四格就一起顺时针转九十度。把箭头全转成朝上，桌角才算摆正。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2326"
+    },
+    {
+      "no": "2327",
+      "slug": "yacht-dice",
+      "path": "games/2327-yacht-dice/index.html",
+      "title": "五颗骰子的账本",
+      "tagline": "五颗骰子，每手能掷三回，留下的才算数。六个格子各填一次，账本凑够六十分，今晚才算没白坐。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2327"
+    },
+    {
+      "no": "2328",
+      "slug": "go-capture",
+      "path": "games/2328-go-capture/index.html",
+      "title": "提子守则",
+      "tagline": "白棋轮到你了。黑棋哪一块只剩最后一口气，就在那口气上下子。提得动，黑子归你；提不动，白子白站一站。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2328"
+    },
+    {
+      "no": "2329",
+      "slug": "patience-build",
+      "path": "games/2329-patience-build/index.html",
+      "title": "空牌位",
+      "tagline": "牌一张张发下来，只能压在比它大的牌上面，或者落进空牌位。五个牌位，十六张牌，压错一次就少一条路。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2329"
+    },
+    {
+      "no": "2330",
+      "slug": "swapped-tile-spot",
+      "path": "games/2330-swapped-tile-spot/index.html",
+      "title": "被换掉的那一张",
+      "tagline": "十六张牌在灯下亮三秒，灭一下，再亮时有一张已经被换了。点出它——牌室里的影子，总在你不看的那一瞬动。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2330"
+    },
+    {
+      "no": "2331",
+      "slug": "take-two-pips",
+      "path": "games/2331-take-two-pips/index.html",
+      "title": "取两枚",
+      "tagline": "庄家亮出一个个位数，四颗骰子里挑两颗，点数相加的个位要正好等于它。挑对了取走，挑错了赔笑。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2331"
+    },
+    {
+      "no": "2332",
+      "slug": "dice-suspicion",
+      "path": "games/2332-dice-suspicion/index.html",
+      "title": "骰子疑云",
+      "tagline": "一颗骰子掷了二十四回，点数的账就摊在这儿。它是公平的，还是被人灌了铅？五颗骰子等你验，看走眼两颗，案子就归别人。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2332"
+    },
+    {
+      "no": "2333",
+      "slug": "island-trade",
+      "path": "games/2333-island-trade/index.html",
+      "title": "交换岛的集市",
+      "tagline": "骰子一响，你收两样货，三位邻岛各收一样。拿自己多的，换别人缺的——八个回合内凑齐木麦羊矿，把灯塔立起来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2333"
+    },
+    {
+      "no": "2334",
+      "slug": "higher-lower-flash",
+      "path": "games/2334-higher-lower-flash/index.html",
+      "title": "大还是小",
+      "tagline": "牌桌上翻着一张牌，下一张比它大还是小？灯一亮就得答，慢半拍就算你输。十张牌，猜对七张算你手气好。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2334"
+    },
+    {
+      "no": "2335",
+      "slug": "tray-pack",
+      "path": "games/2335-tray-pack/index.html",
+      "title": "收桌员",
+      "tagline": "四四方方一张托盘，六块形状各异的桌垫：长条、方块、两片拐角、两张单张。一块不叠地铺满它，今晚才算收盘。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2335"
+    },
+    {
+      "no": "2336",
+      "slug": "peg-solitaire",
+      "path": "games/2336-peg-solitaire/index.html",
+      "title": "独粒钻石",
+      "tagline": "三十三个洞，三十二颗棋子。隔着一颗跳过去，被跳过的那颗就取走。最后只剩一颗，才算把这枚钻石擦亮。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2336"
+    },
+    {
+      "no": "2337",
+      "slug": "poker-fold",
+      "path": "games/2337-poker-fold/index.html",
+      "title": "弃牌时刻",
+      "tagline": "补牌几张、底池多大、对面下注多少——跟还是弃，算的不是手气，是门槛。六手牌，算对四手才算懂牌。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2337"
+    },
+    {
+      "no": "2338",
+      "slug": "dice-dungeon",
+      "path": "games/2338-dice-dungeon/index.html",
+      "title": "骰子地窖",
+      "tagline": "地窖三层，每层蹲着一个守门的。掷三颗骰子：三到六是刀，一到二是盾；每回合能重掷一回。二十点血，走到最底下那扇门。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2338"
+    },
+    {
+      "no": "2339",
+      "slug": "rain-on-board",
+      "path": "games/2339-rain-on-board/index.html",
+      "title": "棋盘上的雨",
+      "tagline": "一阵雨落在棋盘上，落在哪几格，灯下只看得见水痕一闪。雨停了，你凭记忆点出被淋湿的格子。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2339"
+    },
+    {
+      "no": "2340",
+      "slug": "number-chain",
+      "path": "games/2340-number-chain/index.html",
+      "title": "数字接龙",
+      "tagline": "每张骨牌两头各写一个数，左头对上尾数才能接，接不上就换个头。三关，把手里攒的牌一张不剩接完。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2340"
+    },
+    {
+      "no": "2341",
+      "slug": "liar-at-table",
+      "path": "games/2341-liar-at-table/index.html",
+      "title": "三人的牌",
+      "tagline": "牌桌上三个人，一张鬼牌扣在他们手里。每人只说一句话，真假掺着来——哪句真、哪句假，你得自己数。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2341"
+    },
+    {
+      "no": "2342",
+      "slug": "wall-arithmetic",
+      "path": "games/2342-wall-arithmetic/index.html",
+      "title": "牌墙开在哪",
+      "tagline": "一百四十四张牌砌成墙，起手、摸牌、杠牌，都在从墙上往下拆。数清还剩几张、够摸几轮、剩几墩，账才算明白。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2342"
+    },
+    {
+      "no": "2343",
+      "slug": "misere-tictactoe",
+      "path": "games/2343-misere-tictactoe/index.html",
+      "title": "三连就输",
+      "tagline": "井字棋盘反着来：横竖斜连成三个的人输。你执叉先手，对面那个很会「让」——它从不主动连成线，只等你连。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2343"
+    },
+    {
+      "no": "2344",
+      "slug": "card-house",
+      "path": "games/2344-card-house/index.html",
+      "title": "纸牌屋",
+      "tagline": "一张一张往上搭，左边搭一张往左歪，右边搭一张往右歪，风还时不时推一把。十二张搭完而屋子不塌，算你手稳。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2344"
+    },
+    {
+      "no": "2345",
+      "slug": "idiom-tiles",
+      "path": "games/2345-idiom-tiles/index.html",
+      "title": "四个字，剩一张",
+      "tagline": "五张字牌摊在桌上，其中四张能按顺序念成一句成语，剩下那张纯属凑数。依次点出四个字，六回里对五回。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2345"
+    },
+    {
+      "no": "2346",
+      "slug": "night-ledger",
+      "path": "games/2346-night-ledger/index.html",
+      "title": "夜班登记簿",
+      "tagline": "夜班六个人，各坐各的椅子。可每一本登记簿上都有一行写错了：要么坐错了位子，要么名字根本没在值班表上。页脚那个空格，还空着。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2346"
+    },
+    {
+      "no": "2347",
+      "slug": "dice-tower-top",
+      "path": "games/2347-dice-tower-top/index.html",
+      "title": "叠骰问顶",
+      "tagline": "骰子相对两面加起来是七。这摞骰子还有个怪规矩：上下相接的两个面，点数总相同。贴着桌面那面告诉你了，顶上那面是几？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2347"
+    },
+    {
+      "no": "2348",
+      "slug": "covered-recall",
+      "path": "games/2348-covered-recall/index.html",
+      "title": "盖牌记",
+      "tagline": "十二张牌在灯下亮四秒，随后几处被牌背盖住。被盖住的那一格，原来扣着哪张牌？只凭记性答，六问对四问。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2348"
+    },
+    {
+      "no": "2349",
+      "slug": "half-board",
+      "path": "games/2349-half-board/index.html",
+      "title": "棋盘对半分",
+      "tagline": "六六棋盘，要涂成黑一半白一半：每行、每列都恰好三黑三白，同色还不能三连。点一格，黑、白、空三个状态轮着转。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2349"
+    },
+    {
+      "no": "2350",
+      "slug": "push-boss-dice",
+      "path": "games/2350-push-boss-dice/index.html",
+      "title": "打不过就摇骰",
+      "tagline": "对面那只铁砧怪每回合固定敲你三下。你每回合可以摇一到四颗骰子，点数全算伤害——可只要摇出一个 1，这一手就砸自己脚上。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2350"
+    },
+    {
+      "no": "2351",
+      "slug": "mind-guess-deck",
+      "path": "games/2351-mind-guess-deck/index.html",
+      "title": "猜你抽的牌",
+      "tagline": "客人心里想了一张牌，二十五张牌按点数列开。你伸手一感应：高了还是低了？每回只能猜五次——读心术，多半是对半砍出来的。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2351"
+    },
+    {
+      "no": "2352",
+      "slug": "knight-maze",
+      "path": "games/2352-knight-maze/index.html",
+      "title": "马走日，别出界",
+      "tagline": "六六棋盘上，马要跳过一堆碎砖，踩到那个靶心。每关只给你比最短路线多一两步的余地——绕远了，就算输。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2352"
+    },
+    {
+      "no": "2353",
+      "slug": "discard-read",
+      "path": "games/2353-discard-read/index.html",
+      "title": "牌河读心",
+      "tagline": "对手打出的牌排成一河：花色轮着换，点数按着走。读懂他丢牌的规律，猜出下一张会是什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2353"
+    },
+    {
+      "no": "2354",
+      "slug": "auction-gavel",
+      "path": "games/2354-auction-gavel/index.html",
+      "title": "拍卖师的午休",
+      "tagline": "一件旧物，你心里给它估了个价；对面那个藏家也有一本账，只是不给你看。每次加价十个铜板，加过头，亏的是你。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2354"
+    },
+    {
+      "no": "2355",
+      "slug": "war-cards",
+      "path": "games/2355-war-cards/index.html",
+      "title": "翻牌战争",
+      "tagline": "你的牌亮着，对面的牌扣着。押一枚还是两枚，全看你手里这张够不够硬——十二回合后，筹码多过二十四枚算你赢。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2355"
+    },
+    {
+      "no": "2356",
+      "slug": "jigsaw-rotate",
+      "path": "games/2356-jigsaw-rotate/index.html",
+      "title": "旋转拼块",
+      "tagline": "十六块字牌被拧得东倒西歪。点一块，它顺时针转九十度；歪了的扶正，正了的别碰。步数只比最少的多两步。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2356"
+    },
+    {
+      "no": "2357",
+      "slug": "dice-scale",
+      "path": "games/2357-dice-scale/index.html",
+      "title": "骰子天平",
+      "tagline": "八颗骰子里有一颗不对劲：要么重一分，要么轻一分。一台天平只称三回，找得出它吗？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2357"
+    },
+    {
+      "no": "2358",
+      "slug": "king-path",
+      "path": "games/2358-king-path/index.html",
+      "title": "王的步法",
+      "tagline": "八八棋盘上，王只能一格一格挪，横竖斜都行。可有些格子被对方的子盯着，踏进去就输了——踩着最短的那条线，走到对角的旗子下。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2358"
+    },
+    {
+      "no": "2359",
+      "slug": "draft-six",
+      "path": "games/2359-draft-six/index.html",
+      "title": "六张定局",
+      "tagline": "每轮三张牌摊开，只准拿一张，拿完就没了。六张凑成一手：同类型的牌越多，加成按平方往上涨。四十二分算成局。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2359"
+    },
+    {
+      "no": "2360",
+      "slug": "deck-thin",
+      "path": "games/2360-deck-thin/index.html",
+      "title": "牌库越打越薄",
+      "tagline": "十张牌，几张赚钱几张霉。每轮抽三张算分，可抽之前你能先划掉一张——划哪张，决定后面几轮的手气。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2360"
+    },
+    {
+      "no": "2361",
+      "slug": "count-territory",
+      "path": "games/2361-count-territory/index.html",
+      "title": "围一块地",
+      "tagline": "五五小棋盘上黑白子杂着落。被黑子围死的空点算黑地，被白子围死的算白地，两边都挨着的谁也不算。数一数，这块地归谁？",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2361"
+    },
+    {
+      "no": "2362",
+      "slug": "tenpai-choice",
+      "path": "games/2362-tenpai-choice/index.html",
+      "title": "听牌四选一",
+      "tagline": "十三张牌摊在灯下，等的就是那第十四张。四张候选里只有一张能让它成胡——听哪一张，你得自己看出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2362"
+    },
+    {
+      "no": "2363",
+      "slug": "accordion-patience",
+      "path": "games/2363-accordion-patience/index.html",
+      "title": "折牌接龙",
+      "tagline": "十二张牌排成一排。一张牌能叠到它左边第一摞，或左边第三摞上——只要点数相同或花色相同。叠成一摞，才算收完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2363"
+    },
+    {
+      "no": "2364",
+      "slug": "dice-seats",
+      "path": "games/2364-dice-seats/index.html",
+      "title": "骰面抢座位",
+      "tagline": "六把椅子，六个数。骰子一停，亮出几点，就抢几号椅——手慢半拍，椅子就被人占了。抢满十二回才下班。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2364"
+    },
+    {
+      "no": "2365",
+      "slug": "gomoku-endgame",
+      "path": "games/2365-gomoku-endgame/index.html",
+      "title": "五子残局",
+      "tagline": "九路棋盘上，黑白已经缠成一团。轮到你了：棋盘上只有一个点，落下去正好连成五子——找到它，一子定局。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2365"
+    },
+    {
+      "no": "2366",
+      "slug": "shell-cards",
+      "path": "games/2366-shell-cards/index.html",
+      "title": "洗牌洗丢了",
+      "tagline": "三张牌扣在桌上，只有一张是你盯上的红桃。眼睛跟着它来回换位——洗到一半，连发牌的伙计都忘了自己在找什么。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2366"
+    },
+    {
+      "no": "2367",
+      "slug": "missing-piece",
+      "path": "games/2367-missing-piece/index.html",
+      "title": "缺的是哪块",
+      "tagline": "四四拼图，每行每列都藏着四种记号，一种不多一种不少。中间缺了一块——看行，看列，缺的那块自己会浮出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2367"
+    },
+    {
+      "no": "2368",
+      "slug": "logic-table",
+      "path": "games/2368-logic-table/index.html",
+      "title": "牌局之后",
+      "tagline": "三个人，三把椅子，三堆筹码。牌桌收了大半，只留下几句他们自己说的话。谁赢得最多？一句一句，慢慢排。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2368"
+    },
+    {
+      "no": "2369",
+      "slug": "mahjong-link",
+      "path": "games/2369-mahjong-link/index.html",
+      "title": "对子连连",
+      "tagline": "麻将牌两两成对摊在四方盘上。点两张一样的：同一行或同一列，中间没有别的牌拦着，就能一起收走。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2369"
+    },
+    {
+      "no": "2370",
+      "slug": "checkers-dash",
+      "path": "games/2370-checkers-dash/index.html",
+      "title": "跳棋快攻",
+      "tagline": "六六棋盘，九颗圆子。斜着走一格，跳过对面那颗就把它吃掉。你执红先走，对面那个只会往前拱——可它拱得很认真。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2370"
+    },
+    {
+      "no": "2371",
+      "slug": "card-twentyfour",
+      "path": "games/2371-card-twentyfour/index.html",
+      "title": "二十四点夜校",
+      "tagline": "四张牌摊在灯下，加减乘除随你用，但每张牌只能用一次。把四张牌算成二十四，灯下这堂课才算没白上。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2371"
+    },
+    {
+      "no": "2372",
+      "slug": "last-seat",
+      "path": "games/2372-last-seat/index.html",
+      "title": "最后一个座位",
+      "tagline": "十二把椅子，十一把坐着人，空着一把。灯一亮就得找到它——找到第十个空座，最后那把椅子才轮到你。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2372"
+    },
+    {
+      "no": "2373",
+      "slug": "seventh-row-absent",
+      "path": "games/2373-seventh-row-absent/index.html",
+      "title": "第 7 排不存在",
+      "tagline": "候车室座位表每排六个座、编号连号；可有一排，悄悄多坐了一个拿着错误号码的人。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2373"
+    },
+    {
+      "no": "2374",
+      "slug": "three-second-gate",
+      "path": "games/2374-three-second-gate/index.html",
+      "title": "检票口只开三秒",
+      "tagline": "闸机三秒一开合，检票员手里的红票只在亮灯那一下认。五个人，错两次就全队重排。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2374"
+    },
+    {
+      "no": "2375",
+      "slug": "baggage-claim-loop",
+      "path": "games/2375-baggage-claim-loop/index.html",
+      "title": "行李转盘认领处",
+      "tagline": "三只转盘红蓝黄，行李牌上的颜色就是它该去的地方。先点箱子，再点转盘，别放错。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2375"
+    },
+    {
+      "no": "2376",
+      "slug": "ticket-coin-stack",
+      "path": "games/2376-ticket-coin-stack/index.html",
+      "title": "售票窗的硬币山",
+      "tagline": "票价二十三，递进来五十，找零二十七——硬币就这么多，一枚不多一枚不少地凑出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2376"
+    },
+    {
+      "no": "2377",
+      "slug": "station-name-chain",
+      "path": "games/2377-station-name-chain/index.html",
+      "title": "站名接龙",
+      "tagline": "上一站最后一个字，是下一站第一个字。接满七站才算一趟车，接错三次就得从青石站重发。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2377"
+    },
+    {
+      "no": "2378",
+      "slug": "platform-zero",
+      "path": "games/2378-platform-zero/index.html",
+      "title": "零号站台",
+      "tagline": "候车大屏最底下一行永远写着「0 号站台 · 暂无列车」。你盯着它看久了，会觉得那一行好像有字。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2378"
+    },
+    {
+      "no": "2379",
+      "slug": "platform-lamp-code",
+      "path": "games/2379-platform-lamp-code/index.html",
+      "title": "站台灯语",
+      "tagline": "五盏站台灯依次亮起，再照着顺序按一遍。灯越长越急，记错三次，站台就熄灯。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2379"
+    },
+    {
+      "no": "2380",
+      "slug": "transfer-tunnel-maze",
+      "path": "games/2380-transfer-tunnel-maze/index.html",
+      "title": "换乘通道迷宫",
+      "tagline": "换乘通道里先拿那张换乘票，再找出口。一步不多走，七十步走不到，就回到通道口重来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2380"
+    },
+    {
+      "no": "2381",
+      "slug": "guess-train-number",
+      "path": "games/2381-guess-train-number/index.html",
+      "title": "猜车次",
+      "tagline": "四位数车次，只由 1 到 5 组成、不重复。每猜一次，只告诉你几个数字站对了、几个站错了位。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2381"
+    },
+    {
+      "no": "2382",
+      "slug": "ten-second-boarding",
+      "path": "games/2382-ten-second-boarding/index.html",
+      "title": "只剩十秒上车",
+      "tagline": "二十五秒，十个去本站的乘客。站台上不断冒出车票，只点写着「本站」的那张——点错，时间照走。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2382"
+    },
+    {
+      "no": "2383",
+      "slug": "stop-sign-slide",
+      "path": "games/2383-stop-sign-slide/index.html",
+      "title": "站牌滑块",
+      "tagline": "八块站牌一块空位，只能把挨着空位的牌子推过去。把 1 到 8 按顺序排好，站牌才算挂正。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2383"
+    },
+    {
+      "no": "2384",
+      "slug": "luggage-toss",
+      "path": "games/2384-luggage-toss/index.html",
+      "title": "行李抛射",
+      "tagline": "站台尽头停着一节货车厢，行李只能靠人扔进去。按住往后拉，松手——扔进三件才算装完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2384"
+    },
+    {
+      "no": "2385",
+      "slug": "timetable-arithmetic",
+      "path": "games/2385-timetable-arithmetic/index.html",
+      "title": "列车时刻算术",
+      "tagline": "发车、到站、停靠、换乘，时刻表上的每一格都是一道题。六道算完，票面上的时间才归你。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2385"
+    },
+    {
+      "no": "2386",
+      "slug": "platform-wire-match",
+      "path": "games/2386-platform-wire-match/index.html",
+      "title": "三座站台的接线",
+      "tagline": "调度室地下埋着三根线：一头是算式，一头是站台编号。把算得对的接上去，接错三次就整排重插。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2386"
+    },
+    {
+      "no": "2387",
+      "slug": "last-train-lottery",
+      "path": "games/2387-last-train-lottery/index.html",
+      "title": "末班车抽签",
+      "tagline": "九张签里三张写着停运。抽到写着「加班」的就攒分，攒够了见好就收；抽到停运，这一把全没。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2387"
+    },
+    {
+      "no": "2388",
+      "slug": "bell-rhythm-run",
+      "path": "games/2388-bell-rhythm-run/index.html",
+      "title": "报站铃节奏",
+      "tagline": "八声报站铃，一声一拍。铃滚到白线那一瞬按下去，八拍里按准六拍，这趟车才肯报下一站。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2388"
+    },
+    {
+      "no": "2389",
+      "slug": "luggage-rack-stack",
+      "path": "games/2389-luggage-rack-stack/index.html",
+      "title": "行李架叠叠乐",
+      "tagline": "车厢行李架上半块板面，箱子来回滑，按「放」让它落下去。压得住的才留下，叠满六只算你稳。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2389"
+    },
+    {
+      "no": "2390",
+      "slug": "who-rides-which",
+      "path": "games/2390-who-rides-which/index.html",
+      "title": "谁坐哪趟车",
+      "tagline": "四个人，四趟车，每人一趟不重样。四条口供摆在这儿，点名字旁边的车次按钮，把他们一个个安排进去。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2390"
+    },
+    {
+      "no": "2391",
+      "slug": "missing-station-char",
+      "path": "games/2391-missing-station-char/index.html",
+      "title": "缺一个字的站名",
+      "tagline": "站牌掉了一个字，只剩半边。从三个候选字里挑对的那个补上去，六块站牌补完，这条线才认。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2391"
+    },
+    {
+      "no": "2392",
+      "slug": "fourth-key-drawer",
+      "path": "games/2392-fourth-key-drawer/index.html",
+      "title": "站长室的第四把钥匙",
+      "tagline": "站长室墙上挂着三把钥匙，抽屉柜却有四个锁孔。第四把钥匙不在钥匙串上——它落在某个被圈起来的日子里。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2392"
+    },
+    {
+      "no": "2393",
+      "slug": "platform-dash",
+      "path": "games/2393-platform-dash/index.html",
+      "title": "赶车小跑",
+      "tagline": "三条通道，行李和小推车迎面滚下来。左右躲开它们，跑够一百二十米，车门才等得到你。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2393"
+    },
+    {
+      "no": "2394",
+      "slug": "announcer-typo",
+      "path": "games/2394-announcer-typo/index.html",
+      "title": "站台广播的错字",
+      "tagline": "广播稿上每段都混进了一个错字。在它念出来之前点掉它，五段找完，广播员才肯开口。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2394"
+    },
+    {
+      "no": "2395",
+      "slug": "carriage-number-rule",
+      "path": "games/2395-carriage-number-rule/index.html",
+      "title": "车厢编号的规律",
+      "tagline": "车厢一节接一节，编号一环扣一环。看出规律，填出下一节的车号，六列都对上，列车才编组完成。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2395"
+    },
+    {
+      "no": "2396",
+      "slug": "wait-unstamped",
+      "path": "games/2396-wait-unstamped/index.html",
+      "title": "等等，还没检票",
+      "tagline": "自助闸机反复弹出「您尚未检票」，可检票口在哪儿它没说。不着急，屏幕最下面好像还有一行小字。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2396"
+    },
+    {
+      "no": "2397",
+      "slug": "slow-train-first",
+      "path": "games/2397-slow-train-first/index.html",
+      "title": "慢车先走",
+      "tagline": "五趟车挤在一条发车线前，谁先谁后全凭口供。把顺序排对，调度员才肯按下发车键。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2397"
+    },
+    {
+      "no": "2398",
+      "slug": "trolley-pusher",
+      "path": "games/2398-trolley-pusher/index.html",
+      "title": "乘务员推车",
+      "tagline": "乘务员的小推车只能推、不能拉。把车厢里横着的行李箱，一辆一辆顶到黄线框里去。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2398"
+    },
+    {
+      "no": "2399",
+      "slug": "tunnel-minute",
+      "path": "games/2399-tunnel-minute/index.html",
+      "title": "隧道口的一分钟",
+      "tagline": "信号盘一分钟转一圈，绿弧只亮一小段。指针扫进绿弧才准进隧道——四次都对，列车才敢往里开。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2399"
+    },
+    {
+      "no": "2400",
+      "slug": "no-destination-ticket",
+      "path": "games/2400-no-destination-ticket/index.html",
+      "title": "没有终点站的车票",
+      "tagline": "票面上终点站那一栏是空的，只印着一行小字：请自行确认目的地。问谁、去哪儿、在哪站下，都归你。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2400"
+    },
+    {
+      "no": "2401",
+      "slug": "canopy-drip",
+      "path": "games/2401-canopy-drip/index.html",
+      "title": "雨棚漏水了",
+      "tagline": "站台雨棚漏成四条线，水一滴一滴往下砸。拎着铁桶左右挪，接满十五滴；漏到地上三次，脚就湿透了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2401"
+    },
+    {
+      "no": "2402",
+      "slug": "vending-platform-ad",
+      "path": "games/2402-vending-platform-ad/index.html",
+      "title": "站台自动售货机",
+      "tagline": "「准点」汽水试玩广告：光标在货道上一格格跳，跳到指定货道按取货。三罐到手，广告自动结束。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2402"
+    },
+    {
+      "no": "2403",
+      "slug": "exact-station-clock",
+      "path": "games/2403-exact-station-clock/index.html",
+      "title": "一分不差的站钟",
+      "tagline": "站钟挂在墙上，指针得由你拨。用它旁边那六个旋钮，把钟面拨到值班表上写的时刻，一分不差。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2403"
+    },
+    {
+      "no": "2404",
+      "slug": "second-umbrella",
+      "path": "games/2404-second-umbrella/index.html",
+      "title": "招领处的第二把伞",
+      "tagline": "失物招领处堆着一柜子东西，每件都有三四个失主来认。听他们怎么说，把东西还给对的人。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2404"
+    },
+    {
+      "no": "2405",
+      "slug": "three-xray-boxes",
+      "path": "games/2405-three-xray-boxes/index.html",
+      "title": "安检口的三只箱子",
+      "tagline": "八只过检的箱子摆一排，有一只偷偷沉了一点。一台老天平只让你称三次，把沉的那只挑出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2405"
+    },
+    {
+      "no": "2406",
+      "slug": "sleeper-bunk-lights",
+      "path": "games/2406-sleeper-bunk-lights/index.html",
+      "title": "卧铺车厢的灯",
+      "tagline": "卧铺熄灯前，有几盏阅读灯会一起亮一下又灭掉。记住是哪几盏，把它们原样点出来——顺序不管，人头得对。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2406"
+    },
+    {
+      "no": "2407",
+      "slug": "face-gate-ad",
+      "path": "games/2407-face-gate-ad/index.html",
+      "title": "刷脸进站只要半秒",
+      "tagline": "「半秒刷脸」闸机试玩广告：人脸偏在框外，左左右右上上下下挪进去。挪正了才算刷上，三位旅客不重样。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2407"
+    },
+    {
+      "no": "2408",
+      "slug": "switch-lever",
+      "path": "games/2408-switch-lever/index.html",
+      "title": "道岔扳手",
+      "tagline": "六把道岔扳手扳一把，自己和左右邻居都会跟着翻。十五把之内，把它们全扳回「直」的方向。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2408"
+    },
+    {
+      "no": "2409",
+      "slug": "one-track-two-trains",
+      "path": "games/2409-one-track-two-trains/index.html",
+      "title": "两趟车一条轨",
+      "tagline": "红车要往右，蓝车要往左，单线铁道上迎面相撞。中间那条侧线只能停一列车——谁先让，怎么让。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2409"
+    },
+    {
+      "no": "2410",
+      "slug": "last-metro-announce",
+      "path": "games/2410-last-metro-announce/index.html",
+      "title": "末班地铁的报站",
+      "tagline": "车厢广播只念一句，你就得知道自己在哪儿。线路图摆着：六座站，下一站、上一站、坐过几站，全得算对。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2410"
+    },
+    {
+      "no": "2411",
+      "slug": "punch-clipper",
+      "path": "games/2411-punch-clipper/index.html",
+      "title": "检票钳的手感",
+      "tagline": "「老铁」检票钳试玩广告：按住钳柄蓄力，力道到绿区再松手。五张票都打出漂亮的孔，才算找着老手感。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2411"
+    },
+    {
+      "no": "2412",
+      "slug": "platform-ticket-album",
+      "path": "games/2412-platform-ticket-album/index.html",
+      "title": "站台票收藏册",
+      "tagline": "收藏册里的站台票被抖乱了，只能两张两张地对调。按线路顺序把它们排回册子上，步数不多，手别太碎。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2412"
+    },
+    {
+      "no": "2413",
+      "slug": "second-to-last-stop",
+      "path": "games/2413-second-to-last-stop/index.html",
+      "title": "倒数第二站",
+      "tagline": "九站站名头尾相接，只有倒数第二站值得倒过来念一遍。报站屏幕下面还挂着一台没人用的发报机。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2413"
+    },
+    {
+      "no": "2414",
+      "slug": "three-long-two-short",
+      "path": "games/2414-three-long-two-short/index.html",
+      "title": "广播里的三长两短",
+      "tagline": "站台信号灯一短一长地闪，闪出来的是一串电报码。短是点，长是划，听懂了就先别急着译。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2414"
+    },
+    {
+      "no": "2415",
+      "slug": "bench-newspaper",
+      "path": "games/2415-bench-newspaper/index.html",
+      "title": "长椅上的旧报纸",
+      "tagline": "候车长椅上有人落下一张报纸。年地字阵里横竖埋着五个站名，先点一头，再点另一头，把它们圈出来。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2415"
+    },
+    {
+      "no": "2416",
+      "slug": "slow-clock-minute",
+      "path": "games/2416-slow-clock-minute/index.html",
+      "title": "钟慢了一分钟",
+      "tagline": "候车厅的大钟慢了，可慢了多少没人说得清。每次猜一个分钟数，钟只回你「不止」或「不到」。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2416"
+    },
+    {
+      "no": "2417",
+      "slug": "kiosk-order-list",
+      "path": "games/2417-kiosk-order-list/index.html",
+      "title": "站台小卖部的进货单",
+      "tagline": "推车只有那么大，货架上的东西每样只占几格、赚几块钱。挑一车装得下、又赚够本的东西，递给站长签字。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2417"
+    },
+    {
+      "no": "2418",
+      "slug": "carriage-joint-door",
+      "path": "games/2418-carriage-joint-door/index.html",
+      "title": "车厢连接处的门",
+      "tagline": "每节车厢的门脾气都不一样：有的只认一下，有的让你别碰，有的要你按住两秒。照规矩来，四节走完，才到得了餐车。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2418"
+    },
+    {
+      "no": "2419",
+      "slug": "missed-your-stop",
+      "path": "games/2419-missed-your-stop/index.html",
+      "title": "坐过站",
+      "tagline": "报站声一闪而过，你只能听清一个站名。听见「青石」就按「下车」，别的站别动——按错三次，你就真的坐过站了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2419"
+    },
+    {
+      "no": "2420",
+      "slug": "remaining-tickets-screen",
+      "path": "games/2420-remaining-tickets-screen/index.html",
+      "title": "电子屏上的余票",
+      "tagline": "大屏上的余票数字跳得比心跳快：卖几张、退几张、加开一趟。六道题算下来，你才知道还买不买得上票。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2420"
+    },
+    {
+      "no": "2421",
+      "slug": "vending-coin-slot",
+      "path": "games/2421-vending-coin-slot/index.html",
+      "title": "站台售货机的投币口",
+      "tagline": "「老站台」汽水售货机试玩广告：三枚硬币拖进投币口，掉出一罐。掉歪了币会滚到地上，捡回来还得再投。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2421"
+    },
+    {
+      "no": "2422",
+      "slug": "flip-board-calls",
+      "path": "games/2422-flip-board-calls/index.html",
+      "title": "翻牌叫号",
+      "tagline": "叫号屏上的号牌都扣着，每次只能翻两张。两张是同一个站，才叫成功——记性不好，这队就排不完。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2422"
+    },
+    {
+      "no": "2423",
+      "slug": "night-shift-log",
+      "path": "games/2423-night-shift-log/index.html",
+      "title": "值班员的夜班记录",
+      "tagline": "八行夜班记录，有一行写着不可能发生的事。对着站台规矩一条条看，把那行挑出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2423"
+    },
+    {
+      "no": "2424",
+      "slug": "water-jug-four",
+      "path": "games/2424-water-jug-four/index.html",
+      "title": "车厢水箱量出四升",
+      "tagline": "车上只有一只 5 升水箱和一只 3 升水箱，没有刻度。用装满、倒空、互相倒这三件事，量出正好 4 升。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2424"
+    },
+    {
+      "no": "2425",
+      "slug": "thirteenth-step",
+      "path": "games/2425-thirteenth-step/index.html",
+      "title": "天桥的第十三级台阶",
+      "tagline": "天桥台阶一阶阶往上数，规矩是老的：含 4 的、4 的倍数，都不能踩。二十四阶，一脚没踩错，才算过桥。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2425"
+    },
+    {
+      "no": "2426",
+      "slug": "green-train-window",
+      "path": "games/2426-green-train-window/index.html",
+      "title": "绿皮车的窗",
+      "tagline": "绿皮车开得很慢，窗外的树、电线杆、牛和站牌一个接一个掠过去。这一趟过去几块站牌，你得自己数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2426"
+    },
+    {
+      "no": "2427",
+      "slug": "ticket-notch-pattern",
+      "path": "games/2427-ticket-notch-pattern/index.html",
+      "title": "站台票上的剪口",
+      "tagline": "检票员剪的缺口有圆有方有三角，一沓票顺着看下来，下一个剪口是什么形状？六沓看完，手才不抖。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2427"
+    },
+    {
+      "no": "2428",
+      "slug": "three-platform-roster",
+      "path": "games/2428-three-platform-roster/index.html",
+      "title": "三站台排班",
+      "tagline": "六趟车，三个站台，时间有交叠。同一站台上不能同时停两趟——把每趟车排进不打架的站台里。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2428"
+    },
+    {
+      "no": "2429",
+      "slug": "rainy-last-bus",
+      "path": "games/2429-rainy-last-bus/index.html",
+      "title": "雨夜末班车",
+      "tagline": "23:40，雨下个不停，站台上只有你和一个打伞的老太太。她说车 23:57 才到。你决定做点什么，或者什么都不做。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2429"
+    },
+    {
+      "no": "2430",
+      "slug": "queue-call-machine",
+      "path": "games/2430-queue-call-machine/index.html",
+      "title": "排队叫号机",
+      "tagline": "叫号屏一次念一个号，念完就清空。照着刚才叫号的顺序，把号一个个点回去——记不住，就只能接着排队。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2430"
+    },
+    {
+      "no": "2431",
+      "slug": "locker-slip",
+      "path": "games/2431-locker-slip/index.html",
+      "title": "行李寄存柜的密码条",
+      "tagline": "寄存柜的取件码是四位数，三张纸条各说一半。柜号贴在门上，纸条塞在缝里，剩下的事得自己算。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2431"
+    },
+    {
+      "no": "2432",
+      "slug": "windsock-wind",
+      "path": "games/2432-windsock-wind/index.html",
+      "title": "站台的风向袋",
+      "tagline": "雨棚外的风向袋一会儿左一会儿右，行李车被侧风吹得直晃。左右顶住它，别让车滑出站台边线。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2432"
+    },
+    {
+      "no": "2433",
+      "slug": "ticket-typer",
+      "path": "games/2433-ticket-typer/index.html",
+      "title": "打票员的手速",
+      "tagline": "票号一闪，你得把它原样敲进机器里。四十五秒敲完十张，敲错三次，窗口外的人就开始敲玻璃了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2433"
+    },
+    {
+      "no": "2434",
+      "slug": "conductor-rounds",
+      "path": "games/2434-conductor-rounds/index.html",
+      "title": "按票号查过去",
+      "tagline": "乘务员查票不走回头路：一张张票号从小到大，在座位表里按顺序点过去。四十五秒，点错要罚两秒。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2434"
+    },
+    {
+      "no": "2435",
+      "slug": "ten-on-platform",
+      "path": "games/2435-ten-on-platform/index.html",
+      "title": "站台上的十个人",
+      "tagline": "末班车晚点，站台上站着十个人，各有各的行李和心事。看清他们手里拿的、脚边放的，然后回答四句问话。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2435"
+    },
+    {
+      "no": "2436",
+      "slug": "delay-insurance",
+      "path": "games/2436-delay-insurance/index.html",
+      "title": "晚点险",
+      "tagline": "「准点保」晚点险试玩广告：一注两块钱，车晚几分钟就赔几块钱。五趟车，你决定每趟买不买。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2436"
+    },
+    {
+      "no": "2437",
+      "slug": "tunnel-mirrors",
+      "path": "games/2437-tunnel-mirrors/index.html",
+      "title": "隧道里的七面镜子",
+      "tagline": "信号灯的光从左下角射进来，七面镜子各斜各的。点镜子让它翻个面，把光拐个弯，一路送进出口。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2437"
+    },
+    {
+      "no": "2438",
+      "slug": "car-number-merge",
+      "path": "games/2438-car-number-merge/index.html",
+      "title": "并到一起的车厢",
+      "tagline": "两节同号的车厢能并成一节，号数翻一倍。一格格挪，一格格并，并出一节 32 号车厢，编组就完成。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2438"
+    },
+    {
+      "no": "2439",
+      "slug": "after-last-train",
+      "path": "games/2439-after-last-train/index.html",
+      "title": "末班车之后",
+      "tagline": "末班车开走之后，站台的时间卡在 23:59。结局页别急着关——那枚碎片，也归站台管。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2439"
+    },
+    {
+      "no": "2440",
+      "slug": "tear-off-calendar",
+      "path": "games/2440-tear-off-calendar/index.html",
+      "title": "撕剩的那一天",
+      "tagline": "日历撕到最后一页，这个月到底有几天谁也说不好——替五张月历把撕口下的那几天补全。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2440"
+    },
+    {
+      "no": "2441",
+      "slug": "three-hourglasses",
+      "path": "games/2441-three-hourglasses/index.html",
+      "title": "三只沙漏",
+      "tagline": "只有两只沙漏，要量出精确的分钟数：翻过来，等它漏完，一分不多一分不少。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2441"
+    },
+    {
+      "no": "2442",
+      "slug": "long-last-second",
+      "path": "games/2442-long-last-second/index.html",
+      "title": "最后一秒很长",
+      "tagline": "倒计时跳到 0 的那一瞬间，秒针会多停一会儿。抓住它，按下去；早一拍晚一拍，都算没抓住。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2442"
+    },
+    {
+      "no": "2443",
+      "slug": "sun-shift",
+      "path": "games/2443-sun-shift/index.html",
+      "title": "替太阳值班",
+      "tagline": "太阳今天请假，由你来定日出日落。把昼长调得和值班表一分不差，这一天的昼夜才肯交接。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2443"
+    },
+    {
+      "no": "2444",
+      "slug": "yesterday-wardrobe",
+      "path": "games/2444-yesterday-wardrobe/index.html",
+      "title": "昨天你穿什么",
+      "tagline": "前天、昨天、大前天，每天只有三秒让你看清楚。然后问问你：那天，戴的是什么颜色？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2444"
+    },
+    {
+      "no": "2445",
+      "slug": "beyond-leap-day",
+      "path": "games/2445-beyond-leap-day/index.html",
+      "title": "闰日之外",
+      "tagline": "二月最多只有二十九天，谁都知道。可这本旧日历的封底，好像还粘着没印出来的一页。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2445"
+    },
+    {
+      "no": "2446",
+      "slug": "set-the-hands",
+      "path": "games/2446-set-the-hands/index.html",
+      "title": "拨针到点",
+      "tagline": "一只没有数字的旧挂钟，时针压在两根刻度之间。看清它指的是几点，再把它拨到点上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2446"
+    },
+    {
+      "no": "2447",
+      "slug": "false-ring-count",
+      "path": "games/2447-false-ring-count/index.html",
+      "title": "年轮会说谎",
+      "tagline": "树桩切面上，一圈是一年，可其中总有一圈是虚线——那年春天来得太早，它不算数。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2447"
+    },
+    {
+      "no": "2448",
+      "slug": "snooze-ad",
+      "path": "games/2448-snooze-ad/index.html",
+      "title": "迟到的闹钟",
+      "tagline": "铃响才按，不响别碰。买一送一的贪睡闹钟广告：你每按掉一次，它就当没听见，再响一次。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2448"
+    },
+    {
+      "no": "2449",
+      "slug": "timezone-baton",
+      "path": "games/2449-timezone-baton/index.html",
+      "title": "时差接力",
+      "tagline": "一根接力棒从北京传到东京、开罗、伦敦、纽约。每传一站，表就得拨一次——拨错了，棒就掉在地上。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2449"
+    },
+    {
+      "no": "2450",
+      "slug": "longest-shadow",
+      "path": "games/2450-longest-shadow/index.html",
+      "title": "影子最长时",
+      "tagline": "太阳挪一寸，杆影就长一分。把太阳拖到恰到好处的高度，让影子正好是杆高的那么多倍。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2450"
+    },
+    {
+      "no": "2451",
+      "slug": "three-days-order",
+      "path": "games/2451-three-days-order/index.html",
+      "title": "昨天今天明天",
+      "tagline": "前天、昨天、今天、明天、大后天——词都认识，可要按时间先后一个个点出来，手就不听使唤了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2451"
+    },
+    {
+      "no": "2452",
+      "slug": "wait-one-beat",
+      "path": "games/2452-wait-one-beat/index.html",
+      "title": "等一拍",
+      "tagline": "节拍器每 0.6 秒敲一下，可你只许在画了实心点的拍子上按。该停的那拍，手可得忍住。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2452"
+    },
+    {
+      "no": "2453",
+      "slug": "finale-rehearsal",
+      "path": "games/2453-finale-rehearsal/index.html",
+      "title": "终章预演",
+      "tagline": "终章落幕前要彩排：从二十数到零，你和旁白轮流念，每次念一两个数。念到零的人去按落幕键——可没人想按。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2453"
+    },
+    {
+      "no": "2454",
+      "slug": "tomorrow-drawer",
+      "path": "games/2454-tomorrow-drawer/index.html",
+      "title": "明天的抽屉",
+      "tagline": "三只抽屉写着昨天、今天、明天。每晚睡前，字条会被收进其中一只，然后抽屉开始悄悄换位置。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2454"
+    },
+    {
+      "no": "2455",
+      "slug": "time-bank",
+      "path": "games/2455-time-bank/index.html",
+      "title": "时间银行",
+      "tagline": "这家银行只收时间，利息也付时间。每张存单只能用一次，到期日不能超——算清楚，再开柜。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2455"
+    },
+    {
+      "no": "2456",
+      "slug": "one-extra-candle",
+      "path": "games/2456-one-extra-candle/index.html",
+      "title": "蜡烛多了一支",
+      "tagline": "蛋糕店广告：许愿蜡烛多送一支，金闪闪的。它不能吹——吹了，愿望就归店家了。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2456"
+    },
+    {
+      "no": "2457",
+      "slug": "clocktower-maze",
+      "path": "games/2457-clocktower-maze/index.html",
+      "title": "钟楼迷宫",
+      "tagline": "钟楼里的走廊夜里会变样。三根指针散落在迷宫里，捡齐它们，钟才会给你开门。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2457"
+    },
+    {
+      "no": "2458",
+      "slug": "delay-three-seconds",
+      "path": "games/2458-delay-three-seconds/index.html",
+      "title": "延迟三秒",
+      "tagline": "这架钟楼的落针机关有毛病：按下按钮，三秒之后针才落下来。你得提前三秒，猜出它会停在哪儿。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2458"
+    },
+    {
+      "no": "2459",
+      "slug": "hourglass-backwards",
+      "path": "games/2459-hourglass-backwards/index.html",
+      "title": "沙漏倒着放",
+      "tagline": "玻璃底下的刻字，只有把沙漏倒过来才看得清。四格锁，四位暗语——有些编号，是从沙子下面漏出来的。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2459"
+    },
+    {
+      "no": "2460",
+      "slug": "longest-winter-night",
+      "path": "games/2460-longest-winter-night/index.html",
+      "title": "冬至夜最长",
+      "tagline": "冬至这一夜，天黑得最久。一支蜡烛只烧三格，风口上的格子点了就灭——把整夜照亮，只给你四支。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2460"
+    },
+    {
+      "no": "2461",
+      "slug": "memo-notes",
+      "path": "games/2461-memo-notes/index.html",
+      "title": "备忘纸条",
+      "tagline": "冰箱上贴的四张便签，每一张都少算了一步。把时间算清楚，今天才不会赶错场。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2461"
+    },
+    {
+      "no": "2462",
+      "slug": "missed-bus",
+      "path": "games/2462-missed-bus/index.html",
+      "title": "错过的班车",
+      "tagline": "站牌上时刻表印得清清楚楚，可你总是差那么几分钟。看清班次、算准车程，别再送车了。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2462"
+    },
+    {
+      "no": "2463",
+      "slug": "letter-from-future",
+      "path": "games/2463-letter-from-future/index.html",
+      "title": "未来信",
+      "tagline": "两封从以后寄来的信，在邮路上把句子颠散了。按读得通的顺序一句句点回去，才拆得开。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2463"
+    },
+    {
+      "no": "2464",
+      "slug": "second-hand-froze",
+      "path": "games/2464-second-hand-froze/index.html",
+      "title": "停住的秒针",
+      "tagline": "一墙的钟，秒针都在走——除了其中一只。它停住了，可没人宣布它停。把它指出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2464"
+    },
+    {
+      "no": "2465",
+      "slug": "daylight-saving-ad",
+      "path": "games/2465-daylight-saving-ad/index.html",
+      "title": "调表弹窗",
+      "tagline": "「夏令时已开始，请立即调整您的时钟。」五个弹窗，两个大按钮都是坑，真正管用的那个小叉藏在角上。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2465"
+    },
+    {
+      "no": "2466",
+      "slug": "sundial-finger",
+      "path": "games/2466-sundial-finger/index.html",
+      "title": "日晷指认",
+      "tagline": "日晷没有指针，只有影子。影子指到哪儿，就是几点——可它每过一个钟头，才肯挪十五度。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2466"
+    },
+    {
+      "no": "2467",
+      "slug": "backward-clock",
+      "path": "games/2467-backward-clock/index.html",
+      "title": "倒着走的钟",
+      "tagline": "这只钟的指针是倒着转的。它指着三点，其实已经九点——把表盘翻过来算，别被自己的眼睛骗了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2467"
+    },
+    {
+      "no": "2468",
+      "slug": "dusk-checklist",
+      "path": "games/2468-dusk-checklist/index.html",
+      "title": "黄昏清单",
+      "tagline": "天快黑了，事情要分天黑前做、还是天黑后做。清单一行行跳出来，四秒内把那一行归到对的那一栏。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2468"
+    },
+    {
+      "no": "2469",
+      "slug": "old-desk-calendar",
+      "path": "games/2469-old-desk-calendar/index.html",
+      "title": "台历缺了三页",
+      "tagline": "台历被撕走了三页，只留下三行铅笔印。猜对三个数字，每次只告诉你对了几个、位置对不对。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2469"
+    },
+    {
+      "no": "2470",
+      "slug": "quarter-hour",
+      "path": "games/2470-quarter-hour/index.html",
+      "title": "一刻钟",
+      "tagline": "叫号屏上数字一格一格跳。前面还有几个人、每个人办多久、轮到你是几点——排过队的人都会算。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2470"
+    },
+    {
+      "no": "2471",
+      "slug": "yesterday-unread",
+      "path": "games/2471-yesterday-unread/index.html",
+      "title": "昨天未读",
+      "tagline": "聊天记录里只写着「1 小时前」「刚刚」，可午夜的钟不等人。把那些含糊的时间，换算成真正的一刻。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2471"
+    },
+    {
+      "no": "2472",
+      "slug": "birthday-odds",
+      "path": "games/2472-birthday-odds/index.html",
+      "title": "生日赌桌",
+      "tagline": "屋里站着一群人。你说，里面有没有两个人同一天生日？押有，还是押没有——五局，赢四局才下得了桌。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2472"
+    },
+    {
+      "no": "2473",
+      "slug": "count-eight-sheep",
+      "path": "games/2473-count-eight-sheep/index.html",
+      "title": "数到第八只羊",
+      "tagline": "羊一只只跳过栅栏，跳过去才数。可有的羊是回头跳的——它不算数，你要是跟着数了，就得从头再数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2473"
+    },
+    {
+      "no": "2474",
+      "slug": "hourglass-shop-ad",
+      "path": "games/2474-hourglass-shop-ad/index.html",
+      "title": "沙漏清仓",
+      "tagline": "沙漏店年终清仓：顾客要多少分钟，你就从货架上挑几只凑出来。多一分钟少一分钟，这单都不算。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2474"
+    },
+    {
+      "no": "2475",
+      "slug": "nine-days-cold",
+      "path": "games/2475-nine-days-cold/index.html",
+      "title": "数九",
+      "tagline": "冬至一到就开始数九：九天算一个九，数完九个九，春天才肯来。把日子一天天数准，别数漏了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2475"
+    },
+    {
+      "no": "2476",
+      "slug": "time-mailbox",
+      "path": "games/2476-time-mailbox/index.html",
+      "title": "时光邮筒",
+      "tagline": "寄往未来的信，每十年要贴一枚时光邮票，不足十年按十年算。今年 2026——你算算，寄到 2501 年要贴几枚。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2476"
+    },
+    {
+      "no": "2477",
+      "slug": "second-hand-tug",
+      "path": "games/2477-second-hand-tug/index.html",
+      "title": "秒针拔河",
+      "tagline": "秒针卡在表盘正中，两头都在拉：你这边每按一下，它往你这边挪一格。三局两胜，拉到自己那头才算数。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2477"
+    },
+    {
+      "no": "2478",
+      "slug": "midnight-no-relief",
+      "path": "games/2478-midnight-no-relief/index.html",
+      "title": "零点不交班",
+      "tagline": "钟楼的交班键在零点整亮起，亮三十秒就灭。可要是你多等一会儿——它会变成别的字。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2478"
+    },
+    {
+      "no": "2479",
+      "slug": "time-shards",
+      "path": "games/2479-time-shards/index.html",
+      "title": "时间碎片",
+      "tagline": "九块时间碎片被打乱在格子里，只剩一格空位。一块一块滑回去，把这一天重新拼完整。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2479"
+    },
+    {
+      "no": "2480",
+      "slug": "late-museum",
+      "path": "games/2480-late-museum/index.html",
+      "title": "迟到博物馆",
+      "tagline": "这座博物馆只展出「迟到」：慢五分钟的钟、没赶上的末班车、晚到的信。五个展厅都答对时间，才赶得上闭馆。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2480"
+    },
+    {
+      "no": "2481",
+      "slug": "countdown-board",
+      "path": "games/2481-countdown-board/index.html",
+      "title": "倒计时牌",
+      "tagline": "九块号码牌从九倒数到一。每按掉一块，剩下的牌就重新洗一次位——眼睛得比倒计时快。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2481"
+    },
+    {
+      "no": "2482",
+      "slug": "water-clock",
+      "path": "games/2482-water-clock/index.html",
+      "title": "更漏",
+      "tagline": "旧时没有钟，只有壶里的水一滴一滴地漏。一昼夜一百刻——先把刻、时辰、更点换算清楚。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2482"
+    },
+    {
+      "no": "2483",
+      "slug": "tomorrow-weather-ad",
+      "path": "games/2483-tomorrow-weather-ad/index.html",
+      "title": "明日天气台",
+      "tagline": "「明天的天气，今天就送到。」四个城市，四种天气，把图标和城市一一对上，这则广告才算播完。",
+      "category": "ad",
+      "status": "done",
+      "fragment": "FRAG-2483"
+    },
+    {
+      "no": "2484",
+      "slug": "year-of-364",
+      "path": "games/2484-year-of-364/index.html",
+      "title": "一年只有364天",
+      "tagline": "某委员会给世界换了历法：13 个月，每月 28 天，每月 1 号都是星期一。现在，把那个不存在的日期指出来。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2484"
+    },
+    {
+      "no": "2485",
+      "slug": "mirrored-clock",
+      "path": "games/2485-mirrored-clock/index.html",
+      "title": "镜中钟",
+      "tagline": "电子钟照镜子，数字会左右调个个儿：0、1、8 还是自己，2 和 5 互换。镜子里的那个时间，是几点？",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2485"
+    },
+    {
+      "no": "2486",
+      "slug": "rewind-button",
+      "path": "games/2486-rewind-button/index.html",
+      "title": "倒着背一遍",
+      "tagline": "四盏灯依次亮起，你得像倒带一样，从最后一盏开始，原路倒着按回去。顺序一乱，灯就全灭了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2486"
+    },
+    {
+      "no": "2487",
+      "slug": "old-photo",
+      "path": "games/2487-old-photo/index.html",
+      "title": "旧照片谎话",
+      "tagline": "四张旧照片，每张都混进了一个「不该出现在那年」的东西。把它从照片里挑出来。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2487"
+    },
+    {
+      "no": "2488",
+      "slug": "lullaby-blank",
+      "path": "games/2488-lullaby-blank/index.html",
+      "title": "摇篮曲",
+      "tagline": "四句摇篮曲，每句都缺了最后一个字。哪个字押韵，哪儿就是它——填对了，宝宝才睡得着。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2488"
+    },
+    {
+      "no": "2489",
+      "slug": "hourglass-maze",
+      "path": "games/2489-hourglass-maze/index.html",
+      "title": "沙漏迷宫",
+      "tagline": "三只沙漏等着灌沙，三只沙袋堵在走廊里。推着走，一次一格——推到沙漏头上才算完。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2489"
+    },
+    {
+      "no": "2490",
+      "slug": "last-train",
+      "path": "games/2490-last-train/index.html",
+      "title": "末班车",
+      "tagline": "站牌上的末班车时刻表缺了一个数。看不出发车间隔的人，只能在站台上一直等下去。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2490"
+    },
+    {
+      "no": "2491",
+      "slug": "make-up-workdays",
+      "path": "games/2491-make-up-workdays/index.html",
+      "title": "调休日历",
+      "tagline": "周末不一定休息，工作日也不一定上班。给你一个月的大小、一号是星期几、还有调休安排——算算这个月要上几天班。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2491"
+    },
+    {
+      "no": "2492",
+      "slug": "last-light-out",
+      "path": "games/2492-last-light-out/index.html",
+      "title": "最后一盏灯",
+      "tagline": "每按一盏灯，它和上下左右的灯一起翻转。把最后一盏灯关掉，整栋楼才算睡了。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2492"
+    },
+    {
+      "no": "2493",
+      "slug": "how-long-minute",
+      "path": "games/2493-how-long-minute/index.html",
+      "title": "一分钟有多长",
+      "tagline": "秒表被遮住了，你只能靠心里那口气。练三次，然后正式估一回——误差在三秒以内，就算你赢了时间。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2493"
+    },
+    {
+      "no": "2494",
+      "slug": "midnight-radio",
+      "path": "games/2494-midnight-radio/index.html",
+      "title": "午夜电台",
+      "tagline": "零点以后只剩三个台还在播。旋钮没有刻度，只有沙沙的杂音——越靠近那个频率，杂音越小。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2494"
+    },
+    {
+      "no": "2495",
+      "slug": "time-capsule",
+      "path": "games/2495-time-capsule/index.html",
+      "title": "时间胶囊",
+      "tagline": "二十年前埋下的铁盒挖出来了，里面是四对一模一样的老物件。翻开两张一样的，把它们配成一对——翻的次数有限。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2495"
+    },
+    {
+      "no": "2496",
+      "slug": "expiry-day",
+      "path": "games/2496-expiry-day/index.html",
+      "title": "过期之日",
+      "tagline": "冰箱和储物柜里，每样东西都印着生产日期和保质期。把日子加上去，看看哪一样已经过期了。",
+      "category": "puzzle",
+      "status": "done",
+      "fragment": "FRAG-2496"
+    },
+    {
+      "no": "2497",
+      "slug": "shadow-race",
+      "path": "games/2497-shadow-race/index.html",
+      "title": "影子赛跑",
+      "tagline": "太阳一挪，影子就长；影子一长，你跳得就高。看准影子的长短再起跳，别让高栏把你拦下来。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2497"
+    },
+    {
+      "no": "2498",
+      "slug": "farewell-list",
+      "path": "games/2498-farewell-list/index.html",
+      "title": "道别清单",
+      "tagline": "五个要说再见的地方，而你只有三口气的勇气。把话说出口要花勇气，不说又会遗憾——五场走完，手里得攒够回执。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2498"
+    },
+    {
+      "no": "2499",
+      "slug": "stopped-clock",
+      "path": "games/2499-stopped-clock/index.html",
+      "title": "停摆的钟",
+      "tagline": "钟停了，三枚齿轮要按大小顺序从「时」轴搬到「秒」轴——大齿轮永远不许压在小齿轮上。",
+      "category": "classic",
+      "status": "done",
+      "fragment": "FRAG-2499"
+    },
+    {
+      "no": "2500",
+      "slug": "last-night",
+      "path": "games/2500-last-night/index.html",
+      "title": "最后一个夜晚",
+      "tagline": "明天起就要搬到别处去了，今晚是最后一夜。八个钟头，至少睡四小时，剩下的时间怎么花——选到心满意足，再关灯。",
+      "category": "mystery",
+      "status": "done",
+      "fragment": "FRAG-2500"
+    },
+    {
+      "no": "2501",
+      "slug": "finale-archive",
+      "path": "games/2501-finale-archive/index.html",
+      "title": "终章档案",
+      "tagline": "从 001 数到 2501，只缺一个 019。全库第 2500 份，最后一格；终章还差一个落款——如果你记得那个编号，就把它写在落款处。",
+      "category": "meta",
+      "status": "done",
+      "fragment": "FRAG-2501"
     }
   ]
 };

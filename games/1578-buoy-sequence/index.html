@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮标闪点 · 档案 1578</title>
+<meta name="ga:title" content="浮标闪点">
+<meta name="ga:tagline" content="五只浮标，一轮一轮地闪。看一遍，照着顺序点回去；闪到第八轮，你的眼睛就记住整条航道了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e4ecf7;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(700px 460px at 50% -14%,#1e2a55,#101733 58%,#070a1a)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d8dbd;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#55648f;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#f2f6ff;cursor:pointer;user-select:none}
+.sub{margin:0 auto 13px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#96a3cb}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7d8dbd}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.sea{position:relative;padding:16px 12px 14px;border-radius:18px;border:1px solid #2c3a6c;background:linear-gradient(180deg,#13204a 0%,#0d1735 55%,#070d22 100%);box-shadow:0 8px 0 #050916,0 20px 40px rgba(0,0,0,.45);overflow:hidden}
+.wave{position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(90,130,220,.08) 14px 16px);pointer-events:none}
+.buoys{display:flex;justify-content:center;align-items:flex-end;gap:9px;padding:6px 0 14px;position:relative;z-index:1}
+.buoy{position:relative;flex:0 0 52px;height:78px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.buoy .lamp{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#3a4a7a,#1a2547);border:1.5px solid #34447a;transition:.12s;position:relative}
+.buoy .lamp::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#24325e;transition:.12s}
+.buoy .body{width:26px;height:26px;margin-top:3px;border-radius:5px 5px 9px 9px;background:linear-gradient(180deg,#c25a3a,#7c2f1c);border:1px solid #5a2412}
+.buoy .body::after{content:"";display:block;width:26px;height:5px;margin-top:9px;background:rgba(255,255,255,.55)}
+.buoy .idx{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font:9px/1 ui-monospace,Menlo,monospace;color:#6c7cab}
+.buoy.lit .lamp{background:radial-gradient(circle at 36% 32%,#fff6cf,#ffc64a);border-color:#ffe6a8;box-shadow:0 0 22px 6px rgba(255,198,74,.65)}
+.buoy.lit .lamp::after{background:#fff9e0}
+.buoy.hit .lamp{background:radial-gradient(circle at 36% 32%,#c8ffe6,#3fd49a);border-color:#9ff0d0;box-shadow:0 0 22px 6px rgba(63,212,154,.55)}
+.buoy:disabled{cursor:default}
+.status{position:relative;z-index:1;text-align:center;min-height:22px;margin:2px 0 0;font:11.5px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#96a3cb}
+.status.play{color:#ffd98a}.status.ok{color:#8fe3ad}.status.no{color:#ff9a80}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:12px;border:1px solid #2c3a6c;background:#131f44;color:#a9b6dd;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #2c3a6c;border-radius:10px;background:rgba(6,10,26,.45);font-size:11.5px;line-height:1.8;color:#8a97bf}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #2c3a6c;background:#131f44;color:#e4ecf7;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,14,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:18px;border:1px solid #2c3a6c;background:linear-gradient(180deg,#132150,#080f26)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7d8dbd}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#f2f6ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#96a3cb}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2c3a6c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#0e1a3c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:12px;border:1px solid #2c3a6c;background:#131f44;color:#e4ecf7;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1578 / buoy-sequence</div>
+<main class="wrap">
+  <h1 id="title">浮标闪点</h1>
+  <p class="sub">五只浮标，一轮一轮地闪。<b>看一遍</b>，再照着顺序点回去。<br>一共八轮，每轮多闪一下；记错两回，航道就得重新标。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 8 轮</span>
+    <span>闪几下 <b id="lenN">3</b></span>
+    <span class="bad">记错 <b id="badN">0</b> / 2</span>
+  </div>
+  <section class="sea">
+    <div class="buoys" id="buoys"></div>
+    <p class="status" id="status">浮标正在自检……</p>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新标航道</button></div>
+  <div class="note"><b>守标人的口诀：</b>别去记「第几个是几号」，把五只浮标当成五个音，听它闪的节奏；一轮比一轮长，节奏却不变。点错不要紧，这一轮会重放一遍。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1578 · 航道标完</div>
+    <h2 id="ctitle">八轮闪完，航道亮了</h2>
+    <p id="ctext">八轮全对。海面上五只浮标同时亮了一下，像是在跟你点头，又像是在说：下一段夜路，轮到你闪了。</p>
+    <span class="frag" id="cfrag">FRAG-1578 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var BUOYS=5, ROUNDS=8, LIVES=2;
+  var seq=[], round=0, inputAt=0, bad=0, over=false, playing=false, ac=null, timers=[];
+  var $=function(id){ return document.getElementById(id); };
+  var status=$('status'), buoys=$('buoys');
+
+  function note(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.075,t+0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    status.textContent=t;
+    status.className='status'+(cls?' '+cls:'');
+  }
+  function build(){
+    var html='';
+    for(var i=0;i<BUOYS;i++){
+      html+='<button type="button" class="buoy" data-i="'+i+'" aria-label="'+(i+1)+' 号浮标"><span class="lamp"></span><span class="body"></span><span class="idx">'+(i+1)+'</span></button>';
+    }
+    buoys.innerHTML=html;
+  }
+  function clearTimers(){
+    for(var i=0;i<timers.length;i++) clearTimeout(timers[i]);
+    timers=[];
+  }
+  function light(i,cls,dur){
+    var el=buoys.querySelector('[data-i="'+i+'"]');
+    if(!el) return;
+    el.classList.add(cls);
+    timers.push(setTimeout(function(){ el.classList.remove(cls); },dur));
+  }
+  function play(){
+    playing=true;
+    inputAt=0;
+    say('看好了，别眨眼……','play');
+    var delay=380;
+    for(var k=0;k<seq.length;k++){
+      (function(idx,when){
+        timers.push(setTimeout(function(){
+          light(seq[idx],'lit',330);
+          note(240+seq[idx]*70,240,'sine');
+          if(idx===seq.length-1){
+            timers.push(setTimeout(function(){
+              playing=false;
+              say('轮到你了：照着顺序点回去。');
+            },420));
+          }
+        },when));
+      })(k,delay+k*560);
+    }
+  }
+  function nextRound(){
+    var len=3+round;
+    seq=[];
+    for(var i=0;i<len;i++) seq.push(Math.floor(Math.random()*BUOYS));
+    $('roundN').textContent=round+1;
+    $('lenN').textContent=len;
+    play();
+  }
+  function tap(i){
+    if(over || playing) return;
+    light(i,'hit',180);
+    note(240+i*70,110,'triangle');
+    if(seq[inputAt]===i){
+      inputAt++;
+      if(inputAt>=seq.length){
+        round++;
+        if(round>=ROUNDS){
+          over=true;
+          say('八轮全对，浮标一起亮了一次。','ok');
+          note(700,180,'sine');
+          setTimeout(function(){ note(940,260,'sine'); },140);
+          setTimeout(function(){ end(true); },600);
+          return;
+        }
+        say('这一轮对了。下一轮多闪一下。','ok');
+        playing=true;
+        timers.push(setTimeout(function(){ nextRound(); },780));
+      }
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      note(140,220,'sawtooth');
+      if(bad>=LIVES){
+        over=true;
+        say('记错两回，航道灭了。','no');
+        setTimeout(function(){ end(false); },640);
+        return;
+      }
+      say('点错了，这一轮重放一遍。','no');
+      playing=true;
+      inputAt=0;
+      timers.push(setTimeout(function(){ play(); },900));
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1578')<0){ arr.push('FRAG-1578'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1578 · 航道标完':'ARCHIVE 1578 · 航道灭了';
+    $('ctitle').textContent=win?'八轮闪完，航道亮了':'记错两回，浮标熄了';
+    $('ctext').textContent=win
+      ?'八轮全对。海面上五只浮标同时亮了一下，像是在跟你点头，又像是在说：下一段夜路，轮到你闪了。'
+      :'记错两回，五只浮标一齐暗下去。守标人把灯重新拧亮：别记号码，记节奏；一轮比一轮长，节奏是不变的。';
+    $('cfrag').textContent=win?'FRAG-1578 · 已收入':'FRAG-1578 · 未收入';
+  }
+  function end(win){
+    over=true;
+    clearTimers();
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    clearTimers();
+    round=0; bad=0; over=false; playing=false; seq=[];
+    $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    nextRound();
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    clearTimers();
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  buoys.addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t && t!==buoys && !(t.classList && t.classList.contains('buoy'))) t=t.parentNode;
+    if(t && t!==buoys) tap(parseInt(t.getAttribute('data-i'),10));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='第五只浮标的底座上刻着一行小字：「夜里数不清灯的人，天亮前去 1588 号数潮。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4000);
+    }
+  });
+
+  build();
+  restart();
+})();
+</script>
+</body>
+</html>

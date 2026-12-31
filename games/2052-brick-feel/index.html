@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打砖块的手感 · 档案 2052</title>
+<meta name="ga:title" content="打砖块的手感">
+<meta name="ga:tagline" content="老机台的挡板有点粘手，球一打出去就回不来；二十四块砖，三条命，碎完为止。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eaf6ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(650px 420px at 50% -6%,#123c4a,#0b2330 60%,#05121a)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#6ea6b8;text-decoration:none;z-index:40}
+.back:hover{color:#5ff2d0}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#4f7d8c;letter-spacing:.05em;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(26px,7.4vw,34px);letter-spacing:.1em;color:#5ff2d0;font-weight:800;text-shadow:0 0 18px rgba(95,242,208,.4);cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#9ec4d4}
+.sub b{color:#5ff2d0}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 monospace;color:#6ea6b8}
+.hud b{color:#ffd166;font-size:15px}
+.hud .bad b{color:#ff8a9a}
+.stage{border-radius:12px;overflow:hidden;border:1px solid #245a6c;box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 0 4px #06161e;background:#071c26}
+#cv{display:block;width:100%;height:auto;touch-action:none}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9ec4d4}
+.msg.ok{color:#8fe8c0}.msg.no{color:#ff9ab0}
+.tip{margin:9px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#6ea6b8}
+.tip b{color:#5ff2d0}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #245a6c;border-radius:9px;background:#0b2330;color:#6ea6b8;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#0b2a36;border:1px solid #2f6f84;color:#eaf6ff;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,14,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #2f6f84;background:linear-gradient(180deg,#0d2c3a,#06141c)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#6ea6b8}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.08em;color:#5ff2d0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9ec4d4}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2f6f84;background:#0b2a36;color:#ffd166;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2f6f84;background:#103845;color:#eaf6ff;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2052 / brick-feel</div>
+<main class="wrap">
+  <h1 id="title">打砖块的手感</h1>
+  <p class="sub">屏幕顶上码着四排砖，底下<b>一块粘手的挡板</b>。左右拖动接住球，把砖全打碎。<br>球落在挡板外侧就少一条命——三条命用完，这台机今天就关了。</p>
+  <div class="hud"><span>剩砖 <b id="bricks">24</b> / 24</span><span>命 <b id="lives">3</b> / 3</span></div>
+  <div class="stage"><canvas id="cv" width="320" height="420"></canvas></div>
+  <p class="msg" id="msg">把手指放在屏幕上左右拖动，挡板会跟着你。</p>
+  <p class="tip"><b>手感提示：</b>球打在挡板中间弹得直，打在边上弹得斜。电脑上可用 ← → 键。</p>
+  <div class="foot"><button id="reset" type="button">再投一个币</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2052 · 清屏</div>
+    <h2 id="ctitle">二十四块砖，一块不剩</h2>
+    <p id="ctext">最后一块砖碎成四瓣的时候，整块屏幕空了一下。挡板自己回弹了一下，像在等下一颗球——可谁也没有投币了。</p>
+    <span class="frag" id="cfrag">FRAG-2052 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W=320,H=420,COLS=6,ROWS=4,BW=42,BH=15,GAP=6,TOP=38,LEFTOFF=19,MAXLIVES=3,ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var cv=$('cv'), ctx=cv.getContext('2d');
+  var bricks=[], ball={x:160,y:300,vx:0,vy:0,r:6}, paddle={x:160,w:64,h:10}, lives=MAXLIVES, remain=COLS*ROWS;
+  var running=false, raf=0, last=0, keys={l:false,r:false}, stuck=true, over=false, colors=['#5ff2d0','#4cc9f0','#ffd166','#ff7aa8'];
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3200);
+  }
+
+  function makeBricks(){
+    bricks=[];
+    for(var r=0;r<ROWS;r++){
+      for(var c=0;c<COLS;c++){
+        bricks.push({x:LEFTOFF+c*(BW+GAP), y:TOP+r*(BH+GAP), w:BW, h:BH, alive:true, col:colors[r]});
+      }
+    }
+    remain=COLS*ROWS;
+  }
+  function resetBall(){
+    stuck=true;
+    paddle.x=W/2;
+    ball.x=W/2; ball.y=H-56; ball.vx=0; ball.vy=0;
+  }
+  function launch(){
+    if(!stuck||!running) return;
+    stuck=false;
+    var ang=-Math.PI/2+(Math.random()-0.5)*0.9;
+    var sp=250;
+    ball.vx=Math.cos(ang)*sp; ball.vy=Math.sin(ang)*sp;
+    blip(520,60,'square');
+  }
+
+  function step(dt){
+    if(keys.l) paddle.x-=320*dt;
+    if(keys.r) paddle.x+=320*dt;
+    paddle.x=Math.max(paddle.w/2,Math.min(W-paddle.w/2,paddle.x));
+    if(stuck){ ball.x=paddle.x; ball.y=H-38; return; }
+    ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
+    // 墙
+    if(ball.x<ball.r){ ball.x=ball.r; ball.vx=Math.abs(ball.vx); blip(300,40); }
+    if(ball.x>W-ball.r){ ball.x=W-ball.r; ball.vx=-Math.abs(ball.vx); blip(300,40); }
+    if(ball.y<ball.r){ ball.y=ball.r; ball.vy=Math.abs(ball.vy); blip(300,40); }
+    // 挡板
+    var py=H-22;
+    if(ball.vy>0 && ball.y+ball.r>=py && ball.y+ball.r<=py+16 && Math.abs(ball.x-paddle.x)<=paddle.w/2+ball.r){
+      ball.y=py-ball.r;
+      var rel=(ball.x-paddle.x)/(paddle.w/2);
+      rel=Math.max(-1,Math.min(1,rel));
+      var ang=-Math.PI/2+rel*1.0;
+      var sp=Math.min(400,Math.sqrt(ball.vx*ball.vx+ball.vy*ball.vy)*1.03+6);
+      ball.vx=Math.sin(ang)*sp; ball.vy=-Math.abs(Math.cos(ang)*sp);
+      blip(420,50,'square');
+    }
+    // 砖
+    for(var i=0;i<bricks.length;i++){
+      var b=bricks[i];
+      if(!b.alive) continue;
+      if(ball.x+ball.r>b.x && ball.x-ball.r<b.x+b.w && ball.y+ball.r>b.y && ball.y-ball.r<b.y+b.h){
+        b.alive=false; remain--; $('bricks').textContent=remain;
+        // 判断从哪边撞进来
+        var overlapL=ball.x+ball.r-b.x, overlapR=b.x+b.w-(ball.x-ball.r);
+        var overlapT=ball.y+ball.r-b.y, overlapB=b.y+b.h-(ball.y-ball.r);
+        if(Math.min(overlapL,overlapR)<Math.min(overlapT,overlapB)){
+          ball.vx=-ball.vx;
+          ball.x+=overlapL<overlapR?-overlapL:overlapR;
+        } else {
+          ball.vy=-ball.vy;
+          ball.y+=overlapT<overlapB?-overlapT:overlapB;
+        }
+        blip(600+remain*10,50,'square');
+        if(remain<=0){ win(); return; }
+        break;
+      }
+    }
+    // 落底
+    if(ball.y-ball.r>H){
+      lives--; $('lives').textContent=lives;
+      blip(120,260,'sawtooth');
+      if(lives<=0){ lose(); return; }
+      say('漏了。还剩 '+lives+' 条命，按一下屏幕再发球。','no');
+      resetBall();
+    }
+  }
+
+  function draw(){
+    ctx.fillStyle='#071c26'; ctx.fillRect(0,0,W,H);
+    // 网格背景
+    ctx.strokeStyle='rgba(80,160,190,.07)'; ctx.lineWidth=1;
+    for(var gx=0;gx<W;gx+=32){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+    for(var gy=0;gy<H;gy+=32){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+    // 砖
+    for(var i=0;i<bricks.length;i++){
+      var b=bricks[i]; if(!b.alive) continue;
+      ctx.fillStyle=b.col;
+      ctx.globalAlpha=.9;
+      ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(255,255,255,.35)';
+      ctx.fillRect(b.x,b.y,b.w,3);
+    }
+    // 挡板
+    ctx.fillStyle='#eaf6ff';
+    roundRect(paddle.x-paddle.w/2,H-22,paddle.w,paddle.h,5);
+    ctx.fillStyle='#5ff2d0';
+    roundRect(paddle.x-paddle.w/2+2,H-20,paddle.w-4,3,2);
+    // 球
+    if(running){
+      ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,6.2832);
+      ctx.fillStyle='#ffd166'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ball.x-2,ball.y-2,2,0,6.2832); ctx.fillStyle='#fff8dc'; ctx.fill();
+    }
+    // 提示
+    if(stuck && running){
+      ctx.fillStyle='rgba(234,246,255,.85)';
+      ctx.font='13px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('点一下，发球',W/2,H-92);
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill();
+  }
+
+  function loop(now){
+    if(!running) return;
+    if(!last) last=now;
+    var dt=Math.min(.03,(now-last)/1000); last=now;
+    // 子步提高稳定性
+    for(var k=0;k<2 && running;k++) step(dt/2);
+    if(running) draw();
+    raf=requestAnimationFrame(loop);
+  }
+
+  function win(){
+    running=false; over=true; cancelAnimationFrame(raf);
+    draw();
+    blip(660,100); setTimeout(function(){blip(880,130);},100); setTimeout(function(){blip(1180,200);},210);
+    say('二十四块砖，全碎了。','ok');
+    setTimeout(function(){ end(true); },650);
+  }
+  function lose(){
+    running=false; over=true; cancelAnimationFrame(raf);
+    draw();
+    say('三条命都没了。','no');
+    setTimeout(function(){ end(false); },650);
+  }
+
+  function moveTo(clientX){
+    var r=cv.getBoundingClientRect();
+    paddle.x=(clientX-r.left)/r.width*W;
+    paddle.x=Math.max(paddle.w/2,Math.min(W-paddle.w/2,paddle.x));
+  }
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); moveTo(e.clientX); launch(); });
+  cv.addEventListener('pointermove',function(e){ if(e.buttons||e.pointerType==='touch'){ e.preventDefault(); moveTo(e.clientX); } });
+  cv.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'||e.key==='a'){ keys.l=true; e.preventDefault(); }
+    if(e.key==='ArrowRight'||e.key==='d'){ keys.r=true; e.preventDefault(); }
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); launch(); }
+  });
+  window.addEventListener('keyup',function(e){
+    if(e.key==='ArrowLeft'||e.key==='a') keys.l=false;
+    if(e.key==='ArrowRight'||e.key==='d') keys.r=false;
+  });
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('挡板底下的弹簧换过三回；维修单上每次都写着同一句：「手感是换不来的。」'); }
+  });
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2052')<0){ arr.push('FRAG-2052'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2052 · 清屏':'ARCHIVE 2052 · 球漏光了';
+    $('ctitle').textContent=win?'二十四块砖，一块不剩':'三条命，全漏在挡板外头';
+    $('ctext').textContent=win
+      ?'最后一块砖碎成四瓣的时候，整块屏幕空了一下。挡板自己回弹了一下，像在等下一颗球——可谁也没有投币了。'
+      :'挡板停在原地，球从边上的缝里滑下去，屏幕暗成一片深蓝。机台上弹出「再投一币」四个字，闪得很有耐心。';
+    $('cfrag').textContent=win?'FRAG-2052 · 已收入':'FRAG-2052 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    running=false; over=true; cancelAnimationFrame(raf);
+    saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    cancelAnimationFrame(raf);
+    over=false; lives=MAXLIVES; $('lives').textContent=lives;
+    makeBricks(); $('bricks').textContent=remain;
+    resetBall(); $('overlay').classList.remove('on');
+    say('把手指放在屏幕上左右拖动，挡板会跟着你。');
+    running=true; last=0;
+    raf=requestAnimationFrame(loop);
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

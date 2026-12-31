@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五颗骰子的账本 · 档案 2327</title>
+<meta name="ga:title" content="五颗骰子的账本">
+<meta name="ga:tagline" content="五颗骰子，每手能掷三回，留下的才算数。六个格子各填一次，账本凑够六十分，今晚才算没白坐。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#2c2418;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#f1e3c7,#e0c99c 55%,#c8ab78)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7b5a30;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8d6c42;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(24px,7.4vw,33px);letter-spacing:.14em;color:#3a2a12;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:385px;text-align:center;font-size:12.5px;line-height:1.82;color:#6d5028}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7b5a30}
+.hud b{color:#3a2a12;font-size:14px}
+.sheet{padding:13px 12px 12px;border-radius:14px;border:1px solid #b69866;background:linear-gradient(180deg,#fbf3e0,#ecd9b4);box-shadow:0 5px 0 #b69866,0 14px 26px rgba(90,60,20,.22)}
+.diceRow{display:flex;gap:8px;justify-content:center;margin-bottom:11px}
+.die{position:relative;width:54px;height:54px;border-radius:11px;border:0;padding:0;cursor:pointer;background:linear-gradient(160deg,#fffdf4,#e0d4b6);box-shadow:0 4px 0 #7c6a48,0 8px 12px rgba(60,40,10,.25);color:#2a241a;font:800 24px/1 "Songti SC","STSong",serif;transition:transform .12s,box-shadow .12s,opacity .12s}
+.die.held{transform:translateY(-6px);box-shadow:0 10px 0 #7c6a48,0 14px 16px rgba(60,40,10,.3);background:linear-gradient(160deg,#ffe9ac,#e6c377);color:#5a3a08}
+.die.blank{color:#b9a67c;opacity:.75}
+.die.rolled{animation:dd .2s}
+@keyframes dd{from{transform:translateY(-8px) rotate(-8deg)}to{transform:translateY(-6px) rotate(0)}}
+.diceRow .die:not(.held).rolled{animation:dd2 .2s}
+@keyframes dd2{from{transform:translateY(-8px) rotate(8deg)}to{transform:none}}
+.rollRow{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:11px}
+.rollBtn{min-height:48px;padding:0 26px;border-radius:11px;border:0;background:linear-gradient(180deg,#d8a75a,#a9762f);color:#241808;font:800 16px/1 "Songti SC","STSong",serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 4px 0 #6a4a14}
+.rollBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6a4a14}
+.rollBtn:disabled{opacity:.4;cursor:default}
+.leftTxt{font:11px/1.4 ui-monospace,Menlo,monospace;color:#7b5a30}
+.leftTxt b{color:#a8321a}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cat{position:relative;min-height:56px;padding:7px 8px;border-radius:9px;border:1px solid #b69866;background:#fdf6e6;color:#4a3418;font-family:inherit;cursor:pointer;text-align:left;transition:transform .08s}
+.cat:hover:not(:disabled){border-color:#a8321a}
+.cat:disabled{cursor:default}
+.cat b{display:block;font:700 14px/1.3 "Songti SC","STSong",serif;letter-spacing:.04em}
+.cat small{display:block;margin-top:3px;font:10px/1.3 ui-monospace,Menlo,monospace;color:#7b5a30;letter-spacing:.02em}
+.cat .pts{position:absolute;right:8px;top:8px;font:800 15px/1 "Songti SC",serif;color:#a8321a}
+.cat.used{opacity:.42;background:#e9dcc2}
+.cat.used .pts{color:#3a6a3a}
+.cat.zero .pts{color:#9a8a6a}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 22px;border-radius:10px;border:1px solid #8a6234;background:#f6e7c6;color:#5a3a18;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#c8553d,#a5382a);color:#fff3e2;border-color:#8a2a1e;box-shadow:0 4px 0 #6d2016}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#6a4a28}
+.msg.ok{color:#2f7a45}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b69866;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7b5a30;background:rgba(255,248,230,.4)}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#3a2a12;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,20,8,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2327 / yacht-dice</div>
+<main class="wrap">
+  <h1>五颗骰子的账本</h1>
+  <p class="sub">每手五颗骰子，最多掷三回；<b>点骰子把它扣下</b>，扣下的不再重掷。<br>六个格子各填一次，总分够 60，这本账才平。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 6 手</span><span>总分 <b id="total">0</b> / 60</span><span>本手已掷 <b id="rolls">0</b> / 3</span></div>
+  <section class="sheet">
+    <div class="diceRow" id="diceRow"></div>
+    <div class="rollRow">
+      <button class="rollBtn" id="rollBtn" type="button">掷 骰 子</button>
+      <span class="leftTxt" id="leftTxt">点骰子可扣下</span>
+    </div>
+    <div class="cats" id="cats"></div>
+    <p class="msg" id="msg" role="status">先掷一把，看看点数。</p>
+  </section>
+  <div class="bar">
+    <button class="main" id="again2" type="button">换一本新账</button>
+  </div>
+  <p class="tip"><b>账房先生的批注：</b>「机会」一格最稳，早晚要填；「四条」可遇不可求，掷不出就填 0 认了，别在它上面耗掉三回。满堂红二十五分，是穷人家的一顿饱饭。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2327 · 账目两清</small>
+    <h2 id="ctitle">账本够 60 分，今晚没白坐</h2>
+    <p id="ctext">账房先生把算盘一推，珠子归了位：「行，账平了。」他把账本合上，封皮内侧写着一行旧字：「凡掷骰之账，五颗够用；六颗，就是另一个故事了。」</p>
+    <span class="frag" id="cfrag">FRAG-2327 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再记一本</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var GOAL=60, CATS=[
+    {id:'pair',name:'对子',desc:'最大的一对 ×2'},
+    {id:'three',name:'三条',desc:'最大的三条 ×3'},
+    {id:'four',name:'四条',desc:'最大的四条 ×4'},
+    {id:'full',name:'满堂红',desc:'三张同点 + 一对',fixed:25},
+    {id:'straight',name:'顺子',desc:'四颗连号',fixed:20},
+    {id:'chance',name:'机会',desc:'五颗点数相加'}
+  ];
+  var dice=[0,0,0,0,0], held=[0,0,0,0,0], rolls=0, turn=1, total=0, used={}, over=false, locked=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function counts(){
+    var c=[0,0,0,0,0,0,0];
+    dice.forEach(function(v){ if(v>0) c[v]++; });
+    return c;
+  }
+  function highest(c,min){ for(var v=6;v>=1;v--){ if(c[v]>=min) return v; } return 0; }
+  function scoreOf(id){
+    var c=counts();
+    if(id==='pair'){ var v=highest(c,2); return v?2*v:0; }
+    if(id==='three'){ var v3=highest(c,3); return v3?3*v3:0; }
+    if(id==='four'){ var v4=highest(c,4); return v4?4*v4:0; }
+    if(id==='full'){
+      var hasThree=false, hasTwo=false;
+      for(var v=1;v<=6;v++){ if(c[v]>=3) hasThree=true; }
+      for(var v2=1;v2<=6;v2++){ if(c[v2]===2 || (c[v2]>=3 && c[v2]-3>=2)) hasTwo=true; }
+      // 严格的三带二：某个点三张，另一个点正好两张
+      var okFull=false;
+      for(var a=1;a<=6;a++){
+        for(var b=1;b<=6;b++){
+          if(a===b) continue;
+          if(c[a]>=3 && c[b]>=2) okFull=true;
+        }
+      }
+      return okFull?25:0;
+    }
+    if(id==='straight'){
+      var has=[0,0,0,0,0,0,0];
+      dice.forEach(function(v){ if(v>0) has[v]=1; });
+      if((has[1]&&has[2]&&has[3]&&has[4])||(has[2]&&has[3]&&has[4]&&has[5])||(has[3]&&has[4]&&has[5]&&has[6])) return 20;
+      return 0;
+    }
+    if(id==='chance'){ return dice.reduce(function(s,v){return s+v;},0); }
+    return 0;
+  }
+
+  function renderDice(){
+    var box=$('diceRow'); box.innerHTML='';
+    dice.forEach(function(v,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='die'+(held[i]?' held':'')+(v===0?' blank':'');
+      b.textContent=v===0?'·':v;
+      b.setAttribute('aria-label','第'+(i+1)+'颗骰子'+(held[i]?'，已扣下':''));
+      b.addEventListener('click',function(){ toggleHold(i); });
+      box.appendChild(b);
+    });
+  }
+  function renderCats(){
+    var box=$('cats'); box.innerHTML='';
+    CATS.forEach(function(cat){
+      var b=document.createElement('button');
+      b.type='button';
+      var done=!!used[cat.id];
+      var val=scoreOf(cat.id);
+      b.className='cat'+(done?' used':'')+((!done&&rolls>0&&val===0)?' zero':'');
+      b.disabled=done||rolls===0||over||locked;
+      b.innerHTML='<span class="pts">'+(done?used[cat.id]:(rolls>0?val:'—'))+'</span><b>'+cat.name+'</b><small>'+cat.desc+'</small>';
+      b.addEventListener('click',function(){ commit(cat.id); });
+      box.appendChild(b);
+    });
+  }
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+  function hud(){
+    $('rd').textContent=turn; $('total').textContent=total; $('rolls').textContent=rolls;
+    $('leftTxt').innerHTML=rolls===0?'点骰子可扣下':(rolls<3?'还能再掷 <b>'+(3-rolls)+'</b> 回':'不能再掷了，挑个格子填账');
+    $('rollBtn').disabled=(rolls>=3||over||locked);
+  }
+
+  function toggleHold(i){
+    if(rolls===0||over||locked) return;
+    if(dice[i]===0) return;
+    held[i]=held[i]?0:1;
+    blip(held[i]?480:300,0.05);
+    renderDice();
+  }
+
+  function doRoll(){
+    if(rolls>=3||over||locked) return;
+    locked=true;
+    rolls++;
+    for(var k=0;k<5;k++){
+      if(!held[k]) dice[k]=1+Math.floor(Math.random()*6);
+    }
+    renderDice();
+    blip(260,0.05); setTimeout(function(){ blip(300,0.05); },70);
+    locked=false;
+    hud(); renderCats();
+    var sum=dice.reduce(function(s,v){return s+v;},0);
+    say(rolls===3?'最后一掷：'+dice.join(' ')+'。挑一个格子填进账本。':'掷出 '+dice.join(' ')+'（和 '+sum+'）。要扣哪几颗，还是再掷？','');
+    var kids=$('diceRow').children;
+    [].forEach.call(kids,function(el){ el.classList.remove('rolled'); void el.offsetWidth; el.classList.add('rolled'); });
+  }
+
+  function commit(id){
+    if(rolls===0||over||locked||used[id]) return;
+    var cat=CATS.filter(function(c){return c.id===id;})[0];
+    var val=scoreOf(id);
+    used[id]=val; total+=val;
+    blip(560,0.08,'triangle'); if(val>0) setTimeout(function(){ blip(760,0.1,'triangle'); },90);
+    say(cat.name+' 记入 '+val+' 分；账上共 '+total+' 分。','ok');
+    turn++;
+    rolls=0; held=[0,0,0,0,0]; dice=[0,0,0,0,0];
+    renderDice();
+    if(turn>6){
+      over=true;
+      var win=total>=GOAL;
+      say('六格填满，总分 '+total+'。'+(win?'账平了。':'还差 '+(GOAL-total)+' 分。'), win?'ok':'bad');
+      setTimeout(function(){ finish(win); },700);
+      return;
+    }
+    hud(); renderCats();
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'triangle'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2327')<0){ a.push('FRAG-2327'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2327 · 账目两清':'ARCHIVE 2327 · 账没平';
+    $('ctitle').textContent=win?'账本够 60 分，今晚没白坐':'账上不够 60 分，账房先生摇头';
+    $('ctext').textContent=win
+      ?'账房先生把算盘一推，珠子归了位：「行，账平了。」他把账本合上，封皮内侧写着一行旧字：「凡掷骰之账，五颗够用；六颗，就是另一个故事了。」'
+      :'账房先生拨了两遍算盘，摇头：「差着点子呢。」他把骰子拢进木盒：「再记一本，记得扣骰子，别颗颗都重掷。」';
+    $('cfrag').textContent=win?'FRAG-2327 · 已收入':'FRAG-2327 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=false; rolls=0; turn=1; total=0; used={};
+    dice=[0,0,0,0,0]; held=[0,0,0,0,0];
+    $('overlay').classList.remove('on');
+    renderDice(); hud(); renderCats();
+    say('先掷一把，看看点数。','');
+  }
+
+  $('rollBtn').addEventListener('click',doRoll);
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('total').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='总分底下压着半张旧账纸，字迹是别人的：「六颗骰子的那一本，记在 2327 之后——有人叫它 2306，也有人叫它 2325。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

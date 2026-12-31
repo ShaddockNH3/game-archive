@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小夜灯雷达 · 档案 2186</title>
+<meta name="ga:title" content="小夜灯雷达">
+<meta name="ga:tagline" content="屋里藏着三样看不见的东西。点一格，小夜灯报出它离最近的藏物有几步；十六次机会，全找出来才敢关灯。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#dce8f2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(760px 460px at 50% -10%,#1d3350,#0f1f33 56%,#060f1c)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c9cb8;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#506f8c;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.2vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#eaf3ff;cursor:pointer;user-select:none}
+.head p{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.85;color:#94b0c8}
+.head p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7c9cb8}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#f08a7a}
+.lamp{padding:14px 13px 14px;border-radius:16px;border:1px solid #2e4c68;background:linear-gradient(180deg,#132538,#0a1826);box-shadow:0 5px 0 #050d16,0 18px 34px rgba(0,0,0,.5)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:9px;border:1px solid #27435c;background:#0e1e2f;color:#5d7c98;font:700 16px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:background .14s,border-color .14s}
+.cell:hover{background:#152a40}
+.cell:disabled{cursor:default}
+.cell.far{color:#6f8fa8}
+.cell.near{background:#16283a;border-color:#3a6486;color:#cfe4f5}
+.cell.hot{background:#3a2c14;border-color:#e0a04a;color:#ffd98a}
+.cell.boil{background:#3e1c14;border-color:#e06a4a;color:#ffb59a;box-shadow:0 0 14px rgba(224,106,74,.35) inset}
+.cell.found{background:radial-gradient(circle at 50% 45%,#ffe6ae,#c9902e);border-color:#ffe6ae;color:#2a1a06;animation:found .5s}
+@keyframes found{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.legend{display:flex;justify-content:space-between;margin:0 2px 10px;font:10px/1.5 ui-monospace,Menlo,monospace;color:#6f8fa8;flex-wrap:wrap;gap:4px}
+.legend i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.legend em{display:inline-block;width:9px;height:9px;border-radius:2px;font-style:normal}
+.msg{min-height:26px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#94b0c8}
+.msg.good{color:#a9e6c4}.msg.bad{color:#f0a08a}
+.tips{margin:11px 0 0;padding:8px 11px;border:1px dashed #2e4c68;border-radius:8px;font-size:11.5px;line-height:1.8;color:#7c9cb8}
+.tips b{color:#ffd98a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:42px;padding:9px 24px;border:1px solid #2e4c68;border-radius:9px;background:#0f2134;color:#94b0c8;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,9,16,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:354px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3f6482;background:linear-gradient(180deg,#14293e,#08131f)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7c9cb8}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#eaf3ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#94b0c8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a8803e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#1a160c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2e4c68;background:#132a3e;color:#eaf3ff;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:86vw;padding:10px 14px;border-radius:10px;background:#ffd98a;color:#1c1406;font-size:12px;line-height:1.6;opacity:0;transition:all .3s;pointer-events:none;z-index:70;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2186 / nightlight-radar</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="title">小夜灯雷达</h1>
+    <p>屋里藏着三样你看不见的东西。点一格，小夜灯就报出<b>它离最近的藏物还差几步</b>（上下左右走，斜着不算）。十六次机会，三样都找出来，才敢关灯。</p>
+  </div>
+  <div class="hud">
+    <span>点亮剩余 <b id="left">16</b> 次</span>
+    <span>已找到 <b id="found">0</b> / 3</span>
+  </div>
+  <section class="lamp">
+    <div class="board" id="board"></div>
+    <div class="legend">
+      <i><em style="background:#e0664a"></em>1 步</i>
+      <i><em style="background:#e0a04a"></em>2 步</i>
+      <i><em style="background:#3a6486"></em>3–4 步</i>
+      <i><em style="background:#22384e"></em>5 步以上</i>
+      <i><em style="background:#ffe6ae"></em>就是这儿</i>
+    </div>
+    <p class="msg" id="msg" role="status">随便点一格，先听听小夜灯怎么说。</p>
+    <p class="tips"><b>小夜灯读数：</b>数字是从这一格走到最近那件藏物最少要拐几个弯。读数 1，说明藏物就在隔壁四格里；读数越大，它越远。已经点过的格子不用再点，不扣次数。</p>
+  </section>
+  <div class="foot"><button id="restart" type="button">关灯重来</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 2186 · 夜灯记录</div>
+    <h2 id="ctitle">三样都照出来了</h2>
+    <p id="ctext">三样东西被小夜灯照得清清楚楚：一只失踪的袜子、一颗磨圆的牙、还有一个一直没敢关的抽屉。你把灯按灭，黑暗里再没有别的了。</p>
+    <span class="frag" id="cfrag">FRAG-2186 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再照一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=5, TARGETS=3, BUDGET=16;
+  var $=function(id){return document.getElementById(id);};
+  var targets=[], revealed=[], left=BUDGET, found=0, ended=false, au=null;
+
+  function tick(f,d,type,v){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime,o=au.createOscillator(),g=au.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.05,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.12));
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+(d||.12)+.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },3800);
+  }
+  function idx(r,c){ return r*N+c; }
+  function distTo(i){
+    var r=Math.floor(i/N), c=i%N, best=99;
+    targets.forEach(function(t){
+      var tr=Math.floor(t/N), tc=t%N;
+      var d=Math.abs(r-tr)+Math.abs(c-tc);
+      if(d<best) best=d;
+    });
+    return best;
+  }
+
+  function build(){
+    targets=[];
+    while(targets.length<TARGETS){
+      var t=Math.floor(Math.random()*N*N);
+      if(targets.indexOf(t)<0) targets.push(t);
+    }
+    revealed=[]; for(var i=0;i<N*N;i++) revealed.push(null);
+    left=BUDGET; found=0; ended=false;
+    $('overlay').classList.remove('on');
+    $('left').textContent=String(left);
+    $('found').textContent='0';
+    var b=$('board'); b.innerHTML='';
+    for(var k=0;k<N*N;k++){
+      (function(i){
+        var c=document.createElement('button');
+        c.type='button'; c.className='cell'; c.dataset.i=String(i);
+        c.addEventListener('click',function(){ probe(i); });
+        b.appendChild(c);
+      })(k);
+    }
+    say('随便点一格，先听听小夜灯怎么说。','');
+  }
+
+  function probe(i){
+    if(ended) return;
+    if(revealed[i]!==null) return;
+    var d=distTo(i);
+    revealed[i]=d;
+    left--;
+    var cell=$('board').children[i];
+    cell.disabled=true;
+    if(d===0){
+      found++;
+      cell.className='cell found'; cell.textContent='★';
+      tick(660,.14,'sine',.06); setTimeout(function(){ tick(880,.2,'sine',.05); },110);
+      $('found').textContent=String(found);
+      if(found>=TARGETS){
+        ended=true;
+        $('left').textContent=String(left);
+        say('三样都照出来了！可以关灯了。','good');
+        setTimeout(function(){ endGame(true); },700);
+        return;
+      }
+      say('照到了！这是第 '+found+' 样。还有 '+(TARGETS-found)+' 样藏着。','good');
+    }else{
+      cell.textContent=String(d);
+      cell.classList.add(d<=1?'boil':d===2?'hot':d<=4?'near':'far');
+      tick(360,.06,'triangle',.04);
+      say('离最近的那件还差 '+d+' 步。','');
+    }
+    $('left').textContent=String(left);
+    if(left<=0){
+      ended=true;
+      say('灯要点完了，还有 '+(TARGETS-found)+' 样没照出来。','bad');
+      setTimeout(function(){ endGame(false); },720);
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2186')<0){ arr.push('FRAG-2186'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent = win?'三样都照出来了':'灯点完了';
+    $('ctext').textContent = win
+      ? '三样东西被小夜灯照得清清楚楚：一只失踪的袜子、一颗磨圆的牙、还有一个一直没敢关的抽屉。你把灯按灭，黑暗里再没有别的了。'
+      : '小夜灯闪了最后一下，灭了。剩下的藏物缩回黑暗里，你只好摸黑重新按下开关，从头再照一遍。';
+    $('cfrag').textContent = win?'FRAG-2186 · 已收入':'FRAG-2186 · 未收入';
+  }
+  function endGame(win){
+    ended=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    ended=true;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('restart').addEventListener('click',build);
+  $('again').addEventListener('click',build);
+
+  var hits=0, lastHit=0;
+  $('title').addEventListener('click',function(){
+    var n=Date.now();
+    if(n-lastHit>1400) hits=0;
+    lastHit=n; hits++;
+    if(hits>=5){
+      hits=0;
+      toast('小夜灯照不到第 5 行第 5 列。那一格背后是条走廊——走廊尽头，2197 号档案的梦游者正闭着眼往这边走。');
+    }
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>

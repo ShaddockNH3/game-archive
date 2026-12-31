@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮标航线 · 档案 1543</title>
+<meta name="ga:title" content="浮标航线">
+<meta name="ga:tagline" content="小艇顶着浮标走：人站到浮标后面，一推它才往前挪一格。三片水域，把浮标推到泊位上，步数用完就搁浅。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e6f2f5;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#0f3a52 0%,#0a283b 44%,#041420 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#82aab9;text-decoration:none;z-index:50}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5d8595;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.22em;text-indent:.22em;color:#ffe6b8;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:396px;font-size:12.5px;line-height:1.85;color:#a4c0cc}
+.head p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#82aab9}
+.hud b{color:#ffd98a;font-size:14px}
+.hud .bad b{color:#ff9a85}
+.sea{position:relative;padding:12px;border-radius:16px;border:1px solid #1f5068;background:linear-gradient(180deg,#0b3348,#061d2b);box-shadow:0 16px 32px rgba(0,0,0,.45)}
+.grid{display:grid;gap:5px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5vw,23px);line-height:1}
+.cell.water{background:radial-gradient(circle at 50% 42%,#15506c 0%,#0d3a52 62%,#0a2c40 100%);box-shadow:inset 0 0 0 1px rgba(120,190,220,.14)}
+.cell.wall{background:linear-gradient(180deg,#3a4a52,#232f36);box-shadow:inset 0 2px 0 rgba(255,255,255,.1)}
+.cell.wall::after{content:"🪨";font-size:.85em}
+.cell.goal{background:radial-gradient(circle at 50% 42%,#2c6b52 0%,#1b4a3a 62%,#123428 100%);box-shadow:inset 0 0 0 1px rgba(160,230,190,.35)}
+.cell.goal::after{content:"⚓";font-size:.85em;opacity:.8}
+.cell .me,.cell .buoy{position:relative;z-index:2}
+.cell.done{background:radial-gradient(circle at 50% 42%,#3f8f66 0%,#266a48 62%,#184a32 100%);box-shadow:0 0 14px rgba(110,220,160,.45)}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,48px);gap:7px;justify-content:center;margin-top:13px}
+.pad button{border-radius:11px;border:1px solid #236078;background:linear-gradient(180deg,#123f55,#0b2b3d);color:#e6f2f5;font-family:inherit;font-size:18px;cursor:pointer;touch-action:manipulation;user-select:none}
+.pad button:active{background:linear-gradient(180deg,#1d5671,#123f55);transform:translateY(2px)}
+.pad .up{grid-column:2;grid-row:1}
+.pad .left{grid-column:1;grid-row:2}
+.pad .down{grid-column:2;grid-row:2}
+.pad .right{grid-column:3;grid-row:2}
+.act{display:flex;gap:8px;margin-top:12px}
+.act button{flex:1;min-height:46px;border-radius:11px;border:1px solid #1f5068;background:#0b2a3b;color:#a4c0cc;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.act button:disabled{opacity:.4}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a4c0cc}
+.say.good{color:#a8ecbe}.say.bad{color:#ff9a85}
+.rule{margin:12px 0 0;padding:9px 12px;border:1px dashed #1f5068;border-radius:10px;background:rgba(5,18,28,.6);font-size:11.5px;line-height:1.8;color:#82aab9}
+.rule b{color:#ffd98a}
+.btns{display:flex;justify-content:center;margin-top:12px}
+.btns button{border:1px solid #1f5068;background:#0a2434;color:#a4c0cc;font-family:inherit;font-size:12.5px;padding:10px 22px;border-radius:10px;cursor:pointer}
+.buoy{position:fixed;left:16px;bottom:16px;width:34px;height:34px;border-radius:50%;border:5px solid #e8eef1;box-shadow:0 0 0 2px #d9503a inset,0 0 0 4px #e8eef1;cursor:pointer;z-index:40;opacity:.8;background:#0b2b3d}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#061d2b;border:1px solid #2f7a96;color:#e6f2f5;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,16,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #2f7a96;background:linear-gradient(180deg,#0c2c40,#03121c);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#82aab9}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#c9f2ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a4c0cc}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2f7a96;background:#06202e;color:#ffd98a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #2f7a96;background:#124358;color:#e6f2f5;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1543 / buoy-route</div>
+<main class="wrap">
+  <div class="head">
+    <h1>浮标航线</h1>
+    <p>小艇顶着浮标走：<b>人站到浮标后面，往前一顶，浮标才挪一格</b>。浮标被推到墙边或角落就动不了了。<br>方向键、WASD 或屏上按钮操作。三片水域，步数用完就搁浅。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="lvlN">1</b> / 3 片水域</span>
+    <span>步数 <b id="stepN">0</b> / <span id="limN">0</span></span>
+    <span class="bad">已通关 <b id="outN">0</b></span>
+  </div>
+  <section class="sea"><div class="grid" id="grid"></div></section>
+  <div class="pad">
+    <button class="up" type="button" data-d="up">▲</button>
+    <button class="left" type="button" data-d="left">◀</button>
+    <button class="down" type="button" data-d="down">▼</button>
+    <button class="right" type="button" data-d="right">▶</button>
+  </div>
+  <div class="act">
+    <button id="undo" type="button">退 一 步</button>
+    <button id="resetLvl" type="button">重 来 这 片</button>
+  </div>
+  <p class="say" id="say">先绕到浮标后面，再顶它。</p>
+  <p class="rule"><b>顶浮标的诀窍：</b>浮标只能被「推」不能「拉」。先把人走到浮标后面那条线上，再贴着它推——推之前想清楚，这一格推过去，下一格要往哪儿拐。</p>
+</main>
+<div class="buoy" id="buoy" title="一枚旧浮标"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1543 · 航线记录</div>
+    <h2 id="ctitle">三片水域，浮标都到位了</h2>
+    <p id="ctext">最后一只浮标卡进泊位，发出一声闷响。小艇熄了火，海面安静下来，只剩浮标上的铃在响——那只铃是给夜里迷路的船听的，可今晚迷路的，只有浮标自己。</p>
+    <span class="frag" id="cfrag">FRAG-1543 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LEVELS=[
+    {map:[
+      '######',
+      '#....#',
+      '#.S..#',
+      '#..B.#',
+      '#....#',
+      '#..T.#',
+      '######'
+    ], lim:16},
+    {map:[
+      '#######',
+      '#.....#',
+      '#.S...#',
+      '#..B..#',
+      '#.....#',
+      '#...T.#',
+      '#######'
+    ], lim:26},
+    {map:[
+      '#######',
+      '#.....#',
+      '#.##..#',
+      '#.S.B.#',
+      '#.....#',
+      '#..#T.#',
+      '#######'
+    ], lim:30}
+  ];
+  var d=document, $=function(i){ return d.getElementById(i); };
+  var grid=$('grid');
+  var lvl=0, rows=[], back=[], px=0, py=0, bx=0, by=0, steps=0, lim=16, ended=false, done=false, sound=null;
+
+  function blip(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function loadLevel(k){
+    var def=LEVELS[k];
+    rows=def.map.map(function(line){ return line.split(''); });
+    lim=def.lim; steps=0; back=[]; ended=false;
+    for(var r=0;r<rows.length;r++) for(var c=0;c<rows[r].length;c++){
+      var ch=rows[r][c];
+      if(ch==='S'){ py=r; px=c; rows[r][c]='.'; }
+      else if(ch==='B'){ by=r; bx=c; rows[r][c]='.'; }
+    }
+    $('lvlN').textContent=k+1;
+    $('outN').textContent=k;
+    $('limN').textContent=lim;
+    paint();
+  }
+
+  function paint(){
+    var W=rows[0].length;
+    grid.style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))';
+    grid.innerHTML='';
+    for(var r=0;r<rows.length;r++) for(var c=0;c<W;c++){
+      var el=d.createElement('div');
+      var ch=rows[r][c];
+      var isGoal=(ch==='T');
+      if(ch==='#') el.className='cell wall';
+      else if(isGoal) el.className='cell goal';
+      else el.className='cell water';
+      if(r===by && c===bx){
+        el.innerHTML='<span class="buoy">🛟</span>';
+        if(isGoal) el.classList.add('done');
+      }else if(r===py && c===px){
+        el.innerHTML='<span class="me">🚤</span>';
+      }
+      grid.appendChild(el);
+    }
+    $('stepN').textContent=steps;
+  }
+
+  function move(dir){
+    if(ended||done) return;
+    var dx=0, dy=0;
+    if(dir==='up') dy=-1;
+    else if(dir==='down') dy=1;
+    else if(dir==='left') dx=-1;
+    else if(dir==='right') dx=1;
+    var nx=px+dx, ny=py+dy;
+    if(rows[ny][nx]==='#'){ blip(140,70,'square'); say('前面是礁石，绕开。'); return; }
+    if(nx===bx && ny===by){
+      var tx=nx+dx, ty=ny+dy;
+      if(rows[ty][tx]==='#'||(tx===px&&ty===py)){ blip(160,90,'square'); say('浮标顶不动：后面就是礁石。','bad'); return; }
+      by=ty; bx=tx;
+      blip(300,70,'sine');
+    }else{
+      blip(240,40,'sine');
+    }
+    back.push({px:px,py:py,bx:bx,by:by,steps:steps});
+    px=nx; py=ny; steps++;
+    paint();
+    if(bx===goalX() && by===goalY()){
+      blip(700,160,'triangle');
+      if(lvl>=LEVELS.length-1){
+        done=true;
+        say('最后一片水域也到位了。浮标卡进泊位，铃响了一声。','good');
+        setTimeout(function(){ finish(true); },760);
+      }else{
+        lvl++;
+        say('浮标到位！进下一片水域。','good');
+        setTimeout(function(){ loadLevel(lvl); say('新的一片：步数上限 '+lim+'。'); },900);
+      }
+      return;
+    }
+    if(steps>=lim){
+      ended=true;
+      blip(90,300,'sawtooth');
+      say('步数用完了，小艇搁浅在礁石边上。','bad');
+      setTimeout(function(){ finish(false); },760);
+      return;
+    }
+    say('已走 '+steps+' 步，还剩 '+(lim-steps)+' 步。');
+  }
+
+  function goalX(){ for(var r=0;r<rows.length;r++) for(var c=0;c<rows[r].length;c++) if(rows[r][c]==='T') return c; return -1; }
+  function goalY(){ for(var r=0;r<rows.length;r++) for(var c=0;c<rows[r].length;c++) if(rows[r][c]==='T') return r; return -1; }
+
+  function undo(){
+    if(!back.length||done) return;
+    var s=back.pop();
+    px=s.px; py=s.py; bx=s.bx; by=s.by; steps=s.steps;
+    ended=false;
+    blip(200,70,'sine');
+    paint();
+    say('退回上一步。');
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1543')<0){ a.push('FRAG-1543'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1543 · 航线记录':'ARCHIVE 1543 · 搁浅';
+    $('ctitle').textContent=win?'三片水域，浮标都到位了':'步数用尽，小艇搁浅';
+    $('ctext').textContent=win
+      ?'最后一只浮标卡进泊位，发出一声闷响。小艇熄了火，海面安静下来，只剩浮标上的铃在响——那只铃是给夜里迷路的船听的，可今晚迷路的，只有浮标自己。'
+      :'步数用尽，浮标停在离泊位两格的地方，铃也不响了。引航员把缆绳抛过来：浮标不会怪你，推错了就退一步，它一直在那儿。';
+    $('cfrag').textContent=win?'FRAG-1543 · 已收入':'FRAG-1543 · 未收入';
+  }
+  function finish(win){
+    ended=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true; done=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    lvl=0; done=false; ended=false;
+    $('overlay').classList.remove('on');
+    loadLevel(0);
+    say('先绕到浮标后面，再顶它。');
+  }
+  $('undo').addEventListener('click',undo);
+  $('resetLvl').addEventListener('click',function(){
+    if(done) return;
+    loadLevel(lvl);
+    say('这一片重新来。步数归零。');
+  });
+  $('again').addEventListener('click',restart);
+
+  var pad=document.querySelector('.pad');
+  pad.addEventListener('click',function(ev){
+    var b=ev.target.closest('button');
+    if(b) move(b.dataset.d);
+  });
+  window.addEventListener('keydown',function(ev){
+    var k=ev.key;
+    if(k==='ArrowUp'||k==='w'||k==='W'){ ev.preventDefault(); move('up'); }
+    else if(k==='ArrowDown'||k==='s'||k==='S'){ ev.preventDefault(); move('down'); }
+    else if(k==='ArrowLeft'||k==='a'||k==='A'){ ev.preventDefault(); move('left'); }
+    else if(k==='ArrowRight'||k==='d'||k==='D'){ ev.preventDefault(); move('right'); }
+  });
+
+  var buoyTaps=0;
+  $('buoy').addEventListener('click',function(){
+    buoyTaps++;
+    if(buoyTaps>=5){
+      buoyTaps=0;
+      blip(520,160,'triangle');
+      var t=$('toast');
+      t.textContent='浮标肚子里塞着一张航标员的纸条：「本浮标不认方向，只认推力。谁把它推到泊位，它就给谁记一格。」';
+      t.classList.add('on');
+      clearTimeout(t._b);
+      t._b=setTimeout(function(){ t.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>延迟三秒 · 档案 2458</title>
+<meta name="ga:title" content="延迟三秒">
+<meta name="ga:tagline" content="这架钟楼的落针机关有毛病：按下按钮，三秒之后针才落下来。你得提前三秒，猜出它会停在哪儿。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e6eef2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -8%,#22323e,#121c24 62%,#080e13)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f97a6;text-decoration:none;z-index:40}
+.back:hover{color:#8fe0ff}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5e7788;z-index:40}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 6px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.18em;text-indent:.18em;color:#e8f4fa}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.9;color:#a9c0cf}
+.head p b{color:#8fe0ff;font-weight:600}
+.box{padding:14px 13px 13px;border-radius:18px;border:1px solid #2b4254;background:linear-gradient(180deg,#16242e,#0b141b);box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f97a6}
+.hud b{color:#8fe0ff;font-size:13px}
+.hud .bad b{color:#ff9c88}
+.trackwrap{padding:0 4px}
+.track{position:relative;height:46px;border-radius:12px;background:linear-gradient(180deg,#0d1a22,#081016);border:1px solid #2b4254;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;left:50%;width:16%;margin-left:-8%;background:linear-gradient(180deg,rgba(120,220,160,.42),rgba(60,160,100,.34));border-left:1px solid #7fe0a4;border-right:1px solid #7fe0a4;transition:width .3s,margin-left .3s}
+.zone:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(200,255,220,.5)}
+.dot{position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff6cf,#ffc63d 60%,#c07a12);box-shadow:0 0 14px rgba(255,200,90,.8);will-change:left}
+.needle{position:absolute;bottom:0;left:0;width:3px;height:12px;margin-left:-1.5px;background:#8fe0ff;border-radius:2px;opacity:0;transition:opacity .2s}
+.needle.on{opacity:1}
+.scale{display:flex;justify-content:space-between;margin:5px 2px 0;font:9px/1 ui-monospace,Menlo,monospace;color:#5e7788;letter-spacing:.04em}
+.pending{position:relative;height:34px;margin:8px 0 0;display:flex;align-items:center;justify-content:center;font:11px/1 ui-monospace,Menlo,monospace;color:#7f97a6}
+.pending .bar{position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:#1d3142;border-radius:2px;overflow:hidden}
+.pending .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8fe0ff,#ffd98a);transform-origin:left center}
+.pending span{position:relative;z-index:2;padding:0 8px;background:#0b141b;border-radius:99px}
+.firebtn{width:100%;min-height:70px;margin-top:10px;border-radius:16px;border:1px solid #3f7f9e;background:linear-gradient(180deg,#2a5873,#16344a);color:#eaf8ff;font:800 19px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 5px 0 #0c2231}
+.firebtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0c2231}
+.firebtn:disabled{opacity:.45;cursor:default}
+.msg{min-height:42px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a9c0cf}
+.msg.ok{color:#8fe3a8}.msg.no{color:#ff9c88}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #2b4254;border-radius:10px;background:rgba(8,14,20,.6);font-size:11.5px;line-height:1.85;color:#7f97a6}
+.tips b{color:#8fe0ff}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2b4254;border-radius:10px;background:#16242e;color:#7f97a6;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88%;padding:10px 16px;border-radius:10px;background:#8fe0ff;color:#08202e;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(4,9,13,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #2b4254;background:linear-gradient(180deg,#16242e,#0b141b)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7f97a6}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#e8f4fa}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#a9c0cf}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2b4254;background:#0d1a22;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8fe0ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #2b4254;background:#16242e;color:#e6eef2;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2458 / delay-three-seconds</div>
+<main class="wrap">
+  <header class="head">
+    <h1>延迟三秒</h1>
+    <p>落针机关慢了半拍：<b>按下按钮，三秒之后针才落</b>。<br>圆点每 2.4 秒来回一趟。你要在它该出发的时刻按下去，让三秒后的落点正正好好砸进绿区。</p>
+  </header>
+  <section class="box">
+    <div class="hud">
+      <span>砸中 <b id="okN">0</b> / 3</span>
+      <span>绿区 <b id="zoneTxt">16</b>%</span>
+      <span class="bad">落空 <b id="badN">0</b> / 3</span>
+    </div>
+    <div class="trackwrap">
+      <div class="track" id="track"><div class="zone" id="zone"></div><div class="dot" id="dot"></div><div class="needle" id="needle"></div></div>
+      <div class="scale"><span>0.0</span><span>0.5</span><span>1.0</span></div>
+    </div>
+    <div class="pending"><div class="bar"><i id="pendBar"></i></div><span id="pendTxt">机关空闲</span></div>
+    <button class="firebtn" id="fire" type="button">按 下 · 三 秒 后 落 针</button>
+    <p class="msg" id="msg">看准时机：按下之后，再等三秒。</p>
+  </section>
+  <p class="tips"><b>机关说明：</b>圆点 0 → 1 → 0 匀速往返，单程 1.2 秒。按下后 3 秒，针才落下；落点由那一刻圆点的位置决定。绿区居中以 0.5 为圆心，随着砸中次数收窄：16% → 12% → 9%。落空三次，机关就锁死。<br><b>提示：</b>三秒后圆点会在哪儿？倒着想——它是从哪一刻走过来的。</p>
+  <div class="foot"><button id="resetBtn" type="button">重新上弦</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2458 · 三针全中</div>
+    <h2 id="ctitle">三秒之后，正中靶心</h2>
+    <p id="ctext">按下的时候它正好掉头，三秒之后它又落回正中央。机关师在旁边鼓掌：「没人教你吧？三秒不是等来的，是提前算好的。」</p>
+    <span class="frag" id="cfrag">FRAG-2458 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再上三针</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SWEEP=2400, DELAY=3000, NEED=3, LIVES=3;
+  var ZONES=[0.16,0.12,0.09];
+  var t0=0, raf=0, running=false, over=false, okN=0, badN=0, zi=0, pendingAt=-1, audio=null, trackTaps=0, egg=false;
+  function $(i){ return document.getElementById(i); }
+
+  function ping(f,d,kind){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=kind||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.08,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function pos(el){
+    var u=((el%SWEEP)+SWEEP)%SWEEP;
+    return u<=SWEEP/2 ? u/(SWEEP/2) : 2-u/(SWEEP/2);
+  }
+
+  function loop(now){
+    if(!running) return;
+    var el=now-t0;
+    var p=pos(el);
+    $('dot').style.left=(p*100).toFixed(2)+'%';
+    if(pendingAt>=0){
+      var left=pendingAt-el;
+      $('pendBar').style.transform='scaleX('+Math.max(0,Math.min(1,left/DELAY)).toFixed(3)+')';
+      $('pendTxt').textContent = left>0 ? ('落针倒计时 '+(left/1000).toFixed(1)+' 秒') : '落针！';
+      if(el>=pendingAt){
+        land(pos(pendingAt));
+        pendingAt=-1;
+      }
+    }
+    raf=requestAnimationFrame(loop);
+  }
+
+  function land(p){
+    var w=ZONES[zi], hit=Math.abs(p-0.5)<=w/2;
+    var nd=$('needle');
+    nd.style.left=(p*100).toFixed(1)+'%';
+    nd.classList.add('on');
+    setTimeout(function(){ nd.classList.remove('on'); }, 800);
+    if(hit){
+      okN++; $('okN').textContent=okN;
+      ping(980,120,'sine'); setTimeout(function(){ ping(1240,140,'sine'); },90);
+      zi=Math.min(zi+1,ZONES.length-1);
+      $('zone').style.width=(ZONES[zi]*100)+'%';
+      $('zone').style.marginLeft=(-ZONES[zi]*50)+'%';
+      $('zoneTxt').textContent=Math.round(ZONES[zi]*100);
+      say('砸中了！落点 '+(p*100).toFixed(0)+'%，正落在绿区里。','ok');
+      if(okN>=NEED){ over=true; running=false; setTimeout(function(){ finish(true); },800); return; }
+      setTimeout(function(){ if(!over) $('fire').disabled=false; },600);
+    } else {
+      badN++; $('badN').textContent=badN;
+      ping(150,220,'sawtooth');
+      say('落空了：落在 '+(p*100).toFixed(0)+'%，绿区在 50% 附近。（'+(p<0.5?'偏左，针落早了':'偏右，针落晚了')+'）','no');
+      if(badN>=LIVES){
+        over=true; running=false;
+        setTimeout(function(){ finish(false); },700); return;
+      }
+      setTimeout(function(){ if(!over) $('fire').disabled=false; },600);
+    }
+  }
+
+  function fire(){
+    if(over || !running) return;
+    if(pendingAt>=0) return;
+    pendingAt=performance.now()-t0+DELAY;
+    $('fire').disabled=true;
+    ping(520,80,'triangle');
+    say('按钮按下去了。三秒之后，针才落。','');
+  }
+
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2458')<0){ a.push('FRAG-2458'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(won){
+    $('cno').textContent=won?'ARCHIVE 2458 · 三针全中':'ARCHIVE 2458 · 落空了';
+    $('ctitle').textContent=won?'三秒之后，正中靶心':'针全落在外面了';
+    $('ctext').textContent=won
+      ?'按下的时候它正好掉头，三秒之后它又落回正中央。机关师在旁边鼓掌：「没人教你吧？三秒不是等来的，是提前算好的。」'
+      :'三次落空，机关锁死了。机关师把齿轮一颗颗拧回来：「按下去的这一刻，决定的是三秒后的那一格。别追着它跑，去等它转身。」';
+    $('cfrag').textContent=won?'FRAG-2458 · 已收入':'FRAG-2458 · 未收入';
+  }
+  function finish(won){ over=true; running=false; if(won) save(); fill(won); $('overlay').classList.add('on'); }
+
+  $('fire').addEventListener('click', fire);
+  window.addEventListener('keydown', function(ev){
+    if(ev.code==='Space' || ev.key===' '){ ev.preventDefault(); fire(); }
+  });
+
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); }, 4200);
+  }
+  $('track').addEventListener('click', function(){
+    trackTaps++;
+    if(trackTaps>=5 && !egg){
+      egg=true;
+      toast('你戳了轨道五下。机关师探出头来：别光看圆点——它掉头的那一下，才是它最老实的时候。');
+    }
+  });
+
+  $('resetBtn').addEventListener('click', start);
+  $('again').addEventListener('click', function(){ $('overlay').classList.remove('on'); start(); });
+
+  window.__GA_FINISH=function(){
+    over=true; running=false;
+    cancelAnimationFrame(raf);
+    save(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function start(){
+    cancelAnimationFrame(raf);
+    over=false; okN=0; badN=0; zi=0; pendingAt=-1; running=true;
+    $('overlay').classList.remove('on');
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('zone').style.width=(ZONES[0]*100)+'%';
+    $('zone').style.marginLeft=(-ZONES[0]*50)+'%';
+    $('zoneTxt').textContent=Math.round(ZONES[0]*100);
+    $('fire').disabled=false;
+    $('pendBar').style.transform='scaleX(1)';
+    $('pendTxt').textContent='机关空闲';
+    say('看准时机：按下之后，再等三秒。','');
+    t0=performance.now();
+    raf=requestAnimationFrame(loop);
+  }
+  start();
+})();
+</script>
+</body>
+</html>

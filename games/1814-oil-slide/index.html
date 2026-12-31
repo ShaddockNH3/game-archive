@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>油壶滑动 · 档案 1814</title>
+<meta name="ga:title" content="油壶滑动">
+<meta name="ga:tagline" content="九格里八只油壶，一只空着。空位旁边的那只能推进去——把油壶按 1 到 8 排好，油路才通。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f4efe2;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#191712}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b0a382;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#6a604a;z-index:40}
+main{width:100%;max-width:390px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(24px,7.4vw,31px);letter-spacing:.12em;color:#ffd27a;font-weight:800}
+.lede{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#bdb49c}
+.lede b{color:#ffd27a;font-weight:600}
+.box{padding:12px;border-radius:12px;border:1px solid #463d2a;background:linear-gradient(180deg,#252014,#14110b)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid #6a5330;background:linear-gradient(180deg,#c9963f,#8a6526);color:#2a1c04;font:800 26px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 4px 0 #4a3512,inset 0 1px 0 rgba(255,235,180,.35);transition:transform .1s}
+.tile::after{content:"";position:absolute;right:8px;top:8px;width:10px;height:14px;border-radius:4px;background:#5c3f14}
+.tile:active{transform:translateY(2px)}
+.tile.blank{background:transparent;border:1px dashed #463d2a;cursor:default;box-shadow:none}
+.tile.blank::after{display:none}
+.tile.ok{border-color:#9fe6a0;box-shadow:0 4px 0 #4a3512,0 0 14px rgba(159,230,160,.35) inset}
+.hud{display:flex;justify-content:space-between;margin:11px 2px 0;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b0a382}
+.hud b{color:#ffd27a;font-size:14px}
+.hud .bad b{color:#ff9c86}
+.msg{min-height:42px;margin:9px 0 0;font-size:12.5px;line-height:1.8;color:#bdb49c}
+.msg.ok{color:#a4e2a0}.msg.no{color:#ff9c86}.msg.secret{color:#ffd27a}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #463d2a;background:#211c13;color:#e4d9c0;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;border-radius:14px;border:1px solid #463d2a;background:linear-gradient(180deg,#252014,#0c0a06)}
+.ono{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b0a382;margin:0}
+.card h2{margin:10px 0;font-size:21px;color:#ffd27a}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#bdb49c}
+.frag{display:inline-block;margin-bottom:14px;padding:5px 13px;border-radius:99px;border:1px solid #b08a4a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a;background:#1d1810}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:10px;border:1px solid #463d2a;background:#211c13;color:#f4efe2;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1814 / oil-slide</div>
+<main>
+  <h1>油壶滑动</h1>
+  <p class="lede">九格里八只油壶，一只空着。<b>点空位旁边的那只</b>，它就滑进空位。把油壶按 <b>1 到 8</b> 的顺序排好（最后一格空着），油路才通。给你 <b>42 步</b>，步数用完还没排好，师傅就来替你码。</p>
+  <div class="box">
+    <div class="grid" id="grid"></div>
+    <div class="hud"><span>步数 <b id="mvN">0</b> / 42</span><span>归位 <b id="okN">0</b> / 8</span></div>
+    <p class="msg" id="msg">先把 1 号推到左上角。</p>
+  </div>
+  <div class="row"><button id="reset" type="button">打乱重来</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <p class="ono" id="ono">档案 1814 · 归位记录</p>
+    <h2 id="ohead">八只油壶，各回各位</h2>
+    <p id="otext">最后一只油壶「嗒」地滑进角落，九格齐整，像从没被碰乱过。空位那一格底下压着一张油纸，上面写着：「1815，蓝扳手——铺子里有人说它不见了，其实它一直在某个人手里。」</p>
+    <span class="frag" id="of">FRAG-1814 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再打乱一次</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var LIMIT=42;
+  var board=[], steps=0, over=false, ac=null, tileTaps=0;
+  var grid=document.getElementById('grid'), msg=document.getElementById('msg');
+
+  function slide(f,d,w){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=w||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.02);
+    }catch(e){}
+  }
+  function say(t,k){ msg.textContent=t; msg.className='msg'+(k?' '+k:''); }
+  function blankIndex(){ return board.indexOf(0); }
+  function neighbors(i){
+    var r=Math.floor(i/3), c=i%3, out=[];
+    if(r>0) out.push(i-3);
+    if(r<2) out.push(i+3);
+    if(c>0) out.push(i-1);
+    if(c<2) out.push(i+1);
+    return out;
+  }
+  function solved(){ return board.join(',')==='1,2,3,4,5,6,7,8,0'; }
+  function paint(){
+    grid.innerHTML='';
+    board.forEach(function(v,i){
+      var b=document.createElement('button');
+      b.type='button'; b.dataset.i=i;
+      b.className='tile'+(v===0?' blank':'')+(v===i+1?' ok':'');
+      b.textContent=v===0?'':v;
+      grid.appendChild(b);
+    });
+    var ok=0; for(var i=0;i<8;i++) if(board[i]===i+1) ok++;
+    document.getElementById('mvN').textContent=steps;
+    document.getElementById('okN').textContent=ok;
+  }
+  function deal(){
+    board=[1,2,3,4,5,6,7,8,0];
+    var prev=-1;
+    for(var k=0;k<28;k++){
+      var nb=neighbors(blankIndex()).filter(function(x){ return x!==prev; });
+      var pick=nb[Math.floor(Math.random()*nb.length)];
+      prev=blankIndex();
+      var bi=blankIndex();
+      board[bi]=board[pick]; board[pick]=0;
+    }
+    if(solved()){ var n2=neighbors(blankIndex()); var p2=n2[Math.floor(Math.random()*n2.length)]; var b2=blankIndex(); board[b2]=board[p2]; board[p2]=0; }
+  }
+
+  function tap(i){
+    if(over) return;
+    var bi=blankIndex();
+    if(i===bi) return;
+    if(neighbors(bi).indexOf(i)<0){
+      say('这只油壶不挨着空位，推不动。只能点空位上下左右的那只。');
+      slide(180,90,'square');
+      return;
+    }
+    board[bi]=board[i]; board[i]=0; steps++;
+    slide(420+Math.random()*60,60,'sine');
+    paint();
+    if(solved()){
+      over=true;
+      say('八只油壶，各回各位。','ok');
+      setTimeout(function(){ finish(true); },640);
+      return;
+    }
+    if(steps>=LIMIT){
+      over=true;
+      say('42 步走完，油壶还乱着。师傅把最后一只一推：「别急，先想好怎么让它归位。」','no');
+      setTimeout(function(){ finish(false); },740);
+      return;
+    }
+    var ok=0; for(var m=0;m<8;m++) if(board[m]===m+1) ok++;
+    say(ok>=5 ? '差不多了，还剩 '+ok+' 只已经归位，差的几只挪一挪。' : '「嗒」——滑了一步。先摆好第一行：1、2、3。');
+  }
+
+  function finish(won){
+    if(won){
+      try{
+        var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+        if(!Array.isArray(a)) a=[];
+        if(a.indexOf('FRAG-1814')===-1){ a.push('FRAG-1814'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+      }catch(e){}
+    }
+    document.getElementById('ono').textContent=won?'档案 1814 · 归位记录':'档案 1814 · 超步记录';
+    document.getElementById('ohead').textContent=won?'八只油壶，各回各位':'42 步走完，油壶还乱着';
+    document.getElementById('otext').textContent=won
+      ?'最后一只油壶「嗒」地滑进角落，九格齐整，像从没被碰乱过。空位那一格底下压着一张油纸，上面写着：「1815，蓝扳手——铺子里有人说它不见了，其实它一直在某个人手里。」'
+      :'42 步走完，油壶还乱着。老码货师傅说：「别想一步到位。先摆第一行，再摆第二行，最后那几个转着圈就归位了。」';
+    document.getElementById('of').textContent=won?'FRAG-1814 · 已收入':'FRAG-1814 · 未收入';
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    try{ over=true; }catch(e){}
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1814')===-1){ a.push('FRAG-1814'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    try{
+      document.getElementById('ono').textContent='档案 1814 · 归位记录';
+      document.getElementById('ohead').textContent='八只油壶，各回各位';
+      document.getElementById('otext').textContent='最后一只油壶「嗒」地滑进角落，九格齐整，像从没被碰乱过。空位那一格底下压着一张油纸，上面写着：「1815，蓝扳手——铺子里有人说它不见了，其实它一直在某个人手里。」';
+      document.getElementById('of').textContent='FRAG-1814 · 已收入';
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  };
+
+  function reset(){
+    over=false; steps=0;
+    document.getElementById('overlay').classList.remove('on');
+    deal(); paint();
+    say('先把 1 号推到左上角。');
+  }
+
+  grid.addEventListener('click',function(ev){
+    var b=ev.target.closest ? ev.target.closest('.tile') : null;
+    if(!b) return;
+    tileTaps++;
+    if(tileTaps===5) say('油壶上一个模模糊糊的刻字：「推动它的不是手，是空位。1815 的蓝扳手也是——未必是谁用着，可能只是被空着的那一格推来推去。」','secret');
+    tap(Number(b.dataset.i));
+  });
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

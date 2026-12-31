@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>港口排队 · 档案 1632</title>
+<meta name="ga:title" content="港口排队">
+<meta name="ga:tagline" content="六条船堵在港池里，号牌乱成一团。点相邻的两条船把它们换位，把 1 到 6 排回顺序。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e6eef4;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background:radial-gradient(680px 460px at 50% -14%,#1f3a54,#0f2032 58%,#060f18)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f9cb8;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5a7590;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#eef6ff;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:400px;text-align:center;font-size:12.5px;line-height:1.85;color:#9fb4c8}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f9cb8}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.harbor{padding:13px 12px 14px;border-radius:16px;border:1px solid #2c4a66;background:linear-gradient(180deg,rgba(18,38,58,.94),rgba(8,18,30,.96));box-shadow:0 8px 0 #030a12,0 20px 40px rgba(0,0,0,.45)}
+.quay{display:flex;justify-content:space-between;margin-bottom:9px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7f9cb8}
+.queue{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:11px}
+.ship{position:relative;padding:10px 2px 8px;border-radius:9px 9px 14px 14px;border:1px solid #2c4a66;background:linear-gradient(180deg,#254a6a,#12283e);color:#eef6ff;cursor:pointer;text-align:center;font-family:inherit;transition:.13s;min-height:0}
+.ship:hover{border-color:#7fd0ff}
+.ship .no{display:block;font:800 22px/1.2 ui-monospace,Menlo,monospace}
+.ship .nm{display:block;margin-top:3px;font:9px/1.2 ui-monospace,Menlo,monospace;color:#8fb0cc}
+.ship.sel{border-color:#ffd98a;background:linear-gradient(180deg,#4a3c1a,#2a200c);box-shadow:0 0 0 2px rgba(255,217,138,.25);transform:translateY(-3px)}
+.ship.ok{border-color:#3f8a6a;background:linear-gradient(180deg,#1f4a3a,#12281f)}
+.ship:disabled{cursor:default;opacity:.5}
+.pier{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px;font:9px/1.4 ui-monospace,Menlo,monospace;color:#5a7590;text-align:center}
+.pier span{padding:3px 0;border-radius:5px;border:1px dashed #2c4a66;background:rgba(6,14,22,.5)}
+.msg{min-height:22px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fb4c8}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #2c4a66;background:#132a40;color:#9fb4c8;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #2c4a66;border-radius:10px;background:rgba(4,12,20,.5);font-size:11.5px;line-height:1.8;color:#8aa3bc}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #2c4a66;background:#132a40;color:#e6eef4;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,14,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #2c4a66;background:linear-gradient(180deg,#14283e,#06101c)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7f9cb8}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#eef6ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fb4c8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2c4a66;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#0e2134}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2c4a66;background:#132a40;color:#e6eef4;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1632 / harbor-queue</div>
+<main class="wrap">
+  <h1 id="title">港口排队</h1>
+  <p class="sub">六条船堵在港池里，号牌乱成一团。点一条船选中它，再点它<b>相邻</b>的那条，两条船换位置。<br>把号牌排回 <b>1 2 3 4 5 6</b>；四回，每回限十手，排不完就得重新排队。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 4 回</span>
+    <span>已换 <b id="moveN">0</b> 手</span>
+    <span class="bad">上限 <b>10</b> 手</span>
+  </div>
+  <section class="harbor">
+    <div class="quay"><span>港 池 · 从 左 到 右</span><span>泊位号 →</span></div>
+    <div class="queue" id="queue"></div>
+    <div class="pier"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+    <p class="msg" id="msg">点一条船，再点它旁边的船，两条换位。</p>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新排一次</button></div>
+  <div class="note"><b>排队的手感：</b>换位只能换相邻的两条，每次只动一格。别一次盯太远：先把 1 号挪到最左边，再看 2 号；前面排好了就别再动它。十手对六条船够用，手快也没用，想清楚再点。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1632 · 港池排齐</div>
+    <h2 id="ctitle">六条船，排回了顺序</h2>
+    <p id="ctext">号牌从 1 排到 6，港池终于通了。第一条船拉响汽笛，后面的船一条接一条，慢慢挪出了口子。</p>
+    <span class="frag" id="cfrag">FRAG-1632 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var NAMES=['椰号','盐号','雾号','贝号','灯号','螺号'];
+  var STARTS=[[3,1,4,2,6,5],[2,4,1,5,3,6],[5,3,1,4,2,6],[4,2,5,1,6,3]];
+  var LIMIT=10;
+  var round=0, order=[], sel=-1, moves=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function horn(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.05);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function sorted(){
+    for(var i=0;i<order.length;i++) if(order[i]!==i+1) return false;
+    return true;
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<order.length;i++){
+      var v=order[i];
+      var cls='ship'+(i===sel?' sel':'')+(v===i+1?' ok':'');
+      html+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(over?' disabled':'')+'><span class="no">'+v+'</span><span class="nm">'+NAMES[v-1]+'</span></button>';
+    }
+    $('queue').innerHTML=html;
+    $('roundN').textContent=round+1;
+    $('moveN').textContent=moves;
+  }
+  function tap(i){
+    if(over) return;
+    if(sel<0){ sel=i; horn(300,60,'triangle'); render(); say('选中了 '+order[i]+' 号船，再点它旁边的那条。'); return; }
+    if(sel===i){ sel=-1; render(); say('放开了。'); return; }
+    if(Math.abs(sel-i)===1){
+      var tmp=order[sel]; order[sel]=order[i]; order[i]=tmp;
+      moves++;
+      sel=-1;
+      horn(360+moves*10,70,'triangle');
+      render();
+      if(sorted()){
+        round++;
+        horn(560,140,'sine'); setTimeout(function(){ horn(760,200,'sine'); },110);
+        if(round>=STARTS.length){
+          over=true;
+          say('四回全排齐了。','ok');
+          render();
+          setTimeout(function(){ end(true); },580);
+          return;
+        }
+        order=STARTS[round].slice();
+        sel=-1; moves=0;
+        render();
+        say('排齐了！下一回号牌又乱了。','ok');
+        return;
+      }
+      if(moves>=LIMIT){
+        over=true;
+        say('十手用完，号牌还没排齐。','no');
+        setTimeout(function(){ end(false); },620);
+        return;
+      }
+      say('换好了。还剩 '+(LIMIT-moves)+' 手。');
+    } else {
+      sel=i;
+      render();
+      say('只能和相邻的船换位。已改选 '+order[i]+' 号。');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1632')<0){ arr.push('FRAG-1632'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1632 · 港池排齐':'ARCHIVE 1632 · 港池还堵着';
+    $('ctitle').textContent=win?'六条船，排回了顺序':'十手用完，港池还堵着';
+    $('ctext').textContent=win
+      ?'号牌从 1 排到 6，港池终于通了。第一条船拉响汽笛，后面的船一条接一条，慢慢挪出了口子。'
+      :'十手用完，号牌还是乱的。调度员把对讲机放下：先把 1 号一格一格挪到最左边，再把 2 号挪到第二位，前面定了就别再动。';
+    $('cfrag').textContent=win?'FRAG-1632 · 已收入':'FRAG-1632 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; order=STARTS[0].slice(); sel=-1; moves=0; over=false;
+    $('overlay').classList.remove('on');
+    render();
+    say('点一条船，再点它旁边的船，两条换位。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('queue').addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t && t!==$('queue') && !(t.classList && t.classList.contains('ship'))) t=t.parentNode;
+    if(t && t!==$('queue')) tap(parseInt(t.getAttribute('data-i'),10));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='港池值班室的墙上钉着一张纸：「排齐船的人，去 1633 号对一对岛时区——那边的钟，一个比一个快。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

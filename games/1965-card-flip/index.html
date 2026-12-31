@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卡片翻面 · 档案 1965</title>
+<meta name="ga:title" content="卡片翻面">
+<meta name="ga:tagline" content="借书卡的编号从 1 排到 12。翻开一张，猜下一张比它大还是比它小——翻错三次，这副卡就收回去。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;color:#2c2a22;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#e9e3d1;background-image:radial-gradient(700px 360px at 50% -12%,#fbf8ec,#ddd6c0 72%)}
+.back{position:fixed;left:14px;top:14px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c7460;text-decoration:none;z-index:30}
+.back:hover{color:#8a4a1e}
+.tag{position:fixed;right:14px;top:14px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#a39c88;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 5px;text-align:center;font:800 clamp(26px,8vw,36px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#3a3324}
+.sub{margin:0 0 13px;text-align:center;font-size:12.5px;line-height:1.85;color:#7c7460}
+.sub b{color:#8a4a1e}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7c7460}
+.hud b{font-size:15px;color:#3a3324}
+.hud .bad{color:#a8412a}
+.table{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:14px}
+.card{position:relative;width:96px;height:132px;border-radius:8px;border:1px solid #c9b98f;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 #cdbd96;transition:transform .3s}
+.card .num{font:800 42px/1 ui-monospace,Menlo,monospace;color:#3a3324}
+.card .lbl{font:10px/1 ui-monospace,Menlo,monospace;color:#a39a82;letter-spacing:.1em}
+.card.down{background:repeating-linear-gradient(180deg,#e2d7b6 0 3px,#f1e8ce 3px 8px);border-color:#c9b98f;color:#b09a6a}
+.card.down .num{font-size:26px;color:#b09a6a}
+.card.flip{animation:flipIn .28s ease-out}
+@keyframes flipIn{from{transform:rotateY(90deg);opacity:.3}to{transform:none;opacity:1}}
+.card.hi{border-color:#c79a3e;box-shadow:0 3px 0 #cdbd96,0 0 0 2px rgba(199,154,62,.35)}
+.guess{display:flex;gap:10px;justify-content:center}
+.guess button{flex:1;max-width:150px;min-height:56px;border-radius:11px;border:1px solid #b08a3e;background:linear-gradient(180deg,#e8c070,#b08a45);color:#2a1c06;font:800 18px/1 "Songti SC",serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 0 #7a5a20}
+.guess button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5a20}
+.guess button:disabled{opacity:.45}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#7c7460}
+.msg.ok{color:#2e6a3a}.msg.no{color:#a8412a}
+.tips{margin:11px 0 0;padding:9px 12px;border-left:3px solid #b08a3e;background:#f4ecd6;font-size:11.5px;line-height:1.8;color:#7c7460;border-radius:0 6px 6px 0}
+.tips b{color:#3a3324}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:8px 20px;border:1px solid #cfc6aa;border-radius:8px;background:#fbf8ee;color:#7c7460;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(40,34,18,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:340px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:12px;background:#fdf9ec;border:1px solid #c9c0a4}
+.sheet .cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a39a82}
+.sheet h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC",serif;letter-spacing:.1em;color:#3a3324}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#7c7460}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a4a1e;background:#f4ecd6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:9px;border:1px solid #c9c0a4;background:#f4ecd6;color:#3a3324;font:600 13px/1.2 "PingFang SC",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1965 / card-flip</div>
+<main class="wrap">
+  <h1 id="title">卡片翻面</h1>
+  <p class="sub">借书卡的编号从 1 排到 12，每张只出现一次。<br>翻开一张，猜下一张<b>比它大还是比它小</b>——一样大也算你赢。翻错三次，这副卡就收回去。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b> / 10 张</span>
+    <span class="bad">翻错 <b id="miss">0</b> / 3</span>
+  </div>
+  <div class="table">
+    <div class="card" id="cardNow"><div class="num" id="numNow">?</div><div class="lbl">当前</div></div>
+    <div class="card down" id="cardNext"><div class="num">?</div><div class="lbl">下一张</div></div>
+  </div>
+  <div class="guess">
+    <button id="btnLow" type="button">更 小</button>
+    <button id="btnHigh" type="button">更 大</button>
+  </div>
+  <p class="msg" id="msg" role="status">看当前这张，猜下一张。</p>
+  <div class="foot"><button id="restart" type="button">重新洗牌</button></div>
+  <p class="tips"><b>猜牌的门道：</b>牌堆只剩 1 到 12，不会重复。翻出一张 10，剩下的牌大多比它小，就往「小」猜；翻出 2 相反。别凭感觉，数数剩下的牌。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="cno">ARCHIVE 1965 · 翻牌记录</div>
+    <h2 id="ctitle">十张卡，一次没翻错</h2>
+    <p id="ctext">最后一张卡翻过来，十张牌摊在桌上，编号从 1 到 12 缺了两张。你忽然想起来——缺的那两张，是牌堆里本来就没有的。</p>
+    <span class="frag" id="cfrag">FRAG-1965 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=10, MAXMISS=3, MAXV=12;
+  var round=1, miss=0, deck=[], cur=0, next=0, locked=false, titleTaps=0, titleSecret=false;
+  var nowEl=$('numNow'), nextCard=$('cardNext');
+
+  function $(id){ return document.getElementById(id); }
+
+  function slap(f, d, w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!window.__cf2Ctx) window.__cf2Ctx=new AC();
+      var a=window.__cf2Ctx;
+      if(a.state==='suspended') a.resume();
+      var o=a.createOscillator(), g=a.createGain();
+      o.type=w||'sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.05,a.currentTime+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d/1000);
+      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+d/1000+0.02);
+    }catch(e){}
+  }
+
+  function say(t,k){ var m=$('msg'); m.textContent=t; m.className='msg'+(k?' '+k:''); }
+
+  function refill(){
+    deck=[];
+    for(var i=1;i<=MAXV;i++) deck.push(i);
+    for(var j=deck.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var t=deck[j]; deck[j]=deck[k]; deck[k]=t; }
+  }
+
+  function drawCard(){
+    if(deck.length<1) refill();
+    // 保证下一张不重复（牌堆已经管理）
+    return deck.pop();
+  }
+
+  function dealNext(){
+    if(!deck.length){ refill(); }
+    next=deck.pop();
+    nextCard.classList.remove('flip');
+    void nextCard.offsetWidth;
+    nextCard.classList.add('flip');
+    nextCard.querySelector('.num').textContent='?';
+    nextCard.classList.add('down');
+    locked=false;
+    $('btnLow').disabled=false;
+    $('btnHigh').disabled=false;
+    $('round').textContent=round;
+    say('当前是 '+cur+'，猜下一张。','');
+  }
+
+  function start(){
+    refill();
+    cur=deck.pop();
+    nowEl.textContent=cur;
+    miss=0; round=1;
+    $('miss').textContent='0';
+    dealNext();
+  }
+
+  function guess(dir){
+    if(locked) return;
+    locked=true;
+    $('btnLow').disabled=true;
+    $('btnHigh').disabled=true;
+    nextCard.classList.remove('down');
+    nextCard.querySelector('.num').textContent=next;
+    var ok = dir==='high' ? next>=cur : next<=cur;
+    if(ok){
+      slap(760, 130, 'sine');
+      say('猜对了：'+cur+' → '+next+'。','ok');
+      cur=next;
+      nowEl.textContent=cur;
+      if(round>=ROUNDS){ setTimeout(function(){ end(true); }, 760); return; }
+      round++;
+      setTimeout(dealNext, 760);
+    } else {
+      miss++;
+      $('miss').textContent=miss;
+      slap(160, 200, 'square');
+      say('猜错了：'+cur+' → '+next+'，该往'+(next>cur?'大':'小')+'猜。','no');
+      cur=next;
+      nowEl.textContent=cur;
+      if(miss>=MAXMISS){ setTimeout(function(){ end(false); }, 900); return; }
+      if(round>=ROUNDS){ setTimeout(function(){ end(true); }, 760); return; }
+      round++;
+      setTimeout(dealNext, 900);
+    }
+  }
+
+  function store(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1965')<0){ arr.push('FRAG-1965'); localStorage.setItem('gameArchiveFrag', JSON.stringify(arr)); }
+    }catch(e){}
+  }
+
+  function end(win){
+    locked=true;
+    if(win) store();
+    $('ctitle').textContent = win ? '十张卡，一次没翻错' : '猜错三回，牌被收走了';
+    $('ctext').textContent = win
+      ? '最后一张卡翻过来，十张牌摊在桌上，编号从 1 到 12 缺了两张。你忽然想起来——缺的那两张，是牌堆里本来就没有的。'
+      : '猜错三回，牌被一张张收回去。馆员说：「别凭感觉，数剩下的牌。」重新洗一次，这回先看还剩几个大数。';
+    $('cfrag').textContent = win ? 'FRAG-1965 · 已收入' : 'FRAG-1965 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    locked=true;
+    store();
+    end(true);
+  };
+
+  $('btnLow').addEventListener('click', function(){ guess('low'); });
+  $('btnHigh').addEventListener('click', function(){ guess('high'); });
+  $('restart').addEventListener('click', function(){
+    $('overlay').classList.remove('on');
+    start();
+  });
+  $('again').addEventListener('click', function(){
+    $('overlay').classList.remove('on');
+    start();
+  });
+  $('title').addEventListener('click', function(){
+    titleTaps++;
+    if(titleTaps>=5 && !titleSecret){
+      titleSecret=true;
+      say('牌堆底下压着一张没有编号的卡，背面写着：下一张，永远是你猜不到的那张。','ok');
+      slap(880, 220, 'sine');
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

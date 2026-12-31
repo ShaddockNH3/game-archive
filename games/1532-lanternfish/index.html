@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提灯的鱼 · 档案 1532</title>
+<meta name="ga:title" content="提灯的鱼">
+<meta name="ga:tagline" content="深海里一群小鱼提着灯游过去，灯只亮三秒。灯灭之后，说出刚才一共有几盏——数错三次，它们就沉下去了。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#dce9ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#081a33 0%,#051224 44%,#020812 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f9dcc;text-decoration:none;z-index:50}
+.back:hover{color:#ffe1a3}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#587099;z-index:50}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.22em;text-indent:.22em;color:#e6f0ff;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:396px;font-size:12.5px;line-height:1.85;color:#9fb4d4}
+.head p b{color:#ffe1a3;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f9dcc}
+.hud b{color:#ffe1a3;font-size:14px}
+.hud .err b{color:#ff9a85}
+.tank{position:relative;height:260px;border-radius:16px;overflow:hidden;border:1px solid #1a345c;
+  background:radial-gradient(circle at 50% 40%,#0b2244 0%,#061428 58%,#020812 100%);box-shadow:inset 0 0 60px rgba(0,0,0,.75),0 16px 30px rgba(0,0,0,.5)}
+.tank .glow{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff4cf;box-shadow:0 0 12px 4px rgba(255,220,140,.75),0 0 26px 10px rgba(255,190,90,.35);transition:opacity .25s}
+.tank .glow.fade{opacity:0}
+.tank .veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#6f8bb5;letter-spacing:.1em;pointer-events:none;opacity:0;transition:opacity .3s}
+.tank .veil.on{opacity:1}
+.timerbar{position:absolute;left:12px;right:12px;bottom:10px;height:4px;border-radius:2px;background:rgba(120,160,220,.18);overflow:hidden}
+.timerbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe1a3,#ffb35c)}
+.answers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.answers button{flex:0 0 62px;min-height:56px;border-radius:12px;border:1px solid #27477a;background:linear-gradient(180deg,#12294c,#0a1a33);color:#e6f0ff;font:700 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.answers button:active{background:#1b3a68}
+.answers button.good{background:linear-gradient(180deg,#9fe6c0,#5fbf95);border-color:#2f8f6c;color:#0a2a1e}
+.answers button.bad{background:linear-gradient(180deg,#ffb9a6,#e0896f);border-color:#b3492f;color:#3c1508}
+.answers button:disabled{cursor:default;opacity:.75}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fb4d4}
+.say.good{color:#ffe1a3}.say.bad{color:#ff9a85}
+.tips{margin:12px 0 0;padding:9px 12px;border:1px dashed #27477a;border-radius:10px;background:rgba(4,12,24,.6);font-size:11.5px;line-height:1.8;color:#7f9dcc}
+.tips b{color:#ffe1a3}
+.btns{display:flex;justify-content:center;margin-top:12px}
+.btns button{border:1px solid #27477a;background:#0b1f3a;color:#9fb4d4;font-family:inherit;font-size:12.5px;padding:10px 22px;border-radius:10px;cursor:pointer}
+.lamp{position:fixed;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 36%,#fff8e0,#ffcf7a 40%,rgba(255,180,90,.2) 72%,transparent 78%);cursor:pointer;z-index:40;opacity:.8}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#0a1e3c;border:1px solid #3b64a4;color:#e6f0ff;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,12,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #3b64a4;background:linear-gradient(180deg,#0c2445,#030c1b);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7f9dcc}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#ffe6b8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fb4d4}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3b64a4;background:#081c38;color:#ffe1a3;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3b64a4;background:#123363;color:#e6f0ff;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1532 / lanternfish</div>
+<main class="wrap">
+  <div class="head">
+    <h1>提灯的鱼</h1>
+    <p>深海里的小鱼提着一盏灯游过，灯只亮<b>三秒半</b>。灯灭之后，从下面的按钮里选出<b>刚才一共有几盏灯</b>。<br>五趟鱼群，数错三次，它们就沉下去不出来了。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="rno">1</b> / 5 趟</span>
+    <span>数对 <b id="okN">0</b></span>
+    <span class="err">数错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="tank" id="tank">
+    <div class="veil on" id="veil">鱼群还没来</div>
+    <div class="timerbar"><i id="tbar"></i></div>
+  </section>
+  <div class="answers" id="answers"></div>
+  <p class="say" id="say">按「放鱼」把这一趟鱼群放出来。</p>
+  <p class="tips"><b>看灯的门道：</b>别去追每一盏灯。灯会两两靠近又分开，先在心里把画面切成小块，一块一块数；或者数「左半边几盏、右半边几盏」。</p>
+  <div class="btns"><button id="play" type="button">放 鱼</button></div>
+</main>
+<div class="lamp" id="lamp" title="一盏小鱼灯"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1532 · 夜航记录</div>
+    <h2 id="ctitle">五趟鱼群，数得一盏不差</h2>
+    <p id="ctext">最后一趟灯灭下去的时候，你报出的数和水面上记的一模一样。水手合上记录本说：这些鱼提的灯是给自己照路的，能数清它们的人，夜航不会迷路。</p>
+    <span class="frag" id="cfrag">FRAG-1532 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var FISH=[4,6,8,5,7], SHOW_MS=3500, BAD_MAX=3, d=document, $=function(i){ return d.getElementById(i); };
+  var tank=$('tank'), veil=$('veil'), tbar=$('tbar'), answers=$('answers');
+  var ri=0, okN=0, badN=0, dots=[], raf=0, running=false, phase='idle', startedAt=0, ended=false, done=false, sound=null;
+
+  function blip(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function hud(){
+    $('rno').textContent=Math.min(FISH.length,ri+1);
+    $('okN').textContent=okN;
+    $('badN').textContent=badN;
+  }
+
+  function clearDots(){
+    dots.forEach(function(o){ if(o.el.parentNode) o.el.parentNode.removeChild(o.el); });
+    dots=[];
+    cancelAnimationFrame(raf);
+  }
+
+  function spawn(n){
+    clearDots();
+    var W=tank.clientWidth, H=tank.clientHeight-16;
+    for(var i=0;i<n;i++){
+      var el=d.createElement('div');
+      el.className='glow';
+      tank.appendChild(el);
+      dots.push({
+        el:el,
+        x:14+Math.random()*(W-28),
+        y:14+Math.random()*(H-28),
+        vx:(Math.random()<0.5?-1:1)*(14+Math.random()*24),
+        vy:(Math.random()<0.5?-1:1)*(10+Math.random()*18)
+      });
+    }
+  }
+
+  function frame(ts){
+    if(phase!=='show') return;
+    var W=tank.clientWidth, H=tank.clientHeight-16;
+    var el=ts-startedAt;
+    var dt=16;
+    dots.forEach(function(o){
+      o.x+=o.vx*dt/1000; o.y+=o.vy*dt/1000;
+      if(o.x<10){ o.x=10; o.vx=Math.abs(o.vx); }
+      if(o.x>W-10){ o.x=W-10; o.vx=-Math.abs(o.vx); }
+      if(o.y<10){ o.y=10; o.vy=Math.abs(o.vy); }
+      if(o.y>H-10){ o.y=H-10; o.vy=-Math.abs(o.vy); }
+      o.el.style.transform='translate('+o.x.toFixed(1)+'px,'+o.y.toFixed(1)+'px)';
+    });
+    tbar.style.width=Math.min(100,el/SHOW_MS*100)+'%';
+    if(el>=SHOW_MS){ endShow(); return; }
+    raf=requestAnimationFrame(frame);
+  }
+
+  function startRound(){
+    if(running||ended||done) return;
+    running=true;
+    phase='show';
+    var n=FISH[ri];
+    veil.classList.remove('on');
+    tbar.style.width='0%';
+    spawn(n);
+    startedAt=0;
+    $('play').disabled=true;
+    answers.innerHTML='';
+    say('灯亮了。数一数有几盏。');
+    blip(880,120,'sine');
+    raf=requestAnimationFrame(frame);
+  }
+
+  function endShow(){
+    if(phase!=='show') return;
+    phase='ask';
+    running=false;
+    cancelAnimationFrame(raf);
+    dots.forEach(function(o){ o.el.classList.add('fade'); });
+    tbar.style.width='100%';
+    veil.textContent='灯灭了';
+    veil.classList.add('on');
+    say('灯灭了。刚才一共有几盏？');
+    showAnswers();
+  }
+
+  function showAnswers(){
+    answers.innerHTML='';
+    for(var v=3;v<=10;v++){
+      (function(val){
+        var b=d.createElement('button');
+        b.type='button';
+        b.textContent=val;
+        b.addEventListener('click',function(){ answer(val,b); });
+        answers.appendChild(b);
+      })(v);
+    }
+  }
+
+  function answer(val,btn){
+    if(phase!=='ask') return;
+    phase='between';
+    var truth=FISH[ri];
+    var all=answers.querySelectorAll('button');
+    for(var i=0;i<all.length;i++){
+      all[i].disabled=true;
+      if(Number(all[i].textContent)===truth) all[i].classList.add('good');
+    }
+    if(val===truth){
+      okN++;
+      blip(700,150,'triangle');
+      say('对了，是 '+truth+' 盏。','good');
+    }else{
+      badN++;
+      btn.classList.add('bad');
+      blip(110,250,'sawtooth');
+      say('不对，刚才其实是 '+truth+' 盏。','bad');
+    }
+    hud();
+    ri++;
+    clearDots();
+    veil.textContent='等待下一趟';
+    veil.classList.add('on');
+    if(badN>=BAD_MAX){
+      ended=true;
+      say('数错三趟，鱼群沉下去了。','bad');
+      setTimeout(function(){ finish(false); },800);
+      return;
+    }
+    if(ri>=FISH.length){
+      say('五趟鱼群都数完了。','good');
+      setTimeout(function(){ finish(okN>=FISH.length); },800);
+      return;
+    }
+    $('play').disabled=false;
+    $('play').textContent='放 下 一 趟';
+    phase='idle';
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1532')<0){ a.push('FRAG-1532'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1532 · 夜航记录':'ARCHIVE 1532 · 鱼群沉下去了';
+    $('ctitle').textContent=win?'五趟鱼群，数得一盏不差':'数错三趟，灯沉下去了';
+    $('ctext').textContent=win
+      ?'最后一趟灯灭下去的时候，你报出的数和水面上记的一模一样。水手合上记录本说：这些鱼提的灯是给自己照路的，能数清它们的人，夜航不会迷路。'
+      :'数错三趟之后，鱼群慢慢沉进更黑的水里，灯一盏盏灭掉，像有人从底下把窗关上。水手说：不急，它们每晚都来。';
+    $('cfrag').textContent=win?'FRAG-1532 · 已收入':'FRAG-1532 · 未收入';
+  }
+  function finish(win){
+    ended=true;
+    running=false;
+    cancelAnimationFrame(raf);
+    $('play').disabled=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true; running=false;
+    cancelAnimationFrame(raf);
+    $('play').disabled=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    cancelAnimationFrame(raf);
+    clearDots();
+    ri=0; okN=0; badN=0; phase='idle'; ended=false; done=false;
+    $('overlay').classList.remove('on');
+    answers.innerHTML='';
+    veil.textContent='鱼群还没来';
+    veil.classList.add('on');
+    tbar.style.width='0%';
+    $('play').disabled=false;
+    $('play').textContent='放 鱼';
+    hud();
+    say('按「放鱼」把这一趟鱼群放出来。');
+  }
+  $('play').addEventListener('click',startRound);
+  $('again').addEventListener('click',restart);
+
+  // 三角波计时改为手动校准：上一帧的时间戳可能来自悬停，这里用绝对时间对齐
+  var origFrame=frame;
+  frame=function(ts){
+    if(phase!=='show') return;
+    if(!startedAt) startedAt=ts;
+    return origFrame(ts);
+  };
+
+  var lampTaps=0;
+  $('lamp').addEventListener('click',function(){
+    lampTaps++;
+    if(lampTaps>=5){
+      lampTaps=0;
+      blip(760,160,'triangle');
+      var t=$('toast');
+      t.textContent='这盏灯不是给鱼照路的，是条鱼自己留下的小灯。灯罩上有一圈很细的刻痕，数下来正好 1532 道——它大概也在数过什么。';
+      t.classList.add('on');
+      clearTimeout(t._lt);
+      t._lt=setTimeout(function(){ t.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

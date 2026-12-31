@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折图寻宝 · 档案 1589</title>
+<meta name="ga:title" content="折图寻宝">
+<meta name="ga:tagline" content="四四一十六格的海图，叉和藏宝格分在两处。沿中线对折四次，让两个记号叠进同一格。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#3b2e1a;font-family:Georgia,"Songti SC","STSong","SimSun",serif;
+background:radial-gradient(720px 480px at 50% -14%,#f5e8c8,#e3cfa2 55%,#cdb480)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6338;text-decoration:none;z-index:40}
+.back:hover{color:#3b2e1a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#94805a;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#33270f;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#6b5a38}
+.sub b{color:#8a3f22;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a6338}
+.hud b{color:#33270f;font-size:13px}
+.hud .bad b{color:#a8402a}
+.sheet{padding:13px 12px 13px;border-radius:10px;border:1px solid #a58a54;background:linear-gradient(180deg,#fbf3dd,#eedfbb);box-shadow:0 4px 0 #a58a54,0 16px 30px rgba(80,55,15,.2)}
+.mapWrap{display:flex;justify-content:center;padding:6px 0 12px}
+.map{display:grid;gap:3px;width:100%;max-width:300px;transition:.2s}
+.cell{position:relative;aspect-ratio:1/1;border-radius:5px;border:1px solid #cdb684;background:#fdf8ea;display:flex;align-items:center;justify-content:center;font:800 20px/1 "Songti SC","STSong",serif;color:#8a3f22;min-height:0;user-select:none}
+.cell.x::after{content:"✕";color:#a8402a}
+.cell.t::after{content:"★";color:#2f6a4a}
+.cell.both{background:#fff2c8;border-color:#c99a3a;box-shadow:inset 0 0 0 2px #c99a3a}
+.cell.both::after{content:"✕★";font-size:13px;color:#8a3f22}
+.folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fold{min-height:48px;border-radius:9px;border:1px solid #a58a54;background:linear-gradient(180deg,#fffaf0,#f3e4c2);color:#5a4520;font:700 12.5px/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #a58a54;padding:6px 4px}
+.fold:active{transform:translateY(2px);box-shadow:none}
+.fold:disabled{opacity:.35;cursor:default;box-shadow:none}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#6b5a38}
+.msg.ok{color:#3f6a25}.msg.no{color:#a8402a}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:9px;border:1px solid #a58a54;background:#fbf3dd;color:#5a4520;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #a58a54}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #a58a54;border-radius:8px;background:rgba(251,243,221,.6);font-size:11.5px;line-height:1.8;color:#6b5a38}
+.note b{color:#8a3f22}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:8px;border:1px solid #a58a54;background:#fbf3dd;color:#3b2e1a;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;box-shadow:0 8px 20px rgba(60,40,10,.22)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,30,14,.84);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:10px;border:1px solid #a58a54;background:linear-gradient(180deg,#fbf3dd,#eedfbb)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#94805a}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#33270f}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6b5a38}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a58a54;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5a4520;background:#f6ecd4}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:9px;border:1px solid #a58a54;background:#fbf3dd;color:#3b2e1a;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1589 / fold-the-map</div>
+<main class="wrap">
+  <h1 id="title">折图寻宝</h1>
+  <p class="sub">一张四四一十六格的海图：<b>✕ 是船</b>，<b>★ 是藏宝格</b>，两个记号隔得老远。<br>沿中线对折，折过去的那半边会翻面叠到另一边。让 ✕ 和 ★ 叠进同一格，就算找到。</p>
+  <div class="hud">
+    <span>折了 <b id="foldN">0</b> 次</span>
+    <span>现在 <b id="sizeN">4 × 4</b></span>
+    <span class="bad">折到只剩一格为止</span>
+  </div>
+  <section class="sheet">
+    <div class="mapWrap"><div class="map" id="map"></div></div>
+    <div class="folds" id="folds">
+      <button type="button" class="fold" data-op="LR">左半边 → 折向右</button>
+      <button type="button" class="fold" data-op="RL">右半边 → 折向左</button>
+      <button type="button" class="fold" data-op="TB">上半边 ↓ 折向下</button>
+      <button type="button" class="fold" data-op="BT">下半边 ↑ 折向上</button>
+    </div>
+    <p class="msg" id="msg">选一种折法。折到 ✕ 和 ★ 同格就停。</p>
+    <div class="ctrl"><button id="resetBtn" type="button">重新摊开</button></div>
+  </section>
+  <div class="note"><b>折图的规矩：</b>只能沿中线对折，折过去的那一半翻面盖上来，记号跟着走（行或列的位置会反过来）。折到只剩一格还没叠上，这张图就废了；折法只有那么几种，折错一步也能重新摊开。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1589 · 两记号叠上</div>
+    <h2 id="ctitle">✕ 和 ★ 叠进了同一格</h2>
+    <p id="ctext">纸被折得只剩巴掌大，摊开一看，折痕正好穿过藏宝格。船停的地方，原来就在宝物的正上方。</p>
+    <span class="frag" id="cfrag">FRAG-1589 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var START={R:4,C:4,xr:0,xc:0,tr:1,tc:3};
+  var S={}, folds=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function rustle(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function render(){
+    var html='';
+    for(var r=0;r<S.R;r++){
+      for(var c=0;c<S.C;c++){
+        var isX=(r===S.xr&&c===S.xc), isT=(r===S.tr&&c===S.tc);
+        var cls='cell'+(isX&&isT?' both':(isX?' x':(isT?' t':'')));
+        html+='<div class="'+cls+'"></div>';
+      }
+    }
+    var m=$('map');
+    m.style.gridTemplateColumns='repeat('+S.C+',minmax(0,1fr))';
+    m.innerHTML=html;
+    $('foldN').textContent=folds;
+    $('sizeN').textContent=S.R+' × '+S.C;
+    paintButtons();
+  }
+  function canFold(op){
+    if(op==='LR'||op==='RL') return S.C>=2 && S.C%2===0;
+    return S.R>=2 && S.R%2===0;
+  }
+  function paintButtons(){
+    var bs=$('folds').getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      bs[i].disabled = over || !canFold(bs[i].getAttribute('data-op'));
+    }
+  }
+  function check(){
+    if(S.xr===S.tr && S.xc===S.tc){
+      over=true;
+      say('叠上了！✕ 和 ★ 落进同一格。','ok');
+      render();
+      rustle(620,140,'sine');
+      setTimeout(function(){ rustle(860,200,'sine'); },110);
+      setTimeout(function(){ end(true); },560);
+      return true;
+    }
+    if(S.R===1 && S.C===1){
+      over=true;
+      say('折到只剩一格，两个记号也没叠上。','no');
+      render();
+      setTimeout(function(){ end(false); },640);
+      return true;
+    }
+    return false;
+  }
+  function doFold(op){
+    if(over) return;
+    if(!canFold(op)){ say('这个方向已经折不动了。','no'); rustle(180,110,'sawtooth'); return; }
+    var h;
+    if(op==='LR'){
+      h=S.C/2;
+      S.xc = S.xc<h ? (S.C-1-S.xc)-h : S.xc-h;
+      S.tc = S.tc<h ? (S.C-1-S.tc)-h : S.tc-h;
+      S.C=h;
+    } else if(op==='RL'){
+      h=S.C/2;
+      S.xc = S.xc<h ? S.xc : (S.C-1-S.xc);
+      S.tc = S.tc<h ? S.tc : (S.C-1-S.tc);
+      S.C=h;
+    } else if(op==='TB'){
+      h=S.R/2;
+      S.xr = S.xr<h ? (S.R-1-S.xr)-h : S.xr-h;
+      S.tr = S.tr<h ? (S.R-1-S.tr)-h : S.tr-h;
+      S.R=h;
+    } else {
+      h=S.R/2;
+      S.xr = S.xr<h ? S.xr : (S.R-1-S.xr);
+      S.tr = S.tr<h ? S.tr : (S.R-1-S.tr);
+      S.R=h;
+    }
+    folds++;
+    rustle(360+folds*30,90,'triangle');
+    render();
+    if(check()) return;
+    say('折好了。现在 '+S.R+' × '+S.C+'，再看看两个记号在哪儿。');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1589')<0){ arr.push('FRAG-1589'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1589 · 两记号叠上':'ARCHIVE 1589 · 图折废了';
+    $('ctitle').textContent=win?'✕ 和 ★ 叠进了同一格':'折到一格，两个记号还没遇上';
+    $('ctext').textContent=win
+      ?'纸被折得只剩巴掌大，摊开一看，折痕正好穿过藏宝格。船停的地方，原来就在宝物的正上方。'
+      :'折到只剩一格，两个记号还是没叠上。折图人说：先把左半边折向右，再连着两次把上半边折向下——三次就够。';
+    $('cfrag').textContent=win?'FRAG-1589 · 已收入':'FRAG-1589 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    S={R:START.R,C:START.C,xr:START.xr,xc:START.xc,tr:START.tr,tc:START.tc};
+    folds=0; over=false;
+    $('overlay').classList.remove('on');
+    render();
+    say('选一种折法。折到 ✕ 和 ★ 同格就停。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('folds').addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-op')) doFold(t.getAttribute('data-op'));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='海图背面有一行折痕压出来的字：「1590 号灯塔今夜换灯芯，灯语照旧：短、短、长。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4200);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

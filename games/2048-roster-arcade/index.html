@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谁值最后一班 · 档案 2048</title>
+<meta name="ga:title" content="谁值最后一班">
+<meta name="ga:tagline" content="机厅的排班表撕了一半，只剩几句交接留言；把店员排进各班，让每句话都对得上。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2b2a26;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#e8dfc8;background-image:linear-gradient(90deg,rgba(120,90,40,.05) 1px,transparent 1px);background-size:26px 26px}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6a4a;text-decoration:none;z-index:40}
+.back:hover{color:#8a2f1c}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#94835f;letter-spacing:.05em;z-index:40}
+.wrap{max-width:440px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;color:#8a2f1c;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif;cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#5e5540}
+.sub b{color:#8a2f1c}
+.sheet{border:1px solid #c9b88c;border-radius:10px;background:#fbf5e4;box-shadow:0 12px 26px rgba(80,60,20,.18);padding:14px 14px 15px}
+.top{display:flex;justify-content:space-between;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8a7a56;border-bottom:1px dashed #c9b88c;padding-bottom:8px;margin-bottom:11px}
+.top b{color:#8a2f1c;font-size:13px}
+.top .bad b{color:#a83a2a}
+.clues{margin:0 0 12px;padding:0;list-style:none}
+.clues li{position:relative;padding:5px 0 5px 20px;font-size:12.5px;line-height:1.75;color:#3e3a2e}
+.clues li::before{content:"○";position:absolute;left:2px;top:5px;color:#b08a3e;font-size:11px}
+.clues li b{color:#8a2f1c;font-weight:700}
+.slots{display:grid;gap:7px}
+.slot{display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 11px;border-radius:9px;border:1px solid #d6c79f;background:#fffdf5;cursor:pointer;transition:border-color .12s,background .12s}
+.slot .sn{flex:0 0 58px;font:700 12px/1.2 "Songti SC","STSong",serif;letter-spacing:.08em;color:#8a7a56;user-select:none}
+.slot .so{flex:1;font-size:14px;font-weight:700;color:#3e3a2e}
+.slot .so.empty{color:#bdb08e;font-weight:400;font-size:12.5px}
+.slot.sel{border-color:#8a2f1c;background:#fdf0e4;box-shadow:0 0 0 2px rgba(138,47,28,.14)}
+.slot.no{border-color:#c0392b;background:#fbe9e5}
+.people{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+.person{flex:1 1 70px;min-height:46px;padding:6px 8px;border-radius:9px;border:1px solid #c9b88c;background:#f2e8cf;color:#3e3a2e;font:700 13px/1.25 inherit;cursor:pointer;text-align:center;transition:background .12s,border-color .12s}
+.person small{display:block;margin-top:3px;font:400 9.5px/1.2 ui-monospace,Menlo,monospace;color:#94835f;letter-spacing:.04em}
+.person.sel{background:#8a2f1c;color:#fff5e4;border-color:#8a2f1c}
+.person.sel small{color:#f0cfb8}
+.acts{display:flex;gap:8px;margin:12px 0 0}
+.acts button{flex:1;min-height:46px;border-radius:10px;font:700 14px/1 inherit;cursor:pointer}
+.check{border:none;background:#2f6b4f;color:#f2fff4;box-shadow:0 3px 0 #1d4633}
+.check:active{transform:translateY(2px);box-shadow:0 1px 0 #1d4633}
+.clear{border:1px solid #c9b88c;background:#f2e8cf;color:#7a6a4a;flex:0 0 96px!important;font-weight:600!important;font-size:12.5px!important}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5e5540}
+.msg.ok{color:#2f6b4f}.msg.no{color:#a83a2a}
+.note{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#8a7a56}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #c9b88c;border-radius:9px;background:#f2e8cf;color:#7a6a4a;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#3e3a2e;border:1px solid #8a7a56;color:#fbf5e4;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,34,20,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:12px;border:1px solid #c9b88c;background:#fbf5e4}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8a7a56}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.06em;color:#8a2f1c;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5e5540}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;background:#f2e8cf;color:#8a2f1c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts2 a,.acts2 button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #c9b88c;background:#f2e8cf;color:#3e3a2e;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2048 / roster-arcade</div>
+<main class="wrap">
+  <h1 id="title">谁值最后一班</h1>
+  <p class="sub">排班表撕掉了一半，只剩几条交接留言。<br>先点<b>一个人</b>，再点<b>一个班次</b>，把他放进去；把四张表都排对，就算交班。</p>
+  <section class="sheet">
+    <div class="top"><span>第 <b id="round">1</b> / 4 张表</span><span class="bad">排错 <b id="wrong">0</b> / 2</span></div>
+    <ul class="clues" id="clues"></ul>
+    <div class="slots" id="slots"></div>
+    <div class="people" id="people"></div>
+    <div class="acts">
+      <button type="button" class="check" id="check">交 班 表</button>
+      <button type="button" class="clear" id="clear">清空重排</button>
+    </div>
+    <p class="msg" id="msg">选一个人，再选一个班次。</p>
+  </section>
+  <p class="note">每张表的每条留言都只用一次，也没有哪条是白写的。</p>
+  <div class="foot"><button id="reset" type="button">撕一张新表</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2048 · 交班</div>
+    <h2 id="ctitle">四张排班表，都排齐了</h2>
+    <p id="ctext">最后一张表贴回墙上，粉笔灰落了一桌。留言条里那句「最后一个班，不用排人」被谁用指甲划掉了——你没有再问。</p>
+    <span class="frag" id="cfrag">FRAG-2048 · 已收入</span>
+    <div class="acts2">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var PUZZLES=[
+    {shifts:['早班','午班','晚班','夜班'], people:['阿甲','阿乙','阿丙','阿丁'],
+     sol:[1,0,3,2],
+     clues:['阿甲不值早班，也不值夜班。','阿乙的班次比阿丙早。','阿丁值晚班。']},
+    {shifts:['早班','午班','晚班','夜班'], people:['阿甲','阿乙','阿丙','阿丁'],
+     sol:[3,1,0,2],
+     clues:['阿甲不值早班，也不值午班。','阿丙的班次紧挨在阿乙前面。','阿丁的班次比阿乙晚。','阿丁不值夜班。']},
+    {shifts:['开门','早班','午班','晚班','收摊'], people:['阿甲','阿乙','阿丙','阿丁','阿戊'],
+     sol:[1,3,0,4,2],
+     clues:['阿丙值开门。','阿戊值午班。','阿甲紧挨在阿丙之后。','阿丁比阿乙晚。']},
+    {shifts:['开门','早班','午班','晚班','收摊'], people:['阿甲','阿乙','阿丙','阿丁','阿戊'],
+     sol:[4,1,2,0,3],
+     clues:['阿丁值开门。','阿甲不值开门，也不值早班。','阿戊紧挨在阿甲前面一个班。','阿乙比阿丙早。','阿丙不值收摊。','阿乙不值午班。']}
+  ];
+  var MAXWRONG=2, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, wrong=0, slots=[], selected=-1, locked=false, over=false;
+
+  function beep(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.07,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3400);
+  }
+  function slotOf(p){ for(var i=0;i<slots.length;i++) if(slots[i]===p) return i; return -1; }
+
+  function build(){
+    var P=PUZZLES[round];
+    slots=P.shifts.map(function(){ return -1; });
+    selected=-1;
+    $('round').textContent=round+1;
+    var cl=$('clues'); cl.innerHTML='';
+    P.clues.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; cl.appendChild(li); });
+    render();
+  }
+  function render(){
+    var P=PUZZLES[round], sl=$('slots'), ppl=$('people');
+    sl.style.gridTemplateColumns='1fr';
+    sl.innerHTML='';
+    P.shifts.forEach(function(name,i){
+      var d=document.createElement('div');
+      d.className='slot'+(selected>=0&&slots[i]===selected?' sel':'');
+      var occ=slots[i];
+      d.innerHTML='<span class="sn">'+name+'</span><span class="so'+(occ<0?' empty':'')+'">'+(occ>=0?P.people[occ]:'—— 空 ——')+'</span>';
+      d.addEventListener('click',function(){ slotClick(i); });
+      if(i===0) attachLong(d);
+      sl.appendChild(d);
+    });
+    ppl.innerHTML='';
+    P.people.forEach(function(name,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='person'+(selected===i?' sel':'');
+      var s=slotOf(i);
+      b.innerHTML=name+'<small>'+(s>=0?P.shifts[s]:'未排班')+'</small>';
+      b.addEventListener('click',function(){ personClick(i); });
+      ppl.appendChild(b);
+    });
+  }
+
+  function personClick(i){
+    if(locked||over) return;
+    selected=selected===i?-1:i;
+    beep(520,40); render();
+    if(selected>=0) say('已选 '+PUZZLES[round].people[i]+'，再点一个班次放进去。');
+  }
+  function slotClick(si){
+    if(locked||over) return;
+    var P=PUZZLES[round];
+    if(selected<0){
+      if(slots[si]>=0){ selected=slots[si]; beep(520,40); render(); say('已选 '+P.people[selected]+'，点别的班次可以换过去。'); }
+      return;
+    }
+    var pi=selected, old=slotOf(pi), occ=slots[si];
+    if(old===si){ selected=-1; render(); return; }
+    slots[si]=pi;
+    if(old>=0) slots[old]=occ>=0?occ:-1;
+    // old<0 且 occ>=0：被替下去的人变成未排班
+    selected=-1;
+    beep(720,55,old>=0?'triangle':'sine'); render();
+    var left=slots.filter(function(x){ return x<0; }).length;
+    say(left>0?'还空着 '+left+' 个班。':'都排上了，按「交班表」对一对留言。');
+  }
+
+  function check(){
+    if(locked||over) return;
+    var P=PUZZLES[round];
+    if(slots.indexOf(-1)>=0){ say('还有人没排上班，先把空位填上。'); beep(260,120); return; }
+    var ok=true;
+    for(var p=0;p<P.people.length;p++){ if(slotOf(p)!==P.sol[p]){ ok=false; break; } }
+    if(ok){
+      locked=true; beep(880,110); setTimeout(function(){ beep(1180,150); },100);
+      say('对上了，每句话都说得通。','ok');
+      round++;
+      if(round>=PUZZLES.length){ over=true; setTimeout(function(){ end(true); },700); }
+      else setTimeout(function(){ locked=false; build(); say('选一个人，再选一个班次。'); },800);
+    } else {
+      wrong++; $('wrong').textContent=wrong;
+      beep(140,240,'sawtooth');
+      var sl=$('slots').children;
+      for(var i=0;i<sl.length;i++){
+        var expect=-1;
+        for(var q=0;q<P.people.length;q++) if(P.sol[q]===i) expect=q;
+        if(slots[i]!==expect) sl[i].className='slot no';
+      }
+      say('有人的班次和留言对不上。红框的地方再想想。','no');
+      setTimeout(function(){ if(!over) render(); },900);
+      if(wrong>=MAXWRONG){ locked=true; over=true; setTimeout(function(){ end(false); },700); }
+    }
+  }
+
+  function attachLong(el){
+    var tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('排班表最底下还有一行被涂掉的旧字：「第十三个班次，不用排人。」'); beep(300,150,'sine'); },1800); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  }
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('老板说排班表是他亲手写的；可纸上每一句留言，都是别人的笔迹。'); }
+  });
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2048')<0){ arr.push('FRAG-2048'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2048 · 交班':'ARCHIVE 2048 · 排班表作废';
+    $('ctitle').textContent=win?'四张排班表，都排齐了':'排错两次，班长把表撕了';
+    $('ctext').textContent=win
+      ?'最后一张表贴回墙上，粉笔灰落了一桌。留言条里那句「最后一个班，不用排人」被谁用指甲划掉了——你没有再问。'
+      :'班长把排班表从中间撕开：「今晚照旧，谁有空谁顶。」碎纸篓里，那些留言条被风吹得一翻一翻。';
+    $('cfrag').textContent=win?'FRAG-2048 · 已收入':'FRAG-2048 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true; saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    round=0; wrong=0; locked=false; over=false; selected=-1;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    build();
+    say('选一个人，再选一个班次。');
+  }
+  $('check').addEventListener('click',check);
+  $('clear').addEventListener('click',function(){
+    if(locked||over) return;
+    slots=slots.map(function(){ return -1; }); selected=-1; render(); say('清空了，重新排。');
+  });
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>监控里的影子 · 档案 2103</title>
+<meta name="ga:title" content="监控里的影子">
+<meta name="ga:tagline" content="四格监控对着空厅，机台一动不动；可偶尔会有一格里多出一个影子——看到就立刻点它，别乱点。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e8f0ec;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(700px 420px at 50% -6%,#25362e,#111c16 58%,#060b09)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#8fb0a0;text-decoration:none;z-index:40}
+.back:hover{color:#8fffc0}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#5f7c6e;letter-spacing:.05em;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(25px,7.2vw,33px);letter-spacing:.14em;color:#8fffc0;font-weight:800;text-shadow:0 0 18px rgba(143,255,192,.35);cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#a8c6b8}
+.sub b{color:#8fffc0}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 monospace;color:#8fb0a0}
+.hud b{color:#ffd166;font-size:15px}
+.hud .bad b{color:#ff8a9a}
+.room{position:relative;padding:10px;border-radius:14px;background:#0a120e;border:1px solid #2a4a3c;box-shadow:inset 0 0 30px rgba(0,0,0,.7),0 14px 30px rgba(0,0,0,.5)}
+.feeds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feed{position:relative;height:132px;border-radius:8px;overflow:hidden;border:1px solid #1f3a30;background:linear-gradient(180deg,#12201a 0%,#0e1a14 66%,#16281f 66%,#1e3628 100%);cursor:pointer;user-select:none}
+.feed::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(180,255,220,.05) 0 1px,transparent 1px 3px)}
+.feed .cab{position:absolute;left:12%;bottom:26%;width:34%;height:44%;border-radius:4px;background:#20382c;border:1px solid #345642}
+.feed .cab::after{content:"";position:absolute;left:16%;top:14%;width:68%;height:36%;border-radius:2px;background:#2e5a46}
+.feed .cam{position:absolute;right:6px;top:5px;font:9px/1 monospace;color:#5f8c78;letter-spacing:.06em}
+.feed .sh{position:absolute;left:50%;bottom:26%;width:38px;height:52px;margin-left:-19px;border-radius:50% 50% 30% 30%;background:radial-gradient(circle at 50% 30%,rgba(0,0,0,.85),rgba(0,0,0,.55) 60%,transparent 72%);opacity:0;transition:opacity .12s;pointer-events:none}
+.feed .sh::before{content:"";position:absolute;left:50%;top:-16px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:rgba(0,0,0,.8)}
+.feed.shadow .sh{opacity:1}
+.feed.shadow{border-color:#ff8a7a;box-shadow:0 0 18px rgba(255,138,122,.35)}
+.feed.hit{animation:pop .3s}
+.feed.bad{border-color:#ff8a7a;animation:sk .24s}
+@keyframes pop{50%{background:#1e4a36}}
+@keyframes sk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tip{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a8c6b8}
+.tip b{color:#8fffc0}
+.msg{min-height:22px;margin:8px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a8c6b8}
+.msg.ok{color:#8fffc0}.msg.no{color:#ff9aab}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2a4a3c;border-radius:9px;background:#0e1a14;color:#8fb0a0;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#12241c;border:1px solid #3a6a56;color:#e8f0ec;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,6,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3a6a56;background:linear-gradient(180deg,#123024,#06120d)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#8fb0a0}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#8fffc0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a8c6b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3a6a56;background:#0b1e16;color:#ffd166;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3a6a56;background:#143a2c;color:#e8f0ec;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2103 / cctv-aisle</div>
+<main class="wrap">
+  <h1 id="title">监控里的影子</h1>
+  <p class="sub">值班室的四格监控对着空厅，机台一动不动，安静得能听见电流声。<br>可偶尔会有一格里<b>多出一个影子</b>——看到就立刻点那一格。45 秒内点中 8 回过关；乱点 3 次，值班表就换人了。</p>
+  <div class="hud"><span>点中 <b id="hits">0</b> / 8 回</span><span class="bad">乱点 <b id="false">0</b> / 3 次</span><span>剩 <b id="time">45</b>s</span></div>
+  <div class="room"><div class="feeds" id="feeds"></div></div>
+  <p class="tip">四格画面各有一个机位：<b>左上 · 右上 · 左下 · 右下</b>。影子只会停一下下。</p>
+  <p class="msg" id="msg">盯着看，别眨眼。</p>
+  <div class="foot"><button id="reset" type="button">重新值班</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2103 · 值班结束</div>
+    <h2 id="ctitle">八回影子，都点到了</h2>
+    <p id="ctext">第八回影子在你点下去的瞬间淡掉，四格监控同时闪了一下雪花。等你眨完眼，四格画面里的机台，全都转了个方向，朝着值班室这边。</p>
+    <span class="frag" id="cfrag">FRAG-2103 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var GOAL=8, MAXFALSE=3, TIME=45, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var feeds=[], hits=0, falseN=0, timeLeft=TIME, over=false, running=false, raf=0, last=0, active=-1, activeUntil=0, nextAt=0, shownAt=0;
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3200);
+  }
+  function hud(){ $('hits').textContent=hits; $('false').textContent=falseN; $('time').textContent=Math.max(0,Math.ceil(timeLeft)); }
+
+  function build(){
+    var box=$('feeds'); box.innerHTML=''; feeds=[];
+    var cams=['CAM 1 · 机厅东','CAM 2 · 机厅西','CAM 3 · 过道','CAM 4 · 门口'];
+    for(var i=0;i<4;i++){
+      var d=document.createElement('div');
+      d.className='feed';
+      d.innerHTML='<div class="cab"></div><div class="sh"></div><div class="cam">'+cams[i]+'</div>';
+      d.addEventListener('pointerdown',(function(idx,el){ return function(e){ e.preventDefault(); tap(idx,el); }; })(i,d));
+      box.appendChild(d); feeds.push(d);
+    }
+  }
+  function showShadow(){
+    if(over) return;
+    active=Math.floor(Math.random()*4);
+    var dur=Math.max(620,1100-hits*30);
+    activeUntil=performance.now()+dur;
+    shownAt=performance.now();
+    feeds[active].className='feed shadow';
+    blip(300,70,'square');
+  }
+  function hideShadow(){
+    if(active>=0 && feeds[active]) feeds[active].className='feed';
+    active=-1;
+  }
+  function tap(i,el){
+    if(over||!running) return;
+    if(i===active && performance.now()<=activeUntil){
+      hits++; hud();
+      el.className='feed hit';
+      blip(760,80); setTimeout(function(){ blip(1000,110); },70);
+      hideShadow();
+      active=-1;
+      nextAt=performance.now()+Math.max(500,900-hits*40);
+      say('点到了！那格里的影子晃了一下就没了。','ok');
+      if(hits>=GOAL){ win(); }
+    } else {
+      falseN++; hud();
+      el.className='feed bad';
+      blip(150,200,'sawtooth');
+      setTimeout(function(){ if(feeds[i] && feeds[i].className==='feed bad') feeds[i].className='feed'; },260);
+      say('这一格是空的——别乱点。','no');
+      if(falseN>=MAXFALSE){ over=true; running=false; cancelAnimationFrame(raf); hideShadow(); say('乱点 3 次，值班表换人了。','no'); setTimeout(function(){ end(false); },750); }
+    }
+  }
+  function win(){
+    over=true; running=false; cancelAnimationFrame(raf); hideShadow();
+    blip(900,120);
+    setTimeout(function(){ end(true); },750);
+  }
+  function loop(now){
+    if(!running) return;
+    if(!last) last=now;
+    var dt=Math.min(.05,(now-last)/1000); last=now;
+    timeLeft-=dt;
+    hud();
+    if(timeLeft<=0 && !over){
+      over=true; running=false; cancelAnimationFrame(raf); hideShadow();
+      say('时间到，只点中 '+hits+' 回。','no');
+      setTimeout(function(){ end(false); },700);
+      return;
+    }
+    if(active>=0){
+      if(now>=activeUntil){
+        hideShadow();
+        nextAt=now+Math.max(500,900-hits*40);
+      }
+    } else if(now>=nextAt){
+      showShadow();
+    }
+    raf=requestAnimationFrame(loop);
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('监控录像的频道列表最下面还有一行：「CAM 13 · 第 13 格」——点开是一片雪花。'); }
+  });
+  (function(){
+    var el=$('feeds'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你盯着四格画面里的机台看了很久：它们一直在那儿，可你现在才发觉——四台机，都是背对着你的。'); blip(280,150,'sine'); },1900); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2103')<0){ arr.push('FRAG-2103'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win2){
+    $('cno').textContent=win2?'ARCHIVE 2103 · 值班结束':'ARCHIVE 2103 · 值班表换人';
+    $('ctitle').textContent=win2?'八回影子，都点到了':'乱点三次，值班表换了人';
+    $('ctext').textContent=win2
+      ?'第八回影子在你点下去的瞬间淡掉，四格监控同时闪了一下雪花。等你眨完眼，四格画面里的机台，全都转了个方向，朝着值班室这边。'
+      :'乱点了三回，监控画面被切成了待机蓝屏。下一班的人推门进来，看了一眼说：「你盯着看的时候，那影子才敢出来。」';
+    $('cfrag').textContent=win2?'FRAG-2103 · 已收入':'FRAG-2103 · 未收入';
+  }
+  function end(win2){
+    running=false; over=true;
+    if(win2) saveFrag();
+    fill(win2); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    running=false; over=true; cancelAnimationFrame(raf); hideShadow();
+    saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    cancelAnimationFrame(raf);
+    hits=0; falseN=0; timeLeft=TIME; over=false; active=-1; last=0;
+    $('overlay').classList.remove('on');
+    build(); hud();
+    $('msg').textContent='盯着看，别眨眼。'; $('msg').className='msg';
+    running=true; nextAt=performance.now()+900;
+    raf=requestAnimationFrame(loop);
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

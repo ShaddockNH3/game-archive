@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九向罗盘 · 档案 1529</title>
+<meta name="ga:title" content="九向罗盘">
+<meta name="ga:tagline" content="罗盘有九个方向，连「原地不动」也算一向。从海图正中出发，照着一串方位走完，点出最后站的那一格。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#3a2f22;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#efe3c6 0%,#e2d2ab 46%,#cdb98d 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6b5a3c;text-decoration:none;z-index:50}
+.back:hover{color:#3a240c}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8d7c5c;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.24em;text-indent:.24em;color:#3a240c;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:396px;font-size:12.5px;line-height:1.85;color:#5d4a2c}
+.head p b{color:#8a4a16;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6b5a3c}
+.hud b{color:#8a4a16;font-size:14px}
+.chart{padding:13px 12px 12px;border-radius:16px;border:1px solid #b39c6c;background:linear-gradient(180deg,#f7eed8,#e6d7b4);box-shadow:0 7px 0 #bfa97c,0 20px 32px rgba(90,60,20,.22)}
+.moves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:11px}
+.moves span{padding:6px 10px;border-radius:8px;background:#3a2c1a;color:#ffd08a;font:700 13px/1.2 "PingFang SC",sans-serif;letter-spacing:.04em;min-width:40px;text-align:center}
+.moves span.here{background:#ffd08a;color:#3a2c1a}
+.moves span.done{opacity:.4}
+.gridwrap{position:relative;padding:18px 18px 15px}
+.roseN,.roseS,.roseW,.roseE{position:absolute;font:700 11px/1 ui-monospace,Menlo,monospace;color:#8a6a3c;letter-spacing:.08em}
+.roseN{left:50%;top:0;transform:translateX(-50%);cursor:pointer;user-select:none}
+.roseS{left:50%;bottom:0;transform:translateX(-50%)}
+.roseW{left:0;top:50%;transform:translateY(-50%)}
+.roseE{right:0;top:50%;transform:translateY(-50%)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;border:1px solid #b39c6c;border-radius:10px;padding:5px;background:#d9c79f}
+.cell{aspect-ratio:1/1;border-radius:6px;border:1px solid #c0aa7c;background:#f7eed8;cursor:pointer;padding:0;position:relative;font-family:inherit;transition:background .12s}
+.cell:hover{background:#fff8e6}
+.cell:active{transform:scale(.94)}
+.cell.start::before{content:"出";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px/1 "PingFang SC",sans-serif;color:#a08a5c}
+.cell.ok{background:linear-gradient(180deg,#b6e8c4,#7bd39c);border-color:#2f8f5c}
+.cell.ok::after{content:"⚓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.cell.no{background:linear-gradient(180deg,#ffc3b3,#ef967c);border-color:#b3492f}
+.cell.show{background:#ffe9b0;border-color:#d9a43c}
+.say{min-height:42px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5d4a2c}
+.say.good{color:#14694a}.say.bad{color:#a53a22}
+.rule{margin:12px 0 0;padding:9px 12px;border:1px dashed #b39c6c;border-radius:10px;background:rgba(247,238,216,.6);font-size:11.5px;line-height:1.8;color:#6b5a3c}
+.rule b{color:#8a4a16}
+.btns{display:flex;justify-content:center;margin-top:12px}
+.btns button{border:1px solid #b39c6c;background:#f7eed8;color:#5d4a2c;font-family:inherit;font-size:12.5px;padding:10px 22px;border-radius:10px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#3a2c1a;color:#f7eed8;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,30,14,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:16px;border:1px solid #b39c6c;background:linear-gradient(180deg,#fbf5e4,#ebdcbb);text-align:center;box-shadow:0 24px 50px rgba(40,24,4,.4)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8d7c5c}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#3a240c}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5d4a2c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8a4a16;background:#fff3dc;color:#8a4a16;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3a240c;background:#3a2c1a;color:#f7eed8;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1529 / compass-nine</div>
+<main class="wrap">
+  <div class="head">
+    <h1>九向罗盘</h1>
+    <p>海图是五乘五的方格，<b>「出」字那格是正中</b>。照着上方一串方位走：东、东北、东南都算一步，<br>「原地」不动。走完点出最后停在哪一格。五趟航线，走错三次，船就不出港。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="routeNo">1</b> / 5 趟</span>
+    <span>走对 <b id="okN">0</b></span>
+    <span>走错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="chart">
+    <div class="moves" id="moves"></div>
+    <div class="gridwrap">
+      <span class="roseN" id="roseN" title="北">北 N</span>
+      <span class="roseS">南 S</span>
+      <span class="roseW">西</span>
+      <span class="roseE">东</span>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+  <p class="say" id="say">先看第一趟的方位。</p>
+  <p class="rule"><b>看罗盘的门道：</b>别想地图，想坐标。东加一列、西减一列；南加一行、北减一行；斜着走就两样一起变。「原地」就是一步不走，别把它当一步棋。</p>
+  <div class="btns"><button id="restart" type="button">重新出港</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1529 · 航行记录</div>
+    <h2 id="ctitle">五趟航线，全部靠岸</h2>
+    <p id="ctext">五趟走完，锚都落在你点的格子上，一格不偏。老舵手收起罗盘：方向这东西，不是让你记住海，是让你记住自己在哪。</p>
+    <span class="frag" id="cfrag">FRAG-1529 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var STEP={N:[-1,0],S:[1,0],E:[0,1],W:[0,-1],NE:[-1,1],NW:[-1,-1],SE:[1,1],SW:[1,-1],STAY:[0,0]};
+  var LABEL={N:'北',S:'南',E:'东',W:'西',NE:'东北',NW:'西北',SE:'东南',SW:'西南',STAY:'原地'};
+  var ROUTES=[
+    ['N','E','SE'],
+    ['NE','S','S','W'],
+    ['W','NW','E','SE','E'],
+    ['SE','E','S','W','NW'],
+    ['NE','SE','SW','NW','NE','SE','SW']
+  ];
+  var SIZE=5, d=document, $=function(i){ return d.getElementById(i); };
+  var ri=0, okN=0, badN=0, target=[2,2], locked=false, done=false, cells=[], sound=null;
+
+  function click(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function walk(route){
+    var r=2, c=2;
+    route.forEach(function(mv){
+      var s=STEP[mv];
+      r+=s[0]; c+=s[1];
+    });
+    return [r,c];
+  }
+
+  function buildGrid(){
+    var g=$('grid');
+    g.innerHTML='';
+    cells=[];
+    for(var r=0;r<SIZE;r++){
+      var row=[];
+      for(var c=0;c<SIZE;c++){
+        (function(rr,cc){
+          var b=d.createElement('button');
+          b.type='button'; b.className='cell';
+          b.dataset.r=rr; b.dataset.c=cc;
+          b.addEventListener('click',function(){ guess(rr,cc,b); });
+          g.appendChild(b);
+          row.push(b);
+        })(r,c);
+      }
+      cells.push(row);
+    }
+    cells[2][2].classList.add('start');
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function paintMoves(){
+    var box=$('moves');
+    box.innerHTML='';
+    ROUTES[ri].forEach(function(mv,i){
+      var sp=d.createElement('span');
+      sp.textContent=(i+1)+'. '+LABEL[mv];
+      box.appendChild(sp);
+    });
+    $('routeNo').textContent=ri+1;
+    $('okN').textContent=okN;
+    $('badN').textContent=badN;
+  }
+
+  function loadRoute(){
+    locked=false;
+    for(var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++) cells[r][c].className='cell';
+    cells[2][2].classList.add('start');
+    target=walk(ROUTES[ri]);
+    paintMoves();
+    say('第 '+(ri+1)+' 趟：从「出」出发，走 '+ROUTES[ri].length+' 步。点最后停下的格子。');
+  }
+
+  function guess(r,c,btn){
+    if(locked||done) return;
+    if(r===target[0] && c===target[1]){
+      locked=true;
+      okN++;
+      btn.classList.add('ok');
+      click(620,150,'triangle');
+      $('okN').textContent=okN;
+      say('靠岸了！就是这一格。','good');
+      ri++;
+      if(ri>=ROUTES.length){
+        setTimeout(function(){ finish(true); },720);
+        return;
+      }
+      setTimeout(loadRoute,800);
+    }else{
+      badN++;
+      btn.classList.add('no');
+      click(110,250,'sawtooth');
+      $('badN').textContent=badN;
+      say('偏了。这一格不是终点，再一步一步数一遍。','bad');
+      setTimeout(function(){ btn.classList.remove('no'); },340);
+      if(badN>=3){
+        locked=true;
+        setTimeout(function(){ finish(false); },760);
+      }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1529')<0){ a.push('FRAG-1529'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1529 · 航行记录':'ARCHIVE 1529 · 船没出港';
+    $('ctitle').textContent=win?'五趟航线，全部靠岸':'三次偏航，船没出港';
+    $('ctext').textContent=win
+      ?'五趟走完，锚都落在你点的格子上，一格不偏。老舵手收起罗盘：方向这东西，不是让你记住海，是让你记住自己在哪。'
+      :'三次都点偏了，舵手把缆绳绕回桩上：方向没错，脚底滑了一下。等雾散一点，再走一遍。';
+    $('cfrag').textContent=win?'FRAG-1529 · 已收入':'FRAG-1529 · 未收入';
+  }
+  function finish(win){
+    done=true; locked=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    done=true; locked=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    ri=0; okN=0; badN=0; locked=false; done=false;
+    $('overlay').classList.remove('on');
+    buildGrid();
+    loadRoute();
+  }
+  $('restart').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var nTaps=0;
+  $('roseN').addEventListener('click',function(){
+    nTaps++;
+    if(nTaps>=5){
+      nTaps=0;
+      click(540,150,'triangle');
+      var t=$('toast');
+      t.textContent='「北」字是用刀刻上去的，底下一层原本写着「档案室在北」。后来有人把字磨平了，只留下这个方向。';
+      t.classList.add('on');
+      clearTimeout(t._n);
+      t._n=setTimeout(function(){ t.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海图滑块 · 档案 1596</title>
+<meta name="ga:title" content="海图滑块">
+<meta name="ga:tagline" content="一张海图被切成八块，还缺了一角。每次只能把挨着空位的那块滑过去，六十手之内拼回原样。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#efe6d2;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(680px 460px at 50% -14%,#4a3c2a,#261e14 58%,#120d08)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b3a07e;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#857458;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#fff2d8;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.85;color:#b3a07e}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b3a07e}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.board{padding:13px 12px 14px;border-radius:16px;border:1px solid #5a4a30;background:linear-gradient(180deg,rgba(44,36,22,.95),rgba(22,17,10,.96));box-shadow:0 8px 0 #0a0704,0 20px 40px rgba(0,0,0,.45)}
+.target{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#b3a07e;flex-wrap:wrap}
+.target .mini{display:grid;grid-template-columns:repeat(3,20px);gap:2px}
+.target .mini i{display:flex;align-items:center;justify-content:center;height:20px;border-radius:3px;border:1px solid #5a4a30;background:#2a2214;font-style:normal;font:700 11px/1 "Songti SC","STSong",serif;color:#ffd98a}
+.target .mini i.blank{border-style:dashed;background:transparent;color:transparent}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:320px;margin:0 auto 4px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:9px;border:1px solid #7a643e;background:
+  linear-gradient(135deg,rgba(255,240,200,.1),transparent 60%),
+  linear-gradient(180deg,#d9c08a,#b39a62);
+  color:#2a1e0c;font:800 30px/1 "Songti SC","STSong","SimSun",serif;cursor:pointer;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #6b5732,inset 0 0 0 2px rgba(255,248,225,.25);transition:transform .12s}
+.tile:hover{filter:brightness(1.06)}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #6b5732}
+.tile.blank{border:1px dashed #5a4a30;background:rgba(10,8,5,.5);box-shadow:none;cursor:default}
+.tile.ok{box-shadow:0 4px 0 #6b5732,inset 0 0 0 2px rgba(89,211,154,.55)}
+.tile small{position:absolute;right:6px;bottom:5px;font:9px/1 ui-monospace,Menlo,monospace;color:#6b5732}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#b3a07e}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.ctrl{display:flex;justify-content:center;gap:9px;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #5a4a30;background:#221b10;color:#b3a07e;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #5a4a30;border-radius:10px;background:rgba(10,8,5,.5);font-size:11.5px;line-height:1.8;color:#a8987a}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #5a4a30;background:#221b10;color:#efe6d2;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,3,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #b08a3e;background:linear-gradient(180deg,#2c2313,#120e08)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b3a07e}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#fff2d8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b3a07e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#221b10}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #5a4a30;background:#221b10;color:#efe6d2;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1596 / chart-slide</div>
+<main class="wrap">
+  <h1 id="title">海图滑块</h1>
+  <p class="sub">一张海图被切成八块，缺了一角。每次只能把<b>挨着空位</b>的那块滑过去。<br>六十手之内把八块拼回原样；也可以按方向键。</p>
+  <div class="hud">
+    <span>已拼对 <b id="rightN">0</b> / 8 块</span>
+    <span>已滑 <b id="moveN">0</b> 手</span>
+    <span class="bad">上限 <b>60</b> 手</span>
+  </div>
+  <section class="board">
+    <div class="target">
+      <span>原 样：</span>
+      <span class="mini" id="mini"></span>
+      <span>（空格在右下角）</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg">点挨着空位的图块，把它滑过去。</p>
+    <div class="ctrl"><button id="resetBtn" type="button">重新打乱</button></div>
+  </section>
+  <div class="note"><b>拼图人的顺序：</b>先把第一行「礁、滩、灯」摆好，再摆左边的「船、岛」；最后三块在原地转两圈就归位。别急着碰第一行，一碰就全乱。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1596 · 海图拼回</div>
+    <h2 id="ctitle">八块归位，缺角补上了</h2>
+    <p id="ctext">最后一块滑进右下角，整张海图连成一片。图上多出一行很小的字：此图缺角，已由拼图人补全。</p>
+    <span class="frag" id="cfrag">FRAG-1596 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var GOAL=['礁','滩','灯','船','岛','浪','锚','鸥',''];
+  var MAXMOVE=60;
+  var tiles=[], moves=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function slide(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function blankIndex(){ return tiles.indexOf(''); }
+  function neighborsOf(i){
+    var r=Math.floor(i/3), c=i%3, out=[];
+    if(r>0) out.push(i-3);
+    if(r<2) out.push(i+3);
+    if(c>0) out.push(i-1);
+    if(c<2) out.push(i+1);
+    return out;
+  }
+  function rightCount(){
+    var n=0;
+    for(var i=0;i<9;i++) if(tiles[i]===GOAL[i] && tiles[i]!=='') n++;
+    return n;
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<9;i++){
+      var v=tiles[i];
+      if(v===''){ html+='<button type="button" class="tile blank" data-i="'+i+'" aria-label="空位"></button>'; }
+      else html+='<button type="button" class="tile'+(v===GOAL[i]?' ok':'')+'" data-i="'+i+'">'+v+'<small>'+(i+1)+'</small></button>';
+    }
+    $('grid').innerHTML=html;
+    $('rightN').textContent=rightCount();
+    $('moveN').textContent=moves;
+  }
+  function move(i){
+    if(over) return;
+    var b=blankIndex();
+    if(neighborsOf(b).indexOf(i)<0){ say('这一块没挨着空位，滑不过去。','no'); slide(180,90,'sawtooth'); return; }
+    tiles[b]=tiles[i];
+    tiles[i]='';
+    moves++;
+    slide(300+moves*6,70,'triangle');
+    render();
+    if(rightCount()===8){
+      over=true;
+      say('八块全归位了！','ok');
+      slide(620,140,'sine');
+      setTimeout(function(){ slide(860,200,'sine'); },110);
+      setTimeout(function(){ end(true); },560);
+      return;
+    }
+    if(moves>=MAXMOVE){
+      over=true;
+      say('六十手滑完，图还没拼齐。','no');
+      setTimeout(function(){ end(false); },620);
+      return;
+    }
+    say('还剩 '+(MAXMOVE-moves)+' 手。');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1596')<0){ arr.push('FRAG-1596'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1596 · 海图拼回':'ARCHIVE 1596 · 图没拼齐';
+    $('ctitle').textContent=win?'八块归位，缺角补上了':'六十手滑完，图还缺角';
+    $('ctext').textContent=win
+      ?'最后一块滑进右下角，整张海图连成一片。图上多出一行很小的字：此图缺角，已由拼图人补全。'
+      :'六十手滑完，图还是乱的。拼图人把板子一推：先把第一行摆好，再摆左边一列，最后三块慢慢转，别回头碰第一行。';
+    $('cfrag').textContent=win?'FRAG-1596 · 已收入':'FRAG-1596 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function shuffleBoard(){
+    tiles=GOAL.slice();
+    var b=8, last=-1;
+    for(var k=0;k<200;k++){
+      var ns=neighborsOf(b);
+      var pick=ns[Math.floor(Math.random()*ns.length)];
+      if(pick===last){ pick=ns[Math.floor(Math.random()*ns.length)]; }
+      tiles[b]=tiles[pick];
+      tiles[pick]='';
+      last=b;
+      b=pick;
+    }
+    // 避免一开局就是原样
+    if(rightCount()===8) shuffleBoard();
+  }
+  function restart(){
+    moves=0; over=false;
+    shuffleBoard();
+    $('overlay').classList.remove('on');
+    render();
+    say('点挨着空位的图块，把它滑过去。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function buildMini(){
+    var html='';
+    for(var i=0;i<9;i++){
+      html+='<i class="'+(GOAL[i]===''?'blank':'')+'">'+GOAL[i]+'</i>';
+    }
+    $('mini').innerHTML=html;
+  }
+  $('grid').addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t && t!==$('grid') && !(t.classList && t.classList.contains('tile'))) t=t.parentNode;
+    if(t && t!==$('grid')) move(parseInt(t.getAttribute('data-i'),10));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  window.addEventListener('keydown',function(ev){
+    if(over) return;
+    var b=blankIndex();
+    var target=-1;
+    if(ev.key==='ArrowLeft' && b%3<2) target=b+1;
+    if(ev.key==='ArrowRight' && b%3>0) target=b-1;
+    if(ev.key==='ArrowUp' && b<6) target=b+3;
+    if(ev.key==='ArrowDown' && b>2) target=b-3;
+    if(target>=0){ ev.preventDefault(); move(target); }
+  });
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='空位底下压着一行小字：「拼好图的人，去 1597 号潮池里找东西——那里有八样活物藏着不肯露面。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4200);
+    }
+  });
+
+  buildMini();
+  restart();
+})();
+</script>
+</body>
+</html>

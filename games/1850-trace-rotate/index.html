@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>走线迷宫 · 档案 1850</title>
+<meta name="ga:title" content="走线迷宫">
+<meta name="ga:tagline" content="点一格，那截线就转九十度；让电从左上的进线口一路走到右下角那盏灯。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e8eef4;font-family:ui-monospace,Menlo,"PingFang SC","Microsoft YaHei",monospace;
+background:radial-gradient(720px 440px at 50% -8%,#20303c,#111c25 58%,#070d12)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f8ba0;text-decoration:none;z-index:30}
+.back:hover{color:#8fe0c0}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4e6a7c;z-index:30}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+h1{margin:2px 0 8px;text-align:center;font-size:clamp(25px,7.2vw,34px);font-weight:700;letter-spacing:.2em;text-indent:.2em;color:#eef6fa}
+.lead{margin:0 auto 13px;max-width:380px;text-align:center;font-size:12px;line-height:1.9;color:#90a8b8}
+.lead b{color:#8fe0c0}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7d97a8}
+.hud b{color:#8fe0c0;font-size:14px}
+.hud .bad b{color:#f08c72}
+.panel{padding:14px;border-radius:14px;border:1px solid #27404e;background:linear-gradient(180deg,#12222c,#0a141b);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.ports{display:flex;justify-content:space-between;padding:0 6px 8px;font:10px/1 ui-monospace,Menlo,monospace;color:#7d97a8}
+.ports span{cursor:pointer;padding:3px 5px}
+svg{display:block;width:100%;height:auto}
+.pc{stroke-width:4;stroke-linecap:round;fill:none;stroke:#3b5666;transition:stroke .15s}
+.pc.live{stroke:#8fe0c0;filter:drop-shadow(0 0 4px rgba(143,224,192,.7))}
+.dot{fill:#2a4150}
+.dot.live{fill:#c8f8e8}
+.hit{fill:transparent;cursor:pointer}
+.msg{min-height:24px;margin:11px 0 0;text-align:center;font-size:12px;line-height:1.75;color:#90a8b8}
+.msg.ok{color:#8fe6c8}.msg.no{color:#f09a84}
+.rule{margin:11px 0 0;padding:9px 11px;border:1px dashed #27404e;border-radius:9px;font-size:11px;line-height:1.85;color:#7d97a8}
+.rule b{color:#8fe0c0}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:42px;padding:9px 20px;border:1px solid #27404e;border-radius:9px;background:#101f28;color:#7d97a8;font:600 13px/1.2 ui-monospace,Menlo,monospace;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);max-width:330px;padding:11px 15px;border-radius:10px;border:1px solid #2c5a52;background:#0c1c1a;color:#c8f0e2;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,9,12,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #2f5560;background:linear-gradient(180deg,#132630,#09141a)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7d97a8}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#eef6fa}
+.card p{margin:0 0 16px;font-size:12px;line-height:1.9;color:#90a8b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2f8f78;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8fe0c0;background:#0c1b18}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2c4a52;background:#12232a;color:#e8eef4;font:600 13px/1.2 ui-monospace,Menlo,monospace;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1850 / trace-rotate</div>
+<main class="wrap">
+  <h1>走线迷宫</h1>
+  <p class="lead">点一格，那截线就转九十度。<br>让电从左上角的进线口进来，<b>一路连到右下角那盏灯</b>。转够四十次还没通，就得重新排线。</p>
+  <div class="hud"><span>已转 <b id="mv">0</b> / 40 次</span><span>通着 <b id="litn">0</b> 格</span></div>
+  <section class="panel">
+    <div class="ports"><span id="src">▲ 进线口</span><span>灯 ▼</span></div>
+    <svg id="svg" viewBox="0 0 250 250" aria-label="走线棋盘"></svg>
+    <p class="msg" id="msg">先找从进线口接得上的那一格。</p>
+    <p class="rule"><b>排线口诀：</b>只看两头通不通——这格朝右开，右边那格就得朝左开。弯头和直管转起来的样子不一样，多转两次就记住了。</p>
+  </section>
+  <div class="foot"><button id="resetBtn" type="button">重新排一次线</button></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1850 · 排线记录</div>
+    <h2 id="ctitle">灯亮了</h2>
+    <p id="ctext">电流顺着线一格一格淌过去，右下角那盏灯亮起来，亮度刚好够看清自己的手指。你把手收回来，线路还通着。</p>
+    <span class="frag" id="cfrag">FRAG-1850 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var NS='http://www.w3.org/2000/svg';
+  var N=5, LIMIT=40;
+  var $=function(id){return document.getElementById(id)};
+  var masks=[], cells=[], moves=0, frozen=false, audio=null, srcTaps=0;
+
+  function rot(m){ return ((m<<1)&15) | (m>>3); }
+  function rotN(m,n){ for(var i=0;i<n;i++) m=rot(m); return m; }
+  function beep(f,ms){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function makeBoard(){
+    masks=new Array(N*N).fill(0);
+    var r=0, c=0, movesR=[];
+    while(r<N-1||c<N-1){
+      var canR=c<N-1, canD=r<N-1, goR;
+      if(canR&&canD) goR=Math.random()<0.5; else goR=canR;
+      if(goR){ movesR.push('R'); c++; } else { movesR.push('D'); r++; }
+    }
+    var pr=0, pc=0;
+    masks[0] = 1 | (movesR[0]==='R'?2:4);
+    for(var k=1;k<movesR.length;k++){
+      var prev=movesR[k-1], next=movesR[k];
+      if(prev==='R') pc++; else pr++;
+      var inS = prev==='R'?8:1;
+      var outS = next==='R'?2:4;
+      masks[pr*N+pc]=inS|outS;
+    }
+    if(movesR[movesR.length-1]==='R') pc++; else pr++;
+    masks[(N-1)*N+(N-1)] = (movesR[movesR.length-1]==='R'?8:1) | 4;
+    for(var i=0;i<N*N;i++){
+      if(masks[i]===0) masks[i] = Math.random()<0.5?5:3;
+    }
+    for(var j=0;j<N*N;j++){
+      masks[j]=rotN(masks[j], Math.floor(Math.random()*4));
+    }
+    moves=0;
+  }
+  function liveSet(){
+    var seen=new Array(N*N).fill(false);
+    if(!(masks[0]&1)) return seen;
+    var q=[0]; seen[0]=true;
+    var OPP={1:4,2:8,4:1,8:2};
+    while(q.length){
+      var i=q.shift(), r=Math.floor(i/N), c=i%N, m=masks[i];
+      var nb=[];
+      if((m&1)&&r>0) nb.push([i-N,4]);
+      if((m&2)&&c<N-1) nb.push([i+1,8]);
+      if((m&4)&&r<N-1) nb.push([i+N,1]);
+      if((m&8)&&c>0) nb.push([i-1,2]);
+      for(var k=0;k<nb.length;k++){
+        var ni=nb[k][0], need=nb[k][1];
+        if(!seen[ni] && (masks[ni]&need)){ seen[ni]=true; q.push(ni); }
+      }
+    }
+    return seen;
+  }
+  function buildSvg(){
+    var svg=$('svg'); svg.innerHTML='';
+    cells=[];
+    for(var i=0;i<N*N;i++){
+      var r=Math.floor(i/N), c=i%N;
+      var g=document.createElementNS(NS,'g');
+      g.setAttribute('transform','translate('+(c*50)+','+(r*50)+')');
+      var dot=document.createElementNS(NS,'circle');
+      dot.setAttribute('class','dot'); dot.setAttribute('cx','25'); dot.setAttribute('cy','25'); dot.setAttribute('r','4');
+      g.appendChild(dot);
+      var lines=[];
+      var dirs=[['N',25,0],['E',50,25],['S',25,50],['W',0,25]];
+      for(var k=0;k<4;k++){
+        var ln=document.createElementNS(NS,'line');
+        ln.setAttribute('class','pc');
+        ln.setAttribute('x1','25'); ln.setAttribute('y1','25');
+        ln.setAttribute('x2',dirs[k][1]); ln.setAttribute('y2',dirs[k][2]);
+        ln.dataset.bit=[1,2,4,8][k];
+        g.appendChild(ln);
+        lines.push(ln);
+      }
+      var hit=document.createElementNS(NS,'rect');
+      hit.setAttribute('class','hit');
+      hit.setAttribute('x','0'); hit.setAttribute('y','0'); hit.setAttribute('width','50'); hit.setAttribute('height','50');
+      (function(idx){
+        hit.addEventListener('click',function(){ turn(idx); });
+      })(i);
+      g.appendChild(hit);
+      svg.appendChild(g);
+      cells.push({g:g,lines:lines,dot:dot});
+    }
+  }
+  function paint(){
+    var live=liveSet(), n=0;
+    for(var i=0;i<N*N;i++){
+      var m=masks[i], cl=cells[i];
+      for(var k=0;k<cl.lines.length;k++){
+        var bit=parseInt(cl.lines[k].dataset.bit,10);
+        var open=!!(m&bit);
+        cl.lines[k].style.display=open?'block':'none';
+        cl.lines[k].setAttribute('class','pc'+(live[i]?' live':''));
+      }
+      cl.dot.setAttribute('class','dot'+(live[i]?' live':''));
+      if(live[i]) n++;
+    }
+    $('litn').textContent=n;
+    $('mv').textContent=moves;
+    return live;
+  }
+  function isWin(live){
+    return !!(masks[0]&1) && live[N*N-1] && !!(masks[N*N-1]&4);
+  }
+  function turn(i){
+    if(frozen) return;
+    masks[i]=rot(masks[i]);
+    moves++;
+    beep(320+Math.floor(moves%7)*40,50);
+    var live=paint();
+    if(isWin(live)){
+      frozen=true;
+      beep(880,180);
+      say('灯亮了，整条线都通了。','ok');
+      setTimeout(function(){ finish(true); },660);
+      return;
+    }
+    if(moves>=LIMIT){
+      frozen=true;
+      say('四十次转完了，灯还黑着。只能重新排线。','no');
+      setTimeout(function(){ finish(false); },900);
+      return;
+    }
+    say('通着 '+$('litn').textContent+' 格，再转一格试试。');
+  }
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), list=raw?JSON.parse(raw):[];
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-1850')<0){ list.push('FRAG-1850'); localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }
+    }catch(e){}
+  }
+  function finish(win){
+    frozen=true;
+    if(win) saveFrag();
+    $('ctitle').textContent=win?'灯亮了':'灯没亮，线还得重排';
+    $('ctext').textContent=win
+      ?'电流顺着线一格一格淌过去，右下角那盏灯亮起来，亮度刚好够看清自己的手指。你把手收回来，线路还通着。'
+      :'四十次转完，灯还黑着。你把整块板子上的线一根根转回原位，深呼吸，重新开始。';
+    $('cfrag').textContent=win?'FRAG-1850 · 已收入':'FRAG-1850 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){ finish(true); };
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },4400);
+  }
+  function restart(){
+    frozen=false;
+    $('overlay').classList.remove('on');
+    makeBoard();
+    paint();
+    say('先找从进线口接得上的那一格。');
+  }
+  $('src').addEventListener('click',function(){
+    srcTaps++;
+    if(srcTaps===5){ toast('进线口盖子上印着：本线通向 1842 号频率，途经 1856 号第二根天线。请勿在零点之后检修。'); srcTaps=0; }
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  buildSvg();
+  restart();
+})();
+</script>
+</body>
+</html>

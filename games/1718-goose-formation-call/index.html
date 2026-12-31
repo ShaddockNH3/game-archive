@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鹅队列 · 档案 1718</title>
+<meta name="ga:title" content="鹅队列">
+<meta name="ga:tagline" content="一群鹅要排成队，各有各的讲究：谁站头一个，谁不肯挨着谁。换两次位置，把四条讲究同时排对。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#20312a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f0f4ec 0%,#d9e6dd 46%,#bfd3c6 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#4f6a5a;text-decoration:none;z-index:30}
+.back:hover{color:#a33a12}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f7a68;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(25px,7.8vw,35px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#1c3a2c}
+.sub{margin:0 auto 11px;max-width:400px;text-align:center;font-size:12.5px;line-height:1.85;color:#3f5c4c}
+.sub b{color:#a33a12;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#4f6a5a}
+.hud b{color:#1c3a2c;font-size:14px}
+.hud .bad b{color:#a33a12}
+.panel{padding:12px;border-radius:14px;border:1px solid #a9c0b1;background:linear-gradient(180deg,#fbfdfa,#e8f1ea);box-shadow:0 4px 0 #c2d3c7,0 16px 28px rgba(40,70,55,.14);margin-bottom:11px}
+.clues{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.clues li{padding:7px 10px;border-radius:8px;border-left:3px solid #8fb3a0;background:rgba(143,179,160,.1);font-size:12.5px;line-height:1.65;color:#2c4636}
+.clues li.ok{border-left-color:#4c9a5e;background:rgba(76,154,94,.12);color:#1f6b2a}
+.clues li.bad{border-left-color:#b8542e;background:rgba(184,84,46,.1);color:#a33a12}
+.clues li::before{content:"· ";font-weight:700}
+.lineup{display:flex;gap:6px;justify-content:center;align-items:flex-end;padding:6px 0 4px}
+.slot{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.slot .num{font:10px/1 ui-monospace,Menlo,monospace;color:#7f9a88}
+.slot .goose{width:100%;aspect-ratio:1/1;max-width:64px;border-radius:14px 14px 10px 10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#ffffff,#e6eee6);border:1px solid #a9c0b1;font:700 17px/1 "Songti SC","STSong","SimSun",serif;color:#1c3a2c;box-shadow:0 3px 0 #c2d3c7;transition:transform .1s,background .12s,box-shadow .12s;position:relative}
+.slot .goose::before{content:"";position:absolute;top:8px;left:50%;width:8px;height:6px;margin-left:-4px;border-radius:50%;background:#e8b04a;opacity:.85}
+.slot.sel .goose{background:linear-gradient(180deg,#ffe7a8,#f4c45a);border-color:#c9962a;box-shadow:0 0 0 3px rgba(244,196,90,.3),0 3px 0 #b3831c;transform:translateY(-4px)}
+.slot:active .goose{transform:translateY(-2px)}
+.foot{display:flex;gap:8px;margin-top:11px}
+.foot button{flex:1;min-height:46px;border-radius:11px;font:700 14px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+#check{border:none;background:linear-gradient(180deg,#4c9a6a,#2b6e44);color:#f2fff5;box-shadow:0 4px 0 #1b4a2c;letter-spacing:.16em}
+#check:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4a2c}
+#shuffle{flex:0 0 96px;border:1px solid #a9c0b1;background:#f2f8f3;color:#4f6a5a}
+.msg{min-height:23px;margin:0 2px 10px;text-align:center;font-size:12.5px;line-height:1.75;color:#3f5c4c}
+.msg.ok{color:#1f6b2a}.msg.no{color:#a33a12}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #8aa88f;background:rgba(250,255,248,.9);font-size:12px;line-height:1.8;color:#3f5d4a}
+.note.on{display:block}
+.note b{color:#a33a12}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,28,22,.88);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #a9c0b1;background:linear-gradient(180deg,#f7fbf8,#dcebe2)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5f7a68}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.14em;color:#1c3a2c}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#3f5c4c}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a5a12;background:#fff3cf}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #a9c0b1;background:#f2faf5;color:#1c3a2c;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1718 / goose-formation-call</div>
+<main class="wrap">
+  <h1>鹅队列</h1>
+  <p class="sub">四群鹅，每群都要排成一列。下面几条<b>讲究</b>得<b>同时成立</b>：点一只鹅，再点另一只，两只就换位置。排好按「核对」。一条对不上，就算排错一次——三回排错，鹅就自己散了。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b> / 4 群</span>
+    <span>这群 <b id="count">5</b> 只</span>
+    <span class="bad">排错 <b id="wrong">0</b> / 3</span>
+  </div>
+  <section class="panel">
+    <ul class="clues" id="clues"></ul>
+    <div class="lineup" id="lineup"></div>
+    <div class="foot">
+      <button id="check" type="button">核 对 队 列</button>
+      <button id="shuffle" type="button">打乱重排</button>
+    </div>
+  </section>
+  <p class="msg" id="msg">点一只，再点另一只，换位置。</p>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <p class="no" id="ono">ARCHIVE 1718 · 放鹅记录</p>
+    <h2 id="otitle">四群鹅，全排齐了</h2>
+    <p id="otext">四群鹅排得整整齐齐，一只接一只下了田埂。走在最后的那只回头看了你一眼，像是在说：排得齐，不代表数得清。</p>
+    <span class="frag" id="ofrag">FRAG-1718 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再排一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const ROUNDS=[
+    {names:['大白','二灰','三花','四黑','小满'],
+     sol:['大白','四黑','三花','二灰','小满'],
+     clues:[
+       {t:'大白排在第一个。',f:function(p){ return p[0]==='大白'; }},
+       {t:'四黑紧挨在大白后面。',f:function(p){ return p[1]==='四黑'; }},
+       {t:'三花站在正中间（第 3 位）。',f:function(p){ return p[2]==='三花'; }},
+       {t:'二灰比小满靠前。',f:function(p){ return p.indexOf('二灰')<p.indexOf('小满'); }}
+     ]},
+    {names:['甲','乙','丙','丁','戊'],
+     sol:['戊','丙','甲','乙','丁'],
+     clues:[
+       {t:'丙不站在两端。',f:function(p){ var i=p.indexOf('丙'); return i>0 && i<p.length-1; }},
+       {t:'甲站在乙的左边。',f:function(p){ return p.indexOf('甲')<p.indexOf('乙'); }},
+       {t:'丁紧挨在乙的右边。',f:function(p){ return p.indexOf('丁')===p.indexOf('乙')+1; }},
+       {t:'戊比甲靠前。',f:function(p){ return p.indexOf('戊')<p.indexOf('甲'); }},
+       {t:'丙站在甲的左边。',f:function(p){ return p.indexOf('丙')<p.indexOf('甲'); }}
+     ]},
+    {names:['春','夏','秋','冬','年'],
+     sol:['年','秋','春','夏','冬'],
+     clues:[
+       {t:'冬排在最后。',f:function(p){ return p[4]==='冬'; }},
+       {t:'春紧挨在夏前面。',f:function(p){ return p.indexOf('夏')===p.indexOf('春')+1; }},
+       {t:'秋在春前面。',f:function(p){ return p.indexOf('秋')<p.indexOf('春'); }},
+       {t:'年不在第二位。',f:function(p){ return p.indexOf('年')!==1; }},
+       {t:'年在秋前面。',f:function(p){ return p.indexOf('年')<p.indexOf('秋'); }}
+     ]},
+    {names:['甲','乙','丙','丁','戊','己'],
+     sol:['甲','乙','己','丙','戊','丁'],
+     clues:[
+       {t:'甲排在第一个。',f:function(p){ return p[0]==='甲'; }},
+       {t:'丁排在最后。',f:function(p){ return p[p.length-1]==='丁'; }},
+       {t:'戊紧挨在丁的左边。',f:function(p){ return p.indexOf('戊')===p.indexOf('丁')-1; }},
+       {t:'乙和丙不相邻。',f:function(p){ return Math.abs(p.indexOf('乙')-p.indexOf('丙'))>1; }},
+       {t:'丙在乙的右边。',f:function(p){ return p.indexOf('丙')>p.indexOf('乙'); }}
+     ]}
+  ];
+  const $=function(x){ return document.getElementById(x); };
+  let round=0, wrong=0, order=[], sel=-1, locked=false, taps=0, quack=null;
+
+  function honk(f,d,w){
+    try{
+      if(!quack) quack=new (window.AudioContext||window.webkitAudioContext)();
+      if(quack.state==='suspended') quack.resume();
+      const t=quack.currentTime, o=quack.createOscillator(), g=quack.createGain();
+      o.type=w||'sawtooth'; o.frequency.setValueAtTime(f,t);
+      o.frequency.exponentialRampToValueAtTime(f*0.72,t+(d||.14));
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.05,t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.14));
+      o.connect(g); g.connect(quack.destination); o.start(t); o.stop(t+(d||.14)+.03);
+    }catch(e){}
+  }
+  function paint(){
+    const box=$('lineup');
+    box.innerHTML='';
+    order.forEach(function(name,i){
+      const d=document.createElement('div');
+      d.className='slot'+(i===sel?' sel':'');
+      d.innerHTML='<span class="num">'+(i+1)+'</span><span class="goose">'+name+'</span>';
+      d.addEventListener('click',function(){ tap(i); });
+      box.appendChild(d);
+    });
+    $('round').textContent=round+1;
+    $('count').textContent=order.length;
+    const ul=$('clues');
+    ul.innerHTML='';
+    ROUNDS[round].clues.forEach(function(c){
+      const li=document.createElement('li');
+      li.textContent=c.t;
+      ul.appendChild(li);
+    });
+  }
+  function tap(i){
+    if(locked) return;
+    if(sel<0){ sel=i; honk(420,.08); paint(); $('msg').textContent='选中了「'+order[i]+'」，再点一只和它换。'; $('msg').className='msg'; return; }
+    if(sel===i){ sel=-1; paint(); $('msg').textContent='点一只，再点另一只，换位置。'; return; }
+    const t=order[sel]; order[sel]=order[i]; order[i]=t;
+    honk(360,.1); honk(300,.1);
+    sel=-1;
+    paint();
+    $('msg').textContent='换好了。再调调，然后按「核对」。';
+    $('msg').className='msg';
+  }
+  function scramble(){
+    const base=ROUNDS[round].sol.slice();
+    let tries=0;
+    do{
+      for(let i=base.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=base[i]; base[i]=base[j]; base[j]=t; }
+      tries++;
+    } while(tries<60 && base.join('')===ROUNDS[round].sol.join(''));
+    order=base;
+    sel=-1; locked=false;
+    paint();
+    $('msg').textContent='点一只，再点另一只，换位置。';
+    $('msg').className='msg';
+  }
+  function check(){
+    if(locked) return;
+    const clues=ROUNDS[round].clues;
+    const marks=clues.map(function(c){ return !!c.f(order); });
+    const lis=$('clues').children;
+    for(let i=0;i<marks.length;i++){
+      lis[i].className=marks[i]?'ok':'bad';
+    }
+    if(marks.every(function(v){ return v; })){
+      locked=true;
+      honk(520,.14); setTimeout(function(){ honk(660,.2); },110);
+      $('msg').textContent='全对上了。这群鹅，齐了。';
+      $('msg').className='msg ok';
+      setTimeout(function(){
+        if(round>=ROUNDS.length-1){ finish(true); }
+        else { round++; scramble(); }
+      },900);
+    } else {
+      wrong++;
+      $('wrong').textContent=wrong;
+      honk(140,.26,'triangle');
+      const bad=marks.filter(function(v){ return !v; }).length;
+      $('msg').textContent='还差 '+bad+' 条讲究没对上（红的那些）。'+ (3-wrong>0 ? '还有 '+(3-wrong)+' 次排错额度。' : '鹅要散了。');
+      $('msg').className='msg no';
+      if(wrong>=3){
+        locked=true;
+        setTimeout(function(){ finish(false); },800);
+      }
+    }
+  }
+
+  function store(){
+    try{
+      let v=null;
+      try{ v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ v=null; }
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-1718')<0){ v.push('FRAG-1718'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+  function finish(win){
+    locked=true;
+    if(win) store();
+    $('ono').textContent=win?'ARCHIVE 1718 · 放鹅记录':'ARCHIVE 1718 · 鹅散了';
+    $('otitle').textContent=win?'四群鹅，全排齐了':'排错三回，鹅自己散了';
+    $('otext').textContent=win
+      ?'四群鹅排得整整齐齐，一只接一只下了田埂。走在最后的那只回头看了你一眼，像是在说：排得齐，不代表数得清。'
+      :'鹅们觉得你这队长当得不靠谱，扑腾着各自散开，谁也拦不住。田埂上只剩你一个人，和四条没对上的讲究。';
+    $('ofrag').textContent=win?'FRAG-1718 · 已收入':'FRAG-1718 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; wrong=0;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    scramble();
+  }
+
+  $('check').addEventListener('click',check);
+  $('shuffle').addEventListener('click',function(){
+    if(locked) return;
+    scramble();
+  });
+  $('again').addEventListener('click',restart);
+
+  // 彩蛋：连点第一只鹅的号码牌五下，领头的鹅会多说一句
+  $('lineup').addEventListener('click',function(ev){
+    const slot=ev.target.closest ? ev.target.closest('.slot') : null;
+    if(!slot) return;
+    if(slot.firstChild && slot.firstChild.textContent==='1'){
+      taps++;
+      if(taps===5 && !$('note').classList.contains('on')){
+        $('note').innerHTML='领头的鹅把脖子伸长了：<b>“排得齐，有什么用？”</b><br>“田埂那头有个人，天天数东西，数到 <b>1743</b> 就不数了。你去看看他——顺便替我问问，<b>1769</b> 里那只没上名册的，到底算不算我们一伙的。”';
+        $('note').classList.add('on');
+        honk(300,.4,'sine');
+      }
+    }
+  });
+
+  window.__GA_FINISH=function(){
+    locked=true;
+    store();
+    $('ono').textContent='ARCHIVE 1718 · 放鹅记录';
+    $('otitle').textContent='四群鹅，全排齐了';
+    $('otext').textContent='四群鹅排得整整齐齐，一只接一只下了田埂。';
+    $('ofrag').textContent='FRAG-1718 · 已收入';
+    $('overlay').classList.add('on');
+  };
+
+  scramble();
+})();
+</script>
+</body>
+</html>

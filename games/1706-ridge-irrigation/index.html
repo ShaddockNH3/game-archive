@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>田埂分水 · 档案 1706</title>
+<meta name="ga:title" content="田埂分水">
+<meta name="ga:tagline" content="四四方方一片田，水渠每段都能转。把主渠的水引到三块田里，一段没接通，稻子就干着。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2c2a1c;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f3edd2 0%,#e6e0bd 36%,#c9d6a6 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#6d6a45;text-decoration:none;z-index:30}
+.back:hover{color:#1a5c8a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#858057;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(25px,7.6vw,34px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.24em;text-indent:.24em;color:#38401f}
+.sub{margin:0 auto 13px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#5c5a3a}
+.sub b{color:#1a5c8a;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#6d6a45}
+.hud b{color:#38401f;font-size:14px}
+.hud .wet b{color:#1a5c8a}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:9px;border-radius:12px;border:1px solid #c2b98a;
+  background:linear-gradient(180deg,#f7f1d8,#e7dfbd);box-shadow:0 5px 0 #bdb58c,0 16px 30px rgba(80,70,30,.16);margin-bottom:11px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:7px;background-color:#e2d3a6;
+  background-image:repeating-linear-gradient(0deg,rgba(120,100,50,.12) 0 1px,transparent 1px 7px);overflow:hidden;cursor:pointer;transition:transform .08s}
+.cell:active{transform:scale(.96)}
+.cell svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cell .pipe{stroke:#a98d5c;stroke-width:13;fill:none;transition:stroke .2s}
+.cell .nub{fill:#a98d5c;transition:fill .2s}
+.cell.wet .pipe{stroke:#3fa9e0}
+.cell.wet .nub{fill:#3fa9e0}
+.cell.canal .pipe{stroke:#8a7446;stroke-width:15}
+.cell.canal.wet .pipe{stroke:#2d8fc7}
+.cell.field{background-color:#d9d9a2;cursor:default}
+.cell.field .pipe{stroke:#8a7446;stroke-width:11}
+.cell.field.wet{background-color:#a9d98b}
+.cell.field.wet .pipe{stroke:#2d8fc7}
+.cell .glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 27px/1 "Songti SC","STSong","SimSun",serif;color:#4c4a24;pointer-events:none}
+.cell.field.wet .glyph{color:#1c5a30}
+.cell .drop{position:absolute;right:3px;top:3px;font-size:11px;opacity:0;transition:opacity .2s}
+.cell.field.wet .drop{opacity:1}
+.cell.src{cursor:pointer;background-color:#c9b78a}
+.cell.src .pipe{stroke:#7a6236}
+.cell .srcmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 24px/1 "Songti SC","STSong","SimSun",serif;color:#5a4620;pointer-events:none}
+.msg{min-height:23px;margin:0 0 11px;text-align:center;font-size:12.5px;line-height:1.75;color:#5c5a3a}
+.msg.ok{color:#1f6b3c}.msg.no{color:#a3461c}
+.ctrl{display:flex;gap:8px}
+.ctrl button{flex:1;min-height:46px;border-radius:10px;font:700 14px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+#dig{border:none;background:linear-gradient(180deg,#5fb6e6,#2a80b8);color:#062234;box-shadow:0 4px 0 #1a5c8a;letter-spacing:.14em}
+#dig:active{transform:translateY(3px);box-shadow:0 1px 0 #1a5c8a}
+#again2{flex:0 0 96px;border:1px solid #bdb58c;background:rgba(255,252,238,.7);color:#6d6a45}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #a8904a;background:rgba(255,249,222,.86);font-size:12px;line-height:1.8;color:#6b5522}
+.note.on{display:block}
+.note b{color:#1a5c8a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(34,36,20,.86);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #c2b98a;background:linear-gradient(180deg,#fbf6e0,#ebe2c0);box-shadow:0 22px 50px rgba(0,0,0,.32)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#858057}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.12em;color:#38401f}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5c5a3a}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a5a12;background:#fff3cf}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #c3b784;background:#fff9e6;color:#38401f;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1706 / ridge-irrigation</div>
+<main class="wrap">
+  <h1>田埂分水</h1>
+  <p class="sub">主渠在左上角，水从那儿出来。每段田埂都能<b>点一下转九十度</b>——把水一路接进三块田里，三块都湿了，这一晌才算放完水。接不通就继续转，水不会溅出来骂人。</p>
+  <div class="hud">
+    <span>已接通的田 <b id="wetN">0</b> / 3</span>
+    <span class="wet">转了多少下 <b id="moves">0</b></span>
+  </div>
+  <div class="board" id="board"></div>
+  <p class="msg" id="msg">先找找哪一段是断的。</p>
+  <div class="ctrl">
+    <button id="dig" type="button">重 挖 水 渠</button>
+    <button id="again2" type="button">换一块田</button>
+  </div>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <p class="no" id="ono">ARCHIVE 1706 · 放水记录</p>
+    <h2 id="otitle">三块田都喝上水了</h2>
+    <p id="otext">水顺着新挖的田埂走了一圈，三块田先后泛了绿。你蹲在渠边听了会儿，水声里夹着一点别的动静——像有人在数。</p>
+    <span class="frag" id="ofrag">FRAG-1706 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再放一晌</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const CW={N:'E',E:'S',S:'W',W:'N'};
+  const OFF={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+  const OPP={N:'S',S:'N',E:'W',W:'E'};
+  function turnSet(dirs,k){
+    let out=[];
+    for(let i=0;i<dirs.length;i++){
+      let d=dirs[i];
+      for(let j=0;j<((k%4)+4)%4;j++) d=CW[d];
+      out.push(d);
+    }
+    return out;
+  }
+  // 每格：base 基础形状，solved 是解法里的朝向，fixed 的格子不参与打乱
+  const LAYOUT=[
+    {kind:'src',base:['E','S'],solved:0,fixed:true},
+    {kind:'pipe',base:['N','S'],solved:1},
+    {kind:'pipe',base:['N','S'],solved:1},
+    {kind:'field',base:['W'],solved:0,fixed:true},
+    {kind:'pipe',base:['N','E','S'],solved:0},
+    {kind:'pipe',base:['S','E'],solved:1},
+    {kind:'pipe',base:['S','E'],solved:0},
+    {kind:'pipe',base:['N','S'],solved:0},
+    {kind:'pipe',base:['N','S'],solved:0},
+    {kind:'pipe',base:['S','E'],solved:3},
+    {kind:'pipe',base:['S','E'],solved:1},
+    {kind:'pipe',base:['S','E'],solved:2},
+    {kind:'field',base:['N'],solved:0,fixed:true},
+    {kind:'pipe',base:['N','S'],solved:1},
+    {kind:'pipe',base:['N','S'],solved:1},
+    {kind:'field',base:['W'],solved:0,fixed:true}
+  ];
+  const board=document.getElementById('board');
+  const msg=document.getElementById('msg');
+  let state=[], wet=[], moves=0, done=false, srcPokes=0, audio=null;
+
+  function blip(f,d){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      const t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.07,t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.16));
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+(d||.16)+.03);
+    }catch(e){}
+  }
+
+  function dirsOf(idx){
+    const c=LAYOUT[idx], s=state[idx];
+    return turnSet(c.base,c.fixed?c.solved:s.rot);
+  }
+  function flow(){
+    const seen=new Array(16).fill(false);
+    const q=[0]; seen[0]=true;
+    while(q.length){
+      const cur=q.shift();
+      const r=Math.floor(cur/4), c=cur%4;
+      const ds=dirsOf(cur);
+      for(let i=0;i<ds.length;i++){
+        const d=ds[i], o=OFF[d], nr=r+o[1], nc=c+o[0];
+        if(nr<0||nr>3||nc<0||nc>3) continue;
+        const ni=nr*4+nc;
+        if(seen[ni]) continue;
+        if(dirsOf(ni).indexOf(OPP[d])<0) continue;
+        seen[ni]=true; q.push(ni);
+      }
+    }
+    return seen;
+  }
+  function svgFor(kind,dirs,isWet){
+    const segs=[];
+    for(let i=0;i<dirs.length;i++){
+      const d=dirs[i];
+      let x2=50,y2=50;
+      if(d==='N'){ y2=0; } else if(d==='S'){ y2=100; } else if(d==='E'){ x2=100; } else { x2=0; }
+      segs.push('<line x1="50" y1="50" x2="'+x2+'" y2="'+y2+'"/>');
+    }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pipe">'+segs.join('')+'</g><circle class="nub" cx="50" cy="50" r="8"></circle></svg>';
+  }
+  function render(){
+    for(let i=0;i<16;i++){
+      const el=board.children[i], c=LAYOUT[i], ds=dirsOf(i);
+      el.className='cell'+(c.kind==='src'?' src':c.kind==='field'?' field':' canal')+(wet[i]?' wet':'');
+      let extra='';
+      if(c.kind==='field') extra='<div class="glyph">田</div><span class="drop">💧</span>';
+      if(c.kind==='src') extra='<div class="srcmark">渠</div>';
+      el.innerHTML=svgFor(c.kind,ds,wet[i])+extra;
+    }
+  }
+  function countWet(){
+    let n=0;
+    [3,12,15].forEach(function(i){ if(wet[i]) n++; });
+    return n;
+  }
+  function refresh(speak){
+    wet=flow();
+    render();
+    const n=countWet();
+    document.getElementById('wetN').textContent=n;
+    if(n>=3 && !done){
+      done=true;
+      msg.textContent='三块田都湿了。渠水在格子里拐了 '+moves+' 个弯才走到这儿。';
+      msg.className='msg ok';
+      blip(523,.2); setTimeout(function(){ blip(698,.26); },140);
+      setTimeout(function(){ finish(true); },720);
+    } else if(speak && n<3){
+      msg.textContent='还差 '+(3-n)+' 块田没喝上水。';
+      msg.className='msg';
+    }
+  }
+  function clickCell(i){
+    if(done) return;
+    const c=LAYOUT[i];
+    if(c.kind==='field'){ msg.textContent='田块只留了一个水口，转不动。'; msg.className='msg'; return; }
+    if(c.kind==='src'){ srcPokes++; pokeSource(); return; }
+    state[i].rot=(state[i].rot+1)%4;
+    moves++;
+    document.getElementById('moves').textContent=moves;
+    blip(330+((i*37)%200),.07);
+    refresh(true);
+  }
+  function pokeSource(){
+    if(srcPokes===5 && !document.getElementById('note').classList.contains('on')){
+      const note=document.getElementById('note');
+      note.innerHTML='渠口的石头上刻着一行小字：<b>“此水引自上游，下游还有一处闸。”</b><br>底下有人用指甲补了一句：“下游那个闸，是 <b>1761</b> 号档案里鸭塘的。别乱动，鸭子认水位。”';
+      note.classList.add('on');
+      blip(220,.4);
+    }
+  }
+  function shuffleBoard(){
+    state=LAYOUT.map(function(c){
+      if(c.fixed) return {rot:c.solved};
+      const off=1+Math.floor(Math.random()*3);
+      return {rot:(c.solved+off)%4};
+    });
+    moves=0; done=false;
+    document.getElementById('moves').textContent='0';
+    msg.textContent='先找找哪一段是断的。';
+    msg.className='msg';
+    refresh(false);
+  }
+
+  function save(){
+    try{
+      let arr=[];
+      try{ arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ arr=null; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1706')<0){ arr.push('FRAG-1706'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function finish(win){
+    done=true;
+    if(win) save();
+    document.getElementById('ono').textContent=win?'ARCHIVE 1706 · 放水记录':'ARCHIVE 1706 · 水没到田';
+    document.getElementById('otitle').textContent=win?'三块田都喝上水了':'水停在半路，田还干着';
+    document.getElementById('otext').textContent=win
+      ?'水顺着新挖的田埂走了一圈，三块田先后泛了绿。你蹲在渠边听了会儿，水声里夹着一点别的动静——像有人在数。数得很慢，从一数到三，又从头数起。'
+      :'水在某个拐弯处断了。田块干着，稻苗没说什么，但你看得出来它们记着这一晌。';
+    document.getElementById('ofrag').textContent=win?'FRAG-1706 · 已收入':'FRAG-1706 · 未收入';
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  LAYOUT.forEach(function(c,i){
+    const d=document.createElement('div');
+    d.className='cell';
+    d.addEventListener('click',function(){ clickCell(i); });
+    board.appendChild(d);
+  });
+  document.getElementById('dig').addEventListener('click',function(){
+    document.getElementById('overlay').classList.remove('on');
+    shuffleBoard();
+  });
+  document.getElementById('again2').addEventListener('click',function(){
+    document.getElementById('overlay').classList.remove('on');
+    shuffleBoard();
+  });
+  document.getElementById('again').addEventListener('click',function(){
+    document.getElementById('overlay').classList.remove('on');
+    shuffleBoard();
+  });
+
+  window.__GA_FINISH=function(){
+    done=true;
+    save();
+    document.getElementById('ono').textContent='ARCHIVE 1706 · 放水记录';
+    document.getElementById('otitle').textContent='三块田都喝上水了';
+    document.getElementById('otext').textContent='水顺着新挖的田埂走了一圈，三块田先后泛了绿。你蹲在渠边听了会儿，水声里夹着一点别的动静——像有人在数。';
+    document.getElementById('ofrag').textContent='FRAG-1706 · 已收入';
+    document.getElementById('overlay').classList.add('on');
+  };
+
+  shuffleBoard();
+})();
+</script>
+</body>
+</html>

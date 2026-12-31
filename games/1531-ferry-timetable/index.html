@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渡轮时刻表 · 档案 1531</title>
+<meta name="ga:title" content="渡轮时刻表">
+<meta name="ga:tagline" content="潮汐港的渡轮从不贴时刻表，只用几句话告诉你谁先谁后。读完三组口供，指出那条船几点开。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e9f1f4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#123b4e 0%,#0e2c3d 44%,#071724 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#86aab9;text-decoration:none;z-index:50}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f8496;z-index:50}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.22em;text-indent:.22em;color:#f2e2bd;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:398px;font-size:12.5px;line-height:1.85;color:#a6c1cd}
+.head p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#86aab9}
+.hud b{color:#ffd98a;font-size:14px}
+.hud .err b{color:#ff9d8a}
+.board{padding:14px 13px 14px;border-radius:16px;border:1px solid #27556b;background:linear-gradient(180deg,#0f3044,#081c2a);box-shadow:0 16px 32px rgba(0,0,0,.4)}
+.board h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:#86aab9;font-weight:600}
+.board h2 span{color:#ffd98a}
+.cert{padding:11px 12px;border-radius:10px;background:#0a2233;border:1px dashed #2f6a83}
+.cert p{position:relative;margin:0 0 7px;padding-left:20px;font-size:13px;line-height:1.75;color:#dbe9ef}
+.cert p:last-child{margin-bottom:0}
+.cert p::before{content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:50%;background:#ffd98a}
+.times{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.time{flex:1 1 86px;min-height:74px;padding:9px 4px;border-radius:12px;border:1px solid #2f6a83;background:linear-gradient(180deg,#143a4f,#0b2534);color:#e2eef3;cursor:pointer;font-family:"Songti SC","STSong",serif}
+.time b{display:block;font-size:19px;letter-spacing:.02em;font-weight:800}
+.time small{display:block;margin-top:3px;font:10px/1.4 ui-monospace,Menlo,monospace;color:#86aab9}
+.time:active{background:#1d4d66}
+.time.good{background:linear-gradient(180deg,#a9ead0,#5fbf9a);border-color:#2f8f6c;color:#0b2a1e}
+.time.good small{color:#1c5a42}
+.time.bad{background:linear-gradient(180deg,#ffb9a6,#e0896f);border-color:#b3492f;color:#3c1508;animation:sh .24s}
+.time.bad small{color:#6a2c18}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.time:disabled{cursor:default}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a6c1cd}
+.say.good{color:#a9ead0}.say.bad{color:#ff9d8a}
+.tips{margin:12px 0 0;padding:9px 12px;border:1px dashed #27556b;border-radius:10px;background:rgba(6,20,30,.6);font-size:11.5px;line-height:1.8;color:#86aab9}
+.tips b{color:#ffd98a}
+.btns{display:flex;justify-content:center;margin-top:12px}
+.btns button{border:1px solid #27556b;background:#0c2636;color:#a6c1cd;font-family:inherit;font-size:12.5px;padding:10px 22px;border-radius:10px;cursor:pointer}
+.bell{position:fixed;left:16px;bottom:16px;width:34px;height:34px;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#e0b25e,#9c6f2c);border:1px solid #f0d9a0;cursor:pointer;z-index:40;opacity:.8}
+.bell::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:8px;margin-left:-6px;border-radius:0 0 6px 6px;background:#7a5420}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#0a2233;border:1px solid #3d7f9c;color:#e9f1f4;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,16,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #3d7f9c;background:linear-gradient(180deg,#0d2c3e,#04121c);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#86aab9}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#f2e2bd}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a6c1cd}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3d7f9c;background:#08202f;color:#ffd98a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3d7f9c;background:#123b52;color:#e9f1f4;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1531 / ferry-timetable</div>
+<main class="wrap">
+  <div class="head">
+    <h1>渡轮时刻表</h1>
+    <p>潮汐港的渡轮从不贴时刻表，售票窗口只递给你几句口供。<b>按口供排出谁先谁后</b>，<br>再点出问的那条船的钟点。三组口供，答错三次，售票窗就拉帘了。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="rno">1</b> / 3 组</span>
+    <span>排对 <b id="okN">0</b></span>
+    <span class="err">答错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="board">
+    <h2>售票窗口的口供 · <span id="askTxt"></span></h2>
+    <div class="cert" id="cert"></div>
+    <div class="times" id="times"></div>
+  </section>
+  <p class="say" id="say">先把口供里的「最早」「最后」划出来。</p>
+  <p class="tips"><b>排班的老办法：</b>先钉死能钉死的——谁最早、谁最后、谁在正中间。剩下的位置空出来，再拿「紧挨着」「差两班」这种话去填。</p>
+  <div class="btns"><button id="restart" type="button">重新问窗口</button></div>
+</main>
+<div class="bell" id="bell" title="开船铃"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1531 · 售票记录</div>
+    <h2 id="ctitle">三组口供，全排对了</h2>
+    <p id="ctext">售票员把三张船票从窗口推出来，票面上的时间一格不差。你抬头想问最后那班开去哪儿，窗口里只剩一块牌子：末班渡轮，不售票，只等人。</p>
+    <span class="frag" id="cfrag">FRAG-1531 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=[
+    {ask:'海燕号几点开？', times:['07:00','08:00','09:00','10:00'],
+     clues:['晚潮号是最晚的一班。','白鹭号比海燕号早一个小时。','礁石号紧挨在晚潮号前面。'],
+     ans:'08:00', why:'晚潮号最晚，10:00；礁石号紧挨在它前面，09:00；白鹭比海燕早一小时，只能是 07:00 与 08:00。'},
+    {ask:'雾号号几点开？', times:['06:00','07:00','08:00','09:00','10:00'],
+     clues:['网眼号最早一班。','灯塔号就在网眼号后面一班。','雾号号比灯塔号晚两班。','锚链号排在正中间。'],
+     ans:'09:00', why:'网眼 06:00，灯塔紧跟着 07:00；雾号比灯塔晚两班是 09:00；锚链在正中 08:00；剩下海鸥号 10:00。'},
+    {ask:'鲸歌号几点开？', times:['12:00','13:00','14:00','15:00','16:00'],
+     clues:['末班号最后一班。','盐船号紧挨着珍珠号，并且排在它后面。','鲸歌号比盐船号早两班。','潮汐号不是第四班。'],
+     ans:'13:00', why:'末班 16:00。若珍珠 13:00，则盐船 14:00、鲸歌 12:00、潮汐 15:00——潮汐成了第四班，不行。所以珍珠 14:00、盐船 15:00、鲸歌 13:00，潮汐回到最早 12:00。'}
+  ];
+  var d=document, $=function(i){ return d.getElementById(i); };
+  var ri=0, okN=0, badN=0, locked=false, done=false, sound=null;
+
+  function clang(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.075,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function load(){
+    locked=false;
+    var r=ROUNDS[ri];
+    $('rno').textContent=ri+1;
+    $('okN').textContent=okN;
+    $('badN').textContent=badN;
+    $('askTxt').textContent=r.ask;
+    var c=$('cert');
+    c.innerHTML='';
+    r.clues.forEach(function(txt){
+      var p=d.createElement('p');
+      p.textContent=txt;
+      c.appendChild(p);
+    });
+    var box=$('times');
+    box.innerHTML='';
+    r.times.forEach(function(t){
+      var b=d.createElement('button');
+      b.type='button'; b.className='time';
+      b.innerHTML='<b>'+t+'</b><small>点此报时</small>';
+      b.addEventListener('click',function(){ pick(t,b); });
+      box.appendChild(b);
+    });
+    say('先排一排，再点答案。');
+  }
+
+  function pick(t,btn){
+    if(locked||done) return;
+    var r=ROUNDS[ri];
+    if(t===r.ans){
+      locked=true;
+      okN++;
+      btn.classList.add('good');
+      clang(620,150,'triangle');
+      $('okN').textContent=okN;
+      say('排对了。'+r.why,'good');
+      var all=$('times').querySelectorAll('button');
+      for(var i=0;i<all.length;i++) all[i].disabled=true;
+      ri++;
+      if(ri>=ROUNDS.length){
+        setTimeout(function(){ finish(true); },900);
+        return;
+      }
+      setTimeout(load,950);
+    }else{
+      badN++;
+      btn.classList.add('bad');
+      clang(110,250,'sawtooth');
+      $('badN').textContent=badN;
+      say('这个钟点排不出来。把口供再顺一遍：谁最早？谁最后？','bad');
+      setTimeout(function(){ btn.classList.remove('bad'); },340);
+      if(badN>=3){
+        locked=true;
+        setTimeout(function(){ finish(false); },760);
+      }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1531')<0){ a.push('FRAG-1531'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1531 · 售票记录':'ARCHIVE 1531 · 窗口拉帘';
+    $('ctitle').textContent=win?'三组口供，全排对了':'排不出来，窗口拉帘';
+    $('ctext').textContent=win
+      ?'售票员把三张船票从窗口推出来，票面上的时间一格不差。你抬头想问最后那班开去哪儿，窗口里只剩一块牌子：末班渡轮，不售票，只等人。'
+      :'三次报时都不对，售票员把百叶窗拉了下来。帘子缝里递出一张纸条：别急，船等得，你等不得。';
+    $('cfrag').textContent=win?'FRAG-1531 · 已收入':'FRAG-1531 · 未收入';
+  }
+  function finish(win){
+    done=true; locked=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    done=true; locked=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    ri=0; okN=0; badN=0; locked=false; done=false;
+    $('overlay').classList.remove('on');
+    load();
+  }
+  $('restart').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var bellTaps=0;
+  $('bell').addEventListener('click',function(){
+    bellTaps++;
+    if(bellTaps>=5){
+      bellTaps=0;
+      clang(520,300,'triangle');
+      var t=$('toast');
+      t.textContent='开船铃底下焊着一块褪色的铜牌：「1531 号泊位 · 末班渡轮专用」。铃绳早就剪了，可铃还在响——听起来像是在等谁去 1568 号泊位。';
+      t.classList.add('on');
+      clearTimeout(t._bl);
+      t._bl=setTimeout(function(){ t.classList.remove('on'); },4600);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

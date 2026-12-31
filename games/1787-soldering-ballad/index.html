@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>烙铁小调 · 档案 1787</title>
+<meta name="ga:title" content="烙铁小调">
+<meta name="ga:tagline" content="十二个焊点，烙铁不能跳、不能回头、不能抬起。从左上角下笔，一笔走过全部焊点——线拉直了，锡才肯听话。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eef2f1;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#131a1a}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#89a6a0;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#546b66;z-index:40}
+main{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(25px,7.6vw,32px);letter-spacing:.12em;color:#9fe8d8;font-weight:800}
+.lede{margin:0 0 11px;font-size:12.5px;line-height:1.8;color:#a8bbb7}
+.lede b{color:#9fe8d8;font-weight:600}
+.box{padding:14px;border-radius:12px;border:1px solid #2f4743;background:linear-gradient(180deg,#16211f,#0c1413)}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pad{position:relative;aspect-ratio:1;border-radius:9px;border:1px solid #2f4743;background:linear-gradient(180deg,#1b2927,#121c1b);cursor:pointer;transition:background .12s,border-color .12s}
+.pad::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d5753}
+.pad.done{background:#1d3a35;border-color:#3f7a6e}
+.pad.done::after{background:#6fd8c0;box-shadow:0 0 8px rgba(111,216,192,.6)}
+.pad.now{border-color:#ffd27a;background:#2a3324;box-shadow:0 0 18px rgba(255,210,122,.35) inset}
+.pad.now::after{background:#ffe6a8;box-shadow:0 0 14px rgba(255,220,150,.95)}
+.pad.bad{animation:no .26s;border-color:#c2593a}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hud{display:flex;justify-content:space-between;margin:12px 2px 0;font:11px/1.4 ui-monospace,Menlo,monospace;color:#89a6a0}
+.hud b{color:#9fe8d8;font-size:14px}
+.hud .bad b{color:#ff9c86}
+.msg{min-height:42px;margin:9px 0 0;font-size:12.5px;line-height:1.8;color:#a8bbb7}
+.msg.ok{color:#a4e2a0}.msg.no{color:#ff9c86}.msg.secret{color:#9fe8d8}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #2f4743;background:#182523;color:#dce8e5;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,8,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;border-radius:14px;border:1px solid #2f4743;background:linear-gradient(180deg,#16211f,#08100f)}
+.ono{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#89a6a0;margin:0}
+.card h2{margin:10px 0;font-size:21px;color:#9fe8d8}
+.card p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#a8bbb7}
+.frag{display:inline-block;margin-bottom:14px;padding:5px 13px;border-radius:99px;border:1px solid #59a595;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#9fe8d8;background:#101d1b}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:10px;border:1px solid #2f4743;background:#182523;color:#eef2f1;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1787 / soldering-ballad</div>
+<main>
+  <h1>烙铁小调</h1>
+  <p class="lede">十二个焊点，一块电路板。规矩只有三条：<b>烙铁不能跳、不能回头、不能抬起来</b>。从左上角下笔，<b>一格一格走到相邻的空焊点</b>，要走遍全部十二个。走进死胡同，就得拔线重来；拔线三回，板子报废。</p>
+  <div class="box">
+    <div class="pads" id="pads"></div>
+  </div>
+  <div class="hud"><span>已焊 <b id="n">1</b> / 12</span><span class="bad">拔线 <b id="badN">0</b> / 3</span></div>
+  <p class="msg" id="msg">从左上角开始。先想好整条路怎么绕，再下笔。</p>
+  <div class="row"><button id="undo" type="button">退一格</button><button id="reset" type="button">拔线重来</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <p class="ono" id="ono">档案 1787 · 焊接记录</p>
+    <h2 id="ohead">一笔走完十二个焊点，锡面亮得能照人</h2>
+    <p id="otext">焊点一个连一个，线拉得笔直，没有一处回头。板子通电，指示灯轻轻眨了两下，像在回礼。焊锡冷却后，板边浮出一行小小的丝印：1788，螺丝刀，它的节拍比你的手稳。</p>
+    <span class="frag" id="of">FRAG-1787 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再焊一块</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var COLS=3, ROWS=4, TOTAL=COLS*ROWS, LIVES=3;
+  var path=[], seen=[], bad=0, over=false, ac=null, traceTaps=0;
+  var pads=document.getElementById('pads'), msg=document.getElementById('msg'), els=[];
+
+  function fizz(f,d,w){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=w||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.02);
+    }catch(e){}
+  }
+  function say(t,k){ msg.textContent=t; msg.className='msg'+(k?' '+k:''); }
+
+  function build(){
+    pads.innerHTML=''; els=[];
+    for(var i=0;i<TOTAL;i++){
+      var d=document.createElement('div');
+      d.className='pad'; d.dataset.i=i;
+      pads.appendChild(d); els.push(d);
+    }
+  }
+  function paint(){
+    for(var i=0;i<TOTAL;i++){
+      els[i].className='pad'+(seen[i]?' done':'')+(path.length && path[path.length-1]===i?' now':'');
+    }
+    document.getElementById('n').textContent=path.length;
+    document.getElementById('badN').textContent=bad;
+  }
+  function neighbors(i){
+    var r=Math.floor(i/COLS), c=i%COLS, out=[];
+    if(r>0) out.push(i-COLS);
+    if(r<ROWS-1) out.push(i+COLS);
+    if(c>0) out.push(i-1);
+    if(c<COLS-1) out.push(i+1);
+    return out;
+  }
+  function stuck(){
+    var cur=path[path.length-1];
+    return neighbors(cur).every(function(n){ return seen[n]; });
+  }
+
+  function restartLine(){
+    // 一次拔线：保留失误计数
+    path=[0]; seen=[];
+    for(var i=0;i<TOTAL;i++) seen[i]=false;
+    seen[0]=true;
+    paint();
+  }
+
+  function tap(i){
+    if(over) return;
+    if(!path.length) return;
+    var cur=path[path.length-1];
+    if(i===cur || seen[i]){
+      say('这个焊点已经焊过了，烙铁不能回头。');
+      return;
+    }
+    if(neighbors(cur).indexOf(i)<0){
+      var el=els[i]; el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); },280);
+      fizz(160,130,'square');
+      say('烙铁跳不过去，只能走到上下左右相邻的那一格。');
+      return;
+    }
+    path.push(i); seen[i]=true;
+    fizz(620+path.length*24,55,'sine');
+    paint();
+    if(path.length>=TOTAL){
+      over=true;
+      say('十二个焊点走完了，锡面亮得能照人。','ok');
+      setTimeout(function(){ finish(true); },620);
+      return;
+    }
+    if(stuck()){
+      bad++;
+      fizz(120,220,'sawtooth');
+      paint();
+      if(bad>=LIVES){
+        over=true;
+        say('第三回走进死胡同。板子冒了一缕细烟，报废。','no');
+        setTimeout(function(){ finish(false); },720);
+        return;
+      }
+      say('走进死胡同了，前面没路可走。拔线重来——拔线 '+bad+' / '+LIVES+'。','no');
+      restartLine();
+      return;
+    }
+    say('「滋」——焊上了。还剩 '+(TOTAL-path.length)+' 个焊点，别把自己堵进角落。');
+  }
+
+  function undo(){
+    if(over) return;
+    if(path.length<=1){ say('已经回到起点了。'); return; }
+    var last=path.pop();
+    seen[last]=false;
+    fizz(360,70,'sine');
+    paint();
+    say('往回退了一格。线头还没凉。');
+  }
+
+  function finish(won){
+    if(won){
+      try{
+        var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+        if(!Array.isArray(a)) a=[];
+        if(a.indexOf('FRAG-1787')===-1){ a.push('FRAG-1787'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+      }catch(e){}
+    }
+    document.getElementById('ono').textContent=won?'档案 1787 · 焊接记录':'档案 1787 · 报废记录';
+    document.getElementById('ohead').textContent=won?'一笔走完十二个焊点':'板子冒了一缕细烟';
+    document.getElementById('otext').textContent=won
+      ?'焊点一个连一个，线拉得笔直，没有一处回头。板子通电，指示灯轻轻眨了两下，像在回礼。焊锡冷却后，板边浮出一行小小的丝印：1788，螺丝刀，它的节拍比你的手稳。'
+      :'三回钻进死胡同，板子报废了。老师傅把烙铁搁回架子上：「十二个点，你得先在心里把路走一遍。角落里那两个点，最好是最后才进去。」';
+    document.getElementById('of').textContent=won?'FRAG-1787 · 已收入':'FRAG-1787 · 未收入';
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1787')===-1){ a.push('FRAG-1787'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    try{
+      document.getElementById('ono').textContent='档案 1787 · 焊接记录';
+      document.getElementById('ohead').textContent='一笔走完十二个焊点，锡面亮得能照人';
+      document.getElementById('otext').textContent='焊点一个连一个，线拉得笔直，没有一处回头。板子通电，指示灯轻轻眨了两下，像在回礼。焊锡冷却后，板边浮出一行小小的丝印：1788，螺丝刀，它的节拍比你的手稳。';
+      document.getElementById('of').textContent='FRAG-1787 · 已收入';
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  };
+
+  function reset(){
+    over=false; bad=0;
+    path=[0]; seen=[];
+    for(var i=0;i<TOTAL;i++) seen[i]=false;
+    seen[0]=true;
+    document.getElementById('overlay').classList.remove('on');
+    paint();
+    say('从左上角开始。先想好整条路怎么绕，再下笔。');
+  }
+
+  pads.addEventListener('click',function(ev){
+    var d=ev.target.closest ? ev.target.closest('.pad') : null;
+    if(d){
+      traceTaps++;
+      if(traceTaps===5){
+        say('电路板背面蚀着一行字：「走不通就退一格——1788 的螺丝刀，也是靠退半圈找着调子的。」','secret');
+        fizz(700,160,'sine');
+      }
+      tap(Number(d.dataset.i));
+    }
+  });
+  document.getElementById('undo').addEventListener('click',undo);
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  build(); reset();
+})();
+</script>
+</body>
+</html>

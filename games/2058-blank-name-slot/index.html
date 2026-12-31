@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名字栏是空白的 · 档案 2058</title>
+<meta name="ga:title" content="名字栏是空白的">
+<meta name="ga:tagline" content="打到第十名，名字那栏却是空的；输入面板磨掉了键帽，你得自己摸清哪个键出哪颗字。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#1f2430;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#eceff4;background-image:radial-gradient(circle at 1px 1px,rgba(60,80,120,.12) 1px,transparent 0);background-size:18px 18px}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#66748c;text-decoration:none;z-index:40}
+.back:hover{color:#2a5bd7}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#8b97ac;letter-spacing:.05em;z-index:40}
+.wrap{max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(23px,6.8vw,31px);letter-spacing:.06em;color:#23324d;font-weight:800;cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#56637a}
+.sub b{color:#2a5bd7}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#66748c}
+.hud b{color:#2a5bd7;font-size:14px}
+.hud .bad b{color:#c0392b}
+.card{border:1px solid #cfd6e2;border-radius:14px;background:#fff;box-shadow:0 12px 26px rgba(50,70,110,.12);padding:14px 14px 15px}
+.rank{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:#f4f7fb;font:11px/1.4 ui-monospace,Menlo,monospace;color:#66748c;margin-bottom:10px}
+.rank b{color:#23324d}
+.rank .blank{flex:1;display:inline-block;height:14px;border-bottom:2px dashed #b7c3d6;max-width:110px}
+.rank .scr{color:#2a5bd7;font-weight:700}
+.target{margin:0 0 6px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8b97ac}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
+.slot{min-width:48px;height:52px;padding:0 8px;border-radius:9px;border:1px dashed #b7c3d6;background:#f7f9fc;display:flex;align-items:center;justify-content:center;font:800 22px/1 "Songti SC","STSong","SimSun",serif;color:#b7c3d6}
+.slot.filled{border-style:solid;border-color:#2a5bd7;background:#eaf0ff;color:#23324d}
+.slot.cur{border-color:#2a5bd7;box-shadow:0 0 0 3px rgba(42,91,215,.14)}
+.info{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#66748c}
+.info b{color:#2a5bd7}
+.info .low b{color:#c0392b}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:58px;border-radius:10px;border:1px solid #c7d0de;background:linear-gradient(180deg,#fbfcfe,#e8edf5);color:#66748c;font:700 20px/1 "Songti SC","STSong","SimSun",serif;cursor:pointer;box-shadow:0 3px 0 #c2ccda;transition:transform .06s,box-shadow .06s}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #c2ccda}
+.pad button.known{color:#23324d;background:linear-gradient(180deg,#ffffff,#eef2f8);border-color:#9fb2d0}
+.pad button.good{animation:pop .25s}
+@keyframes pop{50%{background:#d7f3df;border-color:#3f9c6a}}
+.pad button:disabled{opacity:.5;cursor:default}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#56637a}
+.msg.ok{color:#1f7a4f}.msg.no{color:#c0392b}
+.tip{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#7b8799}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #cfd6e2;border-radius:9px;background:#fff;color:#66748c;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#23324d;border:1px solid #3a5580;color:#eaf0ff;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,30,48,.88);z-index:60}
+.overlay.on{display:flex}
+.card2{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #9fb2d0;background:#fff}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8b97ac}
+.card2 h2{margin:12px 0 10px;font-size:20px;letter-spacing:.04em;color:#23324d}
+.card2 p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#56637a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;background:#fdf6e3;color:#8a6414;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #cfd6e2;background:#f4f7fb;color:#23324d;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2058 / blank-name-slot</div>
+<main class="wrap">
+  <h1 id="title">名字栏是空白的</h1>
+  <p class="sub">你打进了前十名，机台却递来一块空白的名牌：<b>名字自己签</b>。<br>可面板上的键帽都磨没了——按下去才知道它出什么字。<b>按键次数有限</b>，试准了再按。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 4 块名牌</span><span class="bad">签废 <b id="wrong">0</b> / 3</span></div>
+  <section class="card">
+    <div class="rank" id="rank"><span>第 <b>10</b> 名</span><span>得分 <b>20480</b></span><span class="blank"></span><span class="scr">← 等你签</span></div>
+    <div class="target">要 签 的 名 字</div>
+    <div class="slots" id="slots"></div>
+    <div class="info"><span>剩余按键 <b id="left">0</b></span><span>已试出 <b id="known">0</b> / 9 个键</span></div>
+    <div class="pad" id="pad"></div>
+    <p class="msg" id="msg">先按几个键，摸清它们各出什么字。</p>
+  </section>
+  <p class="tip">按对下一个字就往前签一格；按错了也照样耗一次按键，但那个键以后再按就不必猜了。<br>每块名牌的按键次数 = 字数 + 4。按错太多，这块名牌就作废。</p>
+  <div class="foot"><button id="reset" type="button">换四块名牌</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card2">
+    <div class="cno" id="cno">ARCHIVE 2058 · 名牌签满</div>
+    <h2 id="ctitle">四块空白名牌，都签上了</h2>
+    <p id="ctext">最后一块名牌推进机器，排行榜闪了一下：第 10 名那一行，名字慢慢显了出来——你签的字，可笔画看着像另一个人的手笔。</p>
+    <span class="frag" id="cfrag">FRAG-2058 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NAMES=['铁蛋','一号机','夜班王','无名小卒'];
+  var POOL='铁蛋一号机夜班王无名小卒电玩城投币摇杆高分榜左右上下甲乙丙丁东南西北零二三四五六七八九十'.split('');
+  var MAXWRONG=3, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, wrong=0, target='', ti=0, budget=0, keys=[], revealed=[], locked=false, over=false;
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3400);
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function build(){
+    target=NAMES[round];
+    ti=0; budget=target.length+4; locked=false;
+    $('round').textContent=round+1;
+    // 九个键：先把目标里每个不同的字放进去，再补随机字
+    var need=[], seen={};
+    for(var i=0;i<target.length;i++){ if(!seen[target[i]]){ seen[target[i]]=1; need.push(target[i]); } }
+    var rest=[], pool=POOL.slice();
+    shuffle(pool);
+    for(var k=0;k<pool.length;k++){ var ch=pool[k]; if(!seen[ch]){ seen[ch]=1; rest.push(ch); } }
+    var all=shuffle(need.concat(rest.slice(0,9-need.length)));
+    keys=all.slice(0,9);
+    revealed=keys.map(function(){ return false; });
+    render();
+    $('msg').textContent='先按几个键，摸清它们各出什么字。';
+    $('msg').className='msg';
+  }
+  function render(){
+    var sl=$('slots'); sl.innerHTML='';
+    for(var i=0;i<target.length;i++){
+      var d=document.createElement('div');
+      d.className='slot'+(i<ti?' filled':(i===ti?' cur':''));
+      d.textContent=i<ti?target[i]:'';
+      sl.appendChild(d);
+    }
+    var pad=$('pad'); pad.innerHTML='';
+    for(var k=0;k<keys.length;k++){
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent=revealed[k]?keys[k]:['①','②','③','④','⑤','⑥','⑦','⑧','⑨'][k];
+      b.className=revealed[k]?'known':'';
+      if(locked) b.disabled=true;
+      b.addEventListener('click',(function(idx){ return function(){ press(idx); }; })(k));
+      pad.appendChild(b);
+    }
+    $('left').textContent=Math.max(0,budget);
+    $('known').textContent=revealed.filter(function(x){ return x; }).length;
+  }
+
+  function press(i){
+    if(locked||over) return;
+    budget--;
+    var ch=keys[i];
+    if(!revealed[i]){ revealed[i]=true; blip(420,40); }
+    if(ch===target[ti]){
+      ti++;
+      blip(760,70); setTimeout(function(){ blip(980,90); },70);
+      render();
+      if(ti>=target.length){
+        locked=true;
+        say('「'+target+'」——这块名牌签上了。','ok');
+        round++;
+        if(round>=NAMES.length){ over=true; setTimeout(function(){ end(true); },700); }
+        else setTimeout(function(){ build(); $('msg').textContent='下一块名牌：新的一组键。'; $('msg').className='msg'; },800);
+        return;
+      }
+      say('签上了「'+ch+'」。剩 '+(budget)+' 次按键。');
+      return;
+    }
+    blip(160,160,'sawtooth');
+    if(budget<=0){
+      locked=true;
+      wrong++; $('wrong').textContent=wrong;
+      say('按键次数用完了，这块名牌都签不上——作废。','no');
+      render();
+      if(wrong>=MAXWRONG){ over=true; setTimeout(function(){ end(false); },700); }
+      else setTimeout(function(){ build(); $('msg').textContent='换一块新名牌，键也重新排过。'; $('msg').className='msg'; },900);
+      return;
+    }
+    render();
+    say('按出来的是「'+ch+'」，不是下一个字。这个键你记住了。','no');
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('排行榜底下的旧名字被刮掉过一层：刮痕里隐约剩半个「铁」字，和你要签的第一个名字一样。'); }
+  });
+  (function(){
+    var el=$('rank'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你把第 10 名的名牌翻过来：背面用铅笔写着「第 0 名」，后面跟着一个被橡皮擦得起毛的空格。'); blip(280,160,'sine'); },1800); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2058')<0){ arr.push('FRAG-2058'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2058 · 名牌签满':'ARCHIVE 2058 · 名牌作废';
+    $('ctitle').textContent=win?'四块空白名牌，都签上了':'三块名牌作废，机台不收了';
+    $('ctext').textContent=win
+      ?'最后一块名牌推进机器，排行榜闪了一下：第 10 名那一行，名字慢慢显了出来——你签的字，可笔画看着像另一个人的手笔。'
+      :'机台「咔」地把三块作废的名牌吐了回来，第 10 名那一行仍旧空着。屏幕上跳出一行字：「名字自己签，签不上也没关系，反正这格本来就是空的。」';
+    $('cfrag').textContent=win?'FRAG-2058 · 已收入':'FRAG-2058 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true; saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    round=0; wrong=0; over=false; locked=false;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    build();
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

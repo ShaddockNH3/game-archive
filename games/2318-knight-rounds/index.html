@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骑士巡夜 · 档案 2318</title>
+<meta name="ga:title" content="骑士巡夜">
+<meta name="ga:tagline" content="马走日，格走夜。二十五格每格只能踩一次，一匹骑士要把整间牌室走完，才轮到天亮。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e2e7f0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(600px 360px at 50% -8%,#232c44,#121827 58%,#080b13)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8492b6;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5e6a8c;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.16em;text-indent:.16em;color:#f2ecd8;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#98a3c2}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8492b6}
+.hud b{color:#f0c470;font-size:14px}
+.frame{padding:11px;border-radius:12px;border:1px solid #303a58;background:linear-gradient(160deg,#2a3350,#161c2e);box-shadow:0 6px 0 #0d1120,0 16px 30px rgba(0,0,0,.4)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);border-radius:5px;overflow:hidden;border:1px solid #48547a}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:0;cursor:default;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace}
+.cell.light{background:#e9dcc0}.cell.dark{background:#7a8aa8}
+.cell .ord{font-size:11px;color:rgba(30,36,52,.55);pointer-events:none}
+.cell.dark .ord{color:rgba(240,240,250,.5)}
+.cell.legal{cursor:pointer;box-shadow:inset 0 0 0 2px #f0c470}
+.cell.legal::after{content:"";width:22%;height:22%;border-radius:50%;background:rgba(240,196,112,.85);position:absolute;bottom:7%;right:7%;animation:bl 1.1s infinite}
+@keyframes bl{50%{opacity:.35}}
+.cell.legal:hover{filter:brightness(1.08)}
+.cell.now{box-shadow:inset 0 0 0 3px #c8553d}
+.cell .knight{position:absolute;font-size:clamp(22px,7.6vw,30px);line-height:1;color:#1c2233;text-shadow:0 1px 0 rgba(255,255,255,.4);pointer-events:none}
+.cell.dark .knight{color:#f4ecd8;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.cell.trail::before{content:"";position:absolute;inset:0;background:rgba(200,85,61,.18)}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #3c4a72;background:#1b2340;color:#d7dffb;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.bar button:disabled{opacity:.4;cursor:default}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#98a3c2}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #303a58;border-radius:9px;font-size:11.5px;line-height:1.85;color:#8492b6}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f2ecd8;color:#1a2136;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,16,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #3c4a72;background:linear-gradient(180deg,#1e2745,#0d1122)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8492b6}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f2ecd8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#98a3c2}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#141a2c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f2ecd8;background:#232c4c;border:1px solid #3c4a72}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2318 / knight-rounds</div>
+<main class="wrap">
+  <h1>骑士巡夜</h1>
+  <p class="sub">五五棋盘，骑士从左上角出发，<b>每一步都走「日」字</b>，走过的地方不能再踩。<br>二十五格全踩一遍，这一夜才算巡完。走进死胡同，就只能撤步重来。</p>
+  <div class="hud"><span>已巡 <b id="cnt">1</b> / 25 格</span><span>余步 <b id="left">—</b></span><span>第 <b id="mv">0</b> 步</span></div>
+  <section class="frame">
+    <div class="board" id="board" role="grid" aria-label="五乘五骑士棋盘"></div>
+  </section>
+  <div class="bar">
+    <button id="undo" type="button">撤一步</button>
+    <button class="main" id="again2" type="button">重新出发</button>
+  </div>
+  <p class="msg" id="msg" role="status">金边有圆点的格子，就是能走的下一步。</p>
+  <p class="tip"><b>巡夜骑士的经验：</b>先走边角、再走中间——越靠边的格子出口越少，留到最后就容易困住。每隔几步回头看一眼，还有没有没被惦记上的角落。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2318 · 巡夜完毕</small>
+    <h2 id="ctitle">二十五格全踩过，天亮了</h2>
+    <p id="ctext">骑士在最后一格停下，回头望了一眼：二十五格，一格没重。牌室的地板像被谁擦过一遍，每一块都留着马蹄印，浅浅的，朝着同一个方向。</p>
+    <span class="frag" id="cfrag">FRAG-2318 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再巡一夜</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=5, M=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+  var path=[0], visited=[], cells=[], over=false, trail=[];
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function build(){
+    boardEl.innerHTML=''; cells=[];
+    for(var i=0;i<N*N;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button';
+        var r=Math.floor(idx/N), c=idx%N;
+        b.className='cell '+(((r+c)%2===0)?'light':'dark');
+        b.addEventListener('click',function(){ tryMove(idx); });
+        boardEl.appendChild(b); cells.push(b);
+      })(i);
+    }
+    visited=new Array(N*N).fill(0);
+    visited[0]=1;
+  }
+
+  function movesFrom(idx){
+    var r=Math.floor(idx/N), c=idx%N, out=[];
+    for(var k=0;k<8;k++){
+      var nr=r+M[k][0], nc=c+M[k][1];
+      if(nr<0||nr>=N||nc<0||nc>=N) continue;
+      var ni=nr*N+nc;
+      if(visited[ni]) continue;
+      out.push(ni);
+    }
+    return out;
+  }
+
+  function paint(){
+    var cur=path[path.length-1];
+    var legal=movesFrom(cur);
+    for(var i=0;i<N*N;i++){
+      var el=cells[i];
+      el.className='cell '+((((Math.floor(i/N)+i%N))%2===0)?'light':'dark');
+      el.innerHTML='';
+      if(visited[i] && i!==cur){
+        var o=document.createElement('span'); o.className='ord'; o.textContent=visited[i];
+        el.appendChild(o);
+      }
+      if(i===cur){
+        el.classList.add('now');
+        var k=document.createElement('span'); k.className='knight'; k.textContent='♞';
+        el.appendChild(k);
+      }
+      if(legal.indexOf(i)>=0 && !over){ el.classList.add('legal'); }
+    }
+    $('cnt').textContent=path.length;
+    $('mv').textContent=path.length-1;
+    $('left').textContent=legal.length;
+    $('undo').disabled=(path.length<=1);
+  }
+
+  function blip(freq,dur){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type='triangle'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+  function tryMove(idx){
+    if(over) return;
+    var cur=path[path.length-1];
+    if(movesFrom(cur).indexOf(idx)<0) return;
+    visited[idx]=path.length+1;
+    path.push(idx);
+    trail.push(idx);
+    blip(320+path.length*14,0.06);
+    paint();
+    if(path.length>=N*N){
+      over=true;
+      say('二十五格，一格不重。','ok');
+      setTimeout(function(){ finish(true); },650);
+      return;
+    }
+    var nextLegal=movesFrom(idx);
+    if(nextLegal.length===0){
+      over=true;
+      say('走进死胡同了：已巡 '+path.length+' 格，还剩 '+(N*N-path.length)+' 格没踩到。','bad');
+      setTimeout(function(){ finish(false); },700);
+      return;
+    }
+    say('第 '+path.length+' 格。还能走 '+nextLegal.length+' 个方向。','');
+  }
+
+  function undo(){
+    if(over||path.length<=1) return;
+    var last=path.pop();
+    visited[last]=0;
+    blip(220,0.06);
+    say('退回到第 '+path.length+' 格。','');
+    paint();
+  }
+
+  function store(){
+    try{
+      var l=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(l)) l=[];
+      if(l.indexOf('FRAG-2318')<0){ l.push('FRAG-2318'); localStorage.setItem('gameArchiveFrag',JSON.stringify(l)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2318 · 巡夜完毕':'ARCHIVE 2318 · 困在死胡同';
+    $('ctitle').textContent=win?'二十五格全踩过，天亮了':'马被困在死胡同里';
+    $('ctext').textContent=win
+      ?'骑士在最后一格停下，回头望了一眼：二十五格，一格没重。牌室的地板像被谁擦过一遍，每一块都留着马蹄印，浅浅的，朝着同一个方向。'
+      :'马蹄停在半路，前面没格可走了。骑士把缰绳一收：「夜还长，重新出发吧。」— 下次先挑出口最少的那一格走。';
+    $('cfrag').textContent=win?'FRAG-2318 · 已收入':'FRAG-2318 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; store(); finish(true); };
+
+  function reset(){
+    over=false; path=[0]; trail=[]; visited=new Array(N*N).fill(0); visited[0]=1;
+    $('overlay').classList.remove('on');
+    say('金边有圆点的格子，就是能走的下一步。','');
+    paint();
+  }
+
+  $('undo').addEventListener('click',undo);
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+  window.addEventListener('keydown',function(e){
+    if(e.key==='z'||e.key==='Z'||e.key==='Backspace'){ e.preventDefault(); undo(); }
+  });
+
+  var titleTaps=0, titleAt=0;
+  $('board').addEventListener('click',function(){});
+  $('msg').addEventListener('dblclick',function(){});
+  document.querySelector('h1').addEventListener('click',function(){
+    var now=Date.now(); if(now-titleAt>1400) titleTaps=0; titleAt=now; titleTaps++;
+    if(titleTaps>=5){
+      titleTaps=0;
+      var t=$('toast'); t.textContent='骑士低声说：隔壁 2314 那盘四子棋的黑棋，也是靠「多想一步」吃饭的。我们马，靠的是多想八步。';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3000);
+    }
+  });
+
+  build(); paint();
+  reset();
+})();
+</script>
+</body>
+</html>

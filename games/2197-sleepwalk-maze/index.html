@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梦游迷宫 · 档案 2197</title>
+<meta name="ga:title" content="梦游迷宫">
+<meta name="ga:tagline" content="梦游的人闭着眼，只认得自己事先排好的那串步子。先把走法编进队列，再按「闭眼走」——中途改不了主意。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e4ecf5;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(760px 460px at 50% -10%,#243a4a,#12222e 56%,#07121a)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f9eb4;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#527086;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.2vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#eef6ff;cursor:pointer;user-select:none}
+.head p{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.85;color:#a3bccf}
+.head p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f9eb4}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#f09a8a}
+.board{padding:12px 12px 14px;border-radius:16px;border:1px solid #30506a;background:linear-gradient(180deg,#152a3a,#0a1822);box-shadow:0 5px 0 #040c12,0 18px 34px rgba(0,0,0,.5)}
+.grid{display:grid;gap:4px;margin-bottom:10px}
+.cell{aspect-ratio:1/1;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 14px/1 "Songti SC",serif;border:1px solid #22405a;background:#0f2230;color:#5c7c94}
+.cell.wall{background:repeating-linear-gradient(135deg,#243748 0 6px,#1b2c3b 6px 12px);border-color:#2e4a60;color:#54728a}
+.cell.goal{background:linear-gradient(180deg,#3a5a3a,#24402c);border-color:#7fd290;color:#d6f5d8}
+.cell.here{background:radial-gradient(circle at 50% 45%,#ffe6ae,#c9902e);border-color:#ffe6ae;color:#2a1a06;box-shadow:0 0 14px rgba(255,220,150,.5)}
+.cell.bump{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.queueBox{margin-bottom:10px;padding:8px 10px;border-radius:9px;border:1px dashed #30506a;background:rgba(6,14,20,.55);min-height:46px}
+.queueLabel{margin:0 0 4px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#6f8ea6}
+.queue{display:flex;flex-wrap:wrap;gap:4px}
+.queue span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:5px;background:#1c3648;color:#dbeaf5;font:700 14px/1 ui-monospace,Menlo,monospace}
+.queue span.done{opacity:.35}
+.queue .empty{min-width:0;height:auto;background:none;color:#6f8ea6;font:400 11.5px/1.5 inherit}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.pad button{min-height:46px;border-radius:9px;border:1px solid #3a5e78;background:#1a3244;color:#eef6ff;font:700 16px/1.2 inherit;cursor:pointer}
+.pad button:active{transform:translateY(2px)}
+.pad button:disabled{opacity:.35;cursor:default}
+.row2{display:grid;grid-template-columns:1fr 1fr 2fr;gap:7px;margin-bottom:8px}
+.row2 button{min-height:48px;border-radius:10px;border:1px solid #3a5e78;background:#16303f;color:#dbeaf5;font:700 13px/1.2 inherit;cursor:pointer}
+.row2 .go{grid-column:auto;border:1px solid #c9a05a;background:linear-gradient(180deg,#ffe0a8,#d9a55a);color:#251708;font:800 16px/1 "Songti SC","STSong",serif;letter-spacing:.1em}
+.row2 button:disabled{opacity:.4;cursor:default}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a3bccf}
+.msg.good{color:#a9e6c4}.msg.bad{color:#f0a08a}
+.tips{margin:11px 0 0;padding:8px 11px;border:1px dashed #30506a;border-radius:8px;font-size:11.5px;line-height:1.8;color:#7f9eb4}
+.tips b{color:#ffd98a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:42px;padding:9px 24px;border:1px solid #30506a;border-radius:9px;background:#12293a;color:#a3bccf;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,15,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:354px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #45698a;background:linear-gradient(180deg,#16303f,#08141d)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7f9eb4}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#eef6ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a3bccf}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a8853e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#1a170c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #30506a;background:#173549;color:#eef6ff;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:86vw;padding:10px 14px;border-radius:10px;background:#ffd98a;color:#1c1406;font-size:12px;line-height:1.6;opacity:0;transition:all .3s;pointer-events:none;z-index:70;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2197 / sleepwalk-maze</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="title">梦游迷宫</h1>
+    <p>梦游的人闭着眼，只认得自己事先排好的那串步子。先看地图，把走法一格一格编进队列（最多 14 步），再按<b>「闭眼走」</b>——中途改不了主意。三座迷宫，三张床。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="rd">1</b> / 3 座</span>
+    <span>队列 <b id="cnt">0</b> / 14</span>
+    <span class="bad">惊醒 <b id="wake">0</b> / 2</span>
+  </div>
+  <section class="board">
+    <div class="grid" id="grid"></div>
+    <div class="queueBox">
+      <p class="queueLabel">闭眼后要走的步子（点方向键往后加）</p>
+      <div class="queue" id="queue"></div>
+    </div>
+    <div class="pad" id="pad">
+      <button type="button" data-d="U">↑</button>
+      <button type="button" data-d="L">←</button>
+      <button type="button" data-d="D">↓</button>
+      <button type="button" data-d="R">→</button>
+    </div>
+    <div class="row2">
+      <button type="button" id="undo">退一步</button>
+      <button type="button" id="clear">清空</button>
+      <button type="button" class="go" id="go">闭 眼 走</button>
+    </div>
+    <p class="msg" id="msg" role="status">看地图，排步子：橙格是你，绿格是床。</p>
+    <p class="tips"><b>梦游守则：</b>队列里的步子会一步一步照做，撞到墙就原地惊醒一次，走完还没到床也算惊醒。惊醒两次，人被吓醒，这一座迷宫从头再排。撞墙的那一格会标出来——下次绕着走。</p>
+  </section>
+  <div class="foot"><button id="restart" type="button">从头再梦游</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2197 · 梦游记录</div>
+    <h2 id="ctitle">三张床都摸到了</h2>
+    <p id="ctext">第三段步子走完，膝盖碰到了床沿。你闭着眼躺回去——被角还是热的，好像刚才根本没离开过。</p>
+    <span class="frag" id="cfrag">FRAG-2197 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var MAZES=[
+    ['S.#..','#.#.#','.....','.###.','....G'],
+    ['...#S','.#.#.','.#...','.###.','G....'],
+    ['S..#..','##.#.#','......','.###.#','...#..','##.#.G']
+  ];
+  var MAXQ=14, MAXWAKE=2;
+  var ARROW={U:'↑',D:'↓',L:'←',R:'→'};
+  var DELTA={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]};
+  var $=function(id){return document.getElementById(id);};
+  var level=0, grid=[], sr=0, sc=0, gr=0, gc=0, r=0, c=0, queue=[], wake=0, ended=false, running=false, au=null;
+
+  function blip(f,d,type,v){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime,o=au.createOscillator(),g=au.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.05,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.09));
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+(d||.09)+.03);
+    }catch(e){}
+  }
+  function say(t,c2){ var m=$('msg'); m.textContent=t; m.className='msg'+(c2?' '+c2:''); }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },4000);
+  }
+
+  function loadLevel(){
+    grid=MAZES[level].map(function(row){ return row.split(''); });
+    var n=grid.length;
+    for(var i=0;i<n;i++){
+      for(var j=0;j<n;j++){
+        if(grid[i][j]==='S'){ sr=i; sc=j; }
+        if(grid[i][j]==='G'){ gr=i; gc=j; }
+      }
+    }
+    r=sr; c=sc; queue=[]; running=false;
+    $('rd').textContent=String(level+1);
+    drawGrid(); drawQueue();
+    say('看地图，排步子：橙格是你，绿格是床。','');
+  }
+
+  function drawGrid(){
+    var n=grid.length;
+    var g=$('grid'); g.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';
+    g.innerHTML='';
+    for(var i=0;i<n;i++){
+      for(var j=0;j<n;j++){
+        var d=document.createElement('div');
+        var ch=grid[i][j];
+        var cls='cell';
+        if(ch==='#'){ cls+=' wall'; d.textContent='墙'; }
+        else if(ch==='G'){ cls+=' goal'; d.textContent='床'; }
+        if(i===r&&j===c){ cls+=' here'; d.textContent='你'; }
+        d.className=cls;
+        d.id='c'+i+'-'+j;
+        g.appendChild(d);
+      }
+    }
+  }
+  function drawQueue(){
+    var box=$('queue'); box.innerHTML='';
+    $('cnt').textContent=String(queue.length);
+    if(!queue.length){ box.innerHTML='<span class="empty">队列是空的。点下面的方向键，把步子编进来。</span>'; return; }
+    queue.forEach(function(d){ var s=document.createElement('span'); s.textContent=ARROW[d]; box.appendChild(s); });
+  }
+
+  function addMove(d){
+    if(ended||running) return;
+    if(queue.length>=MAXQ){ say('队列最多 14 步。先按「退一步」或者清空。','bad'); return; }
+    queue.push(d);
+    blip(380+queue.length*10,.05,'triangle',.04);
+    drawQueue();
+    say('队列 '+queue.length+' 步。排好了就按「闭眼走」。','');
+  }
+  function undo(){
+    if(ended||running||!queue.length) return;
+    queue.pop(); drawQueue();
+    say('退了一步。','');
+  }
+  function clearQ(){
+    if(ended||running) return;
+    queue=[]; drawQueue();
+    say('队列清空了。','');
+  }
+
+  function setLock(on){
+    $('undo').disabled=on; $('clear').disabled=on; $('go').disabled=on;
+    var bs=$('pad').querySelectorAll('button');
+    for(var i=0;i<bs.length;i++) bs[i].disabled=on;
+  }
+
+  function walk(){
+    if(ended||running) return;
+    if(!queue.length){ say('队列是空的，梦游的人不知道往哪儿迈腿。','bad'); return; }
+    running=true; setLock(true);
+    r=sr; c=sc; drawGrid();
+    var i=0;
+    say('闭眼了……跟着步子走。','');
+    function step(){
+      if(ended) return;
+      if(i>=queue.length){
+        running=false;
+        if(r===gr&&c===gc) return;
+        wakeNow('走完了，脚下没碰到床沿。你站在迷宫中间，慢慢睁开了眼。');
+        return;
+      }
+      var d=queue[i];
+      var nr=r+DELTA[d][0], nc=c+DELTA[d][1];
+      var n=grid.length;
+      var target=(nr>=0&&nr<n&&nc>=0&&nc<n)?grid[nr][nc]:'#';
+      if(target==='#'){
+        var cell=document.getElementById('c'+Math.min(n-1,Math.max(0,nr))+'-'+Math.min(n-1,Math.max(0,nc)));
+        if(cell){ cell.classList.add('bump'); }
+        wakeNow('第 '+(i+1)+' 步撞上了墙——「咚」，原地惊醒。');
+        return;
+      }
+      r=nr; c=nc; i++;
+      drawGrid();
+      blip(300+i*6,.05,'triangle',.035);
+      if(r===gr&&c===gc){
+        running=false;
+        clearTimeout(step);
+        blip(660,.14,'sine',.055); setTimeout(function(){ blip(880,.22,'sine',.05); },120);
+        say('摸到床了！第 '+(level+1)+' 座迷宫通过。','good');
+        level++;
+        setTimeout(function(){
+          if(level>=MAZES.length){ winNow(); return; }
+          setLock(false);
+          loadLevel();
+        },760);
+        return;
+      }
+      setTimeout(step,240);
+    }
+    setTimeout(step,220);
+  }
+
+  function wakeNow(text){
+    wake++;
+    $('wake').textContent=String(wake);
+    running=false;
+    blip(130,.26,'sawtooth',.055);
+    if(wake>MAXWAKE){
+      ended=true;
+      say('惊醒两次，人彻底醒了，梦游只好从头再来。','bad');
+      setTimeout(function(){ endGame(false); },760);
+      return;
+    }
+    say(text+'（惊醒 '+wake+' / '+MAXWAKE+'）','bad');
+    setTimeout(function(){
+      setLock(false);
+      r=sr; c=sc; queue=[]; drawGrid(); drawQueue();
+      say('重新排步子吧。橙色是你，绿色是床。','');
+    },700);
+  }
+
+  function winNow(){
+    ended=true; running=false;
+    say('三座迷宫，三张床，都摸到了。','good');
+    setTimeout(function(){ endGame(true); },680);
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2197')<0){ arr.push('FRAG-2197'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent = win?'三张床都摸到了':'人彻底醒了';
+    $('ctext').textContent = win
+      ? '第三段步子走完，膝盖碰到了床沿。你闭着眼躺回去——被角还是热的，好像刚才根本没离开过。'
+      : '惊醒两次，眼睛就睁开了。迷宫还是那座迷宫，只是一下子变得陌生。按「从头再梦游」，这回先把整条路数清楚，再落第一个方向。';
+    $('cfrag').textContent = win?'FRAG-2197 · 已收入':'FRAG-2197 · 未收入';
+  }
+  function endGame(win){
+    ended=true; running=false;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    ended=true; running=false;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function reset(){
+    level=0; wake=0; ended=false; running=false;
+    $('overlay').classList.remove('on');
+    $('wake').textContent='0';
+    setLock(false);
+    loadLevel();
+  }
+
+  $('pad').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-d]');
+    if(b) addMove(b.dataset.d);
+  });
+  $('undo').addEventListener('click',undo);
+  $('clear').addEventListener('click',clearQ);
+  $('go').addEventListener('click',walk);
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowUp'){ e.preventDefault(); addMove('U'); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); addMove('D'); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); addMove('L'); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); addMove('R'); }
+    else if(e.key==='Backspace'){ e.preventDefault(); undo(); }
+  });
+
+  var hits=0, lastHit=0;
+  $('title').addEventListener('click',function(){
+    var n=Date.now();
+    if(n-lastHit>1400) hits=0;
+    lastHit=n; hits++;
+    if(hits>=5){
+      hits=0;
+      toast('第二座迷宫右下角那块地板比别处软。翻过来一看，底下刻着：「再往下走，就是 2191 号档案的第三间房。」');
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

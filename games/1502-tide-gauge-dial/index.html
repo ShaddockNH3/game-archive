@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐刻度盘 · 档案 1502</title>
+<meta name="ga:title" content="潮汐刻度盘">
+<meta name="ga:tagline" content="老潮位站的刻度盘只剩一根指针：六次涨潮，每次都把水面停进通告写的窄缝里。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#d6eef0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#06222b 0%,#0a3540 42%,#0c4652 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7fb9c2;text-decoration:none;z-index:50}
+.back:hover{color:#bff3f6}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#5f9aa4;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);font-weight:700;letter-spacing:.2em;text-indent:.2em;color:#eafcfb;text-shadow:0 2px 0 #052028}
+.ttl h1 span{display:inline-block;cursor:pointer;user-select:none}
+.ttl p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#a5cdd2}
+.ttl p b{color:#ffd98a;font-weight:600}
+.warn{display:flex;justify-content:space-between;gap:8px;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8fbfc6}
+.warn b{color:#ffe1a3;font-size:13px}
+.warn .miss b{color:#ff8d7a}
+.board{display:flex;gap:14px;align-items:stretch;padding:16px 14px 14px;border-radius:14px;border:1px solid #1e5b66;background:linear-gradient(180deg,#0c3944,#07262e);box-shadow:0 14px 30px rgba(0,20,25,.5)}
+.gauge{position:relative;flex:0 0 76px;height:300px;border-radius:10px;background:linear-gradient(180deg,#0a2c34,#0e3e49);border:1px solid #1d5a66;cursor:ns-resize;touch-action:none;overflow:hidden}
+.gauge .band{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(255,217,138,.35) 0 6px,rgba(255,217,138,.12) 6px 12px);border-top:1px dashed #ffd98a;border-bottom:1px dashed #ffd98a}
+.gauge .water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(90,200,220,.55),rgba(30,120,150,.75));border-top:2px solid #9be9f3;transition:height .05s linear}
+.gauge .ptr{position:absolute;left:0;right:0;height:0;border-top:2px solid #ffe1a3;box-shadow:0 0 8px #ffd98a;pointer-events:none}
+.gauge .ptr::after{content:"";position:absolute;right:0;top:-6px;border:5px solid transparent;border-right-color:#ffe1a3}
+.gauge .ticks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 29px,rgba(160,215,225,.28) 29px 30px)}
+.side{flex:1;min-width:0;display:flex;flex-direction:column}
+.side .target{padding:10px 12px;border-radius:10px;background:#06252c;border:1px solid #1b545f}
+.side .target small{display:block;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7fb3bb}
+.side .target strong{display:block;margin-top:4px;font:700 25px/1.1 ui-monospace,Menlo,monospace;color:#ffe1a3}
+.side .target em{font-style:normal;font-size:12px;color:#9ccbd1}
+.side .now{margin:12px 0 0;font:12px/1.6 ui-monospace,Menlo,monospace;color:#9ccbd1}
+.side .now b{font-size:24px;color:#eafcfb}
+.side .delta{margin:6px 0 0;font-size:12px;color:#9ccbd1;min-height:19px}
+.side .delta.ok{color:#93e6b3}.side .delta.bad{color:#ff9a86}
+.nudges{display:flex;gap:8px;margin-top:auto}
+.nudges button{flex:1;min-height:48px;border-radius:10px;border:1px solid #24707d;background:#0b3a45;color:#d6eef0;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer;touch-action:manipulation}
+.nudges button:active{background:#125a68}
+.lock{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffdf9c,#e2ab4a);color:#3a2706;font:800 18px/1 "Songti SC","STSong",serif;letter-spacing:.36em;text-indent:.36em;cursor:pointer;box-shadow:0 4px 0 #8f6520}
+.lock:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6520}
+.lock:disabled{opacity:.45}
+.say{min-height:22px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a5cdd2}
+.say.ok{color:#93e6b3}.say.bad{color:#ff9a86}
+.dots{display:flex;justify-content:center;gap:7px;margin:12px 0 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:#134753;border:1px solid #236370}
+.dots i.ok{background:#ffd98a;border-color:#fff0c8}
+.dots i.bad{background:#e2604a;border-color:#ff9a86}
+.dots i.cur{box-shadow:0 0 0 3px rgba(159,233,243,.25)}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{border:1px solid #1e5b66;background:#0a3038;color:#8fc0c7;font:inherit;font-size:12px;padding:9px 18px;border-radius:9px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);max-width:min(340px,88vw);padding:10px 14px;border-radius:10px;background:#04252d;border:1px solid #2d7d8a;color:#d6f2f4;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.3s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,12,16,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #2a7482;background:linear-gradient(180deg,#0c3742,#051d24);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7fb3bb}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.12em;color:#ffe7b3}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a5cdd2}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3d8b98;background:#06252c;color:#ffe1a3;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #2a7482;background:#0d3c47;color:#e2f6f8;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1502 / tide-gauge-dial</div>
+<main class="wrap">
+  <div class="ttl">
+    <h1 id="ttl"><span>潮</span><span>汐</span><span>刻</span><span>度</span><span>盘</span></h1>
+    <p>通告上写着这次涨潮要停在哪一米，<b>把水面拖进斜纹窄缝</b>，再按「定潮」。<br>六次潮，一次比一次窄；错三次，潮位站就提前关门。</p>
+  </div>
+  <div class="warn">
+    <span>第 <b id="roundNo">1</b> / 6 潮</span>
+    <span>停准 <b id="okNo">0</b></span>
+    <span class="miss">偏潮 <b id="badNo">0</b> / 3</span>
+  </div>
+  <section class="board">
+    <div class="gauge" id="gauge">
+      <div class="ticks"></div>
+      <div class="band" id="band"></div>
+      <div class="water" id="water"></div>
+      <div class="ptr" id="ptr"></div>
+    </div>
+    <div class="side">
+      <div class="target">
+        <small>今日潮位通告</small>
+        <strong id="tgt">3.50 m</strong>
+        <em>允许误差 ±<span id="tolTxt">0.50</span> m</em>
+      </div>
+      <p class="now">当前水面 <b id="cur">0.00</b> m</p>
+      <p class="delta" id="delta">拖动标尺，或按住下方的微调键。</p>
+      <div class="nudges">
+        <button id="dn" type="button">− 0.1</button>
+        <button id="up" type="button">+ 0.1</button>
+      </div>
+    </div>
+  </section>
+  <button class="lock" id="lock" type="button">定 潮</button>
+  <p class="say" id="say">水面还在 0 米。先把指针拖到斜纹带里。</p>
+  <div class="dots" id="dots"></div>
+  <div class="foot"><button id="restart" type="button">重新放水</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1502 · 潮位记录</div>
+    <h2 id="ctitle">六次潮都停在了缝里</h2>
+    <p id="ctext">老潮位站把这一页翻了过去：某年某月，六次涨潮没有一次越线。至于哪一年，值班表上那一栏被潮气洇开了，看不出来。</p>
+    <span class="frag" id="cfrag">FRAG-1502 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var MAX=8, TOTAL=6, LIMIT=3;
+  var $=function(id){return document.getElementById(id);};
+  var gauge=$('gauge'), band=$('band'), water=$('water'), ptr=$('ptr');
+  var round=0, ok=0, bad=0, target=0, tol=0, level=0, locked=false, results=[];
+  var ac=null;
+
+  function tone(freq,dur,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, osc=ac.createOscillator(), g=ac.createGain();
+      osc.type=type||'sine';
+      osc.frequency.setValueAtTime(freq,t);
+      osc.frequency.linearRampToValueAtTime(freq*0.82,t+dur/1000);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.09,t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(t); osc.stop(t+dur/1000+0.04);
+    }catch(e){}
+  }
+
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+
+  function paint(){
+    var pct=Math.max(0,Math.min(100,level/MAX*100));
+    water.style.height=pct+'%';
+    ptr.style.bottom=pct+'%';
+    $('cur').textContent=level.toFixed(2);
+  }
+
+  function paintBand(){
+    var lo=(target-tol)/MAX*100, hi=(target+tol)/MAX*100;
+    band.style.bottom=Math.max(0,lo)+'%';
+    band.style.height=Math.min(100,hi-lo)+'%';
+    $('tgt').textContent=target.toFixed(2)+' m';
+    $('tolTxt').textContent=tol.toFixed(2);
+  }
+
+  function paintDots(){
+    var box=$('dots');
+    box.innerHTML='';
+    for(var i=0;i<TOTAL;i++){
+      var d=document.createElement('i');
+      if(results[i]==='ok') d.className='ok';
+      else if(results[i]==='bad') d.className='bad';
+      if(i===round && !locked) d.className+=' cur';
+      box.appendChild(d);
+    }
+  }
+
+  function message(txt,cls){
+    var s=$('say');
+    s.textContent=txt;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function toast(txt){
+    var el=$('toast');
+    el.textContent=txt;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t=setTimeout(function(){ el.classList.remove('on'); },3600);
+  }
+
+  function hud(){
+    $('roundNo').textContent=Math.min(TOTAL,round+1);
+    $('okNo').textContent=ok;
+    $('badNo').textContent=bad;
+  }
+
+  function setupRound(){
+    locked=false;
+    var gaps=[0.5,0.45,0.38,0.32,0.26,0.2];
+    tol=gaps[Math.min(round,gaps.length-1)];
+    target=Math.round(rnd(1.6,6.6)*100)/100;
+    level=Math.round(rnd(0.2,2.0)*100)/100;
+    paintBand(); paint(); paintDots(); hud();
+    $('lock').disabled=false;
+    $('delta').textContent='拖动标尺，或按住下方的微调键。';
+    $('delta').className='delta';
+    message('第 '+(round+1)+' 潮：把水面停到 '+target.toFixed(2)+' m 附近。');
+  }
+
+  function deltaText(){
+    var diff=level-target;
+    if(Math.abs(diff)<=tol*0.45) return '水流很稳，就在带里。';
+    return diff<0 ? '水面偏低 '+Math.abs(diff).toFixed(2)+' m。' : '水面偏高 '+diff.toFixed(2)+' m。';
+  }
+
+  function setLevel(v,fromDrag){
+    if(locked) return;
+    level=Math.max(0,Math.min(MAX,Math.round(v*100)/100));
+    paint();
+    var d=$('delta'), t=deltaText();
+    d.textContent=t;
+    d.className='delta'+(Math.abs(level-target)<=tol?' ok':'');
+    if(fromDrag) tone(180+level*24,50,'sine');
+  }
+
+  function dragTo(ev){
+    var r=gauge.getBoundingClientRect();
+    var y=(ev.touches?ev.touches[0].clientY:ev.clientY);
+    setLevel((1-(y-r.top)/r.height)*MAX,true);
+  }
+
+  gauge.addEventListener('pointerdown',function(ev){ ev.preventDefault(); gauge.setPointerCapture(ev.pointerId); dragTo(ev); });
+  gauge.addEventListener('pointermove',function(ev){ if(ev.buttons||ev.pointerType==='touch'){ if(gauge.hasPointerCapture&&gauge.hasPointerCapture(ev.pointerId)) dragTo(ev); } });
+  gauge.addEventListener('touchmove',function(ev){ ev.preventDefault(); dragTo(ev); },{passive:false});
+
+  function nudge(step){
+    if(locked) return;
+    setLevel(level+step,true);
+  }
+  $('dn').addEventListener('click',function(){ nudge(-0.1); });
+  $('up').addEventListener('click',function(){ nudge(0.1); });
+
+  function lockTide(){
+    if(locked) return;
+    locked=true;
+    $('lock').disabled=true;
+    var off=Math.abs(level-target)<=tol;
+    results[round]=off?'ok':'bad';
+    if(off){
+      ok++;
+      tone(520,180,'triangle');
+      setTimeout(function(){ tone(660,220,'triangle'); },140);
+      message('停住了。水面正好压在那条缝上。','ok');
+    }else{
+      bad++;
+      tone(120,320,'sawtooth');
+      message('越线了。通告上的缝只有 ±'+tol.toFixed(2)+' m，这次不算。','bad');
+    }
+    paintDots(); hud();
+    if(bad>=LIMIT){
+      setTimeout(function(){ finish(false); },700);
+      return;
+    }
+    round++;
+    if(round>=TOTAL){
+      setTimeout(function(){ finish(true); },700);
+      return;
+    }
+    setTimeout(setupRound,760);
+  }
+  $('lock').addEventListener('click',lockTide);
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1502')<0){
+        arr.push('FRAG-1502');
+        localStorage.setItem('gameArchiveFrag',JSON.stringify(arr));
+      }
+    }catch(e){}
+  }
+
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1502 · 潮位记录':'ARCHIVE 1502 · 提前关门';
+    $('ctitle').textContent=win?'六次潮都停在了缝里':'潮位站提前落了闸';
+    $('ctext').textContent=win
+      ?'老潮位站把这一页翻了过去：某年某月，六次涨潮没有一次越线。至于哪一年，值班表上那一栏被潮气洇开了，看不出来。'
+      :'三次偏潮之后，值班员把闸板放下，说明天再试。潮水无所谓，它明天照样来，只是通告要重印。';
+    $('cfrag').textContent=win?'FRAG-1502 · 已收入':'FRAG-1502 · 未收入';
+  }
+
+  function finish(win){
+    locked=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    locked=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    round=0; ok=0; bad=0; results=[]; locked=false;
+    $('overlay').classList.remove('on');
+    setupRound();
+    message('水面回到了 0 米。先把指针拖进斜纹带。');
+  }
+  $('again').addEventListener('click',restart);
+  $('restart').addEventListener('click',restart);
+
+  var clicks=0, lastClick=0;
+  $('ttl').addEventListener('click',function(){
+    var now=Date.now();
+    if(now-lastClick>1400) clicks=0;
+    lastClick=now;
+    clicks++;
+    if(clicks>=5){
+      clicks=0;
+      tone(740,200,'sine');
+      toast('刻度盘背面刻着一行小字：第 7 次涨潮，缝会自己宽 0.1 米。现在还没有第 7 次。');
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

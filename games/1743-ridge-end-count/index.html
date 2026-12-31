@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>田埂尽头的数 · 档案 1743</title>
+<meta name="ga:title" content="田埂尽头的数">
+<meta name="ga:tagline" content="田埂尽头有个人在数东西，数一件，记一下。十二件都要数到——数到第六件之后，留意那个被跳过去的空位。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2b2a1e;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f0efd8 0%,#e0dcbd 44%,#c9c39c 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#6c6a44;text-decoration:none;z-index:30}
+.back:hover{color:#8a3d12}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#807c58;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(25px,7.8vw,35px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.18em;color:#3a381c}
+.sub{margin:0 auto 11px;max-width:392px;text-align:center;font-size:12.5px;line-height:1.85;color:#5c5a34}
+.sub b{color:#8a3d12;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#6c6a44}
+.hud b{color:#3a381c;font-size:14px}
+.hud .bad b{color:#8a3d12}
+.ridge{position:relative;padding:12px 12px 10px;border-radius:14px;border:1px solid #b3ab82;background:linear-gradient(180deg,#faf7e6,#eae4c8);box-shadow:0 4px 0 #c9c19a,0 16px 28px rgba(80,75,40,.16);margin-bottom:11px}
+.ridge::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:0 0 13px 13px;
+  background:repeating-linear-gradient(90deg,rgba(130,110,60,.14) 0 18px,transparent 18px 36px),linear-gradient(180deg,rgba(160,140,90,.2),rgba(140,120,70,.32))}
+.slot{position:relative;z-index:1;height:150px;display:flex;align-items:center;justify-content:center;transition:transform .3s ease,opacity .3s ease}
+.slot.enter{transform:translateX(70px);opacity:0}
+.slot.hold{transform:translateX(0);opacity:1}
+.slot.out{transform:translateX(-70px);opacity:0}
+.slot.idle{transform:none;opacity:1}
+.thing{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 20px;border-radius:14px;border:1px solid #b3ab82;background:linear-gradient(180deg,#fffdf2,#f2ecd4);box-shadow:0 5px 0 #cdc5a0;min-width:120px}
+.thing b{font:700 46px/1 "Songti SC","STSong","SimSun",serif;color:#3a381c}
+.thing small{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#807c58}
+.slot.shadow .ghost{width:104px;height:104px;border-radius:50%;border:2px dashed #a8904a;display:flex;align-items:center;justify-content:center;font:700 40px/1 "Songti SC",serif;color:#c98f3a;animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.94);opacity:.55}to{transform:scale(1.04);opacity:1}}
+.slot.miss .thing{border-color:#b8542e;opacity:.6}
+.msg{min-height:26px;margin:0 2px 10px;text-align:center;font-size:12.5px;line-height:1.75;color:#5c5a34}
+.msg.ok{color:#1f6b2a}.msg.no{color:#8a3d12}
+.ctrl{display:flex;justify-content:center}
+.ctrl button{min-height:44px;padding:8px 22px;border-radius:10px;border:1px solid #b3ab82;background:#faf7e6;color:#6c6a44;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.counter{width:100%;min-height:78px;border:none;border-radius:14px;background:linear-gradient(180deg,#6e9a5a,#3f6b2f);color:#f4ffe9;font:900 26px/1 "Songti SC","STSong","SimSun",serif;letter-spacing:.3em;text-indent:.3em;cursor:pointer;box-shadow:0 6px 0 #2b4b1e;user-select:none;-webkit-user-select:none}
+.counter:active{transform:translateY(4px);box-shadow:0 2px 0 #2b4b1e}
+.hint{margin:9px 0 0;text-align:center;font-size:11px;line-height:1.7;color:#807c58}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #a8904a;background:rgba(255,252,226,.92);font-size:12px;line-height:1.8;color:#6b5522}
+.note.on{display:block}
+.note b{color:#8a3d12}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,28,12,.92);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #cdb778;background:linear-gradient(180deg,#fff8e2,#f0e6c4);box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.sheet.hide{border-color:#8f6a2e;background:linear-gradient(180deg,#2e2414,#140f08)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#807c58}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.12em;color:#3a381c}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.92;color:#5c5a34}
+.sheet.hide .no{color:#c2a37a}
+.sheet.hide h2{color:#ffe0a0}
+.sheet.hide p{color:#e6d2ae}
+.sheet.hide p b{color:#ffd88a}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a5a12;background:#fff3cf}
+.sheet.hide .frag{color:#ffe0a0;background:#2a1e0e}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #c3b784;background:#fff9e6;color:#3a381c;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.sheet.hide .acts a,.sheet.hide .acts button{background:#3a2c16;border-color:#8f6a2e;color:#ffe0a0}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1743 / ridge-end-count</div>
+<main class="wrap">
+  <h1>田埂尽头的数</h1>
+  <p class="sub">田埂尽头蹲着个人，一样一样数着东西经过。<b>每样东西停在数点上的时候，按一次「数」</b>——十二样都要数到。数空了（多按）、数漏了，都算岔；岔三次，今天就不数了。</p>
+  <div class="hud">
+    <span>数到 <b id="hits">0</b> / 12 样</span>
+    <span>第 <b id="n">0</b> 样</span>
+    <span class="bad">岔了 <b id="errors">0</b> / 3</span>
+  </div>
+  <section class="ridge">
+    <div class="slot idle" id="slot"><div class="thing" style="opacity:.35"><b>数</b><small>等一会儿</small></div></div>
+  </section>
+  <p class="msg" id="msg">按「开始数」，看东西一样一样过。</p>
+  <button class="counter" id="count" type="button">数</button>
+  <p class="hint">键盘也可以：按住空格不好使，按一下就行。</p>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet">
+    <p class="no" id="ono">ARCHIVE 1743 · 数数记录</p>
+    <h2 id="otitle">十二样，一样不少</h2>
+    <p id="otext">十二样都数到了，数点一次也没空。田埂尽头的人合上本子，抬头看你：“数得挺齐。可你刚才，是不是也数到那一下空了？”</p>
+    <span class="frag" id="ofrag">FRAG-1743 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再数一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const ITEMS=[
+    ['稻','稻穗'],['垛','草垛'],['鹭','白鹭'],['牛','水牛'],['墩','石墩'],['雀','麻雀'],
+    ['人','稻草人'],['担','扁担'],['篮','竹篮'],['罐','陶罐'],['桩','木桩'],['笠','斗笠']
+  ];
+  const NEED=ITEMS.length, MAXERR=3, SHADOW_AFTER=5;
+  const $=function(x){ return document.getElementById(x); };
+  let token=0, running=false, ended=false, hits=0, errors=0, active=null, shadow=null, snd=null, idleTaps=0;
+
+  function clack(f,d,w){
+    try{
+      if(!snd) snd=new (window.AudioContext||window.webkitAudioContext)();
+      if(snd.state==='suspended') snd.resume();
+      const t=snd.currentTime, o=snd.createOscillator(), g=snd.createGain();
+      o.type=w||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.06,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.1));
+      o.connect(g); g.connect(snd.destination); o.start(t); o.stop(t+(d||.1)+.03);
+    }catch(e){}
+  }
+  function say(t,c){ const m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function wait(ms){ return new Promise(function(res){ setTimeout(res,ms); }); }
+  function upd(){
+    $('hits').textContent=hits;
+    $('errors').textContent=errors;
+  }
+  function slotHtml(it){
+    return '<div class="thing"><b>'+it[0]+'</b><small>'+it[1]+'</small></div>';
+  }
+
+  async function showItem(i,my){
+    const it=ITEMS[i];
+    const slot=$('slot');
+    $('n').textContent=i+1;
+    slot.className='slot enter';
+    slot.innerHTML=slotHtml(it);
+    await wait(30);
+    if(my!==token) return;
+    slot.className='slot hold';
+    active={i:i,start:performance.now(),end:performance.now()+1100,counted:false};
+    await wait(1100);
+    if(my!==token) return;
+    const got=active && active.counted;
+    active=null;
+    if(!got){
+      errors++; upd();
+      slot.className='slot hold miss';
+      say('漏了：「'+it[1]+'」没数进去。（岔了 '+errors+' / '+MAXERR+'）','no');
+      clack(150,.2,'sawtooth');
+      if(errors>=MAXERR){ fail(); return; }
+      await wait(560);
+    } else {
+      await wait(90);
+    }
+    if(my!==token) return;
+    slot.className='slot out';
+    await wait(340);
+    if(my!==token) return;
+    slot.className='slot idle';
+    slot.innerHTML='';
+  }
+  async function shadowPhase(my){
+    const slot=$('slot');
+    shadow={start:performance.now(),end:performance.now()+850};
+    slot.className='slot shadow';
+    slot.innerHTML='<div class="ghost">?</div>';
+    await wait(860);
+    if(my!==token) return;
+    shadow=null;
+    slot.className='slot out';
+    await wait(260);
+    if(my!==token) return;
+    slot.className='slot idle';
+    slot.innerHTML='';
+  }
+  async function run(){
+    const my=++token;
+    for(let i=0;i<ITEMS.length;i++){
+      await showItem(i,my);
+      if(my!==token) return;
+      if(i===SHADOW_AFTER){
+        await shadowPhase(my);
+        if(my!==token) return;
+      }
+    }
+    if(my!==token) return;
+    if(hits>=NEED) finish(true);
+  }
+
+  function press(){
+    if(!running){ begin(); return; }
+    if(ended) return;
+    const t=performance.now();
+    if(shadow && t>=shadow.start && t<=shadow.end){ hiddenEnding(); return; }
+    if(active && t>=active.start && t<=active.end && !active.counted){
+      active.counted=true;
+      hits++; upd();
+      clack(560,.09);
+      say('数上了：第 '+hits+' 样。','ok');
+      return;
+    }
+    errors++; upd();
+    clack(150,.16,'sawtooth');
+    if(shadow){ say('数点上是空的——这一下不该数。（岔了 '+errors+' / '+MAXERR+'）','no'); }
+    else if(active && t>active.end){ say('手慢了，这一样已经过去了。（岔了 '+errors+' / '+MAXERR+'）','no'); }
+    else if(active && t<active.start){ say('太急了，它还没停稳。（岔了 '+errors+' / '+MAXERR+'）','no'); }
+    else { say('你数了一下空气。（岔了 '+errors+' / '+MAXERR+'）','no'); }
+    if(errors>=MAXERR){ fail(); }
+  }
+  function begin(){
+    if(running || ended) return;
+    hits=0; errors=0; active=null; shadow=null; running=true;
+    upd();
+    $('n').textContent='0';
+    say('看准了：停在数点上，按一次。「数」可别按重。','');
+    run();
+  }
+  function fail(){
+    token++;
+    running=false; ended=true;
+    finish(false);
+  }
+
+  function store(){
+    try{
+      let v=null;
+      try{ v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ v=null; }
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-1743')<0){ v.push('FRAG-1743'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+  function finish(win){
+    ended=true; running=false;
+    token++;
+    if(win) store();
+    $('sheet').classList.remove('hide');
+    $('ono').textContent=win?'ARCHIVE 1743 · 数数记录':'ARCHIVE 1743 · 数岔了';
+    $('otitle').textContent=win?'十二样，一样不少':'岔了三回，今天不数了';
+    $('otext').textContent=win
+      ?'十二样都数到了，数点一次也没空。田埂尽头的人合上本子，抬头看你：“数得挺齐。可你刚才，是不是也数到那一下空了？”他顿了顿，“那一下，我数了四十年，从来没敢数进去。”'
+      :'三回数岔，田埂尽头的人把本子一合，站起来拍了拍土：“今天不数了。数东西这事，急不得，也贪不得。”他沿着田埂走了，那本子还摊在地上，最后一行空着。';
+    $('ofrag').textContent=win?'FRAG-1743 · 已收入':'FRAG-1743 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function hiddenEnding(){
+    token++;
+    ended=true; running=false;
+    store();
+    const slot=$('slot');
+    shadow=null; active=null;
+    slot.className='slot shadow';
+    slot.innerHTML='<div class="ghost">0</div>';
+    $('sheet').classList.add('hide');
+    $('ono').textContent='ARCHIVE 1743 · 隐藏结局 · 第 0 样';
+    $('otitle').textContent='你数到了那一下空';
+    $('otext').innerHTML='你的手指停在半空。数点上什么也没有——可你按了，而且数对了。<br>田埂尽头的人第一次抬起头，眼睛里有一点光：“<b>四十年了，你是头一个敢把这下空数进去的。</b>”<br>他翻开本子，第一页最上面写着“第 0 样：＿＿”，那个横线上，慢慢浮出了你的名字。<br>“这一下空，不是漏掉的。它一直站在这儿，等人数它——就像 <b>1711</b> 号的名单上那一只、<b>1722</b> 号第二抽屉里的第十个名字、<b>1708</b> 号那只没上花名册的驴。”<br>“你要是还想接着数，去 <b>1769</b> 号牧场。那儿有个人，数了一辈子，也只差这一下。”';
+    $('ofrag').textContent='FRAG-1743 · 隐藏收入';
+    $('overlay').classList.add('on');
+    clack(392,.3); setTimeout(function(){ clack(523,.3); },170); setTimeout(function(){ clack(659,.5); },340);
+  }
+  function restart(){
+    token++;
+    ended=false; running=false;
+    $('overlay').classList.remove('on');
+    $('sheet').classList.remove('hide');
+    hits=0; errors=0; active=null; shadow=null;
+    upd(); $('n').textContent='0';
+    $('slot').className='slot idle';
+    $('slot').innerHTML='<div class="thing" style="opacity:.35"><b>数</b><small>等一会儿</small></div>';
+    say('按「开始数」，看东西一样一样过。','');
+    begin();
+  }
+
+  $('count').addEventListener('click',press);
+  document.addEventListener('keydown',function(ev){
+    if(ev.code==='Space'||ev.key===' '){ ev.preventDefault(); press(); }
+  });
+  $('again').addEventListener('click',restart);
+
+  // 小彩蛋：连点那只「等一会儿」的方块五下，字段会先说一句（不影响主线）
+  $('slot').addEventListener('click',function(){
+    if(running || ended) return;
+    idleTaps++;
+    if(idleTaps===5 && !$('note').classList.contains('on')){
+      $('note').innerHTML='那块“等一会儿”的牌子翻了面：<b>“别急，东西会自己来。”</b><br>底下有一行小字：“真要数点什么，去看看 <b>1731</b> 号那本夜话簿——它数的是声音，我数的是东西。我俩凑一凑，才够一整条田埂。”';
+      $('note').classList.add('on');
+      clack(196,.4);
+    }
+  });
+
+  window.__GA_FINISH=function(){
+    token++;
+    ended=true; running=false;
+    store();
+    $('sheet').classList.remove('hide');
+    $('ono').textContent='ARCHIVE 1743 · 数数记录';
+    $('otitle').textContent='十二样，一样不少';
+    $('otext').textContent='十二样都数到了，数点一次也没空。田埂尽头的人合上本子，抬头看你：“数得挺齐。”';
+    $('ofrag').textContent='FRAG-1743 · 已收入';
+    $('overlay').classList.add('on');
+  };
+
+  upd();
+})();
+</script>
+</body>
+</html>

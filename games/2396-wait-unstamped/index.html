@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等等，还没检票 · 档案 2396</title>
+<meta name="ga:title" content="等等，还没检票">
+<meta name="ga:tagline" content="自助闸机反复弹出「您尚未检票」，可检票口在哪儿它没说。不着急，屏幕最下面好像还有一行小字。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#26313d;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#eef4f8,#dce7ef 70%,#c7d6e2)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#5b7389;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#8096aa;z-index:30}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(24px,7vw,33px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:#1f2c3a}
+.sub{margin:0 auto 12px;max-width:368px;text-align:center;font-size:12.5px;line-height:1.85;color:#526479}
+.sub b{color:#b0442f}
+.ticket{margin:0 auto 12px;max-width:340px;padding:11px 14px;border-radius:9px;border:1px dashed #a9bccd;background:#fffdf6;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;transition:transform .1s,box-shadow .12s}
+.ticket:hover{box-shadow:0 6px 16px rgba(40,70,100,.14)}
+.ticket:active{transform:scale(.98)}
+.ticket .l{font:10px/1.6 ui-monospace,Menlo,monospace;color:#8096aa}
+.ticket .l b{display:block;font:800 15px/1.4 ui-monospace,Menlo,monospace;color:#1f2c3a;letter-spacing:.06em}
+.ticket .r{text-align:right;font:10px/1.6 ui-monospace,Menlo,monospace;color:#8096aa}
+.ticket .r b{display:block;font:800 20px/1.2 "Songti SC","STSong",serif;color:#b0442f}
+.ticket.stamped{position:relative;overflow:hidden}
+.ticket.stamped::after{content:"已 检 票";position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-14deg);padding:4px 8px;border:2px solid #b0442f;border-radius:5px;color:#b0442f;font:800 13px/1 "Songti SC",serif;letter-spacing:.1em;opacity:.9}
+.ticket.stamped .r{visibility:hidden}
+.kiosk{position:relative;padding:16px 14px 14px;border-radius:16px;border:1px solid #a9bccd;background:linear-gradient(180deg,#fbfdff,#e6eff6);box-shadow:0 4px 0 #bccddb,0 18px 34px rgba(40,70,100,.16)}
+.screen{margin:0 0 12px;padding:12px 12px 10px;border-radius:9px;border:1px solid #a9bccd;background:#10202e;color:#c7e8d8;font:11.5px/1.8 ui-monospace,Menlo,monospace;min-height:74px}
+.screen b{color:#ffd166}
+.screen .ok{color:#8ef0b4}
+.start{display:block;width:100%;min-height:64px;border-radius:13px;border:none;background:linear-gradient(180deg,#5ec9a0,#2f9d77);color:#03241a;font:800 20px/1 inherit;letter-spacing:.22em;text-indent:.22em;cursor:pointer;box-shadow:0 5px 0 #1c6e52;transition:transform .07s,box-shadow .07s}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #1c6e52}
+.start.gray{background:linear-gradient(180deg,#c3cfda,#9fb0bf);color:#4a5a6a;box-shadow:0 5px 0 #7d8d9b}
+.start:disabled{cursor:default;opacity:.9}
+.helper{margin:10px 0 0;text-align:center;font:11px/1.6 ui-monospace,Menlo,monospace;color:#8096aa}
+.manual{display:none;margin-top:8px;text-align:center}
+.manual.on{display:block}
+.manual button{border:none;background:none;padding:6px 10px;color:#5b7389;font:11px/1.4 ui-monospace,Menlo,monospace;text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
+.manual button:hover{color:#b0442f}
+.inspector{display:none;margin-top:12px;padding:12px 12px 11px;border-radius:10px;border:1px solid #a9bccd;background:#fffdf6}
+.inspector.on{display:block}
+.inspector h3{margin:0 0 6px;font:700 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;color:#1f2c3a}
+.inspector p{margin:0 0 9px;font-size:12px;line-height:1.8;color:#526479}
+.inspector .qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.inspector .qs button{min-height:46px;border-radius:9px;border:1px solid #a9bccd;background:#f2f7fb;color:#1f2c3a;font:800 15px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.inspector .qs button.ok{background:#bfe6cb;border-color:#3f8f5e}
+.inspector .qs button.no{background:#f0c0b2;border-color:#b4533a}
+.msg{min-height:38px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#526479}
+.msg.ok{color:#1f7a45}.msg.no{color:#b0442f}
+.foot{display:flex;justify-content:center;margin-top:8px}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #a9bccd;background:#eef4f8;color:#526479;font:600 13px/1.2 inherit;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(12,24,36,.62);display:none;align-items:center;justify-content:center;padding:22px;z-index:70}
+.modal.on{display:flex}
+.dialog{width:100%;max-width:320px;border-radius:10px;overflow:hidden;background:#fbfdff;border:1px solid #a9bccd;box-shadow:0 22px 50px rgba(0,0,0,.35);animation:pop .16s}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+.dialog .bar{padding:9px 12px;background:#1f3a52;color:#e6f1fa;font:600 12px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.04em;display:flex;justify-content:space-between}
+.dialog .bar span{opacity:.55;font:10px/1.3 ui-monospace,Menlo,monospace}
+.dialog .body{padding:18px 16px 14px;font-size:13px;line-height:1.85;color:#26313d}
+.dialog .body b{color:#b0442f}
+.dialog .body em{font-style:normal;color:#5b7389;font-size:11.5px}
+.dialog .act{padding:0 16px 14px;text-align:right}
+.dialog .act button{min-height:40px;padding:8px 22px;border-radius:7px;border:1px solid #1f3a52;background:#1f3a52;color:#e6f1fa;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#1f3a52;color:#e6f1fa;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(10,20,30,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:12px;border:1px solid #a9bccd;background:#fbfdff}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#8096aa}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.04em;color:#1f2c3a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#526479}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #a9bccd;background:#eef4f8;color:#1f5c7a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #a9bccd;background:#e9f1f7;color:#1f2c3a;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2396 / wait-unstamped</div>
+<main class="wrap">
+  <h1>等等，还没检票</h1>
+  <p class="sub">自助闸机就这一个按钮。按了它，它说<b>你还没检票</b>；再按，它还这么说。<br>先把这张车票看仔细——上面写着你在哪条通道检票。</p>
+  <div class="ticket" id="ticket">
+    <div class="l">G2379 次 · 开往<b>青石</b></div>
+    <div class="r">检票通道<b>B 口</b></div>
+  </div>
+  <section class="kiosk">
+    <div class="screen" id="screen">自助闸机 · 待机中<br>请放入车票并完成检票。</div>
+    <button class="start" id="start" type="button">开 始 检 票</button>
+    <p class="helper" id="helper">本机不接受纸质票以外的任何东西。</p>
+    <div class="manual" id="manual"><button id="manualBtn" type="button">（屏幕下方贴着一张手写纸条：人工通道往右走 →）</button></div>
+    <div class="inspector" id="inspector">
+      <h3>人工通道 · 检票员</h3>
+      <p id="insText">把车票递进来，我看看。</p>
+      <div class="qs" id="qs"></div>
+    </div>
+  </section>
+  <p class="msg" id="msg" role="status">按一下那个大按钮试试。</p>
+  <div class="foot"><button id="redo" type="button">重新排队</button></div>
+</main>
+<div class="modal" id="modal">
+  <div class="dialog">
+    <div class="bar"><span id="modalTitle">系统提示</span><span>闸机 2396 型</span></div>
+    <div class="body" id="modalBody">检测到您<b>尚未检票</b>。<br><em>请先完成检票，再使用本闸机。</em></div>
+    <div class="act"><button id="modalOk" type="button">知道了</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2396 · 通过闸机</div>
+    <h2 id="ctitle">绿灯亮了，你过去了</h2>
+    <p id="ctext">闸门“咔”地一声打开。你走过去，回头看见那个大按钮还亮着。<br>屏幕上慢慢滚出一行字：本机只管三件事——检票、抬杆、提醒您还没检票。</p>
+    <span class="frag" id="cfrag">FRAG-2396 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var stage=0;          // 0 未检票 1 已递票 2 已检票
+  var modalCount=0, answer=null, bad=0, done=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function tone(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!tone.ac) tone.ac=new AC();
+      if(tone.ac.state==='suspended') tone.ac.resume();
+      var t=tone.ac.currentTime, o=tone.ac.createOscillator(), g=tone.ac.createGain();
+      o.type=w||'sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(tone.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3600);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function showModal(){
+    modalCount++;
+    var bodies=[
+      '检测到您<b>尚未检票</b>。<br><em>请先完成检票，再使用本闸机。</em>',
+      '仍检测到您<b>尚未检票</b>。<br><em>本机只负责检票后的通行，不负责告诉您去哪儿检票。</em>',
+      '再次提醒：您<b>尚未检票</b>。<br><em>（本提示已被点击 '+modalCount+' 次，闸机没有义务继续解释。）</em>'
+    ];
+    var idx=Math.min(bodies.length-1,modalCount-1);
+    $('modalBody').innerHTML=bodies[idx];
+    $('modal').classList.add('on');
+    tone(240,0.1,'triangle');
+  }
+
+  function startClick(){
+    if(done) return;
+    if(stage>=2){
+      $('modalTitle').textContent='提示';
+      $('modalBody').innerHTML='您已完成检票。<br><em>请直接点击「请通行」。</em>';
+      $('modal').classList.add('on');
+      return;
+    }
+    showModal();
+  }
+
+  function openManual(){
+    if(done||stage>=1) return;
+    stage=1;
+    $('inspector').classList.add('on');
+    $('insText').textContent='把车票递进来，我看看。';
+    $('qs').innerHTML='';
+    say('人工通道的检票员在等你。点上面的车票，递进去。');
+    tone(420,0.08,'triangle');
+  }
+
+  function handTicket(){
+    if(done||stage<1||stage>=2) return;
+    stage=1.5;
+    $('ticket').classList.add('stamped');
+    $('ticket').classList.remove('stamped');
+    $('insText').innerHTML='嗯，G2379，开往青石。票是真的。<br>最后一件事：这张票，走<b>哪条通道</b>检票？';
+    var opts=['A 口','B 口','C 口'];
+    var box=$('qs'); box.innerHTML='';
+    opts.forEach(function(o){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=o;
+      b.addEventListener('click',function(){ answerQ(o,b); });
+      box.appendChild(b);
+    });
+    say('看车票右上角。');
+    tone(380,0.08,'triangle');
+  }
+
+  function answerQ(o,btn){
+    if(stage!==1.5) return;
+    if(o==='B 口'){
+      stage=2;
+      btn.className='ok';
+      tone(680,0.1); setTimeout(function(){ tone(900,0.14); },80);
+      $('ticket').classList.add('stamped');
+      $('insText').innerHTML='对上了。票我盖过章了，<b>走吧</b>。';
+      $('qs').innerHTML='';
+      var st=$('start');
+      st.className='start';
+      st.textContent='请 通 行';
+      st.disabled=false;
+      $('screen').innerHTML='<span class="ok">已检票 · 已放行</span><br>请通行。';
+      say('票上盖了章。现在按「请通行」。','ok');
+    } else {
+      bad++;
+      btn.className='no';
+      tone(140,0.18,'sawtooth');
+      say('不对。车票右上角写着检票通道，不是 '+o+'。','no');
+      setTimeout(function(){ btn.className=''; btn.disabled=true; },420);
+    }
+  }
+
+  function pass(){
+    if(done) return;
+    if(stage>=2){
+      done=true;
+      tone(720,0.1,'sine'); setTimeout(function(){ tone(960,0.18,'sine'); },90);
+      $('screen').innerHTML='<span class="ok">闸门已打开</span><br>一路顺风。';
+      say('闸门打开了。','ok');
+      setTimeout(finish,700);
+    } else {
+      startClick();
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2396')<0){ arr.push('FRAG-2396'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'绿灯亮了，你过去了':'闸机还拦着你';
+    $('ctext').textContent=win
+      ?'闸门“咔”地一声打开。你走过去，回头看见那个大按钮还亮着。屏幕上慢慢滚出一行字：本机只管三件事——检票、抬杆、提醒您还没检票。'
+      :'你又在闸机前站了一会儿。它还是那句话：您尚未检票。屏幕最下面那行小字，你决定下次再看清楚一点。';
+    $('cfrag').textContent=win?'FRAG-2396 · 已收入':'FRAG-2396 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ done=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    stage=0; modalCount=0; bad=0; done=false;
+    $('overlay').classList.remove('on'); $('modal').classList.remove('on');
+    $('ticket').className='ticket';
+    $('inspector').classList.remove('on'); $('qs').innerHTML='';
+    $('insText').textContent='把车票递进来，我看看。';
+    $('manual').classList.remove('on');
+    var st=$('start'); st.className='start'; st.textContent='开 始 检 票'; st.disabled=false;
+    $('screen').innerHTML='自助闸机 · 待机中<br>请放入车票并完成检票。';
+    say('按一下那个大按钮试试。');
+  }
+
+  $('start').addEventListener('click',function(){
+    if(done) return;
+    if(stage>=2) pass(); else startClick();
+  });
+  $('modalOk').addEventListener('click',function(){
+    $('modal').classList.remove('on');
+    if(modalCount>=2 && stage===0){
+      $('manual').classList.add('on');
+      $('helper').textContent='本机不接受纸质票以外的任何东西。（但好像还有别的办法）';
+      say('提示：闸机最下面，好像贴着一张手写纸条。');
+    }
+  });
+  $('manualBtn').addEventListener('click',openManual);
+  $('ticket').addEventListener('click',handTicket);
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  $('modalTitle').addEventListener('click',function(){
+    taps++;
+    if(taps===5){ toast('这台闸机的型号是 2396。它说：别在档案里找我，我只是个按钮。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

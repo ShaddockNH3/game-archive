@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>补网人的方格 · 档案 1504</title>
+<meta name="ga:title" content="补网人的方格">
+<meta name="ga:tagline" content="渔网破了七个洞，补之前先看一眼：洞的位置只亮三秒，收网之后要凭记性一格格点回去。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#3b2a17;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#e9dcc2;background-image:radial-gradient(600px 420px at 50% -10%,#f6ecd6 0%,#e3d3b4 58%,#d8c6a3 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6e5a3a;text-decoration:none;z-index:50}
+.back:hover{color:#1e6f6a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8b7754;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.top{text-align:center;margin-bottom:10px}
+.top h1{margin:0 0 8px;font-size:clamp(25px,7.4vw,34px);letter-spacing:.16em;color:#23443f;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.top p{margin:0 auto;max-width:392px;font-size:12.5px;line-height:1.85;color:#5d4b31}
+.top p b{color:#1e6f6a;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7b6646}
+.meta b{color:#1e6f6a;font-size:13px}
+.meta .lives i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:4px;background:#1e6f6a;vertical-align:-1px}
+.meta .lives i.dead{background:#c9b691;box-shadow:inset 0 0 0 1px #a8936c}
+.stage{position:relative;padding:14px 14px 15px;border-radius:14px;background:#c8b38c;border:1px solid #a38c62;box-shadow:0 8px 0 #9c855c,0 18px 30px rgba(80,60,30,.25)}
+.statebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#4e3d24}
+.statebar .pill{padding:4px 10px;border-radius:99px;background:#23443f;color:#f1e6cd;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.statebar .pill.watch{background:#b8462f}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px;border-radius:10px;
+  background:#2f4d47;background-image:linear-gradient(45deg,rgba(255,255,255,.055) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.055) 75%),linear-gradient(45deg,rgba(255,255,255,.055) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.055) 75%);
+  background-size:14px 14px;background-position:0 0,7px 7px}
+.cell{position:relative;aspect-ratio:1/1;border:0;border-radius:7px;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 45%,#5d8a80 0%,#3f6a62 46%,#2f544d 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .08s,background .12s}
+.cell::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#284a44;opacity:.55}
+.cell.watch{background:radial-gradient(circle at 50% 45%,#f4e4bd 0%,#e0c489 55%,#c9a968 100%)}
+.cell.watch::after{background:#b8462f;opacity:.95}
+.cell.lock{cursor:default}
+.cell.mark{background:radial-gradient(circle at 50% 45%,#3e8f86 0%,#23706a 52%,#1a5650 100%);transform:scale(.94)}
+.cell.mark::after{background:#f1e6cd;opacity:.95;inset:34%}
+.cell.ok{background:radial-gradient(circle at 50% 45%,#8fd0a4 0%,#4e9e6f 55%,#357c52 100%)}
+.cell.ok::after{background:#f6f1dd;opacity:.9;inset:34%}
+.cell.err{background:radial-gradient(circle at 50% 45%,#e08b72 0%,#c05a3e 55%,#9c432c 100%)}
+.cell.err::after{background:#3b2a17;opacity:.8;inset:34%}
+.footer{display:flex;gap:8px;margin-top:12px}
+.footer button{flex:1;min-height:50px;border-radius:11px;border:0;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.go{background:linear-gradient(180deg,#2b837a,#1c605a);color:#f3ead4;letter-spacing:.16em;box-shadow:0 4px 0 #123f3b}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #123f3b}
+.go:disabled{opacity:.42;box-shadow:none;cursor:default}
+.wait{background:#f4ead2;color:#4e3d24;border:1px solid #a38c62!important;letter-spacing:.1em}
+.note{min-height:42px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5d4b31}
+.note.good{color:#1c6c4a}.note.bad{color:#a33d26}
+.tips{margin:12px 0 0;padding:9px 12px;border:1px dashed #a38c62;border-radius:10px;background:rgba(246,236,214,.55);font-size:11.5px;line-height:1.8;color:#6b5738}
+.tips b{color:#1e6f6a}
+.rope{display:flex;justify-content:center;margin-top:12px}
+.knot{width:66px;height:34px;border-radius:99px;cursor:pointer;background:radial-gradient(circle at 32% 50%,#b99a63 0 8px,transparent 9px),radial-gradient(circle at 68% 50%,#a98a53 0 8px,transparent 9px),linear-gradient(90deg,transparent 0 12%,#8f7546 12% 22%,transparent 22% 78%,#8f7546 78% 88%,transparent 88%);border:1px dashed #b5a17a;user-select:none;touch-action:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#23443f;color:#f6ecd6;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,30,16,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #a38c62;background:#f6ecd6;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#7b6646}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#23443f}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5d4b31}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #1e6f6a;background:#e3efe8;color:#1e6f6a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #1e6f6a;background:#23443f;color:#f6ecd6;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1504 / net-memory</div>
+<main class="wrap">
+  <div class="top">
+    <h1>补网人的方格</h1>
+    <p>这张网破了 <b>七个洞</b>。先看三秒——洞会亮一下，然后收网。<br>接着凭记性把七个洞一格格点出来，点齐再「收针」。补错一张，少一次机会。</p>
+  </div>
+  <div class="meta">
+    <span>第 <b id="rno">1</b> / 3 张网</span>
+    <span>补好 <b id="doneN">0</b></span>
+    <span class="lives">余料 <i id="l1"></i><i id="l2"></i><i id="l3"></i></span>
+  </div>
+  <section class="stage">
+    <div class="statebar">
+      <span id="phaseTxt">准备下网</span>
+      <span class="pill" id="pill">待 命</span>
+    </div>
+    <div class="grid" id="grid" aria-label="渔网方格"></div>
+    <div class="footer">
+      <button class="wait" id="look" type="button">再 看 一 眼</button>
+      <button class="go" id="stitch" type="button" disabled>收 针</button>
+    </div>
+  </section>
+  <p class="note" id="note">网摊开了。点「开始看洞」。</p>
+  <p class="tips"><b>渔家规矩：</b>七个洞，位置不重样。记住轮廓比记住单格省力——比如「左上角一簇，右下角一条」。</p>
+  <div class="rope"><div class="knot" id="deadknot" title="一个死结"></div></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1504 · 补网记录</div>
+    <h2 id="ctitle">三张网都补好了</h2>
+    <p id="ctext">补好的网挂回檐下，七个洞变成了七个结，看上去像谁特意绣上去的。海风一吹，网眼里漏下来的光，正好也是七个。</p>
+    <span class="frag" id="cfrag">FRAG-1504 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=5, HOLES=7, ROUNDS=3, LOOK_MS=3000;
+  var d=document, $=function(id){ return d.getElementById(id); };
+  var grid=$('grid'), stitchBtn=$('stitch'), lookBtn=$('look');
+  var round=0, cleared=0, lives=3, holes=[], picked=[], phase='idle', showTimer=0;
+  var actx=null;
+
+  function ping(freq,dur,kind){
+    try{
+      if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==='suspended') actx.resume();
+      var t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+      o.type=kind||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.08,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t+dur/1000+0.03);
+    }catch(e){}
+  }
+
+  function buildEmpty(){
+    grid.innerHTML='';
+    for(var i=0;i<N*N;i++){
+      var b=d.createElement('button');
+      b.type='button';
+      b.className='cell lock';
+      b.dataset.i=i;
+      b.setAttribute('aria-label','网眼 '+(i+1));
+      b.addEventListener('click',onCell);
+      grid.appendChild(b);
+    }
+  }
+
+  function cells(){ return grid.querySelectorAll('.cell'); }
+
+  function status(text,cls){
+    var n=$('note');
+    n.textContent=text;
+    n.className='note'+(cls?' '+cls:'');
+  }
+
+  function paintLives(){
+    for(var k=1;k<=3;k++) $('l'+k).className = k<=lives ? '' : 'dead';
+  }
+
+  function newNet(){
+    picked=[];
+    holes=[];
+    var pool=[];
+    for(var i=0;i<N*N;i++) pool.push(i);
+    for(var j=pool.length-1;j>0;j--){
+      var r=Math.floor(Math.random()*(j+1));
+      var tmp=pool[j]; pool[j]=pool[r]; pool[r]=tmp;
+    }
+    holes=pool.slice(0,HOLES);
+  }
+
+  function beginLook(){
+    if(phase==='watch'||phase==='pick') return;
+    clearTimeout(showTimer);
+    phase='watch';
+    $('rno').textContent=round+1;
+    var cs=cells();
+    for(var i=0;i<cs.length;i++){
+      cs[i].className='cell lock';
+    }
+    newNet();
+    holes.forEach(function(h){ cs[h].className='cell lock watch'; });
+    $('phaseTxt').textContent='看洞。三秒后收网。';
+    $('pill').textContent='看 洞';
+    $('pill').className='pill watch';
+    stitchBtn.disabled=true;
+    lookBtn.disabled=true;
+    status('盯住亮起来的那几格。');
+    ping(330,120,'sine');
+    showTimer=setTimeout(endLook,LOOK_MS);
+  }
+
+  function endLook(){
+    if(phase!=='watch') return;
+    phase='pick';
+    var cs=cells();
+    for(var i=0;i<cs.length;i++) cs[i].className='cell';
+    $('phaseTxt').textContent='点出刚才的七个洞。';
+    $('pill').textContent='补 洞';
+    $('pill').className='pill';
+    lookBtn.disabled=true;
+    status('凭记性点出 '+HOLES+' 格，点齐就收针。');
+    ping(240,140,'triangle');
+  }
+
+  function onCell(ev){
+    if(phase!=='pick') return;
+    var b=ev.currentTarget;
+    var i=Number(b.dataset.i);
+    var at=picked.indexOf(i);
+    if(at>=0){
+      picked.splice(at,1);
+      b.className='cell';
+    }else{
+      if(picked.length>=HOLES) return;
+      picked.push(i);
+      b.className='cell mark';
+      ping(420+picked.length*24,60,'sine');
+    }
+    stitchBtn.disabled = picked.length!==HOLES;
+    if(picked.length===HOLES) $('phaseTxt').textContent='七格点齐了。按「收针」验一验。';
+    else $('phaseTxt').textContent='已点 '+picked.length+' / '+HOLES+' 格。';
+  }
+
+  function stitch(){
+    if(phase!=='pick'||picked.length!==HOLES) return;
+    phase='check';
+    var cs=cells(), correct=0, wrongCells=[];
+    for(var i=0;i<HOLES;i++){
+      if(holes.indexOf(picked[i])>=0) correct++;
+      else wrongCells.push(picked[i]);
+    }
+    picked.forEach(function(p){
+      cs[p].className = holes.indexOf(p)>=0 ? 'cell ok' : 'cell err';
+    });
+    holes.forEach(function(h){
+      if(picked.indexOf(h)<0 && cs[h].className.indexOf('ok')<0) cs[h].className='cell lock err';
+    });
+    stitchBtn.disabled=true;
+    if(correct===HOLES){
+      cleared++;
+      lives=Math.min(3,lives+0);
+      ping(520,130,'triangle'); setTimeout(function(){ ping(700,160,'triangle'); },120);
+      status('七个洞一个不差。针脚收得漂亮。','good');
+      $('phaseTxt').textContent='这张补好了。';
+      $('pill').textContent='过 关';
+      round++;
+      $('doneN').textContent=cleared;
+      if(round>=ROUNDS){
+        setTimeout(function(){ finish(true); },760);
+        return;
+      }
+      setTimeout(function(){
+        $('note').textContent='换下一张网。点「开始看洞」。';
+        $('look').textContent='开始看洞';
+        lookBtn.disabled=false;
+        $('phaseTxt').textContent='下一张网摊开了。';
+        $('pill').textContent='待 命';
+        $('pill').className='pill';
+        phase='idle';
+        buildEmpty();
+        var dead=cells();
+        for(var q=0;q<dead.length;q++) dead[q].className='cell lock';
+        $('rno').textContent=Math.min(ROUNDS,round+1);
+      },1250);
+    }else{
+      lives--;
+      paintLives();
+      ping(110,280,'sawtooth');
+      status('对上了 '+correct+' 格。这张网崩了线，少一段余料。','bad');
+      $('phaseTxt').textContent='补错了 '+wrongCells.length+' 格。';
+      $('pill').textContent='崩 线';
+      if(lives<=0){
+        setTimeout(function(){ finish(false); },900);
+        return;
+      }
+      setTimeout(function(){
+        $('look').textContent='重补这张';
+        lookBtn.disabled=false;
+        phase='idle';
+        buildEmpty();
+        var dead2=cells();
+        for(var w=0;w<dead2.length;w++) dead2[w].className='cell lock';
+        $('note').textContent='余料还有 '+(lives)+' 段。重新看洞。';
+        $('phaseTxt').textContent='重新下网。';
+        $('pill').textContent='待 命';
+        $('pill').className='pill';
+        $('rno').textContent=Math.min(ROUNDS,round+1);
+      },1100);
+    }
+  }
+
+  lookBtn.addEventListener('click',function(){
+    if(phase==='idle') beginLook();
+  });
+  stitchBtn.addEventListener('click',stitch);
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1504')<0){ arr.push('FRAG-1504'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1504 · 补网记录':'ARCHIVE 1504 · 余料用尽';
+    $('ctitle').textContent=win?'三张网都补好了':'余料用尽，网还挂着';
+    $('ctext').textContent=win
+      ?'补好的网挂回檐下，七个洞变成了七个结，看上去像谁特意绣上去的。海风一吹，网眼里漏下来的光，正好也是七个。'
+      :'三段余料都用完了，第三张网还摊在台子上。补网人说：不碍事，海又不会跑，明天接着看。';
+    $('cfrag').textContent=win?'FRAG-1504 · 已收入':'FRAG-1504 · 未收入';
+  }
+  function finish(win){
+    phase='done';
+    clearTimeout(showTimer);
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    phase='done';
+    clearTimeout(showTimer);
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    clearTimeout(showTimer);
+    round=0; cleared=0; lives=3; picked=[]; holes=[]; phase='idle';
+    $('overlay').classList.remove('on');
+    $('doneN').textContent='0';
+    $('rno').textContent='1';
+    paintLives();
+    buildEmpty();
+    lookBtn.disabled=false;
+    lookBtn.textContent='开始看洞';
+    stitchBtn.disabled=true;
+    $('phaseTxt').textContent='网摊开了，等着看洞。';
+    $('pill').textContent='待 命';
+    $('pill').className='pill';
+    status('点「开始看洞」。看完三秒，就靠记性了。');
+  }
+  $('again').addEventListener('click',restart);
+
+  var pressT=0;
+  function armKnot(){ pressT=setTimeout(function(){
+    ping(180,260,'triangle');
+    var t=$('toast');
+    t.textContent='死结解不开。渔家说这种结是给海看的：系上它，网就永远不会真正破完。';
+    t.classList.add('on');
+    clearTimeout(t._tt);
+    t._tt=setTimeout(function(){ t.classList.remove('on'); },4200);
+  },2000); }
+  function disarmKnot(){ clearTimeout(pressT); }
+  var knot=$('deadknot');
+  knot.addEventListener('pointerdown',function(ev){ ev.preventDefault(); armKnot(); });
+  knot.addEventListener('pointerup',disarmKnot);
+  knot.addEventListener('pointerleave',disarmKnot);
+  knot.addEventListener('pointercancel',disarmKnot);
+
+  restart();
+})();
+</script>
+</body>
+</html>

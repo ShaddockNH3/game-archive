@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王的步法 · 档案 2358</title>
+<meta name="ga:title" content="王的步法">
+<meta name="ga:tagline" content="八八棋盘上，王只能一格一格挪，横竖斜都行。可有些格子被对方的子盯着，踏进去就输了——踩着最短的那条线，走到对角的旗子下。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#ece5d0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 380px at 50% -8%,#2b2a20,#16150f 58%,#090806)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#9a927a;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6e6752;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.24em;text-indent:.24em;color:#f5ecd6;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#b0a88e}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#9a927a}
+.hud b{color:#f0c470;font-size:13px}
+.frame{padding:10px;border-radius:12px;border:1px solid #4a4432;background:linear-gradient(160deg,#26241a,#131209);box-shadow:0 6px 0 #080704,0 16px 30px rgba(0,0,0,.45)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden;border:1px solid #5a5238}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:0;display:flex;align-items:center;justify-content:center;font:700 11px/1 ui-monospace,Menlo,monospace;cursor:default}
+.cell.lt{background:#e6dcc0;color:#a89872}
+.cell.dk{background:#6e6448;color:#d6caa4}
+.cell.fire{cursor:not-allowed}
+.cell.fire::before,.cell.fire::after{content:"";position:absolute;left:50%;top:50%;width:58%;height:2px;background:rgba(168,50,26,.75);border-radius:1px}
+.cell.fire::before{transform:translate(-50%,-50%) rotate(45deg)}
+.cell.fire::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.cell.legal{cursor:pointer;box-shadow:inset 0 0 0 2px #6fa8d8}
+.cell.legal:hover{filter:brightness(1.06)}
+.cell.now{background:linear-gradient(165deg,#ffe9ac,#e6c377);box-shadow:inset 0 0 0 2px #8a6420;color:#3a2a10;z-index:2}
+.cell.target{box-shadow:inset 0 0 0 2px #c8553d}
+.cell.target.legal{box-shadow:inset 0 0 0 2px #c8553d,inset 0 0 0 4px #6fa8d8}
+.cell .flag{position:absolute;font-size:15px;line-height:1;color:#c8553d}
+.cell .trail{position:absolute;left:50%;top:50%;width:22%;height:22%;border-radius:50%;background:rgba(200,85,61,.55);transform:translate(-50%,-50%)}
+.cell .king{position:relative;font-size:17px;line-height:1;color:#2a2010;z-index:2}
+.cell.dk .king{color:#2a2010}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #4a4432;background:#1c1a12;color:#dcd4bd;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.bar button:disabled{opacity:.38;cursor:default}
+.msg{min-height:46px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#b0a88e}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #4a4432;border-radius:9px;font-size:11.5px;line-height:1.85;color:#9a927a}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f5ecd6;color:#16150f;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #5c5236;background:linear-gradient(180deg,#2a2718,#110f08)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#9a927a}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f5ecd6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b0a88e}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#1c1a10;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f5ecd6;background:#2c2918;border:1px solid #5c5236}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2358 / king-path</div>
+<main class="wrap">
+  <h1 id="title">王的步法</h1>
+  <p class="sub">八八棋盘，王在左下角，旗子在右上角。<b>王一步只能走一格，横竖斜都行</b>；<br>画红叉的格子有人盯着，踏进去就输。三关，步数只比最短的多一点。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 3 关</span><span>已走 <b id="walk">0</b> / <b id="limit">8</b> 步</span><span>重走 <b id="retry">0</b> 次</span></div>
+  <section class="frame">
+    <div class="board" id="board" role="grid" aria-label="八乘八王棋棋盘"></div>
+  </section>
+  <div class="bar">
+    <button id="undo" type="button">退一步</button>
+    <button class="main" id="again2" type="button">重走这一关</button>
+  </div>
+  <p class="msg" id="msg" role="status">蓝框的格子是王现在能踏的下一步。</p>
+  <p class="tip"><b>王的老规矩：</b>王每步只挪一格，横着、竖着、斜着都算一格——所以斜着走最省，能斜就斜。碰上红叉挡路，就先横过去一格再斜，别为了绕它多走两步。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2358 · 三关走完</small>
+    <h2 id="ctitle">三关都走到了旗子底下</h2>
+    <p id="ctext">最后一步，王站在红旗下，回头望了一眼那片被红叉占满的棋盘。它忽然觉得，看住那些格子的「对方」，好像从来没有真正落过一颗子——只在纸上画过叉。</p>
+    <span class="frag" id="cfrag">FRAG-2358 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走三关</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=8, LEVELS=[{slack:2,fire:18},{slack:1,fire:22},{slack:0,fire:26}];
+  var fire={}, start=56, target=7, cur=56, path=[], limit=0, level=0, retries=0, over=false, locked=false;
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+  var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+  function nbrs(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    for(var k=0;k<8;k++){
+      var nr=r+DIRS[k][0], nc=c+DIRS[k][1];
+      if(nr<0||nr>=N||nc<0||nc>=N) continue;
+      var ni=nr*N+nc;
+      if(fire[ni]) continue;
+      out.push(ni);
+    }
+    return out;
+  }
+  function bfs(from,to){
+    var dist={}; dist[from]=0; var q=[from];
+    while(q.length){
+      var x=q.shift();
+      if(x===to) return dist[x];
+      nbrs(x).forEach(function(nb){ if(dist[nb]===undefined){ dist[nb]=dist[x]+1; q.push(nb); } });
+    }
+    return -1;
+  }
+  function gen(){
+    for(var t=0;t<5000;t++){
+      fire={};
+      var nf=LEVELS[level].fire;
+      for(var i=0;i<nf;i++) fire[Math.floor(Math.random()*64)]=1;
+      delete fire[start]; delete fire[target];
+      var d=bfs(start,target);
+      if(d<7||d>15) continue;
+      return d+LEVELS[level].slack;
+    }
+    fire={};
+    return bfs(start,target)+LEVELS[level].slack;
+  }
+
+  function build(){
+    boardEl.innerHTML='';
+    for(var i=0;i<64;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell';
+        b.addEventListener('click',function(){ clickCell(idx); });
+        boardEl.appendChild(b);
+      })(i);
+    }
+  }
+
+  function paint(){
+    var legal=over?[]:nbrs(cur);
+    for(var i=0;i<64;i++){
+      var el=boardEl.children[i];
+      var r=Math.floor(i/N), c=i%N;
+      var cls='cell '+((r+c)%2===0?'lt':'dk');
+      if(fire[i]) cls+=' fire';
+      if(i===target) cls+=' target';
+      if(i===cur) cls+=' now';
+      if(legal.indexOf(i)>=0) cls+=' legal';
+      el.className=cls;
+      var html='';
+      if(fire[i]) html='';
+      else if(i===cur) html='<span class="king">♔</span>';
+      else if(i===target) html='<span class="flag">⚑</span>';
+      else if(path.indexOf(i)>=0) html='<span class="trail"></span>';
+      el.innerHTML=html;
+    }
+    $('walk').textContent=path.length-1;
+    $('limit').textContent=limit;
+    $('rd').textContent=level+1;
+    $('retry').textContent=retries;
+  }
+
+  function clickCell(i){
+    if(over||locked) return;
+    if(nbrs(cur).indexOf(i)<0) return;
+    path.push(i); cur=i;
+    blip(300+path.length*16,0.05);
+    paint();
+    if(cur===target){
+      var steps=path.length-1;
+      if(steps<=limit){
+        over=true;
+        $('msg').textContent='走到旗子下了，'+steps+' 步（上限 '+limit+'）。'; $('msg').className='msg ok';
+        blip(680,0.1,'triangle');
+        setTimeout(nextLevel,720);
+      } else {
+        over=true;
+        $('msg').textContent='到了，可走了 '+steps+' 步，超过上限 '+limit+'。'; $('msg').className='msg bad';
+        setTimeout(retryLevel,720);
+      }
+      return;
+    }
+    var steps2=path.length-1;
+    if(steps2>=limit){
+      over=true; locked=true;
+      $('msg').textContent='步数用完了，还没到旗子下。重走这一关吧。'; $('msg').className='msg bad';
+      blip(140,0.22,'sawtooth');
+      setTimeout(retryLevel,800);
+      return;
+    }
+    $('msg').textContent='第 '+steps2+' 步。还能走 '+(limit-steps2)+' 步，蓝框是能踏的格子。'; $('msg').className='msg';
+  }
+
+  function nextLevel(){
+    level++;
+    if(level>=LEVELS.length){ finish(true); return; }
+    prepare();
+  }
+  function retryLevel(){
+    retries++; locked=false; over=false;
+    path=[cur=start];
+    paint();
+    $('msg').textContent='重走这一关。蓝框是王能踏的格子。'; $('msg').className='msg';
+  }
+  function prepare(){
+    limit=gen();
+    path=[cur=start];
+    over=false; locked=false;
+    paint();
+    $('msg').textContent='蓝框是王能踏的格子。上限 '+limit+' 步，别绕远。'; $('msg').className='msg';
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2358')<0){ s.push('FRAG-2358'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2358 · 三关走完':'ARCHIVE 2358 · 绕了远路';
+    $('ctitle').textContent=win?'三关都走到了旗子底下':'步数不够，王停在了半路';
+    $('ctext').textContent=win
+      ?'最后一步，王站在红旗下，回头望了一眼那片被红叉占满的棋盘。它忽然觉得，看住那些格子的「对方」，好像从来没有真正落过一颗子——只在纸上画过叉。'
+      :'三关没能走完，王停在半路。教棋的老者把棋盘转过来：「能斜着走就斜着走，别为了躲一个红叉，多绕两步。」';
+    $('cfrag').textContent=win?'FRAG-2358 · 已收入':'FRAG-2358 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    level=0; retries=0; over=false; locked=false;
+    $('overlay').classList.remove('on');
+    prepare();
+  }
+
+  $('undo').addEventListener('click',function(){
+    if(over||locked||path.length<=1) return;
+    path.pop(); cur=path[path.length-1];
+    blip(240,0.05);
+    $('msg').textContent='退回一步。'; $('msg').className='msg';
+    paint();
+  });
+  $('again2').addEventListener('click',function(){ if(!over) retryLevel(); });
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=6){
+      taps=0;
+      var t=$('toast'); t.textContent='棋盘右下角有一行极小的刻字：「王不知有 2314 号的四子棋，也不知有 2343 号的反棋；王只知道，走过去，别踩叉。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3400);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盐沼迷宫 · 档案 1600</title>
+<meta name="ga:title" content="盐沼迷宫">
+<meta name="ga:tagline" content="退潮后的盐沼里，芦苇长得像墙。用方向键或下面的方向按钮，从左上角走到右下角的出口。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#243528;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(720px 480px at 50% -14%,#e9f2e2,#c8dcc4 55%,#a8c4a6)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#4f7a5e;text-decoration:none;z-index:40}
+.back:hover{color:#243528}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6f9479;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#1c2e20;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.85;color:#42644c}
+.sub b{color:#8a5a1f;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#4f7a5e}
+.hud b{color:#1c2e20;font-size:13px}
+.hud .bad b{color:#a8402a}
+.marsh{padding:13px 12px 14px;border-radius:18px;border:1px solid #8fb096;background:linear-gradient(180deg,rgba(247,252,243,.95),rgba(214,232,210,.95));box-shadow:0 8px 0 #8fb096,0 20px 40px rgba(30,70,40,.18)}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;max-width:330px;margin:0 auto 12px;background:#e6f0e0;border-radius:6px;overflow:hidden}
+.cell{position:relative;aspect-ratio:1/1;background:#f7fbf3;border-right:1px solid transparent;border-bottom:1px solid transparent;box-sizing:border-box}
+.cell.w-e{border-right-color:#4f7a5e}
+.cell.w-s{border-bottom-color:#4f7a5e}
+.cell.visited{background:#dff0d4}
+.cell.here{background:#ffe9b8}
+.cell.here::after{content:"";position:absolute;left:50%;top:50%;width:54%;height:54%;margin:-27% 0 0 -27%;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffd98a,#d99a2a);box-shadow:0 0 8px rgba(220,160,50,.6)}
+.cell.exit{background:#cfe8c0}
+.cell.exit::after{content:"出";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px/1 "Songti SC","STSong",serif;color:#2f6a3e}
+.cell.exit.here::after{content:"";}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:7px;justify-content:center;margin-bottom:10px}
+.pad button{border-radius:11px;border:1px solid #8fb096;background:linear-gradient(180deg,#ffffff,#dcecd6);color:#1c2e20;font:700 18px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #8fb096}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad .up{grid-column:2}
+.msg{min-height:22px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#42644c}
+.msg.ok{color:#2f6a3e}.msg.no{color:#a8402a}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #8fb096;background:#f2faf0;color:#33604a;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #8fb096;border-radius:10px;background:rgba(247,252,243,.6);font-size:11.5px;line-height:1.8;color:#42644c}
+.note b{color:#8a5a1f}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #8fb096;background:#f7fcf3;color:#243528;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;box-shadow:0 8px 20px rgba(30,70,40,.2)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,44,28,.86);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:18px;border:1px solid #8fb096;background:linear-gradient(180deg,#f7fcf3,#d6e8d2)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6f9479}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#1c2e20}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#42644c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8fb096;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f6a3e;background:#e9f5e4}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:12px;border:1px solid #8fb096;background:#f2faf0;color:#243528;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1600 / salt-marsh-maze</div>
+<main class="wrap">
+  <h1 id="title">盐沼迷宫</h1>
+  <p class="sub">退潮后的盐沼里，芦苇长得像墙。<b>方向键</b>或下面的方向按钮，从左上角走到右下角的「出」。<br>八十步之内走出去；走不出去，潮水就漫上来了。</p>
+  <div class="hud">
+    <span>已走 <b id="stepN">0</b> 步</span>
+    <span>上限 <b>80</b> 步</span>
+    <span class="bad">迷宫 <b>九乘九</b></span>
+  </div>
+  <section class="marsh">
+    <div class="grid" id="grid"></div>
+    <div class="pad">
+      <button type="button" class="up" data-d="up">↑</button>
+      <button type="button" data-d="left">←</button>
+      <button type="button" data-d="down">↓</button>
+      <button type="button" data-d="right">→</button>
+    </div>
+    <p class="msg" id="msg">芦苇墙挡着的地方过不去，撞一次不算步。</p>
+    <div class="ctrl"><button id="resetBtn" type="button">重新长一片芦苇</button></div>
+  </section>
+  <div class="note"><b>走迷宫的法子：</b>贴着一侧的芦苇一直走（右手扶着墙），总能摸到出口；不过这里八十步够用，随手试也来得及。走岔了就沿原路退回来，别硬撞。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1600 · 走出盐沼</div>
+    <h2 id="ctitle">出了芦苇荡，脚下是干的</h2>
+    <p id="ctext">最后一道芦苇墙让开，前面是一小片干地。回头看去，迷宫安安静静地合上了，像什么都没发生过。</p>
+    <span class="frag" id="cfrag">FRAG-1600 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var SIZE=9, MAXSTEP=80;
+  var walls=[], here=0, steps=0, visited={}, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function step(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function carve(){
+    walls=[];
+    for(var i=0;i<SIZE*SIZE;i++) walls.push({n:true,e:true,s:true,w:true});
+    var seen={};
+    var stack=[0];
+    seen[0]=true;
+    while(stack.length){
+      var cur=stack[stack.length-1];
+      var r=Math.floor(cur/SIZE), c=cur%SIZE;
+      var opts=[];
+      if(r>0 && !seen[cur-SIZE]) opts.push([cur-SIZE,'n','s']);
+      if(r<SIZE-1 && !seen[cur+SIZE]) opts.push([cur+SIZE,'s','n']);
+      if(c>0 && !seen[cur-1]) opts.push([cur-1,'w','e']);
+      if(c<SIZE-1 && !seen[cur+1]) opts.push([cur+1,'e','w']);
+      if(!opts.length){ stack.pop(); continue; }
+      var pick=opts[Math.floor(Math.random()*opts.length)];
+      walls[cur][pick[1]]=false;
+      walls[pick[0]][pick[2]]=false;
+      seen[pick[0]]=true;
+      stack.push(pick[0]);
+    }
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<SIZE*SIZE;i++){
+      var cls='cell';
+      if(walls[i].e) cls+=' w-e';
+      if(walls[i].s) cls+=' w-s';
+      if(visited[i]) cls+=' visited';
+      if(i===SIZE*SIZE-1) cls+=' exit';
+      if(i===here) cls+=' here';
+      html+='<div class="'+cls+'"></div>';
+    }
+    $('grid').innerHTML=html;
+    $('stepN').textContent=steps;
+  }
+  function tryMove(dir){
+    if(over) return;
+    var r=Math.floor(here/SIZE), c=here%SIZE;
+    var w=walls[here];
+    var target=-1, key='';
+    if(dir==='up'){ key='n'; if(r>0 && !w.n) target=here-SIZE; }
+    if(dir==='down'){ key='s'; if(r<SIZE-1 && !w.s) target=here+SIZE; }
+    if(dir==='left'){ key='w'; if(c>0 && !w.w) target=here-1; }
+    if(dir==='right'){ key='e'; if(c<SIZE-1 && !w.e) target=here+1; }
+    if(target<0){
+      step(170,90,'sawtooth');
+      say('那边是芦苇墙，撞不过去。','no');
+      return;
+    }
+    here=target;
+    steps++;
+    visited[here]=true;
+    step(300+steps*3,55,'triangle');
+    if(here===SIZE*SIZE-1){
+      over=true;
+      render();
+      say('走出去了！用了 '+steps+' 步。','ok');
+      step(640,140,'sine'); setTimeout(function(){ step(880,200,'sine'); },110);
+      setTimeout(function(){ end(true); },560);
+      return;
+    }
+    if(steps>=MAXSTEP){
+      over=true;
+      render();
+      say('八十步走完，还在芦苇荡里。','no');
+      setTimeout(function(){ end(false); },620);
+      return;
+    }
+    render();
+    say('已走 '+steps+' 步。');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1600')<0){ arr.push('FRAG-1600'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1600 · 走出盐沼':'ARCHIVE 1600 · 潮水漫上来';
+    $('ctitle').textContent=win?'出了芦苇荡，脚下是干的':'八十步走完，还在芦苇里';
+    $('ctext').textContent=win
+      ?'最后一道芦苇墙让开，前面是一小片干地。回头看去，迷宫安安静静地合上了，像什么都没发生过。'
+      :'八十步走完，潮水漫过了芦苇根。盐工说：右手扶着墙一直走，别一会儿扶左一会儿扶右，路自然就通了。';
+    $('cfrag').textContent=win?'FRAG-1600 · 已收入':'FRAG-1600 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    here=0; steps=0; visited={}; over=false;
+    visited[0]=true;
+    $('overlay').classList.remove('on');
+    carve();
+    render();
+    say('芦苇墙挡着的地方过不去，撞一次不算步。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('grid').parentNode.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-d')) tryMove(t.getAttribute('data-d'));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  window.addEventListener('keydown',function(ev){
+    var map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+    if(map[ev.key]){ ev.preventDefault(); tryMove(map[ev.key]); }
+  });
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='出口的芦苇上系着一条布：「走出盐沼的人，去 1601 号看看那本被涂改过的航海日志。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4200);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接龙守夜人 · 档案 2313</title>
+<meta name="ga:title" content="接龙守夜人">
+<meta name="ga:tagline" content="深夜牌室只剩你一个：从摊开的二十张牌里，找出能与台面那张接上的下一张。接够十二张，天就亮了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#dcd6e8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(520px 340px at 50% -8%,#26304d,#141a2b 58%,#0a0d17)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8492bb;text-decoration:none;z-index:40}
+.back:hover{color:#f0c870}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5d6a92;z-index:40}
+.wrap{max-width:450px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.15em;text-indent:.15em;color:#f4ecd8;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.82;color:#98a2c4}
+.sub b{color:#f0c870}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8492bb}
+.hud b{color:#f0c870;font-size:13px}
+.pileRow{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:11px 12px;border-radius:12px;border:1px solid #303a5c;background:linear-gradient(180deg,#1d2440,#121729)}
+.pileLabel{flex:1 1 auto;font:11px/1.7 ui-monospace,Menlo,monospace;color:#8492bb;letter-spacing:.04em}
+.pileLabel b{display:block;color:#f0c870;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+.pileLabel em{font-style:normal;color:#d7dffb}
+.cardface{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(165deg,#fffdf6,#e7e1cf);border:1px solid #b3ac93;box-shadow:0 3px 0 #6f6a58;color:#23231e}
+.cardface .r{font:800 20px/1 "Songti SC","STSong","SimSun",serif}
+.cardface .s{font-size:15px;line-height:1.05}
+.cardface.red .r,.cardface.red .s{color:#b0322a}
+.cardface.black .r,.cardface.black .s{color:#26251f}
+.pileCard{width:62px;height:86px;cursor:default;flex:0 0 auto;transition:transform .12s}
+.pileCard.tip{transform:translateY(-5px) rotate(-3deg)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:11px 10px;border-radius:12px;border:1px solid #303a5c;background:linear-gradient(180deg,#1a2136,#101522)}
+.tcard{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;transition:transform .1s}
+.tcard .cardface{aspect-ratio:0.72}
+.tcard:hover{transform:translateY(-3px)}
+.tcard.gone{visibility:hidden;pointer-events:none}
+.tcard.hit .cardface{outline:3px solid #7fd6a0}
+.tcard.miss .cardface{outline:3px solid #e0725e;opacity:.55}
+.tcard.miss{animation:sh .26s}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.bar button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #3c4a72;background:#1b2340;color:#d7dffb;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#98a2c4}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #303a5c;border-radius:9px;font-size:11.5px;line-height:1.85;color:#8492bb}
+.tip b{color:#f0c870}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f4ecd8;color:#1a2136;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,16,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #3c4a72;background:linear-gradient(180deg,#1e2745,#0d1122)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8492bb}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f4ecd8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#98a2c4}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c870;background:#141a2c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f4ecd8;background:#232c4c;border:1px solid #3c4a72}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2313 / night-shift-solitaire</div>
+<main class="wrap">
+  <h1>接龙守夜人</h1>
+  <p class="sub">台面只有一张牌。要从摊开的牌里挑出<b>能与它接上</b>的那张：<br>同花色且点数相邻，或者同点数、一红一黑。接满十二张，天就亮了。</p>
+  <div class="hud"><span>已接 <b id="links">0</b> / 12</span><span>接错 <b id="miss">0</b> / 3</span><span>余牌 <b id="left">20</b></span></div>
+  <div class="pileRow">
+    <div class="pileLabel"><b>台面这张</b><em id="ruleTip">看花色，也看点数。</em></div>
+    <div class="cardface pileCard" id="pile"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="bar">
+    <button class="main" id="swap" type="button">换一张台面牌</button>
+    <button id="again2" type="button">重新洗牌</button>
+  </div>
+  <p class="msg" id="msg" role="status">找一张能接上的牌。</p>
+  <p class="tip"><b>守夜守则：</b>红桃方块算红，黑桃梅花算黑。接错三张，守夜人就得去后厨洗碗。实在找不到，可以换一张台面牌，不收钱——这家牌室本来就没什么客人。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2313 · 天亮交班</small>
+    <h2 id="ctitle">接满十二张，天亮了</h2>
+    <p id="ctext">远处传来送奶车的铃。你把最后一串接好的牌理齐，压在茶杯底下，留给白天那位值班的——他大概会以为，这是谁随手摆的。</p>
+    <span class="frag" id="cfrag">FRAG-2313 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再守一夜</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  var SUITS=[{c:'♥',red:1},{c:'♦',red:1},{c:'♠',red:0},{c:'♣',red:0}];
+  var GOAL=12, MAXMISS=3;
+  var grid=[], gridEls=[], pile=null, links=0, miss=0, locked=false, over=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function deck(){
+    var d=[];
+    for(var s=0;s<4;s++) for(var r=0;r<13;r++) d.push({s:s,r:r});
+    for(var i=d.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+    return d;
+  }
+  function canLink(a,b){
+    if(!a||!b) return false;
+    if(a.s===b.s && Math.abs(a.r-b.r)===1) return true;
+    if(a.r===b.r && SUITS[a.s].red!==SUITS[b.s].red) return true;
+    return false;
+  }
+  function faceHTML(c){
+    var red=SUITS[c.s].red;
+    return '<div class="cardface '+(red?'red':'black')+'"><span class="r">'+RANKS[c.r]+'</span><span class="s">'+SUITS[c.s].c+'</span></div>';
+  }
+  function name(c){ return SUITS[c.s].c+RANKS[c.r]; }
+
+  function renderPile(){
+    $('pile').innerHTML=faceHTML(pile);
+    $('pile').className='cardface pileCard';
+  }
+
+  function buildGrid(){
+    var g=$('grid'); g.innerHTML=''; gridEls=[];
+    grid.forEach(function(card,idx){
+      if(!card){ var hole=document.createElement('div'); hole.className='tcard gone'; hole.innerHTML='<div class="cardface"></div>'; g.appendChild(hole); gridEls.push(hole); return; }
+      var b=document.createElement('button');
+      b.type='button'; b.className='tcard'; b.innerHTML=faceHTML(card);
+      b.addEventListener('click',function(){ tryPick(idx,b); });
+      g.appendChild(b); gridEls.push(b);
+    });
+    var alive=grid.filter(function(c){return !!c;}).length;
+    $('left').textContent=alive;
+  }
+
+  function tryPick(idx,btn){
+    if(locked||over) return;
+    var card=grid[idx];
+    if(!card) return;
+    if(canLink(pile,card)){
+      links++;
+      grid[idx]=null;
+      btn.classList.add('hit');
+      $('links').textContent=links;
+      tone(520+links*18,0.08,'triangle');
+      pile=card;
+      setTimeout(function(){
+        btn.classList.add('gone');
+      },150);
+      $('ruleTip').textContent='接上了：'+name(card)+'。';
+      $('msg').textContent='接得好。下一张，要能和 '+name(card)+' 接上。'; $('msg').className='msg ok';
+      setTimeout(function(){
+        renderPile();
+        $('left').textContent=grid.filter(function(c){return !!c;}).length;
+        if(links>=GOAL){ over=true; $('msg').textContent='十二张接满，天边泛白了。'; $('msg').className='msg ok'; setTimeout(function(){ finish(true); },620); }
+      },160);
+    } else {
+      miss++;
+      $('miss').textContent=miss;
+      btn.classList.add('miss');
+      setTimeout(function(){ btn.classList.remove('miss'); },360);
+      tone(150,0.2,'sawtooth');
+      $('msg').textContent='这张接不上 '+name(pile)+'：花色不同，点数也不挨着。再看一眼。'; $('msg').className='msg bad';
+      if(miss>=MAXMISS){
+        over=true;
+        $('msg').textContent='错三张，守夜人的差事丢了。'; $('msg').className='msg bad';
+        setTimeout(function(){ finish(false); },620);
+      }
+    }
+  }
+
+  function turnPile(){
+    if(locked||over) return;
+    var idxs=[];
+    grid.forEach(function(c,i){ if(c) idxs.push(i); });
+    if(!idxs.length) return;
+    var pick=idxs[Math.floor(Math.random()*idxs.length)];
+    pile=grid[pick];
+    grid[pick]=null;
+    if(gridEls[pick]){ gridEls[pick].classList.add('gone'); }
+    renderPile();
+    $('left').textContent=grid.filter(function(c){return !!c;}).length;
+    tone(300,0.1,'sine');
+    $('msg').textContent='台面换成了 '+name(pile)+'。找一张能接上的。'; $('msg').className='msg';
+    $('ruleTip').textContent='新台面：'+name(pile)+'。';
+  }
+
+  function tone(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!tone.c) tone.c=new AC();
+      var c=tone.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-2313')===-1){ v.push('FRAG-2313'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2313 · 天亮交班':'ARCHIVE 2313 · 牌收进抽屉';
+    $('ctitle').textContent=win?'接满十二张，天亮了':'错三张，守夜人的差事丢了';
+    $('ctext').textContent=win
+      ?'远处传来送奶车的铃。你把最后一串接好的牌理齐，压在茶杯底下，留给白天那位值班的——他大概会以为，这是谁随手摆的。'
+      :'三张牌接错，守夜人把牌一收：「去后厨洗碗吧，碗比牌好认。」那副牌回到抽屉里，等下一个熬夜的人。';
+    $('cfrag').textContent=win?'FRAG-2313 · 已收入':'FRAG-2313 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    links=0; miss=0; locked=false; over=false;
+    $('links').textContent='0'; $('miss').textContent='0';
+    $('overlay').classList.remove('on');
+    var d=deck();
+    grid=d.slice(0,20);
+    pile=grid[Math.floor(Math.random()*20)];
+    grid[grid.indexOf(pile)]=null;
+    renderPile(); buildGrid();
+    $('ruleTip').textContent='看花色，也看点数。';
+    $('msg').textContent='找一张能接上的牌。'; $('msg').className='msg';
+  }
+
+  var pileTaps=0, pileAt=0;
+  $('pile').addEventListener('click',function(){
+    var now=Date.now(); if(now-pileAt>1400) pileTaps=0; pileAt=now; pileTaps++;
+    this.classList.add('tip'); setTimeout(function(){ $('pile').classList.remove('tip'); },140);
+    if(pileTaps>=5){
+      pileTaps=0;
+      var t=$('toast'); t.textContent='守夜人揉揉眼：「这副牌里有一张不是这屋的——它总在最后多出来，听说被收进了 2325 号档案。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3000);
+    }
+  });
+
+  $('swap').addEventListener('click',turnPile);
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

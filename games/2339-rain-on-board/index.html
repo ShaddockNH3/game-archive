@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋盘上的雨 · 档案 2339</title>
+<meta name="ga:title" content="棋盘上的雨">
+<meta name="ga:tagline" content="一阵雨落在棋盘上，落在哪几格，灯下只看得见水痕一闪。雨停了，你凭记忆点出被淋湿的格子。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#e6e6e0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#1e2a33,#111a21 58%,#070c10)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8397a4;text-decoration:none;z-index:40}
+.back:hover{color:#a8d4e8}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5b6f7c;z-index:40}
+.wrap{max-width:400px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.2em;text-indent:.2em;color:#eef2f2;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#9aafbb}
+.sub b{color:#a8d4e8}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8397a4}
+.hud b{color:#a8d4e8;font-size:13px}
+.frame{padding:12px;border-radius:14px;border:1px solid #2c3d48;background:linear-gradient(170deg,#1b2831,#0d151b);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cell{position:relative;aspect-ratio:1/1;border:0;border-radius:9px;padding:0;background:linear-gradient(165deg,#2c3d48,#1d2b34);box-shadow:inset 0 2px 5px rgba(0,0,0,.5);cursor:default;overflow:hidden;transition:background .16s}
+.cell::before{content:"";position:absolute;left:50%;top:50%;width:18%;height:18%;border-radius:50%;border:1px solid rgba(168,212,232,.18);transform:translate(-50%,-50%);pointer-events:none}
+.cell.raining{cursor:pointer}
+.cell.raining:hover{background:linear-gradient(165deg,#33485a,#22333e)}
+.cell.drop{background:radial-gradient(circle at 50% 50%,#bfe4f5,#4a7f9e 55%,#22384a);box-shadow:inset 0 0 0 2px #bfe4f5,0 0 18px rgba(168,212,232,.5)}
+.cell.drop::before{animation:rip .45s ease-out;border-color:#e6f6ff;width:26%;height:26%}
+@keyframes rip{from{width:26%;height:26%;opacity:1}to{width:120%;height:120%;opacity:0}}
+.cell.wet{background:radial-gradient(circle at 46% 44%,#7fb4cf,#2f5f7c 62%,#1a3648);box-shadow:inset 0 0 0 2px #7fb4cf}
+.cell.miss{background:linear-gradient(165deg,#5a2a24,#3a1a16);box-shadow:inset 0 0 0 2px #d97a64;animation:sh .28s}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cell.dry{opacity:.5}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 22px;border-radius:10px;border:1px solid #34495a;background:#16232c;color:#d7e2e8;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#8fb9d4,#4e84a4);color:#0c1c26;border-color:#3a6a86;box-shadow:0 4px 0 #2a4a60}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#9aafbb}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #2c3d48;border-radius:9px;font-size:11.5px;line-height:1.85;color:#8397a4}
+.tip b{color:#a8d4e8}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#eef2f2;color:#0d151b;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,11,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #34495a;background:linear-gradient(180deg,#17242d,#081014)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8397a4}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#eef2f2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9aafbb}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #4e84a4;color:#a8d4e8;background:#0f1d26;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#eef2f2;background:#1c2c37;border:1px solid #34495a}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2339 / rain-on-board</div>
+<main class="wrap">
+  <h1 id="title">棋盘上的雨</h1>
+  <p class="sub">屋里漏雨，雨点落在棋盘上，<b>哪几格淋到了，只在水痕一闪之间</b>。<br>雨停之后，凭记忆点出被淋湿的格子；点错三格干的，这一夜就算白守。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 阵</span><span>本阵雨点 <b id="drops">3</b> 处</span><span>点错干格 <b id="tokens">0</b> / 3</span></div>
+  <section class="frame">
+    <div class="board" id="board" role="grid" aria-label="四乘四棋盘"></div>
+  </section>
+  <div class="bar">
+    <button class="main" id="again2" type="button">等下一场雨</button>
+  </div>
+  <p class="msg" id="msg" role="status">听雨。看准是哪几格。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2339 · 雨停了</small>
+    <h2 id="ctitle">五阵雨都记对了</h2>
+    <p id="ctext">最后几滴水顺着棋盘缝渗下去，棋盘又干了。你把耳朵贴在桌面上，底下还有水声，不急不缓——像是隔壁那间牌室，也是同一片屋顶漏下来的。</p>
+    <span class="frag" id="cfrag">FRAG-2339 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再守一夜</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=5, DROPS=[3,4,5,6,7], MAXDRY=3;
+  var hits={}, found={}, round=0, tokens=0, foundN=0, need=0, phase='idle', over=false, timers=[], cells=[];
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function build(){
+    boardEl.innerHTML=''; cells=[];
+    for(var i=0;i<16;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell';
+        b.addEventListener('click',function(){ tap(idx); });
+        boardEl.appendChild(b); cells.push(b);
+      })(i);
+    }
+  }
+  function clearTimers(){ timers.forEach(function(t){ clearTimeout(t); }); timers=[]; }
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+  function resetCells(){ for(var i=0;i<16;i++) cells[i].className='cell'; }
+
+  function tone(row){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!tone.c) tone.c=new AC();
+      var c=tone.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type='sine'; o.frequency.value=520+row*70;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.3);
+    }catch(e){}
+  }
+
+  function newRound(){
+    clearTimers();
+    phase='rain'; foundN=0; need=DROPS[round]; hits={}; found={};
+    resetCells();
+    $('rd').textContent=round+1; $('drops').textContent=need;
+    say('听雨。看准是哪几格。','');
+    // 选不重复的格子
+    var pool=[]; for(var i=0;i<16;i++) pool.push(i);
+    for(var p=pool.length-1;p>0;p--){ var j=Math.floor(Math.random()*(p+1)); var t=pool[p]; pool[p]=pool[j]; pool[j]=t; }
+    var picks=pool.slice(0,need);
+    picks.forEach(function(idx,k){
+      timers.push(setTimeout(function(){
+        hits[idx]=1;
+        cells[idx].classList.add('drop');
+        tone(Math.floor(idx/4));
+        timers.push(setTimeout(function(){ cells[idx].classList.remove('drop'); },340));
+      }, 600 + k*520));
+    });
+    timers.push(setTimeout(function(){
+      phase='click';
+      resetCells();
+      say('雨停了。点出刚才被淋湿的 '+need+' 格。','');
+    }, 600 + need*520 + 450));
+  }
+
+  function tap(idx){
+    if(phase!=='click'||over) return;
+    if(found[idx]) return;
+    if(hits[idx]){
+      found[idx]=1; foundN++;
+      cells[idx].classList.add('wet');
+      tone(660);
+      if(foundN>=need){
+        phase='reveal';
+        say('全找着了，一格不多一格不少。','ok');
+        setTimeout(function(){
+          round++;
+          if(round>=ROUNDS){ over=true; finish(true); return; }
+          newRound();
+        },900);
+      } else {
+        say('对，这一格淋过雨。还差 '+(need-foundN)+' 格。','ok');
+      }
+    } else {
+      tokens++;
+      $('tokens').textContent=tokens;
+      cells[idx].classList.add('miss');
+      setTimeout(function(){ cells[idx].classList.remove('miss'); },340);
+      if(tokens>=MAXDRY){
+        phase='done'; over=true;
+        say('点错三格干的，雨白听了。','bad');
+        setTimeout(function(){ finish(false); },700);
+        return;
+      }
+      say('这一格是干的。还剩 '+(MAXDRY-tokens)+' 次机会。','bad');
+    }
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2339')<0){ s.push('FRAG-2339'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    clearTimers();
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2339 · 雨停了':'ARCHIVE 2339 · 雨白听了';
+    $('ctitle').textContent=win?'五阵雨都记对了':'点错三格，雨白听了';
+    $('ctext').textContent=win
+      ?'最后几滴水顺着棋盘缝渗下去，棋盘又干了。你把耳朵贴在桌面上，底下还有水声，不急不缓——像是隔壁那间牌室，也是同一片屋顶漏下来的。'
+      :'三格干的被点了个遍，看漏的雨滴还在棋盘的缝里。守夜人拿抹布一擦：「雨不等人，下回看准了再点。」';
+    $('cfrag').textContent=win?'FRAG-2339 · 已收入':'FRAG-2339 · 未收入';
+    $('overlay').classList.add('on');
+    phase='done';
+  }
+
+  window.__GA_FINISH=function(){ over=true; clearTimers(); store(); finish(true); };
+
+  function reset(){
+    clearTimers();
+    round=0; tokens=0; over=false; phase='idle';
+    $('tokens').textContent='0';
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='棋盘底下的木板上刻着一行字：「此盘借自 2307 号，转了半圈就是本人；雨落处，它说和 2330 那灯下的十六格是一对。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

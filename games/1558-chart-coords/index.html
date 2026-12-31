@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海图坐标 · 档案 1558</title>
+<meta name="ga:title" content="海图坐标">
+<meta name="ga:tagline" content="海图上一列字母、一行数字，报坐标先说列、后说行。照着暗礁、灯塔、沉船的坐标点过去——点偏三次，船就撞礁。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2f2a1c;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f3eedb 0%,#e5dcc0 44%,#d2c6a4 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6e6440;text-decoration:none;z-index:50}
+.back:hover{color:#2f2a1c}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8b8160;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.26em;text-indent:.26em;color:#3a2f14;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:396px;font-size:12.5px;line-height:1.85;color:#5d5434}
+.head p b{color:#9a4a1a;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6e6440}
+.hud b{color:#3a2f14;font-size:14px}
+.hud .bad b{color:#a83a22}
+.chart{padding:13px 12px 12px;border-radius:16px;border:1px solid #b3a478;background:linear-gradient(180deg,#fbf7e8,#e9dfc2);box-shadow:0 7px 0 #b3a478,0 20px 32px rgba(90,70,20,.22)}
+.askrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:#3a2f14;color:#f3eedb;font-size:12px}
+.askrow b{font:800 20px/1 ui-monospace,Menlo,monospace;color:#ffd98a;letter-spacing:.08em}
+.gridwrap{display:grid;grid-template-columns:26px repeat(6,minmax(0,1fr));gap:5px;margin-top:12px;align-items:center}
+.lbl{font:700 12px/1 ui-monospace,Menlo,monospace;color:#6e6440;text-align:center}
+.lbl.col{padding-bottom:3px}
+.lbl.row{padding-right:2px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #c0b184;background:linear-gradient(180deg,#fdf8e8,#efe4c4);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,4.6vw,20px);line-height:1;transition:transform .08s,background .12s}
+.cell:hover{background:#fffdf2}
+.cell:active{transform:scale(.94)}
+.cell.empty::after{content:"·";color:#c0b184;font-size:16px}
+.cell.ok{background:linear-gradient(180deg,#b6e8c4,#7bd39c);border-color:#2f8f5c;box-shadow:0 0 12px rgba(90,190,130,.5)}
+.cell.no{background:linear-gradient(180deg,#ffc3b3,#ef967c);border-color:#b3492f;animation:sh .24s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cell.miss{background:#ffe9b0;border-color:#d9a43c}
+.legend{display:flex;justify-content:space-between;margin-top:11px;font:10.5px/1.5 ui-monospace,Menlo,monospace;color:#8b8160}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5d5434}
+.say.good{color:#17603f}.say.bad{color:#a83a22}
+.rule{margin:12px 0 0;padding:9px 12px;border:1px dashed #b3a478;border-radius:10px;background:rgba(251,247,232,.6);font-size:11.5px;line-height:1.8;color:#6e6440}
+.rule b{color:#9a4a1a}
+.btns{display:flex;justify-content:center;margin-top:12px}
+.btns button{border:1px solid #b3a478;background:#fbf7e8;color:#3a2f14;font-family:inherit;font-size:12.5px;padding:10px 22px;border-radius:10px;cursor:pointer}
+.ruler{position:fixed;left:16px;bottom:16px;width:44px;height:22px;cursor:pointer;z-index:40;opacity:.8;background:repeating-linear-gradient(90deg,#8b8160 0 1px,transparent 1px 7px) bottom/100% 8px no-repeat;border-bottom:2px solid #8b8160}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#3a2f14;color:#f3eedb;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,32,12,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:16px;border:1px solid #b3a478;background:linear-gradient(180deg,#fbf7e8,#e9dfc2);text-align:center;box-shadow:0 24px 50px rgba(40,28,4,.4)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8b8160}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#3a2f14}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5d5434}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9a4a1a;background:#fff3dc;color:#9a4a1a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3a2f14;background:#3a2f14;color:#f3eedb;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1558 / chart-coords</div>
+<main class="wrap">
+  <div class="head">
+    <h1>海图坐标</h1>
+    <p>海图横轴是字母 <b>A–F</b>，纵轴是数字 <b>1–6</b>。报坐标的规矩：<b>先念列字母，再念行数字</b>。<br>照着头顶的坐标，在海图上点出那一格。六次测量，偏三次，船就撞礁。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="rno">1</b> / 6 次</span>
+    <span>点对 <b id="okN">0</b></span>
+    <span class="bad">点偏 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="chart">
+    <div class="askrow"><span>请点出坐标</span><b id="askTxt">C4</b><span id="hintTxt">先列后行</span></div>
+    <div class="gridwrap" id="grid"></div>
+    <div class="legend"><span>横：列 A–F</span><span>纵：行 1–6</span></div>
+  </section>
+  <p class="say" id="say">看准列字母，再看行数字。</p>
+  <p class="rule"><b>读坐标的门道：</b>「C4」是 C 列和 4 行交叉的那一格，不是第 4 列第 C 行。找的时候两根手指一起比：一根按住 C，一根按住 4，交叉点就是。</p>
+  <div class="btns"><button id="restart" type="button">重新量图</button></div>
+</main>
+<div class="ruler" id="ruler" title="一把比例尺"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1558 · 海图记录</div>
+    <h2 id="ctitle">六次测量，每格都点对了</h2>
+    <p id="ctext">最后一个坐标落定，海图被卷起来收进筒里。领航员说：这张图上的每一格，都有人沉过船——所以他们才把格子编了号，好让后来的人绕着走。</p>
+    <span class="frag" id="cfrag">FRAG-1558 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var COLS=['A','B','C','D','E','F'], ROWS=6, TARGETS=6, BAD_MAX=3;
+  var d=document, $=function(i){ return d.getElementById(i); };
+  var ri=0, okN=0, badN=0, locked=false, ended=false, done=false, askC=0, askR=1, cells=[], sound=null;
+
+  function blip(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function buildGrid(){
+    var g=$('grid');
+    g.innerHTML='';
+    cells=[];
+    var corner=d.createElement('span');
+    corner.className='lbl';
+    g.appendChild(corner);
+    for(var c=0;c<6;c++){
+      var cl=d.createElement('span');
+      cl.className='lbl col';
+      cl.textContent=COLS[c];
+      g.appendChild(cl);
+    }
+    for(var r=1;r<=ROWS;r++){
+      var rl=d.createElement('span');
+      rl.className='lbl row';
+      rl.textContent=r;
+      g.appendChild(rl);
+      for(var cc=0;cc<6;cc++){
+        (function(col,row){
+          var b=d.createElement('button');
+          b.type='button'; b.className='cell empty';
+          b.dataset.co=COLS[col]+row;
+          b.addEventListener('click',function(){ guess(col,row,b); });
+          g.appendChild(b);
+          cells.push({col:col,row:row,el:b});
+        })(cc,r);
+      }
+    }
+  }
+
+  function ask(){
+    locked=false;
+    askC=Math.floor(Math.random()*6);
+    askR=1+Math.floor(Math.random()*ROWS);
+    $('rno').textContent=ri+1;
+    $('okN').textContent=okN;
+    $('badN').textContent=badN;
+    $('askTxt').textContent=COLS[askC]+askR;
+    $('hintTxt').textContent='先列后行';
+    cells.forEach(function(c){ c.el.className='cell empty'; c.el.textContent=''; c.el.disabled=false; });
+    say('第 '+(ri+1)+' 次测量：点出 '+COLS[askC]+askR+'。');
+  }
+
+  function guess(col,row,el){
+    if(locked||ended||done) return;
+    if(col===askC && row===askR){
+      locked=true;
+      okN++;
+      el.className='cell ok';
+      el.textContent='⚑';
+      blip(640,140,'triangle');
+      say('对了！'+COLS[askC]+' 列、'+askR+' 行，就是这一格。','good');
+      ri++;
+      if(ri>=TARGETS){
+        ended=true;
+        setTimeout(function(){ finish(true); },780);
+        return;
+      }
+      setTimeout(ask,800);
+    }else{
+      badN++;
+      el.classList.add('no');
+      blip(110,240,'sawtooth');
+      say('偏了。这一格是 '+COLS[col]+row+'，不是 '+COLS[askC]+askR+'。','bad');
+      setTimeout(function(){ el.classList.remove('no'); },320);
+      if(badN>=BAD_MAX){
+        ended=true; locked=true;
+        setTimeout(function(){ finish(false); },820);
+      }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1558')<0){ a.push('FRAG-1558'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1558 · 海图记录':'ARCHIVE 1558 · 触礁';
+    $('ctitle').textContent=win?'六次测量，每格都点对了':'三次点偏，船底擦上了礁';
+    $('ctext').textContent=win
+      ?'最后一个坐标落定，海图被卷起来收进筒里。领航员说：这张图上的每一格，都有人沉过船——所以他们才把格子编了号，好让后来的人绕着走。'
+      :'三次都点偏，海图被折了起来。领航员说：坐标这东西，念的人没错，听的人也没错——错的是那格真正的位置，你还没找对它。';
+    $('cfrag').textContent=win?'FRAG-1558 · 已收入':'FRAG-1558 · 未收入';
+  }
+  function finish(win){
+    ended=true; locked=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true; locked=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    ri=0; okN=0; badN=0; locked=false; ended=false; done=false;
+    $('overlay').classList.remove('on');
+    buildGrid();
+    ask();
+  }
+  $('restart').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var rulerTaps=0;
+  $('ruler').addEventListener('click',function(){
+    rulerTaps++;
+    if(rulerTaps>=5){
+      rulerTaps=0;
+      blip(520,160,'triangle');
+      var t=$('toast');
+      t.textContent='比例尺的刻线下压着一行铅笔字：「1558 号海图 · 六列六行 · 共三十六格。其中一格没有标暗礁，也从来没有船在那儿沉过——那一格的编号，正好是 19。」';
+      t.classList.add('on');
+      clearTimeout(t._r);
+      t._r=setTimeout(function(){ t.classList.remove('on'); },4600);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

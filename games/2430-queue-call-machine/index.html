@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排队叫号机 · 档案 2430</title>
+<meta name="ga:title" content="排队叫号机">
+<meta name="ga:tagline" content="叫号屏一次念一个号，念完就清空。照着刚才叫号的顺序，把号一个个点回去——记不住，就只能接着排队。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#e7edf4;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(700px 420px at 50% -10%,#263348,#111a28 62%,#060a11)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#8aa2bf;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#5f7896;z-index:30}
+.wrap{width:100%;max-width:390px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.4vw,34px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.12em;color:#f1f6fc}
+.sub{margin:0 auto 12px;max-width:364px;text-align:center;font-size:12.5px;line-height:1.85;color:#9db2ca}
+.sub b{color:#5ee9c0}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#8aa2bf}
+.hud b{color:#f1f6fc;font-size:15px}
+.panel{padding:13px 12px 14px;border-radius:14px;border:1px solid #2b3d57;background:linear-gradient(180deg,#17243a,#0a121d);box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.screen{height:128px;border-radius:10px;border:1px solid #2b3d57;background:#050b13;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;position:relative;overflow:hidden}
+.screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(94,233,192,.05) 0 1px,transparent 1px 4px);pointer-events:none}
+.screen .cap{font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#5f7896}
+.screen .call{font:800 46px/1 ui-monospace,Menlo,monospace;color:#5ee9c0;letter-spacing:.06em;text-shadow:0 0 22px rgba(94,233,192,.5);opacity:0;transition:opacity .1s}
+.screen .call.on{opacity:1}
+.screen .idle{font:600 15px/1.4 ui-monospace,Menlo,monospace;color:#3f5570;letter-spacing:.08em}
+.screen .dots{display:flex;gap:5px;height:8px}
+.screen .dots i{width:22px;height:6px;border-radius:3px;background:#1e2f47;font-style:normal}
+.screen .dots i.done{background:#5ee9c0}
+.screen .dots i.cur{background:#ffd166}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.key{min-height:58px;border-radius:10px;border:1px solid #2b3d57;background:linear-gradient(180deg,#1d2c45,#111b2a);color:#dfe9f5;font:800 19px/1 ui-monospace,Menlo,monospace;letter-spacing:.02em;cursor:pointer;transition:transform .07s}
+.key:active{transform:scale(.96)}
+.key.done{background:linear-gradient(180deg,#1a4a3c,#0f2c24);border-color:#2f8f72;color:#5ee9c0;cursor:default}
+.key.no{background:#4a1f18;border-color:#b4533a;color:#ffb09c}
+.key:disabled{opacity:.35;cursor:default}
+.ctrl{display:flex;gap:8px}
+.ctrl button{flex:1;min-height:46px;border-radius:9px;font:700 13.5px/1 inherit;cursor:pointer}
+.ctrl .play{flex:1.4;border:none;background:linear-gradient(180deg,#7cf0d0,#2fb897);color:#04241c;box-shadow:0 4px 0 #1a735c}
+.ctrl .play:active{transform:translateY(2px);box-shadow:0 2px 0 #1a735c}
+.ctrl .re{border:1px solid #2b3d57;background:#101c2c;color:#9db2ca}
+.ctrl button:disabled{opacity:.38;cursor:default}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9db2ca}
+.msg.ok{color:#8ef0b4}.msg.no{color:#ff9c86}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #2b3d57;background:#0e1a2a;color:#9db2ca;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#5ee9c0;color:#04241c;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(3,7,12,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3a567f;background:linear-gradient(180deg,#15263e,#08111e)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#8aa2bf}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.06em;color:#f1f6fc}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9db2ca}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #4a6a96;background:#0e1d33;color:#5ee9c0;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #3a567f;background:#172a45;color:#f1f6fc;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2430 / queue-call-machine</div>
+<main class="wrap">
+  <h1>排队叫号机</h1>
+  <p class="sub">叫号屏一次念一个号，念完就清空，只留下下面几个小格表示<b>它一共念了几个</b>。<br>按「开始叫号」听一遍，再照着顺序把号点回去。四轮；点错三次，队得重排。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 4 轮</span><span>这轮 <b id="len">3</b> 个号</span><span>点错 <b id="badN">0</b> / 3</span></div>
+  <section class="panel">
+    <div class="screen"><span class="cap">叫 号 屏</span><span class="idle" id="idle">等待叫号</span><span class="call" id="call">A000</span><span class="dots" id="dots"></span></div>
+    <div class="pad" id="pad"></div>
+    <div class="ctrl">
+      <button class="play" id="play" type="button">开 始 叫 号</button>
+      <button class="re" id="redo" type="button">重 新 排 队</button>
+    </div>
+    <p class="msg" id="msg" role="status">按「开始叫号」听一遍。</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2430 · 排队叫号</div>
+    <h2 id="ctitle">四轮叫号，一个没点错</h2>
+    <p id="ctext">最后一声“请 A 号到窗口”，屏幕安静下来。你把手里的号纸对折，忽然发现它一直没被叫到——<br>你的号码，印在叫号机里那份“已叫号”名单的最上面，日期是<b>明天</b>。</p>
+    <span class="frag" id="cfrag">FRAG-2430 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LENS=[3,3,4,4], MAXBAD=3, WINDOW=760;
+  var round=0, bad=0, seq=[], picks=[], step=0, phase='idle', locked=false, timers=[], taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function ding(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!ding.ac) ding.ac=new AC();
+      if(ding.ac.state==='suspended') ding.ac.resume();
+      var t=ding.ac.currentTime, o=ding.ac.createOscillator(), g=ding.ac.createGain();
+      o.type=w||'sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ding.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function clearTimers(){ timers.forEach(function(t){ clearTimeout(t); }); timers=[]; }
+  function code(){ return 'A'+String(100+Math.floor(Math.random()*900)); }
+
+  function makeRound(){
+    clearTimers();
+    var len=LENS[round], set=[];
+    while(set.length<len){ var c=code(); if(set.indexOf(c)<0) set.push(c); }
+    seq=set; picks=[]; step=0;
+    var all=seq.slice();
+    while(all.length<6){ var d=code(); if(all.indexOf(d)<0) all.push(d); }
+    for(var i=all.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=all[i]; all[i]=all[j]; all[j]=t; }
+    var pad=$('pad'); pad.innerHTML='';
+    all.forEach(function(c){
+      var b=document.createElement('button');
+      b.type='button'; b.className='key'; b.textContent=c;
+      b.addEventListener('click',function(){ choose(c,b); });
+      pad.appendChild(b);
+    });
+    $('rd').textContent=round+1; $('len').textContent=len;
+    $('badN').textContent=bad;
+    $('idle').style.display=''; $('call').classList.remove('on');
+    $('call').textContent='A000';
+    paintDots();
+    phase='idle'; locked=false;
+    $('play').disabled=false;
+    say('按「开始叫号」听一遍。');
+  }
+  function paintDots(cur){
+    var box=$('dots'); box.innerHTML='';
+    for(var i=0;i<seq.length;i++){
+      var d=document.createElement('i');
+      if(i<cur) d.className='done';
+      else if(i===cur) d.className='cur';
+      box.appendChild(d);
+    }
+  }
+
+  function play(){
+    if(phase!=='idle'||locked) return;
+    phase='play'; $('play').disabled=true;
+    $('idle').style.display='none';
+    var t=0, i;
+    for(i=0;i<seq.length;i++){
+      (function(idx,at){
+        timers.push(setTimeout(function(){
+          $('call').textContent=seq[idx];
+          $('call').classList.add('on');
+          paintDots(idx);
+          ding(520+idx*40,0.16,'sine');
+          say('第 '+(idx+1)+' 个号……','');
+        },at));
+        timers.push(setTimeout(function(){ $('call').classList.remove('on'); },at+WINDOW-180));
+      })(i,t);
+      t+=WINDOW;
+    }
+    timers.push(setTimeout(function(){
+      phase='input'; step=0; picks=[];
+      $('call').classList.remove('on'); $('call').textContent='A000';
+      $('idle').style.display=''; $('idle').textContent='请按顺序点号';
+      paintDots(-1);
+      ding(760,0.12,'sine');
+      say('按刚才叫号的顺序，把号点回去。','ok');
+    },t+120));
+  }
+
+  function choose(c,btn){
+    if(phase!=='input'||locked) return;
+    if(btn.className.indexOf('done')>=0) return;
+    if(c===seq[step]){
+      step++;
+      btn.className='key done';
+      ding(680,0.09); setTimeout(function(){ ding(900,0.13); },80);
+      paintDots(step);
+      if(step>=seq.length){
+        phase='idle';
+        $('play').disabled=true;
+        if(round>=LENS.length-1){
+          locked=true;
+          say('四轮叫号，一个没点错。','ok');
+          setTimeout(finish,720);
+          return;
+        }
+        round++;
+        say('这一轮全对。下一轮，'+LENS[round]+' 个号。','ok');
+        timers.push(setTimeout(function(){ makeRound(); $('play').disabled=false; },720));
+        return;
+      }
+      say('对，下一个是第 '+(step+1)+' 个。还剩 '+(seq.length-step)+' 个。','ok');
+    } else {
+      bad++; $('badN').textContent=bad;
+      btn.className='key no';
+      var b=btn;
+      setTimeout(function(){ if(b.className.indexOf('done')<0) b.className='key'; },420);
+      ding(130,0.2,'sawtooth');
+      // 这一轮重放
+      phase='idle'; locked=true;
+      say('点错了。这一轮重新叫号，记住：'+seq.join(' → ')+'。','no');
+      if(bad>=MAXBAD){
+        say('点错三次。叫号机“嘀”了一声，队伍重新排。','no');
+        setTimeout(reset,1300);
+        return;
+      }
+      timers.push(setTimeout(function(){
+        locked=false; makeRound(); $('play').disabled=false;
+      },1200));
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2430')<0){ arr.push('FRAG-2430'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'四轮叫号，一个没点错':'队伍重新排过';
+    $('ctext').textContent=win
+      ?'最后一声“请 A 号到窗口”，屏幕安静下来。你把手里的号纸对折，忽然发现它一直没被叫到——你的号码，印在叫号机里那份“已叫号”名单的最上面，日期是明天。'
+      :'点错三次，叫号机“嘀”了一声，队伍重新排。窗口里的人探出头来：别慌，先记住第一个。';
+    $('cfrag').textContent=win?'FRAG-2430 · 已收入':'FRAG-2430 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ clearTimers(); phase='idle'; locked=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    clearTimers();
+    round=0; bad=0; phase='idle'; locked=false;
+    $('overlay').classList.remove('on');
+    $('badN').textContent='0';
+    makeRound();
+  }
+
+  $('play').addEventListener('click',play);
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  $('dots').addEventListener('click',function(){
+    taps++;
+    if(taps===6){ toast('叫号机里排在你前面的号，一共有七个。它们从来没有被叫到过。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

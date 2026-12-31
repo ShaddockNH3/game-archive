@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一分钟有多长 · 档案 2493</title>
+<meta name="ga:title" content="一分钟有多长">
+<meta name="ga:tagline" content="秒表被遮住了，你只能靠心里那口气。练三次，然后正式估一回——误差在三秒以内，就算你赢了时间。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#23313e;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(600px 420px at 50% -8%,#dfeaf2,#eef2f1 46%,#e3e0d2)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#5c7184;text-decoration:none;z-index:40}
+.back:hover{color:#a8432f}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7d8fa0;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:11px}
+.head h1{margin:0 0 6px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#1c2a38}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.88;color:#4a5c6e}
+.head p b{color:#2f6a9a;font-weight:600}
+.studio{padding:14px 12px 13px;border-radius:18px;border:1px solid #c2cedb;background:#fffdf7;box-shadow:0 3px 0 #c2cedb,0 16px 32px rgba(50,70,90,.15)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 12px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#5c7184}
+.hud b{color:#2f6a9a;font-size:13px}
+.hud .bad b{color:#a8432f}
+.stage{position:relative;height:196px;border-radius:16px;background:linear-gradient(180deg,#16283a,#0c1723);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
+.stage .halo{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#cfe8ff,#4f9fd8 58%,#1d4a70);box-shadow:0 0 40px rgba(120,190,240,.45);animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.82}50%{transform:scale(1.08);opacity:1}}
+.stage.running .halo{animation:breathe 1.2s ease-in-out infinite}
+.stage .tip{margin-top:14px;font-size:12.5px;line-height:1.7;color:#a9c3d9;text-align:center;padding:0 16px}
+.stage .big{font:800 44px/1 ui-monospace,Menlo,monospace;color:#eaf4fc;letter-spacing:.02em}
+.stage .big small{display:block;margin-top:8px;font:400 11.5px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;color:#a9c3d9;letter-spacing:0}
+.btn{display:block;width:100%;min-height:70px;border-radius:18px;border:1px solid #2f6a9a;background:linear-gradient(180deg,#3d86bd,#245d8c);color:#f2fbff;font:800 20px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 5px 0 #143a59}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #143a59}
+.btn.stop{border-color:#a8432f;background:linear-gradient(180deg,#e0705a,#b33a24);box-shadow:0 5px 0 #6f2114}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:46px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#4a5c6e}
+.msg.ok{color:#2f7a4a}.msg.no{color:#a8432f}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #c2cedb;border-radius:10px;background:rgba(255,255,255,.5);font-size:11.5px;line-height:1.85;color:#4a5c6e}
+.tips b{color:#2f6a9a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #c2cedb;border-radius:10px;background:#f7fafc;color:#5c7184;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88%;padding:10px 16px;border-radius:10px;background:#16283a;color:#eaf4fc;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(14,24,34,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #c2cedb;background:#fffdf7}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5c7184}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#1c2a38}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#4a5c6e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #c2cedb;background:#eef3f8;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f6a9a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #c2cedb;background:#f7fafc;color:#1c2a38;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2493 / how-long-minute</div>
+<main class="wrap">
+  <header class="head">
+    <h1>一分钟有多长</h1>
+    <p>秒表被一块布蒙住了，屏幕上只剩一个慢慢呼吸的光点。<br>按「开始」，你觉得一分钟到了，就按「停」——<b>误差三秒以内算过关</b>。</p>
+  </header>
+  <section class="studio">
+    <div class="hud">
+      <span>练习 <b id="pracN">0</b> / 3 次</span>
+      <span>第 <b id="tryN">1</b> / 4 次考核</span>
+      <span class="bad">没数准 <b id="badN">0</b></span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="halo"></div>
+      <div class="tip" id="tip">按下面那个按钮，开始计时。</div>
+    </div>
+    <button class="btn" id="btn" type="button">开 始</button>
+    <p class="msg" id="msg">先练三次，找回心里的那一分钟。</p>
+  </section>
+  <p class="tips"><b>规则：</b>一共先练 3 次（每次都会告诉你差了多少秒），然后进正式考核：考核时误差 ≤ 3.0 秒算数准；4 次考核都没数准，这一分钟就算白练了。小提醒：越盯着光点看越不准——试着数自己的呼吸，或者在心里默数六十下。</p>
+  <div class="foot"><button id="resetBtn" type="button">重新开始</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2493 · 一分钟数准了</div>
+    <h2 id="ctitle">你心里那只表，走对了</h2>
+    <p id="ctext">布掀开，秒表停在了六十一秒出头的地方——误差小得可以忽略。原来一分钟不是钟表给的，是你自己一秒一秒攒出来的。攒得稳的人，走到哪儿都不慌。</p>
+    <span class="frag" id="cfrag">FRAG-2493 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再数一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var TARGET=60, TOL=3.0, PRACTICE=3, TRIES=4;
+  var phase='idle', prac=0, tries=1, badN=0, startT=0, over=false, audio=null, taps=0, egg=false;
+  function $(i){ return document.getElementById(i); }
+
+  function tick(f,d,type){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function setStage(html, running){
+    $('stage').className='stage'+(running?' running':'');
+    $('stage').innerHTML=html;
+  }
+
+  function begin(){
+    if(over) return;
+    phase='run';
+    startT=performance.now();
+    $('btn').textContent='停';
+    $('btn').className='btn stop';
+    $('btn').disabled=false;
+    var label = prac<PRACTICE ? ('练习第 '+(prac+1)+' 次 · 心里数一分钟') : ('正式考核 · 第 '+tries+' / '+TRIES+' 次');
+    setStage('<div class="halo"></div><div class="tip">'+label+'<br>你觉得一分钟到了，就按「停」。</div>', true);
+    say('计时中——别数光点，数你自己的呼吸。','');
+    tick(520,80,'sine');
+  }
+
+  function stop(){
+    if(over || phase!=='run') return;
+    phase='idle';
+    var el=(performance.now()-startT)/1000;
+    var err=el-TARGET, aerr=Math.abs(err);
+    var over_ = err>0;
+    $('btn').disabled=false;
+    if(prac<PRACTICE){
+      prac++;
+      $('pracN').textContent=prac;
+      tick(420,120,'sine');
+      setStage('<div class="big">'+el.toFixed(1)+' 秒<small>你要的是 60.0 秒 · '+(over_?'快了':'慢了')+' '+aerr.toFixed(1)+' 秒</small></div>', false);
+      say((over_?'慢':'快')+'了一点点：'+(over_?'心数得比秒表慢':(aerr>0?'心数得比秒表快':''))+'，误差 '+aerr.toFixed(1)+' 秒。'+(prac<PRACTICE?'再练一次。':'练习结束——开始正式考核，共 '+TRIES+' 次机会，误差 ≤ '+TOL.toFixed(1)+' 秒算过。'), aerr<=TOL?'ok':'');
+      $('btn').textContent = prac<PRACTICE ? '再 练 一 次' : '开 始 考 核';
+      return;
+    }
+    // 考核
+    if(aerr<=TOL){
+      over=true;
+      $('btn').disabled=true;
+      tick(880,140,'sine'); setTimeout(function(){ tick(1160,160,'sine'); },100);
+      setStage('<div class="big">'+el.toFixed(2)+' 秒<small>误差 '+aerr.toFixed(2)+' 秒 · 过关</small></div>', false);
+      say('过关！误差 '+aerr.toFixed(2)+' 秒。','ok');
+      setTimeout(function(){ finish(true); },1000);
+    } else {
+      badN++; $('badN').textContent=badN;
+      tick(160,220,'sawtooth');
+      setStage('<div class="big">'+el.toFixed(2)+' 秒<small>误差 '+aerr.toFixed(2)+' 秒 · 要 ≤ '+TOL.toFixed(1)+' 秒</small></div>', false);
+      say('差 '+aerr.toFixed(2)+' 秒，不算数。'+(tries<TRIES?'第 '+(tries+1)+' 次考核，再来。':'考核次数用完了。'),'no');
+      tries++;
+      if(tries>TRIES){ over=true; $('btn').disabled=true; setTimeout(function(){ finish(false); },900); return; }
+      $('tryN').textContent=tries;
+      $('btn').textContent='再 考 一 次';
+      $('btn').className='btn';
+    }
+  }
+
+  function onBtn(){
+    if(over) return;
+    if(phase==='run'){ stop(); return; }
+    if(phase==='idle'){ begin(); }
+  }
+
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2493')<0){ a.push('FRAG-2493'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(won){
+    $('cno').textContent=won?'ARCHIVE 2493 · 一分钟数准了':'ARCHIVE 2493 · 一分钟没数准';
+    $('ctitle').textContent=won?'你心里那只表，走对了':'一分钟比你想的要长（或短）';
+    $('ctext').textContent=won
+      ?'布掀开，秒表停在了六十一秒出头的地方——误差小得可以忽略。原来一分钟不是钟表给的，是你自己一秒一秒攒出来的。攒得稳的人，走到哪儿都不慌。'
+      :'四次考核都没数准。布掀开，秒表静静地停在某个数字上。它说：别急，一分钟一直都在那儿，只是你一会儿追它，一会儿又被它甩开。';
+    $('cfrag').textContent=won?'FRAG-2493 · 已收入':'FRAG-2493 · 未收入';
+  }
+  function finish(won){ over=true; phase='idle'; if(won) save(); fill(won); $('overlay').classList.add('on'); }
+
+  $('btn').addEventListener('click', onBtn);
+
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); }, 4200);
+  }
+  $('stage').addEventListener('click', function(){
+    if(phase==='run') return;
+    taps++;
+    if(taps>=5 && !egg){
+      egg=true;
+      toast('你戳了那个光点五下。它慢吞吞地说：我不是秒针，我只是跟着你的呼吸亮——你数得快，我就亮得快。');
+    }
+  });
+
+  $('resetBtn').addEventListener('click', restart);
+  $('again').addEventListener('click', function(){ $('overlay').classList.remove('on'); restart(); });
+
+  window.__GA_FINISH=function(){
+    over=true; phase='idle';
+    save(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    phase='idle'; prac=0; tries=1; badN=0; over=false;
+    $('overlay').classList.remove('on');
+    $('pracN').textContent='0'; $('tryN').textContent='1'; $('badN').textContent='0';
+    $('btn').textContent='开 始'; $('btn').className='btn'; $('btn').disabled=false;
+    setStage('<div class="halo"></div><div class="tip">按下面那个按钮，开始计时。</div>', false);
+    say('先练三次，找回心里的那一分钟。','');
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等高线寻宝 · 档案 1573</title>
+<meta name="ga:title" content="等高线寻宝">
+<meta name="ga:tagline" content="一张被雾罩住的等高线图：只能走到相邻、且高低差不超过一格的地方。十五步内，走到那个叉。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#3a2f1c;font-family:Georgia,"Songti SC","STSong","SimSun",serif;
+background:radial-gradient(700px 460px at 50% -14%,#f3e6c6,#e2cfa4 55%,#cbb587)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6338;text-decoration:none;z-index:40}
+.back:hover{color:#3a2f1c}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#94805a;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#33270f;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:400px;text-align:center;font-size:12.5px;line-height:1.85;color:#6b5a38}
+.sub b{color:#8a3f22;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a6338}
+.hud b{color:#33270f;font-size:13px}
+.map{padding:12px;border-radius:10px;border:1px solid #a58a54;background:linear-gradient(180deg,#fbf3dd,#eedfbb);box-shadow:0 4px 0 #a58a54,0 16px 30px rgba(80,55,15,.2)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:6px;border:1px solid #d6c294;background:#f4ead0;color:#b9a77c;font:700 15px/1 "Songti SC","STSong",serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:.12s;min-height:0}
+.cell.vis{color:#3a2f1c;background:#fdf7e6;border-color:#c2ab76}
+.cell.h1,.cell.h2{background:#dcece6;border-color:#9dc0b5;color:#2c5a50}
+.cell.h3,.cell.h4{background:#f7ecd0;border-color:#cdb684}
+.cell.h5{background:#e7d7b3;border-color:#a58a54}
+.cell.vis{cursor:pointer}
+.cell.trail{box-shadow:inset 0 0 0 2px #8a3f22;background:#f3d9bd;color:#5a2410}
+.cell.trail::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#8a3f22}
+.cell.start{background:#d9e6c6;border-color:#8aa86a;color:#3f5a25}
+.cell.goal{background:#f6dcd0;border-color:#c47a5c;color:#8a3f22;font-size:19px}
+.cell.goal.vis{background:#f6dcd0}
+.cell:disabled{cursor:default}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#6b5a38}
+.msg.ok{color:#3f6a25}.msg.no{color:#a8402a}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 26px;border-radius:9px;border:1px solid #a58a54;background:#fbf3dd;color:#5a4520;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #a58a54}
+.ctrl button:active{transform:translateY(2px);box-shadow:none}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:11px 0 0;font:10.5px/1.5 ui-monospace,Menlo,monospace;color:#7a6338}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #a58a54}
+.legend .a{background:#dcece6}.legend .b{background:#f7ecd0}.legend .c{background:#e7d7b3}
+.note{margin:11px 0 0;padding:9px 11px;border:1px dashed #a58a54;border-radius:8px;background:rgba(251,243,221,.6);font-size:11.5px;line-height:1.8;color:#6b5a38}
+.note b{color:#8a3f22}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:8px;border:1px solid #a58a54;background:#fbf3dd;color:#3a2f1c;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;box-shadow:0 8px 20px rgba(60,40,10,.22)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,30,14,.84);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:10px;border:1px solid #a58a54;background:linear-gradient(180deg,#fbf3dd,#eedfbb)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#94805a}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#33270f}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6b5a38}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a58a54;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5a4520;background:#f6ecd4}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:9px;border:1px solid #a58a54;background:#fbf3dd;color:#3a2f1c;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1573 / treasure-contour</div>
+<main class="wrap">
+  <h1 id="title">等高线寻宝</h1>
+  <p class="sub">雾罩着整张图，只有你踩过的格子和它旁边一格会显出来。<br>每次只能走到<b>相邻格</b>，且<b>高低差不超过 1</b>。十五步内走到右下角的叉。</p>
+  <div class="hud">
+    <span>第 <b id="stepN">0</b> / 15 步</span>
+    <span>脚下海拔 <b id="altN">1</b></span>
+    <span>已探明 <b id="seenN">3</b> 格</span>
+  </div>
+  <section class="map">
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg">点相邻的格子走一步；点不动，说明落差太大或隔着雾。</p>
+    <div class="legend">
+      <span><i class="a"></i>低地 1–2</span>
+      <span><i class="b"></i>台地 3–4</span>
+      <span><i class="c"></i>礁石 5</span>
+      <span>· 未探明</span>
+    </div>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新出发</button></div>
+  <div class="note"><b>探路人的话：</b>标高 5 的礁石站得高、看得远，可上下都得挑缓坡；低地 1 容易积水，绕一步也无妨。走过的格子不能回头，脚下留神。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1573 · 寻宝结束</div>
+    <h2 id="ctitle">叉还在那儿，你到了</h2>
+    <p id="ctext">雾散开一条缝，脚下的等高线绕成一个圈。圈心插着一根木桩，桩上刻着下一个编号。</p>
+    <span class="frag" id="cfrag">FRAG-1573 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var H=[
+    1,2,3,4,5,4,
+    2,3,4,3,4,5,
+    3,4,5,4,3,4,
+    2,3,4,5,2,3,
+    1,2,3,4,3,2,
+    2,3,4,5,4,3
+  ];
+  var SIZE=6, MAXSTEP=15, GOAL=35;
+  var cur=0, steps=0, over=false, visited={}, vis={}, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var grid=$('grid'), msg=$('msg');
+
+  function ping(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function neighbors(i){
+    var r=Math.floor(i/SIZE), c=i%SIZE, out=[];
+    if(r>0) out.push(i-SIZE);
+    if(r<SIZE-1) out.push(i+SIZE);
+    if(c>0) out.push(i-1);
+    if(c<SIZE-1) out.push(i+1);
+    return out;
+  }
+  function reveal(i){
+    vis[i]=true;
+    var ns=neighbors(i);
+    for(var k=0;k<ns.length;k++) vis[ns[k]]=true;
+  }
+  function countVis(){
+    var n=0;
+    for(var i=0;i<SIZE*SIZE;i++) if(vis[i]) n++;
+    return n;
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<SIZE*SIZE;i++){
+      var cls='cell';
+      if(vis[i]) cls+=' vis h'+H[i];
+      if(visited[i]) cls+=' trail';
+      if(i===0) cls+=' start';
+      if(i===GOAL) cls+=' goal';
+      var txt;
+      if(i===GOAL) txt='✕';
+      else if(i===0) txt='滩';
+      else if(vis[i]) txt=H[i];
+      else txt='·';
+      html+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(over?' disabled':'')+'>'+txt+'</button>';
+    }
+    grid.innerHTML=html;
+    $('stepN').textContent=steps;
+    $('altN').textContent=H[cur];
+    $('seenN').textContent=countVis();
+  }
+  function moveTo(i){
+    if(over) return;
+    if(visited[i]){ say('这一格已经走过了，探路人说不能回头。','no'); ping(220,90,'triangle'); return; }
+    var ns=neighbors(cur);
+    if(ns.indexOf(i)<0){ say('隔得太远。只能走到相邻的格子。','no'); ping(200,80,'triangle'); return; }
+    var d=Math.abs(H[i]-H[cur]);
+    if(d>1){
+      ping(130,180,'sawtooth');
+      say('这里海拔 '+H[i]+'，脚下是 '+H[cur]+'，落差 '+d+' 格，爬不上去也下不来。','no');
+      return;
+    }
+    cur=i;
+    visited[i]=true;
+    steps++;
+    reveal(i);
+    ping(380+H[i]*55,90,'sine');
+    if(i===GOAL){
+      over=true;
+      say('到了。叉就在脚下。','ok');
+      render();
+      setTimeout(function(){ end(true); },520);
+      return;
+    }
+    if(steps>=MAXSTEP){
+      over=true;
+      say('十五步走完了，叉还在雾里。','no');
+      render();
+      setTimeout(function(){ end(false); },600);
+      return;
+    }
+    render();
+    say('海拔 '+H[i]+'。雾往后退了一格。','ok');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1573')<0){ arr.push('FRAG-1573'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1573 · 寻宝结束':'ARCHIVE 1573 · 雾里打转';
+    $('ctitle').textContent=win?'叉还在那儿，你到了':'十五步走完，叉还在雾里';
+    $('ctext').textContent=win
+      ?'雾散开一条缝，脚下的等高线绕成一个圈。圈心插着一根木桩，桩上刻着下一个编号：1579。'
+      :'十五步走完，叉还在雾里。探路人把图折起来：别贪高，也别贪低，沿着差一格的坡慢慢挪。';
+    $('cfrag').textContent=win?'FRAG-1573 · 已收入':'FRAG-1573 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    cur=0; steps=0; over=false; visited={}; vis={};
+    visited[0]=true;
+    reveal(0);
+    $('overlay').classList.remove('on');
+    render();
+    say('从海滩出发。点相邻的格子走一步。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  grid.addEventListener('click',function(ev){
+    var n=ev.target;
+    if(n && n.getAttribute && n.getAttribute('data-i')!==null){
+      moveTo(parseInt(n.getAttribute('data-i'),10));
+    }
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='起点那块礁石背面刻着：「往 1579 号图去，那里有人把海岸画错了两笔，正等着你去勘。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },3800);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

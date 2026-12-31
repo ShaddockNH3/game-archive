@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星位定位 · 档案 1617</title>
+<meta name="ga:title" content="星位定位">
+<meta name="ga:tagline" content="三座灯塔各报一个距离，海面四四一十六格。横竖一格算一里，点出同时符合三个数的那一格。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e6e9f5;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background-color:#070c1e;
+background-image:radial-gradient(1.5px 1.5px at 12% 14%,#cfd8ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 8%,#cfd8ff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 34% 22%,#9fb2ff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 66% 18%,#cfd8ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 90% 30%,#9fb2ff 50%,transparent 51%),radial-gradient(640px 460px at 50% -12%,#1c2a5c,#0c1230 58%,#050818);
+background-repeat:no-repeat}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f8fc4;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#55659a;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#fff3d6;cursor:pointer;user-select:none;text-shadow:0 0 26px rgba(255,215,140,.24)}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#9aa6d6;font-family:system-ui,sans-serif}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f8fc4}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.panel{padding:13px 12px 14px;border-radius:16px;border:1px solid #2a3c72;background:linear-gradient(180deg,rgba(16,28,66,.94),rgba(7,12,30,.96));box-shadow:0 8px 0 #040817,0 20px 40px rgba(0,0,0,.45)}
+.bearings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}
+.bearing{padding:8px 4px;border-radius:10px;border:1px solid #2a3c72;background:rgba(8,14,36,.6);text-align:center}
+.bearing span{display:block;font:10px/1.5 ui-monospace,Menlo,monospace;color:#7f8fc4;letter-spacing:.06em}
+.bearing b{display:block;font:800 22px/1.2 ui-monospace,Menlo,monospace;color:#ffd98a}
+.bearing small{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;color:#5f6fa0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;max-width:300px;margin:0 auto 10px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #2a3c72;background:rgba(10,18,44,.8);color:#5f6fa0;font:700 12px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;min-height:0;transition:.12s}
+.cell:hover{border-color:#7f8fc4;background:rgba(24,38,84,.9)}
+.cell:active{transform:translateY(2px)}
+.cell.mark{border-color:#ffd98a;background:#2a2a3c;color:#ffd98a}
+.cell.mark::after{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:19px;color:#ffd98a;text-shadow:0 0 12px rgba(255,217,138,.7)}
+.cell.bad{border-color:#c25a3a;background:#3a1f1c}
+.cell:disabled{cursor:default;opacity:.4}
+.msg{min-height:22px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#9aa6d6;font-family:system-ui,sans-serif}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #2a3c72;background:#14224e;color:#9aa6d6;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #2a3c72;border-radius:10px;background:rgba(6,10,26,.5);font-size:11.5px;line-height:1.8;color:#8a97bf;font-family:system-ui,sans-serif}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #2a3c72;background:#14224e;color:#e6e9f5;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;font-family:system-ui,sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,14,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #2a3c72;background:linear-gradient(180deg,#15245a,#080f28)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7f8fc4}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#fff3d6;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9aa6d6;font-family:system-ui,sans-serif}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2a3c72;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#0e1a3c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2a3c72;background:#14224e;color:#e6e9f5;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1617 / star-fix</div>
+<main class="wrap">
+  <h1 id="title">星位定位</h1>
+  <p class="sub">四四一十六格海面，三座灯塔各报一个距离：<b>横竖各走一格算一里</b>（只能横竖走，不能斜着抄近路）。<br>点出同时符合三个数的格子。四片海，点错三次，今夜就得凭猜。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 4 片海</span>
+    <span>定位 <b id="okN">0</b></span>
+    <span class="bad">点错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="panel">
+    <div class="bearings" id="bearings"></div>
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg">把三个距离都对上的那一格点出来。</p>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新观测</button></div>
+  <div class="note"><b>定位的算法：</b>灯塔甲在左上角（第 1 行第 1 列），灯塔乙在右上角（第 1 行第 4 列），灯塔丙在左下角（第 4 行第 1 列）。到甲的距离＝（行号−1）＋（列号−1）；到乙的距离＝（行号−1）＋（4−列号）；到丙的距离＝（4−行号）＋（列号−1）。拿三个数反推行、列，再点那一格。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1617 · 星位定准</div>
+    <h2 id="ctitle">四片海，四回都定准了</h2>
+    <p id="ctext">最后一片海也定了位，船在格子中央打了个转，船头对准了该去的方向。天上的星没动，动的是看星的人。</p>
+    <span class="frag" id="cfrag">FRAG-1617 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=4, MAXBAD=3;
+  var SHIPS=[[2,2],[0,3],[3,0],[1,1]]; // [row,col] 0-based
+  var round=0, ok=0, bad=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function ping(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function dA(r,c){ return r+c; }
+  function dB(r,c){ return r+(3-c); }
+  function dC(r,c){ return (3-r)+c; }
+  function paintBearings(){
+    var s=SHIPS[round];
+    var html=''
+      +'<div class="bearing"><span>灯塔甲 · 左上</span><b>'+dA(s[0],s[1])+'</b><small>里</small></div>'
+      +'<div class="bearing"><span>灯塔乙 · 右上</span><b>'+dB(s[0],s[1])+'</b><small>里</small></div>'
+      +'<div class="bearing"><span>灯塔丙 · 左下</span><b>'+dC(s[0],s[1])+'</b><small>里</small></div>';
+    $('bearings').innerHTML=html;
+    $('roundN').textContent=round+1;
+  }
+  function paintGrid(mark){
+    var html='';
+    for(var r=0;r<4;r++){
+      for(var c=0;c<4;c++){
+        var i=r*4+c;
+        var cls='cell'+(mark===i?' mark':'');
+        html+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(over?' disabled':'')+'></button>';
+      }
+    }
+    $('grid').innerHTML=html;
+  }
+  function guess(i){
+    if(over) return;
+    var r=Math.floor(i/4), c=i%4;
+    var s=SHIPS[round];
+    if(r===s[0] && c===s[1]){
+      ok++;
+      $('okN').textContent=ok;
+      round++;
+      ping(620,100,'sine'); setTimeout(function(){ ping(820,150,'sine'); },80);
+      if(round>=SHIPS.length){
+        over=true;
+        paintGrid();
+        say('四片海全定准了。','ok');
+        setTimeout(function(){ end(true); },560);
+        return;
+      }
+      paintBearings(); paintGrid(-1);
+      say('定准了！船就在这一格。下一片海。','ok');
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      ping(140,200,'sawtooth');
+      var el=$('grid').querySelector('[data-i="'+i+'"]');
+      if(el){ el.className='cell bad'; setTimeout(function(){ if(el && !over) el.className='cell'; },320); }
+      if(bad>=MAXBAD){
+        over=true;
+        say('点错三次，这一夜只能凭猜。','no');
+        setTimeout(function(){ end(false); },620);
+        return;
+      }
+      say('这一格到甲 '+dA(r,c)+' 里、到乙 '+dB(r,c)+' 里、到丙 '+dC(r,c)+' 里，对不上。还剩 '+(3-bad)+' 次机会。','no');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1617')<0){ arr.push('FRAG-1617'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1617 · 星位定准':'ARCHIVE 1617 · 凭猜定位';
+    $('ctitle').textContent=win?'四片海，四回都定准了':'点错三次，只能凭猜';
+    $('ctext').textContent=win
+      ?'最后一片海也定了位，船在格子中央打了个转，船头对准了该去的方向。天上的星没动，动的是看星的人。'
+      :'点错三次，船在海上打了个转。领航员把算式写在舷墙上：到甲的距离就是行加列，到乙、到丙各有一个式，两两相减就能定出位置。';
+    $('cfrag').textContent=win?'FRAG-1617 · 已收入':'FRAG-1617 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ok=0; bad=0; over=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    paintBearings(); paintGrid(-1);
+    say('把三个距离都对上的那一格点出来。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('grid').addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-i')!==null){
+      guess(parseInt(t.getAttribute('data-i'),10));
+    }
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='星图背面有一行手写的注：「定准位的人，去 1618 号把船装进瓶子里——船在瓶里，比在海上听话。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

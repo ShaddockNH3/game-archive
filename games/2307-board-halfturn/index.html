@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋盘转了半圈 · 档案 2307</title>
+<meta name="ga:title" content="棋盘转了半圈">
+<meta name="ga:tagline" content="翻一颗棋子，对面那格也跟着翻。把十六格全翻成白面，只许你翻十二下。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#3a2a18;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(600px 380px at 50% 0,#f6e7c6,#e4c896 55%,#cfab74)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a5530;text-decoration:none;z-index:40}
+.back:hover{color:#a8321f}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a6842;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(26px,7.6vw,36px);letter-spacing:.14em;color:#3a2410;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.brief{margin:0 auto 14px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.85;color:#6a4a28}
+.brief b{color:#a8321f}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a5530}
+.hud b{color:#3a2410;font-size:14px}
+.board{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px;border-radius:10px;
+  background:linear-gradient(160deg,#8a5a2e,#6b421d);box-shadow:0 6px 0 #4b2c11,0 16px 30px rgba(70,40,10,.35)}
+.cell{position:relative;aspect-ratio:1/1;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 30%,#fffdf6,#e6dcc4 62%,#c8bb9c);box-shadow:inset 0 -3px 0 rgba(90,70,40,.35),0 3px 6px rgba(0,0,0,.28);transition:transform .14s,background .18s}
+.cell::after{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#4d4a44,#1b1917 70%);opacity:0;transform:scale(.5);transition:opacity .16s,transform .16s}
+.cell.on{background:radial-gradient(circle at 34% 30%,#fffdf6,#e6dcc4 62%,#c8bb9c);transform:rotate(180deg)}
+.cell.on::after{opacity:1;transform:scale(1)}
+.cell.pop{animation:pop .28s}
+@keyframes pop{40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.cell.on.pop{animation:popr .28s}
+@keyframes popr{40%{transform:scale(1.12) rotate(180deg)}100%{transform:rotate(180deg)}}
+.cell.hint{outline:3px solid #f2c56a;outline-offset:2px}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.bar button{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid #8a5a2e;background:#f6e7c6;color:#5a3a18;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#c8553d,#a5382a);color:#fff3e2;border-color:#8a2a1e;box-shadow:0 4px 0 #6d2016}
+.msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#6a4a28}
+.msg.ok{color:#2f7a45}.msg.bad{color:#a8321f}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b08a58;border-radius:8px;font-size:11.5px;line-height:1.85;color:#7a5530;background:rgba(255,248,230,.45)}
+.tip b{color:#a8321f}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#3a2410;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,18,6,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2307 / board-halfturn</div>
+<main class="wrap">
+  <h1 id="title">棋盘转了半圈</h1>
+  <p class="brief">这张棋盘被谁转过了半圈：<b>你翻一颗子，斜对面那颗也跟着翻</b>。<br>目标是把十六格全部翻成白面，步数只剩十二下。</p>
+  <div class="hud"><span>已翻 <b id="mv">0</b> / 12 下</span><span>黑面 <b id="dark">0</b> 格</span><span id="par">最少 0 下</span></div>
+  <div class="board" id="board" role="grid" aria-label="棋盘"></div>
+  <div class="bar">
+    <button class="main" id="again2" type="button">重摆一局</button>
+  </div>
+  <p class="msg" id="msg" role="status">点一颗子，它和斜对面的同伴一起翻面。</p>
+  <p class="tip"><b>看棋老人的话：</b>十六格正好凑成八对，每对必须同进同退。先数清哪几对还是黑面朝上，再决定翻谁——别把已经翻好的那对又碰回去。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2307 · 棋局封存</small>
+    <h2 id="ctitle">十六格全白，半圈转回来了</h2>
+    <p id="ctext">最后一颗棋子翻过来，棋盘上只剩白面。你把它端起来一看，底下用粉笔写着一行小字：本棋盘只转半圈，多转的那半圈不算。</p>
+    <span class="frag" id="cfrag">FRAG-2307 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再摆一局</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=4, LIMIT=12, cells=[], moves=0, dark=0, locked=false, seed=null;
+  var $=function(id){return document.getElementById(id)};
+  var board=$('board');
+
+  function twin(i){ return N*N-1-i; }
+
+  function build(){
+    board.innerHTML='';
+    cells=[];
+    for(var i=0;i<N*N;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell'; b.setAttribute('aria-label','第'+(idx+1)+'格');
+        b.addEventListener('click',function(){ flip(idx); });
+        board.appendChild(b);
+        cells.push(b);
+      })(i);
+    }
+  }
+
+  function render(){
+    dark=0;
+    for(var i=0;i<cells.length;i++){
+      if(cells[i].classList.contains('on')) dark++;
+    }
+    $('dark').textContent=dark;
+    $('mv').textContent=moves;
+    var pairs=0;
+    for(var k=0;k<N*N/2;k++){ if(cells[k].classList.contains('on')) pairs++; }
+    $('par').textContent='最少 '+Math.min(pairs,N*N/2-pairs)+' 下';
+  }
+
+  function flip(i){
+    if(locked) return;
+    var j=twin(i);
+    var a=cells[i], b=cells[j];
+    [a,b].forEach(function(c){ c.classList.remove('pop'); void c.offsetWidth; });
+    if(i===j){
+      a.classList.toggle('on');
+    } else {
+      var want=!a.classList.contains('on');
+      a.classList.toggle('on',want);
+      b.classList.toggle('on',want);
+    }
+    a.classList.add('pop'); if(j!==i) b.classList.add('pop');
+    moves++;
+    blip(i===j?520:380,0.05,'triangle');
+    var allWhite=true;
+    for(var k=0;k<cells.length;k++){ if(cells[k].classList.contains('on')){ allWhite=false; break; } }
+    if(allWhite){
+      locked=true; render();
+      $('msg').textContent='十六格全白。转了半圈的那盘棋，总算转回来了。'; $('msg').className='msg ok';
+      setTimeout(function(){ finish(true); },600);
+      return;
+    }
+    if(moves>=LIMIT){
+      locked=true; render();
+      $('msg').textContent='十二下用完了，盘上还剩 '+dark+' 格黑面。重摆一局吧。'; $('msg').className='msg bad';
+      setTimeout(function(){ finish(false); },640);
+      return;
+    }
+    render();
+  }
+
+  function blip(freq,len,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+len+0.03);
+    }catch(e){}
+  }
+
+  function toast(txt){
+    var t=$('toast'); t.textContent=txt; t.classList.add('on');
+    clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },2600);
+  }
+
+  function store(){
+    try{
+      var cur=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(cur)) cur=[];
+      if(cur.indexOf('FRAG-2307')<0){ cur.push('FRAG-2307'); localStorage.setItem('gameArchiveFrag',JSON.stringify(cur)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2307 · 棋局封存':'ARCHIVE 2307 · 棋盘重摆';
+    $('ctitle').textContent=win?'十六格全白，半圈转回来了':'十二下翻完，还差几格黑';
+    $('ctext').textContent=win
+      ?'最后一颗棋子翻过来，棋盘上只剩白面。你把它端起来一看，底下用粉笔写着一行小字：本棋盘只转半圈，多转的那半圈不算。'
+      :'十二下用完，盘上仍有黑面朝上。看棋的老人把棋盘整个端起来，转了半圈，又放回去：现在，重新数一数哪几对是黑的。';
+    $('cfrag').textContent=win?'FRAG-2307 · 已收入':'FRAG-2307 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ locked=true; store(); finish(true); };
+
+  function reset(){
+    locked=false; moves=0;
+    $('overlay').classList.remove('on');
+    var on=[];
+    var pairs=2+Math.floor(Math.random()*3);
+    for(var p=0;p<pairs;p++){
+      var k=Math.floor(Math.random()*N*N/2);
+      on.push(k);
+    }
+    var uniq={}; on.forEach(function(k){ uniq[k]=1; });
+    for(var i=0;i<N*N;i++){ cells[i].classList.remove('on','pop'); }
+    Object.keys(uniq).forEach(function(k){
+      var i=+k, j=twin(i);
+      if(i===j){ if(Math.random()<0.5) cells[i].classList.add('on'); }
+      else { cells[i].classList.add('on'); cells[j].classList.add('on'); }
+    });
+    $('msg').textContent='点一颗子，它和斜对面的同伴一起翻面。'; $('msg').className='msg';
+    render();
+  }
+
+  var cornerTaps=0, lastCorner=0;
+  function corner(i){
+    var now=Date.now();
+    if(now-lastCorner>1500) cornerTaps=0;
+    lastCorner=now; cornerTaps++;
+    if(cornerTaps>=4){ cornerTaps=0; toast('棋桌底面有一行铅笔字：2306 的公证员也常来这儿下棋，他从不下白子。'); }
+  }
+  cells=[]; build();
+  [0,3,15,12].forEach(function(idx){
+    cells[idx].addEventListener('dblclick',function(){ corner(idx); });
+  });
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梦游回家 · 档案 2225</title>
+<meta name="ga:title" content="梦游回家">
+<meta name="ga:tagline" content="闭着眼的人只听口令：直走几步、左转、右转。照着念完这一串，直接点出他最后会站在哪一格——三回都点准，才算是把人领回了家。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2e3a44;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(720px 460px at 50% -10%,#eef6f6,#d6e6e8 55%,#a8c4cc)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#5c727c;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#748c96;z-index:40}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.2vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.18em;text-indent:.18em;color:#243440;cursor:pointer;user-select:none}
+.head p{margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.8;color:#4c5f6a}
+.head p b{color:#1c6a78;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#5c727c}
+.hud b{color:#243440;font-size:13px}
+.hud .bad b{color:#a8402a}
+.mapbox{padding:13px 12px 14px;border-radius:14px;border:1px solid #9cb8c0;background:linear-gradient(180deg,#fdfefe,#e2eef0);box-shadow:0 5px 0 #93aeb6,0 18px 30px rgba(40,70,80,.2)}
+.orders{margin:0 0 11px;padding:9px 12px;border-radius:9px;border:1px dashed #9cb8c0;background:rgba(255,255,255,.6);font-size:13px;line-height:1.95;color:#2e3a44}
+.orders span{display:inline-block;margin-right:10px;padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #c2d6dc;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.cell{aspect-ratio:1/1;border-radius:8px;border:1px solid #a8c2ca;background:#f8fdfe;color:#3a4c56;font:700 12px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:background .1s,border-color .1s}
+.cell:hover{background:#e8f4f6}
+.cell.start{background:#d6ecf0;border-color:#5aa8b8;color:#1c5a68}
+.cell.bad{background:#ffd6cc;border-color:#d0705a;color:#8a3020}
+.cell.good{background:#c9f0d6;border-color:#5ab07a;color:#1f5a34}
+.msg{min-height:42px;margin:2px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#4c5f6a}
+.msg.good{color:#1f6a3e}.msg.bad{color:#a8402a}
+.tips{margin:10px 0 0;padding:8px 11px;border:1px dashed #9cb8c0;border-radius:8px;font-size:11.5px;line-height:1.75;color:#5c727c}
+.tips b{color:#1c6a78}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:8px 22px;border:1px solid #9cb8c0;border-radius:9px;background:#e2eef0;color:#4c5f6a;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(16,34,40,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #9cb8c0;background:linear-gradient(180deg,#fbfeff,#e0eef0)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5c727c}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#243440}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#4c5f6a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #6aa8b4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#1c6a78;background:#eaf6f8}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #9cb8c0;background:#fff;color:#243440;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:86vw;padding:10px 14px;border-radius:10px;background:#243440;color:#eaf6f8;font-size:12px;line-height:1.6;opacity:0;transition:all .3s;pointer-events:none;z-index:70;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2225 / sleepwalk-home</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="title">梦游回家</h1>
+    <p>梦游的人闭着眼，只听得见口令：<b>直走几步、左转、右转</b>。从「起」那一格出发，他一开始面朝上（北）。照着这串口令在心里走一遍，直接点出他最后站在哪一格。三回都点准，就算把人领回了家。</p>
+  </div>
+  <div class="hud">
+    <span>第 <b id="rd">1</b> / 3 段路</span>
+    <span>口令 <b id="n">5</b> 条</span>
+    <span class="bad">领偏 <b id="err">0</b> / 2</span>
+  </div>
+  <section class="mapbox">
+    <div class="orders" id="orders"></div>
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg" role="status">在下面点出他最后站的那一格。</p>
+    <p class="tips"><b>带路心得：</b>「直走 n 步」是沿他当前面对的方向一步一步挪 n 格；「左转」「右转」原地转，不挪脚。先把朝向标在纸上（北是往上走），再一步一步数。领偏两次，这一晚的梦游就白走了。</p>
+  </section>
+  <div class="foot"><button id="restart" type="button">重新带路</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 2225 · 带路记录</div>
+    <h2 id="ctitle">三段路，都领到了门口</h2>
+    <p id="ctext">最后一串口令念完，梦游者停下脚，鼻尖几乎贴上了门板。他闭着眼，却伸手准确地按住了门把手——好像这扇门，本来就在他心里。</p>
+    <span class="frag" id="cfrag">FRAG-2225 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再领三段</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=5, ROUNDS=[
+    {start:[2,2], steps:['直走 1 步','右转','直走 1 步','右转','直走 1 步']},
+    {start:[2,2], steps:['直走 2 步','左转','直走 2 步','直走 1 步','左转','直走 1 步']},
+    {start:[2,2], steps:['右转','直走 1 步','左转','直走 2 步','右转','直走 1 步']}
+  ];
+  var DIRS=[[-1,0],[0,1],[1,0],[0,-1]];
+  var MAXERR=2;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, srow=0, scol=0, target=null, err=0, ended=false, au=null;
+
+  function ping(f,d,type,v){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime,o=au.createOscillator(),g=au.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.05,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.1));
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+(d||.1)+.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },4000);
+  }
+  function walk(R){
+    var r=R.start[0], c=R.start[1], dir=0;
+    R.steps.forEach(function(s){
+      if(s==='右转') dir=(dir+1)%4;
+      else if(s==='左转') dir=(dir+3)%4;
+      else{
+        var n=Number(s.replace(/[^0-9]/g,''));
+        for(var i=0;i<n;i++){ r+=DIRS[dir][0]; c+=DIRS[dir][1]; }
+      }
+    });
+    return [r,c];
+  }
+
+  function load(){
+    var R=ROUNDS[round];
+    var t=walk(R);
+    target=[t[0],t[1]];
+    srow=R.start[0]; scol=R.start[1];
+    var ord=$('orders'); ord.innerHTML='';
+    R.steps.forEach(function(s,i){
+      var sp=document.createElement('span'); sp.textContent=(i+1)+'. '+s; ord.appendChild(sp);
+    });
+    $('n').textContent=String(R.steps.length);
+    $('rd').textContent=String(round+1);
+    var g=$('grid'); g.innerHTML='';
+    for(var r=0;r<N;r++){
+      for(var c2=0;c2<N;c2++){
+        (function(rr,cc){
+          var b=document.createElement('button');
+          b.type='button'; b.className='cell';
+          b.id='c'+rr+'-'+cc;
+          if(rr===srow && cc===scol){ b.className+=' start'; b.textContent='起↑'; }
+          b.addEventListener('click',function(){ pick(rr,cc,b); });
+          g.appendChild(b);
+        })(r,c2);
+      }
+    }
+    say('在下面点出他最后站的那一格。','');
+  }
+
+  function pick(r,c,btn){
+    if(ended) return;
+    if(r===target[0] && c===target[1]){
+      btn.className+=' good';
+      btn.textContent='到';
+      ping(600,.1,'sine',.055); setTimeout(function(){ ping(820,.18,'sine',.05); },100);
+      round++;
+      if(round>=ROUNDS.length){
+        ended=true;
+        say('三段路，都领到了门口！','good');
+        setTimeout(function(){ endGame(true); },760);
+        return;
+      }
+      say('对，就是这里。下一段口令，换个方向走。','good');
+      setTimeout(load,780);
+    }else{
+      err++;
+      $('err').textContent=String(err);
+      btn.className+=' bad';
+      ping(140,.2,'sawtooth',.05);
+      if(err>MAXERR){
+        ended=true;
+        say('领偏两次，梦游者一头撞在了墙上。','bad');
+        setTimeout(function(){ endGame(false); },760);
+        return;
+      }
+      say('不对，他最后没站在这儿。再小心地转一次身——左右别弄反。','bad');
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2225')<0){ arr.push('FRAG-2225'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent = win?'三段路，都领到了门口':'梦游者撞了墙';
+    $('ctext').textContent = win
+      ? '最后一串口令念完，梦游者停下脚，鼻尖几乎贴上了门板。他闭着眼，却伸手准确地按住了门把手——好像这扇门，本来就在他心里。'
+      : '两回领偏，梦游者一头撞在墙上了。按「重新带路」，这回用指头在格子上一步一步跟着走，别在脑子里空转。';
+    $('cfrag').textContent = win?'FRAG-2225 · 已收入':'FRAG-2225 · 未收入';
+  }
+  function endGame(win){
+    ended=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    ended=true;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function reset(){
+    round=0; err=0; ended=false;
+    $('overlay').classList.remove('on');
+    $('err').textContent='0';
+    load();
+  }
+
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+
+  var hits=0, lastHit=0;
+  $('title').addEventListener('click',function(){
+    var n=Date.now();
+    if(n-lastHit>1400) hits=0;
+    lastHit=n; hits++;
+    if(hits>=5){
+      hits=0;
+      toast('第三段口令念完，梦游者站在门口没动。你凑近一听——他在打鼾。原来这一路，是你自己在走。');
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

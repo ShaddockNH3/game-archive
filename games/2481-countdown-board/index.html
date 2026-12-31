@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倒计时牌 · 档案 2481</title>
+<meta name="ga:title" content="倒计时牌">
+<meta name="ga:tagline" content="九块号码牌从九倒数到一。每按掉一块，剩下的牌就重新洗一次位——眼睛得比倒计时快。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f4eed8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -8%,#3d2a2a,#201416 62%,#0e0809)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a88a7a;text-decoration:none;z-index:40}
+.back:hover{color:#ffcf7a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a6f5e;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:11px}
+.head h1{margin:0 0 6px;font:800 clamp(26px,7.6vw,34px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#ffe9c0}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#c9b09a}
+.head p b{color:#ffcf7a;font-weight:600}
+.board{padding:13px 12px 13px;border-radius:18px;border:1px solid #4d342a;background:linear-gradient(180deg,#2c1c19,#160e0c);box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b3937a}
+.hud b{color:#ffcf7a;font-size:13px}
+.hud .bad b{color:#ff9c86}
+.hud .lab{cursor:pointer;user-select:none}
+.now{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 11px}
+.now span{font-size:12.5px;color:#c9b09a}
+.now b{font:800 40px/1 ui-monospace,Menlo,monospace;color:#ffcf7a;text-shadow:0 0 22px rgba(255,207,122,.35)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1/1;border-radius:12px;border:1px solid #6a4a3a;background:linear-gradient(180deg,#4a2f28,#2a1a16);color:#ffe9c0;font:800 32px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.28);transition:transform .08s,opacity .2s}
+.tile:active{transform:scale(.95)}
+.tile.gone{background:transparent;border-style:dashed;border-color:#3a2820;color:transparent;cursor:default;box-shadow:none;pointer-events:none}
+.tile.gone:after{content:"·";color:#4a342a;font-size:20px;line-height:1}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#c9b09a}
+.msg.ok{color:#a8e09a}.msg.no{color:#ff9c86}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #4d342a;border-radius:10px;background:rgba(10,6,5,.55);font-size:11.5px;line-height:1.85;color:#b3937a}
+.tips b{color:#ffcf7a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #4d342a;border-radius:10px;background:#2c1c19;color:#b3937a;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88%;padding:10px 16px;border-radius:10px;background:#ffcf7a;color:#2a1a0c;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(8,5,4,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #7a5a3a;background:linear-gradient(180deg,#2c1c19,#160e0c)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b3937a}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:#ffe9c0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#c9b09a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #7a5a3a;background:#231410;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf7a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #7a5a3a;background:#33201a;color:#f4eed8;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2481 / countdown-board</div>
+<main class="wrap">
+  <header class="head">
+    <h1>倒计时牌</h1>
+    <p>九块号码牌，从九倒数到一。<br>每按掉一块，<b>剩下的牌就会重新洗一次位置</b>——别记位置，记数字。</p>
+  </header>
+  <section class="board">
+    <div class="hud">
+      <span>第 <b id="roundN">1</b> / 3 轮 · 完 <b id="okN">0</b></span>
+      <span class="lab" id="lab">下一块 <b id="nextTxt">9</b></span>
+      <span class="bad">按错 <b id="badN">0</b> / 3</span>
+    </div>
+    <div class="now"><span>请按掉</span><b id="big">9</b></div>
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg">从 9 开始，一块一块按下去。</p>
+  </section>
+  <p class="tips"><b>规则：</b>九块牌上写着 1–9。你只许按当前最大的那块：9、8、7……一直按到 1。按错（按的不是当前该按的）记 1 次失误；每按掉一块，剩下的牌立刻洗牌重排。三轮全部按完过关，按错三次这块牌子就翻了。</p>
+  <div class="foot"><button id="resetBtn" type="button">重新摆牌</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2481 · 三轮全按完了</div>
+    <h2 id="ctitle">九、八、七……一</h2>
+    <p id="ctext">最后一轮数到 1 的时候，所有牌子都翻成了空白。倒计时牌安静下来，只剩最底下那块还立着，上面写着：0——它说它很习惯等人，等到最后总是它。</p>
+    <span class="frag" id="cfrag">FRAG-2481 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再倒三轮</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=3, MAXBAD=3;
+  var rd=0, order=[], next=9, okN=0, badN=0, over=false, locked=false, audio=null, taps=0, egg=false;
+  function $(i){ return document.getElementById(i); }
+
+  function pop(f,d,type){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function shuf(a){
+    var out=a.slice();
+    for(var i=out.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=out[i]; out[i]=out[j]; out[j]=t; }
+    return out;
+  }
+
+  function draw(){
+    var left=[];
+    for(var v=1;v<=next;v++) left.push(v);
+    var pos=shuf(left);
+    while(pos.length<9) pos.push(0);
+    var h='';
+    for(var i=0;i<9;i++){
+      if(pos[i]===0) h+='<button type="button" class="tile gone">·</button>';
+      else h+='<button type="button" class="tile" data-v="'+pos[i]+'">'+pos[i]+'</button>';
+    }
+    $('grid').innerHTML=h;
+    $('big').textContent=next;
+    $('nextTxt').textContent=next;
+    $('roundN').textContent=rd+1;
+    $('badN').textContent=badN;
+  }
+
+  function tap(v){
+    if(over || locked) return;
+    if(v===next){
+      next--;
+      pop(520+next*40,70,'triangle');
+      if(next<=0){
+        locked=true;
+        okN++; $('okN').textContent=okN;
+        pop(880,130,'sine'); setTimeout(function(){ pop(1160,150,'sine'); },90);
+        say('第 '+(rd+1)+' 轮按完了！','ok');
+        rd++;
+        if(rd>=ROUNDS){ over=true; setTimeout(function(){ finish(true); },900); return; }
+        next=9;
+        setTimeout(function(){ if(!over){ locked=false; draw(); say('第 '+(rd+1)+' 轮，从 9 重新开始。',''); } },950);
+        return;
+      }
+      draw();
+      say('按掉了，下一块是 '+next+'。','');
+    } else {
+      badN++;
+      pop(150,220,'sawtooth');
+      draw();
+      say('这块是 '+v+'，现在该按的是 '+next+'。','no');
+      if(badN>=MAXBAD){ over=true; locked=true; setTimeout(function(){ finish(false); },700); }
+    }
+  }
+
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2481')<0){ a.push('FRAG-2481'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(won){
+    $('cno').textContent=won?'ARCHIVE 2481 · 三轮全按完了':'ARCHIVE 2481 · 按乱了';
+    $('ctitle').textContent=won?'九、八、七……一':'牌子翻乱了';
+    $('ctext').textContent=won
+      ?'最后一轮数到 1 的时候，所有牌子都翻成了空白。倒计时牌安静下来，只剩最底下那块还立着，上面写着：0——它说它很习惯等人，等到最后总是它。'
+      :'按错了三次，九块牌全翻了面。它们重新洗了一遍位置：这回别记位置了，只盯住数字，找最大的那块。';
+    $('cfrag').textContent=won?'FRAG-2481 · 已收入':'FRAG-2481 · 未收入';
+  }
+  function finish(won){ over=true; locked=true; if(won) save(); fill(won); $('overlay').classList.add('on'); }
+
+  $('grid').addEventListener('click', function(ev){
+    var b=ev.target.closest('.tile');
+    if(!b || b.classList.contains('gone')) return;
+    tap(parseInt(b.getAttribute('data-v'),10));
+  });
+
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); }, 4200);
+  }
+  $('lab').addEventListener('click', function(){
+    taps++;
+    if(taps>=5 && !egg){
+      egg=true;
+      toast('你把「下一块」戳了五下。牌子们笑了一声：我们每被你按掉一块，就重新站一次队——站到最后的 1，每次都躲在最显眼的地方。');
+    }
+  });
+
+  $('resetBtn').addEventListener('click', restart);
+  $('again').addEventListener('click', function(){ $('overlay').classList.remove('on'); restart(); });
+
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    save(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    rd=0; next=9; okN=0; badN=0; over=false; locked=false;
+    $('overlay').classList.remove('on');
+    $('okN').textContent='0';
+    draw();
+    say('从 9 开始，一块一块按下去。','');
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

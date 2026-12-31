@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两趟车一条轨 · 档案 2409</title>
+<meta name="ga:title" content="两趟车一条轨">
+<meta name="ga:tagline" content="红车要往右，蓝车要往左，单线铁道上迎面相撞。中间那条侧线只能停一列车——谁先让，怎么让。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#2c2c36;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#eef0f2,#dee2e6 68%,#cbd1d7)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#64707d;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#8893a0;z-index:30}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.4vw,34px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#23293a}
+.sub{margin:0 auto 12px;max-width:372px;text-align:center;font-size:12.5px;line-height:1.85;color:#566172}
+.sub b{color:#b3301f}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#64707d}
+.hud b{color:#23293a;font-size:15px}
+.board{padding:14px 12px 13px;border-radius:13px;border:1px solid #b4bcc6;background:linear-gradient(180deg,#fbfcfd,#e5e9ee);box-shadow:0 4px 0 #c3cad2,0 16px 30px rgba(50,60,80,.12)}
+.map{position:relative;height:150px;border-radius:10px;border:1px solid #c3cad2;background:linear-gradient(180deg,#f4f7fa,#dfe5ec);margin-bottom:11px;overflow:hidden}
+.sideline{position:absolute;left:30%;right:30%;top:10px;height:52px;border-radius:8px 8px 0 0;border:2px solid #c9a24a;border-bottom:none;background:rgba(255,224,140,.16);display:flex;align-items:center;justify-content:center;font:10px/1.4 ui-monospace,Menlo,monospace;color:#a07a1f;letter-spacing:.06em}
+.mainline{position:absolute;left:0;right:0;bottom:34px;height:4px;background:#8e99a6}
+.mainline::before{content:"";position:absolute;left:0;right:0;top:-5px;height:2px;background:#b9c2cc}
+.sleepers{position:absolute;left:0;right:0;bottom:22px;height:14px;background:repeating-linear-gradient(90deg,transparent 0 20px,#c3cad2 20px 24px)}
+.node{position:absolute;bottom:26px;width:22px;height:22px;border-radius:50%;border:2px solid #b4bcc6;background:#fff;transform:translateX(-50%);font:700 9px/18px ui-monospace,Menlo,monospace;text-align:center;color:#8893a0}
+.train{position:absolute;width:54px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:700 11px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;transform:translateX(-50%);transition:left .22s,top .22s,bottom .22s;z-index:3;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.train.red{background:linear-gradient(180deg,#ff8066,#c9342a);border:2px solid #8f231a;color:#fff4ef}
+.train.blue{background:linear-gradient(180deg,#7fb6ee,#2f6fb8);border:2px solid #1d4f8e;color:#f0f7ff}
+.train.sel{box-shadow:0 0 0 3px rgba(255,210,120,.85),0 3px 0 rgba(0,0,0,.25)}
+.train.dim{opacity:.85}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.ctrl button{min-height:52px;border-radius:9px;border:1px solid #b4bcc6;background:linear-gradient(180deg,#fff,#edf1f5);color:#23293a;font:700 14px/1 inherit;cursor:pointer}
+.ctrl button:active{transform:scale(.97);background:#e0e7ef}
+.ctrl .side{grid-column:span 3;background:linear-gradient(180deg,#ffe9b8,#f2c86a);border-color:#c9a24a;color:#3d2a00}
+.pick{display:flex;gap:8px;margin-bottom:10px}
+.pick button{flex:1;min-height:42px;border-radius:8px;border:1px solid #b4bcc6;background:#fff;color:#566172;font:700 12.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.pick button.on{border-color:#23293a;background:#23293a;color:#ffd98c}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#566172}
+.msg.ok{color:#1f7a45}.msg.no{color:#b0442f}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #b4bcc6;background:#eef1f4;color:#566172;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#23293a;color:#eef1f4;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(14,18,28,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:13px;border:1px solid #b4bcc6;background:#fbfcfd}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#8893a0}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.06em;color:#23293a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#566172}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #b4bcc6;background:#e9edf1;color:#2a4d80;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #b4bcc6;background:#e9edf1;color:#23293a;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2409 / one-track-two-trains</div>
+<main class="wrap">
+  <h1>两趟车一条轨</h1>
+  <p class="sub">红车要开到最右头，蓝车要开到最左头，两车不能停在同一格。<br>中间那条<b>侧线只能停一列车</b>：先点中要动的那趟车，再按方向键或「进／出侧线」。<b>30 步</b>之内换过来；换不过来，调度员请你下车。</p>
+  <div class="hud"><span>已走 <b id="mv">0</b> / 30 步</span><span>目标 <b>红→右头 · 蓝→左头</b></span></div>
+  <section class="board">
+    <div class="map" id="map">
+      <div class="sideline">侧 线（只 停 一 列）</div>
+      <div class="sleepers"></div>
+      <div class="mainline"></div>
+      <div id="nodes"></div>
+      <div class="train red" id="trainR">红</div>
+      <div class="train blue" id="trainB">蓝</div>
+    </div>
+    <div class="pick">
+      <button id="pickR" type="button">选中红车</button>
+      <button id="pickB" type="button">选中蓝车</button>
+    </div>
+    <div class="ctrl">
+      <button type="button" data-m="l">← 退一格</button>
+      <button type="button" data-m="r">进一格 →</button>
+      <button type="button" data-m="s">进／出侧线</button>
+      <button class="side" type="button" id="reset">两车摆回原位</button>
+    </div>
+    <p class="msg" id="msg" role="status">先点「选中红车」或直接点轨道上的车。</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2409 · 单线会让</div>
+    <h2 id="ctitle">两趟车都到了头</h2>
+    <p id="ctext">红车鸣了一声短笛，蓝车回了一声长的，各走各的轨。<br>调度员在本子上写“会让完毕”，又在备注里添了一句：侧线只停一列是对的——因为当年修它的时候，只打算让一列车等。</p>
+    <span class="frag" id="cfrag">FRAG-2409 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var POSN=6, MAXMOVES=30;
+  var red=0, blue=5, side=null, sel='r', moves=0, locked=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function toot(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!toot.ac) toot.ac=new AC();
+      if(toot.ac.state==='suspended') toot.ac.resume();
+      var t=toot.ac.currentTime, o=toot.ac.createOscillator(), g=toot.ac.createGain();
+      o.type=w||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); toot.ac.destination && g.connect(toot.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function posOf(which){ return which==='r'?red:blue; }
+  function onSide(which){ return side===which; }
+
+  function buildNodes(){
+    var box=$('nodes'); box.innerHTML='';
+    for(var i=0;i<POSN;i++){
+      var d=document.createElement('div');
+      d.className='node'; d.style.left=((i+0.5)/POSN*100)+'%'; d.textContent=i+1;
+      box.appendChild(d);
+    }
+  }
+  function place(){
+    var map=$('map');
+    var w=map.clientWidth||340;
+    var tr=$('trainR'), tb=$('trainB');
+    function set(el, which){
+      if(onSide(which)){
+        el.style.left='50%'; el.style.bottom='96px';
+      } else {
+        var p=posOf(which);
+        el.style.left=((p+0.5)/POSN*100)+'%'; el.style.bottom='40px';
+      }
+      el.className='train '+(which==='r'?'red':'blue')+(sel===which?' sel':'');
+    }
+    set(tr,'r'); set(tb,'b');
+    $('pickR').className=sel==='r'?'on':'';
+    $('pickB').className=sel==='b'?'on':'';
+    $('mv').textContent=moves;
+  }
+
+  function blocked(which, target){
+    if(onSide(which)) return false;
+    var other = which==='r'?'b':'r';
+    if(onSide(other)) return false;
+    return posOf(other)===target;
+  }
+
+  function move(delta){
+    if(locked) return;
+    if(onSide(sel)){ say('车还停在侧线上，先按「进／出侧线」把它放回正线。','no'); return; }
+    var p=posOf(sel), np=p+delta;
+    if(np<0||np>=POSN){ say('已经到头了，再往前就是土挡。','no'); toot(150,0.08,'square'); return; }
+    if(blocked(sel,np)){ say('那一格停着另一趟车，撞上了可不行。','no'); toot(140,0.14,'sawtooth'); return; }
+    if(sel==='r') red=np; else blue=np;
+    moves++; toot(360,0.07);
+    place();
+    say('第 '+moves+' 步。', '');
+    check();
+  }
+
+  function toggleSide(){
+    if(locked) return;
+    if(onSide(sel)){
+      // 出侧线回到正线 2 号格
+      var seat=2;
+      if(blocked(sel,seat)){ say('侧线出口那一格被占着，出不去。','no'); toot(140,0.14,'sawtooth'); return; }
+      if(sel==='r') red=seat; else blue=seat;
+      side=null; moves++; toot(420,0.08);
+      place(); say('出了侧线，回到第 '+(seat+1)+' 格。','');
+      check();
+      return;
+    }
+    if(posOf(sel)!==2){ say('侧线口在第 3 格。把车挪到第 3 格才能进侧线。','no'); toot(150,0.08,'square'); return; }
+    if(side!==null){ say('侧线上已经停着一列车了——它只停得下一列。','no'); toot(150,0.1,'square'); return; }
+    side=sel; moves++; toot(520,0.09);
+    place(); say('进了侧线。现在让另一列先过去。','ok');
+    check();
+  }
+
+  function check(){
+    if(red===POSN-1 && blue===0 && side===null){
+      locked=true;
+      toot(620,0.12,'sine'); setTimeout(function(){ toot(820,0.18,'sine'); },100);
+      say('红车到了最右头，蓝车到了最左头。会让成功！','ok');
+      setTimeout(finish,780);
+      return;
+    }
+    if(moves>=MAXMOVES){
+      locked=true;
+      say('三十步走完，两车还顶着。调度员按下红灯：重新摆回原位。','no');
+      toot(100,0.35,'sawtooth');
+      setTimeout(function(){ fill(false); $('overlay').classList.add('on'); },900);
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2409')<0){ arr.push('FRAG-2409'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'两趟车都到了头':'两车还顶着';
+    $('ctext').textContent=win
+      ?'红车鸣了一声短笛，蓝车回了一声长的，各走各的轨。调度员在本子上写“会让完毕”，又在备注里添了一句：侧线只停一列是对的——因为当年修它的时候，只打算让一列车等。'
+      :'三十步走完，两车头对头停在中段。调度员说：别急着让红的走——先想想，谁该进侧线等。';
+    $('cfrag').textContent=win?'FRAG-2409 · 已收入':'FRAG-2409 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ locked=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    red=0; blue=5; side=null; sel='r'; moves=0; locked=false;
+    $('overlay').classList.remove('on');
+    place();
+    say('先点「选中红车」或直接点轨道上的车。');
+  }
+
+  $('trainR').addEventListener('click',function(){ if(!locked){ sel='r'; place(); say('选中了红车。',''); } });
+  $('trainB').addEventListener('click',function(){ if(!locked){ sel='b'; place(); say('选中了蓝车。',''); } });
+  $('pickR').addEventListener('click',function(){ if(!locked){ sel='r'; place(); } });
+  $('pickB').addEventListener('click',function(){ if(!locked){ sel='b'; place(); } });
+  Array.prototype.forEach.call(document.querySelectorAll('.ctrl button[data-m]'),function(b){
+    b.addEventListener('click',function(){
+      var m=b.getAttribute('data-m');
+      if(m==='l') move(-1); else if(m==='r') move(1); else toggleSide();
+    });
+  });
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){ e.preventDefault(); move(-1); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); move(1); }
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); toggleSide(); }
+    else if(e.key==='1'){ sel='r'; place(); }
+    else if(e.key==='2'){ sel='b'; place(); }
+  });
+  $('reset').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  window.addEventListener('resize',place);
+  $('map').addEventListener('click',function(e){
+    if(e.target===$('map')){ taps++; if(taps===6){ toast('侧线尽头原本还连着一段轨道，图上没画。老一辈说，那是给“第三列车”留的。'); taps=0; } }
+  });
+
+  buildNodes();
+  reset();
+})();
+</script>
+</body>
+</html>

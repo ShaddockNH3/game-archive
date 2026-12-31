@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜车次 · 档案 2381</title>
+<meta name="ga:title" content="猜车次">
+<meta name="ga:tagline" content="四位数车次，只由 1 到 5 组成、不重复。每猜一次，只告诉你几个数字站对了、几个站错了位。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#f1e9d8;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(700px 420px at 50% -10%,#3c3140,#1d1826 62%,#0e0b14)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#a393b5;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#7b6c8c;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.6vw,35px)/1.2 "Songti SC","STSong",serif;letter-spacing:.2em;text-indent:.2em;color:#ffe9c2}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#b5a8c7}
+.sub b{color:#ffcf7a}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#a393b5}
+.hud b{color:#ffe9c2;font-size:14px}
+.board{padding:14px 12px;border-radius:12px;border:1px solid #4a3d5c;background:linear-gradient(180deg,#241d31,#15101f);box-shadow:0 16px 32px rgba(0,0,0,.4)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.slot{height:56px;border-radius:9px;border:1px solid #4a3d5c;background:#120e1b;display:flex;align-items:center;justify-content:center;font:800 26px/1 ui-monospace,Menlo,monospace;color:#ffcf7a}
+.slot.filled{background:#2b2340;border-color:#8a6bb0;box-shadow:inset 0 0 0 1px rgba(170,130,220,.25)}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.pad button{min-height:48px;border-radius:9px;border:1px solid #4a3d5c;background:#1d1729;color:#f1e9d8;font:800 18px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.pad button:active{background:#33294a}
+.pad button:disabled{opacity:.28;cursor:default}
+.ctrl{display:flex;gap:8px}
+.ctrl button{flex:1;min-height:44px;border-radius:9px;font:700 13.5px/1 inherit;cursor:pointer}
+.ctrl .del{border:1px solid #4a3d5c;background:#1d1729;color:#b5a8c7}
+.ctrl .go{flex:1.5;border:none;background:linear-gradient(180deg,#ffd98c,#e0a63c);color:#2a1c00;box-shadow:0 4px 0 #8f6317}
+.ctrl .go:active{transform:translateY(2px);box-shadow:0 2px 0 #8f6317}
+.hist{margin-top:12px;max-height:184px;overflow:auto;padding-right:2px}
+.hrow{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border-radius:7px;border:1px solid #33294a;background:#171223;font:600 13px/1 ui-monospace,Menlo,monospace;color:#cbbfe0}
+.hrow .g{letter-spacing:.3em;color:#f1e9d8}
+.hrow .fb{margin-left:auto;color:#ffcf7a;font-size:11.5px;letter-spacing:.04em}
+.hrow.win{border-color:#3f8f5e;background:#12301f;color:#a8f0c0}
+.hrow.win .fb{color:#8ef0b4}
+.msg{min-height:38px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#b5a8c7}
+.msg.ok{color:#8ef0b4}.msg.no{color:#ff9c86}
+.legend{margin:10px 0 0;padding:8px 11px;border:1px dashed #3d3150;border-radius:8px;font-size:11.5px;line-height:1.8;color:#9c8fb0}
+.legend b{color:#ffcf7a}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #4a3d5c;background:#1d1729;color:#b5a8c7;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#ffcf7a;color:#221600;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(10,7,16,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:12px;border:1px solid #5c4b75;background:linear-gradient(180deg,#271f37,#130f1e)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a393b5}
+.card h2{margin:12px 0 10px;font:800 22px/1.3 "Songti SC","STSong",serif;letter-spacing:.1em;color:#ffe9c2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b5a8c7}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #6a5488;background:#1c1529;color:#ffcf7a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #5c4b75;background:#2a213c;color:#f1e9d8;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2381 / guess-train-number</div>
+<main class="wrap">
+  <h1>猜车次</h1>
+  <p class="sub">有一趟车的车次是 <b>四位数</b>，每一位都是 <b>1–5</b> 之间的数字，而且<b>不重复</b>。<br>每猜一次，站牌只回你两句话：几个数字位置对了，几个数字对但站错了位。</p>
+  <div class="hud"><span>第 <b id="tryN">1</b> / 8 次</span><span>已猜 <b id="used">0</b></span></div>
+  <section class="board">
+    <div class="slots" id="slots"></div>
+    <div class="pad" id="pad"></div>
+    <div class="ctrl">
+      <button class="del" id="del" type="button">退一格</button>
+      <button class="go" id="go" type="button">报 出 车 次</button>
+    </div>
+    <div class="hist" id="hist"></div>
+    <p class="msg" id="msg" role="status">先按四个数字，再报出车次。</p>
+    <p class="legend"><b>A</b> = 数字对、位置也对；<b>B</b> = 数字对、位置不对。<br>比如屏幕回「2A1B」，就是两个数字站对了位，一个站错了。</p>
+  </section>
+  <div class="foot"><button id="redo" type="button">换一趟车</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2381 · 车次核对</div>
+    <h2 id="ctitle">车次对上了</h2>
+    <p id="ctext">站牌“嗒”地翻了一次，露出那趟车的完整编号。<br>你抬头看大屏，发现这趟车从来没有出现在时刻表上——它只在有人猜对的时候，才存在一次。</p>
+    <span class="frag" id="cfrag">FRAG-2381 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var MAXTRY=8, DIGITS=[1,2,3,4,5];
+  var secret=[], guess=[], tries=0, over=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function beep(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!beep.ac) beep.ac=new AC();
+      if(beep.ac.state==='suspended') beep.ac.resume();
+      var t=beep.ac.currentTime, o=beep.ac.createOscillator(), g=beep.ac.createGain();
+      o.type=w||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.035,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(beep.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function shuffle(a){
+    a=a.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function paintSlots(){
+    var box=$('slots'); box.innerHTML='';
+    for(var i=0;i<4;i++){
+      var d=document.createElement('div');
+      d.className='slot'+(guess[i]?' filled':'');
+      d.textContent=guess[i]||'·';
+      box.appendChild(d);
+    }
+  }
+  function paintPad(){
+    var box=$('pad'); box.innerHTML='';
+    DIGITS.forEach(function(v){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=v;
+      b.disabled=over||guess.length>=4||guess.indexOf(v)>=0;
+      b.addEventListener('click',function(){
+        if(over||guess.length>=4||guess.indexOf(v)>=0) return;
+        guess.push(v); beep(360+v*55,0.05); paintSlots(); paintPad();
+      });
+      box.appendChild(b);
+    });
+  }
+  function paintHist(){
+    var box=$('hist'); box.innerHTML='';
+    (paintHist.list||[]).forEach(function(h){
+      var d=document.createElement('div');
+      d.className='hrow'+(h.a===4?' win':'');
+      d.innerHTML='<span class="g"></span><span class="fb"></span>';
+      d.children[0].textContent=h.g;
+      d.children[1].textContent=h.a+'A'+h.b+'B';
+      box.appendChild(d);
+    });
+    box.scrollTop=box.scrollHeight;
+    $('used').textContent=(paintHist.list||[]).length;
+    $('tryN').textContent=Math.min(tries+1,MAXTRY);
+  }
+
+  function judge(g,s){
+    var a=0,common=0,i;
+    for(i=0;i<4;i++){
+      if(g[i]===s[i]) a++;
+      if(s.indexOf(g[i])>=0) common++;
+    }
+    return {a:a,b:common-a};
+  }
+
+  function submit(){
+    if(over) return;
+    if(guess.length<4){ say('四个数字都按齐了再报。','no'); return; }
+    if(guess.join('')==='0000'){ say('车次 0000 只在站的另一头停，这儿报不了。','no'); return; }
+    var res=judge(guess,secret);
+    tries++;
+    paintHist.list=paintHist.list||[];
+    paintHist.list.push({g:guess.join(' '),a:res.a,b:res.b});
+    paintHist();
+    if(res.a===4){
+      over=true;
+      beep(720,0.1,'sine'); setTimeout(function(){ beep(960,0.16,'sine'); },90);
+      say('就是它！车次 '+secret.join('')+'。','ok');
+      paintSlots(); paintPad();
+      setTimeout(finish,650);
+      return;
+    }
+    if(tries>=MAXTRY){
+      over=true;
+      beep(110,0.3,'sawtooth');
+      say('八次都没猜中。这趟车的车次其实是 '+secret.join('')+'。站牌翻回空白，等下一个猜的人。','no');
+      paintPad();
+      setTimeout(showFail,1600);
+      return;
+    }
+    say('不是这趟：'+res.a+' 个数字位置对，'+res.b+' 个数字对但位置不对。','no');
+    guess=[];
+    paintSlots(); paintPad();
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2381')<0){ arr.push('FRAG-2381'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'车次对上了':'这趟车没猜出来';
+    $('ctext').textContent=win
+      ?'站牌“嗒”地翻了一次，露出那趟车的完整编号。你抬头看大屏，发现这趟车从来没有出现在时刻表上——它只在有人猜对的时候，才存在一次。'
+      :'八次机会用完，站牌把答案亮了一下又合上。值班员说：没关系，这趟车每天夜里都会重新开一遍，明天还能猜。';
+    $('cfrag').textContent=win?'FRAG-2381 · 已收入':'FRAG-2381 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  function showFail(){ fill(false); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ over=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    secret=shuffle([1,2,3,4,5]).slice(0,4);
+    guess=[]; tries=0; over=false; paintHist.list=[];
+    $('overlay').classList.remove('on');
+    $('used').textContent='0'; $('tryN').textContent='1';
+    paintHist(); paintSlots(); paintPad();
+    say('先按四个数字，再报出车次。');
+  }
+
+  $('del').addEventListener('click',function(){
+    if(over||!guess.length) return;
+    guess.pop(); beep(220,0.05); paintSlots(); paintPad();
+  });
+  $('go').addEventListener('click',submit);
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+
+  var h1=document.querySelector('h1');
+  h1.addEventListener('click',function(){
+    taps++;
+    if(taps===5){ toast('有一趟车次的最后一位，永远是 0。没有人在时刻表上见过它。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>套圈的等待 · 档案 2153</title>
+<meta name="ga:title" content="套圈的等待">
+<meta name="ga:tagline" content="圈得在手里握够时辰才套得稳。摊主报一个数，你就按住，按心里数到那个数再松手——早了晚了，圈都偏。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:52px 14px 42px;color:#2e2a1e;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#e4dcc4;background-image:radial-gradient(circle at 50% 0%,#faf6e6,#ded4b6 54%,#c2b690 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#857a56;text-decoration:none;z-index:20}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#a59a72;z-index:20}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:4px 0 6px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.2em;color:#5a4014;font-family:"Songti SC","STSong","SimSun",serif}
+.lead{max-width:390px;margin:0 auto 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#6e6240}
+.lead b{color:#a04a14}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#857a56}
+.hud b{color:#5a4014;font-size:14px}
+.hud .bad b{color:#a83a1a}
+.table{padding:18px 14px 16px;border-radius:14px;border:2px solid #b8a878;background:linear-gradient(180deg,#fffcf0,#efe8d0);box-shadow:0 5px 0 #b8a878;text-align:center}
+.target{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#a59a72}
+.big{font:800 clamp(40px,13vw,60px)/1.1 "Songti SC","STSong",serif;color:#5a4014;margin:6px 0 2px;letter-spacing:.04em}
+.sub{font-size:12.5px;line-height:1.7;color:#6e6240;min-height:22px}
+.ringWrap{position:relative;height:110px;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.ring{width:92px;height:60px;border-radius:50%;border:8px solid #d24a1e;background:transparent;transition:transform .12s,border-color .2s}
+.holdBtn{width:100%;min-height:74px;margin-top:6px;border-radius:16px;border:2px solid #a04a14;background:linear-gradient(180deg,#ffc870,#d87a22);color:#2a1606;font:800 20px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 5px 0 #8a4a12;touch-action:none;user-select:none;-webkit-user-select:none}
+.holdBtn.held{transform:translateY(4px);box-shadow:0 1px 0 #8a4a12;background:linear-gradient(180deg,#ffe0a0,#e8a040)}
+.holdBtn:disabled{opacity:.42;box-shadow:none;transform:none;cursor:default}
+.msg{min-height:24px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#6e6240}
+.msg.ok{color:#1e6a2a}.msg.no{color:#a83a1a}
+.pad{display:flex;gap:9px;margin-top:11px}
+.pad button{flex:1;min-height:48px;border-radius:11px;border:1px solid #a04a14;background:linear-gradient(180deg,#ffc06a,#d87a22);color:#2a1606;font:800 15px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 3px 0 #8a4a12}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a4a12}
+.pad button:disabled{opacity:.42;box-shadow:none;transform:none;cursor:default}
+.pad .plain{flex:0 0 100px;background:#fbf6e6;color:#6e6240;border-color:#b8a878;box-shadow:none;font-weight:600;font-size:13px;letter-spacing:.04em}
+.log{margin-top:11px;font:11px/1.8 ui-monospace,Menlo,monospace;color:#857a56;text-align:center;min-height:20px}
+.note{display:none;margin-top:11px;padding:10px 12px;border:1px dashed #b8a878;border-radius:10px;background:rgba(255,252,240,.78);font-size:12px;line-height:1.8;color:#6e6240}
+.note.show{display:block}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(48,40,16,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;padding:26px 20px 20px;text-align:center;border-radius:16px;border:1px solid #b8a878;background:linear-gradient(180deg,#fbf8ea,#e8e0c2)}
+.cno{margin:0 0 6px;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#a59a72}
+.card h2{margin:10px 0 12px;font-size:21px;color:#5a4014}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6e6240}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 15px;border-radius:99px;border:1px solid #a04a14;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#5a4014;background:#fff2d8}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 128px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 8px;border-radius:10px;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;color:#2a1606;background:#ecd8a8;border:1px solid #b8a878;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2153 / hoop-wait</div>
+<main class="wrap">
+  <h1 id="ttl">套圈的等待</h1>
+  <p class="lead">圈得在手里<b>握够时辰</b>才套得稳。摊主报一个数，你就按住不放，凭心里的数数到那个数再松手。按住的时候不给你看表——早了、晚了，圈都会偏。五回，错三回就得重新排队。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 5 回</span><span class="bad">偏了 <b id="bad">0</b> / 3</span></div>
+  <section class="table">
+    <p class="target" id="target">摊 主 报 的 数</p>
+    <div class="big" id="big">—</div>
+    <p class="sub" id="sub">按「听数」，摊主就报一个数。</p>
+    <div class="ringWrap"><div class="ring" id="ring"></div></div>
+    <button class="holdBtn" id="hold" type="button">按 住 不 放</button>
+  </section>
+  <p class="msg" id="msg">先按「听数」，记住摊主报的秒数。</p>
+  <div class="pad">
+    <button id="go" type="button">听 数</button>
+    <button id="re" type="button" class="plain">重新排队</button>
+  </div>
+  <div class="log" id="log"></div>
+  <p class="note" id="note">摊主自己套圈的时候，从来不数数，只哼一段小调。有人问他哼的是什么，他说：「哼到哪算哪。」——可街坊都说，他哼到第三句，圈就出去了。他大概是不想让人学会。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2153 · 套圈的等待</div>
+    <h2 id="ctitle">五回握得正好</h2>
+    <p id="ctext">圈五回都套稳了。</p>
+    <span class="frag" id="cfrag">FRAG-2153 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再玩一次</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=5, ALLOW=3, TOL=0.22;
+  var idx=0, bad=0, target=0, holding=false, holdStart=0, ready=false, locked=false, ttl=0, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  function ringSound(hz,dur,kind){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+      o.type=kind||'sine'; o.frequency.value=hz;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.085,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ $('msg').textContent=t; $('msg').className='msg'+(c?' '+c:''); }
+  function tellNumber(){
+    if(holding || locked) return;
+    if(!ready){
+      target=1.5+idx*0.4;
+      $('target').textContent='摊 主 报 的 数';
+      $('big').textContent=target.toFixed(1)+' 秒';
+      $('sub').textContent='记住这个数。按「按住不放」，数到这个数再松手——按住时看不到表。';
+      $('round').textContent=idx+1;
+      ready=true;
+      $('hold').disabled=false;
+      ringSound(420,0.12,'triangle');
+      say('记住了？按住，凭心里的数数。');
+      $('go').disabled=true;
+    }
+  }
+  function down(ev){
+    if(!ready || locked || holding) return;
+    if(ev && ev.preventDefault) ev.preventDefault();
+    holding=true; holdStart=performance.now();
+    $('hold').classList.add('held');
+    $('big').textContent='等……';
+    $('sub').textContent='数着——数到了就松手。';
+    $('ring').style.transform='scale(1.14)';
+    say('按住，别松。');
+    ringSound(300,0.08,'sine');
+  }
+  function up(){
+    if(!holding) return;
+    holding=false;
+    $('hold').classList.remove('held');
+    $('ring').style.transform='scale(1)';
+    var took=(performance.now()-holdStart)/1000;
+    var diff=took-target;
+    var absd=Math.abs(diff);
+    ready=false;
+    $('big').textContent=took.toFixed(2)+' 秒';
+    $('hold').disabled=true;
+    if(absd<=TOL){
+      ringSound(680,0.12,'triangle');
+      $('sub').textContent='报的数：'+target.toFixed(1)+' 秒 · 你握了 '+took.toFixed(2)+' 秒——正正好。';
+      say('稳！圈套进去了。','ok');
+      $('log').textContent='上一回：'+took.toFixed(2)+' 秒 / 要 '+target.toFixed(1)+' 秒';
+      if(idx>=ROUNDS-1){ setTimeout(function(){ end(true); },760); return; }
+      idx++;
+      setTimeout(function(){ $('go').disabled=false; $('go').textContent='听 数'; say('按「听数」，下一个数。'); },850);
+    }else{
+      bad++; $('bad').textContent=bad;
+      ringSound(140,0.28,'sawtooth');
+      $('sub').textContent='报的数：'+target.toFixed(1)+' 秒 · 你握了 '+took.toFixed(2)+' 秒——'+(diff<0?'早了 ':'晚了 ')+absd.toFixed(2)+' 秒。';
+      if(bad>=ALLOW){
+        say('三回都偏了，圈全砸在架子外头。','no');
+        setTimeout(function(){ end(false); },1050);
+      }else{
+        say('偏了。'+(diff<0?'再多数半拍。':'心里数快了点。')+'还剩 '+(3-bad)+' 次。','no');
+        if(idx>=ROUNDS-1){ setTimeout(function(){ end(true); },1100); return; }
+        idx++;
+        setTimeout(function(){ $('go').disabled=false; $('go').textContent='听 数'; say('按「听数」，下一个数。'); },1150);
+      }
+    }
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2153')<0){ a.push('FRAG-2153'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function paint(ok){
+    $('cno').textContent=ok?'ARCHIVE 2153 · 套圈的等待':'ARCHIVE 2153 · 圈都偏了';
+    $('ctitle').textContent=ok?'五回握得正好':'三回偏了，圈砸在外头';
+    $('ctext').textContent=ok
+      ?'五回都握得正正好，五个圈原地套住。摊主收起笑：「你心里有把尺。」他把最旧的那只圈留给你：「明天你来替我听数——我说不准的时候，你就说『正好』。」'
+      :'三回都偏了：两回松得早，一回握过了头。摊主把圈捡起来：「数数别数在嘴上，要数在手上。明晚再来，先从最短的那个数起。」';
+    $('cfrag').textContent=ok?'FRAG-2153 · 已收入':'FRAG-2153 · 未收入';
+  }
+  function end(ok){
+    locked=true; holding=false; ready=false;
+    if(ok) store();
+    paint(ok);
+    $('overlay').classList.add('on');
+  }
+  function reset(){
+    idx=0; bad=0; holding=false; ready=false; locked=false;
+    $('bad').textContent='0'; $('round').textContent='1';
+    $('big').textContent='—';
+    $('target').textContent='摊 主 报 的 数';
+    $('sub').textContent='按「听数」，摊主就报一个数。';
+    $('ring').style.transform='scale(1)';
+    $('hold').disabled=true;
+    $('hold').classList.remove('held');
+    $('log').textContent='';
+    $('overlay').classList.remove('on');
+    $('go').disabled=false; $('go').textContent='听 数';
+    say('先按「听数」，记住摊主报的秒数。');
+  }
+  function bindHold(){
+    var b=$('hold');
+    b.addEventListener('pointerdown',down);
+    b.addEventListener('pointerup',up);
+    b.addEventListener('pointercancel',up);
+    b.addEventListener('pointerleave',function(){ if(holding) up(); });
+    b.addEventListener('keydown',function(ev){ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); if(!ev.repeat) down(); } });
+    b.addEventListener('keyup',function(ev){ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); up(); } });
+  }
+  bindHold();
+  $('go').addEventListener('click',tellNumber);
+  $('re').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  $('ttl').addEventListener('click',function(){
+    ttl++;
+    if(ttl===5){ $('note').classList.add('show'); ttl=0; }
+  });
+  window.__GA_FINISH=function(){
+    locked=true; holding=false; ready=false;
+    store(); paint(true);
+    $('overlay').classList.add('on');
+  };
+  reset();
+})();
+</script>
+</body>
+</html>

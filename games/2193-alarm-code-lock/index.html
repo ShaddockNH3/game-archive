@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闹钟密码锁 · 档案 2193</title>
+<meta name="ga:title" content="闹钟密码锁">
+<meta name="ga:tagline" content="闹钟被四位密码锁锁着，猜错七次它就响到天亮。每猜一次只告诉你：几位数位置对了，几位数位置不对。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#efe6d6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(720px 460px at 50% -10%,#3b2d1e,#1e1710 56%,#0e0a07)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#a8906c;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7d6a52;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.2vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#f6ecd8;cursor:pointer;user-select:none}
+.head p{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.85;color:#c4b092}
+.head p b{color:#f5c069;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a8906c}
+.hud b{color:#f5c069;font-size:13px}
+.hud .bad b{color:#ee8a6a}
+.lock{padding:14px 13px 14px;border-radius:16px;border:1px solid #5a4230;background:linear-gradient(180deg,#2a1e14,#180f09);box-shadow:0 5px 0 #0c0705,0 18px 34px rgba(0,0,0,.55)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.slots div{height:62px;border-radius:10px;border:1px solid #6b4a30;background:#120b07;display:flex;align-items:center;justify-content:center;font:800 34px/1 "DIN Alternate",ui-monospace,Menlo,monospace;color:#ffe2b0;text-shadow:0 0 18px rgba(255,190,90,.4)}
+.slots div.fill{border-color:#f5c069}
+.history{margin:0 0 10px;padding:8px 10px;border-radius:9px;border:1px dashed #4a3626;background:rgba(10,6,4,.6);min-height:70px;max-height:150px;overflow:auto;font:12px/1.9 ui-monospace,Menlo,monospace;color:#c4b092}
+.history .row{display:flex;justify-content:space-between;gap:8px}
+.history .row b{color:#ffe2b0;letter-spacing:.24em}
+.history .row i{font-style:normal;color:#f5c069}
+.history .none{color:#7d6a52}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.keys button{min-height:46px;border-radius:9px;border:1px solid #5a4230;background:#241810;color:#efe6d6;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.keys button:active{transform:translateY(2px)}
+.keys .del{font-size:13px;background:#2f1f16}
+.keys .ok{grid-column:span 2;font:700 14px/1 inherit;color:#231508;background:linear-gradient(180deg,#f5c069,#c48a30);border-color:#f5c069}
+.msg{min-height:42px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#c4b092}
+.msg.good{color:#a9e08a}.msg.bad{color:#f0a07a}
+.tips{margin:11px 0 0;padding:8px 11px;border:1px dashed #5a4230;border-radius:8px;font-size:11.5px;line-height:1.8;color:#a8906c}
+.tips b{color:#f5c069}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:42px;padding:9px 24px;border:1px solid #5a4230;border-radius:9px;background:#221710;color:#c4b092;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,5,3,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:354px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #7a5a36;background:linear-gradient(180deg,#2c2014,#150e08)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a8906c}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#f6ecd8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#c4b092}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a07a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#f5c069;background:#22170c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #5a4230;background:#2a1d13;color:#f6ecd8;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:86vw;padding:10px 14px;border-radius:10px;background:#f5c069;color:#241408;font-size:12px;line-height:1.6;opacity:0;transition:all .3s;pointer-events:none;z-index:70;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2193 / alarm-code-lock</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="title">闹钟密码锁</h1>
+    <p>这只闹钟被四位密码锁着，关不掉。答案是 <b>0 到 9 里不重复的四个数字</b>。每猜一次，锁只给两种记号：<b>●</b> 是数字对、位置也对；<b>○</b> 是数字对、位置不对。七次之内猜中，它才肯闭嘴。</p>
+  </div>
+  <div class="hud">
+    <span>剩余次数 <b id="left">7</b> / 7</span>
+    <span>已猜 <b id="tried">0</b> 次</span>
+  </div>
+  <section class="lock">
+    <div class="slots" id="slots"><div></div><div></div><div></div><div></div></div>
+    <div class="history" id="history"><span class="none">还没有猜过。先从 0 1 2 3 试起？</span></div>
+    <div class="keys" id="keys"></div>
+    <p class="msg" id="msg" role="status">按下面的数字键，填满四位再按「开锁」。</p>
+    <p class="tips"><b>锁匠的说明：</b>四个数字互不相同，分别来自 0–9。● 表示「这一位就是它」，○ 表示「这个数在密码里，但不该坐这一位」。两个记号加起来，就是这次猜中了几个数。</p>
+  </section>
+  <div class="foot"><button id="restart" type="button">换一把锁</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2193 · 开锁记录</div>
+    <h2 id="ctitle">咔哒一声，锁开了</h2>
+    <p id="ctext">四位数字亮了绿灯，闹钟终于安静下来。你把它翻过来看背面：锁眼里刻着一行小字——「这一把，是第几夜了？」</p>
+    <span class="frag" id="cfrag">FRAG-2193 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再开一把</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LEN=4, TRIES=7;
+  var $=function(id){return document.getElementById(id);};
+  var code=[], guess='', left=TRIES, tried=0, ended=false, au=null;
+
+  function tick(f,d,type,v){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime,o=au.createOscillator(),g=au.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.05,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.09));
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+(d||.09)+.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },4000);
+  }
+
+  function makeCode(){
+    var pool=[0,1,2,3,4,5,6,7,8,9], out=[];
+    for(var i=0;i<LEN;i++){
+      var j=Math.floor(Math.random()*pool.length);
+      out.push(pool[j]); pool.splice(j,1);
+    }
+    // 保证首位比末位大（锁匠的彩蛋提示是真的）
+    if(out[0]<out[LEN-1]){ var tmp=out[0]; out[0]=out[LEN-1]; out[LEN-1]=tmp; }
+    return out;
+  }
+
+  function paintSlots(){
+    var box=$('slots').children;
+    for(var i=0;i<LEN;i++){
+      var ch=guess.charAt(i);
+      box[i].textContent=ch===''?'':ch;
+      box[i].className=ch===''?'':'fill';
+    }
+  }
+  function pushNum(n){
+    if(ended) return;
+    if(guess.length>=LEN){ say('四位已经填满了。按「开锁」，或者「删一位」重填。',''); return; }
+    if(guess.indexOf(String(n))>=0){ say('数字不能重复——四个数各不相同。','bad'); return; }
+    guess+=String(n);
+    tick(420+Number(n)*22,.05,'triangle',.04);
+    paintSlots();
+  }
+  function del(){
+    if(ended) return;
+    guess=guess.slice(0,-1);
+    paintSlots();
+  }
+
+  function evaluate(g){
+    var bulls=0, cows=0, gc=g.split(''), gc2=code.map(String);
+    for(var i=0;i<LEN;i++){
+      if(gc[i]===gc2[i]) bulls++;
+      else if(gc2.indexOf(gc[i])>=0) cows++;
+    }
+    return {b:bulls, c:cows};
+  }
+
+  function submit(){
+    if(ended) return;
+    if(guess.length<LEN){ say('还差 '+(LEN-guess.length)+' 位，先把四位填满。','bad'); return; }
+    if(guess==='0000'){ toast('四个零。锁没有开，你听见锁后面有人翻了个身。'); }
+    var r=evaluate(guess);
+    tried++;
+    $('tried').textContent=String(tried);
+    var marks='';
+    for(var i=0;i<r.b;i++) marks+='●';
+    for(var j=0;j<r.c;j++) marks+='○';
+    if(marks==='') marks='无';
+    addRow(guess, marks);
+    if(r.b===LEN){
+      ended=true;
+      tick(760,.1,'sine',.055); setTimeout(function(){ tick(520,.24,'sine',.05); },130);
+      say('四位全中，开锁！','good');
+      setTimeout(function(){ endGame(true); },700);
+      return;
+    }
+    left--;
+    $('left').textContent=String(left);
+    tick(180,.12,'sawtooth',.045);
+    if(left<=0){
+      ended=true;
+      say('七次用完。锁「咔」地一声，站到了自己那一边——闹钟开始响，响到天亮。','bad');
+      setTimeout(function(){ endGame(false); },780);
+      return;
+    }
+    say('「'+guess+'」：'+r.b+' 位位置对，'+r.c+' 位位置不对。还剩 '+left+' 次。','');
+    guess=''; paintSlots();
+  }
+
+  function addRow(g, marks){
+    var h=$('history');
+    if(h.querySelector('.none')) h.innerHTML='';
+    var row=document.createElement('div');
+    row.className='row';
+    row.innerHTML='<b>'+g+'</b><i>'+marks+'</i>';
+    h.appendChild(row);
+    h.scrollTop=h.scrollHeight;
+  }
+
+  function buildKeys(){
+    var box=$('keys'); box.innerHTML='';
+    for(var n=0;n<=9;n++){
+      (function(d){
+        var b=document.createElement('button');
+        b.type='button'; b.textContent=String(d);
+        b.addEventListener('click',function(){ pushNum(d); });
+        box.appendChild(b);
+      })(n);
+    }
+    var del1=document.createElement('button');
+    del1.type='button'; del1.className='del'; del1.textContent='删一位';
+    del1.addEventListener('click',del);
+    box.appendChild(del1);
+    var ok=document.createElement('button');
+    ok.type='button'; ok.className='ok'; ok.textContent='开 锁';
+    ok.addEventListener('click',submit);
+    box.appendChild(ok);
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2193')<0){ arr.push('FRAG-2193'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent = win?'咔哒一声，锁开了':'锁站到了自己那一边';
+    $('ctext').textContent = win
+      ? '四位数字亮了绿灯，闹钟终于安静下来。你把它翻过来看背面：锁眼里刻着一行小字——「这一把，是第几夜了？」'
+      : '七次试完，锁纹丝不动。闹钟开始响，响到天亮。你把它抓过来，按「再开一把」——这次记得先用 ● 锁住位置，再用 ○ 排除。';
+    $('cfrag').textContent = win?'FRAG-2193 · 已收入':'FRAG-2193 · 未收入';
+  }
+  function endGame(win){
+    ended=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    ended=true;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function reset(){
+    code=makeCode(); guess=''; left=TRIES; tried=0; ended=false;
+    $('overlay').classList.remove('on');
+    $('left').textContent=String(TRIES);
+    $('tried').textContent='0';
+    $('history').innerHTML='<span class="none">还没有猜过。先从 0 1 2 3 试起？</span>';
+    paintSlots();
+    say('按下面的数字键，填满四位再按「开锁」。','');
+  }
+
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  window.addEventListener('keydown',function(e){
+    if(/^[0-9]$/.test(e.key)) pushNum(Number(e.key));
+    else if(e.key==='Backspace'){ e.preventDefault(); del(); }
+    else if(e.key==='Enter') submit();
+  });
+
+  var hits=0, lastHit=0;
+  $('title').addEventListener('click',function(){
+    var n=Date.now();
+    if(n-lastHit>1400) hits=0;
+    lastHit=n; hits++;
+    if(hits>=5){
+      hits=0;
+      toast('锁匠留过一张纸条，字迹很潦草：「头一位，比末一位大。」——每次换锁，这句话都作数。');
+    }
+  });
+
+  buildKeys(); reset();
+})();
+</script>
+</body>
+</html>

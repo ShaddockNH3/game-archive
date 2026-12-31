@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最少围栏 · 档案 1724</title>
+<meta name="ga:title" content="最少围栏">
+<meta name="ga:tagline" content="四乘五的草场，牛散在几处。点格子把它圈进围栏里，围栏用的段数越少越好——一格也不能漏。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2c2718;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#eef2d8 0%,#dde5b8 44%,#c5d29a 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#5f6a3a;text-decoration:none;z-index:30}
+.back:hover{color:#8a3d12}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6f7a4a;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(25px,7.8vw,35px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#3d4620}
+.sub{margin:0 auto 11px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#5c6434}
+.sub b{color:#8a3d12;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#5f6a3a}
+.hud b{color:#3d4620;font-size:14px}
+.hud .bad b{color:#8a3d12}
+.field{padding:10px;border-radius:14px;border:1px solid #a9b577;background:linear-gradient(180deg,#f8f9e8,#e6ecc6);box-shadow:0 4px 0 #c0cb95,0 16px 28px rgba(70,80,30,.15);margin-bottom:11px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.cell{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;
+  background:#e9efcc;border:1px solid #d3dcae;font:700 22px/1 "Songti SC","STSong","SimSun",serif;color:#5c3a18;transition:background .12s}
+.cell.in{background:#bfd98c}
+.cell.wall{border-color:#7a4b1e}
+.cell:active{background:#d4e0ae}
+.cell .sage{font-size:17px;opacity:.5}
+.cell.cow{color:#4a2c0c}
+.cell .badge{position:absolute;right:2px;top:1px;font:9px/1 ui-monospace,Menlo,monospace;color:#8a6a1c}
+.msg{min-height:24px;margin:0 2px 10px;text-align:center;font-size:12.5px;line-height:1.75;color:#5c6434}
+.msg.ok{color:#1f6b2a}.msg.no{color:#8a3d12}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;min-height:48px;border-radius:11px;font:700 14px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+#close{border:none;background:linear-gradient(180deg,#6d9a4a,#3f6f2c);color:#f3ffe9;box-shadow:0 4px 0 #2a4d1c;letter-spacing:.16em}
+#close:active{transform:translateY(3px);box-shadow:0 1px 0 #2a4d1c}
+#wipe{flex:0 0 96px;border:1px solid #a9b577;background:#f8f9e8;color:#5f6a3a}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #a8904a;background:rgba(255,250,224,.9);font-size:12px;line-height:1.8;color:#6b5522}
+.note.on{display:block}
+.note b{color:#8a3d12}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(34,38,16,.88);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #c2b98a;background:linear-gradient(180deg,#fbf6e0,#ebf0d2);box-shadow:0 22px 50px rgba(0,0,0,.32)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#6f7a4a}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.12em;color:#3d4620}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#5c6434}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a5a12;background:#fff3cf}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #c3b784;background:#fff9e6;color:#3d4620;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1724 / least-fence-line</div>
+<main class="wrap">
+  <h1>最少围栏</h1>
+  <p class="sub">点格子，把它圈进围栏；再点一下，放出来。<b>围栏的段数 = 圈内地块与圈外相邻的边数（含草场外沿）</b>，格子上实时写着。把所有的牛都圈进去，并且段数<b>降到最少</b>，才按「合围」。</p>
+  <div class="hud">
+    <span>第 <b id="round">1</b> / 3 块</span>
+    <span>围栏 <b id="per">0</b> 段</span>
+    <span class="bad">白围 <b id="wrong">0</b> / 3 次</span>
+  </div>
+  <section class="field">
+    <div class="grid" id="grid"></div>
+  </section>
+  <p class="msg" id="msg">先看看牛都在哪儿。</p>
+  <div class="btns">
+    <button id="close" type="button">合 围</button>
+    <button id="wipe" type="button">拆了重围</button>
+  </div>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <p class="no" id="ono">ARCHIVE 1724 · 围栏图</p>
+    <h2 id="otitle">三块草场，围栏都到了最少</h2>
+    <p id="otext">最后一块草场合围，木桩一根不多，一段不少。你退后两步看，那道围栏在草地上画出一个奇怪的形状——像一行字，又像一道没写完的算式。</p>
+    <span class="frag" id="ofrag">FRAG-1724 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再围一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const COLS=4, ROWS=5, N=COLS*ROWS, MAXWRONG=3;
+  const LAYOUTS=[
+    {cows:[0,6,13,19]},
+    {cows:[3,4,10,13,19]},
+    {cows:[1,3,8,10,17,19]}
+  ];
+  const $=function(x){ return document.getElementById(x); };
+  let round=0, inside=new Array(N).fill(false), cows=[], opt=0, wrong=0, locked=false, ended=false, hammer=null, cowTaps=0;
+
+  function thunk(f,d,w){
+    try{
+      if(!hammer) hammer=new (window.AudioContext||window.webkitAudioContext)();
+      if(hammer.state==='suspended') hammer.resume();
+      const t=hammer.currentTime, o=hammer.createOscillator(), g=hammer.createGain();
+      o.type=w||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.06,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.1));
+      o.connect(g); g.connect(hammer.destination); o.start(t); o.stop(t+(d||.1)+.03);
+    }catch(e){}
+  }
+  function perimOf(mask){
+    let p=0;
+    for(let i=0;i<N;i++){
+      if(!(mask&(1<<i))) continue;
+      const r=Math.floor(i/COLS), c=i%COLS;
+      if(r===0 || !(mask&(1<<(i-COLS)))) p++;
+      if(r===ROWS-1 || !(mask&(1<<(i+COLS)))) p++;
+      if(c===0 || !(mask&(1<<(i-1)))) p++;
+      if(c===COLS-1 || !(mask&(1<<(i+1)))) p++;
+    }
+    return p;
+  }
+  function bestPerimeter(cowList){
+    let cowMask=0;
+    cowList.forEach(function(i){ cowMask|=(1<<i); });
+    const free=[];
+    for(let i=0;i<N;i++) if(!(cowMask&(1<<i))) free.push(i);
+    const n=free.length;
+    let best=Infinity;
+    for(let s=0;s<(1<<n);s++){
+      let mask=cowMask;
+      for(let k=0;k<n;k++) if(s&(1<<k)) mask|=(1<<free[k]);
+      const p=perimOf(mask);
+      if(p<best) best=p;
+    }
+    return best;
+  }
+  function curMask(){
+    let m=0;
+    for(let i=0;i<N;i++) if(inside[i]) m|=(1<<i);
+    return m;
+  }
+  function fenceSides(i){
+    const r=Math.floor(i/COLS), c=i%COLS;
+    return {
+      top: r===0 || !inside[i-COLS],
+      bottom: r===ROWS-1 || !inside[i+COLS],
+      left: c===0 || !inside[i-1],
+      right: c===COLS-1 || !inside[i+1]
+    };
+  }
+  function paint(){
+    const g=$('grid');
+    for(let i=0;i<N;i++){
+      const el=g.children[i];
+      const isCow=cows.indexOf(i)>=0;
+      let cls='cell'+(inside[i]?' in':'')+(isCow?' cow':'');
+      el.className=cls;
+      let st='';
+      if(inside[i]){
+        const f=fenceSides(i);
+        st='border-top:'+(f.top?'3px solid #7a4b1e':'1px solid #a9c47a')+';'+
+           'border-bottom:'+(f.bottom?'3px solid #7a4b1e':'1px solid #a9c47a')+';'+
+           'border-left:'+(f.left?'3px solid #7a4b1e':'1px solid #a9c47a')+';'+
+           'border-right:'+(f.right?'3px solid #7a4b1e':'1px solid #a9c47a')+';';
+      } else {
+        st='border:1px dashed #ccd4a4;';
+      }
+      el.setAttribute('style',st);
+      el.innerHTML = isCow ? '牛' : (inside[i] ? '<span class="sage">草</span>' : '');
+    }
+    $('per').textContent=perimOf(curMask());
+    $('round').textContent=round+1;
+  }
+  function setupRound(){
+    cows=LAYOUTS[round].cows.slice();
+    inside=new Array(N).fill(false);
+    locked=false;
+    opt=bestPerimeter(cows);
+    paint();
+    $('per').textContent='0';
+    $('msg').textContent='这一块有 '+cows.length+' 头牛。把它们全圈进来，段数越少越好。';
+    $('msg').className='msg';
+  }
+  function toggle(i){
+    if(locked || ended) return;
+    inside[i]=!inside[i];
+    thunk(inside[i]?360:240,.06);
+    paint();
+    let outside=0;
+    cows.forEach(function(c){ if(!inside[c]) outside++; });
+    if(outside>0){ $('msg').textContent='还有 '+outside+' 头牛站在围栏外面。'; $('msg').className='msg'; }
+    else { $('msg').textContent='牛都圈进来了。现在看看段数还能不能少。'; $('msg').className='msg'; }
+  }
+  function doClose(){
+    if(locked || ended) return;
+    let outside=0;
+    cows.forEach(function(c){ if(!inside[c]) outside++; });
+    if(outside>0){
+      thunk(140,.24,'sawtooth');
+      $('msg').textContent='围栏里还少 '+outside+' 头牛——这样合围不算数。';
+      $('msg').className='msg no';
+      return;
+    }
+    const p=perimOf(curMask());
+    if(p<=opt){
+      locked=true;
+      thunk(620,.13); setTimeout(function(){ thunk(820,.18); },110);
+      $('msg').textContent='合围！'+p+' 段，已经是这块草场最少的一段不多。';
+      $('msg').className='msg ok';
+      setTimeout(function(){
+        if(round>=LAYOUTS.length-1){ finish(true); }
+        else { round++; setupRound(); }
+      },900);
+    } else {
+      wrong++;
+      $('wrong').textContent=wrong;
+      thunk(160,.26,'sawtooth');
+      $('msg').textContent='牛都进去了，可围栏用了 '+p+' 段——还能再少 '+(p-opt)+' 段。（白围 '+wrong+' / 3）';
+      $('msg').className='msg no';
+      if(wrong>=MAXWRONG){
+        locked=true; ended=true;
+        setTimeout(function(){ finish(false); },900);
+      }
+    }
+  }
+
+  function store(){
+    try{
+      let v=null;
+      try{ v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ v=null; }
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-1724')<0){ v.push('FRAG-1724'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+  function finish(win){
+    locked=true; ended=true;
+    if(win) store();
+    $('ono').textContent=win?'ARCHIVE 1724 · 围栏图':'ARCHIVE 1724 · 围栏散了';
+    $('otitle').textContent=win?'三块草场，围栏都到了最少':'白围三次，木桩全倒了';
+    $('otext').textContent=win
+      ?'最后一块草场合围，木桩一根不多，一段不少。你退后两步看，那道围栏在草地上画出一个奇怪的形状——像一行字，又像一道没写完的算式。'
+      :'三次合围都多用了木桩，牧场的老人把桩子一根根拔起来，说：“围栏不是围得越多越牢，是围得越省越对。”牛在一边看着，一声不吭。';
+    $('ofrag').textContent=win?'FRAG-1724 · 已收入':'FRAG-1724 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; wrong=0; ended=false; locked=false;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    setupRound();
+  }
+
+  const grid=$('grid');
+  for(let i=0;i<N;i++){
+    const d=document.createElement('div');
+    d.className='cell';
+    (function(idx){
+      d.addEventListener('click',function(){
+        if(round===0){
+          cowTaps++;
+          if(cowTaps===7 && !$('note').classList.contains('on')){
+            $('note').innerHTML='围栏的木桩上刻着几道浅痕，凑近看是一句话：<b>“圈牛容易，圈数难。”</b><br>“再往前走到田埂尽头，<b>1743</b> 号档案里那个人，围了一辈子数，到现在还差一只没圈进去。”';
+            $('note').classList.add('on');
+            thunk(196,.4,'sine');
+          }
+        }
+        toggle(idx);
+      });
+    })(i);
+    grid.appendChild(d);
+  }
+  $('close').addEventListener('click',doClose);
+  $('wipe').addEventListener('click',function(){ if(!locked && !ended) setupRound(); });
+  $('again').addEventListener('click',restart);
+
+  window.__GA_FINISH=function(){
+    locked=true; ended=true;
+    store();
+    $('ono').textContent='ARCHIVE 1724 · 围栏图';
+    $('otitle').textContent='三块草场，围栏都到了最少';
+    $('otext').textContent='最后一块草场合围，木桩一根不多，一段不少。';
+    $('ofrag').textContent='FRAG-1724 · 已收入';
+    $('overlay').classList.add('on');
+  };
+
+  setupRound();
+})();
+</script>
+</body>
+</html>

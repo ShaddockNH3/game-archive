@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骰子展开图 · 档案 2319</title>
+<meta name="ga:title" content="骰子展开图">
+<meta name="ga:tagline" content="一张纸板上摊着六个数，折成方块之后，哪个数会和哪个数脸对脸？摊主只问六回，错两回就请你走人。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2e2618;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#f4e8cf,#e6d2aa 55%,#cdb382)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d5a30;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8f6c42;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.14em;color:#3a2410;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.82;color:#6a4a28}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7d5a30}
+.hud b{color:#3a2410;font-size:13px}
+.sheet{padding:14px 12px 14px;border-radius:12px;border:1px solid #b69866;background:linear-gradient(170deg,#fbf3e0,#ecd9b4);box-shadow:0 5px 0 #b69866,0 14px 26px rgba(90,60,20,.25)}
+.net{display:grid;gap:4px;justify-content:center;margin:4px auto 12px;max-width:300px}
+.ncell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:7px;background:linear-gradient(160deg,#fffdf5,#e8dcc0);border:1px solid #b9a67e;box-shadow:0 3px 0 #a9946a;font:800 clamp(18px,5.6vw,24px)/1 "Songti SC","STSong",serif;color:#2a241a}
+.ncell.void{visibility:hidden}
+.ncell.ask{background:linear-gradient(160deg,#ffe9ac,#edc26a);box-shadow:0 3px 0 #a9946a,0 0 0 3px #c8553d;color:#2a1a06}
+.qline{margin:0 0 10px;text-align:center;font-size:13.5px;line-height:1.7;color:#3a2410;font-family:"Songti SC","STSong",serif}
+.qline b{color:#a8321a;font-size:18px;margin:0 2px}
+.opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.opt{flex:1 1 0;min-width:72px;max-width:110px;min-height:52px;border-radius:10px;border:1px solid #8a6234;background:#f6e7c6;color:#4a2f14;font:800 24px/1 "Songti SC","STSong",serif;cursor:pointer;box-shadow:0 4px 0 #8a6234;transition:transform .07s,box-shadow .07s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6234}
+.opt.right{background:linear-gradient(180deg,#bfe3b0,#77b56a);color:#163a10;border-color:#3f7a36}
+.opt.wrong{background:linear-gradient(180deg,#f3b3a2,#d97a64);color:#3a120a;border-color:#8a3a2a}
+.opt:disabled{cursor:default}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 22px;border-radius:10px;border:1px solid #8a6234;background:#f6e7c6;color:#5a3a18;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#c8553d,#a5382a);color:#fff3e2;border-color:#8a2a1e;box-shadow:0 4px 0 #6d2016}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#6a4a28}
+.msg.ok{color:#2f7a45}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b69866;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7d5a30;background:rgba(255,248,230,.4)}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#3a2410;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,20,8,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2319 / dice-net-fold</div>
+<main class="wrap">
+  <h1 id="title">骰子展开图</h1>
+  <p class="sub">纸板上摊着六个数。把它折成方块以后，<b>红框那个数的对面是几</b>？<br>摊主连着问六回，错两回，他就去招呼下一位客人了。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 6 问</span><span>答对 <b id="right">0</b></span><span>答错 <b id="wrong">0</b> / 2</span></div>
+  <section class="sheet">
+    <div class="net" id="net"></div>
+    <p class="qline" id="qline">折起来，红框那个数的对面是几？</p>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg" role="status">先在心里折一折，再选。</p>
+  </section>
+  <p class="tip"><b>摊主的折纸窍门：</b>挨着的两个面永远不会面对面。沿着折线一格一格往旁边滚：往右滚一格，原来的「上面」就翻到了右边。会滚的人，十秒钟就能找到对面。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2319 · 收摊</small>
+    <h2 id="ctitle">六问只错一问，摊主服了</h2>
+    <p id="ctext">摊主把那张纸板翻过来折过去，最后折成一个小方块推到你面前：「送你了。这盒骰子本来有十二颗，展开图只找回六张，剩下的——大概叫谁折走了。」</p>
+    <span class="frag" id="cfrag">FRAG-2319 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再折一轮</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var NETS=[
+    {rows:4,cols:3,cells:[[0,1],[1,0],[1,1],[1,2],[2,1],[3,1]],pairs:[['0,1','2,1'],['1,1','3,1'],['1,0','1,2']]},
+    {rows:3,cols:4,cells:[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]],pairs:[['0,0','1,2'],['0,1','2,2'],['1,1','2,3']]},
+    {rows:3,cols:4,cells:[[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]],pairs:[['0,0','2,0'],['1,0','1,2'],['1,1','1,3']]},
+    {rows:4,cols:3,cells:[[0,0],[0,1],[1,1],[2,1],[2,2],[3,1]],pairs:[['0,0','2,2'],['0,1','2,1'],['1,1','3,1']]}
+  ];
+  var ROUNDS=6, MAXWRONG=2;
+  var round=0, right=0, wrong=0, locked=true, over=false, askNum=0, answer=0, pairs=[];
+  var $=function(id){return document.getElementById(id)};
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function newQuestion(){
+    var net=NETS[Math.floor(Math.random()*NETS.length)];
+    var nums=shuffle([1,2,3,4,5,6]);
+    var map={};
+    net.cells.forEach(function(rc,i){ map[rc[0]+','+rc[1]]=nums[i]; });
+    pairs=net.pairs;
+    var pair=pairs[Math.floor(Math.random()*pairs.length)];
+    var swap=Math.random()<0.5;
+    var qkey=swap?pair[1]:pair[0], akey=swap?pair[0]:pair[1];
+    askNum=map[qkey];
+    answer=map[akey];
+
+    var grid=$('net');
+    grid.style.gridTemplateColumns='repeat('+net.cols+',1fr)';
+    grid.style.maxWidth=(net.cols*64+16)+'px';
+    grid.innerHTML='';
+    for(var r=0;r<net.rows;r++){
+      for(var c=0;c<net.cols;c++){
+        var k=r+','+c;
+        var d=document.createElement('div');
+        if(map[k]===undefined){ d.className='ncell void'; d.textContent=''; }
+        else { d.className='ncell'+(k===qkey?' ask':''); d.textContent=map[k]; }
+        grid.appendChild(d);
+      }
+    }
+    $('qline').innerHTML='折成方块后，红框里 <b>'+askNum+'</b> 的对面是几？';
+    $('rd').textContent=round+1;
+    $('msg').textContent='先在心里折一折，再选。'; $('msg').className='msg';
+
+    var opts=[answer];
+    var others=shuffle([1,2,3,4,5,6].filter(function(n){ return n!==answer && n!==askNum; }));
+    opts.push(others[0], others[1]);
+    shuffle(opts);
+    var box=$('opts'); box.innerHTML='';
+    opts.forEach(function(n){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt'; b.textContent=n;
+      b.addEventListener('click',function(){ choose(n,b); });
+      box.appendChild(b);
+    });
+    locked=false;
+  }
+
+  function choose(n,btn){
+    if(locked||over) return;
+    locked=true;
+    var all=$('opts').querySelectorAll('.opt');
+    [].forEach.call(all,function(o){ o.disabled=true; });
+    if(n===answer){
+      right++; btn.classList.add('right');
+      blip(680,0.1,'triangle');
+      $('msg').textContent='对。'+askNum+' 和 '+answer+' 隔着折线，折起来正好脸对脸。'; $('msg').className='msg ok';
+    } else {
+      wrong++; btn.classList.add('wrong');
+      [].forEach.call(all,function(o){ if(+o.textContent===answer) o.classList.add('right'); });
+      blip(140,0.22,'sawtooth');
+      $('msg').textContent='不对。'+askNum+' 的对面是 '+answer+'，不是 '+n+'。'; $('msg').className='msg bad';
+    }
+    $('right').textContent=right; $('wrong').textContent=wrong;
+    setTimeout(function(){
+      round++;
+      if(wrong>=MAXWRONG){ over=true; finish(false); return; }
+      if(round>=ROUNDS){ over=true; finish(right>=5); return; }
+      newQuestion();
+    },1250);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-2319')<0){ v.push('FRAG-2319'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2319 · 收摊':'ARCHIVE 2319 · 被请走';
+    $('ctitle').textContent=win?'六问只错一问，摊主服了':'错了两问，下一位客人';
+    $('ctext').textContent=win
+      ?'摊主把那张纸板翻过来折过去，最后折成一个小方块推到你面前：「送你了。这盒骰子本来有十二颗，展开图只找回六张，剩下的——大概叫谁折走了。」'
+      :'摊主把纸板一收，朝墙边扬了扬下巴：「下一位。」你走出几步再回头，他正把那六个数重新抄到另一张纸板上。';
+    $('cfrag').textContent=win?'FRAG-2319 · 已收入':'FRAG-2319 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    round=0; right=0; wrong=0; over=false; locked=true;
+    $('right').textContent='0'; $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    newQuestion();
+  }
+
+  $('again').addEventListener('click',reset);
+
+  var titleTaps=0, titleAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-titleAt>1400) titleTaps=0; titleAt=now; titleTaps++;
+    if(titleTaps>=5){
+      titleTaps=0;
+      var t=$('toast'); t.textContent='柜子底下压着一摞旧骰盒，盒盖上的编号是 2306——公证处的，公证过的骰子，折起来六个面都得认账。';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3000);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑轮组的小心思 · 档案 1783</title>
+<meta name="ga:title" content="滑轮组的小心思">
+<meta name="ga:tagline" content="一个动滑轮，拉力减一半。载荷和手劲都写在牌子上，该挂几个动滑轮，才能既拉得动又不多绕绳子？">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f2ecd8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#1a1712}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b3a583;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#6e6450;z-index:40}
+main{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(25px,7.4vw,32px);letter-spacing:.12em;color:#ffd98a;font-weight:800}
+.lede{margin:0 0 12px;font-size:12.5px;line-height:1.85;color:#c4b795}
+.lede b{color:#ffd98a;font-weight:600}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.plate{padding:12px 10px;text-align:center;border-radius:10px;border:1px solid #5a4a2e;background:linear-gradient(180deg,#33291a,#211a10)}
+.plate small{display:block;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a08c64}
+.plate b{display:block;margin-top:4px;font-size:24px;color:#ffd98a}
+.plate b em{font-style:normal;font-size:12px;color:#b3a583;margin-left:3px}
+.ask{padding:11px 13px;border-radius:10px;border:1px dashed #6a5734;background:rgba(15,12,7,.6);font-size:12.5px;line-height:1.8;color:#c4b795}
+.ask b{color:#ffd98a}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}
+.opt{min-height:64px;border-radius:9px;border:1px solid #6a5734;background:linear-gradient(180deg,#3a2f1d,#241c10);color:#f2e6c8;font:700 18px/1.1 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 #120d06}
+.opt small{font:9px/1 ui-monospace,Menlo,monospace;font-weight:400;color:#a08c64}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 #120d06}
+.opt.no{animation:no .28s;border-color:#c2593a}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hud{display:flex;justify-content:space-between;margin:13px 2px 0;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a08c64}
+.hud b{color:#ffd98a;font-size:14px}
+.msg{min-height:44px;margin:9px 0 0;font-size:12.5px;line-height:1.8;color:#c4b795}
+.msg.ok{color:#a4e2a0}.msg.no{color:#ff9c86}.msg.secret{color:#ffd98a}
+.row button{width:100%;min-height:44px;margin-top:10px;border-radius:10px;border:1px solid #5a4a2e;background:#2a2115;color:#efe3c6;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #6a5734;background:linear-gradient(180deg,#2d2416,#14100a)}
+.ono{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b3a583;margin:0}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.06em;color:#ffd98a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#c4b795}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a4a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#221a0e}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:10px;border:1px solid #5a4a2e;background:#2a2115;color:#f2ecd8;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1783 / pulley-scheme</div>
+<main>
+  <h1>滑轮组的小心思</h1>
+  <p class="lede">牌子上写着两件事：<b>载荷多重</b>，<b>你的手劲限多少</b>。规矩只有一条：<b>每挂一个动滑轮，所需拉力减半</b>。选出「能让拉力降到限力以内」且<b>数量最少</b>的动滑轮。六张牌子，错三张，组长叫你去理绳子。</p>
+  <div class="board">
+    <div class="plate"><small>载 荷</small><b><span id="load">—</span><em>千克</em></b></div>
+    <div class="plate"><small>手 劲 限 力</small><b><span id="limit">—</span><em>千克</em></b></div>
+  </div>
+  <div class="ask">牌子 <b id="noN">1</b> / 6：要挂 <b>几个动滑轮</b>，才拉得动、又不浪费绳子？<br><small style="color:#a08c64">拉力 = 载荷 ÷ 2 的「动滑轮个数」次方</small></div>
+  <div class="opts" id="opts"></div>
+  <div class="hud"><span>答对 <b id="okN">0</b> / 6</span><span>答错 <b id="badN">0</b> / 3</span></div>
+  <p class="msg" id="msg">先在心里把载荷连着减半，数数减几次才够低。</p>
+  <div class="row"><button id="reset" type="button">换一摞牌子</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <p class="ono" id="ono">档案 1783 · 挂绳记录</p>
+    <h2 id="ohead">六张牌子，绳子一根没多绕</h2>
+    <p id="otext">组长看了看你挂的滑轮组，点点头：「省力，也省绳。」他顺手把一截余绳递给你：「拿着，1784 号换机油的时候，用它拴住那个总想跑的车。」</p>
+    <span class="frag" id="of">FRAG-1783 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再挂一组</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var POOL=[
+    {w:160, l:25},
+    {w:200, l:60},
+    {w:360, l:30},
+    {w:72, l:40},
+    {w:500, l:70},
+    {w:128, l:18},
+    {w:240, l:35}
+  ];
+  var rounds=[], at=0, ok=0, bad=0, over=false, ac=null, loadTaps=0;
+  var msg=document.getElementById('msg');
+
+  function go(f,d,w){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=w||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.09,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.02);
+    }catch(e){}
+  }
+  function say(t,k){ msg.textContent=t; msg.className='msg'+(k?' '+k:''); }
+  function needFor(r){
+    for(var n=0;n<=5;n++) if(r.w/Math.pow(2,n)<=r.l) return n;
+    return 5;
+  }
+  function build(){
+    var box=document.getElementById('opts'); box.innerHTML='';
+    for(var n=0;n<=4;n++){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt'; b.dataset.n=n;
+      b.innerHTML=n+'<small>动滑轮</small>';
+      box.appendChild(b);
+    }
+  }
+  function show(){
+    var r=rounds[at];
+    document.getElementById('load').textContent=r.w;
+    document.getElementById('limit').textContent=r.l;
+    document.getElementById('noN').textContent=at+1;
+  }
+  function hud(){ document.getElementById('okN').textContent=ok; document.getElementById('badN').textContent=bad; }
+
+  function pick(n){
+    if(over) return;
+    var r=rounds[at], right=needFor(r);
+    if(n===right){
+      ok++; hud(); go(560+ok*30,90,'triangle');
+      if(ok>=rounds.length){
+        over=true;
+        say('六张牌子，绳子一根没多绕。','ok');
+        setTimeout(function(){ finish(true); },620);
+        return;
+      }
+      at++; hud(); show();
+      say('对。拉力 '+r.w+' ÷ 2 的 '+right+' 次方，正好落在 '+r.l+' 千克以内。下一张。','ok');
+      return;
+    }
+    bad++; hud();
+    var btn=document.querySelector('.opt[data-n="'+n+'"]');
+    if(btn){ btn.classList.add('no'); setTimeout(function(){ btn.classList.remove('no'); },300); }
+    go(150,180,'sawtooth');
+    if(bad>=3){
+      over=true;
+      say('三张都错了。组长解开绳子：「先减半，再减半，数着减——别凭眼睛猜。」','no');
+      setTimeout(function(){ finish(false); },720);
+      return;
+    }
+    var force=r.w/Math.pow(2,n);
+    say(force>r.l ? '拉不动。'+n+' 个动滑轮，拉力还有 '+force+' 千克，超了限力。' : '拉得动，可多绕了绳子。组长只认「最少的那几个」。','no');
+    hud();
+  }
+
+  function finish(won){
+    if(won){
+      try{
+        var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+        if(!Array.isArray(a)) a=[];
+        if(a.indexOf('FRAG-1783')===-1){ a.push('FRAG-1783'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+      }catch(e){}
+    }
+    document.getElementById('ono').textContent=won?'档案 1783 · 挂绳记录':'档案 1783 · 理绳记录';
+    document.getElementById('ohead').textContent=won?'六张牌子，绳子一根没多绕':'三张错牌，绳子乱成一团';
+    document.getElementById('otext').textContent=won
+      ?'组长看了看你挂的滑轮组，点点头：「省力，也省绳。」他顺手把一截余绳递给你：「拿着，1784 号换机油的时候，用它拴住那个总想跑的车。」'
+      :'三张错牌，绳子在地上绕成一团。组长的法子很朴素：把载荷对着限力，一次一次除以二，除到够低为止——除的次数，就是动滑轮的个数。';
+    document.getElementById('of').textContent=won?'FRAG-1783 · 已收入':'FRAG-1783 · 未收入';
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1783')===-1){ a.push('FRAG-1783'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    try{
+      document.getElementById('ono').textContent='档案 1783 · 挂绳记录';
+      document.getElementById('ohead').textContent='六张牌子，绳子一根没多绕';
+      document.getElementById('otext').textContent='组长看了看你挂的滑轮组，点点头：「省力，也省绳。」他顺手把一截余绳递给你：「拿着，1784 号换机油的时候，用它拴住那个总想跑的车。」';
+      document.getElementById('of').textContent='FRAG-1783 · 已收入';
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  };
+
+  function reset(){
+    over=false; at=0; ok=0; bad=0;
+    rounds=POOL.slice();
+    for(var i=rounds.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=rounds[i]; rounds[i]=rounds[j]; rounds[j]=t; }
+    rounds=rounds.slice(0,6);
+    document.getElementById('overlay').classList.remove('on');
+    hud(); show();
+    say('先在心里把载荷连着减半，数数减几次才够低。');
+  }
+
+  document.getElementById('opts').addEventListener('click',function(ev){
+    var b=ev.target.closest ? ev.target.closest('.opt') : null;
+    if(b) pick(Number(b.dataset.n));
+  });
+  document.getElementById('load').addEventListener('click',function(){
+    loadTaps++;
+    if(loadTaps===5){
+      say('负重牌的背面有一行粉笔字：「一个动滑轮，替你省一半力；1784 号的油底壳，替你省一半心。」','secret');
+      go(680,180,'sine');
+    }
+  });
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  build(); reset();
+})();
+</script>
+</body>
+</html>

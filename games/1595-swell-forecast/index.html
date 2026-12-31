@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浪高预报 · 档案 1595</title>
+<meta name="ga:title" content="浪高预报">
+<meta name="ga:tagline" content="前四天的浪高写在板上，第五天由你报。先看相邻两天的差，找出规律，再把明天的数拨出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#cfe9e2;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background:radial-gradient(700px 480px at 50% -14%,#163a44,#0b2028 58%,#050f14)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#6fa39a;text-decoration:none;z-index:40}
+.back:hover{color:#a9f0e0}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4a7a72;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#e6fbf6;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#8fbdb4;font-family:system-ui,sans-serif}
+.sub b{color:#7fe6c8;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6fa39a}
+.hud b{color:#7fe6c8;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.panel{padding:13px 12px 14px;border-radius:16px;border:1px solid #1d4a50;background:linear-gradient(180deg,rgba(14,44,52,.94),rgba(6,22,28,.96));box-shadow:0 8px 0 #030f12,0 20px 40px rgba(0,0,0,.45)}
+.chart{position:relative;height:190px;border-radius:12px;border:1px solid #1d4a50;background:linear-gradient(180deg,#0a232b,#06161c);overflow:hidden;margin-bottom:11px}
+.chart .gl{position:absolute;left:0;right:0;height:1px;background:rgba(120,210,200,.1)}
+.chart .axl{position:absolute;left:4px;font:9px/1 ui-monospace,Menlo,monospace;color:#4a7a72;transform:translateY(-50%)}
+.bars{position:absolute;left:30px;right:10px;bottom:22px;top:12px;display:flex;align-items:flex-end;justify-content:space-around;gap:6px}
+.col{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.col .val{font:700 11px/1 ui-monospace,Menlo,monospace;color:#a9d8cf;margin-bottom:4px}
+.col .bar{width:70%;max-width:34px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#5fc9b8,#1f7a6e);transition:height .25s}
+.col.today .bar{background:linear-gradient(180deg,#ffd98a,#c99a3a)}
+.col.today .val{color:#ffd98a}
+.col.future .bar{background:linear-gradient(180deg,#7fd0ff,#2f7aa8)}
+.col.future .val{color:#7fd0ff}
+.col .day{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:9px/1 ui-monospace,Menlo,monospace;color:#4a7a72}
+.col.today .day{color:#c99a3a}
+.col.future .day{color:#2f7aa8}
+.forecast{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:11px}
+.forecast .fl{font:11px/1.5 system-ui,sans-serif;color:#8fbdb4}
+.forecast .fv{min-width:84px;text-align:center;padding:6px 10px;border-radius:10px;border:1.5px solid #2f7aa8;background:#0a2634;font:800 26px/1 ui-monospace,Menlo,monospace;color:#7fd0ff}
+.nudge{width:52px;height:48px;border-radius:11px;border:1px solid #1d4a50;background:#0f333c;color:#cfe9e2;font:700 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.nudge:active{transform:translateY(2px)}
+.ctrl{display:flex;gap:9px}
+.publish{flex:1;min-height:52px;border-radius:12px;border:1px solid #1f8a76;background:linear-gradient(180deg,#5fd0b8,#1f8a76);color:#03211c;font:800 16px/1 "Songti SC","STSong",serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 5px 0 #146355}
+.reset{flex:0 0 96px;border:1px solid #1d4a50;background:#0f333c;color:#8fbdb4;border-radius:12px;font:600 12.5px/1.3 system-ui,sans-serif;cursor:pointer}
+.ctrl button:active{transform:translateY(3px);box-shadow:none}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#8fbdb4;font-family:system-ui,sans-serif}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #1d4a50;border-radius:10px;background:rgba(4,16,20,.5);font-size:11.5px;line-height:1.8;color:#7fa8a0;font-family:system-ui,sans-serif}
+.note b{color:#7fe6c8}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #1d4a50;background:#0f333c;color:#cfe9e2;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;font-family:system-ui,sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,14,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #1d4a50;background:linear-gradient(180deg,#0e333c,#04161c)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6fa39a}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#e6fbf6;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#8fbdb4;font-family:system-ui,sans-serif}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #1d4a50;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7fe6c8;background:#0a2830}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #1d4a50;background:#0f333c;color:#cfe9e2;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1595 / swell-forecast</div>
+<main class="wrap">
+  <h1 id="title">浪高预报</h1>
+  <p class="sub">前四天的浪高写在板上，第五天由你报。<br>先看<b>相邻两天的差</b>，找出规律，再把明天的数用 ◀ ▶ 拨出来，按「发布预报」。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 4 次预报</span>
+    <span>报准 <b id="okN">0</b></span>
+    <span class="bad">报偏 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="panel">
+    <div class="chart" id="chart">
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="forecast">
+      <button class="nudge" id="minusBtn" type="button">◀</button>
+      <div>
+        <div class="fl">第五天预报（米）</div>
+        <div class="fv" id="fv">0.0</div>
+      </div>
+      <button class="nudge" id="plusBtn" type="button">▶</button>
+    </div>
+    <div class="ctrl">
+      <button class="reset" id="resetBtn" type="button">归零</button>
+      <button class="publish" id="publishBtn" type="button">发布预报</button>
+    </div>
+    <p class="msg" id="msg">用 ◀ ▶ 把第五天的数拨到你觉得对的地方。</p>
+  </section>
+  <div class="note"><b>气象站的老规矩：</b>规律可能是一天一涨、一天涨一截再退半截、隔天来回摆，也可能是涨得越来越多。把四天的数按顺序写下来，两两相减，看看差本身有没有规律。报数误差在 0.2 米以内算准。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1595 · 预报发布</div>
+    <h2 id="ctitle">四次预报，一次没偏</h2>
+    <p id="ctext">预报贴上了码头布告栏。第二天浪高果然照着数来了，渔民们对着布告栏点了点头，又看了看天上。</p>
+    <span class="frag" id="cfrag">FRAG-1595 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=[
+    {past:[2.0,3.0,2.5,3.5], ans:3.0, why:'涨 1 米、退 0.5 米，再涨 1 米——这回该退 0.5 米了。'},
+    {past:[1.5,2.5,3.5,4.5], ans:5.5, why:'每天都比前一天高 1 米。'},
+    {past:[4.0,2.0,4.0,2.0], ans:4.0, why:'高一天、低一天，来回摆。'},
+    {past:[1.0,2.0,4.0,7.0], ans:11.0, why:'每天涨得越来越多：+1、+2、+3，下一步该 +4。'}
+  ];
+  var round=0, ok=0, bad=0, over=false, ac=null, value=0;
+  var MAXV=12;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function blip(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function paintChart(){
+    var R=ROUNDS[round];
+    var days=['一','二','三','四'];
+    var html='';
+    var scale=MAXV;
+    for(var i=0;i<4;i++){
+      var h=Math.max(6,R.past[i]/scale*100);
+      html+='<div class="col'+(i===3?' today':'')+'"><span class="val">'+R.past[i].toFixed(1)+'</span><div class="bar" style="height:'+h.toFixed(1)+'%"></div><span class="day">第'+days[i]+'天</span></div>';
+    }
+    var hf=Math.max(6,value/scale*100);
+    html+='<div class="col future"><span class="val">'+value.toFixed(1)+'</span><div class="bar" style="height:'+hf.toFixed(1)+'%"></div><span class="day">第五天</span></div>';
+    $('bars').innerHTML=html;
+    $('fv').textContent=value.toFixed(1);
+    $('roundN').textContent=round+1;
+  }
+  function buildGrid(){
+    var g='';
+    for(var v=0;v<=12;v+=2){
+      var y=(v/(MAXV*0.72)*100);
+      g+='<div class="gl" style="bottom:calc(22px + '+(y*0.01)+' * (100% - 34px))"></div>';
+    }
+    return g;
+  }
+  function setValue(v){
+    value=Math.max(0,Math.min(MAXV,Math.round(v*2)/2));
+    paintChart();
+  }
+  function publish(){
+    if(over) return;
+    var R=ROUNDS[round];
+    var d=value-R.ans;
+    if(Math.abs(d)<=0.2+1e-9){
+      ok++;
+      $('okN').textContent=ok;
+      round++;
+      blip(540,110,'sine'); setTimeout(function(){ blip(720,150,'sine'); },80);
+      if(round>=ROUNDS.length){
+        over=true;
+        say('四次预报全中。','ok');
+        setTimeout(function(){ end(true); },560);
+        return;
+      }
+      value=0;
+      paintChart();
+      say('报准了！'+R.why,'ok');
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      blip(140,200,'sawtooth');
+      if(bad>=3){
+        over=true;
+        say('三次报偏，布告栏不让你贴了。','no');
+        setTimeout(function(){ end(false); },620);
+        return;
+      }
+      say('偏了 '+(d>0?'高':'低')+' '+Math.abs(d).toFixed(1)+' 米。还剩 '+(3-bad)+' 次机会。','no');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1595')<0){ arr.push('FRAG-1595'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1595 · 预报发布':'ARCHIVE 1595 · 布告栏退稿';
+    $('ctitle').textContent=win?'四次预报，一次没偏':'三次报偏，退稿了';
+    $('ctext').textContent=win
+      ?'预报贴上了码头布告栏。第二天浪高果然照着数来了，渔民们对着布告栏点了点头，又看了看天上。'
+      :'三次报偏，布告栏没让你贴。老气象员把四天的数抄成一行：先两两相减，看差怎么走，再往第五天推。';
+    $('cfrag').textContent=win?'FRAG-1595 · 已收入':'FRAG-1595 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ok=0; bad=0; over=false; value=0;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    paintChart();
+    say('用 ◀ ▶ 把第五天的数拨到你觉得对的地方。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('minusBtn').addEventListener('click',function(){ if(!over){ setValue(value-0.5); blip(300,50,'triangle'); } });
+  $('plusBtn').addEventListener('click',function(){ if(!over){ setValue(value+0.5); blip(380,50,'triangle'); } });
+  $('publishBtn').addEventListener('click',publish);
+  $('resetBtn').addEventListener('click',function(){ if(!over){ setValue(0); say('拨回零了。'); } });
+  $('again').addEventListener('click',restart);
+  window.addEventListener('keydown',function(ev){
+    if(ev.key==='ArrowLeft'){ ev.preventDefault(); if(!over) setValue(value-0.5); }
+    if(ev.key==='ArrowRight'){ ev.preventDefault(); if(!over) setValue(value+0.5); }
+    if(ev.key==='Enter') publish();
+  });
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='图表背面用铅笔写着：「浪高是数出来的，海图是画出来的；1596 号那张图缺了一块，正等人滑回去。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4200);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

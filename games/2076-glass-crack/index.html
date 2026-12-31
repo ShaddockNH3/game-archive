@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碎屏还原 · 档案 2076</title>
+<meta name="ga:title" content="碎屏还原">
+<meta name="ga:tagline" content="屏幕被谁敲裂成九块，拼不回原样就开不了机；挪动碎块，把它们拼回原来的顺序。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e8eef8;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(700px 420px at 50% -6%,#22324a,#101a28 58%,#060b12)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#7f9bc0;text-decoration:none;z-index:40}
+.back:hover{color:#7fd8ff}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#566f8a;letter-spacing:.05em;z-index:40}
+.wrap{max-width:380px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(26px,7.4vw,34px);letter-spacing:.2em;text-indent:.2em;color:#7fd8ff;font-weight:800;text-shadow:0 0 18px rgba(127,216,255,.35);cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#9fb6d0}
+.sub b{color:#7fd8ff}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 monospace;color:#7f9bc0}
+.hud b{color:#ffd166;font-size:14px}
+.hud .bad b{color:#ff9a8a}
+.screen{position:relative;border-radius:14px;border:3px solid #2a4a6a;background:#08111c;padding:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.8),0 14px 30px rgba(0,0,0,.5)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tile{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid #2e5a80;background:linear-gradient(135deg,#1c3a5c,#12283e);color:#eaf4ff;font:800 clamp(22px,8vw,34px)/1 ui-monospace,Menlo,monospace;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .12s;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 41%,transparent 44%);pointer-events:none}
+.tile:hover{background:linear-gradient(135deg,#234a72,#16314c)}
+.tile:active{transform:scale(.96)}
+.tile.blank{background:#08111c;border-style:dashed;border-color:#1c354e;cursor:default}
+.tile.blank::after{display:none}
+.tile.ok{background:linear-gradient(135deg,#1e6a52,#124434);border-color:#3a9a78}
+.crack{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 48%,rgba(255,140,120,.35) 49%,transparent 50%),linear-gradient(60deg,transparent 30%,rgba(255,140,120,.22) 31%,transparent 32%)}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fb6d0}
+.msg.ok{color:#8fe0a0}.msg.no{color:#ff9a8a}
+.tip{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#7f9bc0}
+.tip b{color:#7fd8ff}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2a4a6a;border-radius:9px;background:#0e1c2c;color:#7f9bc0;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#12263c;border:1px solid #3a6a94;color:#e8eef8;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,12,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3a6a94;background:linear-gradient(180deg,#12263c,#071220)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#7f9bc0}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#7fd8ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fb6d0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3a6a94;background:#0c2036;color:#ffd166;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3a6a94;background:#173456;color:#e8eef8;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2076 / glass-crack</div>
+<main class="wrap">
+  <h1 id="title">碎屏还原</h1>
+  <p class="sub">屏幕被敲成了九块，其中一块碎没了，留下一个空位。<br><b>点空位旁边的碎块</b>，它就会滑进空位。把 1 到 8 按顺序排回原样——三块屏，每块限时 100 秒。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 3 块屏</span><span>已挪 <b id="moves">0</b> 步</span><span class="bad">倒计时 <b id="time">100</b>s</span></div>
+  <section class="screen"><div class="board" id="board"></div><div class="crack"></div></section>
+  <p class="msg" id="msg">点空位旁边的碎块，把它挪进空位。</p>
+  <p class="tip"><b>小窍门：</b>先把第一排排好，再排第二排；最后 2×2 要顺着转圈挪。别把已排好的行拆了。</p>
+  <div class="foot"><button id="reset" type="button">换一块屏</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2076 · 三块屏拼齐</div>
+    <h2 id="ctitle">三块屏，拼回原样</h2>
+    <p id="ctext">最后一块碎块归位，屏幕闪了一下，亮起来。你这才看清原来那幅画面：一台街机亮着屏，屏里坐着一个也在拼屏的人。</p>
+    <span class="frag" id="cfrag">FRAG-2076 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=3, LIMIT=100, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var cells=[], moves=0, round=0, timeLeft=LIMIT, over=false, locked=false, tick=null, lastMove=-1;
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3200);
+  }
+  function solved(){
+    for(var i=0;i<8;i++) if(cells[i]!==i) return false;
+    return cells[8]===8;
+  }
+  function shuffle(){
+    cells=[0,1,2,3,4,5,6,7,8];
+    var blank=8, prev=-1;
+    for(var k=0;k<120;k++){
+      var nb=neighbors(blank);
+      nb=nb.filter(function(x){ return x!==prev; });
+      var pick=nb[Math.floor(Math.random()*nb.length)];
+      cells[blank]=cells[pick]; cells[pick]=8;
+      prev=blank; blank=pick;
+    }
+    if(solved()) return shuffle();
+  }
+  function neighbors(i){
+    var r=Math.floor(i/3), c=i%3, out=[];
+    if(r>0) out.push(i-3);
+    if(r<2) out.push(i+3);
+    if(c>0) out.push(i-1);
+    if(c<2) out.push(i+1);
+    return out;
+  }
+  function render(){
+    var b=$('board'); b.innerHTML=''; cells.forEach(function(v,i){
+      var t=document.createElement('button');
+      t.type='button';
+      t.className='tile'+(v===8?' blank':'');
+      t.textContent=v===8?'':(v+1);
+      t.addEventListener('click',(function(idx){ return function(){ tap(idx); }; })(i));
+      b.appendChild(t);
+    });
+    $('moves').textContent=moves;
+    $('round').textContent=round+1;
+  }
+  function tap(i){
+    if(locked||over) return;
+    var blank=cells.indexOf(8);
+    if(neighbors(blank).indexOf(i)<0) return;
+    cells[blank]=cells[i]; cells[i]=8;
+    moves++; lastMove=i;
+    blip(420,50);
+    render();
+    if(solved()){
+      locked=true; clearInterval(tick);
+      blip(880,110); setTimeout(function(){ blip(1180,160); },110);
+      say('这一块屏拼齐了！','ok');
+      round++;
+      if(round>=ROUNDS){ over=true; setTimeout(function(){ end(true); },800); }
+      else setTimeout(function(){ startRound(); },900);
+    } else {
+      say('挪好了，接着拼。');
+    }
+  }
+
+  function startRound(){
+    locked=false; moves=0; timeLeft=LIMIT;
+    shuffle(); render();
+    $('time').textContent=LIMIT;
+    say('第 '+(round+1)+' 块屏：点空位旁边的碎块。');
+    clearInterval(tick);
+    tick=setInterval(function(){
+      if(locked||over) return;
+      timeLeft-=0.2;
+      $('time').textContent=Math.max(0,Math.ceil(timeLeft));
+      if(timeLeft<=0){
+        clearInterval(tick);
+        over=true; locked=true;
+        blip(130,260,'sawtooth');
+        say('时间到，这块屏拼不回去了。','no');
+        setTimeout(function(){ end(false); },800);
+      }
+    },200);
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('碎屏底下压着一张保修贴：「屏碎在谁手里，谁就得拼回去。」落款是手写的「上一位」。'); }
+  });
+  (function(){
+    var el=$('board'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你凑近那块空位看：空位边缘的玻璃碴上，映出一行倒着的小字——「拼好以后，请往右看一眼」。'); blip(280,150,'sine'); },1900); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2076')<0){ arr.push('FRAG-2076'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2076 · 三块屏拼齐':'ARCHIVE 2076 · 超时';
+    $('ctitle').textContent=win?'三块屏，拼回原样':'倒计时归零，屏还碎着';
+    $('ctext').textContent=win
+      ?'最后一块碎块归位，屏幕闪了一下，亮起来。你这才看清原来那幅画面：一台街机亮着屏，屏里坐着一个也在拼屏的人。'
+      :'倒计时归零，碎块「哗啦」一声全散了，空位又回到正中间。机台屏幕上跳出一行字：「碎屏不等人。」';
+    $('cfrag').textContent=win?'FRAG-2076 · 已收入':'FRAG-2076 · 未收入';
+  }
+  function end(win){
+    clearInterval(tick);
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true; clearInterval(tick);
+    saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    round=0; over=false; locked=false; moves=0;
+    $('overlay').classList.remove('on');
+    startRound();
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

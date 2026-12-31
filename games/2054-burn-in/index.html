@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>屏幕记得上一局 · 档案 2054</title>
+<meta name="ga:title" content="屏幕记得上一局">
+<meta name="ga:tagline" content="关机以后，显像管还留着残影；四张旧画面里，哪两张叠起来正好是它。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#dff1e6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(700px 420px at 50% -6%,#1a3328,#0e1d17 60%,#050b09)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#7fa896;text-decoration:none;z-index:40}
+.back:hover{color:#8fffc0}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#5a7f6e;letter-spacing:.05em;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.1em;color:#8fffc0;font-weight:800;text-shadow:0 0 16px rgba(143,255,192,.35);cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#9cc2b0}
+.sub b{color:#8fffc0}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 monospace;color:#7fa896}
+.hud b{color:#ffd166;font-size:14px}
+.hud .bad b{color:#ff9a8a}
+.crt{border-radius:16px;border:3px solid #23443a;background:linear-gradient(180deg,#0c1a15,#06100c);box-shadow:inset 0 0 40px rgba(0,0,0,.9),0 14px 30px rgba(0,0,0,.5);padding:14px 14px 12px;position:relative}
+.crt::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(160,255,200,.03) 0 1px,transparent 1px 3px)}
+.ghostLbl{text-align:center;font:10px/1 monospace;letter-spacing:.24em;color:#5a7f6e;margin-bottom:8px}
+.ghostWrap{display:flex;justify-content:center}
+.ghost{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(200px,54vw);padding:6px;border-radius:8px;background:#04100b;border:1px solid #1e3a30}
+.gc{aspect-ratio:1;border-radius:2px;background:#081a13}
+.gc.b1{background:#2f7a5a;box-shadow:0 0 6px rgba(63,170,120,.5)}
+.gc.b2{background:#a8ffd0;box-shadow:0 0 10px rgba(168,255,208,.8)}
+.legend{display:flex;justify-content:center;gap:14px;margin:8px 0 0;font:10px/1.4 monospace;color:#7fa896}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend .l1{background:#2f7a5a}.legend .l2{background:#a8ffd0}
+.sect{margin:12px 2px 6px;font:11px/1.4 monospace;color:#7fa896}
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cand{border:1px solid #23443a;border-radius:10px;background:#0a1712;padding:7px 7px 6px;cursor:pointer;text-align:center;transition:border-color .12s,background .12s}
+.cand .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;margin:0 auto 5px}
+.mini i{aspect-ratio:1;border-radius:2px;background:#0b2119;display:block}
+.mini i.on{background:#ffd166;box-shadow:0 0 5px rgba(255,209,102,.6)}
+.cand .cn{font:10px/1 monospace;letter-spacing:.1em;color:#7fa896}
+.cand.sel{border-color:#ffd166;background:#16271d;box-shadow:0 0 0 2px rgba(255,209,102,.2)}
+.cand.no{border-color:#c0392b;animation:sk .28s}
+@keyframes sk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.go{display:block;width:100%;margin:12px 0 0;min-height:50px;border-radius:11px;border:none;background:linear-gradient(180deg,#4fd18f,#1e8a5a);color:#04200f;font:800 15px/1 inherit;letter-spacing:.14em;cursor:pointer;box-shadow:0 4px 0 #0f5a3a}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #0f5a3a}
+.go:disabled{opacity:.45;cursor:default}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9cc2b0}
+.msg.ok{color:#8fffc0}.msg.no{color:#ff9a8a}
+.tip{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#6f9484}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #23443a;border-radius:9px;background:#0b1a15;color:#7fa896;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#10251d;border:1px solid #2f6a54;color:#dff1e6;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,6,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #2f6a54;background:linear-gradient(180deg,#123024,#06120d)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#7fa896}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#8fffc0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9cc2b0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2f6a54;background:#0b1f18;color:#ffd166;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2f6a54;background:#143a2b;color:#dff1e6;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2054 / burn-in</div>
+<main class="wrap">
+  <h1 id="title">屏幕记得上一局</h1>
+  <p class="sub">显像管关机以后，会把上一局的画面留成<b>残影</b>。<br>下面四张旧画面里，有<b>两张</b>曾经同时留在这块屏上——找出来，叠在一起正好是残影。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 4 块屏</span><span class="bad">看走眼 <b id="wrong">0</b> / 3</span></div>
+  <section class="crt">
+    <div class="ghostLbl">此 屏 残 影</div>
+    <div class="ghostWrap"><div class="ghost" id="ghost"></div></div>
+    <div class="legend"><span><i class="l1"></i>只烧进一张</span><span><i class="l2"></i>两张重叠处</span></div>
+    <div class="sect">旧画面 · 选两张</div>
+    <div class="cands" id="cands"></div>
+    <button class="go" id="go" type="button">就 是 这 两 张</button>
+    <p class="msg" id="msg">看清残影，再挑两张旧画面。</p>
+  </section>
+  <p class="tip">规则只有一条：两张的亮格<b>合起来</b>要和残影一模一样——不多一格，也不少一格。<br>重叠的地方颜色更深，那是两张都亮过的格。</p>
+  <div class="foot"><button id="reset" type="button">换一块屏</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2054 · 残影认清了</div>
+    <h2 id="ctitle">四块屏的上一局，都对上了</h2>
+    <p id="ctext">最后一块屏淡出的时候，残影在屏幕上多停了一秒才散。像是有人舍不得关，又像是它在等你把最后两张也认出来。</p>
+    <span class="frag" id="cfrag">FRAG-2054 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SIZE=5, CELLS=25, MAXWRONG=3, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, wrong=0, locked=false, over=false;
+  var cands=[], ghost=0, truth=[0,1], sel=[];
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3200);
+  }
+
+  function bits(n){ var a=[]; for(var i=0;i<CELLS;i++) if(n & (1<<i)) a.push(i); return a; }
+  function randPattern(k){
+    var idx=[]; for(var i=0;i<CELLS;i++) idx.push(i);
+    for(var j=CELLS-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=idx[j]; idx[j]=idx[r]; idx[r]=t; }
+    var mask=[];
+    for(var q=0;q<k;q++) mask.push(idx[q]);
+    return mask;
+  }
+  function toMask(a){ var m=0; a.forEach(function(i){ m|=(1<<i); }); return m; }
+
+  function validPair(a,b){
+    var g=a|b;
+    for(var i=0;i<4;i++) for(var j=i+1;j<4;j++){
+      if(i===truth[0]&&j===truth[1]) continue;
+      if((cands[i]|cands[j])===g) return false;
+    }
+    return true;
+  }
+
+  function build(){
+    var k=[3,4,4,5][round];
+    for(var attempt=0;attempt<200;attempt++){
+      cands=[randPattern(k),randPattern(k),randPattern(k+1),randPattern(k+1)];
+      // 立保四张各不相同
+      var uniq=true;
+      for(var i=0;i<4;i++) for(var j=i+1;j<4;j++) if(cands[i]===cands[j]) uniq=false;
+      if(!uniq) continue;
+      truth=[Math.floor(Math.random()*4),0];
+      truth[1]=Math.floor(Math.random()*3);
+      if(truth[1]>=truth[0]) truth[1]++;
+      if(truth[0]>truth[1]){ var sw=truth[0]; truth[0]=truth[1]; truth[1]=sw; }
+      ghost=cands[truth[0]]|cands[truth[1]];
+      // 要求：并集至少 6 格，且没有别的组合能凑出同样的并集
+      var cnt=0, gg=ghost;
+      while(gg){ if(gg&1) cnt++; gg>>>=1; }
+      if(cnt<6) continue;
+      if(validPair(cands[truth[0]],cands[truth[1]])) break;
+    }
+    sel=[];
+    render();
+  }
+
+  function render(){
+    var g=$('ghost'); g.innerHTML='';
+    var common=cands[truth[0]]&cands[truth[1]];
+    for(var i=0;i<CELLS;i++){
+      var d=document.createElement('div');
+      var on=(ghost & (1<<i))!==0;
+      d.className='gc'+(on?(common&(1<<i))?' b2':' b1':'');
+      g.appendChild(d);
+    }
+    var box=$('cands'); box.innerHTML='';
+    cands.forEach(function(mask,i){
+      var c=document.createElement('div');
+      c.className='cand'+(sel.indexOf(i)>=0?' sel':'');
+      var mini='<div class="mini">';
+      for(var k=0;k<CELLS;k++) mini+='<i class="'+(mask&(1<<k)?'on':'')+'"></i>';
+      mini+='</div>';
+      c.innerHTML=mini+'<div class="cn">旧画面 '+['甲','乙','丙','丁'][i]+'</div>';
+      c.addEventListener('click',(function(idx){ return function(){ pick(idx); }; })(i));
+      box.appendChild(c);
+    });
+    $('go').disabled = sel.length!==2;
+    $('go').textContent = sel.length===2 ? '就 是 这 两 张' : '选 两 张（'+sel.length+' / 2）';
+  }
+
+  function pick(i){
+    if(locked||over) return;
+    var at=sel.indexOf(i);
+    if(at>=0) sel.splice(at,1);
+    else {
+      if(sel.length>=2) sel.shift();
+      sel.push(i);
+    }
+    blip(420+sel.length*100,50);
+    render();
+    if(sel.length===2) say('选好了，按「就是这两张」核对。');
+    else say('再看一张：残影里哪些亮格还没被盖住？');
+  }
+
+  function confirm(){
+    if(locked||over||sel.length!==2) return;
+    var a=Math.min(sel[0],sel[1]), b=Math.max(sel[0],sel[1]);
+    var u=cands[a]|cands[b];
+    if(u===ghost && ((a===truth[0]&&b===truth[1])||(a===truth[1]&&b===truth[0]))){
+      locked=true;
+      blip(880,100); setTimeout(function(){ blip(1180,150); },100);
+      say('对上了：这两张叠起来，一格不多一格不少。','ok');
+      round++;
+      if(round>=4){ over=true; setTimeout(function(){ end(true); },700); }
+      else setTimeout(function(){ locked=false; build(); say('下一块屏。残影换了，旧画面也换了。'); },780);
+    } else {
+      wrong++; $('wrong').textContent=wrong;
+      blip(150,230,'sawtooth');
+      var kids=$('cands').children;
+      sel.forEach(function(i){ if(kids[i]) kids[i].className='cand no'; });
+      say('叠起来对不上残影。亮格多了或者少了，都算不对。','no');
+      setTimeout(function(){ if(!over){ sel=[]; render(); } },420);
+      if(wrong>=MAXWRONG){ over=true; locked=true; setTimeout(function(){ end(false); },700); }
+    }
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('每块屏最正中的那一格，从来不会被烧亮，也从来不会熄灭——维修师傅说，那里原先是有人留的名字。'); }
+  });
+  // 彩蛋：长按残影屏
+  (function(){
+    var el=$('ghost'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你把脸凑近残影：四角和正中的暗格里，隐约留着同一行字——「本屏上一局玩家：未离席」。'); blip(300,170,'sine'); },1900); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2054')<0){ arr.push('FRAG-2054'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2054 · 残影认清了':'ARCHIVE 2054 · 残影认错';
+    $('ctitle').textContent=win?'四块屏的上一局，都对上了':'看走眼三次，屏幕自己暗了';
+    $('ctext').textContent=win
+      ?'最后一块屏淡出的时候，残影在屏幕上多停了一秒才散。像是有人舍不得关，又像是它在等你把最后两张也认出来。'
+      :'第三次认错，显像管「嗡」地一声泄了气，残影一片一片褪干净。屏幕上只剩一行还没散的字：「上一局，不是这两张。」';
+    $('cfrag').textContent=win?'FRAG-2054 · 已收入':'FRAG-2054 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true; saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    round=0; wrong=0; locked=false; over=false;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    build();
+    say('看清残影，再挑两张旧画面。');
+  }
+  $('go').addEventListener('click',confirm);
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

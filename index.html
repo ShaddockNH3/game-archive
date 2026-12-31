@@ -64,6 +64,9 @@ h1{margin:8px 0 0;font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:
 .card.done::before{background:var(--amber)}
 .card.done:hover{transform:translateY(-3px);border-color:#4a5568;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .card.done:active{transform:translateY(0)}
+.card.recent{border-color:var(--amber);box-shadow:0 0 0 1px rgba(226,174,82,.75),0 0 30px rgba(226,174,82,.22),0 16px 36px rgba(0,0,0,.45);z-index:1}
+.card.recent::before{background:var(--amber)}
+.card.recent::after{content:"刚回来";position:absolute;right:12px;top:36px;font:700 9px/1 var(--mono);letter-spacing:.12em;color:#211607;background:var(--amber);padding:4px 6px;border-radius:2px;pointer-events:none}
 .card.locked{opacity:.48;cursor:not-allowed;filter:saturate(.4)}
 .no{font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--dim)}
 .card.done .no{color:var(--amber)}
@@ -108,6 +111,23 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
   transition:.25s;z-index:9;max-width:calc(100vw - 28px);
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;background:rgba(5,7,10,.82);overflow:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.modal.on{display:flex}
+.mcard{width:100%;max-width:620px;margin:auto;background:linear-gradient(180deg,#181d27,#11151c);border:1px solid #3a4456;border-radius:4px;padding:24px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.mcard .en{color:var(--amber)}
+.mcard h3{margin:10px 0 8px;font-size:22px;letter-spacing:.08em}
+.mcard p{margin:0 0 12px;color:var(--dim);font-size:12.5px;line-height:1.75}
+.egg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:46vh;overflow:auto;margin:0 0 12px;padding:2px}
+.egg-grid button{display:flex;gap:8px;align-items:baseline;text-align:left;border:1px solid var(--line);background:#11151c;color:var(--bone);border-radius:3px;padding:8px 9px;font:inherit;font-size:12px;cursor:pointer;line-height:1.35}
+.egg-grid button:hover{border-color:var(--amber)}
+.egg-grid b{font:600 10px/1.4 var(--mono);color:var(--amber);flex-shrink:0}
+.mclose{width:100%;min-height:40px;border:1px solid #3a4456;background:#161c26;color:var(--amber);border-radius:3px;font:11px/1 var(--mono);letter-spacing:.12em;cursor:pointer}
+.foot-egg{flex-basis:100%;color:var(--amber);opacity:.85;margin-top:6px}
+.foot-egg[hidden]{display:none}
+@media (max-width:520px){
+  .egg-grid{grid-template-columns:1fr}
+  .mcard{padding:18px 14px 14px}
+}
 @media (max-width:520px){
   body{padding:24px 14px 22px}
   .grid{grid-template-columns:1fr;gap:10px}
@@ -131,7 +151,7 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     <div id="selfStat" hidden><b>019</b><span>档案 · 你</span></div>
   </div>
 </div>
-<p class="lead">这里收着<em>一千五百份</em>不太对劲的小游戏。每份档案单独封存，打开就能玩；每份里都藏着一个异常编号。集齐前十八份（001–018），档案柜后面会多一扇门；020–1501 是后来追加的一千四百八十二份——从 001 数到 1501 只少一个 019，一千五百份档案，少一份都不算齐。<span id="doorHint"></span></p>
+<p class="lead">这里收着<em>两千五百份</em>不太对劲的小游戏。每份档案单独封存，打开就能玩；每份里都藏着一个异常编号。集齐前十八份（001–018），档案柜后面会多一扇门；020–2501 是后来追加的两千四百八十二份——从 001 数到 2501 只少一个 019，两千五百份档案，少一份都不算齐。<span id="doorHint"></span></p>
 <div class="toolbar" id="toolbar">
   <input id="q" type="search" placeholder="搜标题 / 编号 / slug…" aria-label="搜索档案" autocomplete="off">
   <div class="chips" id="chips" role="group" aria-label="按类别筛选"></div>
@@ -145,8 +165,18 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
   <span class="door-t"><b>地下室</b><em>未列入目录的档案 · 019 号柜</em></span>
   <span class="door-go">推开暗门 →</span>
 </a>
-<footer><span id="footInfo">共 0 份档案</span><span>单文件 · 零依赖 · 离线可玩 · 双击打开</span></footer>
+<footer><span id="footInfo">共 0 份档案</span><span id="footTip">单文件 · 零依赖 · 离线可玩 · 双击打开</span><span class="foot-egg" id="footEgg" hidden></span></footer>
 <div class="toast" id="toast"></div>
+<div class="modal" id="secretModal" role="dialog" aria-modal="true" aria-label="彩蛋档案清单">
+  <div class="mcard">
+    <span class="en">Back Room · 彩蛋档案</span>
+    <h3 id="secretTitle">后门开了</h3>
+    <p id="secretSub">这 60 份档案把彩蛋做成了正餐。点一个编号，大厅会替你翻到那一格。</p>
+    <div class="egg-grid" id="eggGrid"></div>
+    <p>彩蛋的常见藏法：连点标题、点画面里不起眼的角落、输入某个词、长按两秒、通关后再点一次结局徽标。</p>
+    <button class="mclose" id="secretClose" type="button">关上后门</button>
+  </div>
+</div>
 
 <script src="./archive.js"></script>
 <script>
@@ -177,6 +207,7 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     var done = g.status === 'done';
     var has = got.indexOf(g.fragment) >= 0;
     var card = el(done ? 'a' : 'div', 'card ' + (done ? 'done' : 'locked'));
+    card.setAttribute('data-no', g.no);
     if (done) card.href = g.path; else card.setAttribute('aria-disabled', 'true');
     card.appendChild(el('div', 'no', 'No.' + g.no));
     card.appendChild(el('div', 'stamp', done ? '已归档' : '封存中'));
@@ -198,24 +229,53 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
 
   var doneCount = data.games.filter(function (g) { return g.status === 'done'; }).length;
   var total = data.games.length;
-  document.getElementById('doneCount').textContent = String(doneCount).padStart(2, '0');
-  document.getElementById('fragCount').textContent = String(got.length).padStart(2, '0');
-  document.getElementById('footInfo').textContent = '共 ' + total + ' 份档案，已归档 ' + doneCount + ' 份';
-
-  // 地下室门只看主线 001–018（地下室正好 18 个柜子）；020 起是追加档案，不影响暗门
-  var MAIN = data.games.filter(function (g) { return g.no <= '018'; });
-  var mainGot = MAIN.filter(function (g) { return got.indexOf(g.fragment) >= 0; }).length;
-  var allGot = MAIN.length > 0 && mainGot === MAIN.length;
+  var MAIN = data.games.filter(function (g) { return Number(g.no) <= 18; });
   var hint = document.getElementById('doorHint');
-  if (allGot) {
-    document.getElementById('basementDoor').hidden = false;
-    hint.innerHTML = '档案柜后面好像<em>多了一扇门</em>。';
-  } else {
-    hint.innerHTML = '档案柜后面传来一点动静（<b>主线 ' + mainGot + ' / ' + MAIN.length + '</b>）。';
+  var doorEl = document.getElementById('basementDoor');
+  var footInfoEl = document.getElementById('footInfo');
+  var footEggEl = document.getElementById('footEgg');
+
+  function paintCounts() {
+    document.getElementById('doneCount').textContent = String(doneCount).padStart(2, '0');
+    document.getElementById('fragCount').textContent = String(got.length).padStart(2, '0');
+    footInfoEl.textContent = '共 ' + total + ' 份档案，已归档 ' + doneCount + ' 份';
+    var gotMap = {};
+    got.forEach(function (f) { gotMap[f] = 1; });
+    // 全库集齐：2500 份档案的异常编号一个不落
+    var gotAll = total > 0 && data.games.every(function (g) { return !!gotMap[g.fragment]; });
+    if (gotAll) {
+      footEggEl.hidden = false;
+      footEggEl.textContent = '全部 ' + total + ' 份档案归档完毕。柜子里没有第 ' + (total + 1) + ' 格。';
+    }
+    // 地下室门只看主线 001–018（地下室正好 18 个柜子）；020 起是追加档案，不影响暗门
+    var mainGot = MAIN.filter(function (g) { return !!gotMap[g.fragment]; }).length;
+    var allGot = MAIN.length > 0 && mainGot === MAIN.length;
+    if (allGot) {
+      doorEl.hidden = false;
+      hint.innerHTML = '档案柜后面好像<em>多了一扇门</em>。';
+    } else {
+      doorEl.hidden = true;
+      hint.innerHTML = '档案柜后面传来一点动静（<b>主线 ' + mainGot + ' / ' + MAIN.length + '</b>）。';
+    }
+    try {
+      if (localStorage.getItem('gameArchiveSelf') === '1') document.getElementById('selfStat').hidden = false;
+    } catch (e) {}
   }
-  try {
-    if (localStorage.getItem('gameArchiveSelf') === '1') document.getElementById('selfStat').hidden = false;
-  } catch (e) {}
+  paintCounts();
+
+  // 不刷新页面，只同步 localStorage 里的异常编号（保留滚动位置）
+  function syncFrags() {
+    var now = readFrags();
+    if (now.join('|') === got.join('|')) return;
+    got = now;
+    var gotMap = {};
+    got.forEach(function (f) { gotMap[f] = 1; });
+    cards.forEach(function (c) {
+      var f = c.node.querySelector('.frag');
+      if (f) f.classList.toggle('got', !!gotMap[c.g.fragment]);
+    });
+    paintCounts();
+  }
 
   // 搜索 / 类别筛选 / 随机一份
   var q = document.getElementById('q');
@@ -238,9 +298,25 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     chipsEl.appendChild(b);
   });
 
+  // 搜索框里的暗号：输入这些词时，筛选行会多一句不该出现的话
+  var SPECIAL = {
+    '019': '019 号不在目录里——它在楼下，柜子后面。',
+    '鲸鱼': '鲸鱼是档案室的管理员。它今天也在。',
+    '你自己': '019 号档案：正在玩这个游戏的人。',
+    '谁在看我': '019 号档案：正在玩这个游戏的人。',
+    '彩蛋': '彩蛋档案 60 份——清单已经摆出来了。',
+    '后门': '后门开了一条缝。'
+  };
+
   var visibleDone = [];
   function applyFilter() {
     var term = q.value.trim().toLowerCase();
+    var special = term ? (SPECIAL[term] || '') : '';
+    if (term === '019') {
+      special = doorEl.hidden
+        ? '019 号不在目录里——它在楼下，柜子后面。集齐 001–018，门才会开。'
+        : '019 号不在目录里——它在楼下，柜子后面。门已经开了。';
+    }
     var shown = 0;
     visibleDone = [];
     for (var i = 0; i < cards.length; i++) {
@@ -253,14 +329,18 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
       }
     }
     emptyEl.hidden = shown > 0;
-    if (activeCat === 'all' && !term) {
+    if (activeCat === 'all' && !term && !special) {
       filterInfo.hidden = true;
       filterInfo.textContent = '';
     } else {
       filterInfo.hidden = false;
-      filterInfo.textContent = '筛选中：' + shown + ' / ' + cards.length + ' 份' + (term ? ' · 关键词「' + q.value.trim() + '」' : '') + (activeCat !== 'all' ? ' · ' + CAT[activeCat] : '');
+      var base = (activeCat === 'all' && !term) ? '' : '筛选中：' + shown + ' / ' + cards.length + ' 份' + (term ? ' · 关键词「' + q.value.trim() + '」' : '') + (activeCat !== 'all' ? ' · ' + CAT[activeCat] : '');
+      filterInfo.textContent = base + (special ? (base ? ' · ' : '') + special : '');
     }
     document.getElementById('rand').disabled = visibleDone.length === 0;
+    if (term === '彩蛋' || term === '后门') {
+      openBackdoor(term === '后门' ? '后门开了一条缝' : '彩蛋档案清单');
+    }
   }
   q.addEventListener('input', applyFilter);
   document.addEventListener('keydown', function (e) {
@@ -269,24 +349,202 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
       q.focus();
     }
   });
-  document.getElementById('rand').addEventListener('click', function () {
+
+  // 「随便一份」：连点三次，它会认真挑一份彩蛋档案
+  var randBtn = document.getElementById('rand');
+  var randClicks = [], randTimer = 0;
+  randBtn.addEventListener('click', function () {
     if (!visibleDone.length) return;
-    location.href = visibleDone[Math.floor(Math.random() * visibleDone.length)];
+    var now = Date.now();
+    randClicks = randClicks.filter(function (tm) { return now - tm < 900; });
+    randClicks.push(now);
+    clearTimeout(randTimer);
+    if (randClicks.length >= 3) {
+      randClicks = [];
+      var pool = cards.filter(function (c) { return c.done && EGG_SET[c.g.no]; });
+      if (pool.length) {
+        showToast('这么随便的吗。行，这次给一份特别的。', 1600);
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        randTimer = setTimeout(function () { location.href = pick.g.path; }, 700);
+        return;
+      }
+    }
+    randTimer = setTimeout(function () {
+      location.href = visibleDone[Math.floor(Math.random() * visibleDone.length)];
+    }, 90);
   });
 
-  // 从别的页面返回时重新读一遍编号
-  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-  window.addEventListener('focus', function () {
-    var now = readFrags();
-    if (now.length !== got.length) location.reload();
+  // ---------- 从游戏返回：回到刚才那一格，而不是最前面 ----------
+  var toastTimer = 0;
+  function showToast(text, ms) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 2600);
+  }
+  function readLastNo() {
+    try { return sessionStorage.getItem('gameArchiveLastNo') || null; } catch (e) { return null; }
+  }
+  function rememberOpen(no) {
+    try {
+      sessionStorage.setItem('gameArchiveLastNo', no);
+      sessionStorage.setItem('gameArchiveLastOpen', JSON.stringify({ no: no, t: Date.now() }));
+    } catch (e) {}
+  }
+  function sameNo(a, b) { return String(Number(a)) === String(Number(b)); }
+  function focusCard(no, fromCache) {
+    var target = null;
+    for (var i = 0; i < cards.length; i++) if (sameNo(cards[i].g.no, no)) { target = cards[i]; break; }
+    if (!target) return false;
+    if (target.node.hidden) {
+      q.value = '';
+      activeCat = 'all';
+      Object.keys(chipNodes).forEach(function (k) { chipNodes[k].classList.toggle('on', k === 'all'); });
+      applyFilter();
+    }
+    cards.forEach(function (c) { c.node.classList.remove('recent'); });
+    target.node.classList.add('recent');
+    setTimeout(function () {
+      try { target.node.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { target.node.scrollIntoView(); }
+    }, 0);
+    setTimeout(function () { target.node.classList.remove('recent'); }, 4200);
+    showToast((fromCache ? '回到 No.' : '已回到 No.') + target.g.no + ' · ' + target.g.title, 2600);
+    return true;
+  }
+  function takePendingNo() {
+    var mh = (location.hash || '').match(/^#(?:from|no)-(\d+)$/);
+    if (mh) return mh[1];
+    var ms = (location.search || '').match(/[?&](?:from|no)=(\d+)/);
+    if (ms) return ms[1];
+    try {
+      var raw = sessionStorage.getItem('gameArchiveLastOpen');
+      if (!raw) return null;
+      sessionStorage.removeItem('gameArchiveLastOpen');
+      var o = JSON.parse(raw);
+      return o && o.no ? String(o.no) : null;
+    } catch (e) { return null; }
+  }
+  grid.addEventListener('click', function (e) {
+    var n = e.target;
+    while (n && n !== grid && !(n.classList && n.classList.contains('card'))) n = n.parentNode;
+    if (!n || n === grid) return;
+    var no = n.getAttribute('data-no');
+    if (no) rememberOpen(no);
+  }, true);
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    syncFrags();
+    var lastNo = readLastNo();
+    if (lastNo) focusCard(lastNo, true);
   });
+  window.addEventListener('focus', syncFrags);
+
+  // ---------- 彩蛋 ----------
+  // 60 份「彩蛋档案」：15 个批次里各挑了 4 份把彩蛋做成正餐的档案
+  var EGG_NOS = [
+    '1507','1521','1542','1568', '1574','1588','1609','1635', '1641','1655','1676','1702',
+    '1708','1722','1743','1769', '1775','1789','1810','1836', '1842','1856','1877','1903',
+    '1909','1923','1944','1970', '1976','1990','2011','2037', '2043','2057','2078','2104',
+    '2110','2124','2145','2171', '2177','2191','2212','2238', '2244','2258','2279','2305',
+    '2311','2325','2346','2372', '2378','2392','2413','2439', '2445','2459','2478','2501'
+  ];
+  var EGG_SET = {};
+  EGG_NOS.forEach(function (n) { EGG_SET[n] = 1; });
+  var backdoorEl = document.getElementById('secretModal');
+  var eggGrid = document.getElementById('eggGrid');
+  var backdoorBuilt = false;
+  function openBackdoor(title) {
+    if (!backdoorBuilt) {
+      backdoorBuilt = true;
+      var frag = document.createDocumentFragment();
+      data.games.forEach(function (g) {
+        if (!EGG_SET[g.no]) return;
+        var b = el('button', null);
+        b.type = 'button';
+        b.appendChild(el('b', null, 'No.' + g.no));
+        b.appendChild(el('span', null, g.title));
+        b.addEventListener('click', function () { closeBackdoor(); focusCard(g.no, false); });
+        frag.appendChild(b);
+      });
+      eggGrid.appendChild(frag);
+    }
+    if (title) document.getElementById('secretTitle').textContent = title;
+    backdoorEl.classList.add('on');
+    try { localStorage.setItem('gameArchiveBackdoor', '1'); } catch (e) {}
+  }
+  function closeBackdoor() { backdoorEl.classList.remove('on'); }
+  document.getElementById('secretClose').addEventListener('click', closeBackdoor);
+  backdoorEl.addEventListener('click', function (e) { if (e.target === backdoorEl) closeBackdoor(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && backdoorEl.classList.contains('on')) closeBackdoor(); });
+
+  // 标题连点 5 次 → 有人看了你一眼
+  var titleHits = 0, titleTimer = 0;
+  var brandTitle = document.querySelector('.brand h1');
+  brandTitle.style.cursor = 'pointer';
+  brandTitle.addEventListener('click', function () {
+    titleHits++;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(function () { titleHits = 0; }, 1600);
+    if (titleHits === 3) showToast('别敲了。', 1200);
+    if (titleHits >= 5) {
+      titleHits = 0;
+      brandTitle.textContent = '有人在看';
+      showToast('档案室不只有柜子。还有眼睛。', 3200);
+      setTimeout(function () { brandTitle.textContent = '游戏档案'; }, 1800);
+      try { localStorage.setItem('gameArchiveEggTitle', '1'); } catch (e) {}
+    }
+  });
+
+  // 页脚那句「单文件 · 零依赖…」连点 3 次
+  var footHits = 0, footTimer = 0;
+  var footTip = document.getElementById('footTip');
+  footTip.style.cursor = 'pointer';
+  footTip.addEventListener('click', function () {
+    footHits++;
+    clearTimeout(footTimer);
+    footTimer = setTimeout(function () { footHits = 0; }, 1600);
+    if (footHits >= 3) {
+      footHits = 0;
+      footEggEl.hidden = false;
+      footEggEl.textContent = '零依赖，零借口。档案柜自己会记得你看到第几格。';
+    }
+  });
+
+  // 滚到最底下：比最深的柜子还多一句话
+  window.addEventListener('scroll', function () {
+    if (window.__gaBottom) return;
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+      window.__gaBottom = true;
+      if (!footEggEl.textContent) {
+        footEggEl.hidden = false;
+        footEggEl.textContent = '最底下没有更深的柜子了。有的话，在楼下。';
+      }
+    }
+  }, { passive: true });
+
+  // 很老的那串作弊码：↑↑↓↓←→←→BA
+  var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  var konamiPos = 0;
+  document.addEventListener('keydown', function (e) {
+    if (document.activeElement === q || /input|textarea/i.test(document.activeElement.tagName)) return;
+    var key = (e.key && e.key.length === 1) ? e.key.toLowerCase() : e.key;
+    if (key === KONAMI[konamiPos]) {
+      konamiPos++;
+      if (konamiPos === KONAMI.length) { konamiPos = 0; openBackdoor('你敲了那串很老的代码'); }
+    } else {
+      konamiPos = (key === KONAMI[0]) ? 1 : 0;
+    }
+  });
+
+  // 打开大厅时：如果刚从某份档案退回来，回到那一格
+  (function restoreReturn() {
+    var no = takePendingNo();
+    if (no) focusCard(no, false);
+  })();
 
   // 小提示：尚无任何档案时
-  if (!total) {
-    var t = document.getElementById('toast');
-    t.textContent = '档案柜是空的。';
-    t.classList.add('on');
-  }
+  if (!total) showToast('档案柜是空的。');
 })();
 </script>
 </body>

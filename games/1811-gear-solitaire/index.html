@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>齿轮接龙 · 档案 1811</title>
+<meta name="ga:title" content="齿轮接龙">
+<meta name="ga:tagline" content="每只齿轮都写着「进来多少转、出去多少转」。从第一只的输出接下一只的输入，一路接到目标转速。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f0efe4;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#171a15}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#9aa892;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#5c6854;z-index:40}
+main{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;font-size:clamp(24px,7.4vw,31px);letter-spacing:.12em;color:#ffd27a;font-weight:800}
+.lede{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#b4bfa6}
+.lede b{color:#ffd27a;font-weight:600}
+.box{padding:14px;border-radius:12px;border:1px solid #3a4432;background:linear-gradient(180deg,#1f251b,#11150e)}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px;border-radius:9px;border:1px dashed #5a6644;background:rgba(10,14,8,.6);margin-bottom:11px;min-height:54px}
+.flow span{font:700 13px/1 ui-monospace,Menlo,monospace;color:#9fe0b0;padding:5px 8px;border-radius:6px;background:#233024}
+.flow i{font-style:normal;color:#6f8058;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{min-height:74px;border-radius:10px;border:1px solid #4a5a38;background:linear-gradient(180deg,#2c3424,#1a2014);color:#e8efd8;cursor:pointer;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:700 16px/1 ui-monospace,Menlo,monospace}
+.card small{font:9px/1 ui-monospace,Menlo,monospace;color:#8a9a70;font-weight:400;letter-spacing:.08em}
+.card:active{transform:translateY(1px)}
+.card.used{opacity:.32;cursor:default}
+.card.no{animation:no .26s;border-color:#c2593a}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hud{display:flex;justify-content:space-between;margin:11px 2px 0;font:11px/1.4 ui-monospace,Menlo,monospace;color:#9aa892}
+.hud b{color:#ffd27a;font-size:14px}
+.hud .bad b{color:#ff9c86}
+.msg{min-height:42px;margin:9px 0 0;font-size:12.5px;line-height:1.8;color:#b4bfa6}
+.msg.ok{color:#a4e2a0}.msg.no{color:#ff9c86}.msg.secret{color:#ffd27a}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a4432;background:#1d2316;color:#dbe4cc;font:600 13px/1.2 inherit;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card2{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:22px 18px;text-align:center;border-radius:14px;border:1px solid #3a4432;background:linear-gradient(180deg,#1f251b,#080b05)}
+.ono{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#9aa892;margin:0}
+.card2 h2{margin:10px 0;font-size:21px;color:#ffd27a}
+.card2 p{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#b4bfa6}
+.frag{display:inline-block;margin-bottom:14px;padding:5px 13px;border-radius:99px;border:1px solid #b08a4a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a;background:#1a2013}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:10px;border:1px solid #3a4432;background:#1c2215;color:#eef2e4;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1811 / gear-solitaire</div>
+<main>
+  <h1>齿轮接龙</h1>
+  <p class="lede">每只齿轮都写着「<b>进来多少转、出去多少转</b>」。从第一只齿轮的输出接下一只的输入，<b>一路接到目标转速</b>。有几张卡片看着也能接，接上去却是死路——接错三次，这串齿轮就散了；接好的可以「拆最后一节」反悔。</p>
+  <div class="box">
+    <div class="flow" id="flow"></div>
+    <div class="cards" id="cards"></div>
+    <div class="hud"><span>手上转速 <b id="curN">—</b> 转/分</span><span>目标 <b id="goalN">—</b></span><span class="bad">接错 <b id="badN">0</b> / 3</span></div>
+    <p class="msg" id="msg">先找输入正好是当前转速的那一张。</p>
+  </div>
+  <div class="row"><button id="undo" type="button">拆最后一节</button><button id="reset" type="button">换一组齿轮</button></div>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card2">
+    <p class="ono" id="ono">档案 1811 · 接龙记录</p>
+    <h2 id="ohead">一路接到目标转速，齿轮咬得严丝合缝</h2>
+    <p id="otext">最后一节齿轮「咔」地咬上去，整串齿轮从第一只开始转，转得又稳又匀。最末端的齿轮上贴着一张巴掌大的标签：「1812，无声的风箱——那口箱子不会响，只会给你三句话。」</p>
+    <span class="frag" id="of">FRAG-1811 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再串一组</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var LIVES=3;
+  var base=60, r=[], cards=[], used=[], chain=[], cur=60, goal=720, bad=0, over=false, ac=null, flowTaps=0;
+  var msg=document.getElementById('msg');
+
+  function ping(f,d,w){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=w||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.02);
+    }catch(e){}
+  }
+  function say(t,k){ msg.textContent=t; msg.className='msg'+(k?' '+k:''); }
+
+  function makePuzzle(){
+    base=60;
+    var r1=90, r2=180, r3=360, r4=720;
+    if(Math.random()<0.4){ base=40; r1=60; r2=120; r3=240; r4=480; }
+    if(Math.random()<0.2){ base=80; r1=120; r2=240; r3=480; r4=960; }
+    r=[base,r1,r2,r3,r4];
+    goal=r4; cur=base; chain=[]; bad=0;
+    cards=[
+      {in:base, out:r1},
+      {in:r1, out:r2},
+      {in:r1, out:r1*3},
+      {in:r2, out:r3},
+      {in:r2, out:r2*3},
+      {in:r3, out:r4}
+    ];
+    for(var i=cards.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=cards[i]; cards[i]=cards[j]; cards[j]=t; }
+    used=cards.map(function(){ return false; });
+  }
+  function paint(){
+    var f=document.getElementById('flow');
+    var html='<span>'+base+' 转/分</span>';
+    chain.forEach(function(ci){ html+='<i>→</i><span>'+cards[ci].out+'</span>'; });
+    f.innerHTML=html;
+    document.getElementById('curN').textContent=cur;
+    document.getElementById('goalN').textContent=goal;
+    document.getElementById('badN').textContent=bad;
+    var box=document.getElementById('cards'); box.innerHTML='';
+    cards.forEach(function(c,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='card'+(used[i]?' used':''); b.dataset.i=i;
+      b.innerHTML=c.in+' → '+c.out+'<small>输入 → 输出（转/分）</small>';
+      box.appendChild(b);
+    });
+  }
+
+  function pick(i){
+    if(over || used[i]) return;
+    var c=cards[i];
+    if(c.in!==cur){
+      bad++;
+      var el=document.querySelector('.card[data-i="'+i+'"]');
+      if(el){ el.classList.add('no'); setTimeout(function(){ el.classList.remove('no'); },300); }
+      ping(150,180,'sawtooth');
+      paint();
+      if(bad>=LIVES){
+        over=true;
+        say('接错三次，这串齿轮「哗啦」散了架。','no');
+        setTimeout(function(){ finish(false); },720);
+        return;
+      }
+      say('接不上：它的输入是 '+c.in+' 转/分，你手上只有 '+cur+' 转/分。','no');
+      return;
+    }
+    used[i]=true; chain.push(i); cur=c.out;
+    ping(480+chain.length*50,60,'triangle');
+    paint();
+    if(cur===goal){
+      over=true;
+      say('「咔」——一路接到了 '+goal+' 转/分，齿轮咬得严丝合缝。','ok');
+      setTimeout(function(){ finish(true); },680);
+      return;
+    }
+    if(cur>goal){
+      say('过头了！现在 '+cur+' 转/分，比目标还快——拆最后一节，换条路。','no');
+      return;
+    }
+    say('接上了，现在是 '+cur+' 转/分。找输入为 '+cur+' 的那张。');
+  }
+
+  function undo(){
+    if(over) return;
+    if(!chain.length){ say('还没接上任何一节。'); return; }
+    var ci=chain.pop();
+    used[ci]=false;
+    cur = chain.length ? cards[chain[chain.length-1]].out : base;
+    ping(300,70,'sine');
+    paint();
+    say('拆掉了最后一节，现在回到 '+cur+' 转/分。');
+  }
+
+  function finish(won){
+    if(won){
+      try{
+        var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+        if(!Array.isArray(a)) a=[];
+        if(a.indexOf('FRAG-1811')===-1){ a.push('FRAG-1811'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+      }catch(e){}
+    }
+    document.getElementById('ono').textContent=won?'档案 1811 · 接龙记录':'档案 1811 · 散架记录';
+    document.getElementById('ohead').textContent=won?'一路接到目标转速，齿轮咬得严丝合缝':'接错三次，齿轮散了一地';
+    document.getElementById('otext').textContent=won
+      ?'最后一节齿轮「咔」地咬上去，整串齿轮从第一只开始转，转得又稳又匀。最末端的齿轮上贴着一张巴掌大的标签：「1812，无声的风箱——那口箱子不会响，只会给你三句话。」'
+      :'三回接错，齿轮滚了一地。老师傅蹲下来捡：「每只齿轮都写着进多少出多少。你手上是多少，就找输入是多少的那只；接错了，拆下来重来，别硬拧。」';
+    document.getElementById('of').textContent=won?'FRAG-1811 · 已收入':'FRAG-1811 · 未收入';
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1811')===-1){ a.push('FRAG-1811'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+    try{
+      document.getElementById('ono').textContent='档案 1811 · 接龙记录';
+      document.getElementById('ohead').textContent='一路接到目标转速，齿轮咬得严丝合缝';
+      document.getElementById('otext').textContent='最后一节齿轮「咔」地咬上去，整串齿轮从第一只开始转，转得又稳又匀。最末端的齿轮上贴着一张巴掌大的标签：「1812，无声的风箱——那口箱子不会响，只会给你三句话。」';
+      document.getElementById('of').textContent='FRAG-1811 · 已收入';
+    }catch(e){}
+    document.getElementById('overlay').classList.add('on');
+  };
+
+  function reset(){
+    over=false;
+    document.getElementById('overlay').classList.remove('on');
+    makePuzzle(); paint();
+    say('先找输入正好是当前转速的那一张。');
+  }
+
+  document.getElementById('cards').addEventListener('click',function(ev){
+    var b=ev.target.closest ? ev.target.closest('.card') : null;
+    if(b){ flowTaps++; if(flowTaps===5) say('最后一只齿轮背面刻着：「进多少出多少，别硬凑。1812 的密码锁也一样，三个数字，句句对得上才开。」','secret'); pick(Number(b.dataset.i)); }
+  });
+  document.getElementById('undo').addEventListener('click',undo);
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

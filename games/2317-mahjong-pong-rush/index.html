@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碰牌反应课 · 档案 2317</title>
+<meta name="ga:title" content="碰牌反应课">
+<meta name="ga:tagline" content="对面出牌一张接一张滑过来，只有碰上你手里那三对牌才能喊「碰」。反应慢半拍是漏碰，手快是诈碰。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e9f0e2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#123528,#0c241c 58%,#071510)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7fb09a;text-decoration:none;z-index:40}
+.back:hover{color:#f2d488}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5b8a76;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.14em;color:#f7ecd0;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.82;color:#9cc0ae}
+.sub b{color:#f2d488}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7fb09a}
+.hud b{color:#f2d488;font-size:13px}
+.felt{padding:15px 13px 14px;border-radius:16px;border:1px solid #2c5a4a;background:radial-gradient(240px 150px at 50% 0,#1d463a,#102c25 74%);box-shadow:inset 0 0 36px rgba(0,0,0,.35)}
+.stage{position:relative;height:136px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.incoming{display:flex;flex-direction:column;align-items:center;justify-content:center;width:86px;height:118px;border-radius:9px;background:linear-gradient(170deg,#fffdf4,#e3decb);border:1px solid #b9b39a;box-shadow:0 4px 0 #8d876f;color:#2a2a24;font-family:"Songti SC","STSong","SimSun",serif;transition:transform .16s,opacity .16s}
+.incoming .num{font-size:32px;font-weight:800;line-height:1}
+.incoming .suit{font-size:16px;font-weight:700;line-height:1.2}
+.incoming.wan .suit{color:#a8322a}.incoming.tong .suit{color:#2a5a8a}.incoming.suo .suit{color:#2a7a45}
+.incoming.gone{transform:translateX(120px) rotate(14deg);opacity:0}
+.incoming.idle{opacity:.22;transform:scale(.86)}
+.timer{height:5px;border-radius:3px;background:#1a3d32;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f2d488,#c08a2c)}
+.handRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.htile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:66px;border-radius:7px;background:linear-gradient(170deg,#fffdf4,#e3decb);border:1px solid #b9b39a;box-shadow:0 3px 0 #8d876f;color:#2a2a24;font-family:"Songti SC","STSong","SimSun",serif}
+.htile .num{font-size:19px;font-weight:800;line-height:1}
+.htile .suit{font-size:11px;font-weight:700;line-height:1.1}
+.htile.wan .suit{color:#a8322a}.htile.tong .suit{color:#2a5a8a}.htile.suo .suit{color:#2a7a45}
+.htile.flip{animation:fl .3s}
+@keyframes fl{50%{transform:rotateY(80deg) translateY(-4px)}}
+.pong{width:100%;min-height:66px;border-radius:14px;border:0;cursor:pointer;background:linear-gradient(180deg,#e7c068,#bd8a2e);color:#2a1a06;font:800 26px/1 "Songti SC","STSong","SimSun",serif;letter-spacing:.36em;text-indent:.36em;box-shadow:0 6px 0 #7c5718;transition:transform .07s,box-shadow .07s}
+.pong:active{transform:translateY(4px);box-shadow:0 2px 0 #7c5718}
+.pong:disabled{opacity:.4;cursor:default}
+.msg{min-height:40px;margin:12px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#9cc0ae}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #2c5a4a;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7fb09a}
+.tip b{color:#f2d488}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f7ecd0;color:#1c352c;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,10,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #3d7462;background:linear-gradient(180deg,#183a30,#0b211b)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7fb09a}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f7ecd0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9cc0ae}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #c9a04a;color:#f2d488;background:#12241c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f7ecd0;background:#1d4a3c;border:1px solid #3d7462}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2317 / mahjong-pong-rush</div>
+<main class="wrap">
+  <h1>碰牌反应课</h1>
+  <p class="sub">你手里攥着三对牌。对面的牌一张张滑过来：<b>对上你哪一对，就立刻按「碰」</b>；<br>对不上就放它走。漏碰三次或诈碰三次，这节课就挂了。</p>
+  <div class="hud"><span>碰成 <b id="hits">0</b> / 5</span><span>漏碰 <b id="missed">0</b> / 3</span><span>诈碰 <b id="faked">0</b> / 3</span></div>
+  <section class="felt">
+    <div class="stage"><div class="incoming idle" id="card"><span class="num">—</span><span class="suit">待出牌</span></div></div>
+    <div class="timer"><i id="bar"></i></div>
+    <div class="handRow" id="hand"></div>
+    <button class="pong" id="pong" type="button">碰 ！</button>
+    <p class="msg" id="msg" role="status">牌还没来，先认准自己的三对。</p>
+  </section>
+  <p class="tip"><b>教练的口头禅：</b>别盯着牌背，盯着点数。牌只停一秒多，越到后面越快；看错了就放它走——诈碰比漏碰还难看。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2317 · 反应课结业</small>
+    <h2 id="ctitle">碰成五回，这节课算过了</h2>
+    <p id="ctext">教练把牌一推：「手比眼快，是块料。」他顿了顿又说：「不过今晚的牌局，你最好只碰该碰的——有些牌，碰了就得跟到底。」</p>
+    <span class="frag" id="cfrag">FRAG-2317 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再上一节</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var SUITS=['万','筒','索'];
+  var PAIRS=[{n:3,s:0},{n:5,s:1},{n:7,s:2}];
+  var NEED=5, LIMIT=3;
+  var queue=[], qi=-1, hits=0, missed=0, faked=0, phase='idle', waitTimer=0, deadline=0, over=false, current=null, startAt=0, dur=0;
+  var $=function(id){return document.getElementById(id)};
+  var handEl=$('hand'), cardEl=$('card'), barEl=$('bar'), pongBtn=$('pong');
+
+  function isPair(c){ return PAIRS.some(function(p){ return p.n===c.n && p.s===c.s; }); }
+  function cardLabel(c){ return c.n+SUITS[c.s]; }
+
+  function buildQueue(){
+    var q=[];
+    PAIRS.forEach(function(p){ q.push({n:p.n,s:p.s,match:true}); });
+    // 再加一张同样的，凑成 5 张可碰
+    q.push({n:PAIRS[0].n,s:PAIRS[0].s,match:true});
+    q.push({n:PAIRS[1].n,s:PAIRS[1].s,match:true});
+    q.length=0;
+    for(var k=0;k<5;k++){ var p=PAIRS[k%3]; q.push({n:p.n,s:p.s,match:true}); }
+    var non=[];
+    for(var i=0;i<8;i++){
+      var n, s, ok=false, guard=0;
+      while(!ok && guard++<50){
+        n=1+Math.floor(Math.random()*9); s=Math.floor(Math.random()*3);
+        ok=!PAIRS.some(function(p){ return p.n===n && p.s===s; });
+      }
+      non.push({n:n,s:s,match:false});
+    }
+    for(var j=0;j<6;j++) q.push(non[j]);
+    for(var t=q.length-1;t>0;t--){ var z=Math.floor(Math.random()*(t+1)); var tmp=q[t]; q[t]=q[z]; q[z]=tmp; }
+    return q;
+  }
+
+  function paintHand(){
+    handEl.innerHTML='';
+    PAIRS.forEach(function(p){
+      for(var k=0;k<2;k++){
+        var d=document.createElement('div');
+        d.className='htile '+['wan','tong','suo'][p.s];
+        d.innerHTML='<span class="num">'+p.n+'</span><span class="suit">'+SUITS[p.s]+'</span>';
+        handEl.appendChild(d);
+      }
+    });
+  }
+
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+  function hud(){ $('hits').textContent=hits; $('missed').textContent=missed; $('faked').textContent=faked; }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'triangle'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function nextCard(){
+    if(over) return;
+    qi++;
+    if(qi>=queue.length){
+      over=true;
+      say(queue.length+' 张出完，只碰成 '+hits+' 回，不够五回。','bad');
+      setTimeout(function(){ finish(hits>=NEED); },700);
+      return;
+    }
+    current=queue[qi];
+    phase='watch';
+    dur=Math.max(900,1550-qi*45);
+    cardEl.className='incoming '+['wan','tong','suo'][current.s];
+    cardEl.innerHTML='<span class="num">'+current.n+'</span><span class="suit">'+SUITS[current.s]+'</span>';
+    void cardEl.offsetWidth;
+    requestAnimationFrame(function(){
+      cardEl.classList.remove('gone');
+      barEl.style.transition='none'; barEl.style.width='100%';
+      requestAnimationFrame(function(){
+        barEl.style.transition='width '+dur+'ms linear'; barEl.style.width='0%';
+      });
+    });
+    pongBtn.disabled=false;
+    startAt=performance.now();
+    clearTimeout(waitTimer);
+    waitTimer=setTimeout(function(){ timeoutCard(); },dur+40);
+  }
+
+  function timeoutCard(){
+    if(phase!=='watch') return;
+    phase='pass';
+    pongBtn.disabled=true;
+    if(current.match){
+      missed++; hud();
+      blip(150,0.22,'sawtooth');
+      cardEl.classList.add('gone');
+      say('漏碰！那张 '+cardLabel(current)+' 是你的对子，它滑过去了。','bad');
+      if(missed>=LIMIT){ over=true; setTimeout(function(){ finish(false); },700); return; }
+    } else {
+      say(cardLabel(current)+' 不是你的牌，放走是对的。','');
+    }
+    setTimeout(nextCard,560);
+  }
+
+  function pong(){
+    if(over||phase!=='watch'||!current) return;
+    phase='pass';
+    pongBtn.disabled=true;
+    clearTimeout(waitTimer);
+    barEl.style.transition='none';
+    var took=Math.round(performance.now()-startAt);
+    if(current.match){
+      hits++; hud();
+      blip(700,0.1,'triangle'); setTimeout(function(){ blip(900,0.12,'triangle'); },80);
+      cardEl.classList.add('gone');
+      say('碰！'+cardLabel(current)+'，'+took+' 毫秒，漂亮。','ok');
+      if(hits>=NEED){ over=true; setTimeout(function(){ finish(true); },700); return; }
+    } else {
+      faked++; hud();
+      blip(120,0.28,'sawtooth');
+      say('诈碰！'+cardLabel(current)+' 你手里可没有这一对。','bad');
+      if(faked>=LIMIT){ over=true; setTimeout(function(){ finish(false); },700); return; }
+    }
+    setTimeout(nextCard,620);
+  }
+
+  function store(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2317')===-1){ arr.push('FRAG-2317'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2317 · 反应课结业':'ARCHIVE 2317 · 反应课挂科';
+    $('ctitle').textContent=win?'碰成五回，这节课算过了':'漏的漏了，诈的诈了';
+    $('ctext').textContent=win
+      ?'教练把牌一推：「手比眼快，是块料。」他顿了顿又说：「不过今晚的牌局，你最好只碰该碰的——有些牌，碰了就得跟到底。」'
+      :'教练叹了口气，把牌码齐：「反应课挂科，回去多看看牌面。」他指了指墙角那副落了灰的牌：「2309 号那位记牌员，当年也是这么练出来的。」';
+    $('cfrag').textContent=win?'FRAG-2317 · 已收入':'FRAG-2317 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; phase='pass'; clearTimeout(waitTimer); store(); finish(true); };
+
+  function reset(){
+    over=false; phase='idle'; hits=0; missed=0; faked=0; qi=-1; current=null;
+    clearTimeout(waitTimer);
+    queue=buildQueue();
+    hud();
+    $('overlay').classList.remove('on');
+    pongBtn.disabled=true;
+    cardEl.className='incoming idle';
+    cardEl.innerHTML='<span class="num">—</span><span class="suit">待出牌</span>';
+    barEl.style.transition='none'; barEl.style.width='100%';
+    say('牌还没来，先认准自己的三对。','');
+    setTimeout(function(){ if(!over) nextCard(); },800);
+  }
+
+  pongBtn.addEventListener('click',pong);
+  $('again').addEventListener('click',reset);
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); pong(); }
+  });
+
+  var handTaps=0, handAt=0;
+  handEl.addEventListener('click',function(){
+    var now=Date.now(); if(now-handAt>1400) handTaps=0; handAt=now; handTaps++;
+    if(handTaps>=5){
+      handTaps=0;
+      var tiles=handEl.querySelectorAll('.htile');
+      [].forEach.call(tiles,function(t){ t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip'); });
+      var t=$('toast'); t.textContent='牌背的漆掉了些，露出一行铅笔字：「这六张牌，2308 号那桌的十四张里也见过。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3000);
+    }
+  });
+
+  paintHand();
+  reset();
+})();
+</script>
+</body>
+</html>

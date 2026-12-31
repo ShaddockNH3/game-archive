@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打不过就摇骰 · 档案 2350</title>
+<meta name="ga:title" content="打不过就摇骰">
+<meta name="ga:tagline" content="对面那只铁砧怪每回合固定敲你三下。你每回合可以摇一到四颗骰子，点数全算伤害——可只要摇出一个 1，这一手就砸自己脚上。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#f0e6d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#34222a,#1c1116 58%,#0b0709)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a88a94;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7c626c;z-index:40}
+.wrap{max-width:420px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(24px,7.4vw,34px);letter-spacing:.14em;color:#f6ecd6;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.82;color:#bda4ad}
+.sub b{color:#f0c470}
+.bars{display:flex;flex-direction:column;gap:7px;margin:0 2px 10px}
+.barRow{display:flex;align-items:center;gap:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a88a94}
+.barRow .nm{flex:0 0 74px;color:#d9c4cc}
+.barRow .track{flex:1 1 auto;height:12px;border-radius:6px;background:#2a1c22;overflow:hidden;border:1px solid #46303a}
+.barRow .track i{display:block;height:100%;transition:width .3s}
+.barRow.me .track i{background:linear-gradient(90deg,#7fb56a,#4f8a3c)}
+.barRow.foe .track i{background:linear-gradient(90deg,#e07a6a,#a8453a)}
+.barRow b{flex:0 0 44px;text-align:right;color:#f6ecd6;font-size:12px}
+.arena{padding:13px 12px 13px;border-radius:14px;border:1px solid #4a3038;background:linear-gradient(180deg,#2a1b21,#130b0e);box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.foeBox{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding:8px 10px;border-radius:10px;border:1px solid #4a3038;background:rgba(80,40,50,.35);font:11px/1.5 ui-monospace,Menlo,monospace;color:#bda4ad;cursor:default}
+.foeBox b{display:block;font:700 15px/1.4 "Songti SC","STSong",serif;color:#f0d9d2;letter-spacing:.06em}
+.foeBox span{color:#f0a08a;font-size:12px}
+.diceRow{display:flex;gap:9px;justify-content:center;min-height:70px;align-items:center;margin-bottom:10px}
+.die{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fffdf4,#e0d4b6);box-shadow:0 4px 0 #7c6a48,0 8px 12px rgba(0,0,0,.3);color:#2a241a;font:800 24px/1 "Songti SC","STSong",serif;animation:in .2s}
+.die.bad{background:linear-gradient(160deg,#f3b3a2,#d97a64);color:#3a120a}
+@keyframes in{from{transform:translateY(-10px) rotate(-8deg);opacity:0}}
+.placeholder{font:11px/1.5 ui-monospace,Menlo,monospace;color:#7c626c;letter-spacing:.06em}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+.pick button{min-height:52px;border-radius:11px;border:1px solid #5c3a44;background:linear-gradient(180deg,#3a2630,#24161c);color:#f0e6d2;font:700 14px/1.2 "Songti SC","STSong",serif;cursor:pointer;transition:transform .07s,border-color .1s}
+.pick button small{display:block;font:9px/1.4 ui-monospace,Menlo,monospace;color:#a88a94;margin-top:3px;letter-spacing:0}
+.pick button:hover{border-color:#f0c470;transform:translateY(-2px)}
+.pick button:disabled{opacity:.38;cursor:default;transform:none}
+.msg{min-height:56px;margin:0;text-align:center;font-size:12.5px;line-height:1.72;color:#bda4ad}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.mid{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.mid button{min-height:46px;padding:0 22px;border-radius:10px;border:1px solid #5c3a44;background:#2c1b22;color:#e9d6dc;font:600 13px/1 inherit;cursor:pointer}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #4a3038;border-radius:9px;font-size:11.5px;line-height:1.85;color:#a88a94}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f6ecd6;color:#1c1116;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,6,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #5c3a44;background:linear-gradient(180deg,#2c1b22,#120a0d)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a88a94}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f6ecd6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#bda4ad}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#1c1216;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f6ecd6;background:#33202a;border:1px solid #5c3a44}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2350 / push-boss-dice</div>
+<main class="wrap">
+  <h1>打不过就摇骰</h1>
+  <p class="sub">对面是铁砧怪，每回合固定敲你 <b>3</b> 下。你每回合选 <b>1 到 4 颗骰子</b>一起摇：<br>点数全算伤害；可只要摇出一个 <b>1</b>，这一手就白摇，还得多挨 5 点反伤。</p>
+  <div class="bars">
+    <div class="barRow me"><span class="nm">你</span><div class="track"><i id="meBar" style="width:100%"></i></div><b id="meHp">20</b></div>
+    <div class="barRow foe"><span class="nm">铁砧怪</span><div class="track"><i id="foeBar" style="width:100%"></i></div><b id="foeHp">26</b></div>
+  </div>
+  <section class="arena">
+    <div class="foeBox" id="foeBox"><div><b>铁砧怪 · 第四层守门</b>传闻它的心是块秤砣，掷骰子的手气全归它管。</div><span id="turnNo">第 1 回合</span></div>
+    <div class="diceRow" id="diceRow"><span class="placeholder">还没摇。选一个颗数。</span></div>
+    <div class="pick" id="pick">
+      <button type="button" data-n="1">摇 1 颗<small>稳，伤害少</small></button>
+      <button type="button" data-n="2">摇 2 颗<small>不温不火</small></button>
+      <button type="button" data-n="3">摇 3 颗<small>有点贪</small></button>
+      <button type="button" data-n="4">摇 4 颗<small>打不过就摇</small></button>
+    </div>
+    <p class="msg" id="msg" role="status">选几颗骰子摇这一手？</p>
+  </section>
+  <div class="mid">
+    <button id="again2" type="button">重新开打</button>
+  </div>
+  <p class="tip"><b>挨过打的人的建议：</b>摇四颗，均值最高，可出一颗 1 就全赔进去；摇一颗最稳，却打不动它那块秤砣心。两回合摇两颗、一回合摇三颗——贪在点上，别贪在数目上。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2350 · 铁砧怪倒了</small>
+    <h2 id="ctitle">铁砧怪倒下，骰子还在转</h2>
+    <p id="ctext">它轰的一声坐在了地上，胸口那颗秤砣滚到你脚边。你捡起来一看，秤砣上刻着一行字：「场子归你，规矩不归你。」它指了指牌室最里头那间——门牌 2311。</p>
+    <span class="frag" id="cfrag">FRAG-2350 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再打一场</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var MAXME=20, MAXFOE=26, FOE_HIT=3, BUST_EXTRA=5;
+  var me=MAXME, foe=MAXFOE, turnNo=1, over=false, locked=false, lastDice=[];
+  var $=function(id){return document.getElementById(id)};
+
+  function renderBars(){
+    $('meHp').textContent=Math.max(0,me);
+    $('foeHp').textContent=Math.max(0,foe);
+    $('meBar').style.width=Math.max(0,Math.round(me/MAXME*100))+'%';
+    $('foeBar').style.width=Math.max(0,Math.round(foe/MAXFOE*100))+'%';
+    $('turnNo').textContent='第 '+turnNo+' 回合';
+  }
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+  function roll(n){
+    if(over||locked) return;
+    locked=true;
+    var dice=[], i;
+    for(i=0;i<n;i++) dice.push(1+Math.floor(Math.random()*6));
+    lastDice=dice;
+    var row=$('diceRow'); row.innerHTML='';
+    dice.forEach(function(v){
+      var d=document.createElement('div');
+      d.className='die'+(v===1?' bad':'');
+      d.textContent=v;
+      row.appendChild(d);
+    });
+    blip(280,0.05); setTimeout(function(){ blip(340,0.05); },70);
+    var hasOne=dice.indexOf(1)>=0;
+    if(hasOne){
+      me-=BUST_EXTRA+FOE_HIT;
+      say('摇出 '+dice.join('、')+'——有 1！这一手砸自己脚上：反伤 '+BUST_EXTRA+'，再加上铁砧怪那 '+FOE_HIT+' 下，你掉了 '+(BUST_EXTRA+FOE_HIT)+' 点。','bad');
+    } else {
+      var dmg=dice.reduce(function(s,v){return s+v;},0);
+      foe-=dmg; me-=FOE_HIT;
+      say('摇出 '+dice.join('、')+'，打了 '+dmg+' 点；铁砧怪回手 '+FOE_HIT+' 下，你掉 '+FOE_HIT+' 点。','ok');
+    }
+    renderBars();
+    setTimeout(function(){
+      if(foe<=0 && me<=0){ over=true; finish(false,'both'); return; }
+      if(foe<=0){ over=true; finish(true); return; }
+      if(me<=0){ over=true; finish(false); return; }
+      turnNo++;
+      locked=false;
+      renderBars();
+      $('diceRow').innerHTML='<span class="placeholder">上一手：'+lastDice.join('、')+'。再来。</span>';
+      say('再选几颗骰子？你还有 '+me+' 点血，它还有 '+foe+' 点。','');
+    },1050);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'square'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2350')<0){ s.push('FRAG-2350'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win,extra){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2350 · 铁砧怪倒了':'ARCHIVE 2350 · 被铁砧怪拍了';
+    $('ctitle').textContent=win?'铁砧怪倒下，骰子还在转':'铁砧怪没倒，你先躺下了';
+    $('ctext').textContent=win
+      ?'它轰的一声坐在了地上，胸口那颗秤砣滚到你脚边。你捡起来一看，秤砣上刻着一行字：「场子归你，规矩不归你。」它指了指牌室最里头那间——门牌 2311。'
+      :(extra==='both'?'最后一手你自己也摇了进去，两头一起倒在牌桌边上。铁砧怪咧嘴笑：这局算和——可和局的人，都得留下来擦骰子。':'你的血先见了底。铁砧怪伸出两根手指，把你手边剩下的骰子一颗颗拨拉走：「打不过就摇骰，摇过头就下桌。」');
+    $('cfrag').textContent=win?'FRAG-2350 · 已收入':'FRAG-2350 · 未收入';
+    $('overlay').classList.add('on');
+    $('overlay').classList.remove('x');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=false; me=MAXME; foe=MAXFOE; turnNo=1; lastDice=[];
+    $('overlay').classList.remove('on');
+    $('diceRow').innerHTML='<span class="placeholder">还没摇。选一个颗数。</span>';
+    say('选几颗骰子摇这一手？','');
+    renderBars();
+  }
+
+  [].forEach.call($('pick').querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){ roll(+b.getAttribute('data-n')); });
+  });
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('foeBox').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='铁砧怪忽然凑近：「你猜这颗秤砣哪来的？——2338 号地窖第三层，守门的那只，跟我借的；它到现在还没还。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

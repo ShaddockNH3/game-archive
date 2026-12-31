@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网眼迷宫 · 档案 1530</title>
+<meta name="ga:title" content="网眼迷宫">
+<meta name="ga:tagline" content="一张四乘四的渔网，要从左上角一口气走到右下角，十六个网眼一个不漏、一个不重。走进死胡同，线就断了。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f2ead8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#243a44 0%,#18292f 44%,#0a1418 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8baab5;text-decoration:none;z-index:50}
+.back:hover{color:#ffd08a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#62818c;z-index:50}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:10px}
+.head h1{margin:0 0 8px;font-size:clamp(26px,7.8vw,36px);letter-spacing:.24em;text-indent:.24em;color:#ffe6bc;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.head p{margin:0 auto;max-width:392px;font-size:12.5px;line-height:1.85;color:#a9c0c8}
+.head p b{color:#ffd08a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8baab5}
+.hud b{color:#ffd08a;font-size:14px}
+.net{padding:16px 14px 14px;border-radius:16px;border:1px solid #35525c;background:linear-gradient(180deg,#152b33,#0a181d);box-shadow:0 16px 32px rgba(0,0,0,.45)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:9px;border-radius:12px;background:#0d1e24;border:1px solid #2b4650}
+.cell{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #3d6570;background:radial-gradient(circle at 50% 46%,#234c57 0%,#17363f 62%,#102830 100%);cursor:pointer;padding:0;font-family:inherit;font-size:clamp(14px,4.4vw,19px);color:#e9dcc0;transition:background .12s,transform .08s}
+.cell:active{transform:scale(.95)}
+.cell.startb{border-color:#ffd08a;box-shadow:inset 0 0 0 2px rgba(255,208,138,.55)}
+.cell.startb::after{content:"起";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 12px/1 "PingFang SC",sans-serif;color:#ffd08a}
+.cell.endb{border-style:dashed;border-color:#8fe0c0}
+.cell.endb::after{content:"终";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 12px/1 "PingFang SC",sans-serif;color:#8fe0c0}
+.cell.used{background:linear-gradient(180deg,#ffdf9c,#e0a94a);border-color:#fff0c8;color:#3a2606;box-shadow:0 0 12px rgba(255,208,138,.4)}
+.cell.used::after{content:attr(data-n);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 15px/1 ui-monospace,Menlo,monospace}
+.cell.head{background:linear-gradient(180deg,#fff3d2,#ffcf7a);box-shadow:0 0 20px rgba(255,208,138,.8)}
+.cell.bad{animation:sh .24s;background:linear-gradient(180deg,#ffb9a8,#e08a70)}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cell:disabled{cursor:default}
+.legend{display:flex;justify-content:space-between;margin-top:11px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8baab5}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a9c0c8}
+.say.good{color:#ffd08a}.say.bad{color:#ff9f8a}
+.rule{margin:12px 0 0;padding:9px 12px;border:1px dashed #35525c;border-radius:10px;background:rgba(8,20,26,.6);font-size:11.5px;line-height:1.8;color:#8baab5}
+.rule b{color:#ffd08a}
+.ctrl{display:flex;gap:8px;margin-top:12px}
+.ctrl button{flex:1;min-height:48px;border-radius:11px;border:1px solid #35525c;background:#122830;color:#a9c0c8;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.ctrl button.go{background:linear-gradient(180deg,#ffd88c,#dba445);color:#33210a;border:0;box-shadow:0 4px 0 #8a6420}
+.ctrl button:disabled{opacity:.4;box-shadow:none;cursor:pointer}
+.knot{position:fixed;left:16px;bottom:16px;width:32px;height:32px;border-radius:50%;border:3px solid #6a8f9a;cursor:pointer;z-index:40;opacity:.7}
+.knot::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2px dashed #6a8f9a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 15px;border-radius:10px;background:#0d2027;border:1px solid #3d6b78;color:#f2ead8;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,14,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #3d6b78;background:linear-gradient(180deg,#122a32,#050f13);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8baab5}
+.card h2{margin:10px 0 10px;font-size:21px;letter-spacing:.1em;color:#ffe6bc}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a9c0c8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3d6b78;background:#0b1e24;color:#ffd08a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3d6b78;background:#173740;color:#f2ead8;font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1530 / net-maze</div>
+<main class="wrap">
+  <div class="head">
+    <h1>网眼迷宫</h1>
+    <p>一张四乘四的渔网，从<b>左上角「起」</b>走到<b>右下角「终」</b>，要把十六个网眼<b>一个不漏、一个不重</b>地走完。<br>只能上下左右走；一步走错进了死胡同，线就断了。</p>
+  </div>
+  <div class="hud">
+    <span>已走 <b id="usedN">1</b> / 16 格</span>
+    <span>剩 <b id="stepN">15</b> 步</span>
+    <span>断线 <b id="cutN">0</b> 次</span>
+  </div>
+  <section class="net">
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span>金格：走过的网眼</span><span>同一格不能走第二次</span></div>
+  </section>
+  <p class="say" id="say">从「起」出发。先点它右边或下边的网眼。</p>
+  <p class="rule"><b>织网人的诀窍：</b>先把会被「困住」的角落留到最后。走进一个只有一条出路的格子，这条路基本就废了——宁可绕远，不要钻角。</p>
+  <div class="ctrl">
+    <button id="undo" type="button">退 一 步</button>
+    <button class="go" id="resetNet" type="button">重 新 起 线</button>
+  </div>
+</main>
+<div class="knot" id="knot" title="一枚网结"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1530 · 织网记录</div>
+    <h2 id="ctitle">十六个网眼，一个不漏</h2>
+    <p id="ctext">线头从「起」一直连到「终」，整张网被走得满满当当。渔人提起来抖了抖：这张网，兜得住。至于它是怎么走出来的，他没问。</p>
+    <span class="frag" id="cfrag">FRAG-1530 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=4, TOTAL=N*N, d=document, $=function(i){ return d.getElementById(i); };
+  var grid=$('grid');
+  var path=[], cells=[], ended=false, done=false, cuts=0, sound=null;
+
+  function blip(f,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination);
+      o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+
+  function build(){
+    grid.innerHTML='';
+    cells=[];
+    for(var i=0;i<TOTAL;i++){
+      (function(idx){
+        var b=d.createElement('button');
+        b.type='button';
+        b.className='cell';
+        if(idx===0) b.classList.add('startb');
+        if(idx===TOTAL-1) b.classList.add('endb');
+        b.dataset.i=idx;
+        b.addEventListener('click',function(){ step(idx,b); });
+        grid.appendChild(b);
+        cells.push(b);
+      })(i);
+    }
+  }
+
+  function say(t,cls){
+    var s=$('say');
+    s.textContent=t;
+    s.className='say'+(cls?' '+cls:'');
+  }
+
+  function paint(){
+    for(var i=0;i<TOTAL;i++){
+      cells[i].classList.remove('used','head');
+      cells[i].removeAttribute('data-n');
+      var pos=path.indexOf(i);
+      if(pos>=0){
+        cells[i].classList.add('used');
+        cells[i].dataset.n=String(pos+1);
+      }
+    }
+    if(path.length) cells[path[path.length-1]].classList.add('head');
+    $('usedN').textContent=path.length;
+    $('stepN').textContent=Math.max(0,TOTAL-1-(path.length-1));
+    $('cutN').textContent=cuts;
+  }
+
+  function adjacent(a,b){
+    var ar=Math.floor(a/N), ac=a%N, br=Math.floor(b/N), bc=b%N;
+    return Math.abs(ar-br)+Math.abs(ac-bc)===1;
+  }
+
+  function hasOpenNeighbor(i){
+    var r=Math.floor(i/N), c=i%N;
+    var nb=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]];
+    for(var k=0;k<nb.length;k++){
+      var rr=nb[k][0], cc=nb[k][1];
+      if(rr>=0&&rr<N&&cc>=0&&cc<N){
+        var j=rr*N+cc;
+        if(path.indexOf(j)<0) return true;
+      }
+    }
+    return false;
+  }
+
+  function step(idx,btn){
+    if(ended||done) return;
+    if(path.indexOf(idx)>=0){
+      if(idx!==path[path.length-1]) say('这一格已经走过了。同一个网眼不能走第二次。','bad');
+      return;
+    }
+    var last=path[path.length-1];
+    if(!adjacent(last,idx)){
+      btn.classList.add('bad');
+      setTimeout(function(){ btn.classList.remove('bad'); },260);
+      blip(140,70,'square');
+      say('只能走到相邻的网眼（上下左右），不能跳。','bad');
+      return;
+    }
+    path.push(idx);
+    blip(320+path.length*16,55,'triangle');
+    paint();
+    if(path.length>=TOTAL){
+      if(idx===TOTAL-1){
+        done=true;
+        blip(760,200,'triangle');
+        say('十六个网眼全走遍了，正好停在「终」。','good');
+        setTimeout(function(){ finish(true); },720);
+      }else{
+        deadEnd('十六格走完了，最后一步却没落在「终」上。');
+      }
+      return;
+    }
+    if(!hasOpenNeighbor(idx)){
+      deadEnd('走进死胡同了：四周全走过了，还有 '+(TOTAL-path.length)+' 格没到。');
+      return;
+    }
+    var left=TOTAL-path.length;
+    say('第 '+path.length+' 格。还剩 '+left+' 个网眼。');
+  }
+
+  function deadEnd(msg){
+    cuts++;
+    blip(90,300,'sawtooth');
+    paint();
+    if(cuts>=3){
+      ended=true;
+      say(msg+'线断了三次，这张网得重织。','bad');
+      setTimeout(function(){ finish(false); },820);
+      return;
+    }
+    say(msg+'按「退一步」退回去换条路。','bad');
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-1530')<0){ a.push('FRAG-1530'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1530 · 织网记录':'ARCHIVE 1530 · 线断了';
+    $('ctitle').textContent=win?'十六个网眼，一个不漏':'线断在半路';
+    $('ctext').textContent=win
+      ?'线头从「起」一直连到「终」，整张网被走得满满当当。渔人提起来抖了抖：这张网，兜得住。至于它是怎么走出来的，他没问。'
+      :'线断在一格走不通的死角里。渔人把这一段拆掉，重新穿了一根线：网上最不缺的就是路，缺的是没走错的那一条。';
+    $('cfrag').textContent=win?'FRAG-1530 · 已收入':'FRAG-1530 · 未收入';
+  }
+  function finish(win){
+    ended=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    path=[0]; ended=false; done=false;
+    $('overlay').classList.remove('on');
+    build();
+    paint();
+    say('从「起」出发。先点它右边或下边的网眼。');
+  }
+  $('undo').addEventListener('click',function(){
+    if(ended||done||path.length<=1) return;
+    path.pop();
+    blip(220,80,'sine');
+    paint();
+    say('退了一步。退回去不算断线，慢慢想。');
+  });
+  $('resetNet').addEventListener('click',function(){
+    if(done) return;
+    path=[0]; ended=false;
+    blip(200,90,'sine');
+    paint();
+    say('线重新从「起」穿起。这次先把角落想清楚。');
+  });
+  $('again').addEventListener('click',restart);
+
+  var knotTaps=0;
+  $('knot').addEventListener('click',function(){
+    knotTaps++;
+    if(knotTaps>=5){
+      knotTaps=0;
+      blip(560,140,'triangle');
+      var t=$('toast');
+      t.textContent='网结里卡着一根旧线头，颜色和别的都不一样。渔人说那是第一张网留下的：那张网只有十五个眼，走到第十六个就接不上了。';
+      t.classList.add('on');
+      clearTimeout(t._k);
+      t._k=setTimeout(function(){ t.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

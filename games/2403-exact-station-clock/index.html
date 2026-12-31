@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一分不差的站钟 · 档案 2403</title>
+<meta name="ga:title" content="一分不差的站钟">
+<meta name="ga:tagline" content="站钟挂在墙上，指针得由你拨。用它旁边那六个旋钮，把钟面拨到值班表上写的时刻，一分不差。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#2d2b26;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f1eee4,#e4dfcf 68%,#d3cdb9)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d7459;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#9a9078;z-index:30}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(24px,7vw,33px)/1.2 "Songti SC","STSong",serif;letter-spacing:.08em;color:#2b2820}
+.sub{margin:0 auto 12px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.85;color:#635b46}
+.sub b{color:#a3541f}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#7d7459}
+.hud b{color:#2b2820;font-size:14px}
+.box{padding:14px 13px 15px;border-radius:12px;border:1px solid #c3b99c;background:#fbf8ee;box-shadow:0 4px 0 #d3c9ad,0 16px 30px rgba(80,70,40,.12)}
+.order{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:#2f3a33;color:#e9e3cf;margin-bottom:12px;font:10px/1.4 ui-monospace,Menlo,monospace}
+.order b{font:800 20px/1 ui-monospace,Menlo,monospace;color:#ffd98c;letter-spacing:.06em}
+.clockWrap{display:flex;justify-content:center;margin-bottom:6px}
+svg{width:min(250px,72vw);height:auto;display:block}
+.face{fill:#fdfaf0;stroke:#5c5440;stroke-width:6}
+.ring{fill:none;stroke:#b9ad8c;stroke-width:2}
+.tk{stroke:#6b634c;stroke-width:2}
+.tk.b{stroke:#3a3527;stroke-width:3.4}
+.num{fill:#3a3527;font:700 13px ui-monospace,Menlo,monospace;text-anchor:middle;dominant-baseline:central}
+.hh{stroke:#3a3527;stroke-width:6;stroke-linecap:round}
+.mh{stroke:#a3541f;stroke-width:4;stroke-linecap:round}
+.sec{stroke:#c0392b;stroke-width:1.4}
+.pin{fill:#a3541f}
+.digital{text-align:center;font:11px/1.5 ui-monospace,Menlo,monospace;color:#7d7459;margin-bottom:11px;letter-spacing:.06em}
+.digital b{font-size:17px;color:#2b2820;letter-spacing:.1em}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.ctrls button{min-height:48px;border-radius:9px;border:1px solid #b9ad8c;background:linear-gradient(180deg,#fffdf7,#efe8d5);color:#3a3527;font:700 13.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.ctrls button:active{transform:scale(.96);background:#e6dcc2}
+.ctrls button.h{color:#2f3a33}
+.ctrls button.m{color:#a3541f}
+.confirm{display:block;width:100%;min-height:54px;border-radius:11px;border:none;background:linear-gradient(180deg,#3f7a5e,#2a5c44);color:#f1f8f2;font:800 17px/1 inherit;letter-spacing:.2em;text-indent:.2em;cursor:pointer;box-shadow:0 4px 0 #1a3f2e}
+.confirm:active{transform:translateY(2px);box-shadow:0 2px 0 #1a3f2e}
+.msg{min-height:40px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#635b46}
+.msg.ok{color:#1f7a45}.msg.no{color:#b0442f}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #c3b99c;background:#f2eddd;color:#635b46;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#2f3a33;color:#e9e3cf;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(26,24,16,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:12px;border:1px solid #c3b99c;background:#fbf8ee}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#9a9078}
+.card h2{margin:12px 0 10px;font:800 22px/1.3 "Songti SC","STSong",serif;letter-spacing:.06em;color:#2b2820}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#635b46}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #c3b99c;background:#efe9d8;color:#7a4a12;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #c3b99c;background:#f0ead9;color:#2b2820;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2403 / exact-station-clock</div>
+<main class="wrap">
+  <h1>一分不差的站钟</h1>
+  <p class="sub">站钟挂在墙上，指针得由你来拨。<b>时针一次一小时，分针一次五分钟或一分钟</b>。<br>照着值班表上的时刻拨过去，按「对表」。五次对完，站钟才算醒；对错三次，从头再拨。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 次</span><span>对好 <b id="okN">0</b></span><span>对错 <b id="badN">0</b> / 3</span></div>
+  <section class="box">
+    <div class="order"><span>值班表 · 本次对表时刻</span><b id="target">07:45</b></div>
+    <div class="clockWrap">
+      <svg id="clock" viewBox="0 0 200 200" aria-label="站钟，拨到值班表上的时刻">
+        <circle class="face" cx="100" cy="100" r="92"></circle>
+        <circle class="ring" cx="100" cy="100" r="84"></circle>
+        <g id="ticks"></g>
+        <g id="nums"></g>
+        <line class="sec" x1="100" y1="100" x2="100" y2="22"></line>
+        <g id="hourG"><line class="hh" x1="100" y1="100" x2="100" y2="48"></line></g>
+        <g id="minG"><line class="mh" x1="100" y1="100" x2="100" y2="24"></line></g>
+        <circle class="pin" id="pin" cx="100" cy="100" r="6"></circle>
+      </svg>
+    </div>
+    <p class="digital">钟面读数 <b id="now">00:00</b></p>
+    <div class="ctrls">
+      <button class="h" type="button" data-d="-60">时针 −1</button>
+      <button class="m" type="button" data-d="-5">分针 −5</button>
+      <button class="m" type="button" data-d="-1">分针 −1</button>
+      <button class="h" type="button" data-d="60">时针 +1</button>
+      <button class="m" type="button" data-d="5">分针 +5</button>
+      <button class="m" type="button" data-d="1">分针 +1</button>
+    </div>
+    <button class="confirm" id="confirm" type="button">对 表</button>
+    <p class="msg" id="msg" role="status">把钟面拨到值班表上的时刻。</p>
+  </section>
+  <div class="foot"><button id="redo" type="button">重新拨钟</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2403 · 站钟校对</div>
+    <h2 id="ctitle">五次对表，分针一次没抖</h2>
+    <p id="ctext">最后一次按下去，站钟“嗒”地走了一下，秒针竟真的动了起来。<br>你凑近看，钟面最外圈还有一圈极小极小的刻度，标着 13、14、15……一直到 23。你数了数，缺一个数。</p>
+    <span class="frag" id="cfrag">FRAG-2403 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var GOAL=5, MAXBAD=3;
+  var cur=0, targetMin=0, qIndex=0, ok=0, bad=0, locked=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function ping(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!ping.ac) ping.ac=new AC();
+      if(ping.ac.state==='suspended') ping.ac.resume();
+      var t=ping.ac.currentTime, o=ping.ac.createOscillator(), g=ping.ac.createGain();
+      o.type=w||'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ping.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function fmt(mins){ mins=((mins%720)+720)%720; return pad(Math.floor(mins/60))+':'+pad(mins%60); }
+
+  function buildFace(){
+    var tk='', nm='';
+    for(var i=0;i<60;i++){
+      var big=(i%5===0), rad=(i*6-90)*Math.PI/180;
+      var r1=84, r2=big?73:78;
+      tk+='<line class="tk'+(big?' b':'')+'" x1="'+(100+Math.cos(rad)*r1).toFixed(1)+'" y1="'+(100+Math.sin(rad)*r1).toFixed(1)+'" x2="'+(100+Math.cos(rad)*r2).toFixed(1)+'" y2="'+(100+Math.sin(rad)*r2).toFixed(1)+'"></line>';
+      if(big){
+        var nr=(i*6-90)*Math.PI/180;
+        nm+='<text class="num" x="'+(100+Math.cos(nr)*60).toFixed(1)+'" y="'+(100+Math.sin(nr)*60).toFixed(1)+'">'+(i/5===0?12:i/5)+'</text>';
+      }
+    }
+    $('ticks').innerHTML=tk; $('nums').innerHTML=nm;
+  }
+
+  function render(){
+    cur=((cur%720)+720)%720;
+    $('hourG').setAttribute('transform','rotate('+(cur*0.5)+' 100 100)');
+    $('minG').setAttribute('transform','rotate('+((cur%60)*6)+' 100 100)');
+    $('now').textContent=fmt(cur);
+    $('rd').textContent=Math.min(qIndex+1,GOAL);
+    $('okN').textContent=ok; $('badN').textContent=bad;
+  }
+
+  function newTarget(){
+    targetMin=Math.floor(Math.random()*720);
+    $('target').textContent=fmt(targetMin);
+    say('把钟面拨到 '+fmt(targetMin)+'。');
+  }
+
+  function adjust(d){
+    if(locked) return;
+    cur=((cur+d)%720+720)%720;
+    ping(d>0?420:360,0.05);
+    render();
+    if(cur===targetMin) say('钟面已经和值班表一致了，按「对表」。','');
+  }
+
+  function confirm(){
+    if(locked) return;
+    if(cur===targetMin){
+      locked=true; ok++;
+      ping(700,0.1,'sine'); setTimeout(function(){ ping(940,0.15,'sine'); },85);
+      render();
+      if(ok>=GOAL){
+        say('五次都对上了，站钟醒了过来。','ok');
+        setTimeout(finish,700);
+        return;
+      }
+      qIndex++;
+      say('一分不差。下一张值班表。','ok');
+      setTimeout(function(){ locked=false; newTarget(); },620);
+    } else {
+      bad++;
+      ping(130,0.2,'sawtooth');
+      render();
+      if(bad>=MAXBAD){
+        locked=true;
+        say('对错三次。值班员把表一收：从当前时刻重拨。','no');
+        setTimeout(reset,1300);
+      } else {
+        say('钟面是 '+fmt(cur)+'，值班表要的是 '+fmt(targetMin)+'。再拨。','no');
+      }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2403')<0){ arr.push('FRAG-2403'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'五次对表，分针一次没抖':'钟又被拨乱了';
+    $('ctext').textContent=win
+      ?'最后一次按下去，站钟“嗒”地走了一下，秒针竟真的动了起来。你凑近看，钟面最外圈还有一圈极小极小的刻度，标着 13、14、15……一直到 23。你数了数，缺一个数。'
+      :'对错三次，值班员把表收起来：别一格一格乱拨，先算清楚差几个小时几分钟。';
+    $('cfrag').textContent=win?'FRAG-2403 · 已收入':'FRAG-2403 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ locked=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    cur=Math.floor(Math.random()*720);
+    qIndex=0; ok=0; bad=0; locked=false;
+    $('overlay').classList.remove('on');
+    $('okN').textContent='0'; $('badN').textContent='0';
+    render(); newTarget();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.ctrls button'),function(b){
+    b.addEventListener('click',function(){ adjust(parseInt(b.getAttribute('data-d'),10)); });
+  });
+  $('confirm').addEventListener('click',confirm);
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  $('pin').addEventListener('click',function(){
+    taps++;
+    if(taps===5){ toast('站钟的背面刻着一行字：本钟只对站台负责，不负责准点。'); taps=0; }
+  });
+
+  buildFace();
+  reset();
+})();
+</script>
+</body>
+</html>

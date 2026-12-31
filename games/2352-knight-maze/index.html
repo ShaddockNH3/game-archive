@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>马走日，别出界 · 档案 2352</title>
+<meta name="ga:title" content="马走日，别出界">
+<meta name="ga:tagline" content="六六棋盘上，马要跳过一堆碎砖，踩到那个靶心。每关只给你比最短路线多一两步的余地——绕远了，就算输。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#e9e3d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#262b38,#131722 58%,#080a10)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8c96b0;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f6a84;z-index:40}
+.wrap{max-width:400px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(23px,7.2vw,32px);letter-spacing:.1em;color:#f2ecda;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#9da8c0}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8c96b0}
+.hud b{color:#f0c470;font-size:13px}
+.frame{padding:11px;border-radius:12px;border:1px solid #2f3a50;background:linear-gradient(160deg,#1f2838,#111722);box-shadow:0 6px 0 #080c14,0 16px 30px rgba(0,0,0,.4)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cell{position:relative;aspect-ratio:1/1;border:0;border-radius:7px;padding:0;background:linear-gradient(165deg,#2a3547,#1d2534);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);cursor:default;font:800 15px/1 "Songti SC","STSong",serif;color:#aab6cf;display:flex;align-items:center;justify-content:center;transition:background .12s,transform .08s}
+.cell.wall{background:repeating-linear-gradient(45deg,#3a2f2a 0 6px,#2c231f 6px 12px);color:transparent;box-shadow:inset 0 0 0 1px #4a3c34}
+.cell.legal{cursor:pointer;background:linear-gradient(165deg,#34506a,#22364a);box-shadow:inset 0 0 0 2px #6fa8d8;color:#bfe0f5}
+.cell.legal:hover{transform:translateY(-2px)}
+.cell.now{background:linear-gradient(165deg,#ffe9ac,#e6c377);box-shadow:0 0 0 2px #f0c470,0 3px 8px rgba(0,0,0,.4);color:#3a2a10;z-index:2}
+.cell.target{background:linear-gradient(165deg,#f3b3a2,#d97a64);box-shadow:inset 0 0 0 1px #f0a08a;color:#3a120a}
+.cell.target.legal{box-shadow:inset 0 0 0 2px #ffe9ac,0 0 14px rgba(240,196,112,.6)}
+.cell.visited{background:linear-gradient(165deg,#243040,#18202c);box-shadow:inset 0 0 0 1px #3a4a62;color:#5f7a96}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #34425c;background:#17202e;color:#d7dfef;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.bar button:disabled{opacity:.38;cursor:default}
+.msg{min-height:46px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#9da8c0}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #2f3a50;border-radius:9px;font-size:11.5px;line-height:1.85;color:#8c96b0}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f2ecda;color:#111722;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,12,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #34425c;background:linear-gradient(180deg,#1b2434,#0a0f18)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8c96b0}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f2ecda}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9da8c0}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#141c2a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f2ecda;background:#212c40;border:1px solid #34425c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2352 / knight-maze</div>
+<main class="wrap">
+  <h1 id="title">马走日，别出界</h1>
+  <p class="sub">六六棋盘，碎砖挡路。<b>马只能走「日」字</b>，从金圈那格出发，踩到红靶心就过。<br>每关只给比最短路线多一点点的步数——绕了远路，这一关就重来。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 3 关</span><span>已走 <b id="walk">0</b> / <b id="limit">4</b> 步</span><span>重新走 <b id="retry">0</b> 次</span></div>
+  <section class="frame">
+    <div class="board" id="board" role="grid" aria-label="六乘六骑士棋盘"></div>
+  </section>
+  <div class="bar">
+    <button id="undo" type="button">退一步</button>
+    <button class="main" id="again2" type="button">重走这一关</button>
+  </div>
+  <p class="msg" id="msg" role="status">蓝框的格子是马现在能跳到的。</p>
+  <p class="tip"><b>骑士的步子：</b>马走日，先直一格再斜一格，没有「蹩马腿」这一说，碎砖只挡落脚点。先在心里数一遍：到靶心最少要几步，再决定往哪儿跳。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2352 · 三关走完</small>
+    <h2 id="ctitle">三关都踩中了靶心</h2>
+    <p id="ctext">最后一步落定，马正好站在靶心中央。棋盘上的碎砖忽然不值一提了，因为你回头看，自己每一步都踩在最省的那条线上——这匹马，比人还懂抄近路。</p>
+    <span class="frag" id="cfrag">FRAG-2352 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走三关</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=6, M=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+  var LEVELS=[{slack:2,walls:7},{slack:1,walls:8},{slack:0,walls:8}];
+  var walls={}, start=0, target=0, cur=0, path=[], limit=0, level=0, retries=0, over=false, locked=false;
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function neighbors(i){
+    var r=Math.floor(i/N), c=i%N, out=[];
+    for(var k=0;k<8;k++){
+      var nr=r+M[k][0], nc=c+M[k][1];
+      if(nr<0||nr>=N||nc<0||nc>=N) continue;
+      var ni=nr*N+nc;
+      if(walls[ni]) continue;
+      out.push(ni);
+    }
+    return out;
+  }
+  function bfs(from, to){
+    var dist={}; dist[from]=0;
+    var q=[from];
+    while(q.length){
+      var cur0=q.shift();
+      if(cur0===to) return dist[cur0];
+      neighbors(cur0).forEach(function(nb){
+        if(dist[nb]===undefined){ dist[nb]=dist[cur0]+1; q.push(nb); }
+      });
+    }
+    return -1;
+  }
+
+  function genLevel(){
+    for(var t=0;t<4000;t++){
+      walls={};
+      var nw=LEVELS[level].walls;
+      for(var i=0;i<nw;i++){
+        var w=Math.floor(Math.random()*N*N);
+        walls[w]=1;
+      }
+      var free=[]; for(var j=0;j<N*N;j++) if(!walls[j]) free.push(j);
+      if(free.length<20) continue;
+      start=free[Math.floor(Math.random()*free.length)];
+      target=free[Math.floor(Math.random()*free.length)];
+      if(start===target) continue;
+      var d=bfs(start,target);
+      if(d<4) continue;
+      var lim=d+LEVELS[level].slack;
+      // 要求由起点出发的最短路线不至于太绕
+      return {d:d, lim:lim};
+    }
+    // 兜底
+    walls={}; start=0; target=35;
+    var d2=bfs(0,35);
+    return {d:d2, lim:(d2<0?99:d2+LEVELS[level].slack)};
+  }
+
+  function build(){
+    boardEl.innerHTML='';
+    for(var i=0;i<N*N;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell';
+        b.addEventListener('click',function(){ clickCell(idx); });
+        boardEl.appendChild(b);
+      })(i);
+    }
+  }
+
+  function paint(){
+    var legal=over?[]:neighbors(cur);
+    for(var i=0;i<N*N;i++){
+      var el=boardEl.children[i];
+      var cls='cell';
+      if(walls[i]) cls+=' wall';
+      if(i===target) cls+=' target';
+      if(path.indexOf(i)>=0 && i!==cur && i!==target) cls+=' visited';
+      if(i===cur) cls+=' now';
+      if(legal.indexOf(i)>=0) cls+=' legal';
+      el.className=cls;
+      var txt='';
+      if(!walls[i]){
+        if(i===target) txt='◎';
+        else if(i===start && i!==cur && path.length===0) txt='始';
+        else if(i===start && path.indexOf(i)<0) txt='始';
+        else if(path.indexOf(i)>=0 && i!==cur) txt=path.indexOf(i);
+      }
+      el.textContent=cls.indexOf('now')>=0?'马':txt;
+    }
+    $('walk').textContent=path.length;
+    $('limit').textContent=limit;
+    $('rd').textContent=level+1;
+    $('retry').textContent=retries;
+  }
+
+  function clickCell(i){
+    if(over||locked) return;
+    if(i===cur) return;
+    var legal=neighbors(cur);
+    if(legal.indexOf(i)<0) return;
+    path.push(i);
+    cur=i;
+    blip(320+path.length*22,0.06);
+    paint();
+    if(cur===target){
+      if(path.length<=limit){
+        over=true;
+        $('msg').textContent='走到靶心了，用了 '+path.length+' 步（上限 '+limit+'）。'; $('msg').className='msg ok';
+        blip(680,0.1,'triangle');
+        setTimeout(nextLevel,760);
+      } else {
+        over=true;
+        $('msg').textContent='走到靶心了，可用了 '+path.length+' 步，超过上限 '+limit+'。'; $('msg').className='msg bad';
+        setTimeout(function(){ retryLevel(); },760);
+      }
+      return;
+    }
+    if(path.length>=limit){
+      over=true; locked=true;
+      $('msg').textContent='步数用完了，还没到靶心。重走这一关吧。'; $('msg').className='msg bad';
+      blip(140,0.22,'sawtooth');
+      setTimeout(function(){ retryLevel(); },820);
+      return;
+    }
+    $('msg').textContent='第 '+path.length+' 步。还能走 '+(limit-path.length)+' 步，蓝框是能落脚的格子。'; $('msg').className='msg';
+  }
+
+  function nextLevel(){
+    level++;
+    if(level>=LEVELS.length){ finish(true); return; }
+    prepare();
+  }
+  function retryLevel(){
+    retries++; locked=false; over=false;
+    path=[cur=start];
+    // 重走同一关：保持 walls/start/target/limit
+    paint();
+    $('msg').textContent='重走这一关。蓝框是马能跳到的格子。'; $('msg').className='msg';
+    $('retry').textContent=retries;
+  }
+  function prepare(){
+    var info=genLevel();
+    limit=info.lim;
+    path=[cur=start];
+    over=false; locked=false;
+    paint();
+    $('msg').textContent='蓝框是马能跳到的格子。步数上限 '+limit+'，别绕远。'; $('msg').className='msg';
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2352')<0){ s.push('FRAG-2352'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2352 · 三关走完':'ARCHIVE 2352 · 绕了远路';
+    $('ctitle').textContent=win?'三关都踩中了靶心':'步数不够，马停在了半路';
+    $('ctext').textContent=win
+      ?'最后一步落定，马正好站在靶心中央。棋盘上的碎砖忽然不值一提了，因为你回头看，自己每一步都踩在最省的那条线上——这匹马，比人还懂抄近路。'
+      :'三关没能走完，马停在了半路。教棋的拍拍棋盘：「先数最少要几步，再动。马走日，一步就跨出去两格，输就输在起步随便。」';
+    $('cfrag').textContent=win?'FRAG-2352 · 已收入':'FRAG-2352 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    level=0; retries=0; over=false; locked=false;
+    $('overlay').classList.remove('on');
+    prepare();
+  }
+
+  $('undo').addEventListener('click',function(){
+    if(over||locked) return;
+    if(path.length<=1) return;
+    path.pop();
+    cur=path[path.length-1];
+    blip(240,0.05);
+    $('msg').textContent='退回一步。'; $('msg').className='msg';
+    paint();
+  });
+  $('again2').addEventListener('click',function(){
+    if(over) return;
+    retryLevel();
+  });
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='棋盘边上刻着一行旧字：「此马与 2318 号巡夜的那匹是同一匹——它巡夜时一步不重，逃命时一步不绕。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

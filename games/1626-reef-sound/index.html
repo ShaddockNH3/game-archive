@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暗礁听音 · 档案 1626</title>
+<meta name="ga:title" content="暗礁听音">
+<meta name="ga:tagline" content="声呐扫过三块礁石：两块回的是同一个音，一块不一样。听（或看波纹）把不一样的那块找出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#d6f2e6;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background:radial-gradient(680px 460px at 50% -14%,#1d4a40,#0d2622 58%,#051210)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7fb8a8;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#4f8072;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#e8fff4;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#9fc8ba;font-family:system-ui,sans-serif}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7fb8a8}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.sonar{padding:14px 12px 14px;border-radius:18px;border:1px solid #2c5a4e;background:linear-gradient(180deg,rgba(14,44,38,.94),rgba(6,20,17,.96));box-shadow:0 8px 0 #03100d,0 20px 40px rgba(0,0,0,.45)}
+.scope{position:relative;height:120px;border-radius:12px;border:1px solid #2c5a4e;background:radial-gradient(circle at 50% 100%,rgba(80,200,160,.14),transparent 60%),#061612;overflow:hidden;margin-bottom:11px}
+.scope .ping{position:absolute;left:50%;bottom:0;width:2px;height:0;background:rgba(120,240,200,.6);transform-origin:bottom;opacity:0}
+.scope .gridl{position:absolute;left:0;right:0;height:1px;background:rgba(120,220,180,.08)}
+.scope .txt{position:absolute;left:0;right:0;top:10px;text-align:center;font:11px/1.5 ui-monospace,Menlo,monospace;color:#7fb8a8;letter-spacing:.1em}
+.reefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.reef{position:relative;padding:10px 4px 9px;border-radius:12px;border:1px solid #2c5a4e;background:#0e2a24;color:#d6f2e6;cursor:pointer;text-align:center;font-family:inherit;transition:.13s;min-height:0}
+.reef:hover{border-color:#7fd0ff}
+.reef:active{transform:translateY(2px)}
+.reef:disabled{opacity:.35;cursor:default}
+.reef .lbl{display:block;font:700 15px/1.3 "Songti SC","STSong",serif;color:#e8fff4}
+.reef .wave{display:flex;justify-content:center;align-items:flex-end;gap:3px;height:26px;margin:7px 0 5px}
+.reef .wave i{display:block;width:4px;border-radius:2px;background:#59d3a0;height:20%;transition:.15s}
+.reef.playing .wave i{animation:wv .4s infinite alternate}
+@keyframes wv{from{opacity:.5}to{opacity:1}}
+.reef .st{display:block;font:9.5px/1.4 ui-monospace,Menlo,monospace;color:#7fb8a8}
+.reef.ok{border-color:#59d3a0;background:#123a2e}
+.reef.ok .st{color:#8fe3ad}
+.reef.no{border-color:#c0563a;background:#3a1f1c}
+.reef.no .st{color:#ffb0a0}
+.msg{min-height:22px;margin:0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fc8ba;font-family:system-ui,sans-serif}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #2c5a4e;background:#0e2a24;color:#9fc8ba;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #2c5a4e;border-radius:10px;background:rgba(4,16,13,.5);font-size:11.5px;line-height:1.8;color:#8fb8ac;font-family:system-ui,sans-serif}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #2c5a4e;background:#0e2a24;color:#d6f2e6;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;font-family:system-ui,sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,8,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:18px;border:1px solid #2c5a4e;background:linear-gradient(180deg,#123a30,#051613)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7fb8a8}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#e8fff4;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fc8ba;font-family:system-ui,sans-serif}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2c5a4e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#0a2620}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #2c5a4e;background:#0e2a24;color:#d6f2e6;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1626 / reef-sound</div>
+<main class="wrap">
+  <h1 id="title">暗礁听音</h1>
+  <p class="sub">声呐扫过三块礁石：<b>两块回的是同一个音，一块不一样</b>。<br>听（或者看波纹高低）把不一样的那块点出来。五轮，点错三次，声呐就哑了。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 5 轮</span>
+    <span>听对 <b id="okN">0</b></span>
+    <span class="bad">听错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="sonar">
+    <div class="scope">
+      <div class="gridl" style="top:30px"></div>
+      <div class="gridl" style="top:60px"></div>
+      <div class="gridl" style="top:90px"></div>
+      <div class="txt" id="scopeTxt">声呐正在扫描……</div>
+    </div>
+    <div class="reefs" id="reefs"></div>
+    <p class="msg" id="msg">三块礁石都响过之后，点不一样的那一块。</p>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新扫描</button></div>
+  <div class="note"><b>声呐手的经验：</b>三块礁石里，两块是浅滩、一块是暗礁。浅滩回音低、波纹矮；暗礁回音高、波纹高。先听两块，心里记住这个音，再听第三块；哪一块和另外两块都不一样，就是它。点「重听一遍」可以把三块再放一遍。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1626 · 暗礁定位</div>
+    <h2 id="ctitle">五轮听完，暗礁都标出来了</h2>
+    <p id="ctext">五块暗礁的位置一个个标上了红圈，海图上终于有了一段能绕开的路。声呐手关掉机器：耳朵比海图先知道哪儿有石头。</p>
+    <span class="frag" id="cfrag">FRAG-1626 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=5, MAXBAD=3;
+  var LEVELS=[300,390,480,580];
+  var oddIdx=0, baseLv=0, oddLv=0, round=0, ok=0, bad=0, over=false, playing=false, ac=null, timers=[];
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function ping(freq,ms){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.09,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.05);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function clearTimers(){
+    for(var i=0;i<timers.length;i++) clearTimeout(timers[i]);
+    timers=[];
+  }
+  function setupRound(){
+    oddIdx=Math.floor(Math.random()*3);
+    baseLv=Math.floor(Math.random()*3);
+    oddLv=(baseLv+1+Math.floor(Math.random()*2))%LEVELS.length;
+    if(oddLv===baseLv) oddLv=(baseLv+1)%LEVELS.length;
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<3;i++){
+      var lv=(i===oddIdx)?oddLv:baseLv;
+      var bars='';
+      for(var b=0;b<lv+1;b++){
+        var h=18+(lv+1)*14;
+        bars+='<i style="height:'+Math.min(100,h)+'%"></i>';
+      }
+      html+='<button type="button" class="reef" data-i="'+i+'"'+(playing?' disabled':'')+'><span class="lbl">'+['甲','乙','丙'][i]+' 礁</span><span class="wave">'+bars+'</span><span class="st">'+(playing?'扫描中':'点我判听')+'</span></button>';
+    }
+    $('reefs').innerHTML=html;
+    $('roundN').textContent=round+1;
+  }
+  function playAll(){
+    if(over) return;
+    clearTimers();
+    playing=true;
+    render();
+    $('scopeTxt').textContent='声呐正在扫描……';
+    say('听——三块礁石依次回音。');
+    for(var i=0;i<3;i++){
+      (function(idx){
+        timers.push(setTimeout(function(){
+          var lv=(idx===oddIdx)?oddLv:baseLv;
+          ping(LEVELS[lv],380);
+          $('scopeTxt').textContent='第 '+(idx+1)+' 块礁石回音……';
+          var el=$('reefs').querySelector('[data-i="'+idx+'"]');
+          if(el) el.classList.add('playing');
+        },300+idx*900));
+        timers.push(setTimeout(function(){
+          var el=$('reefs').querySelector('[data-i="'+idx+'"]');
+          if(el) el.classList.remove('playing');
+        },300+idx*900+420));
+      })(i);
+    }
+    timers.push(setTimeout(function(){
+      playing=false;
+      $('scopeTxt').textContent='扫描完毕';
+      render();
+      say('三块都响过了。点不一样的那一块。');
+    },300+3*900));
+  }
+  function judge(i){
+    if(over || playing) return;
+    if(i===oddIdx){
+      ok++;
+      $('okN').textContent=ok;
+      round++;
+      ping(720,160); setTimeout(function(){ ping(960,220); },110);
+      var el=$('reefs').querySelector('[data-i="'+i+'"]');
+      if(el){ el.classList.add('ok'); el.querySelector('.st').textContent='就是它'; }
+      if(round>=ROUNDS){
+        over=true;
+        say('五轮全听对了。','ok');
+        setTimeout(function(){ end(true); },600);
+        return;
+      }
+      say('对，'+['甲','乙','丙'][i]+' 礁的回音不一样。下一轮。','ok');
+      playing=true;
+      timers.push(setTimeout(function(){ setupRound(); playAll(); },780));
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      ping(120,240);
+      var e2=$('reefs').querySelector('[data-i="'+i+'"]');
+      if(e2){ e2.classList.add('no'); e2.querySelector('.st').textContent='浅滩'; }
+      if(bad>=MAXBAD){
+        over=true;
+        say('三次听错，声呐哑了。','no');
+        setTimeout(function(){ end(false); },620);
+        return;
+      }
+      say('这一块是浅滩，和另一块同音。还剩 '+(3-bad)+' 次机会。','no');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1626')<0){ arr.push('FRAG-1626'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1626 · 暗礁定位':'ARCHIVE 1626 · 声呐哑了';
+    $('ctitle').textContent=win?'五轮听完，暗礁都标出来了':'三次听错，声呐哑了';
+    $('ctext').textContent=win
+      ?'五块暗礁的位置一个个标上了红圈，海图上终于有了一段能绕开的路。声呐手关掉机器：耳朵比海图先知道哪儿有石头。'
+      :'三次听错，声呐哑了。声呐手说：先听两块，记住这个音，再听第三块；波纹高的那块就是暗礁，别被第一块带偏。';
+    $('cfrag').textContent=win?'FRAG-1626 · 已收入':'FRAG-1626 · 未收入';
+  }
+  function end(win){
+    over=true; playing=false;
+    clearTimers();
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    clearTimers();
+    round=0; ok=0; bad=0; over=false; playing=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    setupRound();
+    playAll();
+  }
+
+  window.__GA_FINISH=function(){
+    over=true; playing=false;
+    clearTimers();
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('reefs').addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t && t!==$('reefs') && !(t.classList && t.classList.contains('reef'))) t=t.parentNode;
+    if(t && t!==$('reefs')) judge(parseInt(t.getAttribute('data-i'),10));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='声呐机壳上贴着一张纸条：「听出暗礁的人，去 1627 号替岛上排一周的班——排班表要是排歪了，灯一样会灭。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灯塔接力 · 档案 1603</title>
+<meta name="ga:title" content="灯塔接力">
+<meta name="ga:tagline" content="五座灯塔，五条交接规矩。按顺序点灯，点错一步后面就排不成——每一下都得是还能接下去的那一下。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#e9e4d4;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(620px 440px at 50% -12%,#3a3a20,#1b1c10 58%,#0b0c06)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#a9a06b;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7d7850;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#ffefc2;cursor:pointer;user-select:none;text-shadow:0 0 22px rgba(255,215,130,.22)}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#b0a878}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a9a06b}
+.hud b{color:#ffefc2;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.stage{padding:14px 12px 14px;border-radius:16px;border:1px solid #4a4a26;background:linear-gradient(180deg,#22220f,#12120a);box-shadow:0 8px 0 #070703,0 20px 40px rgba(0,0,0,.45)}
+.towers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:11px}
+.tower{position:relative;padding:10px 2px 8px;border-radius:10px;border:1px solid #3a3a1f;background:#1a1a0d;cursor:pointer;text-align:center;font-family:inherit;transition:.14s;min-height:0}
+.tower:hover{border-color:#b08a3e}
+.tower:active{transform:translateY(2px)}
+.tower:disabled{opacity:.4;cursor:default}
+.tower .lamp{width:30px;height:30px;margin:0 auto 6px;border-radius:50%;border:1.5px solid #4a4a26;background:radial-gradient(circle at 36% 32%,#2c2c18,#16160b);transition:.2s}
+.tower.lit{border-color:#b08a3e;background:#2a2410}
+.tower.lit .lamp{background:radial-gradient(circle at 36% 32%,#fffbe6,#ffd98a);border-color:#fff0c0;box-shadow:0 0 18px 4px rgba(255,217,138,.55)}
+.tower .nm{display:block;font:700 16px/1.2 "Songti SC","STSong",serif;color:#f0e2ba}
+.tower .ord{display:block;margin-top:3px;font:9px/1.3 ui-monospace,Menlo,monospace;color:#a9a06b;min-height:12px}
+.tower.lit .ord{color:#ffd98a}
+.chain{display:flex;justify-content:center;align-items:center;gap:5px;min-height:30px;margin-bottom:11px}
+.chain .slot{width:30px;height:30px;border-radius:50%;border:1px dashed #4a4a26;display:flex;align-items:center;justify-content:center;font:700 13px/1 "Songti SC","STSong",serif;color:#6a6440}
+.chain .slot.on{border:1px solid #b08a3e;background:#2a2410;color:#ffd98a}
+.chain .arrow{color:#4a4a26;font-size:11px}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#b0a878}
+.msg.ok{color:#cfe08a}.msg.no{color:#f08a6a}
+.ctrl{display:flex;justify-content:center;gap:9px;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 22px;border-radius:10px;border:1px solid #4a4a26;background:#1d1d0e;color:#b0a878;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.rules{margin:12px 0 0;padding:10px 12px 10px 30px;border:1px dashed #4a4a26;border-radius:10px;background:rgba(10,10,5,.5);font-size:12px;line-height:1.9;color:#b0a878}
+.rules b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #b08a3e;background:#241e0f;color:#ffedbe;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,2,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #b08a3e;background:linear-gradient(180deg,#2a2413,#141108)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a9a06b}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#ffedbe}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b8a97e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#241e0f}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6d562c;background:#2c2410;color:#f0e2ba;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1603 / beacon-relay</div>
+<main class="wrap">
+  <h1 id="title">灯塔接力</h1>
+  <p class="sub">五座灯塔，五条交接规矩。按顺序点灯：<b>每一下都必须是还能接下去的那一下</b>。<br>点到排不成的一步，就算掉棒；掉三次，今夜接力作废。</p>
+  <div class="hud">
+    <span>已亮 <b id="litN">0</b> / 5 座</span>
+    <span>掉棒 <b id="badN">0</b> / 3</span>
+    <span>五座灯 <b>甲乙丙丁戊</b></span>
+  </div>
+  <section class="stage">
+    <div class="towers" id="towers"></div>
+    <div class="chain" id="chain"></div>
+    <p class="msg" id="msg">先想清楚第一棒是谁，再按下去。</p>
+    <div class="ctrl"><button id="resetBtn" type="button">重新排棒</button></div>
+  </section>
+  <ol class="rules">
+    <li><b>甲</b>不能第一个亮。</li>
+    <li><b>甲</b>要在<b>乙</b>之前亮。</li>
+    <li><b>乙</b>要在<b>丙</b>之前亮。</li>
+    <li><b>丁</b>紧接在<b>戊</b>之前亮（丁亮完，下一棒就是戊）。</li>
+  </ol>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1603 · 接力完成</div>
+    <h2 id="ctitle">五座灯塔，一棒接一棒</h2>
+    <p id="ctext">最后一座塔亮起来的时候，整条海岸线连成了一条光带。海里那几条船，就是靠这条光带认出回家方向的。</p>
+    <span class="frag" id="cfrag">FRAG-1603 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var NAMES=['甲','乙','丙','丁','戊'];
+  var order=[], bad=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function spark(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.065,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function valid(seq){
+    var iA=seq.indexOf('甲'), iB=seq.indexOf('乙'), iC=seq.indexOf('丙'), iD=seq.indexOf('丁'), iE=seq.indexOf('戊');
+    if(seq[0]==='甲') return false;
+    if(iA<0||iB<0||iC<0||iD<0||iE<0) return false;
+    if(!(iA<iB)) return false;
+    if(!(iB<iC)) return false;
+    if(!(iE===iD+1)) return false;
+    return true;
+  }
+  function permutations(arr){
+    if(arr.length<=1) return [arr.slice()];
+    var out=[];
+    for(var i=0;i<arr.length;i++){
+      var rest=arr.slice(0,i).concat(arr.slice(i+1));
+      var sub=permutations(rest);
+      for(var k=0;k<sub.length;k++) out.push([arr[i]].concat(sub[k]));
+    }
+    return out;
+  }
+  function canFinish(prefix){
+    var rest=[];
+    for(var i=0;i<NAMES.length;i++) if(prefix.indexOf(NAMES[i])<0) rest.push(NAMES[i]);
+    var ps=permutations(rest);
+    for(var p=0;p<ps.length;p++){
+      if(valid(prefix.concat(ps[p]))) return true;
+    }
+    return false;
+  }
+  function render(){
+    var html='';
+    for(var i=0;i<NAMES.length;i++){
+      var n=NAMES[i];
+      var pos=order.indexOf(n);
+      html+='<button type="button" class="tower'+(pos>=0?' lit':'')+'" data-n="'+n+'"'+(pos>=0||over?' disabled':'')+'><span class="lamp"></span><span class="nm">'+n+'</span><span class="ord">'+(pos>=0?('第 '+(pos+1)+' 棒'):'待点')+'</span></button>';
+    }
+    $('towers').innerHTML=html;
+    var ch='';
+    for(var k=0;k<5;k++){
+      if(k>0) ch+='<span class="arrow">—</span>';
+      ch+='<span class="slot'+(order[k]?' on':'')+'">'+(order[k]||'·')+'</span>';
+    }
+    $('chain').innerHTML=ch;
+    $('litN').textContent=order.length;
+  }
+  function tap(n){
+    if(over) return;
+    if(order.indexOf(n)>=0) return;
+    var next=order.concat([n]);
+    if(!canFinish(next)){
+      bad++;
+      $('badN').textContent=bad;
+      spark(140,200,'sawtooth');
+      if(bad>=3){
+        over=true;
+        say('三次掉棒，今夜接力作废。','no');
+        render();
+        setTimeout(function(){ end(false); },640);
+        return;
+      }
+      say('「'+n+'」这一棒一接下去，后面的规矩就排不成了。还剩 '+(3-bad)+' 次机会。','no');
+      return;
+    }
+    order=next;
+    spark(380+order.length*60,100,'sine');
+    render();
+    if(order.length>=5){
+      over=true;
+      say('五座灯塔全亮了，一棒没掉。','ok');
+      spark(760,180,'sine');
+      setTimeout(function(){ end(true); },580);
+      return;
+    }
+    say('「'+n+'」接上了。还差 '+(5-order.length)+' 座。','ok');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1603')<0){ arr.push('FRAG-1603'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1603 · 接力完成':'ARCHIVE 1603 · 接力作废';
+    $('ctitle').textContent=win?'五座灯塔，一棒接一棒':'三次掉棒，接力作废';
+    $('ctext').textContent=win
+      ?'最后一座塔亮起来的时候，整条海岸线连成了一条光带。海里那几条船，就是靠这条光带认出回家方向的。'
+      :'三次掉棒，接力作废。老守灯人把顺序摆了一遍：丁接戊开头，后面跟着甲、乙、丙——甲不能打头，丁戊又得连在一起，只能这么排。';
+    $('cfrag').textContent=win?'FRAG-1603 · 已收入':'FRAG-1603 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    order=[]; bad=0; over=false;
+    $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    render();
+    say('先想清楚第一棒是谁，再按下去。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('towers').addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t && t!==$('towers') && !(t.classList && t.classList.contains('tower'))) t=t.parentNode;
+    if(t && t!==$('towers')) tap(t.getAttribute('data-n'));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='塔顶的铜钟里塞着一张纸条：「接力排好的人，去 1604 号听听那串椰子电话——话传过五手，早就不是原来的话了。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

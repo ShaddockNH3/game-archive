@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闹钟轮盘 · 档案 2174</title>
+<meta name="ga:title" content="闹钟轮盘">
+<meta name="ga:tagline" content="三只数字轮各转各的，你要在它们转到 7:00 时逐只按下停住。一晚只有三次拨铃机会。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f3e9d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(680px 420px at 50% -10%,#4a2a1c,#241612 58%,#120c0a)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b08a70;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#86675a;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.head h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,35px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;color:#fbe9c8;cursor:pointer;user-select:none}
+.head p{margin:0 0 13px;text-align:center;font-size:12.5px;line-height:1.85;color:#c4a892}
+.head p b{color:#f5c069;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b08a70}
+.hud b{color:#f5c069;font-size:13px}
+.hud .bad b{color:#ee8a6a}
+.clockbox{padding:16px 14px 14px;border-radius:16px;border:1px solid #5a3a28;background:linear-gradient(180deg,#2b1b14,#1a110c);box-shadow:0 5px 0 #0f0907,0 18px 32px rgba(0,0,0,.5)}
+.reels{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:6px}
+.reel{position:relative;width:80px;height:104px;border-radius:14px;border:1px solid #6b4630;background:linear-gradient(180deg,#3a2519,#211510);overflow:hidden;cursor:pointer;box-shadow:inset 0 10px 18px rgba(0,0,0,.55),inset 0 -10px 18px rgba(0,0,0,.55)}
+.reel .dg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 60px/1 "DIN Alternate",ui-monospace,Menlo,monospace;color:#ffe6b4;text-shadow:0 0 18px rgba(255,190,90,.45)}
+.reel::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.5)}
+.reel.stop{cursor:default;border-color:#a06a3c}
+.reel.stop .dg{color:#f5c069}
+.colon{font:800 44px/1 ui-monospace,Menlo,monospace;color:#8a6046;margin-top:-6px}
+.lblrow{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.lblrow span{width:80px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8a6046}
+.lblrow span.c{width:18px}
+.target{margin:0 0 12px;text-align:center;font-size:12px;line-height:1.7;color:#c4a892}
+.target b{color:#f5c069}
+.try{display:flex;justify-content:center;gap:7px;margin-bottom:10px}
+.try i{width:26px;height:8px;border-radius:4px;background:#3a261b;font-style:normal}
+.try i.used{background:#7a3a2a}
+.try i.now{background:#f5c069}
+.go{display:block;width:100%;min-height:56px;border-radius:12px;border:1px solid #c28a44;background:linear-gradient(180deg,#f2c069,#c48a30);color:#2a1808;font:800 19px/1 "Songti SC","STSong",serif;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 4px 0 #7a4f1b}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7a4f1b}
+.go:disabled{opacity:.4;cursor:default;box-shadow:none}
+.msg{min-height:26px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#c4a892}
+.msg.good{color:#a9d98a}.msg.bad{color:#f09a7a}
+.tips{margin:11px 0 0;padding:8px 11px;border:1px dashed #5a3a28;border-radius:8px;font-size:11.5px;line-height:1.8;color:#9c7c66}
+.tips b{color:#f5c069}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,6,4,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #7a5232;background:linear-gradient(180deg,#2c1c13,#150e09)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b08a70}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#fbe9c8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#c4a892}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a0703e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#f5c069;background:#22150d}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6b4630;background:#2e1d14;color:#fbe9c8;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:86vw;padding:10px 14px;border-radius:10px;background:#f5c069;color:#241408;font-size:12px;line-height:1.6;opacity:0;transition:all .3s;pointer-events:none;z-index:70;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2174 / alarm-roulette</div>
+<main class="wrap">
+  <div class="head">
+    <h1 id="title">闹钟轮盘</h1>
+    <p>这只老闹钟得你自己把数字拨对：三只轮子转起来后，<b>逐只按停</b>，让它们停在 <b>7:00</b>。一晚上只有三次拨铃机会，拨不中，它就自己响到天亮。</p>
+  </div>
+  <div class="hud">
+    <span>剩余机会 <b id="left">3</b> / 3</span>
+    <span>当前显示 <b id="now">--:--</b></span>
+  </div>
+  <section class="clockbox">
+    <div class="reels">
+      <div class="reel" id="r0" role="button" tabindex="0" aria-label="小时轮，点一下停住"><span class="dg" id="d0">0</span></div>
+      <span class="colon">:</span>
+      <div class="reel" id="r1" role="button" tabindex="0" aria-label="分十位轮，点一下停住"><span class="dg" id="d1">0</span></div>
+      <div class="reel" id="r2" role="button" tabindex="0" aria-label="分个位轮，点一下停住"><span class="dg" id="d2">0</span></div>
+    </div>
+    <div class="lblrow"><span>小时</span><span class="c"></span><span>分十位</span><span>分个位</span></div>
+    <p class="target">目标：<b>7 : 0 0</b>　（也可以按键盘 1 / 2 / 3 停轮）</p>
+    <div class="try" id="try"></div>
+    <button class="go" id="go" type="button">起 轮</button>
+    <p class="msg" id="msg" role="status">按「起轮」，三只轮子就会转起来。</p>
+    <p class="tips"><b>老钟匠的话：</b>小时轮最慢，分个位最快。先停哪个由你——没停的轮子不会等你。三只都停了，要是还差一点，就得重来一遍。</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">ARCHIVE 2174 · 拨铃记录</div>
+    <h2 id="ctitle">七点整，铃响了</h2>
+    <p id="ctext">三只轮子齐刷刷停在 7:00，铃只响了一声，干净利落。你伸手把它按掉——今天竟然真的起得来。</p>
+    <span class="frag" id="cfrag">FRAG-2174 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再拨一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var TRIES=3, TARGET=[7,0,0], SPEED=[270,215,175];
+  var $=function(id){return document.getElementById(id);};
+  var vals=[0,0,0], stopped=[true,true,true], running=false, triesLeft=TRIES, timers=[0,0,0], au=null, locked=false;
+
+  function tick(f,d,typ){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime,o=au.createOscillator(),g=au.createGain();
+      o.type=typ||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.05,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.07));
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+(d||.07)+.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function paintReel(i){
+    $('d'+i).textContent=String(vals[i]);
+    $('r'+i).classList.toggle('stop',stopped[i]);
+  }
+  function paintTry(){
+    var box=$('try'); box.innerHTML='';
+    for(var i=0;i<TRIES;i++){
+      var s=document.createElement('i');
+      if(i<TRIES-triesLeft) s.className='used';
+      else if(i===TRIES-triesLeft) s.className='now';
+      box.appendChild(s);
+    }
+    $('left').textContent=String(triesLeft);
+  }
+  function paintNow(){
+    if(stopped[0]&&stopped[1]&&stopped[2]) $('now').textContent=vals[0]+':'+vals[1]+vals[2];
+    else $('now').textContent='--:--';
+  }
+
+  function startSpin(){
+    if(running||locked||triesLeft<=0) return;
+    running=true; locked=false;
+    vals=[0,0,0]; stopped=[false,false,false];
+    for(var i=0;i<3;i++){
+      (function(idx){
+        vals[idx]=Math.floor(Math.random()*10);
+        paintReel(idx);
+        timers[idx]=setInterval(function(){
+          vals[idx]=(vals[idx]+1)%10;
+          $('d'+idx).textContent=String(vals[idx]);
+        },SPEED[idx]);
+      })(i);
+    }
+    $('go').disabled=true;
+    say('轮子转起来了！看准就按停。','');
+    paintNow();
+  }
+
+  function settle(){
+    clearInterval(timers[0]); clearInterval(timers[1]); clearInterval(timers[2]);
+    running=false; locked=true;
+    $('go').disabled=false; $('go').textContent='再 起 一 轮';
+    paintNow();
+    var win = vals[0]===TARGET[0] && vals[1]===TARGET[1] && vals[2]===TARGET[2];
+    if(win){
+      tick(880,.12,'sine'); setTimeout(function(){ tick(880,.25,'sine'); },260);
+      say('7:00。铃响了，响得刚刚好。','good');
+      $('go').disabled=true;
+      setTimeout(function(){ endGame(true); },780);
+      return;
+    }
+    // 彩蛋：停在 4:44
+    if(vals[0]===4 && vals[1]===4 && vals[2]===4){
+      toast('4:44。三只轮子同时停在这个数上。闹钟的玻璃罩里映出你的脸——你分不清是它在叫你，还是你在叫它。这一晚不算数。');
+      say('4:44。钟自己打了个寒战，这一晚的机会退给你了。','');
+      triesLeft=Math.min(TRIES,triesLeft+1);
+      paintTry();
+      return;
+    }
+    triesLeft--;
+    paintTry();
+    tick(150,.22,'sawtooth');
+    if(triesLeft<=0){
+      say('你拨成了 '+vals[0]+':'+vals[1]+vals[2]+'。三次机会用完，铃自己响到了天亮。','bad');
+      $('go').disabled=true;
+      setTimeout(function(){ endGame(false); },760);
+    }else{
+      say('差一点——停在 '+vals[0]+':'+vals[1]+vals[2]+' 了。还剩 '+triesLeft+' 次机会。','bad');
+    }
+  }
+
+  function stopReel(i){
+    if(!running||stopped[i]||locked) return;
+    clearInterval(timers[i]);
+    stopped[i]=true;
+    paintReel(i);
+    tick(320+i*60,.06,'triangle');
+    var all=true;
+    for(var k=0;k<3;k++) if(!stopped[k]) all=false;
+    if(all){ settle(); }
+    else{
+      paintNow();
+      say('停住了「'+['小时','分十位','分个位'][i]+'」轮。剩下的还在转。','');
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2174')<0){ arr.push('FRAG-2174'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent = win?'七点整，铃响了':'天亮才停';
+    $('ctext').textContent = win
+      ? '三只轮子齐刷刷停在 7:00，铃只响了一声，干净利落。你伸手把它按掉——今天竟然真的起得来。'
+      : '轮子最后停在一个乱七八糟的钟点上，铃从半夜响到天亮。你把三只轮子都拧回零位，按「再拨一次」。';
+    $('cfrag').textContent = win?'FRAG-2174 · 已收入':'FRAG-2174 · 未收入';
+  }
+  function endGame(win){
+    running=false; locked=true;
+    for(var i=0;i<3;i++) clearInterval(timers[i]);
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){
+    running=false; locked=true;
+    for(var i=0;i<3;i++) clearInterval(timers[i]);
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function reset(){
+    for(var i=0;i<3;i++){ clearInterval(timers[i]); vals[i]=0; stopped[i]=true; paintReel(i); }
+    running=false; locked=false; triesLeft=TRIES;
+    $('overlay').classList.remove('on');
+    $('go').disabled=false; $('go').textContent='起 轮';
+    paintTry(); paintNow();
+    say('按「起轮」，三只轮子就会转起来。','');
+  }
+
+  for(var i=0;i<3;i++){
+    (function(idx){
+      $('r'+idx).addEventListener('click',function(){ stopReel(idx); });
+      $('r'+idx).addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stopReel(idx); } });
+    })(i);
+  }
+  $('go').addEventListener('click',startSpin);
+  $('again').addEventListener('click',reset);
+  window.addEventListener('keydown',function(e){
+    if(e.key==='1') stopReel(0);
+    else if(e.key==='2') stopReel(1);
+    else if(e.key==='3') stopReel(2);
+  });
+
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },4200);
+  }
+  // 彩蛋二：连点标题五次
+  var hits=0, last=0;
+  $('title').addEventListener('click',function(){
+    var n=Date.now();
+    if(n-last>1400) hits=0;
+    last=n; hits++;
+    if(hits>=5){ hits=0; toast('你拨到过 4:44 没有？老钟匠说，停在 4:44 的那一晚，闹钟会把机会退给你。'); }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提子守则 · 档案 2328</title>
+<meta name="ga:title" content="提子守则">
+<meta name="ga:tagline" content="白棋轮到你了。黑棋哪一块只剩最后一口气，就在那口气上下子。提得动，黑子归你；提不动，白子白站一站。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#e9e0c9;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#33281c,#1c150e 58%,#0c0906)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#9b8a68;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#746650;z-index:40}
+.wrap{max-width:400px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.16em;text-indent:.16em;color:#f6ecd2;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#a89a7c}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#9b8a68}
+.hud b{color:#f0c470;font-size:13px}
+.hud .me{cursor:pointer;user-select:none}
+.frame{padding:12px;border-radius:12px;border:1px solid #4a3c26;background:linear-gradient(160deg,#c9a25c,#a5762e 60%,#8a5f22);box-shadow:0 6px 0 #4f3411,0 16px 28px rgba(0,0,0,.4)}
+.board{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-radius:4px;
+  background-image:linear-gradient(#3a2a12 1px,transparent 1px),linear-gradient(90deg,#3a2a12 1px,transparent 1px);background-size:20% 20%;background-position:center;border:1px solid #3a2a12}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:0;background:transparent;cursor:pointer}
+.cell .st{position:absolute;inset:9%;border-radius:50%;display:none;z-index:2}
+.cell.x .st{display:block;background:radial-gradient(circle at 34% 28%,#6d6d6d,#262626 58%,#070707);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.cell.o .st{display:block;background:radial-gradient(circle at 34% 28%,#fffdf6,#e9e5d8 62%,#bdb7a2);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.cell.empty::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:12%;border-radius:50%;background:rgba(50,35,15,.45);transform:translate(-50%,-50%);z-index:1}
+.cell.empty:hover::after{width:38%;height:38%;background:rgba(255,255,255,.35)}
+.cell.dying .st{animation:dy .4s;outline:2px solid #f07a5a;outline-offset:2px}
+@keyframes dy{50%{transform:scale(1.16)}}
+.cell.badmove .st{animation:bm .3s}
+@keyframes bm{30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+.cell.mark::after{content:"";position:absolute;inset:14%;border-radius:50%;border:2px dashed #f0c470;z-index:1}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 22px;border-radius:10px;border:1px solid #5a4a30;background:#2c2418;color:#d9c8a8;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#d8a75a,#a9762f);color:#241808;border-color:#7c5718;box-shadow:0 4px 0 #5c3e10}
+.msg{min-height:44px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#a89a7c}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f0a08a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #4a3c26;border-radius:9px;font-size:11.5px;line-height:1.85;color:#9b8a68}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f6ecd2;color:#241c10;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #5a4a2c;background:linear-gradient(180deg,#2a2215,#120e08)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#9b8a68}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f6ecd2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a89a7c}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#1c160c;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f6ecd2;background:#2c2314;border:1px solid #5a4a2c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2328 / go-capture</div>
+<main class="wrap">
+  <h1>提子守则</h1>
+  <p class="sub">五五小棋盘，你执白。轮到白棋下子：<b>找到黑棋哪一块只剩最后一口气</b>，把子落在那个空点上，整块提走。<br>五道题，提错三次，棋盒就盖上。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 题</span><span>提成 <b id="ok">0</b></span><span class="me" id="me"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;border:1px solid #999;vertical-align:-1px"></i> 白棋 · 提错 <b id="bad">0</b> / 3</span></div>
+  <section class="frame">
+    <div class="board" id="board"></div>
+  </section>
+  <div class="bar">
+    <button class="main" id="again2" type="button">换一盘棋</button>
+  </div>
+  <p class="msg" id="msg" role="status">找一找：哪块黑棋四周只剩一个空点？</p>
+  <p class="tip"><b>棋盒盖内侧的守则：</b>一块棋的「气」，就是它上下左右挨着的空点。气全被堵死，这块棋就被提走。数气要整块一起数，漏掉一块，落子就白落。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2328 · 提子课过关</small>
+    <h2 id="ctitle">五道题都提对了</h2>
+    <p id="ctext">棋子收进棋盒，最后一块黑棋落进去时磕出轻轻一声。教棋的老人把盒盖一合：「会数气了。剩下的事，棋盘自己会教你。」</p>
+    <span class="frag" id="cfrag">FRAG-2328 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再摆五题</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=5, POOL=[
+    '....OX....OOXO.OOXO..OXO.',
+    '.OXXOOOX....OO.X.OOOO...O',
+    '..OXX..OOXOOX.X....OO.OOO',
+    'O...XOOOOX.OO.OX..O.OO.X.',
+    'XXOO.O.OOOO.X..OO..XOO..O',
+    '.O..O...OXO....OO.O..X.OO',
+    'OX..OOO......X.X.XOOOOOO.',
+    '.XO....XO.O.O......O.X..O'
+  ];
+  var MAXBAD=3, ROUNDS=5;
+  var puzzles=[], round=0, ok=0, bad=0, board=[], cells=[], locked=false, over=false;
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function nbrs(i){ var r=Math.floor(i/N), c=i%N, out=[]; if(r>0) out.push(i-N); if(r<N-1) out.push(i+N); if(c>0) out.push(i-1); if(c<N-1) out.push(i+1); return out; }
+
+  function groups(b,color){
+    var seen={}, out=[];
+    for(var i=0;i<N*N;i++){
+      if(b[i]!==color || seen[i]) continue;
+      var st=[i], g=[]; seen[i]=1;
+      while(st.length){
+        var cur=st.pop(); g.push(cur);
+        nbrs(cur).forEach(function(nb){ if(!seen[nb] && b[nb]===color){ seen[nb]=1; st.push(nb); } });
+      }
+      out.push(g);
+    }
+    return out;
+  }
+  function liberties(b,g){
+    var s={};
+    g.forEach(function(i){ nbrs(i).forEach(function(nb){ if(b[nb]==='.') s[nb]=1; }); });
+    return Object.keys(s).map(Number);
+  }
+  function capturesFor(b, idx){
+    var nb=b.slice(); nb[idx]='O';
+    var cap=[];
+    groups(nb,'X').forEach(function(g){ if(liberties(nb,g).length===0) cap=cap.concat(g); });
+    return cap;
+  }
+
+  function build(){
+    boardEl.innerHTML=''; cells=[];
+    for(var i=0;i<N*N;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell';
+        b.innerHTML='<div class="st"></div>';
+        b.addEventListener('click',function(){ play(idx); });
+        boardEl.appendChild(b); cells.push(b);
+      })(i);
+    }
+  }
+  function paint(){
+    for(var i=0;i<N*N;i++){
+      var v=board[i];
+      cells[i].className='cell '+(v==='X'?'x':(v==='O'?'o':'empty'));
+      cells[i].innerHTML='<div class="st"></div>';
+    }
+  }
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+  function loadPuzzle(){
+    board=puzzles[round].split('');
+    locked=false;
+    $('rd').textContent=round+1;
+    paint();
+    say('找一找：哪块黑棋四周只剩一个空点？','');
+  }
+
+  function play(idx){
+    if(locked||over) return;
+    if(board[idx]!=='.') return;
+    var cap=capturesFor(board,idx);
+    if(cap.length>0){
+      locked=true;
+      board[idx]='O';
+      cells[idx].className='cell o'; cells[idx].innerHTML='<div class="st"></div>';
+      blip(520,0.08,'triangle');
+      cap.forEach(function(k){ cells[k].classList.add('dying'); });
+      setTimeout(function(){
+        cap.forEach(function(k){ board[k]='.'; });
+        paint();
+      },420);
+      ok++; $('ok').textContent=ok;
+      say('提掉了 '+cap.length+' 颗黑子。白棋落在这儿，黑棋一口气也不剩。','ok');
+      setTimeout(function(){
+        blip(720,0.1,'triangle');
+        round++;
+        if(round>=ROUNDS){ over=true; finish(true); return; }
+        loadPuzzle();
+      },980);
+    } else {
+      bad++; $('bad').textContent=bad;
+      blip(130,0.22,'sawtooth');
+      var nb=board.slice(); nb[idx]='O';
+      var left=0;
+      groups(nb,'X').forEach(function(g){ if(g.indexOf(idx)>=0 || liberties(nb,g).length<=1) left++; });
+      cells[idx].classList.add('badmove');
+      setTimeout(function(){ cells[idx].classList.remove('badmove'); },320);
+      if(bad>=MAXBAD){
+        over=true;
+        say('提错三次，棋提不动了。','bad');
+        setTimeout(function(){ finish(false); },650);
+        return;
+      }
+      say('这一手提不动。落子以后，黑棋那块还留着气。再数一数。','bad');
+    }
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2328')<0){ s.push('FRAG-2328'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2328 · 提子课过关':'ARCHIVE 2328 · 棋盒盖上';
+    $('ctitle').textContent=win?'五道题都提对了':'提错三次，棋盒盖上了';
+    $('ctext').textContent=win
+      ?'棋子收进棋盒，最后一块黑棋落进去时磕出轻轻一声。教棋的老人把盒盖一合：「会数气了。剩下的事，棋盘自己会教你。」'
+      :'提错三次，老人把棋盒盖上，盒盖磕在桌上：「气要整块数，别只盯一颗。」他指了指窗外：「等你数得清，再到 2323 号那桌去，那边翻子比提子还热闹。」';
+    $('cfrag').textContent=win?'FRAG-2328 · 已收入':'FRAG-2328 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=false; round=0; ok=0; bad=0;
+    puzzles=shuffle(POOL.slice()).slice(0,ROUNDS);
+    $('ok').textContent='0'; $('bad').textContent='0';
+    $('overlay').classList.remove('on');
+    loadPuzzle();
+  }
+
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('me').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='白棋在盒里轻声说：隔壁 2323 号桌的四角翻转棋，也是挨着就变颜色——只不过人家翻的是颜色，我们数的是气。';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

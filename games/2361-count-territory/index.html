@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>围一块地 · 档案 2361</title>
+<meta name="ga:title" content="围一块地">
+<meta name="ga:tagline" content="五五小棋盘上黑白子杂着落。被黑子围死的空点算黑地，被白子围死的算白地，两边都挨着的谁也不算。数一数，这块地归谁？">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#f0e8d0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#2b3423,#171e11 58%,#080c06)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#96a884;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#6a7a5c;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.2em;text-indent:.2em;color:#f5ecd6;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:370px;text-align:center;font-size:12.5px;line-height:1.82;color:#b2bda2}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#96a884}
+.hud b{color:#f0c470;font-size:13px}
+.frame{padding:12px;border-radius:12px;border:1px solid #4a5a3a;background:linear-gradient(160deg,#c9a05a,#a5762e 60%,#8a5f22);box-shadow:0 6px 0 #4f3411,0 16px 28px rgba(0,0,0,.4)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-radius:4px;border:1px solid #3a2a12;
+  background-image:linear-gradient(#3a2a12 1px,transparent 1px),linear-gradient(90deg,#3a2a12 1px,transparent 1px);background-size:20% 20%;background-position:center}
+.cell{position:relative;aspect-ratio:1/1}
+.cell .st{position:absolute;inset:10%;border-radius:50%;display:none}
+.cell.x .st{display:block;background:radial-gradient(circle at 34% 28%,#6d6d6d,#262626 58%,#070707);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.cell.o .st{display:block;background:radial-gradient(circle at 34% 28%,#fffdf6,#e9e5d8 62%,#bdb7a2);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.cell.terrB::after{content:"";position:absolute;inset:26%;border-radius:50%;background:#1a1a1a;opacity:0;transition:opacity .2s}
+.cell.terrW::after{content:"";position:absolute;inset:26%;border-radius:50%;background:#fffdf4;box-shadow:0 0 0 2px #3a2a12;opacity:0;transition:opacity .2s}
+.cell.showB.terrB::after,.cell.showW.terrW::after{opacity:1}
+.cell.markB::before{content:"B";position:absolute;left:2px;top:1px;font:700 9px/1 ui-monospace,Menlo,monospace;color:#1a1a1a;z-index:2}
+.cell.markW::before{content:"W";position:absolute;left:2px;top:1px;font:700 9px/1 ui-monospace,Menlo,monospace;color:#fffdf4;z-index:2}
+.qline{margin:11px 0 9px;text-align:center;font:13.5px/1.7 "Songti SC","STSong",serif;color:#f5ecd6}
+.qline b{color:#f0c470}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{min-height:52px;border-radius:11px;border:1px solid #4a5a3a;background:#1c2416;color:#f0ecd8;font:800 22px/1 "Songti SC","STSong",serif;cursor:pointer;transition:transform .07s,border-color .1s}
+.opt:hover{border-color:#f0c470;transform:translateY(-2px)}
+.opt.right{background:linear-gradient(180deg,#bfe3b0,#77b56a);color:#163a10;border-color:#3f7a36}
+.opt.wrong{background:linear-gradient(180deg,#f3b3a2,#d97a64);color:#3a120a;border-color:#8a3a2a}
+.opt:disabled{cursor:default;transform:none}
+.msg{min-height:48px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#b2bda2}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #4a5a3a;border-radius:9px;font-size:11.5px;line-height:1.85;color:#96a884}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f5ecd6;color:#171e11;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,10,4,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #4a5a3a;background:linear-gradient(180deg,#232d1b,#0d130a)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#96a884}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f5ecd6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b2bda2}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#161c0e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f5ecd6;background:#2c3820;border:1px solid #4e5c3c}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2361 / count-territory</div>
+<main class="wrap">
+  <h1>围一块地</h1>
+  <p class="sub">五五小棋盘，黑白子落得稀稀拉拉。<b>空点四面都只挨着黑子，就算黑地</b>；只挨着白子，算白地；<br>黑的白的都挨着，谁也不算。五道题，数对四道，这块地就归你量。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 题</span><span>数对 <b id="right">0</b></span><span>数错 <b id="wrong">0</b> / 2</span></div>
+  <section class="frame">
+    <div class="board" id="board"></div>
+  </section>
+  <p class="qline" id="qline">黑棋围了几目地？</p>
+  <div class="opts" id="opts"></div>
+  <p class="msg" id="msg" role="status">先把连成片的空点找出来，再看它挨着谁。</p>
+  <p class="tip"><b>数地的老法子：</b>空点要一片一片地数——上下左右连着的空点算一整块。这一整块只要碰到一颗白子，就不是黑地了；要是又碰黑又碰白，那叫「公气」，谁也别想要。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2361 · 数清了</small>
+    <h2 id="ctitle">五道题数对四道，目数清</h2>
+    <p id="ctext">最后一题，你把每一块空地都圈了一遍，分毫不差。教棋的老人把棋子拢进盒里：「地不是占了就算，围住了才算。」他朝隔壁抬了抬下巴：「会数地了，再去 2328 号学提子。」</p>
+    <span class="frag" id="cfrag">FRAG-2361 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再摆五题</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=5, ROUNDS=5, MAXWRONG=2;
+  var board=[], terrB=[], terrW=[], answer=0, targetIsBlack=true, round=0, right=0, wrong=0, locked=true, over=false;
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function nb(i){ var r=Math.floor(i/N), c=i%N, out=[]; if(r>0) out.push(i-N); if(r<N-1) out.push(i+N); if(c>0) out.push(i-1); if(c<N-1) out.push(i+1); return out; }
+
+  function analyze(b){
+    var seen=new Array(25).fill(0), tb=[], tw=[], neutral=[];
+    for(var i=0;i<25;i++){
+      if(b[i]!=='.'||seen[i]) continue;
+      var st=[i], reg=[], touchesB=false, touchesW=false;
+      seen[i]=1;
+      while(st.length){
+        var cur=st.pop(); reg.push(cur);
+        nb(cur).forEach(function(j){
+          if(b[j]==='X') touchesB=true;
+          else if(b[j]==='O') touchesW=true;
+          else if(!seen[j]){ seen[j]=1; st.push(j); }
+        });
+      }
+      if(touchesB&&!touchesW) tb=tb.concat(reg);
+      else if(touchesW&&!touchesB) tw=tw.concat(reg);
+      else neutral=neutral.concat(reg);
+    }
+    return {tb:tb, tw:tw, neutral:neutral};
+  }
+
+  function makeBoard(){
+    for(var t=0;t<4000;t++){
+      var b=[];
+      for(var i=0;i<25;i++){
+        var r=Math.random();
+        b.push(r<0.30?'X':(r<0.60?'O':'.'));
+      }
+      var a=analyze(b);
+      if(a.tb.length===0 || a.tw.length===0) continue;
+      if(a.tb.length+a.tw.length<3) continue;
+      return {b:b, a:a};
+    }
+    var fb=['X','.','X','O','.','.','X','.','.','O','X','X','.','O','.','.','.','O','O','.','X','.','.','O','.'];
+    return {b:fb, a:analyze(fb)};
+  }
+
+  function newRound(){
+    var made=makeBoard();
+    board=made.b; terrB=made.a.tb; terrW=made.a.tw;
+    targetIsBlack=Math.random()<0.5;
+    answer=targetIsBlack?terrB.length:terrW.length;
+    if(answer===0) answer=targetIsBlack?terrB.length:terrW.length;
+    render();
+    locked=false;
+    $('rd').textContent=round+1;
+    $('qline').innerHTML=(targetIsBlack?'黑':'白')+'棋围了几目地？';
+    $('msg').textContent='先把连成片的空点找出来，再看它挨着谁。'; $('msg').className='msg';
+    // 选项
+    var opts=[answer], pool=[1,2,3,4,5,6,7,8,9,10,11,12,13].filter(function(v){return v!==answer;});
+    for(var k=pool.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tt=pool[k]; pool[k]=pool[j]; pool[j]=tt; }
+    pool.slice(0,3).forEach(function(v){ opts.push(v); });
+    for(var z=opts.length-1;z>0;z--){ var zz=Math.floor(Math.random()*(z+1)); var tv=opts[z]; opts[z]=opts[zz]; opts[zz]=tv; }
+    var box=$('opts'); box.innerHTML='';
+    opts.forEach(function(v){
+      var o=document.createElement('button');
+      o.type='button'; o.className='opt'; o.textContent=v;
+      o.addEventListener('click',function(){ choose(v,o); });
+      box.appendChild(o);
+    });
+  }
+
+  function render(){
+    boardEl.innerHTML='';
+    for(var i=0;i<25;i++){
+      var d=document.createElement('div');
+      d.className='cell'+(board[i]==='X'?' x':(board[i]==='O'?' o':''));
+      if(board[i]==='.'){ if(terrB.indexOf(i)>=0) d.classList.add('terrB'); else if(terrW.indexOf(i)>=0) d.classList.add('terrW'); }
+      d.innerHTML='<div class="st"></div>';
+      boardEl.appendChild(d);
+    }
+  }
+  function reveal(showWhich){
+    var kids=boardEl.children;
+    for(var i=0;i<25;i++){
+      if(terrB.indexOf(i)>=0) kids[i].classList.add(showWhich==='B'?'markB':'showW');
+      if(terrW.indexOf(i)>=0) kids[i].classList.add(showWhich==='W'?'markW':'showW');
+    }
+  }
+
+  function choose(v,btn){
+    if(locked||over) return;
+    locked=true;
+    var all=$('opts').querySelectorAll('.opt');
+    [].forEach.call(all,function(o){ o.disabled=true; if(+o.textContent===answer) o.classList.add('right'); });
+    var kids=boardEl.children;
+    for(var i=0;i<25;i++){
+      if(terrB.indexOf(i)>=0) kids[i].classList.add('showB','markB');
+      if(terrW.indexOf(i)>=0) kids[i].classList.add('showW','markW');
+    }
+    if(v===answer){
+      right++; blip(660,0.1,'triangle');
+      $('msg').textContent='数对了：'+(targetIsBlack?'黑':'白')+'地 '+(targetIsBlack?terrB.length:terrW.length)+' 目（图上标 '+(targetIsBlack?'B':'W')+' 的空点；另一色地是 '+(targetIsBlack?terrW.length:terrB.length)+' 目）。';
+      $('msg').className='msg ok';
+    } else {
+      wrong++; btn.classList.add('wrong'); blip(140,0.22,'sawtooth');
+      $('msg').textContent='数错了：'+(targetIsBlack?'黑':'白')+'地是 '+(targetIsBlack?terrB.length:terrW.length)+' 目——标 '+(targetIsBlack?'B':'W')+' 的空点才是，其他的挨着对面或谁都不靠。';
+      $('msg').className='msg bad';
+    }
+    $('right').textContent=right; $('wrong').textContent=wrong;
+    setTimeout(function(){
+      round++;
+      if(wrong>=MAXWRONG){ over=true; finish(false); return; }
+      if(round>=ROUNDS){ over=true; finish(right>=4); return; }
+      newRound();
+    },2100);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2361')<0){ s.push('FRAG-2361'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2361 · 数清了':'ARCHIVE 2361 · 数错了地';
+    $('ctitle').textContent=win?'五道题数对四道，目数清':'数错两道，把公气算成地了';
+    $('ctext').textContent=win
+      ?'最后一题，你把每一块空地都圈了一遍，分毫不差。教棋的老人把棋子拢进盒里：「地不是占了就算，围住了才算。」他朝隔壁抬了抬下巴：「会数地了，再去 2328 号学提子。」'
+      :'数错两道，老人把棋盘一抹：「一片空点要一起看，它挨着谁才算谁的；两边都挨着的，那是公气，谁也别想拿。」';
+    $('cfrag').textContent=win?'FRAG-2361 · 已收入':'FRAG-2361 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=true; round=0; right=0; wrong=0;
+    $('right').textContent='0'; $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  document.querySelector('h1').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='棋盘底下的木板上刻着：「此盘与 2328 号提子守则同一副棋——那边提走的是子，这边围住的是空；提子的人，早晚也得学会数地。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3400);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜中钟 · 档案 2485</title>
+<meta name="ga:title" content="镜中钟">
+<meta name="ga:tagline" content="电子钟照镜子，数字会左右调个个儿：0、1、8 还是自己，2 和 5 互换。镜子里的那个时间，是几点？">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e6f0f6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -8%,#2a3d52,#131e2c 62%,#080d14)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8298ae;text-decoration:none;z-index:40}
+.back:hover{color:#8fd8ff}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5e7690;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:11px}
+.head h1{margin:0 0 6px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.24em;text-indent:.24em;color:#eef6fc}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.88;color:#a4b8cc}
+.head p b{color:#8fd8ff;font-weight:600}
+.dresser{padding:13px 12px 13px;border-radius:18px;border:1px solid #2b4157;background:linear-gradient(180deg,#162636,#0a141e);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8298ae}
+.hud b{color:#8fd8ff;font-size:13px}
+.hud .bad b{color:#ff9c86}
+.show{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.side{padding:12px 8px;border-radius:12px;text-align:center}
+.side .lab{font-size:11px;color:#8298ae;margin-bottom:7px}
+.side .d{font:800 clamp(26px,8vw,34px)/1 ui-monospace,Menlo,monospace;letter-spacing:.03em}
+.side.real{background:#10202f;border:1px solid #2b4157}
+.side.real .d{color:#cfe6f7}
+.side.mirror{background:linear-gradient(135deg,#1b3a52,#122638);border:1px solid #3f6b8c;transform:scaleX(-1)}
+.side.mirror .d{color:#8fd8ff;text-shadow:0 0 16px rgba(143,216,255,.4);opacity:.45}
+.q{text-align:center;font:700 15px/1.6 "Songti SC","STSong","SimSun",serif;color:#eef6fc;margin:4px 0 10px}
+.q b{color:#8fd8ff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:52px;border-radius:11px;border:1px solid #2b4157;background:#122538;color:#e6f0f6;font:700 18px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.opts button:active{background:#1a3349}
+.opts button:disabled{opacity:.5;cursor:default}
+.opts button.right{border-color:#5fbf8a;background:#123a2a;color:#bdf3d2}
+.opts button.wrong{border-color:#c9613f;background:#3a1c14;color:#ffbba6}
+.msg{min-height:48px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a4b8cc}
+.msg.ok{color:#8fe0b4}.msg.no{color:#ff9c88}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #2b4157;border-radius:10px;background:rgba(8,14,22,.6);font-size:11.5px;line-height:1.85;color:#8298ae}
+.tips b{color:#8fd8ff}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2b4157;border-radius:10px;background:#162636;color:#8298ae;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88%;padding:10px 16px;border-radius:10px;background:#8fd8ff;color:#0a1c2a;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(4,8,14,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #2b4157;background:linear-gradient(180deg,#162636,#0a141e)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8298ae}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#eef6fc}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#a4b8cc}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2b4157;background:#0c1a28;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8fd8ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #2b4157;background:#162636;color:#e6f0f6;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2485 / mirrored-clock</div>
+<main class="wrap">
+  <header class="head">
+    <h1>镜中钟</h1>
+    <p>梳妆台上有面镜子，正对着那只电子钟。<br>镜子里，数字左右调了个个儿：<b>0、1、8 还是自己，2 和 5 互换</b>，整串数字从右往左读。镜子里那个时间，是几点？</p>
+  </header>
+  <section class="dresser">
+    <div class="hud">
+      <span>第 <b id="roundN">1</b> / 4 次照镜</span>
+      <span>读对 <b id="okN">0</b></span>
+      <span class="bad">读错 <b id="badN">0</b> / 3</span>
+    </div>
+    <div class="show">
+      <div class="side real"><div class="lab">钟面（真的）</div><div class="d" id="realTxt">12:05</div></div>
+      <div class="side mirror"><div class="lab">镜子里</div><div class="d" id="mirTxt">??:??</div></div>
+    </div>
+    <p class="q" id="q">镜子里，这只钟看起来是几点？</p>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg">先把数字左右反过来，再逐个翻面。</p>
+  </section>
+  <p class="tips"><b>照镜诀窍：</b>把四个数字写的钟面想象成一张纸，照镜子时先<b>整体左右翻转</b>（从右往左读），每个数字再单独翻面：0→0，1→1，8→8，<b>2↔5</b>。例：12:05 → 反过来是 50:21 → 逐个翻面 → 20:51。读错三次，镜子就起雾了。</p>
+  <div class="foot"><button id="resetBtn" type="button">擦一擦镜子</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2485 · 四次照镜都读对了</div>
+    <h2 id="ctitle">镜子里的钟，慢了一倍</h2>
+    <p id="ctext">四次照镜，四个镜像时间，一个没读错。你把镜子翻过来看背面，厂家贴着一张标签：「本品只负责把字翻个面，几点钟还是几点钟——别怪镜子。」</p>
+    <span class="frag" id="cfrag">FRAG-2485 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再照四次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var CASES=[
+    {real:'12:05', mirror:'20:51', opts:['20:51','20:12','50:21','51:20'], right:'20:51',
+     why:'12:05 → 反过来 50:21 → 5 翻成 2、0 不变、2 翻成 5、1 不变 → 20:51。'},
+    {real:'10:21', mirror:'15:01', opts:['15:01','12:01','15:10','10:15'], right:'15:01',
+     why:'10:21 → 反过来 12:01 → 1 不变、2 翻成 5、0 不变、1 不变 → 15:01。'},
+    {real:'15:10', mirror:'01:21', opts:['01:21','01:12','21:01','10:21'], right:'01:21',
+     why:'15:10 → 反过来 01:51 → 0、1 不变、5 翻成 2、1 不变 → 01:21。'},
+    {real:'12:21', mirror:'15:51', opts:['15:51','12:51','15:15','21:51'], right:'15:51',
+     why:'12:21 → 反过来 12:21 → 1 不变、2 翻 5、2 翻 5、1 不变 → 15:51。'}
+  ];
+  var MAXBAD=3;
+  var rd=0, okN=0, badN=0, over=false, locked=false, audio=null, taps=0, egg=false;
+  function $(i){ return document.getElementById(i); }
+  var MAP={'0':'0','1':'1','2':'5','5':'2','8':'8'};
+
+  function blip(f,d,type){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function mirrorOf(str){
+    var out='';
+    for(var i=str.length-1;i>=0;i--){
+      var ch=str.charAt(i);
+      out += (ch===':') ? ':' : (MAP[ch]||ch);
+    }
+    return out;
+  }
+
+  function show(){
+    locked=false;
+    var c=CASES[rd];
+    $('realTxt').textContent=c.real;
+    $('mirTxt').textContent='??:??';
+    $('mirTxt').style.opacity='.35';
+    $('opts').innerHTML=c.opts.map(function(o){ return '<button type="button" data-v="'+o+'">'+o+'</button>'; }).join('');
+    $('roundN').textContent=rd+1;
+    say('先把数字左右反过来，再逐个翻面。','');
+  }
+
+  function choose(v, btn){
+    if(over || locked) return;
+    var c=CASES[rd];
+    if(v===c.right){
+      locked=true;
+      var bs=$('opts').querySelectorAll('button');
+      for(var i=0;i<bs.length;i++) bs[i].disabled=true;
+      btn.classList.add('right');
+      okN++; $('okN').textContent=okN;
+      $('mirTxt').textContent=c.mirror;
+      $('mirTxt').style.opacity='1';
+      blip(760,110,'sine');
+      say('对：'+c.why,'ok');
+      rd++;
+      if(rd>=CASES.length){ over=true; setTimeout(function(){ finish(true); },1000); return; }
+      setTimeout(function(){ if(!over) show(); },1100);
+    } else {
+      badN++; $('badN').textContent=badN;
+      btn.classList.add('wrong'); btn.disabled=true;
+      blip(160,210,'sawtooth');
+      say(v+' 不对。镜子先左右翻转，再逐位翻面——别把两步搞反了。','no');
+      if(badN>=MAXBAD){ over=true; locked=true; setTimeout(function(){ finish(false); },750); }
+    }
+  }
+
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2485')<0){ a.push('FRAG-2485'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(won){
+    $('cno').textContent=won?'ARCHIVE 2485 · 四次照镜都读对了':'ARCHIVE 2485 · 镜子起雾了';
+    $('ctitle').textContent=won?'镜子里的钟，慢了一倍':'镜子起雾了';
+    $('ctext').textContent=won
+      ?'四次照镜，四个镜像时间，一个没读错。你把镜子翻过来看背面，厂家贴着一张标签：「本品只负责把字翻个面，几点钟还是几点钟——别怪镜子。」'
+      :'读错了三次，镜面蒙上一层雾。你伸手去擦，雾里浮出一行字：先左右翻转，再逐位翻面——0、1、8 不变，2 和 5 互换。';
+    $('cfrag').textContent=won?'FRAG-2485 · 已收入':'FRAG-2485 · 未收入';
+  }
+  function finish(won){ over=true; locked=true; if(won) save(); fill(won); $('overlay').classList.add('on'); }
+
+  $('opts').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b || b.disabled) return;
+    choose(b.getAttribute('data-v'), b);
+  });
+
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); }, 4200);
+  }
+  document.querySelector('.side.mirror').addEventListener('click', function(){
+    taps++;
+    if(taps>=5 && !egg){
+      egg=true;
+      toast('你把镜面敲了五下。镜子里的钟闪了一下：我显示的是 20:51，可真正的时间一个字也没变——变的只是看的人。');
+    }
+  });
+
+  $('resetBtn').addEventListener('click', restart);
+  $('again').addEventListener('click', function(){ $('overlay').classList.remove('on'); restart(); });
+
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    save(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function restart(){
+    rd=0; okN=0; badN=0; over=false; locked=false;
+    $('overlay').classList.remove('on');
+    $('okN').textContent='0'; $('badN').textContent='0';
+    show();
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名字被搅乱了 · 档案 2070</title>
+<meta name="ga:title" content="名字被搅乱了">
+<meta name="ga:tagline" content="排行榜上的名字被谁打散了，字块还在屏幕里乱跳；按顺序把它们点回来，别超时。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f2f7ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(700px 420px at 50% -6%,#1b2f52,#0e1a2e 58%,#050a12)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#7f9bc4;text-decoration:none;z-index:40}
+.back:hover{color:#7fd8ff}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#587092;letter-spacing:.05em;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(25px,7.2vw,33px);letter-spacing:.1em;color:#7fd8ff;font-weight:800;text-shadow:0 0 18px rgba(127,216,255,.35);cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#9fb6d4}
+.sub b{color:#7fd8ff}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 monospace;color:#7f9bc4}
+.hud b{color:#ffd166;font-size:14px}
+.hud .bad b{color:#ff9a8a}
+.panel{border:1px solid #2e4a72;border-radius:14px;background:linear-gradient(180deg,#14243c,#0a1424);padding:13px 12px 14px;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.targetLbl{text-align:center;font:10px/1.4 monospace;letter-spacing:.2em;color:#7f9bc4;margin-bottom:7px}
+.target{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.tslot{min-width:46px;height:50px;padding:0 8px;border-radius:9px;border:1px dashed #3a5a86;background:#0b1626;display:flex;align-items:center;justify-content:center;font:800 22px/1 "Songti SC","STSong","SimSun",serif;color:#3a5a86}
+.tslot.on{border-style:solid;border-color:#7fd8ff;background:#132a44;color:#fff}
+.tslot.cur{border-color:#ffd166;color:#ffd166}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1;border-radius:10px;border:1px solid #2e4a72;background:linear-gradient(180deg,#1e3454,#132238);color:#eaf4ff;font:800 24px/1 "Songti SC","STSong","SimSun",serif;cursor:pointer;box-shadow:0 3px 0 #08121f;transition:transform .06s,box-shadow .06s,background .12s}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 #08121f}
+.tile.done{opacity:.22;pointer-events:none}
+.tile.no{border-color:#b04a2a;background:#3a1e18;color:#ffb39a}
+.timebar{height:7px;border-radius:4px;background:#0b1626;overflow:hidden;margin:11px 2px 0;border:1px solid #2e4a72}
+.timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7fd8ff,#ffd166,#ff8a6a);transition:width .2s linear}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fb6d4}
+.msg.ok{color:#8fe0a0}.msg.no{color:#ff9a8a}
+.tip{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#7f9bc4}
+.tip b{color:#7fd8ff}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2e4a72;border-radius:9px;background:#0e1a2e;color:#7f9bc4;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#132a44;border:1px solid #3a6a9a;color:#f2f7ff;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,11,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3a6a9a;background:linear-gradient(180deg,#142a44,#081220)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#7f9bc4}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#7fd8ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9fb6d4}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3a6a9a;background:#0c2036;color:#ffd166;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3a6a9a;background:#173456;color:#f2f7ff;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2070 / scrambled-name</div>
+<main class="wrap">
+  <h1 id="title">名字被搅乱了</h1>
+  <p class="sub">机台把排行榜上的三个名字打散了，字块混在屏幕里，还每隔一下就重新洗牌。<br><b>按名字的顺序</b>把字块点出来；点错一次扣 3 秒。三个名字都拼齐就过关，总时间 45 秒。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 3 个名字</span><span>总时间 <b id="time">45</b> 秒</span><span class="bad">点错 <b id="wrong">0</b></span></div>
+  <section class="panel">
+    <div class="targetLbl">要 拼 的 名 字</div>
+    <div class="target" id="target"></div>
+    <div class="grid" id="grid"></div>
+    <div class="timebar"><i id="tbar"></i></div>
+    <p class="msg" id="msg">按名字的顺序点字块。</p>
+  </section>
+  <p class="tip"><b>扰乱说明：</b>字块每 1.5 秒重新洗一次牌——看准了再点，别追着它跑。点名成谜，字块不认人。</p>
+  <div class="foot"><button id="reset" type="button">重新洗牌</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2070 · 三个名字</div>
+    <h2 id="ctitle">三个名字，都拼回来了</h2>
+    <p id="ctext">最后一个字落位，排行榜上三行名字齐齐亮了一下。你凑近看第三行——那名字明明是你刚拼的，可笔画底下还压着一层旧墨，像是有人早就写过一遍。</p>
+    <span class="frag" id="cfrag">FRAG-2070 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NAMES=['夜班王','铁蛋','无名小卒'], DISTRACT='甲乙丙丁电玩城投币摇杆高分榜零一二三四五六七八九十金石火水木星月云雾雨雪';
+  var TOTAL=45, PENALTY=3, SHUFFLE_MS=1500, SLOTS=16, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, ti=0, chars=[], timeLeft=TOTAL, wrong=0, running=false, over=false, raf=0, lastT=0, shuffleAt=0, gridEls=[];
+
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.07,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3400);
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function makeChars(){
+    var name=NAMES[round], need=name.split(''), pool=[];
+    // 目标字逐个放进去（重复字要多放）
+    need.forEach(function(ch){ pool.push(ch); });
+    var distract=DISTRACT.split('');
+    shuffle(distract);
+    var di=0;
+    while(pool.length<SLOTS){ pool.push(distract[di++]); }
+    // 洗牌：把目标字分散
+    chars=shuffle(pool.slice(0,SLOTS)).map(function(ch){ return {ch:ch, used:false}; });
+  }
+  function renderTarget(){
+    var name=NAMES[round];
+    var box=$('target'); box.innerHTML='';
+    for(var i=0;i<name.length;i++){
+      var d=document.createElement('div');
+      d.className='tslot'+(i<ti?' on':'')+(i===ti?' cur':'');
+      d.textContent=i<ti?name.charAt(i):'';
+      box.appendChild(d);
+    }
+  }
+  function renderGrid(){
+    var g=$('grid'); g.innerHTML=''; gridEls=[];
+    chars.forEach(function(c,i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='tile'+(c.used?' done':'');
+      b.textContent=c.ch;
+      b.addEventListener('click',(function(idx){ return function(){ tap(idx); }; })(i));
+      g.appendChild(b); gridEls.push(b);
+    });
+  }
+  function reshuffle(){
+    // 把未用掉的块打乱位置
+    var pool=chars.filter(function(c){ return !c.used; });
+    shuffle(pool);
+    var k=0;
+    for(var i=0;i<chars.length;i++){ if(!chars[i].used){ chars[i]=pool[k++]; } }
+    renderGrid();
+    shuffleAt=performance.now()+SHUFFLE_MS;
+  }
+
+  function startName(){
+    ti=0;
+    $('round').textContent=round+1;
+    makeChars(); renderTarget(); renderGrid();
+    shuffleAt=performance.now()+SHUFFLE_MS;
+    say('「'+NAMES[round]+'」被拆散了。按顺序点回来。');
+  }
+  function tap(i){
+    if(!running||over) return;
+    var c=chars[i];
+    if(c.used) return;
+    var name=NAMES[round], want=name.charAt(ti);
+    if(c.ch===want){
+      c.used=true; ti++;
+      blip(600+ti*80,60);
+      renderTarget(); renderGrid();
+      if(ti>=name.length){
+        blip(900,110); setTimeout(function(){ blip(1180,160); },100);
+        say('「'+name+'」拼回来了。','ok');
+        round++;
+        if(round>=NAMES.length){ running=false; over=true; setTimeout(function(){ end(true); },700); return; }
+        setTimeout(startName,650);
+      }
+    } else {
+      wrong++; $('wrong').textContent=wrong;
+      timeLeft-=PENALTY;
+      blip(150,200,'sawtooth');
+      if(gridEls[i]){ gridEls[i].className='tile no'; (function(el){ setTimeout(function(){ if(running) renderGrid(); },220); })(gridEls[i]); }
+      say('点到「'+c.ch+'」了，下一字该是「'+want+'」。扣 '+PENALTY+' 秒。','no');
+      if(timeLeft<=0){ timeLeft=0; running=false; over=true; setTimeout(function(){ end(false); },600); }
+    }
+  }
+
+  function loop(now){
+    if(!running) return;
+    if(!lastT) lastT=now;
+    var dt=Math.min(.1,(now-lastT)/1000); lastT=now;
+    timeLeft-=dt;
+    if(timeLeft<=0){ timeLeft=0; $('time').textContent='0'; running=false; over=true; say('时间到。字块还在跳，名字没拼齐。','no'); setTimeout(function(){ end(false); },650); return; }
+    $('time').textContent=Math.ceil(timeLeft);
+    $('tbar').style.width=(timeLeft/TOTAL*100)+'%';
+    if(now>=shuffleAt) reshuffle();
+    raf=requestAnimationFrame(loop);
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('排行榜的第三行，字迹比上面两行旧十年；可上面的日期，是昨天。'); }
+  });
+  (function(){
+    var el=$('target'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你把榜单翻过来，背面用铅笔写着三个被划掉的名字：第一个被划掉的名字，和你正在拼的一模一样。'); blip(280,160,'sine'); },1900); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2070')<0){ arr.push('FRAG-2070'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2070 · 三个名字':'ARCHIVE 2070 · 时间到';
+    $('ctitle').textContent=win?'三个名字，都拼回来了':'时间到，名字还散着';
+    $('ctext').textContent=win
+      ?'最后一个字落位，排行榜上三行名字齐齐亮了一下。你凑近看第三行——那名字明明是你刚拼的，可笔画底下还压着一层旧墨，像是有人早就写过一遍。'
+      :'时间到，字块「哗」地重新洗了一遍，拼到一半的名字散回原样。机台屏幕上跳出一行小字：「下次手快一点，名字不等人。」';
+    $('cfrag').textContent=win?'FRAG-2070 · 已收入':'FRAG-2070 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    running=false; over=true; cancelAnimationFrame(raf);
+    saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    cancelAnimationFrame(raf);
+    round=0; ti=0; timeLeft=TOTAL; wrong=0; over=false; running=false; lastT=0;
+    $('wrong').textContent='0'; $('time').textContent=TOTAL; $('tbar').style.width='100%';
+    $('overlay').classList.remove('on');
+    startName();
+    running=true;
+    raf=requestAnimationFrame(loop);
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

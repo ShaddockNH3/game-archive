@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝箱密码 · 档案 1620</title>
+<meta name="ga:title" content="宝箱密码">
+<meta name="ga:tagline" content="四位密码，每位数都是 1 到 6。每猜一次，锁会告诉你：几个位置对了、几个数字对了但站错了位。六次机会。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#f0e6d0;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background:radial-gradient(680px 460px at 50% -14%,#4a3418,#241a0c 58%,#0e0a05)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b39a6c;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#857050;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#ffefc6;cursor:pointer;user-select:none;text-shadow:0 0 22px rgba(255,215,130,.22)}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#b39a6c;font-family:system-ui,sans-serif}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b39a6c}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.chest{padding:14px 13px 14px;border-radius:18px;border:1px solid #6b5026;background:linear-gradient(180deg,#33260f,#1a1308);box-shadow:0 8px 0 #0b0703,0 20px 40px rgba(0,0,0,.45)}
+.lock{display:flex;justify-content:center;gap:8px;margin-bottom:11px}
+.slot{width:52px;height:58px;border-radius:10px;border:1.5px solid #6b5026;background:#0f0a04;display:flex;align-items:center;justify-content:center;font:800 28px/1 ui-monospace,Menlo,monospace;color:#5a4524}
+.slot.fill{border-color:#ffd98a;background:#2a1e0c;color:#ffd98a}
+.slot.cur{border-color:#7fd0ff;box-shadow:0 0 0 3px rgba(127,208,255,.14)}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.key{min-height:46px;border-radius:9px;border:1px solid #6b5026;background:#2a1e0c;color:#ffefc6;font:800 19px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.key:hover{border-color:#b08a3e}
+.key:active{transform:translateY(2px)}
+.key.fn{font:700 12.5px/1 system-ui,sans-serif;background:#241a0c;color:#b39a6c}
+.key.go{background:linear-gradient(180deg,#ffe1a0,#e2a93a);border-color:#b08a3e;color:#2a1c05;font:700 14px/1 system-ui,sans-serif;letter-spacing:.12em}
+.msg{min-height:22px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.7;color:#b39a6c;font-family:system-ui,sans-serif}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.history{min-height:40px;max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;border:1px solid #4a3a1c;background:rgba(10,7,3,.6);font:700 14px/1.4 ui-monospace,Menlo,monospace;color:#ffefc6}
+.hrow .guess{letter-spacing:.24em;color:#ffd98a}
+.hrow .fb{font:600 11.5px/1.4 system-ui,sans-serif;color:#b39a6c}
+.hrow .fb b{color:#8fe3ad}
+.hrow.exact{border-color:#3f8a5f;background:rgba(40,80,55,.35)}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #6b5026;background:#241a0c;color:#b39a6c;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #6b5026;border-radius:10px;background:rgba(10,7,3,.5);font-size:11.5px;line-height:1.8;color:#a8905e;font-family:system-ui,sans-serif}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #b08a3e;background:#241e0f;color:#ffedbe;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;font-family:system-ui,sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,2,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:18px;border:1px solid #b08a3e;background:linear-gradient(180deg,#2e2412,#141008)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a8905e}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#ffefc6;font-family:"Songti SC","STSong",serif}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b39a6c;font-family:system-ui,sans-serif}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#241e0f}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6d562c;background:#2c2410;color:#f0e2ba;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1620 / chest-code</div>
+<main class="wrap">
+  <h1 id="title">宝箱密码</h1>
+  <p class="sub">宝箱的锁是四位密码，每位都是 <b>1 到 6</b> 的数字（可以重复）。<br>每猜一次，锁会告诉你：<b>几个位置对了</b>、<b>几个数字对了但站错位</b>。六次机会。</p>
+  <div class="hud">
+    <span>已猜 <b id="tryN">0</b> / 6 次</span>
+    <span>剩 <b id="leftN">6</b> 次</span>
+    <span class="bad">密码 <b>四位</b></span>
+  </div>
+  <section class="chest">
+    <div class="lock" id="lock"></div>
+    <div class="keys" id="keys">
+      <button type="button" class="key" data-d="1">1</button>
+      <button type="button" class="key" data-d="2">2</button>
+      <button type="button" class="key" data-d="3">3</button>
+      <button type="button" class="key" data-d="4">4</button>
+      <button type="button" class="key" data-d="5">5</button>
+      <button type="button" class="key" data-d="6">6</button>
+      <button type="button" class="key fn" data-act="back">退格</button>
+      <button type="button" class="key go" data-act="go">开 锁</button>
+    </div>
+    <p class="msg" id="msg">点数字填入四个格子，填满按「开锁」。</p>
+    <div class="history" id="history"></div>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">换一只宝箱</button></div>
+  <div class="note"><b>开锁的读法：</b>「位置对 2、位置错 1」是说：有两个数字和密码在同一位上；还有一个数字密码里也有，但站错了格子。数字可以重复，比如密码可能是 2、4、4、1。先把位置对的钉死，再拿剩下的数字换位置试。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1620 · 宝箱开了</div>
+    <h2 id="ctitle">锁开了，箱盖自己弹起来</h2>
+    <p id="ctext">箱子里没有金子，只有一张发黄的海图和一把小钥匙。图上标着 1621 号，钥匙柄上刻着一个音符。</p>
+    <span class="frag" id="cfrag">FRAG-1620 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var TRIES=6, LEN=4;
+  var secret=[], cur=[], tries=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function clack(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'square'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function newSecret(){
+    secret=[];
+    for(var i=0;i<LEN;i++) secret.push(1+Math.floor(Math.random()*6));
+  }
+  function renderLock(){
+    var html='';
+    for(var i=0;i<LEN;i++){
+      var v=cur[i]?String(cur[i]):'·';
+      html+='<div class="slot'+(cur[i]?' fill':'')+(i===cur.length?' cur':'')+'">'+v+'</div>';
+    }
+    $('lock').innerHTML=html;
+    $('tryN').textContent=tries;
+    $('leftN').textContent=Math.max(0,TRIES-tries);
+  }
+  function push(d){
+    if(over) return;
+    if(cur.length>=LEN){ say('四个格子满了。按「退格」或「开锁」。','no'); return; }
+    cur.push(d);
+    clack(360+d*40,40,'square');
+    renderLock();
+    if(cur.length===LEN) say('填满了，按「开锁」。');
+    else say('已填 '+cur.length+' / 4。');
+  }
+  function back(){
+    if(over) return;
+    cur.pop();
+    renderLock();
+    say('退了一格。');
+  }
+  function feedback(guess){
+    var exact=0, partial=0;
+    var usedS=[false,false,false,false], usedG=[false,false,false,false];
+    for(var i=0;i<LEN;i++){
+      if(guess[i]===secret[i]){ exact++; usedS[i]=true; usedG[i]=true; }
+    }
+    for(var g=0;g<LEN;g++){
+      if(usedG[g]) continue;
+      for(var s=0;s<LEN;s++){
+        if(!usedS[s] && secret[s]===guess[g]){ partial++; usedS[s]=true; usedG[g]=true; break; }
+      }
+    }
+    return {exact:exact, partial:partial};
+  }
+  function addHistory(guess, fb, exactAll){
+    var row=document.createElement('div');
+    row.className='hrow'+(exactAll?' exact':'');
+    row.innerHTML='<span class="guess">'+guess.join('')+'</span><span class="fb">'+(exactAll?'<b>全对！锁开了</b>':'位置对 <b>'+fb.exact+'</b> · 位置错 <b>'+fb.partial+'</b>')+'</span>';
+    $('history').insertBefore(row,$('history').firstChild);
+  }
+  function submit(){
+    if(over) return;
+    if(cur.length<LEN){ say('四个格子还没填满。','no'); clack(180,110,'sawtooth'); return; }
+    var guess=cur.slice();
+    var fb=feedback(guess);
+    tries++;
+    addHistory(guess,fb,fb.exact===LEN);
+    cur=[];
+    renderLock();
+    clack(240,80,'triangle');
+    if(fb.exact===LEN){
+      over=true;
+      clack(620,130,'sine'); setTimeout(function(){ clack(820,180,'sine'); },90);
+      say('四位全对，锁开了！','ok');
+      setTimeout(function(){ end(true); },560);
+      return;
+    }
+    if(tries>=TRIES){
+      over=true;
+      clack(120,260,'sawtooth');
+      say('六次猜完，锁没开。','no');
+      setTimeout(function(){ end(false); },640);
+      return;
+    }
+    say('位置对 '+fb.exact+' 个，数字对但站错位 '+fb.partial+' 个。还剩 '+(TRIES-tries)+' 次。');
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1620')<0){ arr.push('FRAG-1620'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1620 · 宝箱开了':'ARCHIVE 1620 · 锁没开';
+    $('ctitle').textContent=win?'锁开了，箱盖自己弹起来':'六次猜完，锁没开';
+    $('ctext').textContent=win
+      ?'箱子里没有金子，只有一张发黄的海图和一把小钥匙。图上标着 1621 号，钥匙柄上刻着一个音符。'
+      :'六次猜完，锁纹丝不动。开锁匠说：先拿「位置对」的数把格子钉死，再拿剩下的数去换位置；数字可以重复，别默认它们都不一样。';
+    $('cfrag').textContent=win?'FRAG-1620 · 已收入':'FRAG-1620 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    newSecret();
+    cur=[]; tries=0; over=false;
+    $('history').innerHTML='';
+    $('overlay').classList.remove('on');
+    renderLock();
+    say('点数字填入四个格子，填满按「开锁」。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('keys').addEventListener('click',function(ev){
+    var t=ev.target;
+    if(!t || !t.getAttribute) return;
+    var d=t.getAttribute('data-d'), act=t.getAttribute('data-act');
+    if(d!==null) push(parseInt(d,10));
+    else if(act==='back') back();
+    else if(act==='go') submit();
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  window.addEventListener('keydown',function(ev){
+    if(ev.key>='1' && ev.key<='6') push(parseInt(ev.key,10));
+    else if(ev.key==='Backspace'){ ev.preventDefault(); back(); }
+    else if(ev.key==='Enter') submit();
+  });
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='箱盖内侧刻着一行小字：「打开箱子的人，去 1621 号给那架潮声琴定弦——四根弦，一根都不许松。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牌库越打越薄 · 档案 2360</title>
+<meta name="ga:title" content="牌库越打越薄">
+<meta name="ga:tagline" content="十张牌，几张赚钱几张霉。每轮抽三张算分，可抽之前你能先划掉一张——划哪张，决定后面几轮的手气。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#2d2a20;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#f2ecd8,#e2d5b2 55%,#c9b88c)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6a44;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a7c58;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(24px,7.4vw,33px);letter-spacing:.13em;color:#33290f;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:385px;text-align:center;font-size:12.5px;line-height:1.82;color:#63542c}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a6a44}
+.hud b{color:#33290f;font-size:14px}
+.table{padding:13px 12px 12px;border-radius:14px;border:1px solid #b3a274;background:linear-gradient(180deg,#fbf4e2,#eadcbc);box-shadow:0 5px 0 #b3a274,0 14px 24px rgba(80,60,20,.2)}
+.lead{min-height:44px;margin:0 0 9px;text-align:center;font:13px/1.6 "Songti SC","STSong",serif;color:#33290f}
+.lead b{color:#a8321a}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+.pile{position:relative;min-height:78px;border-radius:10px;border:1px solid #b3a274;background:#fffaf0;padding:7px 4px 6px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit}
+.pile .ic{font:800 17px/1 "Songti SC","STSong","SimSun",serif}
+.pile .val{font:700 12px/1 ui-monospace,Menlo,monospace}
+.pile .ct{font:9px/1 ui-monospace,Menlo,monospace;color:#8a7c58;letter-spacing:.02em}
+.pile.good .ic{color:#2f7a45}.pile.gold .ic{color:#b08a20}.pile.poor .ic{color:#a8321a}
+.pile.pick{cursor:pointer;border-color:#a8321a;box-shadow:0 0 0 2px rgba(168,50,26,.2)}
+.pile.pick:hover{background:#ffe9c2;transform:translateY(-2px)}
+.pile.empty{opacity:.3;pointer-events:none}
+.pile.no{opacity:.75;pointer-events:none;box-shadow:none}
+.drawn{display:flex;gap:7px;justify-content:center;min-height:72px;align-items:center;margin-bottom:10px;padding:8px;border-radius:10px;border:1px dashed #b3a274;background:rgba(255,252,240,.55)}
+.dcard{width:58px;height:72px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(170deg,#fffdf4,#e8dcc0);border:1px solid #a8956a;box-shadow:0 3px 0 #8a7850;font-family:"Songti SC","STSong",serif;animation:in .2s}
+.dcard .ic{font:800 18px/1 "Songti SC",serif}
+.dcard .v{font:700 11px/1 ui-monospace,Menlo,monospace}
+.dcard.neg{background:linear-gradient(170deg,#f6d9cf,#e6b7a4)}
+.dcard.neg .v{color:#a8321a}
+.dcard.pos .v{color:#2f7a45}
+@keyframes in{from{transform:translateY(-8px);opacity:0}}
+.placeholder{font:11px/60px ui-monospace,Menlo,monospace;color:#8a7c58;letter-spacing:.06em}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.actions button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #b3a274;background:#fffaf0;color:#5a4a28;font:600 13px/1 inherit;cursor:pointer}
+.actions .main{background:linear-gradient(180deg,#c8553d,#a5382a);color:#fff3e2;border-color:#8a2a1e;box-shadow:0 4px 0 #6d2016}
+.actions button:disabled{opacity:.38;cursor:default;box-shadow:none}
+.msg{min-height:46px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#63542c}
+.msg.ok{color:#2f6a2a}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b3a274;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7a6a44}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#33290f;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,22,8,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2360 / thin-the-deck</div>
+<main class="wrap">
+  <h1>牌库越打越薄</h1>
+  <p class="sub">牌库里十张牌：三张铜钱（+1）、三张银锭（+2）、两张金叶子（+3）、两张霉牌（−2）。<br>每轮先让你<b>划掉一张牌</b>（每轮最多一张），再抽三张算分。五轮之后攒够 <b>20</b> 分，算你牌洗得干净。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 5 轮</span><span>总分 <b id="score">0</b> / 20</span><span>牌库 <b id="deckN">10</b> 张</span></div>
+  <section class="table">
+    <p class="lead" id="lead">这一轮，先划掉一张牌——划掉的就不在牌库里了。</p>
+    <div class="deck" id="deck"></div>
+    <div class="drawn" id="drawn"><span class="placeholder">还 没 抽 牌</span></div>
+    <div class="actions">
+      <button id="skip" type="button">这张不划，直接抽</button>
+    </div>
+    <p class="msg" id="msg" role="status">点一张你想划掉的牌，或者直接抽。</p>
+  </section>
+  <p class="tip"><b>洗牌的道理：</b>霉牌留在库里，每一轮都在拖后腿；金叶子留着，每一轮都在帮你。划掉哪一张，不是看它这一轮值多少，而是看它还会被抽到多少回。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2360 · 牌库清爽</small>
+    <h2 id="ctitle">五轮打完，分数过线</h2>
+    <p id="ctext">你把剩下的牌理齐，牌库比开局薄了不少。发牌的伙计探头看了一眼：「霉的划掉，好的留着——这道理谁都懂，敢下手划的人不多。」</p>
+    <span class="frag" id="cfrag">FRAG-2360 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再洗一副</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var KINDS=[
+    {k:'tong', ic:'铜', name:'铜钱', v:1, start:3, cls:'good'},
+    {k:'yin', ic:'银', name:'银锭', v:2, start:3, cls:'good'},
+    {k:'jin', ic:'金', name:'金叶子', v:3, start:2, cls:'gold'},
+    {k:'mei', ic:'霉', name:'霉牌', v:-2, start:2, cls:'poor'}
+  ];
+  var ROUNDS=5, TARGET=20;
+  var counts={}, score=0, round=0, phase='thin', over=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function totalCards(){ var n=0; KINDS.forEach(function(k){ n+=counts[k.k]; }); return n; }
+  function renderDeck(){
+    var box=$('deck'); box.innerHTML='';
+    KINDS.forEach(function(k){
+      var b=document.createElement('button');
+      b.type='button';
+      var c=counts[k.k];
+      b.className='pile '+k.cls+(c>0&&phase==='thin'&&!over?' pick':'')+(c===0?' empty':'')+(phase!=='thin'?' no':'');
+      b.innerHTML='<span class="ic">'+k.ic+'</span><span class="val">'+(k.v>0?'+':'')+k.v+' 分</span><span class="ct">剩 '+c+' 张</span>';
+      b.addEventListener('click',function(){ thin(k.k); });
+      box.appendChild(b);
+    });
+    $('deckN').textContent=totalCards();
+    $('rd').textContent=round+1;
+    $('score').textContent=score;
+  }
+
+  function thin(kind){
+    if(over||phase!=='thin') return;
+    if(counts[kind]<=0) return;
+    counts[kind]--;
+    var k=KINDS.filter(function(x){return x.k===kind;})[0];
+    blip(320,0.06);
+    $('lead').innerHTML='划掉了 1 张<b>'+k.name+'</b>（'+k.ic+'）。抽三张——';
+    drawThree();
+  }
+  function skipThin(){
+    if(over||phase!=='thin') return;
+    $('lead').textContent='一张也没划。抽三张——';
+    drawThree();
+  }
+
+  function drawThree(){
+    phase='draw';
+    var pool=[];
+    KINDS.forEach(function(k){ for(var i=0;i<counts[k.k];i++) pool.push(k); });
+    var picked=[], sum=0;
+    for(var d=0;d<3;d++){
+      var idx=Math.floor(Math.random()*pool.length);
+      var k=pool.splice(idx,1)[0];
+      picked.push(k); sum+=k.v;
+    }
+    score+=sum;
+    var dz=$('drawn'); dz.innerHTML='';
+    picked.forEach(function(k){
+      var el=document.createElement('div');
+      el.className='dcard '+(k.v<0?'neg':'pos');
+      el.innerHTML='<span class="ic">'+k.ic+'</span><span class="v">'+(k.v>0?'+':'')+k.v+'</span>';
+      dz.appendChild(el);
+    });
+    blip(540,0.08,'triangle');
+    $('score').textContent=score;
+    $('msg').textContent='抽到 '+picked.map(function(k){return k.name+(k.v>0?'+':'')+k.v;}).join('、')+'，这一轮 '+(sum>0?'+':'')+sum+' 分；总分 '+score+'。';
+    $('msg').className='msg'+(sum>=0?' ok':' bad');
+    renderDeck();
+    $('skip').disabled=true;
+    $('skip').textContent='下一轮';
+    $('skip').onclick=null;
+    // 用同一个按钮转成「下一轮」
+    setTimeout(function(){
+      phase='between';
+      $('skip').disabled=false;
+      $('skip').textContent=(round>=ROUNDS-1)?'看结果':'下一轮';
+    },500);
+  }
+
+  function nextRound(){
+    if(over) return;
+    if(phase==='draw'){
+      // 还没转成「下一轮」，忽略
+      return;
+    }
+    if(phase!=='between') return;
+    round++;
+    if(round>=ROUNDS){
+      over=true;
+      finish(score>=TARGET);
+      return;
+    }
+    phase='thin';
+    $('lead').textContent='这一轮，先划掉一张牌——划掉的就不在牌库里了。';
+    $('drawn').innerHTML='<span class="placeholder">还 没 抽 牌</span>';
+    $('msg').textContent='点一张你想划掉的牌，或者直接抽。'; $('msg').className='msg';
+    $('skip').textContent='这张不划，直接抽';
+    renderDeck();
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2360')<0){ s.push('FRAG-2360'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2360 · 牌库清爽':'ARCHIVE 2360 · 霉牌没划干净';
+    $('ctitle').textContent=win?'五轮打完，分数过线':'五轮打完，霉牌没划干净';
+    $('ctext').textContent=win
+      ?'你把剩下的牌理齐，牌库比开局薄了不少。发牌的伙计探头看了一眼：「霉的划掉，好的留着——这道理谁都懂，敢下手划的人不多。」'
+      :'分数没过线，发牌的伙计把牌一翻：「霉牌留着干嘛？它每轮都在拖你后腿。划牌要趁早。」他把牌堆推回来，让你再洗一遍。';
+    $('cfrag').textContent=win?'FRAG-2360 · 已收入':'FRAG-2360 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; store(); finish(true); };
+
+  function reset(){
+    over=false; score=0; round=0; phase='thin';
+    KINDS.forEach(function(k){ counts[k.k]=k.start; });
+    $('overlay').classList.remove('on');
+    $('lead').textContent='这一轮，先划掉一张牌——划掉的就不在牌库里了。';
+    $('drawn').innerHTML='<span class="placeholder">还 没 抽 牌</span>';
+    $('msg').textContent='点一张你想划掉的牌，或者直接抽。'; $('msg').className='msg';
+    $('skip').disabled=false;
+    $('skip').textContent='这张不划，直接抽';
+    $('skip').onclick=null;
+    renderDeck();
+  }
+
+  // skip 按钮一钮两用：thin 阶段 = 不划直接抽；between 阶段 = 下一轮
+  $('skip').addEventListener('click',function(){
+    if(phase==='thin') skipThin();
+    else if(phase==='between') nextRound();
+  });
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  document.querySelector('h1').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='牌盒盖上刻着一行小字：「牌越打越薄的道理，2329 号那位理牌的老人也说过；只是他理的是十六张，你这里只有十张，还多一张霉的。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3400);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

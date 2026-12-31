@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蜗牛大赛 · 档案 1709</title>
+<meta name="ga:title" content="蜗牛大赛">
+<meta name="ga:tagline" content="田埂赌局，五场蜗牛赛。看状态押一只，开跑后再给它递叶子加油——押错两场，草帽就归别人。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#2f2416;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#fdf1cf 0%,#f4dfae 40%,#e5c98f 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d6236;text-decoration:none;z-index:30}
+.back:hover{color:#8a3b12}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a7448;z-index:30}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(26px,8vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#4a2f10}
+.sub{margin:0 auto 12px;max-width:400px;text-align:center;font-size:12.5px;line-height:1.85;color:#6b5430}
+.sub b{color:#8a3b12;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;padding:6px 11px;border-radius:9px;background:rgba(255,250,232,.78);border:1px solid #dfc88f;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#7d6236}
+.hud b{font-size:14px;color:#4a2f10}
+.hud .win b{color:#1f6b3c}.hud .lose b{color:#a33a18}
+.lanes{display:flex;flex-direction:column;gap:9px;margin-bottom:11px}
+.lane{padding:10px 11px;border-radius:12px;border:1px solid #d3b981;background:linear-gradient(180deg,#fffaf0,#f4e6c4);box-shadow:0 3px 0 #cbb784;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.lane.pick{border-color:#b3802a}
+.lane.sel{border-color:#8a3b12;box-shadow:0 0 0 2px rgba(138,59,18,.2),0 3px 0 #cbb784}
+.lane.locked{cursor:default}
+.lanehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+.lanehead strong{font:700 14px/1.3 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#4a2f10}
+.lanehead span{font-size:11.5px;color:#81683a;text-align:right}
+.track{position:relative;height:26px;border-radius:13px;background:linear-gradient(180deg,#e7d6ad,#d9c495);border:1px solid #c9b17c;overflow:hidden}
+.track::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(120,90,40,.16) 0 1px,transparent 1px 14px)}
+.track .fin{position:absolute;right:5px;top:3px;bottom:3px;width:5px;border-radius:2px;background:repeating-linear-gradient(0deg,#3a2a14 0 3px,#fff 3px 6px);opacity:.7}
+.snail{position:absolute;top:50%;left:0;width:30px;height:24px;margin-top:-12px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;will-change:transform;transition:none}
+.snail .tagmini{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font:9px/1 ui-monospace,Menlo,monospace;color:#8a3b12;white-space:nowrap}
+.leafpop{position:absolute;font-size:13px;color:#2c7a3a;animation:lf .55s ease-out forwards;pointer-events:none}
+@keyframes lf{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
+.msg{min-height:24px;margin:0 2px 10px;text-align:center;font-size:12.5px;line-height:1.75;color:#6b5430}
+.msg.good{color:#1f6b3c}.msg.bad{color:#a33a18}.msg.warn{color:#8a5a12}
+.go{width:100%;min-height:56px;border:none;border-radius:13px;background:linear-gradient(180deg,#f2b04c,#cf7f24);color:#2a1602;font:800 19px/1 "Songti SC","STSong","SimSun",serif;letter-spacing:.28em;text-indent:.28em;cursor:pointer;box-shadow:0 5px 0 #8f5510}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f5510}
+.go:disabled{opacity:.42;cursor:default;transform:none}
+.go.cheer{background:linear-gradient(180deg,#8fd06a,#4e9a3a);color:#0e2a08;box-shadow:0 5px 0 #32701f}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #b08a3e;background:rgba(255,250,224,.9);font-size:12px;line-height:1.8;color:#6b4d12}
+.note.on{display:block}
+.note b{color:#8a3b12}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(46,34,14,.86);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #cdb778;background:linear-gradient(180deg,#fff8e2,#f0e6c4);box-shadow:0 22px 50px rgba(0,0,0,.32)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8a7448}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.12em;color:#4a2f10}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6b5430}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a5a12;background:#fff3cf}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #c3b784;background:#fff9e6;color:#4a2f10;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1709 / snail-derby-green</div>
+<main class="wrap">
+  <h1>蜗牛大赛</h1>
+  <p class="sub">五场田埂赌局，押中四场才算赢。赛前看<b>三只蜗牛各自的状态</b>，点一条道押它；开跑后每按一次「加油」就<b>往它道上丢一片叶子</b>。押错两场，草帽就归别人。</p>
+  <div class="hud">
+    <span>第 <b id="race">1</b> / 5 场</span>
+    <span class="win">押中 <b id="wins">0</b></span>
+    <span class="lose">押错 <b id="loss">0</b> / 2</span>
+  </div>
+  <section class="lanes" id="lanes"></section>
+  <p class="msg" id="msg">看状态，押一条道。</p>
+  <button class="go" id="go" type="button" disabled>先 押 一 只</button>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <p class="no" id="ono">ARCHIVE 1709 · 田埂赌局</p>
+    <h2 id="otitle">四场押中，草帽归你</h2>
+    <p id="otext">最后一场跑完，蜗牛们各自缩回壳里。你把草帽戴正，发现帽檐里缝着一行小字：“慢的东西，才数得清路。”</p>
+    <span class="frag" id="ofrag">FRAG-1709 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再摆一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const TOTAL_RACES=5, NEED_WINS=4, MAX_LOSS=2, FINISH=100;
+  const HINTS=[
+    {txt:'刚啃过三片嫩叶',spd:6.5},
+    {txt:'壳上挂着露水',spd:6.12},
+    {txt:'还在打盹',spd:5.45}
+  ];
+  const $=function(x){ return document.getElementById(x); };
+  const lanesBox=$('lanes');
+  let raceNo=1, wins=0, loss=0, state='pick', chosen=-1;
+  let racers=[], surgeAt=-1, surgeDone=false, last=0, t0=0, raf=0, boostReady=0, ended=false, flagTaps=0;
+  let ac=null;
+
+  function tone(f,d,type,gain){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(gain||.06,t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15));
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+(d||.15)+.03);
+    }catch(e){}
+  }
+
+  function demoLanes(){
+    let h='';
+    for(let i=0;i<3;i++){
+      h+='<div class="lane locked"><div class="lanehead"><strong>'+'一二三'[i]+'号</strong><span>等待下一场</span></div>'+
+         '<div class="track"><div class="fin"></div><div class="snail">🐌</div></div></div>';
+    }
+    lanesBox.innerHTML=h;
+  }
+  function buildLanes(){
+    let h='';
+    for(let i=0;i<3;i++){
+      h+='<div class="lane pick" data-i="'+i+'">'+
+         '<div class="lanehead"><strong>'+'一二三'[i]+'号道</strong><span>'+racers[i].hint+'</span></div>'+
+         '<div class="track" data-track="'+i+'"><div class="fin"></div>'+
+         '<div class="snail" data-snail="'+i+'">🐌<span class="tagmini">'+'一二三'[i]+'</span></div></div></div>';
+    }
+    lanesBox.innerHTML=h;
+    Array.prototype.forEach.call(lanesBox.querySelectorAll('.lane'),function(el){
+      el.addEventListener('click',function(){
+        if(state!=='pick') return;
+        chosen=parseInt(el.dataset.i,10);
+        Array.prototype.forEach.call(lanesBox.querySelectorAll('.lane'),function(x){ x.classList.remove('sel'); });
+        el.classList.add('sel');
+        $('msg').textContent='押了 '+('一二三'[chosen])+' 号道。按「开跑」，路上别忘了递叶子。';
+        $('msg').className='msg';
+        $('go').disabled=false;
+        $('go').textContent='开 跑';
+        tone(520,.08);
+      });
+    });
+  }
+  function newRace(){
+    const order=[0,1,2].sort(function(){ return Math.random()-0.5; });
+    racers=[0,1,2].map(function(i){
+      const h=HINTS[order[i]];
+      return {hint:h.txt, base:h.spd, prog:0, surge:false, phase:Math.random()*6.28};
+    });
+    state='pick'; chosen=-1; surgeDone=false; surgeAt=-1; ended=false; boostReady=0; t0=0; last=0;
+    $('race').textContent=raceNo;
+    $('go').disabled=true;
+    $('go').textContent='先 押 一 只';
+    $('go').classList.remove('cheer');
+    $('msg').textContent='看状态，押一条道。';
+    $('msg').className='msg';
+    buildLanes();
+    paint();
+  }
+  function paint(){
+    for(let i=0;i<3;i++){
+      const sn=lanesBox.querySelector('[data-snail="'+i+'"]');
+      if(!sn) continue;
+      const pct=Math.min(racers[i].prog,FINISH)/100;
+      sn.style.left='calc('+(pct*100).toFixed(1)+'% - '+(pct*30).toFixed(1)+'px)';
+    }
+  }
+  function leafFx(i){
+    const tr=lanesBox.querySelector('[data-track="'+i+'"]');
+    if(!tr) return;
+    const s=document.createElement('span');
+    s.className='leafpop';
+    s.textContent='🍃';
+    s.style.left=(Math.min(racers[i].prog,96))+'%';
+    s.style.top='2px';
+    tr.appendChild(s);
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },560);
+  }
+  function loop(now){
+    if(state!=='run') return;
+    if(!t0){ t0=now; last=now; }
+    let dt=(now-last)/1000; last=now;
+    if(dt>0.12) dt=0.12;
+    const lead=Math.max(racers[0].prog,racers[1].prog,racers[2].prog);
+    if(!surgeDone && lead>32){
+      surgeDone=true;
+      const cands=[0,1,2].filter(function(i){ return i!==chosen; });
+      surgeAt=cands[Math.floor(Math.random()*cands.length)];
+      racers[surgeAt].surge=true;
+      $('msg').textContent=('一二三'[surgeAt])+'号蜗牛突然来劲了！快给它对手递叶子。';
+      $('msg').className='msg warn';
+      tone(300,.12,'triangle');
+    }
+    for(let i=0;i<3;i++){
+      const r=racers[i];
+      const wobble=1+0.09*Math.sin(now/1000*1.8+r.phase);
+      const boost=r.surge?1.24:1;
+      r.prog+=r.base*wobble*boost*dt;
+      if(r.prog>=FINISH){ r.prog=FINISH; }
+    }
+    paint();
+    // 谁先到线
+    let winIdx=-1;
+    for(let i=0;i<3;i++){ if(racers[i].prog>=FINISH){ if(winIdx<0 || racers[i].prog>racers[winIdx].prog) winIdx=i; } }
+    if(winIdx>=0){ settle(winIdx); return; }
+    raf=requestAnimationFrame(loop);
+  }
+  function settle(winner){
+    state='between';
+    cancelAnimationFrame(raf);
+    $('go').disabled=true;
+    const ok=winner===chosen;
+    if(ok){ wins++; $('wins').textContent=wins; tone(660,.16); setTimeout(function(){ tone(880,.2); },120); }
+    else { loss++; $('loss').textContent=loss; tone(150,.28,'sawtooth'); }
+    $('msg').textContent = ok
+      ? ('到了！'+('一二三'[chosen])+'号先过线，这一场押中了。')
+      : (('一二三'[winner])+'号先过线——'+('一二三'[chosen])+'号慢了半片叶子。');
+    $('msg').className='msg '+(ok?'good':'bad');
+
+    if(loss>=MAX_LOSS){ setTimeout(function(){ finish(false); },900); return; }
+    if(wins>=NEED_WINS){ setTimeout(function(){ finish(true); },900); return; }
+    if(raceNo>=TOTAL_RACES){ setTimeout(function(){ finish(wins>=NEED_WINS); },900); return; }
+    setTimeout(function(){
+      if(ended) return;
+      raceNo++;
+      newRace();
+    },1500);
+  }
+  function boost(){
+    if(state!=='run') return;
+    const now=performance.now();
+    if(now<boostReady) return;
+    boostReady=now+300;
+    racers[chosen].prog=Math.min(FINISH-0.01,racers[chosen].prog+0.62);
+    leafFx(chosen);
+    tone(430+Math.random()*120,.06,'square',.04);
+    paint();
+  }
+  function pressGo(){
+    if(state==='pick'){
+      if(chosen<0) return;
+      state='run';
+      racers.forEach(function(r){ r.prog=0; });
+      $('go').textContent='加 油 · 递叶子';
+      $('go').classList.add('cheer');
+      $('msg').textContent='开跑！连续按「加油」，每片叶子都能推它一把。';
+      $('msg').className='msg';
+      t0=0; last=0;
+      raf=requestAnimationFrame(loop);
+    } else if(state==='run'){
+      boost();
+    }
+  }
+
+  function store(){
+    try{
+      let box=null;
+      try{ box=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ box=null; }
+      if(!Array.isArray(box)) box=[];
+      if(box.indexOf('FRAG-1709')<0){ box.push('FRAG-1709'); localStorage.setItem('gameArchiveFrag',JSON.stringify(box)); }
+    }catch(e){}
+  }
+  function finish(win){
+    ended=true; state='over';
+    cancelAnimationFrame(raf);
+    if(win) store();
+    $('ono').textContent=win?'ARCHIVE 1709 · 田埂赌局':'ARCHIVE 1709 · 草帽归了别人';
+    $('otitle').textContent=win?'四场押中，草帽归你':'押错了，草帽归了别人';
+    $('otext').textContent=win
+      ?'最后一场跑完，蜗牛们各自缩回壳里。你把草帽戴正，发现帽檐里缝着一行小字：“慢的东西，才数得清路。”旁边还有半句：“快的那只，在 1745 号档案里送快递。”'
+      :'两场押错，草帽被庄家收走了。蜗牛们照旧慢吞吞爬回田里，谁也没安慰你——它们对输赢向来不太上心。';
+    $('ofrag').textContent=win?'FRAG-1709 · 已收入':'FRAG-1709 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    raceNo=1; wins=0; loss=0; ended=false;
+    $('wins').textContent='0';
+    $('loss').textContent='0';
+    $('overlay').classList.remove('on');
+    newRace();
+  }
+
+  $('go').addEventListener('click',pressGo);
+  $('again').addEventListener('click',restart);
+  document.addEventListener('keydown',function(ev){
+    if(ev.code==='Space' || ev.key===' '){ ev.preventDefault(); if(state==='run') boost(); }
+  });
+
+  // 彩蛋：连点终点旗五下，第四只蜗牛会从旗子后面探出头
+  lanesBox.addEventListener('click',function(ev){
+    const fin=ev.target.closest ? ev.target.closest('.fin') : null;
+    if(!fin) return;
+    flagTaps++;
+    if(flagTaps===5 && !$('note').classList.contains('on')){
+      $('note').innerHTML='终点旗后面探出<b>第四只蜗牛</b>，壳上没有编号。<br>“我不下注，”它说，“也不比赛。我只送快递，慢是慢，可从来不迟到——<b>1745</b> 号档案里，那条路上只有我一只。”';
+      $('note').classList.add('on');
+      tone(196,.4,'sine');
+    }
+  });
+
+  window.__GA_FINISH=function(){
+    ended=true; state='over';
+    cancelAnimationFrame(raf);
+    store();
+    $('ono').textContent='ARCHIVE 1709 · 田埂赌局';
+    $('otitle').textContent='四场押中，草帽归你';
+    $('otext').textContent='最后一场跑完，蜗牛们各自缩回壳里。你把草帽戴正，发现帽檐里缝着一行小字：“慢的东西，才数得清路。”';
+    $('ofrag').textContent='FRAG-1709 · 已收入';
+    $('overlay').classList.add('on');
+  };
+
+  racers=[{hint:'—',base:5,prog:0,surge:false,phase:0},{hint:'—',base:5,prog:0,surge:false,phase:0},{hint:'—',base:5,prog:0,surge:false,phase:0}];
+  demoLanes();
+  newRace();
+})();
+</script>
+</body>
+</html>

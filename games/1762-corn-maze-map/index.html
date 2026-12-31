@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>玉米迷宫 · 档案 1762</title>
+<meta name="ga:title" content="玉米迷宫">
+<meta name="ga:tagline" content="玉米长得比人高，走进去只看得见身旁一格。靠记忆认路：走过的地方会记得，没走过的，黑着。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#f0f3d8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(640px 400px at 50% -10%,#3d4a1c,#26300f 46%,#11170a 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#a8b577;text-decoration:none;z-index:30}
+.back:hover{color:#ffe08a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7f8f4c;z-index:30}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+h1{margin:0 0 6px;text-align:center;font:800 clamp(25px,7.8vw,35px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#f4f6dc}
+.sub{margin:0 auto 11px;max-width:386px;text-align:center;font-size:12.5px;line-height:1.85;color:#b7c48c}
+.sub b{color:#ffe08a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:#a8b577}
+.hud b{color:#f4f6dc;font-size:14px}
+.hud .bad b{color:#ff9d7e}
+.board{padding:8px;border-radius:12px;border:1px solid #4c5a26;background:linear-gradient(180deg,#2c3614,#1a210c);box-shadow:0 4px 0 #0e1206,0 16px 30px rgba(0,0,0,.45);margin-bottom:11px}
+.maze{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:0 auto;max-width:340px}
+.mc{position:relative;aspect-ratio:1/1;background:#1a2410}
+.mc.open{background:#e8eab2}
+.mc.walltop{border-top:3px solid #3a4a1c}
+.mc.wallright{border-right:3px solid #3a4a1c}
+.mc.wallbottom{border-bottom:3px solid #3a4a1c}
+.mc.wallleft{border-left:3px solid #3a4a1c}
+.mc.open.walltop{border-top-color:#6b7a36}
+.mc.open.wallright{border-right-color:#6b7a36}
+.mc.open.wallbottom{border-bottom-color:#6b7a34}
+.mc.open.wallleft{border-left-color:#6b7a36}
+.mc.seen{background:#c9d08a}
+.mc.goal{background:#f2d98a}
+.mc.goal::after{content:"🏁";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+.mc.me{background:#ffe08a;box-shadow:0 0 0 2px #a3541a inset}
+.mc.me::after{content:"🌽";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:230px;margin:0 auto 8px}
+.dpad button{min-height:46px;border-radius:11px;border:1px solid #4c5a26;background:linear-gradient(180deg,#3c4a1c,#28320f);color:#f0f3d8;font:700 18px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.dpad button:active{transform:translateY(2px);background:#4a5c24}
+.dpad .sp{visibility:hidden}
+.msg{min-height:26px;margin:0 2px 10px;text-align:center;font-size:12.5px;line-height:1.75;color:#b7c48c}
+.msg.ok{color:#b9e88a}.msg.no{color:#ff9d7e}
+.ctrl{display:flex;justify-content:center}
+.ctrl button{min-height:42px;padding:8px 20px;border-radius:10px;border:1px solid #4c5a26;background:#1c240e;color:#a8b577;font:600 12.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.note{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed #5f7030;background:rgba(38,48,15,.72);font-size:12px;line-height:1.8;color:#d6dfae}
+.note.on{display:block}
+.note b{color:#ffe08a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,14,4,.93);z-index:60}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:25px 20px 20px;text-align:center;border-radius:14px;border:1px solid #5f7030;background:linear-gradient(180deg,#28320f,#12180a)}
+.sheet .no{margin:0 0 8px;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#a8b577}
+.sheet h2{margin:6px 0 11px;font:800 22px/1.35 "Songti SC","STSong","SimSun",serif;letter-spacing:.14em;color:#ffe3a6}
+.sheet p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#b7c48c}
+.frag{display:inline-block;margin-bottom:17px;padding:5px 14px;border-radius:99px;border:1px solid #b08a3e;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffe08a;background:#1c240e}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 125px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;text-decoration:none;
+  border:1px solid #5f7030;background:#263012;color:#f0f3d8;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1762 / corn-maze-map</div>
+<main class="wrap">
+  <h1>玉米迷宫</h1>
+  <p class="sub">玉米比人高，走进去<b>只看得见前后左右一格</b>；走过的地方会留在记忆里（颜色暗一点）。用方向键从<b>左上角</b>摸到<b>右下角的旗子</b>。走过的路<b>超过 100 步</b>，这一季玉米就收割了。</p>
+  <div class="hud">
+    <span>第 <b id="step">0</b> 步</span>
+    <span>已知 <b id="known">1</b> / 81 格</span>
+    <span class="bad">上限 <b>100</b> 步</span>
+  </div>
+  <section class="board">
+    <div class="maze" id="maze"></div>
+  </section>
+  <p class="msg" id="msg">往前走，记着后面。</p>
+  <div class="dpad">
+    <button class="sp" type="button">·</button>
+    <button type="button" data-dir="N">↑</button>
+    <button class="sp" type="button">·</button>
+    <button type="button" data-dir="W">←</button>
+    <button type="button" data-dir="S">↓</button>
+    <button type="button" data-dir="E">→</button>
+  </div>
+  <div class="ctrl"><button id="reset" type="button">重新长一季玉米</button></div>
+  <div class="note" id="note"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <p class="no" id="ono">ARCHIVE 1762 · 迷宫记录</p>
+    <h2 id="otitle">摸到旗子了</h2>
+    <p id="otext">旗子插在玉米地最里头。你回头看了一眼——来时那条路弯弯曲曲，可每一步都还在。其实这迷宫是有人特意种成这样的：种它的人说，路难走没关系，只要记性好。</p>
+    <span class="frag" id="ofrag">FRAG-1762 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再走一季</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const N=9, MAXSTEP=100;
+  const DIRS={N:[-1,0,'S'],S:[1,0,'N'],W:[0,-1,'E'],E:[0,1,'W']};
+  const $=function(x){ return document.getElementById(x); };
+  let walls=[], pos=0, steps=0, known={}, visited={}, locked=false, ended=false, audio=null, mazeTaps=0, walkTimers=[];
+
+  function rustle(f,d,w){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      const t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=w||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.045,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(d||.08));
+      o.connect(g); o.connect(audio.destination); o.start(t); o.stop(t+(d||.08)+.03);
+    }catch(e){}
+  }
+  function idx(r,c){ return r*N+c; }
+  function genMaze(){
+    walls=[];
+    for(let i=0;i<N*N;i++) walls.push({N:true,E:true,S:true,W:true});
+    const seen=new Array(N*N).fill(false);
+    const stack=[0];
+    seen[0]=true;
+    while(stack.length){
+      const cur=stack[stack.length-1];
+      const r=Math.floor(cur/N), c=cur%N;
+      const opts=[];
+      [['N',-1,0],['S',1,0],['W',0,-1],['E',0,1]].forEach(function(x){
+        const nr=r+x[1], nc=c+x[2];
+        if(nr<0||nr>=N||nc<0||nc>=N) return;
+        if(seen[idx(nr,nc)]) return;
+        opts.push([x[0],nr,nc]);
+      });
+      if(!opts.length){ stack.pop(); continue; }
+      const pick=opts[Math.floor(Math.random()*opts.length)];
+      const opp=DIRS[pick[0]][2];
+      walls[cur][pick[0]]=false;
+      walls[idx(pick[1],pick[2])][opp]=false;
+      seen[idx(pick[1],pick[2])]=true;
+      stack.push(idx(pick[1],pick[2]));
+    }
+  }
+  function reveal(){
+    const r=Math.floor(pos/N), c=pos%N;
+    for(let dr=-1;dr<=1;dr++){
+      for(let dc=-1;dc<=1;dc++){
+        if(Math.abs(dr)+Math.abs(dc)>1) continue;
+        const nr=r+dr, nc=c+dc;
+        if(nr<0||nr>=N||nc<0||nc>=N) continue;
+        known[idx(nr,nc)]=true;
+      }
+    }
+    known[pos]=true; visited[pos]=true;
+  }
+  function paint(){
+    const box=$('maze');
+    const r=Math.floor(pos/N), c=pos%N;
+    let h='';
+    for(let i=0;i<N*N;i++){
+      if(!known[i]){ h+='<div class="mc"></div>'; continue; }
+      const w=walls[i];
+      let cls='mc open'+(w.N?' walltop':'')+(w.E?' wallright':'')+(w.S?' wallbottom':'')+(w.W?' wallleft':'');
+      if(visited[i]) cls+=' seen';
+      if(i===N*N-1) cls+=' goal';
+      if(i===pos) cls+=' me';
+      h+='<div class="'+cls+'"></div>';
+    }
+    box.innerHTML=h;
+    $('step').textContent=steps;
+    $('known').textContent=Object.keys(known).length;
+  }
+  function setup(){
+    genMaze();
+    pos=0; steps=0; known={}; visited={}; locked=false; ended=false;
+    reveal();
+    paint();
+    $('msg').textContent='往前走，记着后面。';
+    $('msg').className='msg';
+  }
+  function move(dir){
+    if(locked || ended) return;
+    if(walls[pos][dir]){
+      rustle(140,.07,'sawtooth');
+      $('msg').textContent='前面是玉米秆，撞了一头叶子。';
+      $('msg').className='msg no';
+      return;
+    }
+    const r=Math.floor(pos/N), c=pos%N;
+    const nr=r+DIRS[dir][0], nc=c+DIRS[dir][1];
+    if(nr<0||nr>=N||nc<0||nc>=N) return;
+    pos=idx(nr,nc);
+    steps++;
+    rustle(300+Math.min(180,steps*2),.06);
+    reveal();
+    paint();
+    if(pos===N*N-1){
+      locked=true; ended=true;
+      rustle(640,.13); setTimeout(function(){ rustle(840,.18); },110);
+      $('msg').textContent='摸到旗子了！一共走了 '+steps+' 步。';
+      $('msg').className='msg ok';
+      setTimeout(function(){ finish(true); },850);
+      return;
+    }
+    if(steps>=MAXSTEP){
+      locked=true; ended=true;
+      rustle(120,.32,'sawtooth');
+      $('msg').textContent='走了 '+MAXSTEP+' 步，玉米该收了——这一季没走出去。';
+      $('msg').className='msg no';
+      setTimeout(function(){ finish(false); },850);
+      return;
+    }
+    $('msg').textContent='走了 '+steps+' 步。记得来时的路。';
+    $('msg').className='msg';
+  }
+
+  function store(){
+    try{
+      let v=null;
+      try{ v=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]'); }catch(e){ v=null; }
+      if(!Array.isArray(v)) v=[];
+      if(v.indexOf('FRAG-1762')<0){ v.push('FRAG-1762'); localStorage.setItem('gameArchiveFrag',JSON.stringify(v)); }
+    }catch(e){}
+  }
+  function finish(win){
+    locked=true; ended=true;
+    if(win) store();
+    $('ono').textContent=win?'ARCHIVE 1762 · 迷宫记录':'ARCHIVE 1762 · 玉米收了';
+    $('otitle').textContent=win?'摸到旗子了':'一百步走完，旗子还在前头';
+    $('otext').textContent=win
+      ?'旗子插在玉米地最里头。你回头看了一眼——来时那条路弯弯曲曲，可每一步都还在。其实这迷宫是有人特意种成这样的：种它的人说，路难走没关系，只要记性好。'
+      :'一百步走完，玉米该收了。收割机从地头开进来，把路一条条推平。旗子还在前头——下一季再种，路会换一个走法。';
+    $('ofrag').textContent=win?'FRAG-1762 · 已收入':'FRAG-1762 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    $('overlay').classList.remove('on');
+    setup();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.dpad button[data-dir]'),function(b){
+    b.addEventListener('click',function(){ move(b.dataset.dir); });
+  });
+  document.addEventListener('keydown',function(ev){
+    const map={ArrowUp:'N',ArrowDown:'S',ArrowLeft:'W',ArrowRight:'E'};
+    if(map[ev.key]){ ev.preventDefault(); move(map[ev.key]); }
+  });
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  $('maze').addEventListener('click',function(){
+    mazeTaps++;
+    if(mazeTaps===7 && !$('note').classList.contains('on')){
+      $('note').innerHTML='玉米叶子上有人用指甲划了一行字：<b>“看不见的地方，才叫迷宫；全看见了，那叫地图。”</b><br>下面还有：“<b>1754</b> 号田鼠的地道，是它自己挖的，闭着眼都认得；<b>1743</b> 号那位数的东西，也跟他走惯的路一样——每一步都对，就是走不出去。”</b>';
+      $('note').classList.add('on');
+      rustle(196,.4);
+    }
+  });
+
+  window.__GA_FINISH=function(){
+    locked=true; ended=true;
+    store();
+    $('ono').textContent='ARCHIVE 1762 · 迷宫记录';
+    $('otitle').textContent='摸到旗子了';
+    $('otext').textContent='旗子插在玉米地最里头。你回头看了一眼——来时那条路弯弯曲曲，可每一步都还在。';
+    $('ofrag').textContent='FRAG-1762 · 已收入';
+    $('overlay').classList.add('on');
+  };
+
+  setup();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跳棋快攻 · 档案 2370</title>
+<meta name="ga:title" content="跳棋快攻">
+<meta name="ga:tagline" content="六六棋盘，九颗圆子。斜着走一格，跳过对面那颗就把它吃掉。你执红先走，对面那个只会往前拱——可它拱得很认真。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 44px;color:#f0e8d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(560px 360px at 50% -8%,#33261e,#1c130d 58%,#0a0705)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a8907a;text-decoration:none;z-index:40}
+.back:hover{color:#f0c470}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7a6656;z-index:40}
+.wrap{max-width:400px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.2em;text-indent:.2em;color:#f6ecd6;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:365px;text-align:center;font-size:12.5px;line-height:1.82;color:#bda88f}
+.sub b{color:#f0c470}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a8907a}
+.hud b{color:#f0c470;font-size:13px}
+.frame{padding:11px;border-radius:12px;border:1px solid #4a3726;background:linear-gradient(160deg,#5a4330,#3a2a1c);box-shadow:0 6px 0 #1c120a,0 16px 30px rgba(0,0,0,.42)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);border-radius:4px;overflow:hidden;border:1px solid #2a1c10}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:0;cursor:default}
+.cell.light{background:#e6d3a8}
+.cell.dark{background:#8a6234;cursor:pointer}
+.cell .pc{position:absolute;inset:12%;border-radius:50%;display:none;z-index:2}
+.cell.p1 .pc{display:block;background:radial-gradient(circle at 34% 28%,#f6a48a,#c04a32 58%,#7a2414);box-shadow:0 3px 0 #5a1a0e,0 4px 6px rgba(0,0,0,.35)}
+.cell.p2 .pc{display:block;background:radial-gradient(circle at 34% 28%,#f4efe0,#cfc7b0 60%,#8f8670);box-shadow:0 3px 0 #5e5948,0 4px 6px rgba(0,0,0,.35)}
+.cell.king .pc::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(60,30,10,.75);font-family:"Songti SC","STSong",serif}
+.cell.sel{box-shadow:inset 0 0 0 3px #f0c470}
+.cell.to{box-shadow:inset 0 0 0 3px #7fd6a0}
+.cell.to::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;border-radius:50%;background:rgba(127,214,160,.75);transform:translate(-50%,-50%);z-index:1}
+.cell.to:hover{filter:brightness(1.1)}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:13px}
+.bar button{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid #4a3726;background:#2a1e14;color:#e6d9c0;font:600 13px/1 inherit;cursor:pointer}
+.bar .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.msg{min-height:48px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#bda88f}
+.msg.ok{color:#9fe0a6}.msg.bad{color:#f39a86}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #4a3726;border-radius:9px;font-size:11.5px;line-height:1.85;color:#a8907a}
+.tip b{color:#f0c470}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f6ecd6;color:#1c130d;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,5,3,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #5c4530;background:linear-gradient(180deg,#2c2016,#110c07)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a8907a}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f6ecd6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#bda88f}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f0c470;background:#1c130a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f6ecd6;background:#2e2116;border:1px solid #5c4530}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2370 / checkers-dash</div>
+<main class="wrap">
+  <h1 id="title">跳棋快攻</h1>
+  <p class="sub">六六棋盘，你执红子在下，白子在对面。<b>斜走一格；跳过对面那颗，就把它吃掉</b>。<br>红子拱到最上面一排会升成「后」，前后都能走。把白子吃光，或堵得它一步都走不了，你赢。</p>
+  <div class="hud"><span>红子 <b id="redN">6</b></span><span>白子 <b id="whiteN">6</b></span><span>第 <b id="mv">0</b> 步</span></div>
+  <section class="frame">
+    <div class="board" id="board" role="grid" aria-label="六乘六跳棋棋盘"></div>
+  </section>
+  <div class="bar">
+    <button class="main" id="again2" type="button">重新开局</button>
+  </div>
+  <p class="msg" id="msg" role="status">先点一颗红子，绿圈是它能走的位置。</p>
+  <p class="tip"><b>快攻的口诀：</b>能跳就跳，跳过去的子会少一颗；但别把红子送进白子嘴边。最上面一排升了「后」，前后都能走——快攻要快，也得留着后路。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2370 · 快攻得手</small>
+    <h2 id="ctitle">白子被你吃光，快攻打成了</h2>
+    <p id="ctext">最后一颗白子被你跳过，滚进了棋盘边的木槽里。对面的棋手把剩下的子一推：「快攻是好，可你中间那步要是慢一点，我早把你这排红子堵死了。」</p>
+    <span class="frag" id="cfrag">FRAG-2370 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再下一盘</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=6;
+  var board=[], cells=[], sel=-1, targets=[], over=false, locked=false, moves=0;
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board');
+
+  function own(v){ return (v===1||v===3)?1:((v===2||v===4)?2:0); }
+  function fwd(v){ if(v===1) return [-1]; if(v===2) return [1]; return [-1,1]; }
+
+  function movesFor(b,i){
+    var v=b[i]; if(!v) return [];
+    var me=own(v), r=Math.floor(i/N), c=i%N, caps=[], simple=[];
+    // 跳吃：四个斜向都可以
+    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(d){
+      var mr=r+d[0], mc=c+d[1], lr=r+2*d[0], lc=c+2*d[1];
+      if(lr<0||lr>=N||lc<0||lc>=N) return;
+      var mi=mr*N+mc, li=lr*N+lc;
+      if(b[mi] && own(b[mi])!==me && b[li]===0) caps.push({to:li, cap:mi});
+    });
+    if(caps.length) return caps;
+    // 平走
+    fwd(v).forEach(function(dr){
+      [-1,1].forEach(function(dc){
+        var nr=r+dr, nc=c+dc;
+        if(nr<0||nr>=N||nc<0||nc>=N) return;
+        var ni=nr*N+nc;
+        if(b[ni]===0) simple.push({to:ni});
+      });
+    });
+    return simple;
+  }
+
+  function allMoves(b,who){
+    var out=[];
+    for(var i=0;i<N*N;i++){ if(own(b[i])===who){ movesFor(b,i).forEach(function(mv){ out.push({from:i,to:mv.to,cap:mv.cap}); }); } }
+    return out;
+  }
+
+  function build(){
+    boardEl.innerHTML=''; cells=[];
+    for(var i=0;i<N*N;i++){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cell';
+        b.innerHTML='<div class="pc"></div>';
+        b.addEventListener('click',function(){ clickCell(idx); });
+        boardEl.appendChild(b); cells.push(b);
+      })(i);
+    }
+  }
+
+  function initBoard(){
+    board=new Array(N*N).fill(0);
+    for(var r=0;r<N;r++) for(var c=0;c<N;c++){
+      if((r+c)%2!==0) continue;
+      var i=r*N+c;
+      if(r<2) board[i]=2;
+      else if(r>=N-2) board[i]=1;
+    }
+  }
+
+  function counts(){
+    var r=0,w=0;
+    for(var i=0;i<N*N;i++){ if(own(board[i])===1) r++; else if(own(board[i])===2) w++; }
+    return {r:r,w:w};
+  }
+
+  function paint(){
+    var tg=targets.map(function(t){ return t.to; });
+    for(var i=0;i<N*N;i++){
+      var r=Math.floor(i/N), c=i%N;
+      var cls='cell '+(((r+c)%2===0)?'dark':'light');
+      if(own(board[i])===1) cls+=' p1';
+      else if(own(board[i])===2) cls+=' p2';
+      if(board[i]===3||board[i]===4) cls+=' king';
+      if(i===sel) cls+=' sel';
+      if(tg.indexOf(i)>=0) cls+=' to';
+      cells[i].className=cls;
+    }
+    var cnt=counts();
+    $('redN').textContent=cnt.r; $('whiteN').textContent=cnt.w; $('mv').textContent=moves;
+  }
+
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+  function clickCell(i){
+    if(over||locked) return;
+    if(sel>=0){
+      var hit=null;
+      targets.forEach(function(mv){ if(mv.to===i) hit=mv; });
+      if(hit){ doMove(sel,hit); return; }
+    }
+    if(own(board[i])===1){
+      var ms=movesFor(board,i);
+      if(!ms.length){ say('这颗红子现在走不了：前面挡着，也没得跳。','bad'); return; }
+      sel=i; targets=ms; blip(420,0.05);
+      paint();
+      say('选中红子，绿圈是它能走的位置（'+(ms[0].cap!==undefined?'可以跳吃！':'斜走一格')+'）。','');
+      return;
+    }
+    if(own(board[i])===2){ say('那是白子，你动不了它。','bad'); return; }
+    sel=-1; targets=[]; paint();
+  }
+
+  function doMove(from,mv){
+    locked=true;
+    var v=board[from];
+    board[from]=0;
+    board[mv.to]=v;
+    if(v===1 && Math.floor(mv.to/N)===0) board[mv.to]=3;
+    if(v===2 && Math.floor(mv.to/N)===N-1) board[mv.to]=4;
+    if(mv.cap!==undefined){ board[mv.cap]=0; blip(680,0.1,'triangle'); }
+    else blip(380,0.06);
+    moves++; sel=-1; targets=[];
+    paint();
+    var cnt=counts();
+    if(cnt.w===0){ over=true; say('白子全被吃光了！你赢了。','ok'); setTimeout(function(){ finish(true); },700); return; }
+    if(cnt.r===0){ over=true; say('红子一颗不剩，这盘输了。','bad'); setTimeout(function(){ finish(false); },700); return; }
+    say(mv.cap!==undefined?'跳吃成功！轮到白子。':'走了一步。轮到白子。','');
+    setTimeout(aiTurn,480);
+  }
+
+  function aiTurn(){
+    if(over) return;
+    var all=allMoves(board,2);
+    if(!all.length){ over=true; say('白子一步也走不了了！你赢了。','ok'); setTimeout(function(){ finish(true); },700); return; }
+    var caps=all.filter(function(m){ return m.cap!==undefined; });
+    var pool=caps.length?caps:all;
+    // 优先吃掉红子多、落点更靠前的
+    pool.sort(function(a,b){ return Math.floor(b.to/N)-Math.floor(a.to/N); });
+    var mv=pool[Math.floor(Math.random()*Math.min(pool.length,3))];
+    var v=board[mv.from];
+    board[mv.from]=0; board[mv.to]=v;
+    if(v===2 && Math.floor(mv.to/N)===N-1) board[mv.to]=4;
+    if(mv.cap!==undefined) board[mv.cap]=0;
+    moves++;
+    paint();
+    blip(300,0.06);
+    var cnt=counts();
+    if(cnt.r===0){ over=true; say('红子被吃光了，这盘输了。','bad'); setTimeout(function(){ finish(false); },700); return; }
+    if(!allMoves(board,1).length){
+      if(!allMoves(board,2).length){ over=true; finish(cnt.r>cnt.w); return; }
+      locked=true;
+      say('红子无处可走，白子连走。','bad');
+      setTimeout(aiTurn,520);
+      return;
+    }
+    locked=false;
+    say(mv.cap!==undefined?'白子跳吃了你一颗！该你了。':'白子走了一步。该你了。','bad');
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2370')<0){ s.push('FRAG-2370'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2370 · 快攻得手':'ARCHIVE 2370 · 快攻落空';
+    $('ctitle').textContent=win?'白子被你吃光，快攻打成了':'红子被吃光，快攻落空';
+    $('ctext').textContent=win
+      ?'最后一颗白子被你跳过，滚进了棋盘边的木槽里。对面的棋手把剩下的子一推：「快攻是好，可你中间那步要是慢一点，我早把你这排红子堵死了。」'
+      :'红子一颗颗被跳过，棋盘上只剩白子。对面的棋手把子一拢：「能跳就跳，可跳过去的路上别把自己送到我嘴边。再来一盘？」';
+    $('cfrag').textContent=win?'FRAG-2370 · 已收入':'FRAG-2370 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=false; sel=-1; targets=[]; moves=0;
+    initBoard();
+    $('overlay').classList.remove('on');
+    paint();
+    say('先点一颗红子，绿圈是它能走的位置。','');
+  }
+
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='棋盒里垫着一张旧纸：「此棋与 2314 号四子棋、2343 号三连就输同用一盘；只是这盘棋子圆的，跳起来才响——响的那一声，叫『吃』。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3400);
+    }
+  });
+
+  build();
+  reset();
+})();
+</script>
+</body>
+</html>

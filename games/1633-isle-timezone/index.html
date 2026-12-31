@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岛时区 · 档案 1633</title>
+<meta name="ga:title" content="岛时区">
+<meta name="ga:tagline" content="码头几点，各岛就跟着快几小时或慢几小时。五道题，把时间差算清楚，别让约好的船等你。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#22303f;font-family:ui-monospace,Menlo,"SFMono-Regular",monospace;
+background:radial-gradient(720px 480px at 50% -14%,#f2f6fa,#dbe6f0 55%,#c0d2e0)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#5f7389;text-decoration:none;z-index:40}
+.back:hover{color:#22303f}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8296aa;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#1f3042;cursor:pointer;user-select:none}
+.sub{margin:0 auto 12px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#566b81;font-family:system-ui,sans-serif}
+.sub b{color:#2f5d8a;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#5f7389}
+.hud b{color:#1f3042;font-size:13px}
+.hud .bad b{color:#b03a2a}
+.board{padding:13px 12px 14px;border-radius:14px;border:1px solid #a9bccd;background:linear-gradient(180deg,#fbfdff,#e8f0f8);box-shadow:0 5px 0 #a9bccd,0 18px 32px rgba(40,60,80,.16)}
+.clocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:11px}
+.clock{padding:8px 3px;border-radius:10px;border:1px solid #b6c7d6;background:#ffffff;text-align:center}
+.clock span{display:block;font:9.5px/1.5 ui-monospace,Menlo,monospace;color:#6b7f94;letter-spacing:.02em}
+.clock b{display:block;font:800 15px/1.3 ui-monospace,Menlo,monospace;color:#1f3042}
+.clock b.plus{color:#2f6a4a}.clock b.minus{color:#b0561f}
+.ask{margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px dashed #a9bccd;background:#f6fafd;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.9;color:#22303f;min-height:64px}
+.ask b{color:#2f5d8a}
+.ask em{font-style:normal;color:#b0561f;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{min-height:52px;border-radius:11px;border:1px solid #b6c7d6;background:#ffffff;color:#1f3042;font:800 19px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #b6c7d6;transition:.1s}
+.opt:hover{border-color:#2f5d8a}
+.opt:active{transform:translateY(2px);box-shadow:none}
+.opt:disabled{opacity:.4;cursor:default;box-shadow:none}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#566b81;font-family:system-ui,sans-serif}
+.msg.ok{color:#2f6a4a}.msg.no{color:#b03a2a}
+.ctrl{display:flex;justify-content:center;margin:11px 0 0}
+.ctrl button{min-height:44px;padding:10px 24px;border-radius:10px;border:1px solid #a9bccd;background:#eef4f9;color:#566b81;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #a9bccd;border-radius:8px;background:rgba(251,253,255,.65);font-size:11.5px;line-height:1.8;color:#566b81;font-family:system-ui,sans-serif}
+.note b{color:#2f5d8a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:8px;border:1px solid #2f5d8a;background:#fbfdff;color:#22303f;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50;box-shadow:0 8px 20px rgba(40,60,80,.22);font-family:system-ui,sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,44,.86);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #a9bccd;background:linear-gradient(180deg,#fbfdff,#e2edf7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8296aa}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#1f3042}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#566b81;font-family:system-ui,sans-serif}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #2f5d8a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#2f5d8a;background:#eef4f9}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #a9bccd;background:#eef4f9;color:#1f3042;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1633 / isle-timezone</div>
+<main class="wrap">
+  <h1 id="title">岛时区</h1>
+  <p class="sub">码头几点，各岛就跟着<b>快几小时</b>或<b>慢几小时</b>。<br>五道题：码头几点，问某座岛现在几点。点出正确的时间；点错三次，约好的船就错过了。</p>
+  <div class="hud">
+    <span>第 <b id="qN">1</b> / 5 题</span>
+    <span>算对 <b id="okN">0</b></span>
+    <span class="bad">算错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="board">
+    <div class="clocks" id="clocks"></div>
+    <div class="ask" id="ask"></div>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg">先看码头几点，再加减时差。</p>
+  </section>
+  <div class="ctrl"><button id="resetBtn" type="button">重新对表</button></div>
+  <div class="note"><b>对表的规矩：</b>「比码头快 3 小时」就是码头时间加 3；「慢 2 小时」就是减 2。加过 24 点的，就是第二天的钟点；减成负数的，往回借一天。题目只问钟点，不问日期，但钟点要写对。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1633 · 对表完毕</div>
+    <h2 id="ctitle">五道题，一只钟不差</h2>
+    <p id="ctext">各岛的钟都拨到了该在的位置。码头的大钟敲了一下，远一点的岛上的钟，要等一会儿才跟着响。</p>
+    <span class="frag" id="cfrag">FRAG-1633 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ISLES=[
+    {name:'码头',   off:0},
+    {name:'灯塔礁', off:3},
+    {name:'盐田岛', off:-2},
+    {name:'纸船滩', off:-3},
+    {name:'月牙湾', off:5}
+  ];
+  var QUIZ=[
+    {base:'09:00', isle:'灯塔礁', ans:'12:00', opts:['12:00','06:00','11:00','13:00']},
+    {base:'18:00', isle:'盐田岛', ans:'16:00', opts:['16:00','20:00','15:00','17:00']},
+    {base:'07:00', isle:'纸船滩', ans:'04:00', opts:['04:00','10:00','03:00','05:00']},
+    {base:'20:00', isle:'月牙湾', ans:'01:00', opts:['01:00','15:00','23:00','02:00']},
+    {base:'11:00', isle:'月牙湾', ans:'16:00', opts:['16:00','06:00','15:00','17:00']}
+  ];
+  var qi=0, ok=0, bad=0, over=false, ac=null;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg');
+
+  function tick(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function renderClocks(){
+    var html='';
+    for(var i=0;i<ISLES.length;i++){
+      var is=ISLES[i];
+      var diff=is.off===0?'同码头':(is.off>0?('快 '+is.off+' 小时'):('慢 '+(-is.off)+' 小时'));
+      html+='<div class="clock"><span>'+is.name+'</span><b class="'+(is.off>0?'plus':(is.off<0?'minus':''))+'">'+diff+'</b></div>';
+    }
+    $('clocks').innerHTML=html;
+  }
+  function render(){
+    var Q=QUIZ[qi];
+    var isle=null;
+    for(var i=0;i<ISLES.length;i++) if(ISLES[i].name===Q.isle) isle=ISLES[i];
+    $('ask').innerHTML='码头现在是 <b>'+Q.base+'</b>。<br><em>'+Q.isle+'</em>（比码头'+(isle.off>0?('快 '+isle.off+' 小时'):('慢 '+(-isle.off)+' 小时'))+'）现在几点？';
+    var op='';
+    for(var k=0;k<Q.opts.length;k++){
+      op+='<button type="button" class="opt" data-v="'+Q.opts[k]+'">'+Q.opts[k]+'</button>';
+    }
+    $('opts').innerHTML=op;
+    $('qN').textContent=qi+1;
+  }
+  function pick(v){
+    if(over) return;
+    var Q=QUIZ[qi];
+    if(v===Q.ans){
+      ok++;
+      $('okN').textContent=ok;
+      qi++;
+      tick(540,100,'sine'); setTimeout(function(){ tick(720,140,'sine'); },80);
+      if(qi>=QUIZ.length){
+        over=true;
+        say('五道题全算对了。','ok');
+        setTimeout(function(){ end(true); },560);
+        return;
+      }
+      render();
+      say('对了：'+Q.base+' '+(Q.isle==='月牙湾'||Q.isle==='灯塔礁'?'加':'减')+'去时差，就是 '+Q.ans+'。','ok');
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      tick(140,200,'sawtooth');
+      if(bad>=3){
+        over=true;
+        say('三次算错，约好的船错过了。','no');
+        setTimeout(function(){ end(false); },620);
+        return;
+      }
+      say('不对。码头 '+Q.base+'，'+Q.isle+'的时差别用反了。还剩 '+(3-bad)+' 次机会。','no');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1633')<0){ arr.push('FRAG-1633'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1633 · 对表完毕':'ARCHIVE 1633 · 误了船';
+    $('ctitle').textContent=win?'五道题，一只钟不差':'三次算错，误了船';
+    $('ctext').textContent=win
+      ?'各岛的钟都拨到了该在的位置。码头的大钟敲了一下，远一点的岛上的钟，要等一会儿才跟着响。'
+      :'三次算错，约好的船没等。调度员把时差表拍在桌上：快就是加，慢就是减；加过 24 点算第二天，减成负数往前借一天。';
+    $('cfrag').textContent=win?'FRAG-1633 · 已收入':'FRAG-1633 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    qi=0; ok=0; bad=0; over=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    renderClocks(); render();
+    say('先看码头几点，再加减时差。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('opts').addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-v')) pick(t.getAttribute('data-v'));
+  });
+  $('resetBtn').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='大钟的钟摆背面刻着一行小字：「对完表的人，去 1634 号赶末班渡轮——那班船只认三种票，错一样都上不去。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4400);
+    }
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叠骰问顶 · 档案 2347</title>
+<meta name="ga:title" content="叠骰问顶">
+<meta name="ga:tagline" content="骰子相对两面加起来是七。这摞骰子还有个怪规矩：上下相接的两个面，点数总相同。贴着桌面那面告诉你了，顶上那面是几？">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#2e2a20;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#f2ead8,#e0d2b0 55%,#c7b48c)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7d6a44;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8d7c58;z-index:40}
+.wrap{max-width:420px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.2em;text-indent:.2em;color:#33290f;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:380px;text-align:center;font-size:12.5px;line-height:1.82;color:#63542c}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7d6a44}
+.hud b{color:#33290f;font-size:13px}
+.table{padding:13px 12px 12px;border-radius:14px;border:1px solid #b3a274;background:linear-gradient(180deg,#fbf4e2,#eadcbc);box-shadow:0 5px 0 #b3a274,0 14px 24px rgba(80,60,20,.2)}
+.towerWrap{display:flex;justify-content:center;align-items:flex-end;gap:26px;min-height:230px;margin-bottom:10px}
+.tower{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;padding-bottom:4px;border-bottom:4px solid #8a6a3a}
+.die{position:relative;width:62px;height:52px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fffdf4,#e0d4b6);border:1px solid #a8956c;box-shadow:0 3px 0 #7c6a48;color:#2a241a;font:800 20px/1 "Songti SC","STSong",serif}
+.die.ask{border:2px solid #a8321a;background:linear-gradient(160deg,#ffe9ac,#e6c377);color:#5a3a08;box-shadow:0 3px 0 #8a6420}
+.die.ask::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:2px;background:#a8321a;transform:translateY(-1px)}
+.die.topEdge::after{content:"顶 ↑";position:absolute;left:68px;top:50%;transform:translateY(-50%);font:10px/1 ui-monospace,Menlo,monospace;color:#8d7c58;white-space:nowrap}
+.baseNote{font:10.5px/1.5 ui-monospace,Menlo,monospace;color:#7d6a44;text-align:center;margin:0 0 11px;letter-spacing:.02em}
+.baseNote b{color:#a8321a}
+.qline{margin:0 0 9px;text-align:center;font:13.5px/1.7 "Songti SC","STSong",serif;color:#33290f;letter-spacing:.03em}
+.qline b{color:#a8321a}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.opt{min-height:50px;border-radius:11px;border:1px solid #b3a274;background:#fffaf0;color:#3a2c10;font:800 22px/1 "Songti SC","STSong",serif;cursor:pointer;transition:transform .07s,border-color .1s}
+.opt:hover{border-color:#a8321a;transform:translateY(-2px)}
+.opt.right{background:linear-gradient(180deg,#bfe3b0,#77b56a);color:#163a10;border-color:#3f7a36}
+.opt.wrong{background:linear-gradient(180deg,#f3b3a2,#d97a64);color:#3a120a;border-color:#8a3a2a}
+.opt:disabled{cursor:default;transform:none}
+.msg{min-height:52px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#63542c}
+.msg.ok{color:#2f6a2a}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b3a274;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7d6a44}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#33290f;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,22,8,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2347 / dice-tower-top</div>
+<main class="wrap">
+  <h1>叠骰问顶</h1>
+  <p class="sub">骰子相对两面相加是七。这摞骰子还守个怪规矩：<b>上下两颗相接的两个面，点数总相同</b>。<br>贴着桌面那面告诉你了——问顶上那面（或者中间某颗的顶面）是几。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 6 题</span><span>答对 <b id="right">0</b></span><span>答错 <b id="wrong">0</b> / 2</span></div>
+  <section class="table">
+    <div class="towerWrap"><div class="tower" id="tower"></div></div>
+    <p class="baseNote" id="baseNote">贴着桌面的那一面是 <b>2</b></p>
+    <p class="qline" id="qline">整摞最顶上那个面，是几？</p>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg" role="status">从贴着桌面的那一面，往上推。</p>
+  </section>
+  <p class="tip"><b>翻骰子的口诀：</b>贴桌那面是 b，它上面就是 7−b；再往上，相接的面相同，所以下一颗的顶面又变回 b。一上一下，逢单翻、逢双不翻——数清楚是哪一颗就行。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2347 · 推到顶了</small>
+    <h2 id="ctitle">六题只错一题，一上一下推得清</h2>
+    <p id="ctext">最后一摞骰子被你从底下一直推到顶。叠骰子的孩子收起骰子：「逢单翻、逢双不翻，就这么简单。」他指了指盒底：「这盒骰子，2306 号公证处也有一盒一模一样的。」</p>
+    <span class="frag" id="cfrag">FRAG-2347 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再叠六摞</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=6, MAXWRONG=2;
+  var cur=null, round=0, right=0, wrong=0, locked=true, over=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function makeCase(){
+    var n=3+Math.floor(Math.random()*4);   // 3..6 颗
+    var b=1+Math.floor(Math.random()*6);   // 贴桌那面
+    var type=Math.random()<0.55?0:1;       // 0: 问整摞顶面; 1: 问第 k 颗（从上往下数）的顶面
+    var k=1+Math.floor(Math.random()*n);
+    // 第 i 颗（从下往上，i 从 1 数）的顶面：i 为奇数 → 7-b，偶数 → b
+    var ans;
+    if(type===0){ ans = (n%2===1) ? 7-b : b; }
+    else {
+      // 从上往下第 k 颗 = 从下往上第 (n-k+1) 颗
+      var iFromBottom=n-k+1;
+      ans = (iFromBottom%2===1) ? 7-b : b;
+    }
+    return {n:n,b:b,type:type,k:k,ans:ans};
+  }
+
+  function newCase(){
+    cur=makeCase(); locked=false;
+    $('rd').textContent=round+1;
+    var t=$('tower'); t.innerHTML='';
+    // 从上往下渲染：第 k 颗（从上数）需要标问号
+    for(var kk=1;kk<=cur.n;kk++){
+      var d=document.createElement('div');
+      var isAsk = (cur.type===0 && kk===1) || (cur.type===1 && kk===cur.k);
+      d.className='die'+(isAsk?' ask':'')+((cur.type===0&&kk===1)||(cur.type===1&&kk===cur.k)?' topEdge':'');
+      d.textContent='';
+      t.appendChild(d);
+    }
+    // 上面 for 循环从顶到底 append，但容器是 column-reverse，所以第一个 append 的在最下面——调整：清空重排
+    t.innerHTML='';
+    for(var kk2=cur.n;kk2>=1;kk2--){
+      var d2=document.createElement('div');
+      var ask2 = (cur.type===0 && kk2===1) || (cur.type===1 && kk2===cur.k);
+      d2.className='die'+(ask2?' ask':'');
+      d2.textContent=ask2?'?':'';
+      t.appendChild(d2);
+    }
+    $('baseNote').innerHTML='贴着桌面的那一面是 <b>'+cur.b+'</b>（相对两面相加为 7；上下相接的两个面点数相同）';
+    if(cur.type===0){
+      $('qline').innerHTML='整摞最顶上那个面，是几？';
+    } else {
+      $('qline').innerHTML='从上往下数第 <b>'+cur.k+'</b> 颗骰子，它的<b>顶面</b>是几？';
+    }
+    $('msg').textContent='从贴着桌面的那一面，往上推。'; $('msg').className='msg';
+    var cands=[1,2,3,4,5,6].filter(function(v){ return v!==cur.ans; });
+    for(var i=cands.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tt=cands[i]; cands[i]=cands[j]; cands[j]=tt; }
+    var opts=[cur.ans].concat(cands.slice(0,3));
+    for(var z=opts.length-1;z>0;z--){ var zz=Math.floor(Math.random()*(z+1)); var tv=opts[z]; opts[z]=opts[zz]; opts[zz]=tv; }
+    var box=$('opts'); box.innerHTML='';
+    opts.forEach(function(v){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt'; b.textContent=v;
+      b.addEventListener('click',function(){ choose(v,b); });
+      box.appendChild(b);
+    });
+  }
+
+  function choose(v,btn){
+    if(locked||over) return;
+    locked=true;
+    var all=$('opts').querySelectorAll('.opt');
+    [].forEach.call(all,function(o){ o.disabled=true; if(+o.textContent===cur.ans) o.classList.add('right'); });
+    if(v===cur.ans){
+      right++; blip(660,0.1,'triangle');
+      $('msg').textContent='对了：'+explain(); $('msg').className='msg ok';
+    } else {
+      wrong++; btn.classList.add('wrong'); blip(140,0.22,'sawtooth');
+      $('msg').textContent='错了：'+explain(); $('msg').className='msg bad';
+    }
+    $('right').textContent=right; $('wrong').textContent=wrong;
+    setTimeout(function(){
+      round++;
+      if(wrong>=MAXWRONG){ over=true; finish(false); return; }
+      if(round>=ROUNDS){ over=true; finish(right>=5); return; }
+      newCase();
+    },1700);
+  }
+
+  function explain(){
+    var b=cur.b, up=(7-b);
+    var which = cur.type===0 ? '最顶上那颗' : ('从上往下第 '+cur.k+' 颗');
+    var iFromBottom = cur.type===0 ? cur.n : (cur.n-cur.k+1);
+    var ans=cur.ans;
+    return '贴桌是 '+b+'，它上面是 '+up+'；相接面同点，再往上一颗就翻回 '+(ans===b?b:up)+'。'+which+'是从下往上第 '+iFromBottom+' 颗，'+(iFromBottom%2===1?'逢单翻面':'逢双照旧')+'，所以顶面是 '+ans+'。';
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2347')<0){ s.push('FRAG-2347'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2347 · 推到顶了':'ARCHIVE 2347 · 数错了颗数';
+    $('ctitle').textContent=win?'六题只错一题，一上一下推得清':'错了两题，颗数没数对';
+    $('ctext').textContent=win
+      ?'最后一摞骰子被你从底下一直推到顶。叠骰子的孩子收起骰子：「逢单翻、逢双不翻，就这么简单。」他指了指盒底：「这盒骰子，2306 号公证处也有一盒一模一样的。」'
+      :'错了两题，叠骰子的孩子把骰子一推：「先看是第几颗，单数翻面、双数照旧。数错颗数，点数就跟着错。」';
+    $('cfrag').textContent=win?'FRAG-2347 · 已收入':'FRAG-2347 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=true; round=0; right=0; wrong=0;
+    $('right').textContent='0'; $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    newCase();
+  }
+
+  $('again').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  document.querySelector('h1').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='骰盒内侧用铅笔写着：「本盒骰子曾在 2325 号档案里多出来一颗；那一颗顶上永远是 ?，逢单逢双都不翻。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

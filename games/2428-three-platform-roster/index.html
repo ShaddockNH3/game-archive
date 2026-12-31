@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三站台排班 · 档案 2428</title>
+<meta name="ga:title" content="三站台排班">
+<meta name="ga:tagline" content="六趟车，三个站台，时间有交叠。同一站台上不能同时停两趟——把每趟车排进不打架的站台里。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#e9e6da;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(700px 420px at 50% -10%,#2f3138,#17181e 62%,#090a0d)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#9c9fae;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#70737f;z-index:30}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(24px,7vw,33px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#f3f1e6}
+.sub{margin:0 auto 12px;max-width:388px;text-align:center;font-size:12.5px;line-height:1.85;color:#abaebc}
+.sub b{color:#ffd166}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#9c9fae}
+.hud b{color:#f3f1e6;font-size:15px}
+.panel{padding:13px 12px 14px;border-radius:13px;border:1px solid #3a3d4a;background:linear-gradient(180deg,#1f222b,#101217);box-shadow:0 16px 32px rgba(0,0,0,.45);margin-bottom:11px}
+.panel h2{margin:0 0 9px;font:700 12px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#9c9fae}
+.trains{display:flex;flex-direction:column;gap:6px}
+.trn{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid #3a3d4a;background:linear-gradient(180deg,#232733,#151821);color:#e9e6da;cursor:pointer;font-family:inherit;text-align:left}
+.trn .id{font:800 13px/1 ui-monospace,Menlo,monospace;color:#ffd166;flex:0 0 38px}
+.trn .tm{font:600 12px/1 ui-monospace,Menlo,monospace;color:#c9ccd8}
+.trn .where{font:600 10.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#8f93a3;white-space:nowrap}
+.trn.sel{border-color:#ffd166;box-shadow:0 0 0 1px rgba(255,209,102,.35);background:#2a2618}
+.trn.placed{opacity:.55}
+.trn.placed .where{color:#8ef0b4}
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plat{min-height:176px;padding:8px 6px 8px;border-radius:9px;border:1px dashed #3a3d4a;background:#0d0f14;cursor:pointer;transition:border-color .12s,background .12s}
+.plat:active{background:#131722}
+.plat.over{border-color:#ffd166;background:#1a1810}
+.plat .ph{text-align:center;font:700 11px/1.4 ui-monospace,Menlo,monospace;color:#8f93a3;letter-spacing:.04em;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid #262a34}
+.plat .chip{display:block;width:100%;margin-bottom:5px;padding:6px 4px;border-radius:6px;border:1px solid #4a5a7a;background:#1b2740;color:#dce7f7;font:700 11px/1.4 ui-monospace,Menlo,monospace;text-align:center}
+.plat .chip b{color:#ffd166}
+.plat .chip:active{transform:scale(.97)}
+.msg{min-height:40px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.7;color:#abaebc}
+.msg.ok{color:#8ef0b4}.msg.no{color:#ff9c86}
+.foot{display:flex;justify-content:center}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #3a3d4a;background:#16181f;color:#abaebc;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#ffd166;color:#1c1404;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(5,6,9,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:13px;border:1px solid #4c4f60;background:linear-gradient(180deg,#22252f,#0c0e13)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#9c9fae}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.06em;color:#f3f1e6}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#abaebc}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #6a6d52;background:#171a14;color:#ffd166;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #3a3d4a;background:#1d2130;color:#f3f1e6;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2428 / three-platform-roster</div>
+<main class="wrap">
+  <h1>三站台排班</h1>
+  <p class="sub">六趟车各有各的到发时间，<b>同一个站台上不能同时停两趟</b>。<br>先点一趟车，再点下面的站台把它排进去；点已排好的车可以撤回来。六趟都排下，班表就算成了。</p>
+  <div class="hud"><span>已排 <b id="placedN">0</b> / 6 趟</span><span>冲突 <b id="badN">0</b> 次</span></div>
+  <section class="panel">
+    <h2>— 待 排 车 次 —</h2>
+    <div class="trains" id="trains"></div>
+  </section>
+  <section class="panel">
+    <h2>— 三 座 站 台 —</h2>
+    <div class="plats" id="plats"></div>
+  </section>
+  <p class="msg" id="msg" role="status">先点一趟车，再点站台。</p>
+  <div class="foot"><button id="redo" type="button">清空班表</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2428 · 站台排班</div>
+    <h2 id="ctitle">六趟车，都排下了</h2>
+    <p id="ctext">三座站台的时间表排得满满当当，却没有一趟车打架。调度主任在班表上签了字。<br>签完他愣了一下：班表最下面还有一行小字，排的是第七趟车——从 0 点 0 分停到 0 点 0 分，站台：0 号。</p>
+    <span class="frag" id="cfrag">FRAG-2428 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var BASE=8*60;
+  var TRAINS=[
+    {id:'T1', s:0,  e:40},
+    {id:'T2', s:20, e:60},
+    {id:'T3', s:30, e:70},
+    {id:'T4', s:50, e:90},
+    {id:'T5', s:80, e:120},
+    {id:'T6', s:100,e:140}
+  ];
+  var PLATS=[0,1,2];
+  var assign={}, sel=null, bad=0, locked=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function tick(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!tick.ac) tick.ac=new AC();
+      if(tick.ac.state==='suspended') tick.ac.resume();
+      var t=tick.ac.currentTime, o=tick.ac.createOscillator(), g=tick.ac.createGain();
+      o.type=w||'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(tick.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function hm(mins){ var m=BASE+mins; return ((m/60)<10?'0':'')+Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60); }
+  function tr(id){ for(var i=0;i<TRAINS.length;i++) if(TRAINS[i].id===id) return TRAINS[i]; return null; }
+  function overlap(a,b){ return a.s<b.e && b.s<a.e; }
+
+  function render(){
+    var tb=$('trains'); tb.innerHTML='';
+    TRAINS.forEach(function(t){
+      var b=document.createElement('button');
+      b.type='button';
+      var where=assign[t.id]===undefined?'未排站台':'已排 · '+(assign[t.id]+1)+' 号站台';
+      b.className='trn'+(sel===t.id?' sel':'')+(assign[t.id]!==undefined?' placed':'');
+      b.innerHTML='<span class="id"></span><span class="tm"></span><span class="where"></span>';
+      b.children[0].textContent=t.id;
+      b.children[1].textContent=hm(t.s)+' – '+hm(t.e);
+      b.children[2].textContent=where;
+      b.addEventListener('click',function(){
+        if(locked) return;
+        sel=(sel===t.id?null:t.id);
+        tick(sel?420:260,0.05);
+        render();
+        say(sel?('选中了 '+t.id+'，现在点一个站台。'):'取消选择。');
+      });
+      tb.appendChild(b);
+    });
+
+    var pb=$('plats'); pb.innerHTML='';
+    PLATS.forEach(function(p){
+      var d=document.createElement('div');
+      d.className='plat';
+      var ph=document.createElement('div');
+      ph.className='ph'; ph.textContent=(p+1)+' 号站台';
+      d.appendChild(ph);
+      var list=TRAINS.filter(function(t){ return assign[t.id]===p; });
+      list.sort(function(a,b){ return a.s-b.s; });
+      list.forEach(function(t){
+        var c=document.createElement('button');
+        c.type='button'; c.className='chip';
+        c.innerHTML='<b></b> ';
+        c.children[0].textContent=t.id;
+        c.appendChild(document.createTextNode(hm(t.s)+'–'+hm(t.e)));
+        c.addEventListener('click',function(ev){
+          ev.stopPropagation();
+          if(locked) return;
+          delete assign[t.id]; tick(240,0.05); render();
+          say(t.id+' 从 '+(p+1)+' 号站台撤下来了。');
+        });
+        d.appendChild(c);
+      });
+      d.addEventListener('click',function(){ put(p); });
+      pb.appendChild(d);
+    });
+    $('placedN').textContent=Object.keys(assign).length;
+    $('badN').textContent=bad;
+  }
+
+  function put(p){
+    if(locked) return;
+    if(!sel){ say('先在上面点一趟车。','no'); return; }
+    var t=tr(sel);
+    var conflict=null;
+    TRAINS.forEach(function(o){
+      if(o.id!==t.id && assign[o.id]===p && overlap(o,t)) conflict=o;
+    });
+    if(conflict){
+      bad++;
+      tick(140,0.2,'sawtooth');
+      render();
+      say(t.id+' 和 '+conflict.id+' 时间叠在一起，'+(p+1)+' 号站台停不下两趟。', 'no');
+      return;
+    }
+    assign[t.id]=p;
+    sel=null;
+    tick(620,0.08); setTimeout(function(){ tick(840,0.12); },80);
+    render();
+    if(Object.keys(assign).length===TRAINS.length){
+      locked=true;
+      say('六趟车都排下了，没有一趟打架。','ok');
+      setTimeout(finish,760);
+      return;
+    }
+    say(t.id+' 排进了 '+(p+1)+' 号站台。','ok');
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2428')<0){ arr.push('FRAG-2428'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'六趟车，都排下了':'班表还空着几格';
+    $('ctext').textContent=win
+      ?'三座站台的时间表排得满满当当，却没有一趟车打架。调度主任在班表上签了字。签完他愣了一下：班表最下面还有一行小字，排的是第七趟车——从 0 点 0 分停到 0 点 0 分，站台：0 号。'
+      :'六趟车还没排下。调度主任说：别一趟一趟试，先看哪三趟在同一个钟点撞上了。';
+    $('cfrag').textContent=win?'FRAG-2428 · 已收入':'FRAG-2428 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ locked=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    assign={}; sel=null; bad=0; locked=false;
+    $('overlay').classList.remove('on');
+    render();
+    say('先点一趟车，再点站台。');
+  }
+
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  document.querySelector('h1').addEventListener('click',function(){
+    taps++;
+    if(taps===5){ toast('班表最底下的第七趟车，站位写的是 0 号。站台编号只有 1、2、3。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

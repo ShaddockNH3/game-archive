@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灯会出口 · 档案 2144</title>
+<meta name="ga:title" content="灯会出口">
+<meta name="ga:tagline" content="灯会的巷子绕成一座迷宫。三盏引路灯散在里头，得先捡齐，出口才肯放你走。走错路不要紧，别在里头转晕。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:52px 14px 42px;color:#ffe9cc;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#160c1a;background-image:radial-gradient(circle at 50% 0%,#4a1a3a 0%,#24102a 50%,#0e0714 100%)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#c08aa0;text-decoration:none;z-index:20}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;color:#8a5a72;z-index:20}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:4px 0 6px;text-align:center;font-size:clamp(26px,7.6vw,34px);letter-spacing:.26em;text-indent:.26em;color:#ffd06a;font-family:"Songti SC","STSong","SimSun",serif;text-shadow:0 2px 0 #6a2a4a}
+.lead{max-width:390px;margin:0 auto 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#c9a2b6}
+.lead b{color:#ffd06a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#c08aa0}
+.hud b{color:#ffd06a;font-size:14px}
+.maze{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;border:2px solid #6a2a5a;overflow:hidden;background:#1a0c22;box-shadow:0 5px 0 #3a1436}
+.grid{display:grid;width:100%;height:100%}
+.c{position:relative;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.c.wall{background:linear-gradient(180deg,#3a1a3c,#24102a);box-shadow:inset 0 0 0 1px rgba(255,180,255,.05)}
+.c.path{background:#150a1c}
+.c.path.alt{background:#1a0d24}
+.c.lamp{background:radial-gradient(circle,#5a2a1a,#2a1018)}
+.c.exit{background:radial-gradient(circle,#4a3a14,#2a1e0c);font-size:14px}
+.c.exit.closed{filter:grayscale(1) brightness(.6)}
+.c.me{background:radial-gradient(circle,#4a2a5a,#24102a);font-size:15px}
+.c.vis{box-shadow:inset 0 0 0 1px rgba(255,208,106,.07)}
+.msg{min-height:24px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:#c9a2b6}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ffb07a}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:7px;justify-content:center;margin-top:12px}
+.dpad button{height:52px;border-radius:11px;border:1px solid #6a2a5a;background:linear-gradient(180deg,#3a1a3c,#24102a);color:#ffd06a;font:800 18px/1 "PingFang SC",sans-serif;cursor:pointer}
+.dpad button:active{background:#52224e}
+.dpad button:disabled{opacity:.4;cursor:default}
+.dpad .blank{visibility:hidden}
+.pad{display:flex;gap:9px;margin-top:11px}
+.pad button{flex:1;min-height:48px;border-radius:11px;border:1px solid #ffd06a;background:linear-gradient(180deg,#ffe07a,#d89a2a);color:#2a1606;font:800 15px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 3px 0 #8a5a12}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a12}
+.pad button:disabled{opacity:.42;box-shadow:none;transform:none;cursor:default}
+.pad .plain{flex:0 0 100px;background:#2a1232;color:#c9a2b6;border-color:#6a2a5a;box-shadow:none;font-weight:600;font-size:13px;letter-spacing:.04em}
+.note{display:none;margin-top:11px;padding:10px 12px;border:1px dashed #6a2a5a;border-radius:10px;background:rgba(20,10,26,.75);font-size:12px;line-height:1.8;color:#c9a2b6}
+.note.show{display:block}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,12,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:360px;max-height:90vh;overflow:auto;padding:26px 20px 20px;text-align:center;border-radius:16px;border:1px solid #7a306a;background:linear-gradient(180deg,#2c1230,#140a1a)}
+.cno{margin:0 0 6px;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#c08aa0}
+.card h2{margin:10px 0 12px;font-size:21px;color:#ffd06a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#c9a2b6}
+.frag{display:inline-block;margin-bottom:18px;padding:6px 15px;border-radius:99px;border:1px solid #ffd06a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd06a;background:#2a1808}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 128px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 8px;border-radius:10px;text-decoration:none;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;color:#ffe9cc;background:#2a1232;border:1px solid #6a2a5a;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2144 / lantern-maze</div>
+<main class="wrap">
+  <h1 id="ttl">灯会出口</h1>
+  <p class="lead">灯会的巷子绕成一座迷宫。<b>三盏引路灯</b>散在里头，得先捡齐，出口才肯打开。方向键或下面的按钮走路；走错路不要紧，别在里头转晕。</p>
+  <div class="hud"><span>引路灯 <b id="got">0</b> / 3</span><span>走了 <b id="steps">0</b> 步</span></div>
+  <section class="maze"><div class="grid" id="grid"></div></section>
+  <p class="msg" id="msg">按「进巷子」，灯会就在前头。</p>
+  <div class="dpad">
+    <span class="blank"></span><button id="up" type="button">▲</button><span class="blank"></span>
+    <button id="left" type="button">◀</button><button id="down" type="button">▼</button><button id="right" type="button">▶</button>
+  </div>
+  <div class="pad">
+    <button id="go" type="button">进 巷 子</button>
+    <button id="re" type="button" class="plain">重新逛灯会</button>
+  </div>
+  <p class="note" id="note">迷宫最深处那堵墙上，有人用炭画了一扇门，门里写着一行字：「出口不一定在尽头，但尽头一定有个出口。」旁边还有一行小字：「画着玩的，别当真。」</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2144 · 灯会出口</div>
+    <h2 id="ctitle">三盏灯捡齐，出口开了</h2>
+    <p id="ctext">走出巷子，眼前豁然一亮。</p>
+    <span class="frag" id="cfrag">FRAG-2144 · 已收入</span>
+    <div class="acts"><a href="../../index.html">回到档案室</a><button id="again" type="button">再玩一次</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var COLS=11, ROWS=11, NEED=3;
+  var map=[], visited=[], lanterns=[], player={r:1,c:1}, got=0, steps=0, running=false, ttl=0, ac=null;
+  var grid=document.getElementById('grid'), msg=document.getElementById('msg');
+  function tick(hz,dur,kind){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+      o.type=kind||'sine'; o.frequency.value=hz;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.085,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ msg.textContent=t; msg.className='msg'+(c?' '+c:''); }
+  function carve(){
+    map=[];
+    for(var r=0;r<ROWS;r++){ var row=[]; for(var c=0;c<COLS;c++) row.push(1); map.push(row); }
+    var stack=[[1,1]];
+    map[1][1]=0;
+    var dirs=[[-2,0],[2,0],[0,-2],[0,2]];
+    while(stack.length){
+      var cur=stack[stack.length-1];
+      var opts=[];
+      for(var k=0;k<4;k++){
+        var nr=cur[0]+dirs[k][0], nc=cur[1]+dirs[k][1];
+        if(nr>0&&nr<ROWS-1&&nc>0&&nc<COLS-1&&map[nr][nc]===1) opts.push([nr,nc,(cur[0]+nr)/2,(cur[1]+nc)/2]);
+      }
+      if(!opts.length){ stack.pop(); continue; }
+      var pick=opts[Math.floor(Math.random()*opts.length)];
+      map[pick[2]][pick[3]]=0;
+      map[pick[0]][pick[1]]=0;
+      stack.push([pick[0],pick[1]]);
+    }
+    map[ROWS-2][COLS-2]=0;
+  }
+  function placeLanterns(){
+    var free=[];
+    for(var r=1;r<ROWS-1;r++) for(var c=1;c<COLS-1;c++){
+      if(map[r][c]===0 && !(r===1&&c===1) && !(r===ROWS-2&&c===COLS-2)) free.push([r,c]);
+    }
+    /* 只放在离起点有一定距离的地方 */
+    free=free.filter(function(p){ return (Math.abs(p[0]-1)+Math.abs(p[1]-1))>=4; });
+    for(var i=free.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=free[i]; free[i]=free[j]; free[j]=tmp; }
+    lanterns=free.slice(0,NEED);
+  }
+  function cellAt(r,c){
+    if(map[r][c]===1) return 'wall';
+    if(r===player.r && c===player.c) return 'me';
+    for(var i=0;i<lanterns.length;i++) if(lanterns[i][0]===r && lanterns[i][1]===c) return 'lamp';
+    if(r===ROWS-2 && c===COLS-2) return 'exit';
+    return 'path';
+  }
+  function draw(){
+    grid.style.gridTemplateColumns='repeat('+COLS+',1fr)';
+    grid.style.gridTemplateRows='repeat('+ROWS+',1fr)';
+    var html='';
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      var t=cellAt(r,c);
+      var cls='c '+t;
+      if(t==='path'){ cls+=' '+(((r+c)%2===0)?'alt':'')+(visited[r+'_'+c]?' vis':''); }
+      if(t==='exit' && got<NEED) cls+=' closed';
+      var ch = t==='me'?'🧍':(t==='lamp'?'🏮':(t==='exit'?'🚪':''));
+      html+='<div class="'+cls+'">'+ch+'</div>';
+    }
+    grid.innerHTML=html;
+  }
+  function move(dr,dc){
+    if(!running) return;
+    var nr=player.r+dr, nc=player.c+dc;
+    if(nr<0||nr>=ROWS||nc<0||nc>=COLS||map[nr][nc]===1){ say('前头是墙，换条路。'); return; }
+    player.r=nr; player.c=nc;
+    steps++;
+    visited[nr+'_'+nc]=true;
+    document.getElementById('steps').textContent=steps;
+    tick(300,0.04,'triangle');
+    /* 捡灯 */
+    for(var i=0;i<lanterns.length;i++){
+      if(lanterns[i][0]===nr && lanterns[i][1]===nc){
+        lanterns.splice(i,1);
+        got++;
+        document.getElementById('got').textContent=got;
+        tick(700,0.12,'triangle');
+        say('捡到一盏引路灯！还差 '+(NEED-got)+' 盏。','ok');
+        break;
+      }
+    }
+    draw();
+    if(nr===ROWS-2 && nc===COLS-2){
+      if(got>=NEED){
+        running=false;
+        tick(820,0.18,'triangle');
+        say('三盏灯齐了，出口「咔」一声开了。','ok');
+        setTimeout(function(){ finish(true); },700);
+      }else{
+        say('出口闩着——还差 '+(NEED-got)+' 盏引路灯。','no');
+        tick(140,0.2,'sawtooth');
+      }
+    }
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2144')<0){ a.push('FRAG-2144'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function paint(ok){
+    document.getElementById('cno').textContent=ok?'ARCHIVE 2144 · 灯会出口':'ARCHIVE 2144 · 还在巷子里';
+    document.getElementById('ctitle').textContent=ok?'三盏灯捡齐，出口开了':'还没走出去';
+    document.getElementById('ctext').textContent=ok
+      ?'三盏引路灯一捡齐，巷子尽头的木门自己开了。门外是河，河上漂着别人放的灯。守门的老头说：「灯会年年开，年年有人走不出去。你能把灯捡齐，就能把路认全。」'
+      :'在巷子里转晕了，三盏灯没捡齐，出口一直闩着。守门的老头隔着门喊：「别急，巷子不长，是你走得太急。歇一歇，回头看看哪条路没走过。」';
+    document.getElementById('cfrag').textContent=ok?'FRAG-2144 · 已收入':'FRAG-2144 · 未收入';
+  }
+  function finish(ok){
+    running=false;
+    if(ok) store();
+    paint(ok);
+    document.getElementById('overlay').classList.add('on');
+  }
+  function reset(){
+    running=false; got=0; steps=0; player={r:1,c:1}; lanterns=[]; visited={};
+    carve(); placeLanterns();
+    document.getElementById('got').textContent='0';
+    document.getElementById('steps').textContent='0';
+    document.getElementById('overlay').classList.remove('on');
+    draw();
+    document.getElementById('go').disabled=false;
+    say('按「进巷子」，灯会就在前头。');
+  }
+  function start(){
+    if(running) return;
+    running=true;
+    document.getElementById('go').disabled=true;
+    say('先找灯，再找门。','ok');
+  }
+  document.getElementById('go').addEventListener('click',start);
+  document.getElementById('up').addEventListener('click',function(){ move(-1,0); });
+  document.getElementById('down').addEventListener('click',function(){ move(1,0); });
+  document.getElementById('left').addEventListener('click',function(){ move(0,-1); });
+  document.getElementById('right').addEventListener('click',function(){ move(0,1); });
+  window.addEventListener('keydown',function(ev){
+    if(ev.key==='ArrowUp'){ ev.preventDefault(); move(-1,0); }
+    if(ev.key==='ArrowDown'){ ev.preventDefault(); move(1,0); }
+    if(ev.key==='ArrowLeft'){ ev.preventDefault(); move(0,-1); }
+    if(ev.key==='ArrowRight'){ ev.preventDefault(); move(0,1); }
+  });
+  document.getElementById('re').addEventListener('click',reset);
+  document.getElementById('again').addEventListener('click',reset);
+  document.getElementById('ttl').addEventListener('click',function(){
+    ttl++;
+    if(ttl===5){ document.getElementById('note').classList.add('show'); ttl=0; }
+  });
+  window.__GA_FINISH=function(){
+    running=false; store(); paint(true);
+    document.getElementById('overlay').classList.add('on');
+  };
+  reset();
+})();
+</script>
+</body>
+</html>

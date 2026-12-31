@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退币口的零头 · 档案 2038</title>
+<meta name="ga:title" content="退币口的零头">
+<meta name="ga:tagline" content="换币机应找六毛八，盘里的硬币却怎么凑都不太对——它总多给一枚，也总在等你发现。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 50px;color:#dfe8ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(620px 380px at 50% -4%,#20325f,#0d1529 66%,#070b16)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f93c4;text-decoration:none;z-index:40}
+.back:hover{color:#ffe08a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5d6d99;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(27px,7.6vw,35px);letter-spacing:.16em;text-indent:.16em;color:#ffe08a;font-weight:800;cursor:pointer;user-select:none}
+.sub{margin:0 0 14px;text-align:center;font-size:12.5px;line-height:1.8;color:#9fb0da}
+.sub b{color:#ffe08a}
+.machine{border:1px solid #2e4278;border-radius:16px;padding:14px 14px 16px;background:linear-gradient(180deg,#17233f,#0c1327);box-shadow:0 16px 34px rgba(0,0,0,.45)}
+.row{display:flex;justify-content:space-between;gap:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8fa2cf;letter-spacing:.04em}
+.row b{color:#ffe08a;font-size:15px}
+.screen{margin:10px 0 12px;padding:12px 10px;border-radius:10px;border:1px solid #2c4377;background:#0a1122;text-align:center}
+.screen .lbl{font-size:11px;letter-spacing:.2em;color:#6f84b5}
+.screen .big{margin:4px 0 0;font:800 34px/1.1 ui-monospace,Menlo,monospace;color:#7dffb0;text-shadow:0 0 18px rgba(125,255,176,.35)}
+.screen .big.over{color:#ff8a7a}
+.tray{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:60px;padding:10px 4px}
+.coin{position:relative;min-width:52px;height:52px;padding:0 8px;border-radius:50%;border:2px solid #c9a44a;background:radial-gradient(circle at 34% 30%,#fff0bb,#e8c25d 55%,#a9832f);color:#4a3405;font:800 15px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #6f5319;transition:transform .1s,box-shadow .1s;user-select:none}
+.coin:active{transform:translateY(2px);box-shadow:0 1px 0 #6f5319}
+.coin.pick{transform:translateY(-4px);box-shadow:0 7px 0 #6f5319,0 0 0 3px rgba(125,255,176,.5);border-color:#fff2c2}
+.coin.dim{opacity:.28;cursor:default}
+.coin small{position:absolute;left:0;right:0;bottom:-15px;font:9px/1 ui-monospace,Menlo,monospace;color:#7f93c4}
+.pot{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 0;font:11.5px/1.3 ui-monospace,Menlo,monospace;color:#8fa2cf}
+.pot b{font-size:16px;color:#dfe8ff}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9fb0da}
+.msg.ok{color:#7dffb0}.msg.no{color:#ff9a86}
+.hint{margin:12px 0 0;padding:9px 11px;border-radius:8px;border:1px dashed #2e4278;font-size:11.5px;line-height:1.8;color:#7f93c4}
+.hint b{color:#ffe08a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #2e4278;border-radius:9px;background:#121c36;color:#8fa2cf;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#1b2947;border:1px solid #4d63a0;color:#dfe8ff;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,15,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #5d77b8;background:linear-gradient(180deg,#1a2750,#0b1124)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7f93c4}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#ffe08a}
+.card p{margin:0 0 15px;font-size:12.5px;line-height:1.9;color:#9fb0da}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #c9a44a;background:#182341;color:#ffe08a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #4d63a0;background:#1c2948;color:#dfe8ff;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2038 / change-tray</div>
+<main class="wrap">
+  <h1 id="title">退币口的零头</h1>
+  <p class="sub">换币机吐出来的零钱，要一枚一枚<b>点进托盘</b>，正好凑够屏幕上那笔数。<br>凑多了算「多找了」——找错三次，这台机器今天就吞掉你的零钱。</p>
+  <section class="machine">
+    <div class="row"><span>第 <b id="round">1</b> / 5 笔</span><span>多找 <b id="fouls">0</b> / 3</span></div>
+    <div class="screen">
+      <div class="lbl">本单应 找 零</div>
+      <div class="big" id="need">0.68</div>
+    </div>
+    <div class="tray" id="tray"></div>
+    <div class="pot"><span>已取出 <b id="got">0.00</b></span><span>盘中合计 <b id="all">0.00</b></span></div>
+    <p class="msg" id="msg">点硬币，凑出应找的零头。</p>
+    <p class="hint"><b>换币机的规矩：</b>每枚硬币只能用一次；点一下取出，再点一下放回。凑得的数比应找的<b>大</b>，就是机器多给了——记一次「多找」。</p>
+  </section>
+  <div class="foot"><button id="reset" type="button">从头换一单</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2038 · 结余无误</div>
+    <h2 id="ctitle">五笔零头，一枚不差</h2>
+    <p id="ctext">你把最后一枚硬币按进托盘，数字刚好跳到应找的那一格。换币机的玻璃后面，有什么东西轻轻松了一口气。</p>
+    <span class="frag" id="cfrag">FRAG-2038 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ORDERS=[[68,[50,10,5,2,1,20,5]],[47,[20,20,5,1,1,10,2]],[93,[50,20,10,10,2,1,5]],[76,[50,20,5,1,10,2,2,1]],[119,[50,50,10,5,2,1,1,20]]];
+  var MAX_FOUL=3;
+  var qi=0, fouls=0, picks=[], done=false, sound=null;
+  var $=function(id){return document.getElementById(id);};
+
+  function ping(hz,ms,type){
+    try{
+      if(!sound) sound=new (window.AudioContext||window.webkitAudioContext)();
+      if(sound.state==='suspended') sound.resume();
+      var t=sound.currentTime, o=sound.createOscillator(), g=sound.createGain();
+      o.type=type||'triangle'; o.frequency.setValueAtTime(hz,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.09,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function money(c){ return (c/100).toFixed(2); }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('show');
+    clearTimeout(el._tid); el._tid=setTimeout(function(){ el.classList.remove('show'); },2800);
+  }
+  function say(t,cls){ var m=$('msg'); m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+
+  function round(){
+    var o=ORDERS[qi];
+    picks=o[1].map(function(){ return false; });
+    $('round').textContent=qi+1;
+    $('need').textContent=money(o[0]);
+    $('need').className='big';
+    drawTray();
+    say('这一单应找 '+money(o[0])+' 元。');
+  }
+  function drawTray(){
+    var o=ORDERS[qi], tray=$('tray'), sum=0;
+    tray.innerHTML='';
+    o[1].forEach(function(v,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='coin'+(picks[i]?' pick':'');
+      b.textContent=v<10?'0'+(v/10).toFixed(1):(v/10).toFixed(1);
+      b.title=v+' 分';
+      if(picks[i]) sum+=v;
+      b.addEventListener('click',function(){ flip(i); });
+      if(i===0) attachLong(b);
+      tray.appendChild(b);
+    });
+    var all=o[1].reduce(function(a,b){return a+b;},0);
+    $('got').textContent=money(sum);
+    $('all').textContent=money(all);
+  }
+  function flip(i){
+    if(done) return;
+    if(picks[i]){ picks[i]=false; ping(520,60); drawTray(); return; }
+    picks[i]=true;
+    ping(760,70,'triangle');
+    drawTray();
+    var o=ORDERS[qi], sum=0;
+    picks.forEach(function(p,k){ if(p) sum+=o[1][k]; });
+    if(sum===o[0]){
+      say('正好 '+money(sum)+' 元，一枚不多一枚不少。','ok');
+      ping(980,120); setTimeout(function(){ ping(1240,160); },90);
+      qi++;
+      if(qi>=ORDERS.length){ done=true; setTimeout(function(){ finish(true); },520); }
+      else setTimeout(round,520);
+    } else if(sum>o[0]){
+      fouls++;
+      $('fouls').textContent=fouls;
+      $('need').classList.add('over');
+      ping(150,240,'sawtooth');
+      say('多找了 '+(sum-o[0])+' 分。换币机不认这笔账，硬币自己滑回了盘里。','no');
+      picks=o[1].map(function(){ return false; });
+      setTimeout(function(){ $('need').classList.remove('over'); drawTray(); if(fouls>=MAX_FOUL){ done=true; finish(false); } },700);
+    } else {
+      say('还差 '+money(o[0]-sum)+' 元。');
+    }
+  }
+
+  // 彩蛋：长按第一枚硬币
+  function attachLong(btn){
+    var timer=null;
+    var start=function(){ clearTimeout(timer); timer=setTimeout(function(){ toast('这枚硬币的背面刻着 1953——可这机器是前年才装的。它的边上，还压着一道 2043 的划痕。'); ping(300,180); },1800); };
+    var stop=function(){ clearTimeout(timer); };
+    btn.addEventListener('pointerdown',start);
+    btn.addEventListener('pointerup',stop);
+    btn.addEventListener('pointerleave',stop);
+    btn.addEventListener('pointercancel',stop);
+    btn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  }
+
+  var titleHits=0;
+  $('title').addEventListener('click',function(){
+    titleHits++;
+    if(titleHits===5){ toast('玻璃后面那位换了把椅子坐——他一直在数你按了几下。'); titleHits=0; }
+  });
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2038')<0){ arr.push('FRAG-2038'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2038 · 结余无误':'ARCHIVE 2038 · 多找三笔';
+    $('ctitle').textContent=win?'五笔零头，一枚不差':'多找了，机器就把零钱收了回去';
+    $('ctext').textContent=win
+      ?'你把最后一枚硬币按进托盘，数字刚好跳到应找的那一格。换币机的玻璃后面，有什么东西轻轻松了一口气。'
+      :'三笔「多找」，换币机判定你今天算不清账。硬币哗啦一声全退回槽里：它说，明天再来，明天它还会多给。';
+    $('cfrag').textContent=win?'FRAG-2038 · 已收入':'FRAG-2038 · 未收入';
+  }
+  function finish(win){
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    done=true; saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    qi=0; fouls=0; done=false;
+    $('fouls').textContent='0';
+    $('overlay').classList.remove('on');
+    round();
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

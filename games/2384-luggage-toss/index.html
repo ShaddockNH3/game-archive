@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行李抛射 · 档案 2384</title>
+<meta name="ga:title" content="行李抛射">
+<meta name="ga:tagline" content="站台尽头停着一节货车厢，行李只能靠人扔进去。按住往后拉，松手——扔进三件才算装完。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#e8eef5;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(700px 420px at 50% -10%,#2b3f5c,#141f30 62%,#080d15)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f9ec2;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#5d769a;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(25px,7.4vw,34px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#f0f6fd}
+.sub{margin:0 auto 11px;max-width:388px;text-align:center;font-size:12.5px;line-height:1.85;color:#9db5d2}
+.sub b{color:#ffd27a}
+.hud{display:flex;justify-content:space-between;margin:0 4px 9px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#7f9ec2}
+.hud b{color:#f0f6fd;font-size:15px}
+.stage{border-radius:14px;border:1px solid #2a4264;background:#0b1524;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;user-select:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:#0e1c30;border-top:1px solid #223859;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7f9ec2}
+.bar b{color:#ffd27a}
+.msg{min-height:38px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9db5d2}
+.msg.ok{color:#8ef0b4}.msg.no{color:#ff9c86}
+.foot{display:flex;justify-content:center;margin-top:8px}
+.foot button{min-height:40px;padding:9px 24px;border-radius:8px;border:1px solid #2a4264;background:#122036;color:#9db5d2;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#ffd27a;color:#1a1404;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(4,9,16,.93);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3a567f;background:linear-gradient(180deg,#162640,#0a1322)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#7f9ec2}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.06em;color:#f0f6fd}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#9db5d2}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #4a6a96;background:#0f1e33;color:#ffd27a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #3a567f;background:#182b48;color:#f0f6fd;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2384 / luggage-toss</div>
+<main class="wrap">
+  <h1>行李抛射</h1>
+  <p class="sub">在画面上<b>按住往后拉</b>，松开就把行李扔出去。拉得越斜、越远，劲越大。<br>一共 <b>5 件</b>行李，扔进货车厢 <b>3 件</b>就算装完。扔出场外也算这一件没了。</p>
+  <div class="hud"><span>已装车 <b id="inN">0</b> / 3</span><span>剩余 <b id="leftN">5</b> 件</span></div>
+  <div class="stage">
+    <canvas id="cv" width="340" height="360" aria-label="点击并拖拽来抛出行李"></canvas>
+    <div class="bar"><span>按住 → 往后拉 → 松手</span><span>进 <b id="inN2">0</b> · 剩 <b id="leftN2">5</b></span></div>
+  </div>
+  <p class="msg" id="msg" role="status">按住画面，往后拉，松手。</p>
+  <div class="foot"><button id="redo" type="button">重新装车</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2384 · 装车记录</div>
+    <h2 id="ctitle">三件行李，稳稳落进车厢</h2>
+    <p id="ctext">货车厢“咚”地沉了一下，检票员在单子上画了三个圈。<br>他说这节车厢从来不锁门：里面堆着的旧行李箱，每一个都没有托运单，也没有主人来领。</p>
+    <span class="frag" id="cfrag">FRAG-2384 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W=340, H=360, G=980, K=1.6, VMAX=560;
+  var GROUND=332, LX=44, LY=292;
+  var WX=234, WW=82, WTOP=262;
+  var NEED=3, THROWS=5;
+  var cv=$id('cv'), ctx=cv.getContext('2d');
+  var inN=0, left=THROWS, flying=false, done=false, taps=0;
+  var drag=null, ball=null, trail=[], raf=0, last=0;
+
+  function $id(s){ return document.getElementById(s); }
+  function sound(f,d,w,g){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!sound.ac) sound.ac=new AC();
+      if(sound.ac.state==='suspended') sound.ac.resume();
+      var t=sound.ac.currentTime, o=sound.ac.createOscillator(), gn=sound.ac.createGain();
+      o.type=w||'triangle'; o.frequency.value=f;
+      gn.gain.setValueAtTime(0.0001,t);
+      gn.gain.exponentialRampToValueAtTime(g||0.06,t+0.008);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(gn); gn.connect(sound.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$id('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$id('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function hud(){
+    $id('inN').textContent=inN; $id('leftN').textContent=left;
+    $id('inN2').textContent=inN; $id('leftN2').textContent=left;
+  }
+
+  function draw(){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#16283f'); g.addColorStop(0.7,'#203a58'); g.addColorStop(1,'#2c4767');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.06)';
+    for(var i=0;i<5;i++) ctx.fillRect(0,54+i*26,W,1);
+    ctx.fillStyle='#3a5474'; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,GROUND,W,4);
+    ctx.fillStyle='rgba(255,255,255,.05)';
+    for(var x=-20;x<W;x+=44) ctx.fillRect(x,GROUND+12,26,3);
+
+    ctx.fillStyle='#8a6a3a'; ctx.fillRect(LX-18,GROUND-8,26,8);
+    ctx.fillStyle='#b8873f'; ctx.fillRect(LX-10,LY-6,18,14);
+
+    ctx.fillStyle='#27331f'; ctx.fillRect(WX,WTOP,WW,GROUND-WTOP);
+    ctx.fillStyle='#34452a'; ctx.fillRect(WX,WTOP,WW,10);
+    ctx.strokeStyle='#0e130a'; ctx.lineWidth=2; ctx.strokeRect(WX+1,WTOP+1,WW-2,GROUND-WTOP-2);
+    ctx.fillStyle='#0c1208'; ctx.fillRect(WX+8,WTOP+16,WW-16,GROUND-WTOP-22);
+    ctx.fillStyle='#5c7a3e'; ctx.fillRect(WX+4,GROUND-14,WW-8,8);
+    ctx.fillStyle='#1a2413';
+    ctx.beginPath(); ctx.arc(WX+20,GROUND-2,9,0,6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(WX+WW-20,GROUND-2,9,0,6.3); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.18)'; ctx.font='9px monospace';
+    ctx.fillText('货 厢', WX+26, WTOP+32);
+
+    if(!flying && !ball && !drag){
+      ctx.fillStyle='#c98a4b'; ctx.fillRect(LX-13,LY-10,26,20);
+      ctx.fillStyle='#8a5a2b'; ctx.fillRect(LX-13,LY-2,26,3);
+    }
+    if(drag){
+      var vx=(drag.x0-drag.x1)*K, vy=(drag.y0-drag.y1)*K;
+      var sp=Math.sqrt(vx*vx+vy*vy);
+      if(sp>VMAX){ vx*=VMAX/sp; vy*=VMAX/sp; }
+      ctx.strokeStyle='rgba(255,210,122,.5)'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(LX,LY); ctx.lineTo(drag.x1,drag.y1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,210,122,.9)';
+      for(var t=0.04;t<1.4;t+=0.055){
+        var px=LX+vx*t, py=LY+vy*t+0.5*G*t*t;
+        if(py>GROUND) break;
+        ctx.beginPath(); ctx.arc(px,py,2.2,0,6.3); ctx.fill();
+      }
+      ctx.fillStyle='#ffd27a'; ctx.font='11px monospace';
+      ctx.fillText(Math.round(sp),LX+10,LY-24);
+    }
+    if(ball){
+      ctx.fillStyle='rgba(255,255,255,.25)';
+      for(var i=0;i<trail.length;i++){ ctx.beginPath(); ctx.arc(trail[i].x,trail[i].y,2,0,6.3); ctx.fill(); }
+      ctx.save(); ctx.translate(ball.x,ball.y); ctx.rotate(ball.rot);
+      ctx.fillStyle='#c98a4b'; ctx.fillRect(-13,-10,26,20);
+      ctx.fillStyle='#8a5a2b'; ctx.fillRect(-13,-2,26,3);
+      ctx.restore();
+    }
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='10px monospace';
+    ctx.fillText('站 台', 10, GROUND+22);
+  }
+
+  function step(now){
+    if(flying && ball){
+      var dt=Math.min(0.032,(now-last)/1000); last=now;
+      ball.vy+=G*dt; ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; ball.rot+=dt*6;
+      trail.push({x:ball.x,y:ball.y}); if(trail.length>16) trail.shift();
+      if(ball.y<WTOP+6 && ball.x>WX+8 && ball.x<WX+WW-8 && ball.vx>0){ /* 撞到车厢外壁 */ }
+      if(ball.x>WX+12 && ball.x<WX+WW-12 && ball.y>WTOP+14 && ball.vy>0 && ball.y<GROUND-6){
+        flying=false; ball=null; trail=[]; inN++; left--;
+        sound(240,0.12,'sine'); setTimeout(function(){ sound(160,0.16,'sine'); },90);
+        hud(); say('“咚”——第 '+inN+' 件进去了。','ok');
+        if(inN>=NEED){ done=true; finish(); return; }
+        if(left<=0){ endFail(); return; }
+        draw(); return;
+      }
+      if(ball.y>GROUND-8 || ball.x<8 || ball.x>W-8){
+        flying=false; ball=null; trail=[]; left--;
+        sound(110,0.2,'sawtooth');
+        hud();
+        if(left<=0){ endFail(); return; }
+        say('没进。还剩 '+left+' 件。','no');
+        draw(); return;
+      }
+    }
+    draw();
+    if(flying) raf=requestAnimationFrame(step);
+  }
+
+  function launch(){
+    var vx=(drag.x0-drag.x1)*K, vy=(drag.y0-drag.y1)*K;
+    var sp=Math.sqrt(vx*vx+vy*vy);
+    if(sp<70){ drag=null; draw(); say('拉得太短，行李只是挪了挪。','no'); return; }
+    if(sp>VMAX){ vx*=VMAX/sp; vy*=VMAX/sp; }
+    drag=null;
+    ball={x:LX,y:LY,vx:vx,vy:vy,rot:0}; trail=[]; flying=true;
+    sound(300,0.08,'triangle');
+    last=performance.now(); raf=requestAnimationFrame(step);
+  }
+
+  function endFail(){
+    done=true;
+    say('五件都扔完了，车厢里只进了 '+inN+' 件。车门合上了。','no');
+    sound(90,0.4,'sawtooth');
+    setTimeout(function(){ fill(false); $id('overlay').classList.add('on'); },800);
+  }
+
+  function coords(e){
+    var r=cv.getBoundingClientRect();
+    return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H };
+  }
+  cv.addEventListener('pointerdown',function(e){
+    if(flying||done) return;
+    if(left<=0) return;
+    drag={x0:coords(e).x,y0:coords(e).y,x1:coords(e).x,y1:coords(e).y};
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    draw(); e.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var p=coords(e); drag.x1=p.x; drag.y1=p.y; draw();
+  });
+  cv.addEventListener('pointerup',function(){ if(drag) launch(); });
+  cv.addEventListener('pointercancel',function(){ drag=null; draw(); });
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2384')<0){ arr.push('FRAG-2384'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $id('ctitle').textContent=win?'三件行李，稳稳落进车厢':'车厢只进了两件';
+    $id('ctext').textContent=win
+      ?'货车厢“咚”地沉了一下，检票员在单子上画了三个圈。他说这节车厢从来不锁门：里面堆着的旧行李箱，每一个都没有托运单，也没有主人来领。'
+      :'五件都扔完了，车厢没装满。检票员把剩下的空位指了指：角度再斜一点，力气再大一点，别往车厢外壁上砸。';
+    $id('cfrag').textContent=win?'FRAG-2384 · 已收入':'FRAG-2384 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $id('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){
+    flying=false; done=true; cancelAnimationFrame(raf); drag=null; ball=null;
+    saveFrag(); fill(true); $id('overlay').classList.add('on');
+  };
+
+  function reset(){
+    cancelAnimationFrame(raf);
+    inN=0; left=THROWS; flying=false; done=false; drag=null; ball=null; trail=[];
+    $id('overlay').classList.remove('on');
+    hud(); say('按住画面，往后拉，松手。'); draw();
+  }
+
+  $id('redo').addEventListener('click',reset);
+  $id('again').addEventListener('click',reset);
+  cv.addEventListener('dblclick',function(){
+    taps++; if(taps===3){ toast('车厢最里面那件旧箱子，箱角刻着一个数字：0。别多想。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

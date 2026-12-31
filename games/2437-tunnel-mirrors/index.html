@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隧道里的七面镜子 · 档案 2437</title>
+<meta name="ga:title" content="隧道里的七面镜子">
+<meta name="ga:tagline" content="信号灯的光从左下角射进来，七面镜子各斜各的。点镜子让它翻个面，把光拐个弯，一路送进出口。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 44px;color:#e9e4d4;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(700px 420px at 50% -10%,#2c2a34,#16151c 62%,#08070b)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#9e99b0;text-decoration:none;z-index:30}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#6f6b84;z-index:30}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(24px,7vw,33px)/1.2 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:#f4f1e4}
+.sub{margin:0 auto 12px;max-width:384px;text-align:center;font-size:12.5px;line-height:1.85;color:#aba7bd}
+.sub b{color:#ffd166}
+.hud{display:flex;justify-content:space-between;margin:0 4px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#9e99b0}
+.hud b{color:#f4f1e4;font-size:15px}
+.hud .low b{color:#ff9c86}
+.board{padding:10px;border-radius:13px;border:1px solid #38364a;background:linear-gradient(180deg,#1d1c28,#0d0c13);box-shadow:0 18px 36px rgba(0,0,0,.5);margin-bottom:11px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.cell{position:relative;aspect-ratio:1;border-radius:4px;background:#0f0e18;border:1px solid #1f1e2c;display:flex;align-items:center;justify-content:center;font:800 18px/1 ui-monospace,Menlo,monospace;color:#3d3a52;padding:0;cursor:default}
+.cell.lit{background:#2a2412;border-color:#5a4a1f;color:#ffd166;box-shadow:inset 0 0 10px rgba(255,209,102,.25)}
+.cell.src{background:#1c2a3f;border-color:#3f6aa8;color:#7fd1ff;font-family:"Songti SC","STSong",serif;font-size:13px}
+.cell.exit{background:#16281f;border-color:#3f8f67;color:#7ef0b4;font-family:"Songti SC","STSong",serif;font-size:13px}
+.cell.exit.hit{background:#1f5a3e;box-shadow:0 0 16px rgba(126,240,180,.6)}
+.cell.wall{background:#262433;border-color:#38364a;color:#38364a}
+.mirror{position:absolute;inset:1px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid #4a4763;background:linear-gradient(135deg,#2b2940,#1b1a28);color:#c9c3e0;font:800 20px/1 ui-monospace,Menlo,monospace;cursor:pointer;transition:transform .1s}
+.mirror:active{transform:scale(.92)}
+.mirror.hot{border-color:#ffd166;color:#ffd166;box-shadow:0 0 10px rgba(255,209,102,.35)}
+.mirror:disabled{cursor:default}
+.msg{min-height:40px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.7;color:#aba7bd}
+.msg.ok{color:#8ef0b4}.msg.no{color:#ff9c86}
+.foot{display:flex;justify-content:center}
+.foot button{min-height:40px;padding:9px 22px;border-radius:8px;border:1px solid #38364a;background:#16151f;color:#aba7bd;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:86vw;padding:10px 15px;border-radius:8px;background:#ffd166;color:#1c1404;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(5,5,9,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:13px;border:1px solid #454263;background:linear-gradient(180deg,#211f30,#0b0a12)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#9e99b0}
+.card h2{margin:12px 0 10px;font-size:22px;letter-spacing:.06em;color:#f4f1e4}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#aba7bd}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:99px;border:1px solid #5c5878;background:#15141e;color:#ffd166;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;text-decoration:none;border:1px solid #454263;background:#201e30;color:#f4f1e4;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2437 / tunnel-mirrors</div>
+<main class="wrap">
+  <h1>隧道里的七面镜子</h1>
+  <p class="sub">光从左上角的信号灯射进来，一路向右。<b>点一面镜子，它就翻个面</b>（／变＼，＼变／），把光拐个弯。<br>把光送进绿框「出」，隧道就通了。灯油只够翻 <b>10 次</b>——翻不完，灯就灭了。</p>
+  <div class="hud"><span>已翻 <b id="mv">0</b> / 10 次</span><span class="low">灯油还剩 <b id="oil">10</b> 格</span></div>
+  <section class="board"><div class="grid" id="grid"></div></section>
+  <p class="msg" id="msg" role="status">点镜子翻面，让光拐弯。</p>
+  <div class="foot"><button id="redo" type="button">重新点火</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno">档案 2437 · 隧道信号</div>
+    <h2 id="ctitle">光进了出口</h2>
+    <p id="ctext">光柱拐了四个弯，稳稳落进出口的绿框里。隧道的灯一盏接一盏亮起来。<br>你回头数了数壁上挂着的镜子：七面。可用得上的只有四面——剩下三面，一直照着一面没有门的墙。</p>
+    <span class="frag" id="cfrag">FRAG-2437 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROWS=6, COLS=8, MAXROT=10;
+  var SRC={r:0,c:0}, EXIT={r:1,c:7};
+  var MIRROR_INIT={
+    '0,5':'/', '2,5':'\\', '2,2':'/', '1,2':'\\',
+    '3,3':'/', '4,4':'\\', '4,1':'/'
+  };
+  var WALLS=['3,5','4,5'];
+  var mirror={}, rot=0, locked=false, taps=0;
+  var $=function(s){return document.getElementById(s);};
+
+  function ping(f,d,w){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!ping.ac) ping.ac=new AC();
+      if(ping.ac.state==='suspended') ping.ac.resume();
+      var t=ping.ac.currentTime, o=ping.ac.createOscillator(), g=ping.ac.createGain();
+      o.type=w||'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ping.ac.destination); o.start(t); o.stop(t+d+0.03);
+    }catch(e){}
+  }
+  function toast(t){
+    var el=$('toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },3200);
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function key(r,c){ return r+','+c; }
+
+  function trace(){
+    var path={}, steps=0, r=SRC.r, c=SRC.c, dr=0, dc=1, hitExit=false;
+    path[key(r,c)]=1;
+    while(steps++<120){
+      r+=dr; c+=dc;
+      if(r<0||r>=ROWS||c<0||c>=COLS) break;
+      path[key(r,c)]=1;
+      if(WALLS.indexOf(key(r,c))>=0) break;
+      if(r===EXIT.r && c===EXIT.c){ hitExit=true; break; }
+      var m=mirror[key(r,c)];
+      if(m==='/'){
+        var ndr=-dc, ndc=-dr; dr=ndr; dc=ndc;
+      } else if(m==='\\'){
+        var ndr2=dc, ndc2=dr; dr=ndr2; dc=ndc2;
+      }
+    }
+    return {path:path, hitExit:hitExit};
+  }
+
+  function render(){
+    var tr=trace();
+    var grid=$('grid'); grid.innerHTML='';
+    for(var r=0;r<ROWS;r++){
+      for(var c=0;c<COLS;c++){
+        var k=key(r,c);
+        var d=document.createElement('div');
+        var lit=!!tr.path[k];
+        var cls='cell';
+        if(r===SRC.r&&c===SRC.c) cls+=' src';
+        if(r===EXIT.r&&c===EXIT.c) cls+=' exit'+(tr.hitExit?' hit':'');
+        if(WALLS.indexOf(k)>=0) cls+=' wall';
+        if(lit && !(r===SRC.r&&c===SRC.c) && !(r===EXIT.r&&c===EXIT.c)) cls+=' lit';
+        d.className=cls;
+        if(r===SRC.r&&c===SRC.c) d.textContent='灯';
+        else if(r===EXIT.r&&c===EXIT.c) d.textContent='出';
+        else if(WALLS.indexOf(k)>=0) d.textContent='▓';
+        if(mirror[k]){
+          var b=document.createElement('button');
+          b.type='button';
+          b.className='mirror'+(lit?' hot':'');
+          b.textContent=mirror[k]==='/'?'／':'＼';
+          b.disabled=locked;
+          b.setAttribute('data-r',r); b.setAttribute('data-c',c);
+          b.addEventListener('click',function(){ flip(parseInt(this.getAttribute('data-r'),10),parseInt(this.getAttribute('data-c'),10)); });
+          d.appendChild(b);
+        }
+        grid.appendChild(d);
+      }
+    }
+    $('mv').textContent=rot; $('oil').textContent=Math.max(0,MAXROT-rot);
+    return tr;
+  }
+
+  function flip(r,c){
+    if(locked) return;
+    var k=key(r,c);
+    if(!mirror[k]) return;
+    rot++;
+    mirror[k]=mirror[k]==='/'?'\\':'/';
+    ping(520,0.06);
+    var tr=render();
+    if(tr.hitExit){
+      locked=true;
+      render();
+      ping(700,0.1,'sine'); setTimeout(function(){ ping(940,0.16,'sine'); },85);
+      say('光进了出口！','ok');
+      setTimeout(finish,760);
+      return;
+    }
+    if(rot>=MAXROT){
+      locked=true;
+      ping(120,0.3,'sawtooth');
+      say('灯油见底，光一闪就灭了。隧道里黑下来——重新点火。','no');
+      setTimeout(function(){ fill(false); $('overlay').classList.add('on'); },850);
+      return;
+    }
+    say('翻了 '+rot+' 次，灯油还剩 '+(MAXROT-rot)+' 格。','');
+  }
+
+  function saveFrag(){
+    try{
+      var raw=localStorage.getItem('gameArchiveFrag'), arr;
+      try{ arr=JSON.parse(raw||'[]'); }catch(e){ arr=[]; }
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2437')<0){ arr.push('FRAG-2437'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('ctitle').textContent=win?'光进了出口':'灯油烧完了';
+    $('ctext').textContent=win
+      ?'光柱拐了四个弯，稳稳落进出口的绿框里。隧道的灯一盏接一盏亮起来。你回头数了数壁上挂着的镜子：七面。可用得上的只有四面——剩下三面，一直照着一面没有门的墙。'
+      :'灯油烧完，光一闪就灭了。隧道里黑下来，你摸着墙把镜子一面面扳回去——重新点火，这回先看光要往哪儿拐。';
+    $('cfrag').textContent=win?'FRAG-2437 · 已收入':'FRAG-2437 · 未收入';
+  }
+  function finish(){ saveFrag(); fill(true); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ locked=true; saveFrag(); fill(true); $('overlay').classList.add('on'); };
+
+  function reset(){
+    mirror={};
+    for(var k in MIRROR_INIT) if(Object.prototype.hasOwnProperty.call(MIRROR_INIT,k)) mirror[k]=MIRROR_INIT[k];
+    rot=0; locked=false;
+    $('overlay').classList.remove('on');
+    render();
+    say('点镜子翻面，让光拐弯。');
+  }
+
+  $('redo').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  document.querySelector('h1').addEventListener('click',function(){
+    taps++;
+    if(taps===5){ toast('七面镜子，七道影子。可隧道壁上可数的地方，只映得出六个人。'); taps=0; }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

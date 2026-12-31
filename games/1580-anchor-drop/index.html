@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落锚定位 · 档案 1580</title>
+<meta name="ga:title" content="落锚定位">
+<meta name="ga:tagline" content="海图上有一条水深曲线，这一锚要落在指定水深上。拖到曲线上差不多的位置，放锚。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#f3e6dd;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(700px 480px at 50% -14%,#5a2c4a,#2a1530 58%,#120a18)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 ui-monospace,Menlo,monospace;color:#b98aa6;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#8a5f7c;z-index:40}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font:800 clamp(26px,7.4vw,36px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#fff0e0;cursor:pointer;user-select:none}
+.sub{margin:0 auto 13px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.85;color:#c9a5b8}
+.sub b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 3px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#b98aa6}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a80}
+.panel{padding:12px 12px 14px;border-radius:16px;border:1px solid #5a3552;background:linear-gradient(180deg,rgba(56,28,54,.94),rgba(26,14,30,.95));box-shadow:0 8px 0 #120812,0 20px 40px rgba(0,0,0,.45)}
+.target{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px dashed #5a3552;background:rgba(18,8,22,.5);margin-bottom:9px}
+.target .tlab{font-size:12px;line-height:1.6;color:#c9a5b8}
+.target .tlab b{display:block;font:700 17px/1.3 ui-monospace,Menlo,monospace;color:#ffd98a;letter-spacing:.02em}
+.target .tlab small{font-size:11px;color:#a17f94}
+.target .round{font:700 22px/1 ui-monospace,Menlo,monospace;color:#ffd98a}
+svg#chart{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize;user-select:none}
+.axis{stroke:#5a3552;stroke-width:1}
+.axisText{fill:#a17f94;font-size:8.5px;font-family:ui-monospace,Menlo,monospace}
+.curve{fill:none;stroke:#ffb86b;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.curveGlow{fill:none;stroke:rgba(255,184,107,.22);stroke-width:8}
+.marker{stroke:#7fe6ff;stroke-width:1.5;stroke-dasharray:3 3}
+.anchorText{fill:#7fe6ff;font-size:15px;text-anchor:middle}
+.anchorDot{fill:#7fe6ff}
+.ctrl{display:flex;gap:8px;margin:9px 0 0}
+.ctrl button{flex:1;min-height:48px;border-radius:11px;cursor:pointer;font:700 14px/1.2 system-ui,sans-serif}
+.nudge{flex:0 0 66px;border:1px solid #5a3552;background:#2a1830;color:#e3c6d5;font:700 18px/1 ui-monospace,Menlo,monospace}
+.drop{border:1px solid #b08a3e;background:linear-gradient(180deg,#ffdf9a,#e2a93a);color:#2a1c05;box-shadow:0 4px 0 #8a6519;letter-spacing:.16em}
+.ctrl button:active{transform:translateY(2px);box-shadow:none}
+.msg{min-height:22px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#c9a5b8}
+.msg.ok{color:#8fe3ad}.msg.no{color:#ff9a80}
+.note{margin:12px 0 0;padding:9px 11px;border:1px dashed #5a3552;border-radius:10px;background:rgba(18,8,22,.45);font-size:11.5px;line-height:1.8;color:#b98aa6}
+.note b{color:#ffd98a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:88vw;padding:10px 15px;border-radius:10px;border:1px solid #5a3552;background:#2a1830;color:#f3e6dd;font-size:12px;line-height:1.7;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,12,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:16px;border:1px solid #5a3552;background:linear-gradient(180deg,#341c32,#160a1a)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b98aa6}
+.card h2{margin:12px 0 10px;font-size:21px;letter-spacing:.1em;color:#fff0e0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#c9a5b8}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #5a3552;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a;background:#2a1830}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:11px;border:1px solid #5a3552;background:#2a1830;color:#f3e6dd;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.1580 / anchor-drop</div>
+<main class="wrap">
+  <h1 id="title">落锚定位</h1>
+  <p class="sub">海图上画着一条<b>水深曲线</b>：横着是位置，竖着是水深（㖊）。<br>这一锚要求落在指定水深上——拖动曲线上的锚标，读准刻度，再按「落锚」。</p>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 5 锚</span>
+    <span>落准 <b id="okN">0</b></span>
+    <span class="bad">落空 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="panel">
+    <div class="target">
+      <div class="tlab">本锚要求的水深<b id="tval">8.2 㖊</b><small id="tto">允许误差 ±0.20 㖊</small></div>
+      <div class="round" id="rnum">1</div>
+    </div>
+    <svg id="chart" viewBox="0 0 320 178" role="img" aria-label="水深曲线图">
+      <g id="gridLines"></g>
+      <polyline class="curveGlow" id="glow" points=""></polyline>
+      <polyline class="curve" id="curve" points=""></polyline>
+      <line class="marker" id="marker" x1="170" y1="16" x2="170" y2="152"></line>
+      <circle class="anchorDot" id="adot" cx="170" cy="80" r="3.6"></circle>
+      <text class="anchorText" id="atext" x="170" y="14">⚓</text>
+    </svg>
+    <div class="ctrl">
+      <button class="nudge" id="leftBtn" type="button">◀</button>
+      <button class="drop" id="dropBtn" type="button">落 锚</button>
+      <button class="nudge" id="rightBtn" type="button">▶</button>
+    </div>
+    <p class="msg" id="msg">拖动锚标，让曲线上的点落在要求的水深上。</p>
+  </section>
+  <div class="note"><b>老船长的读图法：</b>曲线越高，水越深。左边一格一格是位置，从 0 到 100；竖轴每一格 2 㖊。要求 8 㖊就找最高的那段，要求 3 㖊就找最低的凹处。落锚之前，先在竖轴上量一眼。</div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 1580 · 五锚落定</div>
+    <h2 id="ctitle">五锚落准，船稳了</h2>
+    <p id="ctext">锚链一节一节沉下去，最后一节绷直的时候，船身轻轻一顿，停在了该停的地方。船长说：读图的人，比锚更靠得住。</p>
+    <span class="frag" id="cfrag">FRAG-1580 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=[
+    {t:8.2, tol:0.20},
+    {t:5.0, tol:0.18},
+    {t:3.0, tol:0.16},
+    {t:6.8, tol:0.14},
+    {t:7.2, tol:0.12}
+  ];
+  var X0=26, X1=310, YTOP=16, YBOT=152, DMIN=2, DMAX=10;
+  var xPos=50, round=0, ok=0, bad=0, over=false, ac=null, dragging=false;
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg'), svg=$('chart');
+
+  function depthAt(x){
+    var t=x/100;
+    return 6 + 2.2*Math.sin(t*Math.PI*2.2) + 1.1*Math.sin(t*Math.PI*5 + 0.6);
+  }
+  function px(x){ return X0 + (X1-X0)*x/100; }
+  function py(d){ return YBOT - (d-DMIN)/(DMAX-DMIN)*(YBOT-YTOP); }
+  function beep(freq,ms,shape){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=shape||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.08,t+0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cls){
+    msg.textContent=t;
+    msg.className='msg'+(cls?' '+cls:'');
+  }
+  function buildChart(){
+    var g='', pts='', i, d;
+    for(d=DMIN; d<=DMAX; d+=2){
+      var y=py(d).toFixed(1);
+      g+='<line class="axis" x1="'+X0+'" y1="'+y+'" x2="'+X1+'" y2="'+y+'"/>';
+      g+='<text class="axisText" x="'+(X0-4)+'" y="'+(parseFloat(y)+3)+'" text-anchor="end">'+d+'</text>';
+    }
+    for(i=0;i<=100;i+=2){
+      var x=px(i), yy=py(depthAt(i));
+      pts+=x.toFixed(1)+','+yy.toFixed(1)+' ';
+    }
+    g+='<text class="axisText" x="'+X0+'" y="'+(YBOT+11)+'">0</text>';
+    g+='<text class="axisText" x="'+((X0+X1)/2)+'" y="'+(YBOT+11)+'" text-anchor="middle">位置</text>';
+    g+='<text class="axisText" x="'+X1+'" y="'+(YBOT+11)+'" text-anchor="end">100</text>';
+    $('gridLines').innerHTML=g;
+    $('curve').setAttribute('points',pts);
+    $('glow').setAttribute('points',pts);
+  }
+  function paintMarker(){
+    var x=px(xPos), y=py(depthAt(xPos));
+    $('marker').setAttribute('x1',x.toFixed(1));
+    $('marker').setAttribute('x2',x.toFixed(1));
+    $('adot').setAttribute('cx',x.toFixed(1));
+    $('adot').setAttribute('cy',y.toFixed(1));
+    $('atext').setAttribute('x',x.toFixed(1));
+  }
+  function paintRound(){
+    var R=ROUNDS[round];
+    $('tval').textContent=R.t.toFixed(1)+' 㖊';
+    $('tto').textContent='允许误差 ±'+R.tol.toFixed(2)+' 㖊';
+    $('roundN').textContent=round+1;
+    $('rnum').textContent=round+1;
+  }
+  function setX(v){
+    xPos=Math.max(0,Math.min(100,v));
+    paintMarker();
+  }
+  function drop(){
+    if(over) return;
+    var R=ROUNDS[round];
+    var d=depthAt(xPos);
+    var diff=d-R.t;
+    if(Math.abs(diff)<=R.tol){
+      ok++;
+      round++;
+      $('okN').textContent=ok;
+      beep(420,120,'sine');
+      setTimeout(function(){ beep(560,180,'sine'); },100);
+      if(round>=ROUNDS.length){
+        over=true;
+        say('五锚全落在要求的水深上。','ok');
+        setTimeout(function(){ end(true); },560);
+        return;
+      }
+      setX(50);
+      paintRound();
+      say('落准了！此处水深 '+d.toFixed(2)+' 㖊。下一锚要求 '+ROUNDS[round].t.toFixed(1)+' 㖊。','ok');
+    } else {
+      bad++;
+      $('badN').textContent=bad;
+      beep(130,240,'sawtooth');
+      if(bad>=3){
+        over=true;
+        say('三锚落空，锚链缠在礁石上。','no');
+        setTimeout(function(){ end(false); },600);
+        return;
+      }
+      say('此处水深 '+d.toFixed(2)+' 㖊，'+(diff>0?'深了':'浅了')+' '+Math.abs(diff).toFixed(2)+' 㖊。还剩 '+(3-bad)+' 次机会。','no');
+    }
+  }
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-1580')<0){ arr.push('FRAG-1580'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 1580 · 五锚落定':'ARCHIVE 1580 · 锚链缠礁';
+    $('ctitle').textContent=win?'五锚落准，船稳了':'三锚落空，锚链缠礁';
+    $('ctext').textContent=win
+      ?'锚链一节一节沉下去，最后一节绷直的时候，船身轻轻一顿，停在了该停的地方。船长说：读图的人，比锚更靠得住。'
+      :'三锚落空，锚链缠在礁石上，船在水面上转了个圈。船长把图摊平：曲线越高水越深，先在竖轴上量一眼，再放锚。';
+    $('cfrag').textContent=win?'FRAG-1580 · 已收入':'FRAG-1580 · 未收入';
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ok=0; bad=0; over=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    setX(50);
+    paintRound();
+    say('拖动锚标，让曲线上的点落在要求的水深上。');
+  }
+
+  window.__GA_FINISH=function(){
+    over=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  function fromEvent(ev){
+    var rect=svg.getBoundingClientRect();
+    var vx=(ev.clientX-rect.left)/rect.width*320;
+    var xv=(vx-X0)/(X1-X0)*100;
+    setX(xv);
+  }
+  svg.addEventListener('pointerdown',function(ev){
+    if(over) return;
+    dragging=true;
+    try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
+    fromEvent(ev);
+  });
+  svg.addEventListener('pointermove',function(ev){
+    if(!dragging || over) return;
+    fromEvent(ev);
+  });
+  svg.addEventListener('pointerup',function(){ dragging=false; });
+  svg.addEventListener('pointercancel',function(){ dragging=false; });
+  $('leftBtn').addEventListener('click',function(){ if(!over) setX(xPos-1.5); });
+  $('rightBtn').addEventListener('click',function(){ if(!over) setX(xPos+1.5); });
+  $('dropBtn').addEventListener('click',drop);
+  $('again').addEventListener('click',restart);
+  window.addEventListener('keydown',function(ev){
+    if(ev.key==='ArrowLeft'){ ev.preventDefault(); if(!over) setX(xPos-1); }
+    if(ev.key==='ArrowRight'){ ev.preventDefault(); if(!over) setX(xPos+1); }
+    if(ev.key==='Enter'){ drop(); }
+  });
+
+  var taps=0, tid=0;
+  $('title').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      var el=$('toast');
+      el.textContent='海图背面有一行被盐渍糊住的字：「曲线最低的凹处是 3 㖊，在 1581 号渡轮的时刻表里也写着同一个数——只是那里写的是分钟。」';
+      el.classList.add('on');
+      clearTimeout(tid);
+      tid=setTimeout(function(){ el.classList.remove('on'); },4600);
+    }
+  });
+
+  buildChart();
+  restart();
+})();
+</script>
+</body>
+</html>

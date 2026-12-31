@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记分牌的坏灯管 · 档案 2077</title>
+<meta name="ga:title" content="记分牌的坏灯管">
+<meta name="ga:tagline" content="记分牌上有几根灯管坏了，数字缺胳膊少腿；从四个候选里，认出它本来是谁。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#ffeeda;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(700px 420px at 50% -6%,#3e2412,#1e1008 58%,#0a0502)}
+.back{position:fixed;left:14px;top:15px;font:11px/1 monospace;color:#c09a6a;text-decoration:none;z-index:40}
+.back:hover{color:#ffb84a}
+.tag{position:fixed;right:14px;top:15px;font:10px/1 monospace;color:#8a6a44;letter-spacing:.05em;z-index:40}
+.wrap{max-width:410px;margin:0 auto}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;color:#ffb84a;font-weight:800;cursor:pointer;user-select:none}
+.sub{margin:0 0 12px;text-align:center;font-size:12.5px;line-height:1.8;color:#d0b18a}
+.sub b{color:#ffb84a}
+.hud{display:flex;justify-content:space-between;margin:0 3px 8px;font:11px/1.4 monospace;color:#c09a6a}
+.hud b{color:#ffb84a;font-size:14px}
+.hud .bad b{color:#ff9a7a}
+.board{border:1px solid #5a3a1c;border-radius:14px;background:linear-gradient(180deg,#1e1208,#0e0803);padding:14px 13px 15px;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.screen{display:flex;justify-content:center;align-items:center;gap:16px;padding:16px 8px;border-radius:10px;background:#050301;border:1px solid #3a2412;margin-bottom:11px}
+.segs{position:relative;width:70px;height:118px}
+.seg{position:absolute;background:#231708;border-radius:3px;transition:background .15s,box-shadow .15s}
+.seg.on{background:#ff5a3c;box-shadow:0 0 12px rgba(255,90,60,.75)}
+.segs .a{left:12px;top:0;width:46px;height:9px}
+.segs .b{left:60px;top:10px;width:9px;height:46px}
+.segs .c{left:60px;top:62px;width:9px;height:46px}
+.segs .d{left:12px;top:109px;width:46px;height:9px}
+.segs .e{left:1px;top:62px;width:9px;height:46px}
+.segs .f{left:1px;top:10px;width:9px;height:46px}
+.segs .g{left:12px;top:55px;width:46px;height:9px}
+.broken{font:11px/1.7 monospace;color:#c09a6a}
+.broken b{color:#ffb84a}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts button{min-height:70px;border-radius:12px;border:1px solid #5a3a1c;background:linear-gradient(180deg,#2c1a0c,#180d05);color:#ffeeda;font:800 30px/1 ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #0c0602}
+.opts button:active{transform:translateY(2px);box-shadow:0 1px 0 #0c0602}
+.opts button.no{border-color:#b04a2a;background:#3a1a10;color:#ff9a7a;animation:sk .26s}
+.opts button.yes{border-color:#5fd08a;background:#173a26;color:#b6ffd0}
+@keyframes sk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:22px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:#d0b18a}
+.msg.ok{color:#a8e08a}.msg.no{color:#ff9a7a}
+.tip{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.8;color:#a0805a}
+.tip b{color:#ffb84a}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.foot button{min-height:40px;padding:9px 22px;border:1px solid #5a3a1c;border-radius:9px;background:#1c1008;color:#c09a6a;font:600 13px/1.2 inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);max-width:88vw;padding:9px 15px;border-radius:9px;background:#2a1a0c;border:1px solid #8a6a2a;color:#ffeeda;font-size:12px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(9,5,2,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #8a6a2a;background:linear-gradient(180deg,#2e1e0a,#140d05)}
+.cno{font:10px/1.4 monospace;letter-spacing:.14em;color:#c09a6a}
+.card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.06em;color:#ffb84a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#d0b18a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;background:#22170a;color:#ffd88a;font:10px/1 monospace;letter-spacing:.1em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #8a6a2a;background:#3a2410;color:#ffeeda;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2077 / score-backlight</div>
+<main class="wrap">
+  <h1 id="title">记分牌的坏灯管</h1>
+  <p class="sub">老记分牌的七段灯管坏了几根。<b>坏掉的那几根本来该亮的，现在也黑着。</b><br>看清亮着的这几段，再数一数黑了几根，从四个候选里认出它本来是个几。</p>
+  <div class="hud"><span>第 <b id="round">1</b> / 4 位</span><span>坏了 <b id="dead">3</b> 根</span><span class="bad">认错 <b id="wrong">0</b> / 3</span></div>
+  <section class="board">
+    <div class="screen"><div class="segs" id="segs"></div><div class="broken" id="broken"></div></div>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg">先看它缺了哪几段。</p>
+  </section>
+  <p class="tip"><b>七段的排法：</b>上横、右上竖、右下竖、下横、左下竖、左上竖、中横——一共七根。<br>每根黑着的灯管，可能是本来就该黑，也可能是坏了。</p>
+  <div class="foot"><button id="reset" type="button">换一位数字</button></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2077 · 四位认齐</div>
+    <h2 id="ctitle">四个数字，都认出来了</h2>
+    <p id="ctext">最后一位数字亮齐了，记分牌上的总分自己跳了一下：原本糊成一片的分数，现在清清楚楚。可它显示的分数，比你这辈子的最高分还高。</p>
+    <span class="frag" id="cfrag">FRAG-2077 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
+  var ORD='abcdefg', MAXWRONG=3, ac=null;
+  var $=function(id){return document.getElementById(id);};
+  var round=0, wrong=0, answer=0, litMask=0, deadCount=0, locked=false, over=false, choices=[];
+
+  function maskOf(d){ var m=0; SEG[d].split('').forEach(function(ch){ m|=1<<ORD.indexOf(ch); }); return m; }
+  function bits(m){ var c=0; while(m){ c+=m&1; m>>>=1; } return c; }
+  function blip(f,ms,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+ms/1000+.02);
+    }catch(e){}
+  }
+  function say(s,c){ var m=$('msg'); m.textContent=s; m.className='msg'+(c?' '+c:''); }
+  function toast(s){
+    var el=$('toast'); el.textContent=s; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },3200);
+  }
+
+  function fits(d){ var m=maskOf(d); return (m&litMask)===litMask && bits(m^litMask)===deadCount; }
+
+  function build(){
+    for(var attempt=0;attempt<400;attempt++){
+      var d=Math.floor(Math.random()*10);
+      var m=maskOf(d);
+      var on=[]; for(var i=0;i<7;i++) if(m&(1<<i)) on.push(i);
+      if(on.length<3) continue;
+      var k=1+Math.floor(Math.random()*Math.min(3,on.length-2));
+      // 随机去掉 k 根
+      var arr=on.slice();
+      for(var j=arr.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=arr[j]; arr[j]=arr[r]; arr[r]=t; }
+      var lit=m;
+      for(var q=0;q<k;q++) lit &= ~(1<<arr[q]);
+      // 统计所有符合的候选数字
+      var cand=[];
+      for(var n=0;n<10;n++){ var mm=maskOf(n); if((mm&lit)===lit && bits(mm^lit)===k) cand.push(n); }
+      if(cand.length!==1) continue;
+      answer=d; litMask=lit; deadCount=k;
+      // 选项：答案 + 3 个其它数字（打乱）
+      var others=[]; for(var z=0;z<10;z++) if(z!==d) others.push(z);
+      for(var o=others.length-1;o>0;o--){ var rr=Math.floor(Math.random()*(o+1)); var tmp=others[o]; others[o]=others[rr]; others[rr]=tmp; }
+      choices=[d,others[0],others[1],others[2]];
+      for(var c=choices.length-1;c>0;c--){ var r2=Math.floor(Math.random()*(c+1)); var t2=choices[c]; choices[c]=choices[r2]; choices[r2]=t2; }
+      locked=false;
+      $('round').textContent=round+1;
+      $('dead').textContent=k;
+      render();
+      say('这一位坏了 '+k+' 根灯管。它本来是个几？');
+      return;
+    }
+    // 极端兜底
+    answer=8; litMask=maskOf(8); deadCount=0; choices=[8,0,6,9]; render();
+  }
+  function render(){
+    var box=$('segs'); box.innerHTML='';
+    ORD.split('').forEach(function(ch,i){
+      var d=document.createElement('div');
+      d.className='seg '+ch+((litMask&(1<<i))?' on':'');
+      box.appendChild(d);
+    });
+    $('broken').innerHTML='本屏亮着 <b>'+bits(litMask)+'</b> 段<br>坏了 <b>'+deadCount+'</b> 根灯管<br><br><span style="color:#8a6a44">亮着的一定原本就该亮<br>黑着的可能是坏的</span>';
+    var ob=$('opts'); ob.innerHTML='';
+    choices.forEach(function(v){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=v;
+      b.addEventListener('click',(function(el,val){ return function(){ pick(el,val); }; })(b,v));
+      ob.appendChild(b);
+    });
+  }
+  function pick(btn,v){
+    if(locked||over) return;
+    if(v===answer){
+      locked=true; btn.className='yes';
+      blip(760,100); setTimeout(function(){ blip(1000,130); },100);
+      say('对上了：就是个 '+answer+'。','ok');
+      round++;
+      if(round>=4){ over=true; setTimeout(function(){ end(true); },750); }
+      else setTimeout(function(){ build(); },850);
+    } else {
+      wrong++; $('wrong').textContent=wrong;
+      btn.className='no';
+      blip(150,200,'sawtooth');
+      say('不是 '+v+'——它亮不了屏幕上这几段。','no');
+      setTimeout(function(){ btn.className=''; },420);
+      if(wrong>=MAXWRONG){ over=true; locked=true; setTimeout(function(){ end(false); },750); }
+    }
+  }
+
+  var th=0;
+  $('title').addEventListener('click',function(){
+    th++;
+    if(th===5){ th=0; toast('记分牌底板里头，用记号笔写着七个字：「灯管换了，分数不换。」'); }
+  });
+  (function(){
+    var el=$('segs'), tm=null;
+    var st=function(){ clearTimeout(tm); tm=setTimeout(function(){ toast('你把脸贴到灯管前：暗掉的那几段玻璃壁上，各有一个很小的数字刻痕，连起来是 2043、2057、2065、2078、2104。'); blip(280,160,'sine'); },1900); };
+    var sp=function(){ clearTimeout(tm); };
+    el.addEventListener('pointerdown',st); el.addEventListener('pointerup',sp);
+    el.addEventListener('pointerleave',sp); el.addEventListener('pointercancel',sp);
+    el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  })();
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2077')<0){ arr.push('FRAG-2077'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2077 · 四位认齐':'ARCHIVE 2077 · 认岔了';
+    $('ctitle').textContent=win?'四个数字，都认出来了':'认错三次，记分牌熄了';
+    $('ctext').textContent=win
+      ?'最后一位数字亮齐了，记分牌上的总分自己跳了一下：原本糊成一片的分数，现在清清楚楚。可它显示的分数，比你这辈子的最高分还高。'
+      :'第三次认错，记分牌「啪」地灭了，只剩几个坏灯管偶尔闪一下。屏幕上那行数字，从头到尾没让你看清。';
+    $('cfrag').textContent=win?'FRAG-2077 · 已收入':'FRAG-2077 · 未收入';
+  }
+  function end(win){
+    if(win) saveFrag();
+    fill(win); $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true; saveFrag(); fill(true); $('overlay').classList.add('on');
+  };
+  function restart(){
+    round=0; wrong=0; over=false; locked=false;
+    $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    build();
+  }
+  $('reset').addEventListener('click',restart);
+  $('again').addEventListener('click',restart);
+  restart();
+})();
+</script>
+</body>
+</html>

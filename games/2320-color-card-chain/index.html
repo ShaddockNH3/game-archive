@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变色接牌 · 档案 2320</title>
+<meta name="ga:title" content="变色接牌">
+<meta name="ga:tagline" content="红黄绿蓝四种牌，同色或同数就能接。手里的牌先出完的人赢——对面那位出牌，从不犹豫。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#f2ecdc;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(600px 360px at 50% -8%,#2b2f40,#171a26 58%,#0b0d14)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8b90b0;text-decoration:none;z-index:40}
+.back:hover{color:#f2c56a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f6787;z-index:40}
+.wrap{max-width:440px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(25px,7.8vw,35px);letter-spacing:.16em;text-indent:.16em;color:#f6eede;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 10px;max-width:390px;text-align:center;font-size:12.5px;line-height:1.82;color:#a2a8c4}
+.sub b{color:#f2c56a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8b90b0}
+.hud b{color:#f2c56a;font-size:13px}
+.table{padding:14px 12px;border-radius:14px;border:1px solid #343a55;background:linear-gradient(180deg,#1e2233,#131622);box-shadow:inset 0 0 34px rgba(0,0,0,.35)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.who{font:11px/1.5 ui-monospace,Menlo,monospace;color:#8b90b0}
+.who b{display:block;color:#f2c56a;font-size:13px;letter-spacing:.06em}
+.aiBacks{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.backcard{width:26px;height:36px;border-radius:5px;background:repeating-linear-gradient(45deg,#3c4a7a 0 4px,#2a355c 4px 8px);border:1px solid #4e5c8c}
+.center{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px}
+.deckWrap{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.deckStack{width:62px;height:88px;border-radius:8px;position:relative}
+.deckStack i{position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(45deg,#3c4a7a 0 5px,#2a355c 5px 10px);border:1px solid #56649a}
+.deckStack i:nth-child(2){transform:translate(-3px,-3px)}
+.deckStack i:nth-child(3){transform:translate(-6px,-6px)}
+.deckWrap small{font:10px/1 ui-monospace,Menlo,monospace;color:#8b90b0;letter-spacing:.06em}
+.pile{position:relative;width:78px;height:106px}
+.pcard{width:62px;height:88px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:800 30px/1 "Songti SC","STSong",serif;color:#fffdf5;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.78)}
+.pcard.mid{width:78px;height:106px;font-size:38px;position:absolute;left:0;top:0}
+.pile .under{position:absolute;left:6px;top:6px;transform:rotate(7deg);opacity:.75}
+.c0{background:linear-gradient(160deg,#e2554a,#b7342c)}
+.c1{background:linear-gradient(160deg,#f0c04a,#c8932a)}
+.c2{background:linear-gradient(160deg,#5cbb6a,#2f8a44)}
+.c3{background:linear-gradient(160deg,#4f8fe0,#2c5fb0)}
+.wild{background:conic-gradient(from 20deg,#e2554a,#f0c04a,#5cbb6a,#4f8fe0,#e2554a)}
+.say{min-height:38px;margin:0 0 10px;text-align:center;font-size:12.5px;line-height:1.7;color:#a2a8c4}
+.say.ok{color:#9fe0a6}.say.bad{color:#f39a86}
+.hand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:96px;margin-bottom:11px}
+.hcard{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;transition:transform .1s;position:relative}
+.hcard .pcard{width:56px;height:80px;font-size:26px}
+.hcard:hover{transform:translateY(-5px)}
+.hcard.playable .pcard{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 3px #f2c56a,0 8px 14px rgba(0,0,0,.3)}
+.hcard.bad{animation:sh .26s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.actions{display:flex;gap:8px;justify-content:center}
+.actions button{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid #3f4a72;background:#1c2238;color:#d9def2;font:600 13px/1 inherit;cursor:pointer}
+.actions .main{background:linear-gradient(180deg,#e2b55c,#bd8a2e);color:#241806;border-color:#8a6420;box-shadow:0 4px 0 #6a4a14}
+.actions button:disabled{opacity:.38;cursor:default}
+.colorPick{display:none;gap:8px;justify-content:center;margin-top:10px}
+.colorPick.on{display:flex}
+.colorPick button{width:52px;height:40px;border-radius:9px;border:2px solid rgba(255,255,255,.6);cursor:pointer;font:700 12px/1 inherit;color:#fffdf5}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #343a55;border-radius:9px;font-size:11.5px;line-height:1.85;color:#8b90b0}
+.tip b{color:#f2c56a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,14,.93);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #3f4a72;background:linear-gradient(180deg,#20263c,#0e1120)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8b90b0}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#f6eede}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a2a8c4}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #b08a3e;color:#f2c56a;background:#161a2a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#f6eede;background:#252c46;border:1px solid #3f4a72}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#f6eede;color:#1a1e30;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2320 / color-card-chain</div>
+<main class="wrap">
+  <h1>变色接牌</h1>
+  <p class="sub">四种颜色、八种数字，外加几张没有颜色的「变」。<b>同色或同数就能接</b>；<br>接不上只能摸一张。你和对面各五张牌，谁先出完谁赢。</p>
+  <div class="hud"><span>你的牌 <b id="myN">5</b> 张</span><span>对面 <b id="aiN">5</b> 张</span><span>牌堆 <b id="deckN">0</b> 张</span></div>
+  <section class="table">
+    <div class="row">
+      <div class="who">对面<b id="aiLabel">正在摆牌</b></div>
+      <div class="aiBacks" id="aiBacks"></div>
+    </div>
+    <div class="center">
+      <div class="deckWrap" id="deckWrap"><div class="deckStack"><i></i><i></i><i></i></div><small>点牌堆摸牌</small></div>
+      <div class="pile" id="pile"></div>
+    </div>
+    <p class="say" id="say" role="status">你先出。挑一张同色或同数的牌。</p>
+    <div class="hand" id="hand"></div>
+    <div class="actions">
+      <button class="main" id="drawBtn" type="button">摸一张</button>
+      <button id="again2" type="button">重新发牌</button>
+    </div>
+    <div class="colorPick" id="colorPick"></div>
+    <p class="tip"><b>牌桌规矩：</b>手上有能接的牌，就必须出；一张都接不上，才准摸牌，摸完轮到你对面。打出「变」的时候，由出牌人指定接下来的颜色。先出完手牌的人赢。</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2320 · 牌局终了</small>
+    <h2 id="ctitle">你先出完了</h2>
+    <p id="ctext">最后一张牌落在桌面中央，对面把手里剩下的牌摊开，又慢慢合上：「颜色这东西，说变就变。」它把牌一张张收进盒子，盒底压着 2325 号档案的封条。</p>
+    <span class="frag" id="cfrag">FRAG-2320 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再发一副</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var COLORS=['红','黄','绿','蓝'], COLORVAL=['#c0342c','#c8932a','#2f8a44','#2c5fb0'];
+  var deck=[], discards=[], cur=null, hand=[], aiHand=[], turn='you', over=false, locked=true, pendingWild=null, colorPickOn=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function buildDeck(){
+    var d=[];
+    for(var c=0;c<4;c++) for(var n=0;n<8;n++){ d.push({c:c,n:n}); d.push({c:c,n:n}); }
+    for(var w=0;w<4;w++) d.push({c:-1,n:-1,wild:true});
+    for(var i=d.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+    return d;
+  }
+  function draw(){
+    if(!deck.length){
+      if(discards.length<=1) return null;
+      var top=discards.pop();
+      deck=discards.slice(); discards=[top];
+      for(var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+    }
+    return deck.pop()||null;
+  }
+  function cardClass(c){ return c.wild?'wild':('c'+c.c); }
+  function cardText(c){ return c.wild?'变':String(c.n); }
+  function playable(c){
+    if(!cur) return true;
+    if(c.wild) return true;
+    return c.c===cur.c || c.n===cur.n;
+  }
+  function hasPlayable(list){ return list.some(playable); }
+
+  function renderPile(){
+    var p=$('pile');
+    var under='';
+    var prev=discards.length>=2?discards[discards.length-2]:null;
+    if(prev) under='<div class="pcard '+cardClass(prev)+' under">'+cardText(prev)+'</div>';
+    p.innerHTML=under+'<div class="pcard mid '+cardClass(cur)+'">'+cardText(cur)+'</div>';
+  }
+  function renderHand(){
+    var box=$('hand'); box.innerHTML='';
+    hand.forEach(function(c,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='hcard'+(playable(c)&&turn==='you'&&!over?' playable':'');
+      b.innerHTML='<div class="pcard '+cardClass(c)+'">'+cardText(c)+'</div>';
+      b.addEventListener('click',function(){ tryPlay(i,b); });
+      box.appendChild(b);
+    });
+    $('myN').textContent=hand.length;
+    $('aiN').textContent=aiHand.length;
+    $('deckN').textContent=deck.length;
+    var backs=$('aiBacks'); backs.innerHTML='';
+    for(var k=0;k<aiHand.length;k++){ var s=document.createElement('div'); s.className='backcard'; backs.appendChild(s); }
+    $('drawBtn').disabled=!(turn==='you'&&!over&&!colorPickOn&&!hasPlayable(hand));
+  }
+  function say(t,cls){ var m=$('say'); m.textContent=t; m.className='say'+(cls?' '+cls:''); }
+
+  function tryPlay(i,btn){
+    if(over||locked||turn!=='you'||colorPickOn) return;
+    var c=hand[i];
+    if(!playable(c)){
+      btn.classList.add('bad'); setTimeout(function(){ btn.classList.remove('bad'); },300);
+      say('这张接不上：要同色，或者同数。','bad');
+      return;
+    }
+    if(c.wild){ openColorPick(i); return; }
+    doPlay(i, c.c);
+  }
+
+  function openColorPick(i){
+    pendingWild=i; colorPickOn=true;
+    var box=$('colorPick'); box.innerHTML=''; box.classList.add('on');
+    COLORS.forEach(function(name,k){
+      var b=document.createElement('button');
+      b.type='button'; b.style.background=COLORVAL[k]; b.textContent=name;
+      b.addEventListener('click',function(){ closeColorPick(); doPlay(pendingWild,k); });
+      box.appendChild(b);
+    });
+    say('打出「变」：指定接下来的颜色。','');
+    renderHand();
+  }
+  function closeColorPick(){ colorPickOn=false; pendingWild=null; $('colorPick').classList.remove('on'); }
+
+  function doPlay(i, newColor){
+    var c=hand.splice(i,1)[0];
+    if(c.wild) c={c:newColor,n:-1,wild:true,chosen:newColor};
+    c.chosen=newColor;
+    discards.push(c);
+    if(c.wild){
+      cur={c:newColor,n:-1,wild:true,chosen:newColor};
+    } else {
+      cur={c:c.c,n:c.n};
+    }
+    blip(480,0.06,'triangle');
+    renderPile(); renderHand();
+    if(!hand.length){ over=true; say('你出完了！','ok'); setTimeout(function(){ finish(true); },600); return; }
+    turn='ai'; locked=true;
+    say('你接上了。轮到对面……','');
+    setTimeout(aiTurn,650);
+  }
+
+  function aiTurn(){
+    if(over) return;
+    var idx=-1;
+    for(var i=0;i<aiHand.length;i++){ if(!aiHand[i].wild && playable(aiHand[i])){ idx=i; break; } }
+    if(idx<0){ for(var j=0;j<aiHand.length;j++){ if(aiHand[j].wild){ idx=j; break; } } }
+    if(idx>=0){
+      var c=aiHand.splice(idx,1)[0];
+      var newColor;
+      if(c.wild){
+        var cnt=[0,0,0,0];
+        aiHand.forEach(function(x){ if(!x.wild) cnt[x.c]++; });
+        newColor=cnt.indexOf(Math.max.apply(null,cnt));
+        cur={c:newColor,n:-1,wild:true};
+      } else {
+        cur={c:c.c,n:c.n};
+      }
+      c.chosen=cur.c;
+      discards.push(c);
+      blip(260,0.06,'sine');
+      renderPile(); renderHand();
+      if(!aiHand.length){ over=true; say('对面把牌出完了。','bad'); setTimeout(function(){ finish(false); },650); return; }
+      turn='you'; locked=false;
+      say('对面出了一张'+(c.wild?'「变」，改成了'+COLORS[cur.c]+'色':' '+COLORS[cur.c]+' '+c.n)+'。该你了。','');
+      renderHand();
+    } else {
+      var got=draw();
+      if(got){ aiHand.push(got); blip(200,0.05,'sine'); }
+      renderHand();
+      turn='you'; locked=false;
+      say('对面接不上，摸了一张。该你了——台面是'+(cur.wild?COLORS[cur.c]+'色':COLORS[cur.c]+' '+cur.n)+'。','');
+      renderHand();
+    }
+  }
+
+  function playerDraw(){
+    if(over||locked||turn!=='you'||colorPickOn) return;
+    if(hasPlayable(hand)){ say('手上有能接的牌，就得先出——这是规矩。','bad'); return; }
+    var c=draw();
+    if(!c){ say('牌堆和弃牌堆都空了，这局只好和棋。','bad'); over=true; setTimeout(function(){ finish(false); },700); return; }
+    hand.push(c);
+    blip(220,0.05,'sine');
+    renderHand();
+    turn='ai'; locked=true;
+    say('摸了一张'+cardText(c)+'。手气如何，下一轮见。','');
+    setTimeout(aiTurn,700);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2320')===-1){ a.push('FRAG-2320'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2320 · 牌局终了':'ARCHIVE 2320 · 对面先出完';
+    $('ctitle').textContent=win?'你先出完了':'对面先出完了';
+    $('ctext').textContent=win
+      ?'最后一张牌落在桌面中央，对面把手里剩下的牌摊开，又慢慢合上：「颜色这东西，说变就变。」它把牌一张张收进盒子，盒底压着 2325 号档案的封条。'
+      :'对面把最后一张牌轻轻放下，剩下你在那儿攥着一手颜色。它说：「别急，这副牌里还有几张没印颜色的，下回你会摸到。」';
+    $('cfrag').textContent=win?'FRAG-2320 · 已收入':'FRAG-2320 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=true; turn='you'; pendingWild=null; colorPickOn=false;
+    $('colorPick').classList.remove('on');
+    deck=buildDeck(); discards=[]; hand=[]; aiHand=[];
+    for(var i=0;i<5;i++){ hand.push(draw()); aiHand.push(draw()); }
+    // 台面起始牌不能是「变」
+    do { cur=draw(); } while(cur.wild);
+    discards.push(cur);
+    $('overlay').classList.remove('on');
+    $('aiLabel').textContent='正在摆牌';
+    renderPile(); renderHand();
+    say('你先出。台面是'+COLORS[cur.c]+' '+cardText(cur)+'，挑一张同色或同数的牌。','');
+    locked=false;
+    turn='you';
+  }
+
+  $('drawBtn').addEventListener('click',playerDraw);
+  $('deckWrap').addEventListener('click',function(){
+    if(!over&&turn==='you'&&!locked) playerDraw();
+  });
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var deckTaps=0, deckAt=0;
+  $('deckWrap').addEventListener('click',function(){
+    var now=Date.now(); if(now-deckAt>1400) deckTaps=0; deckAt=now; deckTaps++;
+    if(deckTaps>=5){
+      deckTaps=0;
+      var t=$('toast'); t.textContent='牌堆最底下压着一张没有颜色的牌，牌角印着 2325——它不属于这副牌，可每副牌里都有它。';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3000);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

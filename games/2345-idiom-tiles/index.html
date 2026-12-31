@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四个字，剩一张 · 档案 2345</title>
+<meta name="ga:title" content="四个字，剩一张">
+<meta name="ga:tagline" content="五张字牌摊在桌上，其中四张能按顺序念成一句成语，剩下那张纯属凑数。依次点出四个字，六回里对五回。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 12px 46px;color:#2c2a20;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#f3eddc,#e2d7b8 55%,#c9ba94)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a6c4a;text-decoration:none;z-index:40}
+.back:hover{color:#a8321a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a7c5c;z-index:40}
+.wrap{max-width:430px;margin:0 auto}
+h1{margin:0 0 7px;text-align:center;font-size:clamp(24px,7.4vw,34px);letter-spacing:.14em;color:#33290f;font-weight:800;font-family:"Songti SC","STSong","SimSun",serif}
+.sub{margin:0 auto 11px;max-width:385px;text-align:center;font-size:12.5px;line-height:1.82;color:#63542c}
+.sub b{color:#a8321a}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7a6c4a}
+.hud b{color:#33290f;font-size:13px}
+.table{padding:14px 12px 13px;border-radius:14px;border:1px solid #b3a274;background:linear-gradient(180deg,#fbf4e2,#eadcbc);box-shadow:0 5px 0 #b3a274,0 14px 24px rgba(80,60,20,.2)}
+.slots{display:flex;justify-content:center;gap:9px;margin-bottom:12px}
+.slot{width:58px;height:66px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:1px dashed #b3a274;background:rgba(255,252,240,.55);font:800 30px/1 "Songti SC","STSong","SimSun",serif;color:#33290f}
+.slot.filled{border:1px solid #a8321a;background:#fff7e4;box-shadow:0 3px 0 #b08a58}
+.slot.ok{border-color:#3f8a5a;color:#1f5a34;background:#eef8ec;box-shadow:0 3px 0 #3f8a5a}
+.slot.bad{border-color:#a8321a;color:#a8321a}
+.tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.tile{position:relative;width:58px;height:66px;border-radius:9px;border:0;padding:0;cursor:pointer;background:linear-gradient(170deg,#fffdf4,#e8dcc0);box-shadow:0 3px 0 #a8956a,0 0 0 1px #a8956a;color:#2a241a;font:800 30px/1 "Songti SC","STSong","SimSun",serif;transition:transform .1s,box-shadow .1s}
+.tile:hover{transform:translateY(-4px)}
+.tile.picked{background:linear-gradient(170deg,#ffe9ac,#e6c377);box-shadow:0 0 0 3px #a8321a;transform:translateY(-5px)}
+.tile.picked::after{content:attr(data-ord);position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#a8321a;color:#fff3e2;font:700 10px/16px ui-monospace,Menlo,monospace;text-align:center}
+.tile.used{opacity:.32}
+.actions{display:flex;gap:8px;justify-content:center}
+.actions button{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid #b3a274;background:#fffaf0;color:#5a4a28;font:600 13px/1 inherit;cursor:pointer}
+.actions .main{background:linear-gradient(180deg,#c8553d,#a5382a);color:#fff3e2;border-color:#8a2a1e;box-shadow:0 4px 0 #6d2016}
+.msg{min-height:48px;margin:11px 0 0;text-align:center;font-size:12.5px;line-height:1.72;color:#63542c}
+.msg.ok{color:#2f6a2a}.msg.bad{color:#a8321a}
+.tip{margin:12px 0 0;padding:9px 12px;border:1px dashed #b3a274;border-radius:9px;font-size:11.5px;line-height:1.85;color:#7a6c4a}
+.tip b{color:#a8321a}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);max-width:330px;padding:9px 15px;border-radius:10px;background:#33290f;color:#f6e7c6;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:55;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,22,8,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:352px;max-height:90vh;overflow:auto;padding:24px 20px;text-align:center;border-radius:14px;border:1px solid #b08a58;background:linear-gradient(180deg,#f8ecd2,#e6d3ad)}
+.card small{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a6842}
+.card h2{margin:10px 0;font-size:22px;letter-spacing:.1em;color:#3a2410}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a4a28}
+.frag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;border:1px solid #a8321f;color:#a8321f;background:#fff7e4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:600 13px/1.2 inherit;color:#fff3e2;background:#a5382a;border:1px solid #8a2a1e}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2345 / idiom-tiles</div>
+<main class="wrap">
+  <h1 id="title">四个字，剩一张</h1>
+  <p class="sub">五张字牌摊开：<b>四个字按顺序念，是一句成语</b>，剩下那一张是凑数的。<br>点四个字拼成它。六回里对五回，摊主把多出来的那张送你。</p>
+  <div class="hud"><span>第 <b id="rd">1</b> / 6 回</span><span>拼对 <b id="right">0</b></span><span>拼错 <b id="wrong">0</b> / 2</span></div>
+  <section class="table">
+    <div class="slots" id="slots"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="actions">
+      <button id="clear" type="button">重选</button>
+      <button class="main" id="again2" type="button">换五张</button>
+    </div>
+    <p class="msg" id="msg" role="status">先找最眼熟的那四个字。</p>
+  </section>
+  <p class="tip"><b>摊主的提示：</b>成语多是「一、二、三、四」那样有来有往的语序，读着别扭的，多半就是那张凑数的。点错了字可以再点一次取消，四个都点齐了才开判定。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <small id="cno">ARCHIVE 2345 · 拼完六回</small>
+    <h2 id="ctitle">六回对五回，多出来的那张归你</h2>
+    <p id="ctext">摊主把带走的成语一张张码回盒里，单把那张凑数的推给你：「它跟哪句都不搭，留着吧。」你翻过来一看，牌背刻着一个 2325。</p>
+    <span class="frag" id="cfrag">FRAG-2345 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再要五张</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var IDIOMS=['一鸣惊人','画蛇添足','守株待兔','掩耳盗铃','亡羊补牢','对牛弹琴','井底之蛙','狐假虎威','刻舟求剑','杯弓蛇影','朝三暮四','叶公好龙','自相矛盾','望梅止渴','半途而废','愚公移山','惊弓之鸟','滥竽充数','买椟还珠','雪中送炭','破釜沉舟','卧薪尝胆','四面楚歌','指鹿为马'];
+  var POOL='天地日月山水火木金石风云雨雷电花草鸟鱼马牛羊虎龙兔蛇鸡狗猴车船门窗书剑灯茶酒棋牌桌椅春夏秋冬东南北中华';
+  var ROUNDS=6, MAXWRONG=2;
+  var idiom='', tiles=[], picked=[], round=0, right=0, wrong=0, locked=true, over=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function newRound(){
+    idiom=IDIOMS[Math.floor(Math.random()*IDIOMS.length)];
+    var chars=idiom.split('');
+    var extra;
+    do { extra=POOL[Math.floor(Math.random()*POOL.length)]; } while(chars.indexOf(extra)>=0);
+    tiles=shuffle(chars.concat([extra]));
+    picked=[]; locked=false;
+    $('rd').textContent=round+1;
+    $('msg').textContent='先找最眼熟的那四个字。'; $('msg').className='msg';
+    render();
+  }
+
+  function render(){
+    var s=$('slots'); s.innerHTML='';
+    for(var i=0;i<4;i++){
+      var d=document.createElement('div');
+      d.className='slot'+(i<picked.length?' filled':'');
+      d.textContent=i<picked.length?tiles[picked[i]]:'';
+      s.appendChild(d);
+    }
+    var box=$('tiles'); box.innerHTML='';
+    tiles.forEach(function(ch,i){
+      var b=document.createElement('button');
+      b.type='button';
+      var ord=picked.indexOf(i);
+      b.className='tile'+(ord>=0?' picked':'');
+      if(ord>=0) b.setAttribute('data-ord',ord+1);
+      b.textContent=ch;
+      b.addEventListener('click',function(){ tap(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function tap(i){
+    if(locked||over) return;
+    var pos=picked.indexOf(i);
+    if(pos>=0){ picked.splice(pos,1); blip(300,0.05); render(); return; }
+    if(picked.length>=4) return;
+    picked.push(i);
+    blip(420+picked.length*40,0.05);
+    render();
+    if(picked.length===4) check();
+  }
+
+  function check(){
+    locked=true;
+    var word=picked.map(function(i){ return tiles[i]; }).join('');
+    var slots=$('slots').children;
+    if(word===idiom){
+      right++; blip(680,0.1,'triangle'); setTimeout(function(){ blip(820,0.12,'triangle'); },90);
+      for(var k=0;k<4;k++) slots[k].className='slot ok';
+      $('msg').textContent='拼对了：「'+idiom+'」。多出来的那张是「'+tiles.filter(function(c){ return idiom.indexOf(c)<0; })[0]+'」。';
+      $('msg').className='msg ok';
+    } else {
+      wrong++; blip(140,0.22,'sawtooth');
+      for(var k2=0;k2<4;k2++) slots[k2].className='slot bad';
+      $('msg').textContent='拼错了：「'+word+'」不是成语，正确答案是「'+idiom+'」。'; $('msg').className='msg bad';
+    }
+    $('right').textContent=right; $('wrong').textContent=wrong;
+    setTimeout(function(){
+      round++;
+      if(wrong>=MAXWRONG){ over=true; finish(false); return; }
+      if(round>=ROUNDS){ over=true; finish(right>=5); return; }
+      newRound();
+    },1600);
+  }
+
+  function blip(freq,dur,shape){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!blip.c) blip.c=new AC();
+      var c=blip.c; if(c.state==='suspended') c.resume();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+      o.type=shape||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+
+  function store(){
+    try{
+      var s=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(s)) s=[];
+      if(s.indexOf('FRAG-2345')<0){ s.push('FRAG-2345'); localStorage.setItem('gameArchiveFrag',JSON.stringify(s)); }
+    }catch(e){}
+  }
+
+  function finish(win){
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 2345 · 拼完六回':'ARCHIVE 2345 · 字牌收摊';
+    $('ctitle').textContent=win?'六回对五回，多出来的那张归你':'拼错两回，字牌收摊';
+    $('ctext').textContent=win
+      ?'摊主把带走的成语一张张码回盒里，单把那张凑数的推给你：「它跟哪句都不搭，留着吧。」你翻过来一看，牌背刻着一个 2325。'
+      :'拼错两回，摊主把五张牌一拢：「读着不顺的就是杂牌，别硬拗。」他把字牌倒回木盒，盒盖上写着 2316。';
+    $('cfrag').textContent=win?'FRAG-2345 · 已收入':'FRAG-2345 · 未收入';
+    $('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ over=true; locked=true; store(); finish(true); };
+
+  function reset(){
+    over=false; locked=true; round=0; right=0; wrong=0;
+    $('right').textContent='0'; $('wrong').textContent='0';
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('clear').addEventListener('click',function(){
+    if(locked||over) return;
+    picked=[]; render();
+    $('msg').textContent='重新挑四个字。'; $('msg').className='msg';
+  });
+  $('again').addEventListener('click',reset);
+  $('again2').addEventListener('click',reset);
+
+  var taps=0, tapAt=0;
+  $('title').addEventListener('click',function(){
+    var now=Date.now(); if(now-tapAt>1400) taps=0; tapAt=now; taps++;
+    if(taps>=5){
+      taps=0;
+      var t=$('toast'); t.textContent='木盒底下压着半张旧签：「此盒字牌与 2316 号拼图摊同源；那边九块拼一句，这边五块剩一张，剩的那张编号 2325。」';
+      t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){ t.classList.remove('on'); },3200);
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>
