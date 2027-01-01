@@ -1,7 +1,7 @@
 // 真通关抽检：不调用 window.__GA_FINISH，只靠真实点击 / 键盘把游戏打到结局
-// 覆盖 7 个批次位置：110（批次 01 数字与算术）、1001（批次 15 音乐与声音 + 终章）、
+// 覆盖 8 个批次位置：110（批次 01 数字与算术）、1001（批次 15 音乐与声音 + 终章）、
 // 1458（批次 25 历史与民俗）、1502（批次 26 海洋与渔港）、2408（批次 39 铁路与车站）、
-// 2489 / 2501（批次 40 时间与终章）。
+// 2489 / 2501（批次 40 时间与终章）、3502（批次 56 读者加页）。
 // 每份进入后先把 __GA_FINISH 换成只记录调用的空壳，确保结局来自游戏自己的胜负逻辑。
 const path = require('path');
 const fs = require('fs');
@@ -292,6 +292,73 @@ async function play2501() {
   await sleep(400);
 }
 
+// ---------- 3502 多出来的一页：填目录卡 → 两段清样点出假话 → 最后一帖排 3501/3502/白页/白页 → 折起来 → 归档 ----------
+async function play3502() {
+  // 第一章：先点字块、再按进对应格（编号 3502 / 标题 多出来的一页 / 分类 meta / 片段 FRAG-3502）
+  async function place(tokText, slotLabel) {
+    const r = await p.evaluate(`(function () {
+      function pick(list, ok) { for (var i = 0; i < list.length; i++) { if (ok(list[i])) return list[i]; } return null; }
+      var t = pick(document.querySelectorAll('#tokens .tok'), function (b) {
+        return b.textContent.trim() === ${JSON.stringify(tokText)} && !b.classList.contains('gone') && !b.classList.contains('idle');
+      });
+      if (!t) return 'NO_TOKEN:' + ${JSON.stringify(tokText)};
+      t.click();
+      var sl = pick(document.querySelectorAll('#slots .slot'), function (b) {
+        var lb = b.querySelector('.lb'); return lb && lb.textContent.trim() === ${JSON.stringify(slotLabel)};
+      });
+      if (!sl) return 'NO_SLOT:' + ${JSON.stringify(slotLabel)};
+      sl.click();
+      return 'ok';
+    })()`);
+    if (r !== 'ok') throw new Error('第一章放字失败 ' + r);
+    await sleep(80);
+  }
+  await place('3502', '编号');
+  await place('多出来的一页', '标题');
+  await place('meta', '分类');
+  await place('FRAG-3502', '片段');
+  await sleep(200);
+
+  // 第二章：两段清样各点第 3 行（唯一假话），答对后约 1.1s 自动翻段
+  for (let round = 0; round < 2; round++) {
+    const msg = await p.evaluate(`(function () {
+      var lns = document.querySelectorAll('#proof .ln');
+      if (lns.length !== 3) return 'LINES:' + lns.length;
+      lns[2].click();
+      return 'ok';
+    })()`);
+    if (msg !== 'ok') throw new Error('第二章点假话失败 ' + msg);
+    await sleep(1350);
+  }
+  await sleep(300);
+
+  // 第三章：四格按 3501 / 3502 / 白页 / 白页
+  async function tile(tokText, idx) {
+    const r = await p.evaluate(`(function () {
+      var list = document.querySelectorAll('#tiles .tok'), t = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].textContent.trim() === ${JSON.stringify(tokText)} && !list[i].classList.contains('gone')) { t = list[i]; break; }
+      }
+      if (!t) return 'NO_TILE:' + ${JSON.stringify(tokText)};
+      t.click();
+      var pk = document.querySelectorAll('#sheet4 .pocket')[${idx}];
+      if (!pk) return 'NO_POCKET';
+      pk.click();
+      return 'ok';
+    })()`);
+    if (r !== 'ok') throw new Error('第三章排页失败 ' + r);
+    await sleep(80);
+  }
+  await tile('3501', 0);
+  await tile('3502', 1);
+  await tile('白页', 2);
+  await tile('白页', 3);
+  await p.evaluate(`document.getElementById('bindGo').click()`);
+  await sleep(250);
+  await p.evaluate(`document.getElementById('fileBtn').click()`);
+  await sleep(450);
+}
+
 (async () => {
   loadExamBank();
   p = await open(BASE + 'games/110-roman-market/index.html', 1100, 950);
@@ -306,6 +373,7 @@ async function play2501() {
     ['games/2408-switch-lever/index.html', 'FRAG-2408', '2408 道岔扳手（批次 39）', play2408],
     ['games/2489-hourglass-maze/index.html', 'FRAG-2489', '2489 沙漏迷宫（批次 40）', play2489],
     ['games/2501-finale-archive/index.html', 'FRAG-2501', '2501 终章档案（批次 40）', play2501],
+    ['games/3502-extra-page/index.html', 'FRAG-3502', '3502 多出来的一页（批次 56 读者加页）', play3502],
   ];
 
   for (const [rel, frag, label, play] of cases) {

@@ -2,13 +2,13 @@
 
 给接手这个仓库的人 / Agent 看的操作手册。用户向说明见 [README.md](README.md)，两份冲突时以本文件为准并回头修正 README。
 
-一句话：这是一个**收录 3500 份「不太对劲」的离线单文件小游戏**的档案库（第一季正卷 001–2501 共 2500 份 + 续卷第一波 2502–3501 共 1000 份），纯原生 HTML/CSS/JS，零运行时依赖，双击 `index.html` 就能玩。
+一句话：这是一个**收录 3501 份「不太对劲」的离线单文件小游戏**的档案库（第一季正卷 001–2501 共 2500 份 + 续卷第一波 2502–3501 共 1000 份 + 读者投稿加页 3502 共 1 份），纯原生 HTML/CSS/JS，零运行时依赖，双击 `index.html` 就能玩。
 
 ---
 
 ## 1. 红线（不可违反）
 
-1. **扩充走「续卷」这套规矩。** 2027-01-01 主人拍板开第二季续卷：**001–2501 封卷为第一季正卷**（2500 份，只缺 019），**2502 起接续卷**（2501 隐藏结局那句「2502 号，请下一位来写」就是接口）。续卷按波次滚动，终局目标 12,501（续卷共 10,000 份），每波约 1000 份 = 15 个主题批次（每批 62–67 份），批次号接在 `40` 后面顺延（续卷第一波是 `41`–`55`，下一波从 `56` 起）。每加一波必须同步：`archive.json` 的 `batch`/`theme`、首页 lead 的「三千五百份」与「001–3501 只少 019」、README 主题表与类别统计、`hallindex` 测试的批次数（当前 57）、E2E 冒烟分片（当前 `new15`–`new21`）、以及全库标题 / slug / 标语的唯一性。`check.js` 的批次覆盖校验已按最大编号动态计算，不用手改上限。
+1. **扩充走「续卷」这套规矩。** 2027-01-01 主人拍板开第二季续卷：**001–2501 封卷为第一季正卷**（2500 份，只缺 019），**2502 起接续卷**（2501 隐藏结局那句「2502 号，请下一位来写」就是接口）。续卷按波次滚动，终局目标 12,501（续卷共 10,000 份），每波约 1000 份 = 15 个主题批次（每批 62–67 份），批次号接在 `40` 后面顺延（续卷第一波是 `41`–`55`；`56` 是读者投稿加页《多出来的一页》3502，只此 1 份；下一波从 `57` 起）。每加一波必须同步：`archive.json` 的 `batch`/`theme`、首页 lead 的「三千五百零一份」与「001–3502 只少 019」、README 主题表与类别统计、`hallindex` 测试的批次数（当前 58）、E2E 冒烟分片（当前 `new15`–`new22`）、以及全库标题 / slug / 标语的唯一性。`check.js` 的批次覆盖校验已按最大编号动态计算，不用手改上限。
 2. **`archive.json` 是唯一事实来源。** 改完必须执行 `node tools/build-archive.js` 重新生成 `archive.js`（`file://` 下不能 `fetch`，大厅靠 `<script src="./archive.js">` 注入数据）。`tools/check.js` 会查两者是否同步。
 3. **单文件、零外链、`file://` 可玩。** 每份游戏只有一个 `index.html`，目录里**不许多余文件**；不许引 CDN、字体、图片、`fetch`/`XHR`/`importScripts`。唯一例外是根 `index.html` 里的 `workbuddy-analytics` 异步统计脚本（`check.js` 已放行，别照抄进游戏）。
 4. **没有占位。** 游戏里不许出现 TODO / FIXME / 占位符 / lorem ipsum；`check-new.js` 会拦。
@@ -24,20 +24,20 @@
 ```text
 game-archive/
 ├── index.html            大厅：卡片墙、搜索、类别/主题/进度筛选、排序、随机一份、返回定位、彩蛋
-├── archive.json          唯一事实来源：3500 条目录（no/slug/path/title/tagline/category/batch/theme/status/fragment）
+├── archive.json          唯一事实来源：3501 条目录（no/slug/path/title/tagline/category/batch/theme/status/fragment）
 ├── archive.js            由 archive.json 自动生成，勿手改
-├── games/<no>-<slug>/index.html   3500 份游戏（<no> 为 3 位补零，1000 起为 4 位）
+├── games/<no>-<slug>/index.html   3501 份游戏（<no> 为 3 位补零，1000 起为 4 位）
 ├── basement/index.html   隐藏页「地下室」：18 个柜子 + 019 号柜，不列入 archive.json
 ├── README.md             用户向文档：玩法、档案清单、主题批次表、配置、测试命令、已知问题
 ├── AGENTS.md             本文件
 └── tools/
     ├── build-archive.js  archive.json → archive.js（同时校验编号/slug/path 一致性）
     ├── check.js          全库静态体检（毫秒级~秒级，每次改完必跑）
-    ├── check-new.js      新增档案（110–3501）专项体检 + 可选无头 Chrome 冒烟（续卷 1000 份约 4 分钟，全量 110–3501 约 13 分钟）
+    ├── check-new.js      新增档案（110–3502）专项体检 + 可选无头 Chrome 冒烟（续卷 1000 份约 4 分钟，全量 110–3502 约 13 分钟）
     └── e2e/
         ├── cdp.js        极简 CDP 封装：open(url,w,h) / evaluate / shot / close / done
         ├── lib.js        makeChk() 断言器 + chkErrors()
-        ├── run.js        总入口：137 个用例，每个用例独立起无头 Chrome
+        ├── run.js        总入口：138 个用例，每个用例独立起无头 Chrome
         └── tests/*.js    108 个单测（001–109）+ new1–new14 批量冒烟 + 大厅/地下室/手机/真通关
 ```
 
@@ -51,7 +51,7 @@ game-archive/
 
 | 字段 | 说明 |
 | --- | --- |
-| `no` | 编号字符串。001–999 三位补零；1000–3501 四位不补零。**019 不存在** |
+| `no` | 编号字符串。001–999 三位补零；1000–3502 四位不补零。**019 不存在** |
 | `slug` | kebab-case 唯一英文短名，如 `hourglass-maze` |
 | `path` | `games/<no>-<slug>/index.html`，必须与目录名一致 |
 | `title` | 中文标题，全库唯一 |
@@ -62,7 +62,7 @@ game-archive/
 | `status` | 当前全部为 `"done"`；未完成条目用其它值且大厅显示为锁定卡 |
 | `fragment` | 异常编号，见下 |
 
-### 3.1 57 个主题批次（`batch` 与 `theme`）
+### 3.1 58 个主题批次（`batch` 与 `theme`）
 
 ```text
 main  001–018  主线             (18)
@@ -95,11 +95,12 @@ early 020–109  初批追加         (90)
 51    3172–3238 糖果与零食柜    (67)      52  3239–3305 宠物与兽医    (67)
 53    3306–3372 冰雪与寒带      (67)      54  3373–3439 沙漠与驼队    (67)
 55    3440–3501 杂货与旧货铺    (62)
+56    3502–3502 续卷 · 加页      (1)       ← 读者投稿（PR #1），改号自 2502
 ```
 
-（`41`–`55` 是续卷第一波；下一波从 `56` 起继续接。）
+（`41`–`55` 是续卷第一波；`56` 是读者投稿加页，只 3502 一份；下一波从 `57` 起继续接。）
 
-**不变量**：同 `batch` 的 `theme` 必须一致且唯一；每批编号连续；合起来覆盖 001–3501（019 除外）；数字批次必须 `01`…`55` 无缺号（`check.js` 按数据里的最大编号动态检查，加波次后自动延伸）。以上全部由 `tools/check.js` 的 `checkThemes()` 校验，新增/改号后跑一遍就知道有没有漏。
+**不变量**：同 `batch` 的 `theme` 必须一致且唯一；每批编号连续；合起来覆盖 001–3502（019 除外）；数字批次必须 `01`…`56` 无缺号（`check.js` 按数据里的最大编号动态检查，加波次后自动延伸）。以上全部由 `tools/check.js` 的 `checkThemes()` 校验，新增/改号后跑一遍就知道有没有漏。
 
 ### 3.2 FRAG（异常编号）规则
 
@@ -108,7 +109,7 @@ early 020–109  初批追加         (90)
 - 001–018 → `FRAG-01`…`FRAG-18`（两位）
 - 020–099 → `FRAG-20`…`FRAG-99`（两位，不补第三位）
 - 100–999 → `FRAG-100`…`FRAG-999`（三位）
-- 1000–3501 → `FRAG-1000`…`FRAG-3501`（四位）
+- 1000–3502 → `FRAG-1000`…`FRAG-3502`（四位）
 
 019 没有 FRAG（它不在目录里，对应地下室 `gameArchiveSelf`）。查重时别拿 `'FRAG-' + no` 硬拼。
 
@@ -125,7 +126,7 @@ early 020–109  初批追加         (90)
 - 左上返回链接 `<a href="../../index.html">`；右上编号牌 `No.NNN / SLUG`
 - 结局层 `id="overlay"`（显示时加 class `on`），内含 `.frag` 徽标（文案 `FRAG-NNN · 已收入`）；结局层里的 `#again` 等可重开
 - 通关写 `localStorage.gameArchiveFrag` 数组（push 前查重），用 `try/catch` 包裹
-- 110–3501（3392 份）还必须暴露 `window.__GA_FINISH = function(){...}`：**初始状态直接调用也必须能弹结局层并入库**（批量冒烟靠它）。001–109 原 108 份没有这个钩子，由各自单测驱动 UI 通关。
+- 110–3502（3393 份）还必须暴露 `window.__GA_FINISH = function(){...}`：**初始状态直接调用也必须能弹结局层并入库**（批量冒烟靠它）。001–109 原 108 份没有这个钩子，由各自单测驱动 UI 通关。
 - **`__GA_FINISH` 只能给测试调用**：不得绑到 `onclick`/内联事件、`addEventListener('click'...)` 或键盘监听上（`check.js` 会拦）。正常结局走游戏自己的 `finish()`/`fill()` 逻辑。
 - 体积 2800 B–60000 B；CSS 花括号配平；无乱码控制字符；`</html>` 结尾
 - 视口 390px 宽与 1100px 宽都不得横向溢出（`overflow-x:hidden` 不是万能药，测试量 `documentElement.scrollWidth`）
@@ -143,7 +144,7 @@ early 020–109  初批追加         (90)
 
 ## 5. 大厅 `index.html` 结构
 
-单文件，内联 CSS + 一个 IIFE 脚本。渲染 3500 张卡（约 3.1 万 DOM 节点），搜索/筛选是纯前端切 `hidden`；`archive.js` 约 1.5 MB。到 12,500 张卡时必须先做分批渲染/虚拟滚动（见 §10 后续）。
+单文件，内联 CSS + 一个 IIFE 脚本。渲染 3501 张卡（约 3.1 万 DOM 节点），搜索/筛选是纯前端切 `hidden`；`archive.js` 约 1.5 MB。到 12,500 张卡时必须先做分批渲染/虚拟滚动（见 §10 后续）。
 
 ### 5.1 测试依赖的 DOM 钥匙（改名会炸测试，先 grep `tools/e2e/tests`）
 
@@ -151,12 +152,12 @@ early 020–109  初批追加         (90)
 | --- | --- |
 | `#q` | 搜索框（标题 / 编号 / slug / 标语 / 类别名 / 类别键 / 主题名 / batch / FRAG） |
 | `.chip[data-cat]` | 类别按钮，**固定 6 个**：`all` `ad` `puzzle` `mystery` `meta` `classic`；测试断言 `.chip` 数量 = 6 |
-| `#themeSel` | 主题批次下拉：`all` + 57 组；选项顺序 = archive.json 中首次出现顺序 |
+| `#themeSel` | 主题批次下拉：`all` + 58 组；选项顺序 = archive.json 中首次出现顺序 |
 | `#progSel` | 进度下拉：`all` / `todo`（未通关）/ `done`（已通关，看 `FRAG` 是否已收集） |
 | `#sortSel` | 排序：`no`（默认，编号升序）/ `title`（`localeCompare('zh-Hans-CN')`）/ `cat`（ad→puzzle→mystery→meta→classic） |
 | `#rand` | 随机一份；当前筛选内**优先未通关**，全通了才回退到全部；无结果时 `disabled` |
 | `.card[data-no]` | 卡片；`hidden` 表示被筛掉；`done`/`locked` 状态；`recent` 返回定位高亮 |
-| `#filterInfo` | 筛选行。默认 `hidden` 且 `textContent === ''`；有任一筛选/搜索时为 `筛选中：N / 3500 份 · …` |
+| `#filterInfo` | 筛选行。默认 `hidden` 且 `textContent === ''`；有任一筛选/搜索时为 `筛选中：N / 3501 份 · …` |
 | `#empty` / `#toast` / `#grid` / `#chips` | 空提示 / 提示条 / 卡片网格 / 类别按钮组 |
 | `#secretModal` `#eggGrid` `#secretTitle` `#secretClose` | 彩蛋「后门」面板 |
 | `#doneCount` `#fragCount` `#selfStat` `#doorHint` `#basementDoor` `#footInfo` `#footTip` `#footEgg` | 统计、暗门与页脚彩蛋 |
@@ -172,20 +173,20 @@ early 020–109  初批追加         (90)
 - `grid` 的 capture 点击监听写 `gameArchiveLastNo` 与 `gameArchiveLastOpen`（`{no,t}`）
 - `paintCounts()`：统计、全库集齐页脚彩蛋、主线 18 份暗门判定（只看 `no <= 18`）、019 标记
 
-**大厅初始状态不变量**（测试会断）：3500 张 `.card` 全部显示、6 个 `.chip`、`#filterInfo` 为空且 `hidden`、`#basementDoor` 隐藏（无主线进度时）、`localStorage` 为空时 `fragCount = "00"`。
+**大厅初始状态不变量**（测试会断）：3501 张 `.card` 全部显示、6 个 `.chip`、`#filterInfo` 为空且 `hidden`、`#basementDoor` 隐藏（无主线进度时）、`localStorage` 为空时 `fragCount = "00"`。
 
 ### 5.3 彩蛋与隐藏内容
 
 - 搜索暗号 `SPECIAL`：`019`（动态文案，看暗门开没开）、`鲸鱼`、`你自己`、`谁在看我`、`彩蛋`、`后门`。只有**完整词**命中，清空后 `filterInfo` 必须为空（测试会断）
 - `彩蛋` / `后门`、Konami 码 `↑↑↓↓←→←→BA`、或「随便一份」900ms 内连点 3 次 → `#secretModal`，列出 60 个彩蛋档案（每批 4 份，`EGG_NOS` 常量，与 `hall-eggs.js` 中的 `EGG_NOS` **必须手工保持一致**）
-- 标题连点 5 次 → 「有人在看」；页脚那句连点 3 次 → 追加一句；滚到最底 → 追加一句；全库 3500 个 FRAG 集齐 → 页脚改文案
+- 标题连点 5 次 → 「有人在看」；页脚那句连点 3 次 → 追加一句；滚到最底 → 追加一句；全库 3501 个 FRAG 集齐 → 页脚改文案
 - `localStorage`: `gameArchiveFrag`（数组）、`gameArchiveBasement`（数组，≤18）、`gameArchiveSelf`（`'1'` 表示 019 已归档）、`gameArchiveBackdoor`、`gameArchiveEggTitle`；`sessionStorage`: `gameArchiveLastOpen`、`gameArchiveLastNo`
 
 ### 5.4 地下室 `basement/index.html`
 
 - 不在 archive.json、不参与搜索与统计；18 个柜子对应 001–018，打开一个记一个到 `gameArchiveBasement`
 - 底部多一格 019 号柜：可「把我归档 / 再等等」，归档写 `gameArchiveSelf = '1'`，大厅顶部多出 `019 档案 · 你`
-- 只有主线 001–018 全部集齐，大厅才出现暗门；020–3501 不参与暗门判定
+- 只有主线 001–018 全部集齐，大厅才出现暗门；020–3502 不参与暗门判定
 
 ---
 
@@ -196,10 +197,10 @@ early 020–109  初批追加         (90)
 ```bash
 node tools/build-archive.js            # 改完 archive.json 必跑
 node tools/check.js                    # 全库静态体检（秒级）
-node tools/check-new.js 110 3501       # 新增档案静态专项（含批次内相似度，较慢）
+node tools/check-new.js 110 3502       # 新增档案静态专项（含批次内相似度，较慢）
 node tools/check-new.js 2489 2489      # 只看一份
-node tools/check-new.js 2502 3501 --smoke   # 续卷 1000 份冒烟，约 4 分钟（--verbose 列明细）；全量 110–3501 约 13 分钟
-node tools/e2e/run.js all              # 全量 137 用例，二十到三十分钟
+node tools/check-new.js 2502 3502 --smoke   # 续卷 1000 份 + 加页 1 份冒烟，约 4 分钟（--verbose 列明细）；全量 110–3502 约 13 分钟
+node tools/e2e/run.js all              # 全量 138 用例，二十到三十分钟
 node tools/e2e/run.js 005 017 new1     # 指定单测 / 分片
 node tools/e2e/run.js hall hallfilter hallindex hallreturn hallegs realplay basement mobile
 ```
@@ -223,17 +224,18 @@ node tools/e2e/run.js hall hallfilter hallindex hallreturn hallegs realplay base
 - `--smoke`：在同一个无头 Chrome 标签里逐份打开（390 宽）→ 检查加载/无报错/无横向溢出/有钩子 → **直接调用 `__GA_FINISH()`** → 断言结局层出现、`FRAG-<no>` 入库、有返回链接
 - **局限**：冒烟只能证明结局层与入库正常，**证明不了谜题有解、胜负可达**。真可玩性靠 `realplay` 抽检与人工/解算器。
 
-### 6.4 E2E 用例清单（`tools/e2e/run.js` 的 `CASES`，共 137）
+### 6.4 E2E 用例清单（`tools/e2e/run.js` 的 `CASES`，共 138）
 
 - `001`–`109`（108 个）：原 108 份逐份单测，全流程自动通关（BFS/DFS 找解、像素读门、按 `data-seq` 复现序列、压缩 `setTimeout` 等），断言 `FRAG` 入库。缺 019（隐藏）
 - `new1`–`new14`（14 个）：110–2501 共 2392 份分 14 片批量冒烟（每片 100–233 份，复用同一个页面逐份 `Page.navigate`；分片边界写在各自 `newN.js` 的 `run(from, to, tag)` 调用里，`new14` 是 2402–2501，`_newbulk.js` 是公共逻辑，每片单跑 240s 上限）
 - `new15`–`new21`（7 个）：续卷 2502–3501 共 1000 份分 7 片（6 片各 150 份 + `new21` 3402–3501 共 100 份），同一套冒烟逻辑
-- `hall`：卡片数 3500 / 全部 done / 统计 / 暗门逻辑（主线 18 份才开）/ 019 标记 / 页脚
+- `new22`（1 个）：3502 读者加页单份冒烟，同一套逻辑
+- `hall`：卡片数 3501 / 全部 done / 统计 / 暗门逻辑（主线 18 份才开）/ 019 标记 / 页脚
 - `hallfilter`：搜索、6 类别按钮、空结果、随机跳转
-- `hallindex`：主题下拉（`all` + 57 批，其中断言批次数 57）、主题计数、主题+类别叠加、进度筛选、排序三种、定位清筛选、随机优先未通关
+- `hallindex`：主题下拉（`all` + 58 批，其中断言批次数 58）、主题计数、主题+类别叠加、进度筛选、排序三种、定位清筛选、随机优先未通关
 - `hallreturn`：从档案退回定位、`?from=`/`#from-`、bfcache
 - `hallegs`：搜索暗号、彩蛋清单 60 项、Konami、连点标题/页脚、清空后 `filterInfo` 为空
-- `realplay`：**不调 `__GA_FINISH`**、纯点击/键盘真通关抽检 7 份（110、1001、1458、1502、2408、2489、2501），进入页面后把 `window.__GA_FINISH` 换成只记 `__CHEAT_CALLED` 的空壳
+- `realplay`：**不调 `__GA_FINISH`**、纯点击/键盘真通关抽检 8 份（110、1001、1458、1502、2408、2489、2501、3502），进入页面后把 `window.__GA_FINISH` 换成只记 `__CHEAT_CALLED` 的空壳
 - `basement`：18 柜 → 019 号柜 → 归档结局
 - `mobile`：390×844，大厅 + 地下室 + 001–109 全量 + 新增每 25 份抽 1 份（约 2 分钟）
 
@@ -281,8 +283,9 @@ node tools/e2e/run.js hall hallfilter hallindex hallreturn hallegs realplay base
 - **用例易 flaky 的两类**：① 页面用 `rAF` 加 class 的断言要按帧轮询，不能固定 `wait(60)`；② 随机掉落的断言要容错补步（见原 024 / 017 的处理）
 - **`_newbulk` 超时会吞掉卡点**：若某分片 240s 超时，对那一段用 `check-new --smoke` 分段定位（历史坑：某游戏 `for(...k--...)` 在 minimal 长度不变时原地死循环）
 - **`.card` 事件**：卡片点击靠 `#grid` 捕获阶段委托（读 `data-no`），别在卡片上 `stopPropagation`
-- **大厅一次渲染 3500 卡**（已知、可接受）；想优化时别破坏「所有卡一开始就在 DOM 里」的测试假设（`document.querySelectorAll('.card').length === ALL.length`）。续卷继续加到 12,500 之前必须先上分批/虚拟渲染并同步改测试
-- **`total + 1`**：集齐彩蛋文案用了 `total + 1`；首页 lead 的「三千五百份」「001–3501 只少一个 019」是硬编码文字，增删编号要一起改
+- **大厅一次渲染 3501 卡**（已知、可接受）；想优化时别破坏「所有卡一开始就在 DOM 里」的测试假设（`document.querySelectorAll('.card').length === ALL.length`）。续卷继续加到 12,500 之前必须先上分批/虚拟渲染并同步改测试
+- **`total + 1`**：集齐彩蛋文案用了 `total + 1`；首页 lead 的「三千五百零一份」「001–3502 只少一个 019」是硬编码文字，增删编号要一起改
+- **读者 PR #1（2502《多出来的一页》）**：原稿按 2500 份时的 main 写成 2502 号，合入时 2502 已被续卷第一波占用 → 改号 3502、单列批次 56，并把三章数目题（目录卡、两段清样、最后一帖页码）全部改写为 3501 份口径。合并用 `git merge -s ours pr-1` 只登记合并关系，内容整合放在紧随其后的 feat 提交里；PR 的 fork 是旧版，别再直接拿它的 archive.json / README / index.html。
 - **标题 / slug / 标语要全库唯一**：续卷每波 1000 份靠 15 个 subagent 并行写，撞名是常态（第一波抓到 `3136 传送带分拣` 撞 342、`3334 翻牌配对` 撞 3148，以及多起新老标题重复），合并进 archive 前必须跑全局唯一性扫描并改名；slug 按批次前缀（如 `map-`、`rx-`…）分段避免串车
 - **彩蛋列表 `EGG_NOS` 仍是 60 份**（只在 1502–2501 的批次里挑的，每批 4 份）；续卷批次没有彩蛋核心档案，`hall-eggs` 测试照旧只认这 60 个
 - **FRAG 去零规则**别写错（§3.2），历史查重脚本踩过 `'FRAG-'+no` 的坑
@@ -300,22 +303,22 @@ node tools/e2e/run.js hall hallfilter hallindex hallreturn hallegs realplay base
 - 提交：`git add <明确文件>` → `git commit -S -m "feat: 中文简述" -m "要点…"`；不要 `git add -A` 把 `.workbuddy` 之类带进去
 - 推送：`GIT_TERMINAL_PROMPT=0 git push`；改写已推历史用 `--force-with-lease`
 - **线上**：WorkBuddy 托管 `https://game-archive-42247.app.workbuddy.host/?sharecode=2QD7VDQ5QZ`。更新方式：**从 `game-archive/` 目录跑 `workbuddy_sites_deploy` 重发**（同目录复用原 app，链接不变，内容覆盖）。`git push` 不会更新线上。重发需当轮用户明确同意。验证：`archive.js?sharecode=…` 200 且条数正确；游戏页必须带 `?sharecode=` 才 200（不带 403 是托管访问控制）。`game-archive/` 自身没有 `.genie` 标记，标记在上级 `shenmi/` 根目录（`.wbapp_KRDRPvtwuHqNGahIPPxij6.genie`）
-- README 的「在线体验」「测试命令」「已知问题」随改动同步更新；改动 E2E 数量时 README 里的「137 个用例」也要改
+- README 的「在线体验」「测试命令」「已知问题」随改动同步更新；改动 E2E 数量时 README 里的「138 个用例」也要改
 
 ---
 
 ## 10. 当前状态快照（2027-01-01，含续卷第一波）
 
-- 总数 **3500 份**：第一季正卷 001–2501（2500 份）+ 续卷第一波 2502–3501（1000 份，主题批次 41–55）；全部 `done`；`archive.js` 约 1.4 MB，`games/` 约 49 MB（文件合计约 43 MB）
-- 校验状态：`check.js` 全过；`check-new.js 2502 3501` 静态全过；`new15`–`new21` 冒烟 7/7 全过（1000 份，约 2 分钟）；`hall` + `hallfilter` + `hallindex` + `hallreturn` + `hallegs` 5/5；`realplay` 7/7；`basement` 通过；`mobile` 通过（147.8s，390 宽含大厅 3500 卡）。大厅 3500 卡：31634 个 DOM 节点，桌面 DCL 约 246ms、筛选约 1.1ms
+- 总数 **3501 份**：第一季正卷 001–2501（2500 份）+ 续卷第一波 2502–3501（1000 份，主题批次 41–55）+ 读者投稿加页 3502（1 份，批次 56「续卷 · 加页」）；全部 `done`；`archive.js` 约 1.5 MB，`games/` 约 49 MB（文件合计约 43 MB）
+- 校验状态：`check.js` 全过；`check-new.js 3502 3502` 静态 + `--smoke` 全过；`new22` 过；`hall` + `hallfilter` + `hallindex` + `hallreturn` + `hallegs` + `realplay`（8 份，含 3502）+ `basement` + `mobile` 9/9 过（mobile 148.2s，390 宽含大厅 3501 卡）。上一轮全量 `new15`–`new21`、`realplay` 7/7、`mobile` 均在加页前跑过。大厅 3501 卡：约 3.17 万 DOM 节点，390 宽 DCL 234ms、筛选 2.6ms、堆 10MB
 - 续卷第一波由 15 个 subagent 并行写（每人一批 62–67 份），各自跑 `check-new` 静态 + `--smoke` 后，由主代理扫描文件 meta 生成 archive 条目；合并时抓到并改掉 2 处标题撞名（3136 原「传送带分拣」撞 342 → 改《面包带上的次序》；3334 原「翻牌配对」撞 3148 → 改《企鹅翻牌》）
 - 前一轮优化（审查结论落地）：archive 补 `batch`/`theme`，大厅加主题 / 进度 / 排序 / 随机优先未通关，`check.js` 加主题连续覆盖与钩子绑定检查，新增 `hallindex` 与 `realplay`，修 2489 第一关无解
 - 审查遗留（未动）：1502–2501 的 canvas 占比仅 3.4%、格子点选解谜占 665/692；续卷第一波各批玩法类型分布尚未统计
-- 待做：本轮改动尚未 push / 重发线上（需用户当轮明确同意）；`realplay` 仍只覆盖 7 份，续卷 1000 份目前只有批量冒烟
+- 2027-01-01 傍晚：合入读者 PR #1（`chore: 合并 PR #1 投稿` + `feat: 收入读者投稿 3502《多出来的一页》`），改号 2502→3502、新增批次 56、新增 `new22` 与 realplay 3502，E2E 共 138；同日 push 并重发线上。`realplay` 仍只覆盖 8 份，续卷 1000 份只有批量冒烟
 
 ### 后续可做（按性价比）
 
-1. 续卷继续按波次滚到 12,501：下一波从 3502 起、批次号 56 起，流程照本手册 §7。**在超过约 5000 份前**给大厅上分批渲染 / 虚拟列表，并同步改 `hall*` 里「所有卡一开始就在 DOM 里」的断言
+1. 续卷继续按波次滚到 12,501：下一波从 3503 起、批次号 57 起，流程照本手册 §7。**在超过约 5000 份前**给大厅上分批渲染 / 虚拟列表，并同步改 `hall*` 里「所有卡一开始就在 DOM 里」的断言
 2. `realplay` 注册表继续加游戏（先补 2502 起每批 1 份）；有些关卡可用通用解算器（推箱 BFS、点灯线性代数、数值逼近）
 3. 给续卷 1000 份补「真通关 / 可解性」抽检（只靠源码没法自动证明，需要按玩法家族写策略）
 4. 续卷每批立玩法配额（canvas / 拖拽 / 键盘 / 格子点选各自占比），避免再出现整批 69% 纯点击

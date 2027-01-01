@@ -42003,6 +42003,18 @@ window.GAME_ARCHIVE = {
       "theme": "杂货与旧货铺",
       "status": "done",
       "fragment": "FRAG-3501"
+    },
+    {
+      "no": "3502",
+      "slug": "extra-page",
+      "path": "games/3502-extra-page/index.html",
+      "title": "多出来的一页",
+      "tagline": "续卷第一波已经封卷，装订间却多出一张写着 3502 的空白页；关灯之前，你得亲手把这一页填进目录。",
+      "category": "meta",
+      "batch": "56",
+      "theme": "续卷 · 加页",
+      "status": "done",
+      "fragment": "FRAG-3502"
     }
   ]
 };
