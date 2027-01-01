@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折页定位 · 档案 2526</title>
+<meta name="ga:title" content="折页定位">
+<meta name="ga:tagline" content="一张四四方图，星号和墨点各占一格。只许对折两次，把两个记号叠进同一格；折错了展开重来，错满三次换纸。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2b2620;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(168deg,#e9e2d2 0%,#d5ccb6 55%,#c1b69c 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f6250;text-decoration:none;z-index:40}
+.back:hover{color:#2b2620}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#847662;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#282018}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#5b4f3e}
+.head p b{color:#9a4a1c;font-weight:600}
+.desk{padding:14px 12px 15px;border-radius:8px;border:1px solid #b0a488;background:#f5f0e2;box-shadow:0 16px 30px rgba(60,48,22,.28)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 11px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6f6250}
+.hud b{color:#282018;font-size:13px}
+.hud .bad b{color:#a8391f}
+.stage{display:flex;justify-content:center;min-height:212px;align-items:center}
+.sheet{display:grid;gap:5px;padding:6px;border-radius:6px;background:#e3d7bb;border:1px solid #a89267;transition:all .2s}
+.cell{width:46px;height:46px;border-radius:4px;border:1px solid #c3b48f;background:linear-gradient(160deg,#fcf7e9,#efe5cb);display:flex;align-items:center;justify-content:center;font:800 22px/1 "Songti SC","STSong",serif;color:#3a2c16;position:relative}
+.cell.edge-t{border-top:3px solid #9a7c4a}
+.cell.edge-b{border-bottom:3px solid #9a7c4a}
+.cell.edge-l{border-left:3px solid #9a7c4a}
+.cell.edge-r{border-right:3px solid #9a7c4a}
+.cell .star{color:#a8631f}
+.cell .dot{color:#2a5f7a}
+.cell .both{color:#2f6224;text-shadow:0 0 6px rgba(120,180,90,.6)}
+.folds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.folds button{min-height:48px;border-radius:8px;border:1px solid #a89267;background:#ece2c8;color:#33291a;font:600 13px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.folds button:active{background:#d9cba8}
+.folds button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;min-height:44px;border-radius:8px;border:1px solid #a89267;background:#ede4cd;color:#2b2620;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5b4f3e}
+.msg.ok{color:#2f6224}.msg.no{color:#a8391f}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #b0a488;border-radius:8px;background:rgba(245,240,226,.6);font-size:11.5px;line-height:1.85;color:#6f6250}
+.tips b{color:#9a4a1c}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(36,30,20,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:8px;border:1px solid #b0a488;background:linear-gradient(180deg,#f7f2e4,#e0d7c0)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6f6250}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#282018}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#54483a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a8966e;background:#efe8d3;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#84461c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:8px;border:1px solid #a8966e;background:#efe8d3;color:#282018;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2526 / map-projection-fold</div>
+<main class="wrap">
+  <header class="head">
+    <h1>折页定位</h1>
+    <p>一张四四方图，星号「✳」和墨点「●」各占一格。<br>只许<b>对折两次</b>，把两个记号叠进同一格。折错了按「展开重来」，三次折错，这张纸就换掉。</p>
+  </header>
+  <section class="desk">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 3 张</span>
+      <span>已折 <b id="hFold">0</b> / 2 折</span>
+      <span class="bad">折错 <b id="hBad" class="x">0</b> / 3</span>
+    </div>
+    <div class="stage"><div class="sheet" id="sheet"></div></div>
+    <div class="folds" id="folds">
+      <button type="button" data-op="TD">上半张往下折</button>
+      <button type="button" data-op="BU">下半张往上折</button>
+      <button type="button" data-op="LR">左半张往右折</button>
+      <button type="button" data-op="RL">右半张往左折</button>
+    </div>
+    <div class="row"><button type="button" id="btnUnfold">展开重来（本张）</button></div>
+    <p class="msg" id="msg">想想哪两折能把星号和墨点折到同一格。</p>
+  </section>
+  <p class="tips"><b>折页规矩：</b>每次只能沿中线对折，折过的半张会盖到另一半上，两格的记号会叠进同一格。折满两折自动检查：叠在同一格就换下一张，没叠上记一次折错并展开；如果某一折已经没法再折（那一边只剩一格宽），按钮会变灰。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2526 · 折页图</div>
+    <h2 id="ctitle">三张方图都折中了</h2>
+    <p id="ctext">三张方图，每张只折两下，星号和墨点就叠在了一处。摊平最后一张时，折痕把纸分成了四块，其中三块都印着字，第四块——被星号压住的那块——空白得像从来没人画过。</p>
+    <span class="frag" id="cfrag">FRAG-2526 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再折三张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W0=4, H0=4, ROUNDS=3, MAXBAD=3;
+  var grid=[], W=4, H=4, foldsDone=0, round=0, bad=0, ended=false, busy=false, audio=null;
+  var starR=0, starC=0, dotR=0, dotC=0, origStar=[], origDot=[];
+  function $(id){ return document.getElementById(id); }
+  function rustle(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function samePos(g){
+    var sr=-1, sc=-1, dr=-1, dc=-1;
+    for(var r=0;r<g.length;r++) for(var c=0;c<g[0].length;c++){
+      if(g[r][c].star){ sr=r; sc=c; }
+      if(g[r][c].dot){ dr=r; dc=c; }
+    }
+    return sr===dr && sc===dc && sr>=0;
+  }
+  function freshGrid(){
+    var g=[];
+    for(var r=0;r<H0;r++){
+      var row=[];
+      for(var c=0;c<W0;c++) row.push({ star:(r===starR&&c===starC), dot:(r===dotR&&c===dotC) });
+      g.push(row);
+    }
+    return g;
+  }
+  function validOps(w,h){
+    var ops=[];
+    if(h>1 && h%2===0){ ops.push('TD'); ops.push('BU'); }
+    if(w>1 && w%2===0){ ops.push('LR'); ops.push('RL'); }
+    return ops;
+  }
+  function applyFold(g, w, h, op){
+    var nw=w, nh=h, i, j;
+    if(op==='TD' || op==='BU'){
+      nh=h/2;
+      var ngT=[];
+      for(i=0;i<nh;i++){ ngT.push([]); for(j=0;j<w;j++) ngT[i].push({star:false,dot:false}); }
+      for(i=0;i<h;i++) for(j=0;j<w;j++){
+        var nr = (op==='TD') ? Math.max(i,h-1-i)-nh : Math.min(i,h-1-i);
+        ngT[nr][j].star = ngT[nr][j].star || g[i][j].star;
+        ngT[nr][j].dot = ngT[nr][j].dot || g[i][j].dot;
+      }
+      return { g:ngT, w:w, h:nh };
+    } else {
+      nw=w/2;
+      var ngL=[];
+      for(i=0;i<h;i++){ ngL.push([]); for(j=0;j<nw;j++) ngL[i].push({star:false,dot:false}); }
+      for(i=0;i<h;i++) for(j=0;j<w;j++){
+        var nc = (op==='LR') ? Math.max(j,w-1-j)-nw : Math.min(j,w-1-j);
+        ngL[i][nc].star = ngL[i][nc].star || g[i][j].star;
+        ngL[i][nc].dot = ngL[i][nc].dot || g[i][j].dot;
+      }
+      return { g:ngL, w:nw, h:h };
+    }
+  }
+  function solveExists(sr,sc,dr,dc){
+    for(var a=0;a<4;a++) for(var b=0;b<4;b++){
+      var g=freshGrid();
+      var ops1=validOps(W0,H0);
+      var op1=ops1[a];
+      if(!op1) continue;
+      var r1=applyFold(g,W0,H0,op1);
+      var ops2=validOps(r1.w,r1.h);
+      var op2=ops2[b];
+      if(!op2) continue;
+      var r2=applyFold(r1.g,r1.w,r1.h,op2);
+      if(samePos(r2.g)) return true;
+    }
+    return false;
+  }
+  function newSheet(){
+    var guard=0;
+    do{
+      guard++;
+      starR=Math.floor(Math.random()*4); starC=Math.floor(Math.random()*4);
+      dotR=Math.floor(Math.random()*4); dotC=Math.floor(Math.random()*4);
+    }while((starR===dotR&&starC===dotC) || !solveExists(starR,starC,dotR,dotC) || guard>200);
+    W=W0; H=H0; foldsDone=0; busy=false;
+    grid=freshGrid();
+    origStar=[starR,starC]; origDot=[dotR,dotC];
+    $('hRound').textContent=round+1;
+    render();
+    say('第 '+(round+1)+' 张：想想哪两折能把星号和墨点折进同一格。','');
+  }
+  function render(){
+    var html='';
+    for(var r=0;r<H;r++){
+      for(var c=0;c<W;c++){
+        var cell=grid[r][c];
+        var cls='cell';
+        if(r===0) cls+=' edge-t';
+        if(r===H-1) cls+=' edge-b';
+        if(c===0) cls+=' edge-l';
+        if(c===W-1) cls+=' edge-r';
+        var mark='';
+        if(cell.star && cell.dot) mark='<span class="both">✳</span>';
+        else if(cell.star) mark='<span class="star">✳</span>';
+        else if(cell.dot) mark='<span class="dot">●</span>';
+        html+='<div class="'+cls+'">'+mark+'</div>';
+      }
+    }
+    var sh=$('sheet');
+    sh.style.gridTemplateColumns='repeat('+W+',46px)';
+    sh.innerHTML=html;
+    $('hFold').textContent=foldsDone;
+    $('hBad').textContent=bad;
+    var ops=validOps(W,H);
+    var btns=$('folds').querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].disabled = (busy || ended || foldsDone>=2 || ops.indexOf(btns[i].getAttribute('data-op'))<0);
+    }
+  }
+  function doFold(op){
+    if(ended||busy||foldsDone>=2) return;
+    if(validOps(W,H).indexOf(op)<0){ say('这一边只剩一格宽，已经没法再折了。','no'); return; }
+    var res=applyFold(grid,W,H,op);
+    grid=res.g; W=res.w; H=res.h;
+    foldsDone++;
+    rustle(380+foldsDone*80,90,'triangle');
+    render();
+    if(foldsDone<2){
+      say('折了第 '+foldsDone+' 折。还有一折，折完自动检查。','');
+      return;
+    }
+    // check
+    busy=true;
+    if(samePos(grid)){
+      rustle(800,130); setTimeout(function(){ rustle(1080,140); },90);
+      say('叠上了！星号和墨点落进了同一格。','ok');
+      round++;
+      if(round>=ROUNDS){ ended=true; setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ if(!ended) newSheet(); },780);
+    } else {
+      bad++;
+      rustle(150,170,'sawtooth');
+      $('hBad').textContent=bad;
+      if(bad>=MAXBAD){ ended=true; say('第三次折错，方图被收走换纸。','no'); setTimeout(function(){ finish(false); },650); return; }
+      say('两折下去，两个记号没叠上。展开重来，折错 '+bad+' / '+MAXBAD+'。','no');
+      setTimeout(function(){
+        if(ended) return;
+        W=W0; H=H0; foldsDone=0; busy=false; grid=freshGrid();
+        render();
+        say('纸已展开，重新想两折。','');
+      },800);
+    }
+  }
+  function unfold(){
+    if(ended||busy) return;
+    W=W0; H=H0; foldsDone=0; grid=freshGrid();
+    rustle(260,70,'sine');
+    render();
+    say('纸摊平了，重新折。','');
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2526')<0){ a.push('FRAG-2526'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2526 · 折页图':'ARCHIVE 2526 · 折皱换纸';
+    $('ctitle').textContent=won?'三张方图都折中了':'三张纸都折皱了';
+    $('ctext').textContent=won
+      ?'三张方图，每张只折两下，星号和墨点就叠在了一处。摊平最后一张时，折痕把纸分成了四块，其中三块都印着字，第四块——被星号压住的那块——空白得像从来没人画过。'
+      :'连着折错三次，方图被揉成一团换了新纸。按「再折三张」，先看两个记号隔了几行几列，再决定往哪边折。';
+    $('cfrag').textContent=won?'FRAG-2526 · 已收入':'FRAG-2526 · 未收入';
+    if(won) store();
+    render();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; bad=0; ended=false; busy=false;
+    $('overlay').classList.remove('on');
+    newSheet();
+  }
+
+  $('folds').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b||b.disabled) return;
+    doFold(b.getAttribute('data-op'));
+  });
+  $('btnUnfold').addEventListener('click', unfold);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

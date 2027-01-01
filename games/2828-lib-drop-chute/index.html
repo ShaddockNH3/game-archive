@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>还书滑道 · 档案 2828</title>
+<meta name="ga:title" content="还书滑道">
+<meta name="ga:tagline" content="还书从滑道顶落下，每过一层都被斜板拨向左或右，最后落进七只书箱之一。翻动斜板，让它落进指定的那口箱——落错三次，闸门停摆。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eef0e4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 400px at 50% -8%,#2b3a44,#18232b 60%,#0a1116)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8ea6b6;text-decoration:none;z-index:40}
+.back:hover{color:#ffd27a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#718895;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#f1f0e4}
+.head p{margin:0 auto;max-width:360px;font-size:12.5px;line-height:1.85;color:#aec0cd}
+.head p b{color:#ffd27a;font-weight:600}
+.panel{padding:14px 12px 12px;border-radius:16px;border:1px solid #3a4e5d;background:linear-gradient(180deg,#18252f,#0c141a);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:0 2px 11px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8ea6b6}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .bad b{color:#f08f76}
+.dropzone{text-align:center;margin-bottom:8px}
+.dropzone .lab{font:11px/1.4 ui-monospace,Menlo,monospace;color:#8ea6b6}
+.dropzone .target{display:inline-flex;align-items:center;justify-content:center;width:52px;height:44px;margin-top:4px;border-radius:8px;border:1px solid #8a6c3a;background:linear-gradient(180deg,#4a3a1c,#2c2110);color:#ffe1a3;font:700 20px/1 ui-monospace,Menlo,monospace}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 8px 6px;border-radius:12px;background:#0a1116;border:1px solid #2f404d}
+.slot{aspect-ratio:1/1;border-radius:8px;border:1px solid #2f404d;background:#101a21;color:#7f97a8;font:700 20px/1 ui-monospace,Menlo,monospace;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.slot:active{background:#1a2833}
+.slot.flip{color:#ffd27a;border-color:#8a6c3a;background:#1a2118}
+.slot.path{box-shadow:0 0 0 2px #8ec4b0;color:#c9f0e2;z-index:2}
+.slot.hit{box-shadow:0 0 0 2px #7ac46a;background:#1d2b1a}
+.slot.miss{box-shadow:0 0 0 2px #f08f76;background:#2c1a16}
+.chutes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:6px 8px 0}
+.chute{min-height:46px;border-radius:4px 4px 8px 8px;border:1px solid #3a4e5d;background:linear-gradient(180deg,#1c2a36,#101922);color:#8ea6b6;font:600 12px/1 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center}
+.chute.want{border-color:#ffd27a;color:#ffe1a3;background:linear-gradient(180deg,#3a3018,#1f1808)}
+.chute.drop{background:linear-gradient(180deg,#2f5a4a,#183026);color:#c9f0e2;border-color:#6bb89c}
+.go{width:100%;min-height:52px;margin-top:12px;border-radius:12px;border:1px solid #6b5a34;background:linear-gradient(180deg,#3a3020,#231b0f);color:#ffe1a3;font:700 17px/1 "Songti SC","STSong",serif;letter-spacing:.3em;text-indent:.3em;cursor:pointer}
+.go:active{transform:translateY(2px)}
+.go:disabled{opacity:.45}
+.msg{min-height:42px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#aec0cd}
+.msg.ok{color:#a6dd8c}.msg.bad{color:#f08f76}
+.tip{margin:12px 0 0;padding:10px 12px;border:1px dashed #3a4e5d;border-radius:10px;background:rgba(8,13,17,.6);font-size:11.5px;line-height:1.85;color:#8ea6b6}
+.tip b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,10,.95);z-index:60}
+.overlay.on{display:flex}
+.cbox{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #4c6478;background:linear-gradient(180deg,#182531,#0a1016)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8ea6b6}
+.cbox h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f1f0e4}
+.cbox p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#aec0cd}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8a743e;background:#101923;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3e566c;background:#152333;color:#e6eef7;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2828 / lib-drop-chute</div>
+<main class="wrap">
+  <header class="head">
+    <h1>还书滑道</h1>
+    <p>还书从滑道顶落下，每过一层都被一块斜板拨向左或右，最后落进七只书箱之一。<b>点斜板翻身，再按「放书」</b>，让它落进指定的那口箱——落错三次，闸门停摆。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>第 <b id="rno">1</b> / 5 本</span>
+      <span>送对 <b id="okn">0</b></span>
+      <span class="bad">落错 <b id="badn">0</b> / 3</span>
+    </div>
+    <div class="dropzone"><div class="lab">这本要落进第几号箱</div><div class="target" id="target">3</div></div>
+    <div class="board" id="board"></div>
+    <div class="chutes" id="chutes"></div>
+    <button class="go" id="go" type="button">放 书</button>
+    <p class="msg" id="msg">书从中间（第 4 列）落下。\\ 往左拨，/ 往右拨。</p>
+  </section>
+  <p class="tip"><b>滑道规矩：</b>书从最上面一排的中间那一列落下；落到每一排时，看它正下方那一格的斜板：`\\` 拨左一格，`/` 拨右一格。四排走完，落在哪一列就进哪号箱。点了「放书」之后斜板会按顺序亮起来给你看路线；落错不扣书，记一次落错。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="cbox">
+    <div class="cno" id="cno">ARCHIVE 2828 · 还书滑道</div>
+    <h2 id="ctitle">五本书，都落进了对口</h2>
+    <p id="ctext">五本书都滑进了指定的书箱。你弯腰去看最末那口箱，想确认落点——箱里躺着六本。多出来的那一本，书脊朝上写着：下一次落点，第 4 号箱。</p>
+    <span class="frag" id="cfrag">FRAG-2828 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再放五本</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ROWS=4, COLS=7, TOTAL=5, MAX_BAD=3, START=3;
+  var defs=[], target=0, round=0, ok=0, bad=0, over=false, lock=false, dropping=false;
+  function byId(i){ return document.getElementById(i); }
+  function say(t,c){ var m=byId('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function plink(freq,dur,kind){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!plink.ctx) plink.ctx=new AC();
+      var c=plink.ctx; if(c.state==='suspended') c.resume();
+      var t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type=kind||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.045,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur/1000+0.02);
+    }catch(e){}
+  }
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function cellId(r,c){ return r*COLS+c; }
+
+  function paint(){
+    var h='';
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      var v=defs[r][c];
+      h+='<button type="button" class="slot'+(v===1?' flip':'')+'" data-id="'+cellId(r,c)+'">'+(v===1?'/':'\\')+'</button>';
+    }
+    byId('board').innerHTML=h;
+    var ch='';
+    for(var i=0;i<COLS;i++) ch+='<div class="chute'+(i===target?' want':'')+'" data-c="'+i+'">'+(i+1)+'号</div>';
+    byId('chutes').innerHTML=ch;
+    byId('target').textContent=(target+1)+' 号箱';
+    byId('rno').textContent=Math.min(TOTAL, round+1);
+    byId('okn').textContent=ok;
+    byId('badn').textContent=bad;
+  }
+  function simulate(){
+    var c=START, trail=[];
+    for(var r=0;r<ROWS;r++){
+      trail.push([r,c]);
+      c = defs[r][c]===1 ? Math.min(COLS-1, c+1) : Math.max(0, c-1);
+    }
+    return {col:c, trail:trail};
+  }
+  function toggle(id){
+    if(over||lock||dropping) return;
+    var r=Math.floor(id/COLS), c=id%COLS;
+    defs[r][c]=defs[r][c]?0:1;
+    plink(360,45);
+    clearMarks();
+    paint();
+    var sim=simulate();
+    say('斜板翻了一下。照现在的摆法，书会落进 '+(sim.col+1)+' 号箱。','');
+  }
+  function clearMarks(){
+    var els=byId('board').querySelectorAll('.slot');
+    for(var i=0;i<els.length;i++) els[i].classList.remove('path','hit','miss');
+    var cs=byId('chutes').querySelectorAll('.chute');
+    for(i=0;i<cs.length;i++) cs[i].classList.remove('drop');
+  }
+  function newBook(){
+    if(over) return;
+    lock=false; dropping=false;
+    defs=[];
+    for(var r=0;r<ROWS;r++){
+      var row=[];
+      for(var c=0;c<COLS;c++) row.push(Math.random()<0.5?1:0);
+      defs.push(row);
+    }
+    target=rnd(COLS);
+    // 初始摆法别恰好就落对
+    if(simulate().col===target){
+      defs[0][START]=defs[0][START]?0:1;
+    }
+    paint();
+    say('斜板可以随便翻。书从中间落，看准每一排正下方那一格。','');
+  }
+  function drop(){
+    if(over||lock||dropping) return;
+    dropping=true;
+    clearMarks();
+    var sim=simulate();
+    var step=0;
+    var els=byId('board').querySelectorAll('.slot');
+    var timer=setInterval(function(){
+      if(over){ clearInterval(timer); return; }
+      if(step<sim.trail.length){
+        var rc=sim.trail[step];
+        var el=byId('board').children[rc[0]*COLS+rc[1]];
+        if(el) el.classList.add('path');
+        plink(360+step*50,50);
+        step++;
+        return;
+      }
+      clearInterval(timer);
+      if(over) return;
+      var chute=byId('chutes').children[sim.col];
+      if(sim.col===target){
+        chute.classList.add('drop');
+        ok++;
+        round++;
+        byId('okn').textContent=ok;
+        plink(660,90); setTimeout(function(){ plink(880,120); },70);
+        say('落进 '+(target+1)+' 号箱，正对！','ok');
+        if(ok>=TOTAL){
+          over=true;
+          setTimeout(function(){ if(over) finish(true); },620);
+          return;
+        }
+        setTimeout(function(){
+          if(over) return;
+          clearMarks();
+          newBook();
+        },720);
+      }else{
+        bad++;
+        chute.classList.add('miss');
+        byId('badn').textContent=bad;
+        plink(170,200,'sawtooth');
+        say('落进了 '+(sim.col+1)+' 号箱，差了 '+(sim.col-target)+' 格。再翻翻斜板。','bad');
+        if(bad>=MAX_BAD){
+          over=true;
+          setTimeout(function(){ if(over) finish(false); },720);
+          return;
+        }
+        setTimeout(function(){
+          if(over) return;
+          dropping=false;
+          clearMarks();
+          say('书被退回滑道顶，斜板没动。再调一次。','');
+        },700);
+      }
+    }, 300);
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2828')<0){ arr.push('FRAG-2828'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    byId('cno').textContent=win?'ARCHIVE 2828 · 还书滑道':'ARCHIVE 2828 · 闸门停摆';
+    byId('ctitle').textContent=win?'五本书，都落进了对口':'落错三本，闸门停摆';
+    byId('ctext').textContent=win
+      ?'五本书都滑进了指定的书箱。你弯腰去看最末那口箱，想确认落点——箱里躺着六本。多出来的那一本，书脊朝上写着：下一次落点，第 4 号箱。'
+      :'第三本落进错箱，闸门「哐」地落下。管理员探出头来：书是从中间下来的，你只要盯住它下一格那块板，别整片都翻。';
+    byId('cfrag').textContent=win?'FRAG-2828 · 已收入':'FRAG-2828 · 未收入';
+  }
+  function finish(win){
+    over=true; lock=true; dropping=false;
+    if(win) saveFrag();
+    fill(win);
+    byId('overlay').classList.add('on');
+  }
+
+  byId('board').addEventListener('click', function(ev){
+    var b=ev.target.closest('.slot');
+    if(!b) return;
+    toggle(parseInt(b.getAttribute('data-id'),10));
+  });
+  byId('go').addEventListener('click', drop);
+  byId('again').addEventListener('click', function(){
+    byId('overlay').classList.remove('on');
+    restart();
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; lock=true; dropping=false;
+    saveFrag(); fill(true);
+    byId('overlay').classList.add('on');
+  };
+
+  function restart(){
+    round=0; ok=0; bad=0; over=false; lock=false; dropping=false;
+    byId('overlay').classList.remove('on');
+    newBook();
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折三次只剩一条边 · 档案 2607</title>
+<meta name="ga:title" content="折三次只剩一条边">
+<meta name="ga:tagline" content="一块方纱布折到只盖住伤口为止，多折一格卷边，少折一格漏风。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#28323a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f3f2ec 0%,#e5e4da 60%,#d6d5c8 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c837c;text-decoration:none;z-index:50}
+.back:hover{color:#1e272d}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#929992;z-index:50}
+.wrap{width:100%;max-width:396px;margin:0 auto}
+.hd{text-align:center;margin-bottom:12px}
+.hd h1{margin:0 0 8px;font:800 clamp(23px,6.9vw,31px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.06em;color:#1e272d}
+.hd p{margin:0 auto;max-width:370px;font-size:12.5px;line-height:1.85;color:#556059}
+.hd p b{color:#a04a2c}
+.tray{padding:14px 12px 12px;border-radius:15px;border:1px solid #bdbdb0;background:#fafaf5;box-shadow:0 12px 24px rgba(70,75,60,.16)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#7c837c}
+.hud b{color:#1e272d;font-size:13px}
+.hud .lv b{color:#a04a2c}
+.cloth{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px;border-radius:12px;background:#eef0e8;border:1px solid #bdbdb0}
+.cell{position:relative;aspect-ratio:1/1;border-radius:6px;background:#f7f9f1;border:1px solid #d3d8c8}
+.cell.away{background:repeating-linear-gradient(45deg,#e8eae0 0 5px,#e0e2d8 5px 10px);border-color:#d3d8c8}
+.cell.fold{border-color:#8aa88f;background:linear-gradient(180deg,#e6f1e5,#cfe3cf);box-shadow:inset 0 0 0 2px rgba(110,160,120,.4)}
+.cell.wound{border:2px dashed #c0765c}
+.cell.wound::after{content:"";position:absolute;inset:26%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8a48e,#b4563a);opacity:.85}
+.cell.both::after{opacity:.45}
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.ops button{min-height:48px;border-radius:11px;border:1px solid #bdbdb0;background:#f3f4ec;color:#28323a;font:600 13px/1.3 inherit;cursor:pointer}
+.ops button:active{transform:translateY(2px)}
+.ops button:disabled{opacity:.38}
+.go{width:100%;min-height:54px;margin-top:10px;border:0;border-radius:12px;background:linear-gradient(180deg,#7aa583,#3f6b52);color:#f2f9f2;font:800 17px/1 "Songti SC","STSong",serif;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 4px 0 #2a4b38}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #2a4b38}
+.msg{min-height:46px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:#556059}
+.msg.ok{color:#2c6b4a}.msg.no{color:#a04a2c}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);max-width:min(330px,88vw);padding:10px 14px;border-radius:10px;background:#1e272d;color:#f0f2ea;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,28,24,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #b4b6a6;background:#fafaf5}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7c837c}
+.card h2{margin:10px 0;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#1e272d}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#556059}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9aa88c;background:#f1f4ea;color:#3d6134;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #b4b6a6;background:#f2f3e9;color:#1e272d;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2607 / rx-gauze-fold</div>
+<main class="wrap">
+  <header class="hd">
+    <h1>折三次只剩一条边</h1>
+    <p>四乘四的方纱布，桌上有块红色虚线标出的伤口。<br><b>对着边折，折完按下</b>，纱布要正好只盖住伤口那一块——多一格、少一格都算盖歪。三处伤口，盖歪三次叫护士长。</p>
+  </header>
+  <section class="tray">
+    <div class="hud">
+      <span>第 <b id="rd">1</b> / 3 处</span>
+      <span>已折 <b id="foldN">0</b> 次</span>
+      <span class="lv">盖歪 <b id="lv">0</b> / 3</span>
+    </div>
+    <div class="cloth" id="cloth"></div>
+    <div class="ops" id="ops">
+      <button type="button" data-op="top">上半折下去</button>
+      <button type="button" data-op="bottom">下半折上去</button>
+      <button type="button" data-op="left">左半折向右</button>
+      <button type="button" data-op="right">右半折向左</button>
+    </div>
+    <div class="ops">
+      <button type="button" id="reset" style="grid-column:1">摊开重折</button>
+      <button type="button" id="press" style="grid-column:2">按 上 去</button>
+    </div>
+  </section>
+  <p class="msg" id="msg">先看伤口在哪半，再决定折哪一边——纱布留哪半，就看哪个方向。</p>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2607 · 三处伤口</div>
+    <h2 id="ctitle">三处都盖得刚好</h2>
+    <p id="ctext">三处伤口都盖得刚好，纱布不多一格也不少一格。揭下来的时候，最下面那层纱布上有一小块干了的印子，形状是很小的一个圆——像有人从里往外按过。</p>
+    <span class="frag" id="cfrag">FRAG-2607 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再折三处</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i);};
+  var SIDE=4, TOTAL=3, LIM=3, MAXFOLD=4;
+  var r0=0, r1=3, c0=0, c1=3, folds=0, wr0=0, wr1=0, wc0=0, wc1=0, rd=0, miss=0, over=false, busy=false, ac=null;
+
+  function rustle(f,d,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'');}
+  function toast(t){
+    var el=$('toast');el.textContent=t;el.classList.add('on');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},4200);
+  }
+
+  var TARGETS=[
+    {h:2,w:2},{h:2,w:1},{h:1,w:2},{h:1,w:1},{h:2,w:2},{h:1,w:2}
+  ];
+
+  function deal(){
+    var t=TARGETS[Math.floor(Math.random()*TARGETS.length)];
+    var rowsOK=(t.h===2)?[0,2]:[0,1,2,3];
+    var colsOK=(t.w===2)?[0,2]:[0,1,2,3];
+    wr0=rowsOK[Math.floor(Math.random()*rowsOK.length)];
+    wc0=colsOK[Math.floor(Math.random()*colsOK.length)];
+    wr1=wr0+t.h-1; wc1=wc0+t.w-1;
+    r0=0; r1=3; c0=0; c1=3; folds=0; busy=false;
+    $('rd').textContent=Math.min(TOTAL,rd+1);
+    draw();
+    say('先看伤口在哪半，再决定折哪一边——纱布留哪半，就看哪个方向。','');
+  }
+
+  function draw(){
+    var h='';
+    for(var r=0;r<SIDE;r++){
+      for(var c=0;c<SIDE;c++){
+        var inFoot=(r>=r0&&r<=r1&&c>=c0&&c<=c1);
+        var inWound=(r>=wr0&&r<=wr1&&c>=wc0&&c<=wc1);
+        var cls='cell'+(inFoot?' fold':' away')+(inWound?' wound':'')+(inFoot&&inWound?' both':'');
+        h+='<div class="'+cls+'"></div>';
+      }
+    }
+    $('cloth').innerHTML=h;
+    $('foldN').textContent=folds;
+  }
+
+  function canOp(op){
+    var hh=r1-r0+1, ww=c1-c0+1;
+    if(op==='top'||op==='bottom') return hh%2===0 && hh>=2;
+    return ww%2===0 && ww>=2;
+  }
+
+  function applyOp(op){
+    if(over||busy) return;
+    if(folds>=MAXFOLD){ toast('已经折了 '+MAXFOLD+' 次，再折就破了。摊开重折吧。'); return; }
+    if(!canOp(op)){
+      toast((op==='top'||op==='bottom')?'这一边只剩一格了，折不动。':'这边只剩一格了，折不动。');
+      return;
+    }
+    var hh=r1-r0+1, ww=c1-c0+1, mid;
+    if(op==='top'){ mid=r0+hh/2; r0=mid; }
+    else if(op==='bottom'){ mid=r0+hh/2; r1=mid-1; }
+    else if(op==='left'){ mid=c0+ww/2; c0=mid; }
+    else { mid=c0+ww/2; c1=mid-1; }
+    folds++;
+    rustle(360+folds*30,90,'triangle');
+    draw();
+    say('折了一次，现在这块纱布是 '+(r1-r0+1)+' 行 × '+(c1-c0+1)+' 列。','');
+  }
+
+  $('ops').addEventListener('click',function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    applyOp(b.getAttribute('data-op'));
+  });
+  $('reset').addEventListener('click',function(){
+    if(over||busy) return;
+    r0=0; r1=3; c0=0; c1=3; folds=0;
+    rustle(300,80,'sine');
+    draw();
+    say('摊开了，重新想。','');
+  });
+  $('press').addEventListener('click',function(){
+    if(over||busy) return;
+    var same=(r0===wr0&&r1===wr1&&c0===wc0&&c1===wc1);
+    if(same){
+      busy=true;
+      rustle(720,110,'sine'); setTimeout(function(){ rustle(940,140,'sine'); },90);
+      say('正好：纱布只盖住伤口那一块，'+(r1-r0+1)+'×'+(c1-c0+1)+'。','ok');
+      rd++;
+      if(rd>=TOTAL){ over=true; setTimeout(function(){ reveal(true); },720); return; }
+      setTimeout(function(){ if(!over) deal(); },820);
+    } else {
+      miss++; $('lv').textContent=miss;
+      rustle(150,260,'sawtooth');
+      var hh=r1-r0+1, ww=c1-c0+1;
+      var msg='盖歪了：纱布现在是 '+hh+'×'+ww+'，伤口却是 '+(wr1-wr0+1)+'×'+(wc1-wc0+1)+'。';
+      if(hh===(wr1-wr0+1)&&ww===(wc1-wc0+1)) msg='盖歪了：大小对，位置偏了半格。';
+      if(miss>=LIM){ over=true; busy=true; say(msg,'no'); setTimeout(function(){ reveal(false); },850); return; }
+      say(msg+' 摊开重折。','no');
+      r0=0; r1=3; c0=0; c1=3; folds=0;
+      draw();
+    }
+  });
+
+  $('again').addEventListener('click',start);
+
+  function stash(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2607')<0){ arr.push('FRAG-2607'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2607 · 三处伤口':'ARCHIVE 2607 · 盖歪';
+    $('ctitle').textContent=win?'三处都盖得刚好':'纱布盖不住';
+    $('ctext').textContent=win
+      ?'三处伤口都盖得刚好，纱布不多一格也不少一格。揭下来的时候，最下面那层纱布上有一小块干了的印子，形状是很小的一个圆——像有人从里往外按过。'
+      :'盖歪三次，纱布被换掉。换下来的纱布摊平了看，折痕都还在，可折痕围出来的那一块，比桌上任何一处伤口都小。';
+    $('cfrag').textContent=win?'FRAG-2607 · 已收入':'FRAG-2607 · 未收入';
+  }
+  function reveal(win){ over=true; busy=true; if(win) stash(); fill(win); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ over=true; stash(); fill(true); $('overlay').classList.add('on'); };
+
+  function start(){
+    rd=0; miss=0; over=false; busy=false; folds=0;
+    $('lv').textContent='0';
+    $('overlay').classList.remove('on');
+    deal();
+  }
+  var taps=0;
+  document.querySelector('.hud').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      toast('换药盘底下压着一张纱布包装纸：本品 4×4，可折四次，第四次之后不再展开。最后一个句号被人加粗过。');
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

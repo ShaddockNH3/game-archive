@@ -15,7 +15,7 @@ const HALL = BASE + 'index.html';
   await p.send('Page.navigate', { url: HALL });
   await sleep(900);
 
-  // 1) 主题下拉：全部 + 42 个批次，顺序与 archive.json 一致
+  // 1) 主题下拉：全部 + 每个批次，顺序与 archive.json 一致
   const optInfo = await p.evaluate(`(() => {
     var s = document.getElementById('themeSel');
     return {
@@ -26,8 +26,8 @@ const HALL = BASE + 'index.html';
   })()`);
   const batches = [];
   ALL.forEach(function (g) { if (batches.indexOf(g.batch) < 0) batches.push(g.batch); });
-  chk(optInfo.n === batches.length + 1 && batches.length === 42, '主题下拉 = 全部 + 42 个批次', String(optInfo.n));
-  chk(optInfo.vals[0] === 'all' && optInfo.first.indexOf('2500') >= 0, '默认选项是全部主题（2500 份）', optInfo.first);
+  chk(optInfo.n === batches.length + 1 && batches.length === 57, '主题下拉 = 全部 + ' + batches.length + ' 个批次', String(optInfo.n));
+  chk(optInfo.vals[0] === 'all' && optInfo.first.indexOf(String(ALL.length)) >= 0, '默认选项是全部主题（' + ALL.length + ' 份）', optInfo.first);
   chk(['all'].concat(batches).every(function (v, i) { return optInfo.vals[i] === v; }), '主题选项顺序与 archive.json 批次顺序一致');
 
   async function choose(id, value) {
@@ -47,7 +47,7 @@ const HALL = BASE + 'index.html';
     const r = await choose('themeSel', key);
     const same = r.n === exp.length && exp.every((no) => r.nos.indexOf(no) >= 0);
     chk(same, '主题 ' + key + '（' + theme + '）筛出 ' + exp.length + ' 份', r.n + ' 份');
-    chk(r.info.indexOf(theme) >= 0 && r.info.indexOf(String(exp.length) + ' / 2500') >= 0, '筛选行写着主题名与份数', r.info);
+    chk(r.info.indexOf(theme) >= 0 && r.info.indexOf(String(exp.length) + ' / ' + ALL.length) >= 0, '筛选行写着主题名与份数', r.info);
   }
 
   // 主题 + 类别叠加，再全部恢复
@@ -81,11 +81,11 @@ const HALL = BASE + 'index.html';
   const todoR = await choose('progSel', 'todo');
   chk(todoR.n === 57 && todoR.info.indexOf('未通关') >= 0, '主题 26 + 未通关：57 份', todoR.n + ' / ' + todoR.info);
   const allTodo = await choose('themeSel', 'all');
-  chk(allTodo.n === 2490 && allTodo.info.indexOf('未通关') >= 0, '未通关：全库 2490 份', String(allTodo.n));
+  chk(allTodo.n === ALL.length - 10 && allTodo.info.indexOf('未通关') >= 0, '未通关：全库 ' + (ALL.length - 10) + ' 份', String(allTodo.n));
   const allDone = await choose('progSel', 'done');
   chk(allDone.n === 10, '已通关：全库 10 份', String(allDone.n));
   const reset = await choose('progSel', 'all');
-  chk(reset.n === 2500 && reset.info === '' && reset.infoHidden, '进度切回全部后恢复 2500 份且筛选行为空', JSON.stringify({ n: reset.n, info: reset.info }));
+  chk(reset.n === ALL.length && reset.info === '' && reset.infoHidden, '进度切回全部后恢复 ' + ALL.length + ' 份且筛选行为空', JSON.stringify({ n: reset.n, info: reset.info }));
 
   // 4) 排序：编号 / 标题 / 分类
   const sortedNo = await p.evaluate(`(() => {

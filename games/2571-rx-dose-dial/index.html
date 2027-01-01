@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毫克毫升换算盘 · 档案 2571</title>
+<meta name="ga:title" content="毫克毫升换算盘">
+<meta name="ga:tagline" content="医嘱写的是毫克，瓶签印的是每毫升几毫克，中间那一步换算错了，滴管不会提醒你。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e2e9dd;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(700px 460px at 50% -6%,#1f3a30,#122420 58%,#0a1512)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7f9d86;text-decoration:none;z-index:50}
+.back:hover{color:#d9e8c8}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#5f7c66;z-index:50}
+.wrap{width:100%;max-width:440px;margin:0 auto}
+.hd{text-align:center;margin-bottom:12px}
+.hd h1{margin:0 0 8px;font:800 clamp(23px,7vw,31px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f0f5e2}
+.hd p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#a9c0ad}
+.hd p b{color:#ffd27a}
+.panel{padding:14px;border-radius:16px;border:1px solid #2d5243;background:linear-gradient(180deg,#162b24,#0d1a16);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#86a48d}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .lv b{color:#f08f76}
+.order{display:flex;gap:10px;margin-bottom:12px}
+.order div{flex:1;padding:10px 12px;border-radius:11px;background:#0b1814;border:1px solid #27473b}
+.order small{display:block;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7d9a83}
+.order b{display:block;margin-top:5px;font:700 19px/1.2 ui-monospace,Menlo,monospace;color:#ffe2a6}
+.order em{font-style:normal;font-size:11px;color:#93ad97}
+.dialwrap{padding:12px 4px 2px}
+.ticks{height:26px;margin:0 8px;background:repeating-linear-gradient(90deg,#3e6a58 0 1px,transparent 1px 10%)}
+.bar{position:relative;height:54px;margin:0 8px;border-radius:12px;background:#0a1512;border:1px solid #2b4f40;cursor:ew-resize;touch-action:none;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(120,200,160,.25),rgba(255,210,122,.28));border-right:1px solid #ffd27a}
+.bar .knob{position:absolute;top:-4px;bottom:-4px;width:16px;margin-left:-8px;border-radius:8px;background:linear-gradient(180deg,#ffe2a6,#c9931f);box-shadow:0 0 12px rgba(255,210,122,.55)}
+.readout{text-align:center;margin:10px 0 4px;font:12px/1 ui-monospace,Menlo,monospace;color:#86a48d}
+.readout b{font-size:34px;color:#f0f5e2;letter-spacing:.02em}
+.readout span{font-size:13px;color:#a9c0ad;margin-left:4px}
+.turn{display:flex;gap:8px;margin-top:8px}
+.turn button{flex:1;min-height:48px;border-radius:11px;border:1px solid #3a6350;background:#132620;color:#d7e8cf;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.turn button:active{background:#1d3a30}
+.go{width:100%;min-height:54px;margin-top:12px;border:0;border-radius:13px;background:linear-gradient(180deg,#ffe2a6,#d3a43c);color:#241a05;font:800 18px/1 "Songti SC","STSong",serif;letter-spacing:.34em;text-indent:.34em;cursor:pointer;box-shadow:0 4px 0 #7d5f19}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d5f19}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:#a9c0ad}
+.msg.ok{color:#9fe0ae}.msg.no{color:#f0a08a}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{border:1px solid #2d5243;background:#11211c;color:#86a48d;font:inherit;font-size:12px;padding:9px 18px;border-radius:9px;cursor:pointer;min-height:40px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);max-width:min(330px,88vw);padding:10px 14px;border-radius:10px;background:#ffd27a;color:#2a2007;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,12,10,.92);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #4d7a63;background:linear-gradient(180deg,#16291f,#0b1512)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#86a48d}
+.card h2{margin:10px 0;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#f0f5e2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#a9c0ad}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #5f8a6d;background:#0f211b;color:#ffd27a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3a6350;background:#152a22;color:#dfeed2;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2571 / rx-dose-dial</div>
+<main class="wrap">
+  <header class="hd">
+    <h1>毫克毫升换算盘</h1>
+    <p>医嘱只写毫克，瓶签只印浓度。<b>把换算盘拨到该抽的毫升数</b>，再按下确认。<br>六道医嘱，错三次，这支针就交给别人抽。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>第 <b id="rd">1</b> / 6 道</span>
+      <span>拨对 <b id="ok">0</b></span>
+      <span class="lv">拨错 <b id="lv">0</b> / 3</span>
+    </div>
+    <div class="order">
+      <div><small>医 嘱</small><b id="need">15 mg</b><em>一次量</em></div>
+      <div><small>瓶 签</small><b id="conc">10 mg</b><em>每 <span id="vol">2</span> mL</em></div>
+    </div>
+    <div class="dialwrap">
+      <div class="ticks"></div>
+      <div class="bar" id="bar">
+        <div class="fill" id="fill"></div>
+        <div class="knob" id="knob"></div>
+      </div>
+    </div>
+    <div class="readout">抽 <b id="val">0.0</b><span>mL</span></div>
+    <div class="turn">
+      <button id="minus" type="button">− 0.5</button>
+      <button id="plus" type="button">+ 0.5</button>
+    </div>
+    <button class="go" id="go" type="button">确 认</button>
+  </section>
+  <p class="msg" id="msg">先看医嘱要多少毫克，再看每毫升里有多少。</p>
+  <div class="foot"><button id="restart" type="button">从头再拨</button></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2571 · 六道医嘱</div>
+    <h2 id="ctitle">六支都抽得刚好</h2>
+    <p id="ctext">六支注射器推到同一个刻度线，护士看了一眼就说行。只有最后一支在推的时候，你听见活塞里轻轻「嗒」了一声，像是多走了半格又退回来。</p>
+    <span class="frag" id="cfrag">FRAG-2571 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再拨六道</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i);};
+  var STEP=0.5, MAXML=16, TOTAL=6, LIM=3;
+  var rd=0, good=0, bad=0, need=0, per=0, vol=2, ans=0, cur=0, fin=false, busy=false, ac=null;
+
+  function tone(f,d,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(60,f*0.85),t+d/1000);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'');}
+  function toast(t){
+    var el=$('toast');el.textContent=t;el.classList.add('on');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},4000);
+  }
+
+  function paint(){
+    var pct=cur/MAXML*100;
+    $('fill').style.width=pct+'%';
+    $('knob').style.left=pct+'%';
+    $('val').textContent=cur.toFixed(1);
+  }
+  function turn(v){
+    if(fin||busy) return;
+    var n=Math.max(0,Math.min(MAXML,Math.round(v/STEP)*STEP));
+    if(n===cur) return;
+    cur=n;
+    paint();
+    tone(420+cur*26,40,'square');
+  }
+
+  function makeOrder(){
+    var sList=[5,10,20,25], vList=[1,2,5], mgList=[2.5,5,7.5,10,12.5,15,20,25,30,40,50];
+    for(var k=0;k<400;k++){
+      var s=sList[Math.floor(Math.random()*sList.length)];
+      var v=vList[Math.floor(Math.random()*vList.length)];
+      var mg=mgList[Math.floor(Math.random()*mgList.length)];
+      var a=mg*v/s;
+      if(a>=0.5 && a<=14 && Math.abs(a*2-Math.round(a*2))<1e-9){ return {mg:mg,s:s,v:v,a:a}; }
+    }
+    return {mg:15,s:10,v:2,a:3};
+  }
+
+  function serve(){
+    busy=false;
+    var o=makeOrder();
+    need=o.mg; per=o.s; vol=o.v; ans=o.a;
+    $('need').textContent=(need%1===0?need.toFixed(0):need.toFixed(1))+' mg';
+    $('conc').textContent=per+' mg';
+    $('vol').textContent=vol;
+    cur=Math.round((0.5+Math.floor(Math.random()*6)*STEP)/STEP)*STEP;
+    if(Math.abs(cur-ans)<0.01) cur=Math.min(MAXML,cur+2.5);
+    paint();
+    $('rd').textContent=Math.min(TOTAL,rd+1);
+    say('医嘱 '+need+' mg，每 '+vol+' mL 含 '+per+' mg。该抽多少？','');
+  }
+
+  function confirmIt(){
+    if(fin||busy) return;
+    busy=true;
+    if(Math.abs(cur-ans)<0.01){
+      good++; $('ok').textContent=good;
+      tone(760,110,'sine'); setTimeout(function(){tone(980,140,'sine');},90);
+      say('对上了。抽 '+ans+' mL，针筒里不多不少。','ok');
+      rd++;
+      if(rd>=TOTAL){ fin=true; setTimeout(function(){ reveal(true); },700); return; }
+      setTimeout(function(){ if(!fin) serve(); },730);
+    } else {
+      bad++; $('lv').textContent=bad;
+      tone(150,280,'sawtooth');
+      if(bad>=LIM){ fin=true; setTimeout(function(){ reveal(false); },800); return; }
+      say('差一点：'+need+' ÷ '+per+' × '+vol+' = '+ans+' mL。你拨的是 '+cur.toFixed(1)+' mL。','no');
+      setTimeout(function(){ if(!fin){ busy=false; say('同一道，再拨一次。',''); } },1100);
+    }
+  }
+
+  function dragAt(ev){
+    var r=$('bar').getBoundingClientRect();
+    var x=(ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-r.left;
+    turn(x/r.width*MAXML);
+  }
+  var bar=$('bar');
+  bar.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();
+    try{ bar.setPointerCapture(ev.pointerId); }catch(e){}
+    dragAt(ev);
+  });
+  bar.addEventListener('pointermove',function(ev){
+    if(!bar.hasPointerCapture||!bar.hasPointerCapture(ev.pointerId)) return;
+    dragAt(ev);
+  });
+  bar.addEventListener('touchmove',function(ev){ ev.preventDefault(); dragAt(ev); },{passive:false});
+
+  $('plus').addEventListener('click',function(){ turn(cur+STEP); });
+  $('minus').addEventListener('click',function(){ turn(cur-STEP); });
+  $('go').addEventListener('click',confirmIt);
+  $('restart').addEventListener('click',start);
+  $('again').addEventListener('click',start);
+
+  function putFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2571')<0){ a.push('FRAG-2571'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function paintEnd(win){
+    $('cno').textContent=win?'ARCHIVE 2571 · 六道医嘱':'ARCHIVE 2571 · 交班';
+    $('ctitle').textContent=win?'六支都抽得刚好':'换人来抽';
+    $('ctext').textContent=win
+      ?'六支注射器推到同一个刻度线，护士看了一眼就说行。只有最后一支在推的时候，你听见活塞里轻轻「嗒」了一声，像是多走了半格又退回来。'
+      :'错到第三次，针筒被接了过去。交接单上写着「换算不熟」，字很轻。其实每一道题，瓶签背面还印着一行更小的浓度，只是没人翻过来看。';
+    $('cfrag').textContent=win?'FRAG-2571 · 已收入':'FRAG-2571 · 未收入';
+  }
+  function reveal(win){ fin=true; if(win) putFrag(); paintEnd(win); $('overlay').classList.add('on'); }
+  window.__GA_FINISH=function(){ fin=true; putFrag(); paintEnd(true); $('overlay').classList.add('on'); };
+
+  function start(){
+    rd=0; good=0; bad=0; fin=false; busy=false;
+    $('ok').textContent='0'; $('lv').textContent='0';
+    $('overlay').classList.remove('on');
+    serve();
+  }
+  var taps=0;
+  $('val').addEventListener('click',function(){
+    taps++;
+    if(taps===5){
+      taps=0;
+      toast('刻度盘底下刻着一行小字：开口安瓿，抽出的量永远比算出来的多半毫升。没有人承认这是漏水。');
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

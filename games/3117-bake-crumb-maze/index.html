@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面包屑迷宫 · 档案 3117</title>
+<meta name="ga:title" content="面包屑迷宫">
+<meta name="ga:tagline" content="三粒面包屑落在架子缝里，捡齐了才算打扫完。走多一步，老鼠就从后门进来了。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+:root{--ink:#e6eef7;--sub:#9fb0c6;--acc:#ffc46b;--acc2:#7fd3e8;--line:#2e3f57;--panel:linear-gradient(180deg,#18222f,#0e141d);--panel2:#1b2634;--good:#8fd98e;--bad:#ff8f7c;--onacc:#17202e}
+body{min-height:100vh;padding:56px 14px 46px;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:radial-gradient(600px 420px at 50% -10%,#1d2a3d,#121925 62%,#0a0e15);background-attachment:fixed}
+.back{position:fixed;left:14px;top:16px;z-index:50;font:11px/1 ui-monospace,Menlo,monospace;color:var(--sub);text-decoration:none}
+.back:hover{color:var(--acc)}
+.tag{position:fixed;right:14px;top:16px;z-index:50;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--sub)}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin:0 0 12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:var(--acc);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:var(--sub)}
+.head p b{color:var(--acc2);font-weight:600}
+.panel{padding:14px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;gap:8px;margin:0 2px 10px;font:11px/1.45 ui-monospace,Menlo,monospace;color:var(--sub)}
+.hud b{color:var(--acc);font-size:13px}
+.msg{min-height:22px;margin:10px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:var(--sub)}
+.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 13.5px/1.2 inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:.18em;text-indent:.18em}
+.btn.small{min-height:40px;padding:8px 12px;font-size:12.5px}
+.btn:disabled{opacity:.42;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btnrow .btn{flex:1 1 110px}
+.grid{display:grid;gap:6px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.cell{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px/1 inherit;cursor:pointer;user-select:none;padding:2px}
+.cell.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.cell.pick{box-shadow:0 0 0 2px var(--acc) inset}
+.cell.dim{opacity:.3}
+.cell.wall{background:rgba(0,0,0,.22);border-color:transparent;cursor:default}
+.bar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s linear}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--good)}.dots i.b{background:var(--bad)}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--acc);font:700 18px/1 inherit;cursor:pointer}
+.dpad .up{grid-column:2;grid-row:1}.dpad .lf{grid-column:1;grid-row:2}.dpad .dn{grid-column:2;grid-row:2}.dpad .rt{grid-column:3;grid-row:2}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);max-width:86vw;padding:10px 15px;border-radius:10px;background:var(--ink);color:#1b2634;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .26s,transform .26s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,9,16,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--sub)}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:var(--acc)}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:var(--sub)}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+.maze{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:4px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.maze .c{height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 13px/1 ui-monospace,Menlo,monospace}
+.maze .c.w{background:rgba(0,0,0,.3);border:1px solid rgba(0,0,0,.18)}
+.maze .c.f{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.maze .c.crumb{color:#ffd27a}
+.maze .c.exit{background:rgba(140,220,160,.2);color:var(--good);border:1px solid var(--good)}
+.maze .c.me{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.steps{display:flex;justify-content:space-between;margin:10px 2px 0;font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--sub)}
+.steps b{color:var(--acc)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3117 / bake-crumb-maze</div>
+<main class="wrap">
+<header class="head">
+<h1>面包屑迷宫</h1>
+<p>库房的地面画成格子，深色是货架，走不过去。<b>方向键或下面的方向钮走一格</b>，把三粒屑捡齐，再从 E 门出去。<br>步数是有数的：给的路只够你走直线，绕两圈，老鼠就先到了。</p>
+</header>
+<section class="panel">
+  <div class="hud"><span>第 <b id="rno">1</b> / 2 间</span><span>屑 <b id="got">0</b> / 3</span><span>还能走 <b id="left">0</b> 步</span></div>
+  <div class="maze" id="maze"></div>
+  <div class="dpad"><button class="up" id="u" type="button">↑</button><button class="lf" id="l" type="button">←</button><button class="dn" id="d" type="button">↓</button><button class="rt" id="r" type="button">→</button></div>
+  <div class="btnrow"><button class="btn small" id="redo" type="button">重新扫这间</button></div>
+  <p class="msg" id="msg">捡齐三粒屑，再从 E 门出去。</p>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3117 · 库房</div>
+    <h2 id="ctitle">两间库房，屑都捡干净了</h2>
+    <p id="ctext">两间库房的屑都捡干净，门也从里面推开了。第二间的地缝里还卡着一点渣，扫不出来——它像是长在木板里的，形状刚好是一粒面包屑。</p>
+    <span class="frag" id="cfrag">FRAG-3117 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再扫两间</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var H3117=null;
+var V3117={cno:"ARCHIVE 3117 · 库房",ctitle:"两间库房，屑都捡干净了",ctext:"两间库房的屑都捡干净，门也从里面推开了。第二间的地缝里还卡着一点渣，扫不出来——它像是长在木板里的，形状刚好是一粒面包屑。",fno:"ARCHIVE 3117 · 老鼠先到",ftitle:"步数走完，老鼠进了门",ftext:"最后一步走完，人还在过道中间，后门那边已经传来了窸窣声。你退出来关上门，明天得带把扫帚，还得把门缝钉上。",again:"再扫两间"};
+var F3117='FRAG-3117';
+function E3117(i){return document.getElementById(i);}
+var AC=null;
+function N3117(f,d,t){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,n);o.frequency.linearRampToValueAtTime(f*0.88,n+(d||120)/1000);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(0.07,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+(d||120)/1000);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+(d||120)/1000+0.05);}catch(e){}}
+function K3117(){try{var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(F3117)<0){a.push(F3117);localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}}catch(e){}}
+function W3117(win,t,p){E3117('cno').textContent=win?V3117.cno:V3117.fno;E3117('ctitle').textContent=t||(win?V3117.ctitle:V3117.ftitle);E3117('ctext').textContent=p||(win?V3117.ctext:V3117.ftext);E3117('cfrag').textContent=F3117+(win?' · 已收入':' · 未收入');if(win)K3117();E3117('overlay').classList.add('on');}
+function T3117(s){var e=E3117('toast');e.textContent=s;e.classList.add('on');clearTimeout(T3117._t);T3117._t=setTimeout(function(){e.classList.remove('on');},3200);}
+window.__GA_FINISH=function(){try{if(typeof H3117==='function')H3117();}catch(e){}W3117(true);};
+E3117('again').addEventListener('click',function(){E3117('overlay').classList.remove('on');if(typeof R3117==='function')R3117();});
+var LV=[
+"#########|#S......#|#.#####.#|#.#...#.#|#.#.#.#.#|#...#.#.#|###.#.#.#|#*..*.*E#|#########",
+"#########|#S..#...#|#.#.#.#.#|#.#...#.#|#.###.#.#|#...#...#|#.###.#.#|#*.*#*.E#|#########"
+];
+var N=9, li=0, map=[], me=0, crumbs=[], mask=0, steps=0, limit=0, over=false, miss=0;
+function msg(t,c){var m=E3117('msg');m.textContent=t;m.className='msg'+(c?' '+c:'');}
+function parse(s){
+  var rows=s.split('|'), m=[], i, j;
+  crumbs=[]; me=0; mask=0;
+  for(i=0;i<N;i++){
+    for(j=0;j<N;j++){
+      var ch=rows[i].charAt(j);
+      m.push(ch==='#'?1:0);
+      if(ch==='S') me=i*N+j;
+      if(ch==='*') crumbs.push(i*N+j);
+      if(ch==='E') m.exit=i*N+j;
+    }
+  }
+  return m;
+}
+function bfs(){
+  var K=crumbs.length, dist={}, q=[[me, 0]], seen={};
+  seen[me*8+0]=1; dist[me*8]=0;
+  var head=0, i;
+  while(head<q.length){
+    var st=q[head++], p=st[0], mk=st[1], d=dist[p*8+mk];
+    if(p===map.exit && mk===(1<<K)-1) return d;
+    var r=Math.floor(p/N), c=p%N;
+    var nb=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]];
+    for(i=0;i<4;i++){
+      var nr=nb[i][0], nc=nb[i][1];
+      if(nr<0||nc<0||nr>=N||nc>=N) continue;
+      var np=nr*N+nc;
+      if(map[np]) continue;
+      var nm=mk, k;
+      for(k=0;k<K;k++) if(crumbs[k]===np) nm=nm|(1<<k);
+      if(seen[np*8+nm]) continue;
+      seen[np*8+nm]=1; dist[np*8+nm]=d+1; q.push([np,nm]);
+    }
+  }
+  return -1;
+}
+function paint(){
+  var box=E3117('maze'), i;
+  box.innerHTML='';
+  for(i=0;i<N*N;i++){
+    var d=document.createElement('div');
+    d.className='c '+(map[i]?'w':'f');
+    if(i===map.exit) d.className+=' exit';
+    if(i===map.exit) d.textContent='E';
+    if(crumbs.indexOf(i)>=0 && !(mask&(1<<crumbs.indexOf(i)))) { d.className+=' crumb'; d.textContent='·'; }
+    if(i===me){ d.className+=' me'; d.textContent='面'; }
+    box.appendChild(d);
+  }
+  E3117('rno').textContent=li+1; E3117('got').textContent=popcount(mask); E3117('left').textContent=limit-steps;
+}
+function popcount(x){ var n=0; while(x){ n+=x&1; x>>=1; } return n; }
+function start(){ map=parse(LV[li]); steps=0; mask=0; var opt=bfs(); limit=(opt>0?opt+6:60); paint(); msg('这一间给 '+limit+' 步。捡齐屑再出门。',''); }
+function move(dr,dc){
+  if(over) return;
+  var r=Math.floor(me/N), c=me%N, nr=r+dr, nc=c+dc;
+  if(nr<0||nc<0||nr>=N||nc>=N||map[nr*N+nc]){ msg('那边是货架，走不过去。','bad'); N3117(150,120,'sawtooth'); return; }
+  me=nr*N+nc; steps++;
+  var k=crumbs.indexOf(me);
+  if(k>=0 && !(mask&(1<<k))){ mask=mask|(1<<k); N3117(560,80,'triangle'); msg('捡到一粒屑，还剩 '+(crumbs.length-popcount(mask))+' 粒。','ok'); }
+  else N3117(260,45,'sine');
+  paint();
+  if(me===map.exit && mask===(1<<crumbs.length)-1){
+    N3117(700,180,'triangle'); msg('扫干净了，门也开了。','ok');
+    li++;
+    if(li>=LV.length){ over=true; setTimeout(function(){ W3117(true); },620); return; }
+    setTimeout(start,760);
+    return;
+  }
+  if(steps>=limit){ over=true; msg('步数走完了，屑还没捡齐。','bad'); setTimeout(function(){ W3117(false); },700); return; }
+}
+E3117('u').addEventListener('click',function(){ move(-1,0); });
+E3117('d').addEventListener('click',function(){ move(1,0); });
+E3117('l').addEventListener('click',function(){ move(0,-1); });
+E3117('r').addEventListener('click',function(){ move(0,1); });
+E3117('redo').addEventListener('click',function(){ if(over) return; start(); msg('退回门口，重新扫这间。',''); });
+function R3117(){ li=0; over=false; miss=0; start(); msg('捡齐三粒屑，再从 E 门出去。'); }
+R3117();
+})();
+</script>
+</body>
+</html>

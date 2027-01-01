@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角定塔 · 档案 2559</title>
+<meta name="ga:title" content="三角定塔">
+<meta name="ga:tagline" content="你站在格点上，远处塔也立在格点上，罗盘度盘每格十五度。算出「从你指向塔」的方位角，把针拨过去发信号；五回，拨偏三次重测。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2a2f33;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(168deg,#e8e6df 0%,#cfccc0 55%,#b6b3a4 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#616665;text-decoration:none;z-index:40}
+.back:hover{color:#22282b}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7e8380;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#1f2428}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#4b5256}
+.head p b{color:#8a4a16;font-weight:600}
+.rig{padding:13px 12px 15px;border-radius:12px;border:1px solid #9aa09c;background:#f1f2ed;box-shadow:0 16px 30px rgba(30,40,45,.25)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#616665}
+.hud b{color:#1f2428;font-size:13px}
+.hud .bad b{color:#a8391f}
+.sight{padding:10px 12px;border-radius:8px;border:1px solid #b7bcb6;background:#fbfbf7;margin-bottom:10px;font:13px/1.9 ui-monospace,Menlo,monospace;color:#2b3134;text-align:center}
+.sight b{color:#8a4a16}
+.dialwrap{display:flex;justify-content:center}
+svg{width:100%;max-width:290px;height:auto;display:block}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.turn button{min-height:50px;border-radius:10px;border:1px solid #9aa09c;background:#e6e9e3;color:#22282b;font:700 15px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.turn button:active{background:#d5dad2}
+.send{width:100%;min-height:50px;margin-top:8px;border:0;border-radius:10px;background:linear-gradient(180deg,#3f7ea8,#255a7e);color:#f2faff;font:800 17px/1 "Songti SC","STSong",serif;letter-spacing:.3em;text-indent:.3em;cursor:pointer;box-shadow:0 4px 0 #163a53}
+.send:active{transform:translateY(3px);box-shadow:0 1px 0 #163a53}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#4b5256}
+.msg.ok{color:#2f6224}.msg.no{color:#a8391f}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;min-height:44px;border-radius:9px;border:1px solid #9aa09c;background:#e4e7e1;color:#2a2f33;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #9aa09c;border-radius:9px;background:rgba(241,242,237,.6);font-size:11.5px;line-height:1.85;color:#616665}
+.tips b{color:#8a4a16}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,30,34,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:10px;border:1px solid #9aa09c;background:linear-gradient(180deg,#f2f3ee,#d7dbd4)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#616665}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#1f2428}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#40474b}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9a8a6a;background:#efe9dc;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#84461c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:9px;border:1px solid #9aa09c;background:#e6eae3;color:#1f2428;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2559 / map-bearing-tower</div>
+<main class="wrap">
+  <header class="head">
+    <h1>三角定塔</h1>
+    <p>你站在一个格点上，远处的塔也立在格点上。<br>算出<b>从你指向塔的方位角</b>（正北 0°，顺时针数），把针拨到 15° 的整数倍上发信号；五回，拨偏三次重测。</p>
+  </header>
+  <section class="rig">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 5 回</span>
+      <span>拨准 <b id="hOk">0</b></span>
+      <span class="bad">拨偏 <b id="hBad" class="x">0</b> / 3</span>
+    </div>
+    <div class="sight" id="sight">你站在 (2, 1)，塔立在 (7, 4)</div>
+    <div class="dialwrap">
+      <svg id="svg" viewBox="-150 -150 300 300" aria-label="方位度盘"></svg>
+    </div>
+    <div class="turn">
+      <button type="button" id="ccw">逆时针 −15°</button>
+      <button type="button" id="cw">顺时针 +15°</button>
+    </div>
+    <button class="send" id="sendBtn" type="button">发 信 号</button>
+    <p class="msg" id="msg">针尖读数在度盘下方；按格子坐标算好方位再拨针。</p>
+    <div class="row"><button type="button" id="btnAgain">重测五回</button></div>
+  </section>
+  <p class="tips"><b>定塔规矩：</b>横轴向右为东（x 增大），纵轴向上为北（y 增大）。先算东西差 Δx = 塔x − 你x、南北差 Δy = 塔y − 你y。方位角 = 从正北顺时针转到「你→塔」方向的角度：例如塔在你正东（Δx&gt;0、Δy=0）是 90°，正南是 180°，正西是 270°。针每次转 15°，读数 0–345°；发信号时，你的读数与正确方位角相差 12° 以内（含）算准，否则拨偏一次。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2559 · 定塔记录</div>
+    <h2 id="ctitle">五回信号都对准了塔</h2>
+    <p id="ctext">五回信号，五座塔，方位一次没偏。对完表你才发现，五座塔的坐标连起来，正是以你站的那格为圆心的一段圆弧——像是那五座塔，是照着同一个人的视线立起来的。</p>
+    <span class="frag" id="cfrag">FRAG-2559 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再测五回</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=5, MAXBAD=3, TOL=12, STEP=15;
+  var myX=0, myY=0, tx=0, ty=0, bearing=0, angle=0, round=0, ok=0, bad=0, ended=false, busy=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function sonar(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function buildDial(){
+    var s='<circle r="122" fill="#fbfbf7" stroke="#9aa09c" stroke-width="2"/>';
+    s+='<circle r="96" fill="none" stroke="#d5d9d2" stroke-width="1"/>';
+    for(var i=0;i<360;i+=15){
+      var a=(i-90)*Math.PI/180;
+      var r1=(i%90===0)?100:(i%45===0?108:114), r2=122;
+      s+='<line x1="'+(Math.cos(a)*r1).toFixed(1)+'" y1="'+(Math.sin(a)*r1).toFixed(1)+'" x2="'+(Math.cos(a)*r2).toFixed(1)+'" y2="'+(Math.sin(a)*r2).toFixed(1)+'" stroke="'+(i%90===0?'#3a454c':'#9aa09c')+'" stroke-width="'+(i%90===0?2:1)+'"/>';
+    }
+    var dirs=[['北',0],['东',90],['南',180],['西',270]];
+    for(var k=0;k<dirs.length;k++){
+      var ang=(dirs[k][1]-90)*Math.PI/180;
+      s+='<text x="'+(Math.cos(ang)*78).toFixed(1)+'" y="'+(Math.sin(ang)*78+5).toFixed(1)+'" text-anchor="middle" font-size="15" font-family="Songti SC,serif" font-weight="700" fill="'+(k===0?'#a8432a':'#3a454c')+'">'+dirs[k][0]+'</text>';
+    }
+    for(i=0;i<360;i+=30){
+      var a2=(i-90)*Math.PI/180;
+      s+='<text x="'+(Math.cos(a2)*132).toFixed(1)+'" y="'+(Math.sin(a2)*132+4).toFixed(1)+'" text-anchor="middle" font-size="10" font-family="monospace" fill="#6c757a">'+i+'</text>';
+    }
+    s+='<g id="needleG">'+
+      '<polygon points="0,-92 8,0 0,26 -8,0" fill="#b5523a" stroke="#7a301c" stroke-width="1"/>'+
+      '<polygon points="0,92 8,0 0,26 -8,0" fill="#8fa0aa" stroke="#5f6d76" stroke-width="1" transform="rotate(180)"/>'+
+      '<circle r="7" fill="#fbfbf7" stroke="#3a454c" stroke-width="2"/>'+
+      '</g>';
+    $('svg').innerHTML=s;
+  }
+  function paint(){
+    var g=document.getElementById('needleG');
+    if(g) g.setAttribute('transform','rotate('+angle+')');
+  }
+  function newRound(){
+    for(var attempt=0;attempt<200;attempt++){
+      myX=Math.floor(Math.random()*7); myY=Math.floor(Math.random()*7);
+      tx=Math.floor(Math.random()*7); ty=Math.floor(Math.random()*7);
+      if(myX===tx && myY===ty) continue;
+      var dx=tx-myX, dy=ty-myY;
+      if(Math.abs(dx)+Math.abs(dy)<2) continue;
+      bearing=(Math.atan2(dx,dy)*180/Math.PI+360)%360;
+      break;
+    }
+    var snapped=Math.round(bearing/STEP)*STEP;
+    do{ angle=Math.floor(Math.random()*24)*STEP; }while(Math.abs(angleDiff(angle,bearing))<35);
+    $('sight').innerHTML='你站在 <b>('+myX+', '+myY+')</b>，塔立在 <b>('+tx+', '+ty+')</b>';
+    $('hRound').textContent=round+1;
+    $('hOk').textContent=ok;
+    $('hBad').textContent=bad;
+    paint();
+    say('第 '+(round+1)+' 回：先算 Δx 和 Δy，再把针拨到最接近的 15° 整数倍。','');
+  }
+  function angleDiff(a,b){
+    var d=(a-b)%360;
+    if(d>180) d-=360;
+    if(d<-180) d+=360;
+    return d;
+  }
+  function rotate(d){
+    if(ended||busy) return;
+    angle=(angle+d+360)%360;
+    sonar(420+angle*0.4,40,'sine');
+    paint();
+  }
+  function send(){
+    if(ended||busy) return;
+    var d=Math.abs(angleDiff(angle,bearing));
+    if(d<=TOL){
+      busy=true; ok++;
+      sonar(820,130); setTimeout(function(){ sonar(1080,140); },90);
+      $('hOk').textContent=ok;
+      say('信号对准了！真方位 '+bearing.toFixed(1)+'°，你拨的 '+angle+'°，差 '+d.toFixed(1)+'°。','ok');
+      round++;
+      if(round>=ROUNDS){ ended=true; setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ if(ended) return; busy=false; newRound(); },780);
+    } else {
+      bad++;
+      sonar(150,170,'sawtooth');
+      $('hBad').textContent=bad;
+      if(bad>=MAXBAD){ ended=true; busy=true; say('拨偏三次，定塔记录收卷重测。','no'); setTimeout(function(){ finish(false); },650); return; }
+      say('偏了 '+d.toFixed(1)+'°（容许 ±'+TOL+'°）。针还留在 '+angle+'°，再想想 Δx 向东、Δy 向北。拨偏 '+bad+' / '+MAXBAD+'。','no');
+    }
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2559')<0){ a.push('FRAG-2559'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2559 · 定塔记录':'ARCHIVE 2559 · 重测定塔';
+    $('ctitle').textContent=won?'五回信号都对准了塔':'三次拨偏，记录收卷';
+    $('ctext').textContent=won
+      ?'五回信号，五座塔，方位一次没偏。对完表你才发现，五座塔的坐标连起来，正是以你站的那格为圆心的一段圆弧——像是那五座塔，是照着同一个人的视线立起来的。'
+      :'拨偏三次，定塔记录被收了回去。按「再测五回」，记住四个正方向：正东 90°、正南 180°、正西 270°；斜对角就是 45°、135°、225°、315°。';
+    $('cfrag').textContent=won?'FRAG-2559 · 已收入':'FRAG-2559 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ok=0; bad=0; ended=false; busy=false;
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  buildDial();
+  $('ccw').addEventListener('click', function(){ rotate(-STEP); });
+  $('cw').addEventListener('click', function(){ rotate(STEP); });
+  $('sendBtn').addEventListener('click', send);
+  $('btnAgain').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

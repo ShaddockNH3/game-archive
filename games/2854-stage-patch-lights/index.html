@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灯位配线 · 档案 2854</title>
+<meta name="ga:title" content="灯位配线">
+<meta name="ga:tagline" content="五个灯位，四条调光回路，每条只管十六个地址。先把灯位点上，再把它接进管得着它的那条回路。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eae6d8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#1c1a16 0%,#26231c 50%,#12100d 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a39a80;text-decoration:none;z-index:50}
+.back:hover{color:#ffd47a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7a735e;z-index:50}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#f3ead0}
+.ttl p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#b9b098}
+.ttl p b{color:#ffd47a;font-weight:600}
+.box{padding:14px 12px 13px;border-radius:12px;border:1px solid #443c2c;background:linear-gradient(180deg,#221f18,#14120d);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a39a80}
+.hud b{color:#ffd47a;font-size:13px}
+.hud .bad b{color:#ff8f7a}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{display:grid;gap:7px;align-content:start}
+.col h3{margin:0 0 1px;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8c846d;font-weight:400}
+.lamp{min-height:56px;padding:7px 9px;border-radius:9px;border:1px solid #443c2c;background:#1b1812;color:#eae6d8;text-align:left;cursor:pointer}
+.lamp b{display:block;font:700 14px/1.2 "Songti SC","STSong",serif;color:#f3ead0}
+.lamp small{display:block;margin-top:3px;font:10px/1.3 ui-monospace,Menlo,monospace;color:#ffd47a}
+.lamp.sel{border-color:#ffd47a;box-shadow:0 0 0 2px rgba(255,212,122,.3);background:#262117}
+.lamp.done{border-color:#6faa6a;background:#1b2618;opacity:.6;cursor:default}
+.lamp.done small{color:#9fd68a}
+.lamp.err{border-color:#c2624f;animation:shake .28s linear}
+.circ{min-height:56px;padding:7px 9px;border-radius:9px;border:1px solid #443c2c;background:#1b1812;color:#eae6d8;text-align:center;cursor:pointer}
+.circ b{display:block;font:700 18px/1.2 ui-monospace,Menlo,monospace;color:#ffd47a}
+.circ small{display:block;margin-top:3px;font:10px/1.3 ui-monospace,Menlo,monospace;color:#a39a80}
+.circ:active{background:#262117}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.rule{margin-top:11px;padding:8px 10px;border-radius:9px;border:1px dashed #443c2c;background:rgba(10,9,6,.5);font-size:11.5px;line-height:1.8;color:#a39a80}
+.rule b{color:#ffd47a}
+.say{min-height:40px;margin:10px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#b9b098}
+.say.ok{color:#b6e09b}.say.bad{color:#ff9a86}
+.foot{display:flex;justify-content:center;margin-top:8px}
+.foot button{min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid #443c2c;background:#15130e;color:#a39a80;font:inherit;font-size:12px;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,7,4,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #6b5a36;background:linear-gradient(180deg,#272218,#130f09);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b39a6c}
+.card h2{margin:10px 0;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f3ead0}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#b9b098}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9a7742;background:#22170a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd47a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #6d562c;background:#2c2010;color:#f0e2c4;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2854 / stage-patch-lights</div>
+<main class="wrap">
+  <header class="ttl">
+    <h1>灯位配线</h1>
+    <p>五个灯位，四条调光回路，每条只管十六个地址。<br><b>先点灯位，再点回路</b>；接错三次，配电柜就跳闸。</p>
+  </header>
+  <section class="box">
+    <div class="hud">
+      <span>接好 <b id="okN">0</b> / 5</span>
+      <span>错接 <b id="badN">0</b> / 3</span>
+    </div>
+    <div class="cols">
+      <div class="col"><h3>灯 位 · 地址</h3><div class="col" id="lamps"></div></div>
+      <div class="col"><h3>回 路 · 覆盖</h3><div class="col" id="circs"></div></div>
+    </div>
+    <div class="rule"><b>配线规则：</b>灯位的地址落在哪条回路的范围内，就只能接那条回路。一条回路可以接多个灯位。</div>
+    <p class="say" id="say">先点左边一个灯位。</p>
+  </section>
+  <div class="foot"><button id="restart" type="button">重新排线</button></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2854 · 五盏灯全亮</div>
+    <h2 id="ctitle">五个灯位都接上了回路</h2>
+    <p id="ctext">合闸一试，五盏灯全亮，地址一个没错。记录本最后一页写着：D 回路覆盖 049–064，可这排灯里，有一盏的地址是 065——它在记录本上，被划进了 D 的下一行。</p>
+    <span class="frag" id="cfrag">FRAG-2854 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再配一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LIMIT=3;
+  var CIRCUITS=[
+    { id:'A', lo:1, hi:16 },
+    { id:'B', lo:17, hi:32 },
+    { id:'C', lo:33, hi:48 },
+    { id:'D', lo:49, hi:64 }
+  ];
+  var NAMES=['面光','耳光','顶排','侧光','地排'];
+  var lamps=[], sel=-1, bad=0, done=0, over=false, locked=false;
+  function $(id){ return document.getElementById(id); }
+  function pad3(n){ return n<10?'00'+n:(n<100?'0'+n:''+n); }
+  function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+
+  function say(t,c){ var s=$('say'); s.textContent=t; s.className='say'+(c?' '+c:''); }
+  function circuitFor(addr){
+    for(var i=0;i<CIRCUITS.length;i++) if(addr>=CIRCUITS[i].lo && addr<=CIRCUITS[i].hi) return CIRCUITS[i].id;
+    return null;
+  }
+
+  function setup(){
+    var zones=[ ri(1,16), ri(17,32), ri(17,32), ri(33,48), ri(49,64) ];
+    for(var i=zones.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=zones[i]; zones[i]=zones[j]; zones[j]=t; }
+    lamps=NAMES.map(function(n,i){ return { name:n, addr:zones[i], done:false }; });
+    sel=-1; bad=0; done=0; over=false; locked=false;
+    $('overlay').classList.remove('on');
+    paint();
+    say('先点左边一个灯位。','');
+  }
+
+  function paint(){
+    var lh='';
+    lamps.forEach(function(l,i){
+      lh+='<button type="button" class="lamp'+(l.done?' done':'')+(sel===i?' sel':'')+'" data-l="'+i+'"><b>'+l.name+'</b><small>地址 '+pad3(l.addr)+'</small></button>';
+    });
+    $('lamps').innerHTML=lh;
+    var ch='';
+    CIRCUITS.forEach(function(c){
+      ch+='<button type="button" class="circ" data-c="'+c.id+'"><b>'+c.id+'</b><small>'+pad3(c.lo)+'–'+pad3(c.hi)+'</small></button>';
+    });
+    $('circs').innerHTML=ch;
+    $('okN').textContent=done;
+    $('badN').textContent=bad;
+  }
+
+  $('lamps').addEventListener('click',function(ev){
+    var b=ev.target.closest('.lamp');
+    if(!b || over || locked) return;
+    var i=parseInt(b.getAttribute('data-l'),10);
+    if(lamps[i].done) return;
+    sel=(sel===i)?-1:i;
+    paint();
+    say(sel<0?'放回去了。':'选中「'+lamps[i].name+'」（'+pad3(lamps[i].addr)+'）。它该进哪条回路？','');
+  });
+
+  $('circs').addEventListener('click',function(ev){
+    var b=ev.target.closest('.circ');
+    if(!b || over || locked) return;
+    if(sel<0){ say('先在左边点一个灯位。',''); return; }
+    var cid=b.getAttribute('data-c');
+    var l=lamps[sel];
+    var right=circuitFor(l.addr);
+    if(cid===right){
+      l.done=true; done++;
+      sel=-1;
+      paint();
+      say('接上了：'+l.name+'（'+pad3(l.addr)+'）→ '+cid+' 回路。','ok');
+      if(done>=lamps.length){
+        locked=true; over=true;
+        setTimeout(function(){ finish(true); },420);
+      }
+    } else {
+      bad++;
+      sel=-1;
+      paint();
+      var lb=document.querySelector('.lamp');
+      say(l.name+'（'+pad3(l.addr)+'）不在 '+(cid||'')+' 回路里。你接到 '+cid+'，它只管 '+pad3(CIRCUITS.filter(function(x){return x.id===cid;})[0].lo)+'–'+pad3(CIRCUITS.filter(function(x){return x.id===cid;})[0].hi)+'。（错接 '+bad+' / '+LIMIT+'）','bad');
+      if(bad>=LIMIT){
+        locked=true; over=true;
+        setTimeout(function(){ finish(false); },420);
+      }
+    }
+  });
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2854')<0){ a.push('FRAG-2854'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2854 · 五盏灯全亮':'ARCHIVE 2854 · 配电柜跳闸';
+    $('ctitle').textContent=win?'五个灯位都接上了回路':'总闸跳了';
+    $('ctext').textContent=win
+      ?'合闸一试，五盏灯全亮，地址一个没错。记录本最后一页写着：D 回路覆盖 049–064，可这排灯里，有一盏的地址是 065——它在记录本上，被划进了 D 的下一行。'
+      :'错接三次，配电柜「啪」一声跳了闸，整排灯暗下去。老电工说没关系，地址不骗人——它只是不告诉你，自己是从哪条线上来的。';
+    $('cfrag').textContent=win?'FRAG-2854 · 已收入':'FRAG-2854 · 未收入';
+  }
+  function finish(win){
+    over=true; locked=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    saveFrag();
+    fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  $('again').addEventListener('click',setup);
+  $('restart').addEventListener('click',function(){ if(!over) setup(); });
+  setup();
+})();
+</script>
+</body>
+</html>

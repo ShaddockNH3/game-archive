@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骰子修路 · 档案 2551</title>
+<meta name="ga:title" content="骰子修路">
+<meta name="ga:tagline" content="十八格山道，从山脚一格一格掷骰子往上修。便桥帮你多走两格，塌方把你推回三格，八次掷骰之内修不到山口，这条道就废了。">
+<meta name="ga:category" content="ad">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#efe8da;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(580px 420px at 50% -8%,#332e24,#1d1a14 60%,#0f0d09)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a39b87;text-decoration:none;z-index:40}
+.back:hover{color:#f2e8cf}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7c7666;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#f7efdc}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#bfb59f}
+.head p b{color:#ffd27a;font-weight:600}
+.trail{padding:13px 12px 15px;border-radius:14px;border:1px solid #514837;background:linear-gradient(180deg,#252119,#13110c);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a39b87}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .bad b{color:#ff947c}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.spot{position:relative;min-height:52px;border-radius:7px;border:1px solid #3c3528;background:#1b1711;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 1px 2px;color:#8a826f}
+.spot small{font:9px/1.2 ui-monospace,Menlo,monospace;color:#7c7666}
+.spot .nm{font:700 10px/1.2 "PingFang SC",sans-serif}
+.spot.start{background:#2c2a1c;border-color:#6a6234;color:#d9cf9a}
+.spot.goal{background:#2c2a1c;border-color:#8a6a2c;color:#ffd27a}
+.spot.plus{background:#18281f;border-color:#2f5a44;color:#8fd0a8}
+.spot.minus{background:#2a1b18;border-color:#5e352c;color:#e0a090}
+.spot.extra{background:#1c2436;border-color:#3a4e7a;color:#a9c4f0}
+.spot.here{box-shadow:0 0 0 2px #ffd27a,0 0 14px rgba(255,210,122,.35);color:#ffe6ad}
+.spot .tok{position:absolute;right:3px;top:3px;font:700 12px/1 "Songti SC",serif;color:#ffd27a}
+.spot.passed{border-color:#6a5a2c}
+.dicebox{display:flex;align-items:center;gap:12px;margin-top:12px}
+.die{flex:0 0 62px;height:62px;border-radius:12px;border:1px solid #6a5e44;background:linear-gradient(160deg,#f6eedb,#d9ceb4);display:flex;align-items:center;justify-content:center;font:800 30px/1 ui-monospace,Menlo,monospace;color:#2c2517;box-shadow:0 4px 0 #9a8e72}
+.die.roll{animation:roll .4s ease}
+@keyframes roll{0%{transform:rotate(-18deg) scale(.92)}50%{transform:rotate(14deg) scale(1.06)}100%{transform:rotate(0) scale(1)}}
+.rollbtn{flex:1;min-height:56px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe2a0,#dfa94c);color:#33230a;font:800 19px/1 "Songti SC","STSong",serif;letter-spacing:.2em;text-indent:.2em;cursor:pointer;box-shadow:0 4px 0 #8a611e}
+.rollbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a611e}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#bfb59f}
+.msg.ok{color:#a6e08d}.msg.no{color:#ff9c86}
+.row{display:flex;gap:8px;margin-top:6px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #514837;background:#1b1710;color:#d6cbb4;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #514837;border-radius:10px;background:rgba(12,10,7,.6);font-size:11.5px;line-height:1.85;color:#a39b87}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,7,4,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #857252;background:linear-gradient(180deg,#27221a,#120f0b)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a39b87}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#f7efdc}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#bfb59f}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a07c40;background:#221b0f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6a5a3e;background:#221c11;color:#f3ead6;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2551 / map-road-dice</div>
+<main class="wrap">
+  <header class="head">
+    <h1>骰子修路</h1>
+    <p>十八格山道，从山脚「起」一格一格掷骰子往上修。<br>便桥帮你多走两格，塌方把你推回三格，<b>八次掷骰之内</b>修不到山口，这条道就废了重新测线。</p>
+  </header>
+  <section class="trail">
+    <div class="hud">
+      <span>位置 <b id="hPos">0</b> / 17</span>
+      <span>剩 <b id="hRolls">8</b> 次掷骰</span>
+      <span class="bad">已掷 <b id="hUsed">0</b></span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="dicebox">
+      <div class="die" id="die">?</div>
+      <button class="rollbtn" id="rollBtn" type="button">掷 骰 修 路</button>
+    </div>
+    <p class="msg" id="msg">掷骰子往前走，踩到什么格就按格子上的字办。</p>
+    <div class="row"><button type="button" id="btnAgain">重测这条山道</button></div>
+  </section>
+  <p class="tips"><b>修路规矩：</b>地图共 18 格（0 到 17），从 0 号「起」出发。骰子每次出 1 到 6 点；落到「便桥」再前进 2 格，落到「栈道」再前进 3 格，落到「塌方」退回 3 格，落到「滑坡」退回 2 格，落到「顺风」或「驿铺」多给一次掷骰机会。被效果推到的格子上如果还有格子效果，会接着生效一次（连锁只触发一层）。走到 17 号「口」即完工；骰子掷完还没到，道就废了。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2551 · 山道测线</div>
+    <h2 id="ctitle">骰子把路一直修到了山口</h2>
+    <p id="ctext">路修到了山口，骰子也停了。你收工清点，发现整条道比图上登记的多出两格——那两格正是一座便桥和一座栈道，图上没有，是骰子自己长出来的路。</p>
+    <span class="frag" id="cfrag">FRAG-2551 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再修一条</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var TOTAL=18, ROLLS=8;
+  var CELLS=[
+    {k:'start',n:'起'},{k:'plain',n:'·'},{k:'plus',n:'便桥',v:2},{k:'plain',n:'·'},
+    {k:'plain',n:'·'},{k:'minus',n:'塌方',v:3},{k:'plain',n:'·'},{k:'extra',n:'顺风'},
+    {k:'plain',n:'·'},{k:'plain',n:'·'},{k:'minus',n:'滑坡',v:2},{k:'plain',n:'·'},
+    {k:'plus',n:'栈道',v:3},{k:'plain',n:'·'},{k:'plain',n:'·'},{k:'minus',n:'断路',v:3},
+    {k:'extra',n:'驿铺'},{k:'goal',n:'口'}
+  ];
+  var pos=0, rollsLeft=ROLLS, used=0, busy=false, ended=false, audio=null, dieVal='?';
+  function $(id){ return document.getElementById(id); }
+  function rattle(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function render(){
+    var html='';
+    for(var i=0;i<TOTAL;i++){
+      var c=CELLS[i];
+      var cls='spot '+c.k+(i===pos?' here':'')+(i<pos?' passed':'');
+      html+='<div class="'+cls+'"><small>'+i+'</small><span class="nm">'+c.n+'</span>'+(i===pos?'<span class="tok">▲</span>':'')+'</div>';
+    }
+    $('board').innerHTML=html;
+    $('hPos').textContent=pos;
+    $('hRolls').textContent=Math.max(0,rollsLeft);
+    $('hUsed').textContent=used;
+  }
+  function applyCell(){
+    var c=CELLS[pos];
+    if(c.k==='plus'){ pos=Math.min(TOTAL-1,pos+c.v); return '踩到'+c.n+'，往前多走 '+c.v+' 格'; }
+    if(c.k==='minus'){ pos=Math.max(0,pos-c.v); return '踩到'+c.n+'，被推回 '+c.v+' 格'; }
+    if(c.k==='extra'){ rollsLeft++; return '踩到'+c.n+'，多给一次掷骰机会'; }
+    return '';
+  }
+  function roll(){
+    if(busy||ended) return;
+    if(rollsLeft<=0){ say('没有掷骰次数了。','no'); return; }
+    busy=true;
+    rollsLeft--; used++;
+    var n=1+Math.floor(Math.random()*6);
+    dieVal=String(n);
+    var die=$('die');
+    die.classList.remove('roll'); void die.offsetWidth; die.classList.add('roll');
+    die.textContent='…';
+    rattle(300+Math.random()*120,60,'triangle');
+    var ticks=0, flip=setInterval(function(){
+      ticks++;
+      die.textContent=String(1+Math.floor(Math.random()*6));
+      if(ticks>=5){
+        clearInterval(flip);
+        die.textContent=dieVal;
+        finishRoll(n);
+      }
+    },55);
+  }
+  function finishRoll(n){
+    rattle(560+n*30,80,'triangle');
+    var bef=pos;
+    pos=Math.min(TOTAL-1,pos+n);
+    var msg='骰子出 '+n+'，从 '+bef+' 走到 '+pos+'。';
+    var extraMsg=applyCell();
+    if(extraMsg) msg+=' '+extraMsg+'。';
+    render();
+    if(pos>=TOTAL-1){
+      ended=true;
+      rattle(880,140); setTimeout(function(){ rattle(1140,150); },90);
+      say('山口到了！一共掷了 '+used+' 次骰子。','ok');
+      setTimeout(function(){ finish(true); },620);
+      return;
+    }
+    if(rollsLeft<=0){
+      ended=true;
+      rattle(140,200,'sawtooth');
+      say('骰子掷完了，路修到 '+pos+' 号格，山口还在前面。','no');
+      setTimeout(function(){ finish(false); },680);
+      return;
+    }
+    busy=false;
+    say(msg+'还剩 '+rollsLeft+' 次掷骰。','');
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2551')<0){ a.push('FRAG-2551'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2551 · 山道测线':'ARCHIVE 2551 · 山道作废';
+    $('ctitle').textContent=won?'骰子把路一直修到了山口':'骰子掷完，山口还在前头';
+    $('ctext').textContent=won
+      ?'路修到了山口，骰子也停了。你收工清点，发现整条道比图上登记的多出两格——那两格正是一座便桥和一座栈道，图上没有，是骰子自己长出来的路。'
+      :'骰子掷完，路停在半山腰。按「重测这条山道」，运气差就重来——便桥和栈道会把你往前多送好几格。';
+    $('cfrag').textContent=won?'FRAG-2551 · 已收入':'FRAG-2551 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    pos=0; rollsLeft=ROLLS; used=0; busy=false; ended=false; dieVal='?';
+    $('overlay').classList.remove('on');
+    $('die').textContent='?';
+    render();
+    say('掷骰子往前走，踩到什么格就按格子上的字办。','');
+  }
+
+  $('rollBtn').addEventListener('click', roll);
+  $('btnAgain').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

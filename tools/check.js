@@ -28,7 +28,7 @@ const archiveJsPath = path.join(root, 'archive.js');
 if (!fs.existsSync(archiveJsPath)) problems.push('缺少 archive.js，先跑 node tools/build-archive.js');
 else if (fs.readFileSync(archiveJsPath, 'utf8') !== expectedJs) problems.push('archive.js 与 archive.json 不同步，先跑 node tools/build-archive.js');
 
-// 1.5 主题批次：每条必须有 batch/theme；同批次主题名一致、编号连续，合起来覆盖 001–2501（019 除外）
+// 1.5 主题批次：每条必须有 batch/theme；同批次主题名一致、编号连续，合起来覆盖 001–max（019 除外）
 (function checkThemes() {
   const group = new Map();
   for (const g of data.games) {
@@ -47,11 +47,12 @@ else if (fs.readFileSync(archiveJsPath, 'utf8') !== expectedJs) problems.push('a
     }
     nums.forEach((n) => allNos.add(n));
   }
-  for (let n = 1; n <= 2501; n++) {
+  const maxNo = data.games.reduce((m, g) => Math.max(m, Number(g.no) || 0), 0);
+  for (let n = 1; n <= maxNo; n++) {
     if (n === 19) continue;
     if (!allNos.has(n)) problems.push('编号 ' + String(n).padStart(3, '0') + ' 不属于任何主题批次');
   }
-  for (const n of allNos) if (n === 19 || n > 2501) problems.push('主题批次含越界编号: ' + n);
+  for (const n of allNos) if (n === 19 || n > maxNo) problems.push('主题批次含越界编号: ' + n);
   const numeric = [...group.keys()].filter((b) => b !== 'main' && b !== 'early').sort();
   numeric.forEach((b, i) => {
     const want = String(i + 1).padStart(2, '0');

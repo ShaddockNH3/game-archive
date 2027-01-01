@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醒发判断 · 档案 3115</title>
+<meta name="ga:title" content="醒发判断">
+<meta name="ga:tagline" content="四只面团摆一排，只有一只真的发好了。看体积、看指痕、闻气——选错三次，师傅就得重做。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+:root{--ink:#33281c;--sub:#6f5c44;--acc:#8c3f1c;--acc2:#5c4a1e;--line:#bda983;--panel:#e8dabc;--panel2:#dfceac;--good:#456b35;--bad:#a83a24;--onacc:#fdf3e2}
+body{min-height:100vh;padding:56px 14px 46px;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:repeating-linear-gradient(90deg,rgba(90,66,40,.05) 0 2px,rgba(0,0,0,0) 2px 7px),#d9c7a8;background-attachment:fixed}
+.back{position:fixed;left:14px;top:16px;z-index:50;font:11px/1 ui-monospace,Menlo,monospace;color:var(--sub);text-decoration:none}
+.back:hover{color:var(--acc)}
+.tag{position:fixed;right:14px;top:16px;z-index:50;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--sub)}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin:0 0 12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:var(--acc);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:var(--sub)}
+.head p b{color:var(--acc2);font-weight:600}
+.panel{padding:14px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 28px rgba(80,60,35,.25)}
+.hud{display:flex;justify-content:space-between;gap:8px;margin:0 2px 10px;font:11px/1.45 ui-monospace,Menlo,monospace;color:var(--sub)}
+.hud b{color:var(--acc);font-size:13px}
+.msg{min-height:22px;margin:10px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:var(--sub)}
+.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 13.5px/1.2 inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:.18em;text-indent:.18em}
+.btn.small{min-height:40px;padding:8px 12px;font-size:12.5px}
+.btn:disabled{opacity:.42;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btnrow .btn{flex:1 1 110px}
+.grid{display:grid;gap:6px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.cell{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px/1 inherit;cursor:pointer;user-select:none;padding:2px}
+.cell.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.cell.pick{box-shadow:0 0 0 2px var(--acc) inset}
+.cell.dim{opacity:.3}
+.cell.wall{background:rgba(0,0,0,.22);border-color:transparent;cursor:default}
+.bar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s linear}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--good)}.dots i.b{background:var(--bad)}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--acc);font:700 18px/1 inherit;cursor:pointer}
+.dpad .up{grid-column:2;grid-row:1}.dpad .lf{grid-column:1;grid-row:2}.dpad .dn{grid-column:2;grid-row:2}.dpad .rt{grid-column:3;grid-row:2}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);max-width:86vw;padding:10px 15px;border-radius:10px;background:var(--ink);color:#e8dabc;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .26s,transform .26s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(58,44,26,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:center}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--sub)}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:var(--acc)}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:var(--sub)}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+.tip{margin:0 2px 10px;padding:9px 11px;border-radius:9px;border:1px dashed var(--line);font-size:11.5px;line-height:1.8;color:var(--sub)}
+.tip b{color:var(--acc2)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dcard{padding:10px 10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.dcard:active{border-color:var(--acc)}
+.dcard .t{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dcard .t i{width:26px;height:22px;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 38% 30%,#fff6e0,#e4bd77 62%,#bb8f4d)}
+.dcard .t b{font:700 12px/1 "Songti SC","STSong",serif;letter-spacing:.2em;color:var(--acc)}
+.dcard .f{font:10.5px/1.75 ui-monospace,Menlo,monospace;color:var(--sub)}
+.dcard.bad{border-color:var(--bad);opacity:.55}
+.dcard.good{border-color:var(--good)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3115 / bake-proof-judge</div>
+<main class="wrap">
+<header class="head">
+<h1>醒发判断</h1>
+<p>帘子掀开，四只面团等着下炉，只有一只是发好的。标准贴在墙上：<b>体积到 1.8 倍以上、指痕慢慢回弹、闻着是麦香</b>。<br>六炉里挑对就送走，挑错就浪费一炉。选错三次，师傅连帘子都不替你掀了。</p>
+</header>
+<section class="panel">
+  <div class="hud"><span>第 <b id="rno">1</b> / 6 炉</span><span>挑对 <b id="ok">0</b></span><span>浪费 <b id="miss">0</b> / 3</span></div>
+  <p class="tip"><b>发好的标准：</b>体积 ≥ 1.8 倍　·　指痕慢慢回弹　·　气味是麦香</p>
+  <div class="cards" id="cards"></div>
+  <p class="msg" id="msg">只有一只三条全占。其余至少差一条。</p>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3115 · 醒发帘</div>
+    <h2 id="ctitle">六炉，六只都挑对了</h2>
+    <p id="ctext">六炉全挑对，帘子一掀一放，手比眼睛快。最后一炉里那只面团，体积写着 1.8 倍，指痕慢慢回弹，闻着是麦香——可你记得，前五炉里也有一只长得一模一样的。</p>
+    <span class="frag" id="cfrag">FRAG-3115 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再挑六炉</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var H3115=null;
+var V3115={cno:"ARCHIVE 3115 · 醒发帘",ctitle:"六炉，六只都挑对了",ctext:"六炉全挑对，帘子一掀一放，手比眼睛快。最后一炉里那只面团，体积写着 1.8 倍，指痕慢慢回弹，闻着是麦香——可你记得，前五炉里也有一只长得一模一样的。",fno:"ARCHIVE 3115 · 三炉白做",ftitle:"三炉面，全发过了头",ftext:"第三次挑错，帘子后面的面团已经塌成一摊。师傅把帘子拉到底，说今天不做了；明天他会把标准写得再具体一点，比如「闻着像麦香，不像酒」。",again:"再挑六炉"};
+var F3115='FRAG-3115';
+function E3115(i){return document.getElementById(i);}
+var AC=null;
+function N3115(f,d,t){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,n);o.frequency.linearRampToValueAtTime(f*0.88,n+(d||120)/1000);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(0.07,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+(d||120)/1000);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+(d||120)/1000+0.05);}catch(e){}}
+function K3115(){try{var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');if(!Array.isArray(a))a=[];if(a.indexOf(F3115)<0){a.push(F3115);localStorage.setItem('gameArchiveFrag',JSON.stringify(a));}}catch(e){}}
+function W3115(win,t,p){E3115('cno').textContent=win?V3115.cno:V3115.fno;E3115('ctitle').textContent=t||(win?V3115.ctitle:V3115.ftitle);E3115('ctext').textContent=p||(win?V3115.ctext:V3115.ftext);E3115('cfrag').textContent=F3115+(win?' · 已收入':' · 未收入');if(win)K3115();E3115('overlay').classList.add('on');}
+function T3115(s){var e=E3115('toast');e.textContent=s;e.classList.add('on');clearTimeout(T3115._t);T3115._t=setTimeout(function(){e.classList.remove('on');},3200);}
+window.__GA_FINISH=function(){try{if(typeof H3115==='function')H3115();}catch(e){}W3115(true);};
+E3115('again').addEventListener('click',function(){E3115('overlay').classList.remove('on');if(typeof R3115==='function')R3115();});
+var RO=6, ri=0, ok=0, miss=0, over=false, lock=false, right=-1;
+function msg(t,c){var m=E3115('msg');m.textContent=t;m.className='msg'+(c?' '+c:'');}
+function randVol(){ var v=[1.2,1.4,1.6,1.9,2.0,2.2,2.4]; return v[Math.floor(Math.random()*v.length)]; }
+function mkGood(){ return {v:(1.9+Math.random()*0.5), i:'慢慢回弹', s:'麦香', good:true}; }
+function mkBad(which){
+  var d={v:randVol(), i:'慢慢回弹', s:'麦香', good:false};
+  if(d.v<1.8) d.v=1.9+Math.random()*0.3;
+  if(which===0){ d.i=['按下去就不回','一按到底','立刻弹回'][Math.floor(Math.random()*3)]; }
+  else if(which===1){ d.s=['发酸','有点酒味','没味道'][Math.floor(Math.random()*3)]; }
+  else { d.v=[1.15,1.45,1.6,1.62,1.68][Math.floor(Math.random()*5)]; d.s='麦香'; }
+  return d;
+}
+function newRound(){
+  lock=false; right=-1;
+  var list=[mkGood(), mkBad(0), mkBad(1), mkBad(2)];
+  // 打乱
+  for(var i=list.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=list[i]; list[i]=list[j]; list[j]=t; }
+  var box=E3115('cards'); box.innerHTML='';
+  list.forEach(function(d,idx){
+    if(d.good) right=idx;
+    var b=document.createElement('button');
+    b.type='button'; b.className='dcard';
+    b.innerHTML='<div class="t"><i></i><b>'+['甲','乙','丙','丁'][idx]+'</b></div><div class="f">体积 '+d.v.toFixed(2)+' 倍<br>指痕：'+d.i+'<br>气味：'+d.s+'</div>';
+    b.addEventListener('click',function(){ pick(idx,d,b); });
+    box.appendChild(b);
+  });
+  E3115('rno').textContent=ri+1; E3115('ok').textContent=ok; E3115('miss').textContent=miss;
+}
+function pick(idx,d,el){
+  if(over||lock) return;
+  lock=true;
+  if(idx===right){
+    ok++; el.className='dcard good'; N3115(580,130,'triangle');
+    E3115('ok').textContent=ok;
+    msg('就是它。三条全占，送进炉。','ok');
+    ri++;
+    if(ri>=RO){ over=true; setTimeout(function(){ W3115(true); },650); return; }
+    setTimeout(newRound,800);
+  }else{
+    miss++; el.className='dcard bad'; N3115(140,240,'sawtooth');
+    E3115('miss').textContent=miss;
+    msg('不对。'+(!d.good?('它'+badReason(d)):'这只是好的。'),'bad');
+    if(miss>=3){ over=true; setTimeout(function(){ W3115(false); },820); return; }
+    setTimeout(newRound,880);
+  }
+}
+function badReason(d){
+  if(d.v<1.8) return '体积才 '+d.v.toFixed(2)+' 倍，还没发够。';
+  if(d.i!=='慢慢回弹') return '指痕'+d.i+'，气孔没养好。';
+  return '闻着是'+d.s+'，已经过头了。';
+}
+function R3115(){ ri=0; ok=0; miss=0; over=false; lock=false; newRound(); msg('只有一只三条全占。其余至少差一条。'); }
+R3115();
+})();
+</script>
+</body>
+</html>

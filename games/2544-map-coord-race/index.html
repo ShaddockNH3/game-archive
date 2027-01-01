@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>坐标速算 · 档案 2544</title>
+<meta name="ga:title" content="坐标速算">
+<meta name="ga:tagline" content="经纬网从 A 到 H、从 1 到 8。给一个格号，再给一句「向东两格、向北一格」，四十五秒内算对八个落点，算错还扣时间。">
+<meta name="ga:category" content="ad">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eaf2f8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(600px 420px at 50% -8%,#1d3550,#101f33 60%,#070f1a)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7796ba;text-decoration:none;z-index:40}
+.back:hover{color:#d6e8ff}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#597594;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#eaf4ff}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#9db4ce}
+.head p b{color:#ffd27a;font-weight:600}
+.panel{padding:13px 12px 15px;border-radius:14px;border:1px solid #2c4a6b;background:linear-gradient(180deg,#12243a,#081524);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#85a2c2}
+.hud b{color:#ffd27a;font-size:13px}
+.tbar{height:8px;border-radius:99px;background:#0c1c30;overflow:hidden;border:1px solid #25405e;margin-bottom:11px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4f8fc0,#ffd27a)}
+.qcard{padding:12px 12px;border-radius:9px;border:1px dashed #2c4a6b;background:#0c1e33;text-align:center;margin-bottom:11px}
+.qcard .from{font:11px/1.4 ui-monospace,Menlo,monospace;color:#85a2c2}
+.qcard .q{font:800 24px/1.3 "Songti SC","STSong","SimSun",serif;color:#ffe2a6;letter-spacing:.06em;margin-top:4px}
+.qcard .q b{color:#8fd0ff;font-family:ui-monospace,Menlo,monospace}
+.opts{display:grid;gap:9px}
+.opts button{min-height:52px;border-radius:10px;border:1px solid #2f5176;background:#132a44;color:#eaf4ff;font:800 21px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;cursor:pointer}
+.opts button:active{background:#1e3d5f}
+.opts button.ok{background:#bfe2a0;color:#16330e;border-color:#7aa85a}
+.opts button.no{background:#e0a090;color:#3a120a;border-color:#b5523a}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9db4ce}
+.msg.ok{color:#9be3a8}.msg.no{color:#ff9c86}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #2c4a6b;background:#0f2237;color:#cfe2f5;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #2c4a6b;border-radius:10px;background:rgba(6,13,23,.6);font-size:11.5px;line-height:1.85;color:#85a2c2}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,9,16,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3e5f8f;background:linear-gradient(180deg,#152a44,#08121f)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7796ba}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#eaf4ff}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#9db4ce}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #4a6ea8;background:#0d1a30;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3e5f8f;background:#13233f;color:#e4eefc;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2544 / map-coord-race</div>
+<main class="wrap">
+  <header class="head">
+    <h1>坐标速算</h1>
+    <p>经纬网横着 A 到 H，竖着 1 到 8。给一个格号，再给一句走法：<br>「向东两格、向北一格」——<b>四十五秒内算对八个落点</b>，答错不光换题，还要扣三秒。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>算对 <b id="hOk">0</b> / 8</span>
+      <span>剩时 <b id="hTime">45.0</b> s</span>
+      <span>答错 <b id="hBad" class="x">0</b></span>
+    </div>
+    <div class="tbar"><i id="tfill"></i></div>
+    <div class="qcard">
+      <div class="from">从格号 <span id="fromTxt">A1</span> 出发</div>
+      <div class="q" id="qTxt">向东 2 格、向北 1 格</div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg">东 = 向右一列，西 = 向左一列；北 = 数大一步，南 = 数小一步。</p>
+    <div class="row"><button type="button" id="btnStart">重新掐表</button></div>
+  </section>
+  <p class="tips"><b>速算规矩：</b>列号 A B C D E F G H 从左到右，行号 1 到 8 从下到上（北）。每道题给三步走法，三选一；答对得一分，答错扣三秒并换题。时间归零前凑满八分即过关，归零还没凑满，这一轮就得重来。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2544 · 坐标练习簿</div>
+    <h2 id="ctitle">八个落点在四十五秒里算完</h2>
+    <p id="ctext">八个落点，八个格号，一个没算错。簿子最后一页印着标准答案，你对照下来全对——只除了第三题，上面印的落点，比题目多走了一步东，而那一格，正好是空白的。</p>
+    <span class="frag" id="cfrag">FRAG-2544 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再算一轮</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var COLS='ABCDEFGH', TOTAL_TIME=45, GOAL=8, PENALTY=3, DIRS=['东','西','南','北'];
+  var timeLeft=45, okCount=0, badCount=0, ansCol=0, ansRow=0, live=false, ended=false, busy=false, timer=null, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function tickSound(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function label(c,r){ return COLS.charAt(c)+(r+1); }
+  function makeQuestion(){
+    for(var attempt=0;attempt<100;attempt++){
+      var c=Math.floor(Math.random()*8), r=Math.floor(Math.random()*8);
+      var parts=[], moves=[], ok=true;
+      for(var k=0;k<3;k++){
+        var d=DIRS[Math.floor(Math.random()*4)], n=1+Math.floor(Math.random()*3);
+        if(d==='东'){ if(c+n>7){ ok=false; break; } c+=n; }
+        else if(d==='西'){ if(c-n<0){ ok=false; break; } c-=n; }
+        else if(d==='北'){ if(r+n>7){ ok=false; break; } r+=n; }
+        else { if(r-n<0){ ok=false; break; } r-=n; }
+        parts.push(d+n+'格'); moves.push([d,n]);
+      }
+      if(!ok) continue;
+      /* start = target minus moves */
+      var sc=c, sr=r, rev={ '东':'西','西':'东','北':'南','南':'北' };
+      for(k=moves.length-1;k>=0;k--){
+        var mv=moves[k], dd=rev[mv[0]], nn=mv[1];
+        if(dd==='东') sc+=nn; else if(dd==='西') sc-=nn; else if(dd==='北') sr+=nn; else sr-=nn;
+      }
+      if(sc<0||sc>7||sr<0||sr>7) continue;
+      ansCol=c; ansRow=r;
+      $('fromTxt').textContent=label(sc,sr);
+      var sentence='';
+      for(k=0;k<parts.length;k++){
+        if(k>0) sentence+=(k===parts.length-1?'，再':'，');
+        sentence+='向'+mvDir(moves[k][0])+' '+moves[k][1]+' 格';
+      }
+      $('qTxt').textContent=sentence;
+      /* options: correct + 2 distractors inside grid */
+      var opts=[{c:c,r:r}], guard=0;
+      while(opts.length<3 && guard<80){
+        guard++;
+        var dc=Math.max(0,Math.min(7,c+(-1-Math.floor(Math.random()*2))+ (Math.random()<0.5?0:(Math.random()<0.5?1:-1))));
+        var dr=Math.max(0,Math.min(7,r+(Math.random()<0.5?1:-1)*(1+Math.floor(Math.random()*2))));
+        if(Math.random()<0.5){ dc=Math.max(0,Math.min(7,c+(Math.random()<0.5?1:-1)*(1+Math.floor(Math.random()*2)))); dr=Math.max(0,Math.min(7,r+(Math.random()<0.5?1:-1))); }
+        if(dc===c && dr===r) continue;
+        var dup=false;
+        for(var q=0;q<opts.length;q++) if(opts[q].c===dc && opts[q].r===dr) dup=true;
+        if(!dup) opts.push({c:dc,r:dr});
+      }
+      var fb=0;
+      while(opts.length<3 && fb<20){
+        fb++;
+        var fc=Math.floor(Math.random()*8), fr=Math.floor(Math.random()*8);
+        if(fc===c && fr===r) continue;
+        var dup2=false;
+        for(q=0;q<opts.length;q++) if(opts[q].c===fc && opts[q].r===fr) dup2=true;
+        if(!dup2) opts.push({c:fc,r:fr});
+      }
+      for(var sh=opts.length-1;sh>0;sh--){ var j=Math.floor(Math.random()*(sh+1)); var tmp=opts[sh]; opts[sh]=opts[j]; opts[j]=tmp; }
+      var html='';
+      for(k=0;k<opts.length;k++) html+='<button type="button" data-c="'+opts[k].c+'" data-r="'+opts[k].r+'">'+label(opts[k].c,opts[k].r)+'</button>';
+      $('opts').innerHTML=html;
+      return;
+    }
+  }
+  function mvDir(d){
+    if(d==='东') return '东';
+    if(d==='西') return '西';
+    if(d==='北') return '北';
+    return '南';
+  }
+  function paintTime(){
+    var pct=Math.max(0,timeLeft/TOTAL_TIME*100);
+    $('tfill').style.width=pct+'%';
+    $('hTime').textContent=Math.max(0,timeLeft).toFixed(1);
+  }
+  function answer(c,r,btn){
+    if(!live||ended||busy) return;
+    if(c===ansCol && r===ansRow){
+      okCount++;
+      btn.classList.add('ok');
+      tickSound(740+okCount*30,90,'triangle');
+      $('hOk').textContent=okCount;
+      if(okCount>=GOAL){
+        ended=true; live=false;
+        if(timer){ clearInterval(timer); timer=null; }
+        tickSound(900,140); setTimeout(function(){ tickSound(1160,150); },90);
+        say('八分凑满，停表！','ok');
+        setTimeout(function(){ finish(true); },480);
+        return;
+      }
+      say('对了：'+label(ansCol,ansRow)+'。还差 '+(GOAL-okCount)+' 分。','ok');
+      busy=true;
+      setTimeout(function(){ if(!live) return; busy=false; makeQuestion(); },160);
+    } else {
+      badCount++;
+      timeLeft-=PENALTY;
+      btn.classList.add('no');
+      tickSound(150,160,'sawtooth');
+      $('hBad').textContent=badCount;
+      paintTime();
+      say('不对，正确答案是 '+label(ansCol,ansRow)+'，扣 '+PENALTY+' 秒。','no');
+      if(timeLeft<=0){
+        ended=true; live=false;
+        if(timer){ clearInterval(timer); timer=null; }
+        timeLeft=0; paintTime();
+        setTimeout(function(){ finish(false); },520);
+        return;
+      }
+      busy=true;
+      setTimeout(function(){ if(!live) return; busy=false; makeQuestion(); },420);
+    }
+  }
+  function start(){
+    if(timer){ clearInterval(timer); timer=null; }
+    $('overlay').classList.remove('on');
+    timeLeft=TOTAL_TIME; okCount=0; badCount=0; live=true; ended=false; busy=false;
+    $('hOk').textContent='0'; $('hBad').textContent='0';
+    paintTime(); makeQuestion();
+    say('算对八个落点，答错扣三秒。开始！','');
+    timer=setInterval(function(){
+      if(!live) return;
+      timeLeft-=0.1;
+      if(timeLeft<=0){
+        timeLeft=0; paintTime();
+        live=false; ended=true;
+        clearInterval(timer); timer=null;
+        finish(false);
+        return;
+      }
+      paintTime();
+    },100);
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2544')<0){ a.push('FRAG-2544'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; live=false;
+    if(timer){ clearInterval(timer); timer=null; }
+    $('cno').textContent=won?'ARCHIVE 2544 · 坐标练习簿':'ARCHIVE 2544 · 超时停笔';
+    $('ctitle').textContent=won?'八个落点在四十五秒里算完':'沙漏走完，还差几分';
+    $('ctext').textContent=won
+      ?'八个落点，八个格号，一个没算错。簿子最后一页印着标准答案，你对照下来全对——只除了第三题，上面印的落点，比题目多走了一步东，而那一格，正好是空白的。'
+      :'时间到，笔被抽走了。按「再算一轮」，先算东西再算南北，两步拆开，别在心里一口吞。';
+    $('cfrag').textContent=won?'FRAG-2544 · 已收入':'FRAG-2544 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+
+  $('opts').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    answer(parseInt(b.getAttribute('data-c'),10), parseInt(b.getAttribute('data-r'),10), b);
+  });
+  $('btnStart').addEventListener('click', start);
+  $('again').addEventListener('click', start);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项圈上的三格锁 · 档案 3288</title>
+<meta name="ga:title" content="项圈上的三格锁">
+<meta name="ga:tagline" content="一条带锁的项圈，锁上三格数字，每格零到九。四条线索刻在锁背上，四次试开机会，错了它只告诉你对了几格。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 46px;color:#f3e3cd;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 420px at 50% -4%,#3d1c26,#26121a 60%,#12080c)}
+.back{position:fixed;left:14px;top:16px;z-index:40;font:11px/1 ui-monospace,Menlo,monospace;color:#c095a0;text-decoration:none}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;z-index:40;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#96707c}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin:0 0 12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,32px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.14em;text-indent:.14em;color:#f8e2b8}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#c9aab0}
+.head p b{color:#ffd98a;font-weight:600}
+.panel{padding:14px 12px 12px;border-radius:16px;border:1px solid #5a2f3c;background:linear-gradient(180deg,#2e1620,#170a10);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;gap:8px;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#c095a0}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff9a86}
+.clues{margin:0 0 11px;padding:10px 12px;border-radius:11px;border:1px dashed #5a2f3c;background:#1b0d14;font-size:12.5px;line-height:1.85;color:#e2c9c2}
+.clues b{display:block;font:10.5px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#b38993;margin-bottom:5px;font-weight:600}
+.clues li{margin-left:17px}
+.lock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:13px 11px;border-radius:14px;border:1px solid #7a4e34;background:linear-gradient(180deg,#3a2a1c,#23160e)}
+.dial{display:flex;flex-direction:column;align-items:center;gap:7px}
+.dial small{font:10px/1 ui-monospace,Menlo,monospace;color:#b99a6a;letter-spacing:.08em}
+.dial .num{width:100%;height:66px;border-radius:11px;border:1px solid #a97a4a;background:linear-gradient(180deg,#f7e7c6,#d9b98a);display:flex;align-items:center;justify-content:center;font:800 36px/1 ui-monospace,Menlo,monospace;color:#3a2510;box-shadow:inset 0 -4px 0 rgba(90,60,24,.25)}
+.dial .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.dial .row button{min-height:42px;border-radius:9px;border:1px solid #7a5a34;background:#33200f;color:#ffd98a;font:700 19px/1 ui-monospace,Menlo,monospace;cursor:pointer;touch-action:manipulation}
+.dial .row button:active{background:#4a3018}
+.trybtn{display:block;width:100%;min-height:50px;margin-top:11px;border-radius:12px;border:1px solid #d8b060;background:linear-gradient(180deg,#ffe3a0,#dcab4c);color:#2f2208;font:800 18px/1 "Songti SC","STSong",serif;letter-spacing:.2em;text-indent:.2em;cursor:pointer;box-shadow:0 4px 0 #8f6520}
+.trybtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6520}
+.trybtn:disabled{opacity:.45}
+.msg{min-height:22px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:#c9aab0}
+.msg.ok{color:#a6e0b8}.msg.bad{color:#ff9a84}
+.foot{display:flex;justify-content:center;margin-top:9px}
+.foot button{min-height:40px;padding:8px 18px;border-radius:10px;border:1px solid #5a2f3c;background:#23121a;color:#c9aab0;font:inherit;font-size:12px;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,5,8,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #8a5468;background:linear-gradient(180deg,#30161f,#13080d)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#c095a0}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f8e2b8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#c9aab0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b3836a;background:#1c0e12;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;text-decoration:none;border-radius:10px;border:1px solid #8a5468;background:#2e1620;color:#f3e3cd;font:600 13px/1.2 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3288 / pet-collar-dials</div>
+<main class="wrap">
+  <header class="head">
+    <h1>项圈上的三格锁</h1>
+    <p>寄养间柜台上挂着一条带锁的项圈，三格数字，每格零到九。<b>四条线索刻在锁背上</b>，把它们凑齐，锁就开了。<br>四次试开机会，每错一次，它只肯告诉你「对了几格」。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>还能试 <b id="leftN">4</b> 次</span>
+      <span class="bad">已试 <b id="usedN">0</b> 次</span>
+    </div>
+    <div class="clues">
+      <b>锁 背 上 的 刻 字</b>
+      <ol id="clueList"></ol>
+    </div>
+    <div class="lock" id="lock">
+      <div class="dial"><small>左 格</small><div class="num" id="d0">0</div><div class="row"><button type="button" data-i="0" data-s="-1">−</button><button type="button" data-i="0" data-s="1">+</button></div></div>
+      <div class="dial"><small>中 格</small><div class="num" id="d1">0</div><div class="row"><button type="button" data-i="1" data-s="-1">−</button><button type="button" data-i="1" data-s="1">+</button></div></div>
+      <div class="dial"><small>右 格</small><div class="num" id="d2">0</div><div class="row"><button type="button" data-i="2" data-s="-1">−</button><button type="button" data-i="2" data-s="1">+</button></div></div>
+    </div>
+    <button class="trybtn" id="tryBtn" type="button">试 开</button>
+    <p class="msg" id="msg">先读刻字，再转数字格。</p>
+    <div class="foot"><button id="resetBtn" type="button">换一条锁</button></div>
+  </section>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3288 · 项圈</div>
+    <h2 id="ctitle">三格归位，锁开了</h2>
+    <p id="ctext">锁「嗒」的一声开了，项圈内衬上缝着一小块布标，写着猫的名字和一串电话。电话是空号，名字却和你昨天登记的那只一模一样——可这只项圈，已经在柜台上挂了三年。</p>
+    <span class="frag" id="cfrag">FRAG-3288 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再开一条</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var E=function(i){return document.getElementById(i);};
+  var TRIES=4;
+  var sol=[0,0,0], cur=[0,0,0], left=TRIES, over=false, ac=null;
+
+  function ping(f,d,ty){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=ty||'square'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=E('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+
+  function makePuzzle(){
+    var a=Math.floor(Math.random()*4); // 0..3
+    var d1=2+Math.floor(Math.random()*3);
+    var d2=2+Math.floor(Math.random()*3);
+    var b=a+d1, c=b+d2;
+    while(c>9){ a=Math.floor(Math.random()*3); d1=2+Math.floor(Math.random()*2); d2=2+Math.floor(Math.random()*2); b=a+d1; c=b+d2; }
+    sol=[a,b,c];
+    E('clueList').innerHTML=''+
+      '<li>三格数字加起来，正好是 '+(a+b+c)+'。</li>'+
+      '<li>从左到右，一格比一格大。</li>'+
+      '<li>中间那格，比左边那格大 '+d1+'。</li>'+
+      '<li>右边那格，比中间那格大 '+d2+'。</li>';
+  }
+
+  function paint(){
+    for(var i=0;i<3;i++) E('d'+i).textContent=cur[i];
+    E('leftN').textContent=left;
+    E('usedN').textContent=TRIES-left;
+  }
+  function spin(i,s){
+    if(over) return;
+    cur[i]=(cur[i]+s+10)%10;
+    ping(320+cur[i]*30,35,'square');
+    paint();
+  }
+  function tryOpen(){
+    if(over) return;
+    var ok=true, exact=0;
+    for(var i=0;i<3;i++){ if(cur[i]===sol[i]) exact++; else ok=false; }
+    if(ok){
+      over=true;
+      ping(820,130,'triangle'); setTimeout(function(){ ping(1060,150,'triangle'); },95);
+      say('三格都对，锁开了。','ok');
+      setTimeout(function(){ end(true); },620);
+      return;
+    }
+    left--;
+    paint();
+    ping(140,230,'sawtooth');
+    if(left<=0){
+      over=true;
+      say('四次试完，锁没开。它只肯告诉你「对了 '+exact+' 格」，然后就不响了。','bad');
+      setTimeout(function(){ end(false); },680);
+      return;
+    }
+    say('没开。三格里有 '+exact+' 格是对的，还有 '+left+' 次机会。','bad');
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-3288')<0){ a.push('FRAG-3288'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function end(win){
+    over=true;
+    if(win) saveFrag();
+    E('cno').textContent=win?'ARCHIVE 3288 · 锁开了':'ARCHIVE 3288 · 四次都没转对';
+    E('ctitle').textContent=win?'三格归位，锁开了':'试了四次，锁纹丝不动';
+    E('ctext').textContent=win
+      ?'锁「嗒」的一声开了，项圈内衬上缝着一小块布标，写着猫的名字和一串电话。电话是空号，名字却和你昨天登记的那只一模一样——可这只项圈，已经在柜台上挂了三年。'
+      :'四次试完，锁纹丝不动。你把项圈翻过来，锁背上的刻字好像多了一行，凑近看只有四个小点——那是四次试开的记号。';
+    E('cfrag').textContent=win?'FRAG-3288 · 已收入':'FRAG-3288 · 未收入';
+    E('overlay').classList.add('on');
+  }
+
+  window.__GA_FINISH=function(){ end(true); };
+
+  function reset(){
+    over=false; left=TRIES; cur=[0,0,0];
+    makePuzzle();
+    paint();
+    say('先读刻字，再转数字格。');
+  }
+
+  E('lock').addEventListener('click',function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    spin(+b.getAttribute('data-i'), +b.getAttribute('data-s'));
+  });
+  E('tryBtn').addEventListener('click',tryOpen);
+  E('again').addEventListener('click',function(){ E('overlay').classList.remove('on'); reset(); });
+  E('resetBtn').addEventListener('click',function(){ E('overlay').classList.remove('on'); reset(); });
+  reset();
+})();
+</script>
+</body>
+</html>

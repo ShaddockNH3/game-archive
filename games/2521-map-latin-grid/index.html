@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网格定标 · 档案 2521</title>
+<meta name="ga:title" content="网格定标">
+<meta name="ga:tagline" content="三张空着几格的定标网：前两张是四四方方的四分格，第三张是五五方阵。每行每列每块都不许重号，填错三次重新领纸。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#dfe9f2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 400px at 50% -8%,#1d3250,#111d30 60%,#080f1a)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7a97bd;text-decoration:none;z-index:40}
+.back:hover{color:#d8e8ff}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#587292;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#e8f1fb}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#9db3d0}
+.head p b{color:#ffd27a;font-weight:600}
+.draft{padding:13px 12px 14px;border-radius:14px;border:1px solid #304b70;background:linear-gradient(180deg,#122238,#0a1424);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8ba5c6}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .bad b{color:#ff947c}
+.gridwrap{display:flex;justify-content:center}
+.grid{display:grid;gap:4px;padding:5px;border-radius:8px;background:#0a1322;border:1px solid #263c5c}
+.cell{width:46px;height:46px;border-radius:6px;border:1px solid #2a4366;background:#14263f;color:#e8f1fb;font:700 21px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.cell.given{background:#0f1c30;color:#7f9cc0;border-color:#20344f;cursor:default}
+.cell.sel{background:#274b78;border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.4)}
+.cell.bad{background:#592a26;border-color:#c2564a;color:#ffd2c8}
+.cell.ok{background:#17402f;border-color:#3b8a66}
+.cell.blk{box-shadow:inset 0 0 0 1px rgba(255,210,122,.12)}
+.pad{display:grid;gap:7px;margin-top:12px}
+.pad.p4{grid-template-columns:repeat(4,1fr)}
+.pad.p5{grid-template-columns:repeat(5,1fr)}
+.pad button{min-height:48px;border-radius:10px;border:1px solid #35557f;background:#152a45;color:#e8f1fb;font:700 20px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.pad button:active{background:#21416a}
+.pad button.erase{font-size:13px;font-family:"PingFang SC",sans-serif}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #35557f;background:#11213a;color:#cfe0f4;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.row .go{background:linear-gradient(180deg,#ffe2a0,#dfa94c);color:#33230a;border:0;font-weight:800;letter-spacing:.12em}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#9db3d0}
+.msg.ok{color:#9be3a8}.msg.no{color:#ff9c86}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #304b70;border-radius:10px;background:rgba(6,13,24,.6);font-size:11.5px;line-height:1.85;color:#8ba5c6}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,15,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3e5f8e;background:linear-gradient(180deg,#152641,#0a1423)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#7a97bd}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#e8f1fb}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#9db3d0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #4a6ea8;background:#0d1a30;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd98a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #3e5f8e;background:#13233f;color:#e4eefc;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2521 / map-latin-grid</div>
+<main class="wrap">
+  <header class="head">
+    <h1>网格定标</h1>
+    <p>三张空了几格的定标网：头两张是四分格，第三张是五五方阵。<br>在空格里填号，让<b>每行、每列都不许重号</b>；填完按「交图」验一次，错三次就得重新领纸。</p>
+  </header>
+  <section class="draft">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 3 张</span>
+      <span>空格 <b id="hEmpty">0</b></span>
+      <span class="bad">验错 <b id="hBad" class="x">0</b> / 3</span>
+    </div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <div class="pad" id="pad"></div>
+    <div class="row">
+      <button type="button" id="btnErase">擦掉选中格</button>
+      <button type="button" class="go" id="btnCheck">交 图</button>
+    </div>
+    <p class="msg" id="msg">先点一个空格，再点下面的数字填进去。</p>
+  </section>
+  <p class="tips"><b>定标规矩：</b>四分格用 1–4，要求每行、每列、每个二乘二粗框内都不重号；五五方阵用 1–5，只要求每行每列不重号。灰底是印好的原数不能改；填满才能交图，有重复或空着都记一次验错。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2521 · 定标网</div>
+    <h2 id="ctitle">三张网都定住了</h2>
+    <p id="ctext">四四、四四、五五，三张定标网一个重号都没有。可第三张的墨线在灯下微微发绿——格子里那五个数字，好像不是印上去的，是有人一格一格按进去的。</p>
+    <span class="frag" id="cfrag">FRAG-2521 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再定三张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var PUZZLES=[
+    { n:4, boxes:true, sol:[1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1], givens:[1,0,0,4, 0,4,1,0, 2,0,4,0, 0,3,0,1] },
+    { n:4, boxes:true, sol:[4,3,2,1, 2,1,4,3, 1,4,3,2, 3,2,1,4], givens:[4,0,0,1, 0,1,0,3, 1,0,3,0, 0,2,0,4] },
+    { n:5, boxes:false, sol:[1,2,3,4,5, 2,3,4,5,1, 3,4,5,1,2, 4,5,1,2,3, 5,1,2,3,4], givens:[1,0,3,0,0, 0,3,0,5,0, 3,0,5,0,0, 0,5,0,2,0, 5,0,0,3,0] }
+  ];
+  var cur=[], n=4, boxes=true, sel=-1, bad=0, round=0, ended=false, busy=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function blip(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.048,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function load(){
+    var p=PUZZLES[round];
+    n=p.n; boxes=p.boxes;
+    cur=p.givens.slice();
+    sel=-1;
+    var html='', i;
+    for(i=0;i<n*n;i++){
+      var given=p.givens[i]!==0;
+      html+='<button type="button" class="cell'+(given?' given':'')+'" data-i="'+i+'">'+(cur[i]||'')+'</button>';
+    }
+    var g=$('grid');
+    g.style.gridTemplateColumns='repeat('+n+',46px)';
+    g.innerHTML=html;
+    var pad='';
+    for(i=1;i<=n;i++) pad+='<button type="button" data-v="'+i+'">'+i+'</button>';
+    var pb=$('pad');
+    pb.className='pad p'+n;
+    pb.innerHTML=pad;
+    $('hRound').textContent=round+1;
+    render();
+    say('第 '+(round+1)+' 张：'+n+'×'+n+(boxes?'，带二乘二粗框':'，只查行列')+'。点空格再点数字。','');
+  }
+  function render(marks){
+    var cells=$('grid').children, i;
+    for(i=0;i<cells.length;i++){
+      var c=cells[i];
+      c.textContent=cur[i]||'';
+      c.classList.toggle('sel', i===sel);
+      c.className='cell'+(PUZZLES[round].givens[i]!==0?' given':'')+(i===sel?' sel':'')+(marks&&marks[i]?' bad':'');
+    }
+    var empty=0;
+    for(i=0;i<cur.length;i++) if(!cur[i]) empty++;
+    $('hEmpty').textContent=empty;
+    $('hBad').textContent=bad;
+  }
+  function place(v){
+    if(ended||busy) return;
+    if(sel<0){ say('先点一个空格，再选数字。','no'); return; }
+    if(PUZZLES[round].givens[sel]!==0) return;
+    cur[sel]=v;
+    blip(360+v*50,60,'triangle');
+    render();
+    say('填了 '+v+'。','');
+  }
+  function erase(){
+    if(ended||busy) return;
+    if(sel<0||PUZZLES[round].givens[sel]!==0) return;
+    cur[sel]=0; render();
+    blip(280,55,'sine');
+    say('擦掉了选中格。','');
+  }
+  function findProblems(){
+    var marks={}, i, j, r, c;
+    for(r=0;r<n;r++){
+      var seen={};
+      for(c=0;c<n;c++){
+        var idx=r*n+c, v=cur[idx];
+        if(!v) continue;
+        if(seen[v]){ marks[idx]=1; marks[seen[v]]=1; } else seen[v]=idx;
+      }
+    }
+    for(c=0;c<n;c++){
+      var seen2={};
+      for(r=0;r<n;r++){
+        var id2=r*n+c, v2=cur[id2];
+        if(!v2) continue;
+        if(seen2[v2]){ marks[id2]=1; marks[seen2[v2]]=1; } else seen2[v2]=id2;
+      }
+    }
+    if(boxes){
+      for(var br=0;br<2;br++) for(var bc=0;bc<2;bc++){
+        var seen3={};
+        for(r=br*2;r<br*2+2;r++) for(c=bc*2;c<bc*2+2;c++){
+          var id3=r*n+c, v3=cur[id3];
+          if(!v3) continue;
+          if(seen3[v3]){ marks[id3]=1; marks[seen3[v3]]=1; } else seen3[v3]=id3;
+        }
+      }
+    }
+    return marks;
+  }
+  function check(){
+    if(ended||busy) return;
+    var empty=0, marks=findProblems(), badCnt=0, i;
+    for(i=0;i<cur.length;i++){ if(!cur[i]) empty++; if(marks[i]) badCnt++; }
+    if(empty===0 && badCnt===0){
+      busy=true;
+      blip(800,130); setTimeout(function(){ blip(1080,140); },90);
+      say('第 '+(round+1)+' 张验过了，一个重号也没有。','ok');
+      round++;
+      if(round>=PUZZLES.length){ ended=true; setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ if(ended) return; busy=false; load(); },760);
+      return;
+    }
+    bad++;
+    blip(150,170,'sawtooth');
+    render(marks);
+    if(bad>=3){ ended=true; busy=true; setTimeout(function(){ finish(false); },700); return; }
+    say(empty>0?('还空着 '+empty+' 格，不能交图。'):'有格子重号了，红底那几格就是问题。','no');
+  }
+
+  function persist(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2521')<0){ a.push('FRAG-2521'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true;
+    $('cno').textContent=won?'ARCHIVE 2521 · 定标网':'ARCHIVE 2521 · 换纸重填';
+    $('ctitle').textContent=won?'三张网都定住了':'验错三次，纸被收走';
+    $('ctext').textContent=won
+      ?'四四、四四、五五，三张定标网一个重号都没有。可第三张的墨线在灯下微微发绿——格子里那五个数字，好像不是印上去的，是有人一格一格按进去的。'
+      :'验错三次，定标网被抽走，换给你一张新的白纸。按「再定三张」，这回每填一个数，先看它所在的横行和竖列。';
+    $('cfrag').textContent=won?'FRAG-2521 · 已收入':'FRAG-2521 · 未收入';
+    if(won) persist();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; bad=0; ended=false; busy=false;
+    $('overlay').classList.remove('on');
+    load();
+  }
+
+  $('grid').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.cell');
+    if(!b) return;
+    var i=parseInt(b.getAttribute('data-i'),10);
+    if(PUZZLES[round].givens[i]!==0){ say('灰底是印好的原数，改不了。',''); return; }
+    sel=i; render();
+    say('选中第 '+(i+1)+' 格'+(cur[i]?('（现在是 '+cur[i]+'）'):'')+'，点下面的数字填进去。','');
+  });
+  $('pad').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    place(parseInt(b.getAttribute('data-v'),10));
+  });
+  $('btnErase').addEventListener('click', erase);
+  $('btnCheck').addEventListener('click', check);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

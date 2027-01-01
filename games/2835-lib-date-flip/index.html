@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日期方阵 · 档案 2835</title>
+<meta name="ga:title" content="日期方阵">
+<meta name="ga:tagline" content="四乘四的日历格，每行每列都要把星期一到星期四各摆一次。点空格翻字，翻够二十四下还没摆平，日历就撕回原样。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f3ede0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 400px at 50% -8%,#3a2f26,#221c16 60%,#100d0a)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a8997f;text-decoration:none;z-index:40}
+.back:hover{color:#ffd27a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#897b66;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.24em;text-indent:.24em;color:#f6efdd}
+.head p{margin:0 auto;max-width:360px;font-size:12.5px;line-height:1.85;color:#c4b69e}
+.head p b{color:#ffd27a;font-weight:600}
+.panel{padding:14px 12px 12px;border-radius:16px;border:1px solid #4c4032;background:linear-gradient(180deg,#221d16,#12100b);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:0 2px 11px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a8997f}
+.hud b{color:#ffd27a;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(4,64px);grid-template-rows:repeat(4,64px);gap:6px;justify-content:center;margin:0 auto;width:max-content;max-width:100%;padding:9px;border-radius:12px;background:#0f0c08;border:1px solid #3d3327}
+.cell{border-radius:8px;border:1px solid #3d3327;font:700 26px/1 "Songti SC","STSong",serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cell.fixed{background:linear-gradient(180deg,#2c2418,#1a150e);color:#c9b48c;cursor:default;border-style:dashed}
+.cell.open{background:linear-gradient(180deg,#f5eedd,#e3d5b8);color:#3a2a18}
+.cell.open:active{background:#efe4c9}
+.cell.warn{box-shadow:inset 0 0 0 2px rgba(240,143,118,.8)}
+.msg{min-height:40px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#c4b69e}
+.msg.ok{color:#a6dd8c}.msg.bad{color:#f08f76}
+.foot{display:flex;gap:8px;margin-top:9px}
+.foot button{flex:1;min-height:44px;border-radius:10px;border:1px solid #4c4032;background:#1a1510;color:#d9c9b0;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tip{margin:12px 0 0;padding:10px 12px;border:1px dashed #4c4032;border-radius:10px;background:rgba(14,11,8,.6);font-size:11.5px;line-height:1.85;color:#a8997f}
+.tip b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,4,.95);z-index:60}
+.overlay.on{display:flex}
+.cbox{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #8a6c3a;background:linear-gradient(180deg,#2a2114,#140f09)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b39c78}
+.cbox h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f6eeda}
+.cbox p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#c4b69e}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;background:#22190a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6d5a34;background:#2c2312;color:#f0e4c4;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2835 / lib-date-flip</div>
+<main class="wrap">
+  <header class="head">
+    <h1>日期方阵</h1>
+    <p>四乘四的日历格，<b>每行每列都要把「一、二、三、四」各摆一次</b>。点空格翻字，翻够二十四下还没摆平，日历就撕回原样。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>已翻 <b id="flips">0</b> / 24 下</span>
+      <span>摆平 <b id="okn">0</b> / 16 格</span>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="msg" id="msg">虚线格是钉死的，不能翻；实线空格可以点，点一下换一个字。</p>
+    <div class="foot"><button id="reset" type="button">撕回原样</button></div>
+  </section>
+  <p class="tip"><b>摆盘规矩：</b>「摆平」的格数只统计满足「本行本列都不重复」的实线空格。四行四列都齐了，这一页日历就排好。每个空格点一下换成下一个字：一 → 二 → 三 → 四 → 一。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="cbox">
+    <div class="cno" id="cno">ARCHIVE 2835 · 日期方阵</div>
+    <h2 id="ctitle">十六格，摆平了</h2>
+    <p id="ctext">十六格排得整整齐齐，四行四列都没有重字。你数了数，「一」出现了四次，「二」五次——原来有一个空格背面潮了，透出上一个月的日期，叠在了「四」上面。</p>
+    <span class="frag" id="cfrag">FRAG-2835 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再排一页</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=4, MAX_FLIPS=24;
+  var SYM=['一','二','三','四'];
+  var board=[], base=[], fixed=[], flips=0, lock=false, over=false;
+  function byId(i){ return document.getElementById(i); }
+  function say(t,c){ var m=byId('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function flipSnd(freq,dur,kind){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!flipSnd.ctx) flipSnd.ctx=new AC();
+      var c=flipSnd.ctx; if(c.state==='suspended') c.resume();
+      var t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type=kind||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur/1000+0.02);
+    }catch(e){}
+  }
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function shuffle(a){ var b=a.slice(),i,j,t; for(i=b.length-1;i>0;i--){ j=rnd(i+1); t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+
+  function makeBoard(){
+    // 生成一个拉丁方阵：符号、行、列都打乱
+    var symMap=shuffle([0,1,2,3]);
+    var rows=shuffle([0,1,2,3]);
+    var cols=shuffle([0,1,2,3]);
+    base=[]; board=[]; fixed=[];
+    for(var r=0;r<N;r++){
+      for(var c=0;c<N;c++){
+        var v=symMap[(rows[r]+cols[c])%4];
+        base.push(v);
+        board.push(v);
+        fixed.push(false);
+      }
+    }
+    // 挖 8 个空格
+    var idxs=shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]).slice(0,8);
+    for(var k=0;k<idxs.length;k++){ fixed[idxs[k]]=true; board[idxs[k]]=-1; }
+    flips=0; lock=false;
+    paint();
+  }
+  function rowOk(r){
+    var seen={};
+    for(var c=0;c<N;c++){
+      var v=board[r*N+c];
+      if(v<0) return false;
+      if(seen[v]) return false;
+      seen[v]=1;
+    }
+    return true;
+  }
+  function colOk(c){
+    var seen={};
+    for(var r=0;r<N;r++){
+      var v=board[r*N+c];
+      if(v<0) return false;
+      if(seen[v]) return false;
+      seen[v]=1;
+    }
+    return true;
+  }
+  function solved(){
+    for(var r=0;r<N;r++) if(!rowOk(r)) return false;
+    for(var c=0;c<N;c++) if(!colOk(c)) return false;
+    return true;
+  }
+  function goodBlanks(){
+    // 空格里，它所在的行或列没有重复字的格数
+    var count=0;
+    for(var i=0;i<N*N;i++){
+      if(!fixed[i]) continue;
+      var v=board[i];
+      if(v<0) continue;
+      var r=Math.floor(i/N), c=i%N, ok=true;
+      for(var k=0;k<N;k++){
+        var other=board[r*N+k];
+        if(k!==c && other===v) ok=false;
+        var other2=board[k*N+c];
+        if(k!==r && other2===v) ok=false;
+      }
+      if(ok) count++;
+    }
+    return count;
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<N*N;i++){
+      if(fixed[i]){
+        var v=board[i];
+        h+='<button type="button" class="cell open" data-i="'+i+'">'+(v<0?'·':SYM[v])+'</button>';
+      }else{
+        h+='<div class="cell fixed">'+SYM[board[i]]+'</div>';
+      }
+    }
+    byId('board').innerHTML=h;
+    byId('flips').textContent=flips;
+    byId('okn').textContent=goodBlanks();
+  }
+  function flip(i){
+    if(over||lock||!fixed[i]) return;
+    board[i]=(board[i]+1)%4;
+    flips++;
+    flipSnd(340+board[i]*70,50);
+    paint();
+    if(solved()){
+      lock=true;
+      flipSnd(680,100,'sine'); setTimeout(function(){ flipSnd(900,130,'sine'); },80);
+      say('十六格摆平了！','ok');
+      setTimeout(function(){ if(!over) finish(true); },600);
+      return;
+    }
+    if(flips>=MAX_FLIPS){
+      lock=true;
+      flipSnd(160,220,'sawtooth');
+      say('翻满二十四下，还是没摆平。','bad');
+      setTimeout(function(){ if(!over) finish(false); },600);
+      return;
+    }
+    say('翻了一下，还剩 '+(MAX_FLIPS-flips)+' 下。','');
+  }
+
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-2835')<0){ arr.push('FRAG-2835'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win){
+    byId('cno').textContent=win?'ARCHIVE 2835 · 日期方阵':'ARCHIVE 2835 · 撕回原样';
+    byId('ctitle').textContent=win?'十六格，摆平了':'翻满二十四下，没摆平';
+    byId('ctext').textContent=win
+      ?'十六格排得整整齐齐，四行四列都没有重字。你数了数，「一」出现了四次，「二」五次——原来有一个空格背面潮了，透出上一个月的日期，叠在了「四」上面。'
+      :'第二十四下翻完，日历「嘶」地一声被撕回原样，空格重新变成灰的。管理员说：先看哪一行只缺一个字，再决定点哪一格。';
+    byId('cfrag').textContent=win?'FRAG-2835 · 已收入':'FRAG-2835 · 未收入';
+  }
+  function finish(win){
+    over=true; lock=true;
+    if(win) saveFrag();
+    fill(win);
+    byId('overlay').classList.add('on');
+  }
+
+  byId('board').addEventListener('click', function(ev){
+    var b=ev.target.closest('.cell.open');
+    if(!b) return;
+    flip(parseInt(b.getAttribute('data-i'),10));
+  });
+  byId('reset').addEventListener('click', function(){
+    if(over||lock) return;
+    for(var i=0;i<N*N;i++) if(fixed[i]) board[i]=-1;
+    flips=0;
+    paint();
+    say('空格都翻回灰面，重来。','');
+  });
+  byId('again').addEventListener('click', function(){
+    byId('overlay').classList.remove('on');
+    restart();
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; lock=true;
+    saveFrag(); fill(true);
+    byId('overlay').classList.add('on');
+  };
+
+  function restart(){
+    over=false; lock=false;
+    byId('overlay').classList.remove('on');
+    say('虚线格是钉死的，不能翻；实线空格可以点，点一下换一个字。','');
+    makeBoard();
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折线记忆 · 档案 2536</title>
+<meta name="ga:title" content="折线记忆">
+<meta name="ga:tagline" content="图上的折线会一段一段亮起：北、东、南、西，亮完就藏。照着顺序按一遍，五关越来越长，描坏三次这一趟就白跑。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#eef0e6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 420px at 50% -8%,#2a3a2e,#161f19 60%,#0b100d)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8aa892;text-decoration:none;z-index:40}
+.back:hover{color:#d8f2df}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#607a69;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#edf6e8}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#a6bfa9}
+.head p b{color:#ffd27a;font-weight:600}
+.board{padding:13px 12px 15px;border-radius:14px;border:1px solid #33493a;background:linear-gradient(180deg,#1b2a20,#0d1611);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8aa892}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .bad b{color:#ff947c}
+.seq{display:flex;justify-content:center;gap:6px;min-height:30px;margin-bottom:10px}
+.seq span{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 5px;border-radius:7px;border:1px solid #35503f;background:#132018;font:700 13px/1 "Songti SC","STSong",serif;color:#5f7a68}
+.seq span.lit{background:#ffd27a;color:#33230a;border-color:#ffe9b6}
+.seq span.done{background:#2f5a3d;color:#c9f2d3;border-color:#4d8a63}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto}
+.pad button{border-radius:12px;border:1px solid #39523f;background:#16261b;color:#d9ecdc;font:700 17px/1 "Songti SC","STSong",serif;cursor:pointer;min-height:62px;user-select:none}
+.pad button:active{background:#22392a}
+.pad button.lit{background:linear-gradient(180deg,#ffe6a2,#dfa94c);color:#33230a;border-color:#ffe9b6;box-shadow:0 0 16px rgba(255,210,122,.5)}
+.pad button:disabled{opacity:.55}
+.pad .n{grid-column:2;grid-row:1}.pad .e{grid-column:3;grid-row:2}.pad .s{grid-column:2;grid-row:3}.pad .w{grid-column:1;grid-row:2}
+.pad .mid{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;font:10px/1.4 ui-monospace,Menlo,monospace;color:#607a69;border:1px dashed #33493a;border-radius:12px;background:#101a14}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a6bfa9}
+.msg.ok{color:#a6e08d}.msg.no{color:#ff9c86}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #39523f;background:#122019;color:#cfe6d4;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #33493a;border-radius:10px;background:rgba(8,14,10,.6);font-size:11.5px;line-height:1.85;color:#8aa892}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,5,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #4a7a58;background:linear-gradient(180deg,#17271c,#0a130d)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8aa892}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#edf6e8}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#a6bfa9}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #5c8a68;background:#122019;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #39523f;background:#122019;color:#e0f0e4;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2536 / map-route-memory</div>
+<main class="wrap">
+  <header class="head">
+    <h1>折线记忆</h1>
+    <p>图上的折线不会一次画完，而是一段一段亮起：<b>北、东、南、西</b>，每段只亮一下。<br>亮完就藏——照着顺序原样按一遍，五关，一关比一关长。</p>
+  </header>
+  <section class="board">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 5 关</span>
+      <span>长度 <b id="hLen">3</b></span>
+      <span class="bad">描坏 <b id="hBad" class="x">0</b> / 3</span>
+    </div>
+    <div class="seq" id="seq"></div>
+    <div class="pad" id="pad">
+      <button class="n" type="button" data-d="0">北 ↑</button>
+      <button class="e" type="button" data-d="1">东 →</button>
+      <button class="s" type="button" data-d="2">南 ↓</button>
+      <button class="w" type="button" data-d="3">西 ←</button>
+      <div class="mid">看它亮</div>
+    </div>
+    <p class="msg" id="msg">看折线一段段亮起，记住顺序。</p>
+    <div class="row"><button type="button" id="btnReplay">重放本关（不扣描坏）</button></div>
+  </section>
+  <p class="tips"><b>记线规矩：</b>每关先亮完一整串方向，再轮到你按。按错一次记一次描坏，本关同一串重放；三次描坏，这一卷折线就作废。五关长度依次是 3、4、5、6、7 段。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2536 · 折线卷</div>
+    <h2 id="ctitle">五关折线一段不差</h2>
+    <p id="ctext">五关，最长的一串七段，北东南西一段没记错。收卷时你顺着折线走到头，发现它绕回原点时多压了半个身位——像画线的人在北和西之间，偷偷补过一小截谁也没让记的斜线。</p>
+    <span class="frag" id="cfrag">FRAG-2536 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再记五关</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LENGTHS=[3,4,5,6,7], ROUNDS=5, MAXBAD=3;
+  var names=['北','东','南','西'], arrows=['↑','→','↓','←'];
+  var seq=[], litIdx=-1, doneCount=0, round=0, bad=0, phase='idle', ended=false, audio=null, gen=0, timers=[];
+  function $(id){ return document.getElementById(id); }
+  function blip(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function clearTimers(){
+    for(var i=0;i<timers.length;i++) clearTimeout(timers[i]);
+    timers=[];
+  }
+  function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+  function renderSeq(){
+    var html='';
+    for(var i=0;i<seq.length;i++){
+      var cls = i===litIdx ? 'lit' : (i<doneCount ? 'done' : '');
+      var txt = (phase==='input' && i>=doneCount) ? '·' : names[seq[i]];
+      html+='<span class="'+cls+'">'+txt+'</span>';
+    }
+    $('seq').innerHTML=html;
+    $('hRound').textContent=round+1;
+    $('hLen').textContent=seq.length;
+    $('hBad').textContent=bad;
+  }
+  function setDisabled(d){
+    var bs=$('pad').querySelectorAll('button');
+    for(var i=0;i<bs.length;i++) bs[i].disabled=d;
+  }
+  function flash(d){
+    litIdx=d; renderSeq();
+    var bs=$('pad').querySelectorAll('button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle('lit', parseInt(bs[i].getAttribute('data-d'),10)===d);
+  }
+  function clearFlash(){
+    litIdx=-1; renderSeq();
+    var bs=$('pad').querySelectorAll('button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.remove('lit');
+  }
+  function makeSeq(len){
+    var out=[], last=-1, streak=0;
+    for(var i=0;i<len;i++){
+      var d;
+      do{ d=Math.floor(Math.random()*4); }while(d===last && streak>=1);
+      if(d===last) streak++; else streak=0;
+      last=d; out.push(d);
+    }
+    return out;
+  }
+  function play(){
+    phase='show'; clearTimers(); doneCount=-1; setDisabled(true);
+    var my=++gen;
+    say('看：折线一段段亮起来，记住顺序。','');
+    var delay=420;
+    for(var i=0;i<seq.length;i++){
+      (function(idx){
+        later(function(){
+          if(my!==gen||ended) return;
+          clearFlash();
+          var bs=$('pad').querySelectorAll('button');
+          for(var k=0;k<bs.length;k++) bs[k].classList.toggle('lit', parseInt(bs[k].getAttribute('data-d'),10)===seq[idx]);
+          litIdx=idx; renderSeq();
+          blip(360+seq[idx]*90,120,'triangle');
+        }, delay);
+        delay+=520;
+      })(i);
+    }
+    later(function(){
+      if(my!==gen||ended) return;
+      clearFlash();
+      phase='input'; doneCount=0; setDisabled(false);
+      renderSeq();
+      say('该你了：照顺序按一遍。','');
+    }, delay+160);
+  }
+  function nextRound(){
+    if(round>=LENGTHS.length){ ended=true; setTimeout(function(){ finish(true); },500); return; }
+    seq=makeSeq(LENGTHS[round]);
+    play();
+  }
+  function press(d){
+    if(ended||phase!=='input') return;
+    blip(420+d*80,80,'triangle');
+    if(d===seq[doneCount]){
+      doneCount++;
+      renderSeq();
+      if(doneCount>=seq.length){
+        phase='ok'; setDisabled(true);
+        blip(840,130); setTimeout(function(){ blip(1100,140); },90);
+        say('第 '+(round+1)+' 关，'+seq.length+' 段一段不差！','ok');
+        round++;
+        setTimeout(function(){ if(!ended) nextRound(); },760);
+      }
+    } else {
+      bad++;
+      phase='wait';
+      setDisabled(true);
+      blip(150,200,'sawtooth');
+      $('hBad').textContent=bad;
+      renderSeq();
+      if(bad>=MAXBAD){ ended=true; say('描坏三次，折线卷作废。','no'); setTimeout(function(){ finish(false); },650); return; }
+      say('按错了，这一关重放一遍。描坏 '+bad+' / '+MAXBAD+'。','no');
+      setTimeout(function(){ if(!ended) play(); },900);
+    }
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2536')<0){ a.push('FRAG-2536'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; phase='done'; clearTimers(); gen++;
+    $('cno').textContent=won?'ARCHIVE 2536 · 折线卷':'ARCHIVE 2536 · 折线描坏';
+    $('ctitle').textContent=won?'五关折线一段不差':'三次描坏，卷起来了';
+    $('ctext').textContent=won
+      ?'五关，最长的一串七段，北东南西一段没记错。收卷时你顺着折线走到头，发现它绕回原点时多压了半个身位——像画线的人在北和西之间，偷偷补过一小截谁也没让记的斜线。'
+      :'描坏三次，折线卷被卷起来收了。按「再记五关」，别在心里念字，把四段当成一条弯弯的路来记。';
+    $('cfrag').textContent=won?'FRAG-2536 · 已收入':'FRAG-2536 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    clearTimers(); gen++;
+    round=0; bad=0; ended=false; phase='idle'; doneCount=0; litIdx=-1; seq=[];
+    $('overlay').classList.remove('on');
+    setDisabled(false);
+    renderSeq();
+    nextRound();
+  }
+
+  $('pad').addEventListener('click', function(ev){
+    var b=ev.target.closest('button[data-d]');
+    if(!b||b.disabled) return;
+    press(parseInt(b.getAttribute('data-d'),10));
+  });
+  $('btnReplay').addEventListener('click', function(){
+    if(ended||phase==='show') return;
+    play();
+  });
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

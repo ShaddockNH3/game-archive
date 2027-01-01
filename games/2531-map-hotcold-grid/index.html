@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷热坐标 · 档案 2531</title>
+<meta name="ga:title" content="冷热坐标">
+<meta name="ga:tagline" content="八八方格，一枚图钉藏在某个坐标底下。点一格探一次，只报你和图钉隔了几步；三回，每回探的次数一次比一次少。">
+<meta name="ga:category" content="mystery">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#e9e2d4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 400px at 50% -8%,#33291f,#1e1711 60%,#100c08)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a08c72;text-decoration:none;z-index:40}
+.back:hover{color:#ffe2ac}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7a6a56;z-index:40}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#f6ead2}
+.head p{margin:0 auto;max-width:388px;font-size:12.5px;line-height:1.85;color:#bfae94}
+.head p b{color:#ffd27a;font-weight:600}
+.chart{padding:13px 12px 14px;border-radius:12px;border:1px solid #53412c;background:linear-gradient(180deg,#261c12,#130e09);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a08c72}
+.hud b{color:#ffd27a;font-size:13px}
+.hud .bad b{color:#ff947c}
+.wrapgrid{display:grid;grid-template-columns:20px 1fr;gap:5px}
+.rowlabels{display:grid;grid-template-rows:repeat(8,1fr);gap:4px}
+.rowlabels span{display:flex;align-items:center;justify-content:center;font:10px/1 ui-monospace,Menlo,monospace;color:#8e7b62}
+.collabels{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.collabels span{text-align:center;font:10px/1 ui-monospace,Menlo,monospace;color:#8e7b62}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.cell{width:100%;min-width:0;aspect-ratio:1/1;border-radius:5px;border:1px solid #42331f;background:#241a10;color:#f2e4c8;font:700 13px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.cell:active{background:#3a2a18}
+.cell.tried{background:#33261a;color:#ffd27a;cursor:default}
+.cell.hot{background:linear-gradient(180deg,#ffd88a,#d99f46);color:#3a2708;border-color:#ffe6ae}
+.cell.found{background:linear-gradient(180deg,#9fe6a8,#4d9a58);color:#0f2c14;border-color:#c6f5cc}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#bfae94}
+.msg.ok{color:#a6e08d}.msg.no{color:#ff9c86}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #53412c;background:#1d150c;color:#d9c6a4;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #53412c;border-radius:10px;background:rgba(10,7,4,.6);font-size:11.5px;line-height:1.85;color:#a08c72}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,5,2,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #86693c;background:linear-gradient(180deg,#2a1d10,#130d07)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a08c72}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#f6ead2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#bfae94}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a07c40;background:#22170a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6a4e26;background:#23170b;color:#f3e6c8;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2531 / map-hotcold-grid</div>
+<main class="wrap">
+  <header class="head">
+    <h1>冷热坐标</h1>
+    <p>八八方格，一枚图钉钉在某个交点底下，看不见。<br>点一格探一次，纸条只报<b>你和图钉隔了几步</b>（横竖相加）；三回，每回能探的次数是 9、8、7 次。</p>
+  </header>
+  <section class="chart">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 3 回</span>
+      <span>还能探 <b id="hProbe">9</b> 次</span>
+      <span class="bad">探空 <b id="hBad" class="x">0</b></span>
+    </div>
+    <div class="collabels" id="colLabels"></div>
+    <div class="wrapgrid">
+      <div class="rowlabels" id="rowLabels"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <p class="msg" id="msg">随便点一格探探，纸条会写下离图钉几步。</p>
+    <div class="row"><button type="button" id="btnRestart">重新藏钉（从第一回起）</button></div>
+  </section>
+  <p class="tips"><b>探钉规矩：</b>纸条上的数 = 横向格数 + 纵向格数（不是直线距离，斜着走也算两步）。直接点中图钉就过关；探的次数用完还没点中，三回从头再来。探过的格子会留下数字，别再重复点它。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2531 · 探钉记录</div>
+    <h2 id="ctitle">三枚图钉全被探了出来</h2>
+    <p id="ctext">三回，三枚图钉，探的次数一次比一次少。收工时你把纪录纸翻过来，背面还有一行淡字：「第四枚在 H8，不必探。」可这一页根本没有 H8 行。</p>
+    <span class="frag" id="cfrag">FRAG-2531 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再探三回</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=8, LIMITS=[9,8,7], COLS='ABCDEFGH';
+  var tr=0, tc=0, probes=0, round=0, ended=false, busy=false, tried={}, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function ping(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function key(r,c){ return r+','+c; }
+  function buildLabels(){
+    var i, s='';
+    for(i=0;i<N;i++) s+='<span>'+COLS.charAt(i)+'</span>';
+    $('colLabels').innerHTML=s;
+    s='';
+    for(i=0;i<N;i++) s+='<span>'+(i+1)+'</span>';
+    $('rowLabels').innerHTML=s;
+  }
+  function newRound(){
+    tr=Math.floor(Math.random()*N); tc=Math.floor(Math.random()*N);
+    probes=LIMITS[round]; tried={};
+    $('hRound').textContent=round+1;
+    $('hProbe').textContent=probes;
+    render();
+    say('第 '+(round+1)+' 回：图钉换了个位置，你有 '+probes+' 次探的机会。','');
+  }
+  function render(foundR,foundC){
+    var html='';
+    for(var r=0;r<N;r++){
+      for(var c=0;c<N;c++){
+        var k=key(r,c), cls='cell', txt='';
+        if(foundR===r && foundC===c){ cls+=' found'; txt='钉'; }
+        else if(tried[k]!==undefined){ cls+=' tried'+(tried[k]===1?' hot':''); txt=String(tried[k]); }
+        html+='<button type="button" class="'+cls+'" data-r="'+r+'" data-c="'+c+'">'+txt+'</button>';
+      }
+    }
+    $('grid').innerHTML=html;
+    $('hProbe').textContent=probes;
+  }
+  function click(r,c){
+    if(ended||busy) return;
+    var k=key(r,c);
+    if(tried[k]!==undefined){ say('这格探过了，纸条上写着 '+tried[k]+'。',''); return; }
+    var d=Math.abs(r-tr)+Math.abs(c-tc);
+    if(d===0){
+      busy=true;
+      ping(820,130); setTimeout(function(){ ping(1080,140); },90);
+      render(r,c);
+      say('点中图钉了！只用了 '+(LIMITS[round]-probes===0?1:LIMITS[round]-probes+1)+' 次探。','ok');
+      round++;
+      if(round>=LIMITS.length){ ended=true; setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ if(ended) return; busy=false; newRound(); },760);
+      return;
+    }
+    tried[k]=d; probes--;
+    ping(420+Math.max(0,180-d*18),70,'triangle');
+    render();
+    if(probes<=0){
+      ended=true; busy=true;
+      ping(150,190,'sawtooth');
+      say('探的次数用完了，图钉还在原位——'+COLS.charAt(tc)+(tr+1)+'。','no');
+      setTimeout(function(){ finish(false); },800);
+      return;
+    }
+    var hint = d<=1 ? '烫手，就在隔壁！' : (d<=3 ? '挺近的。' : (d>=9 ? '凉得很远。' : '有段距离。'));
+    say(COLS.charAt(c)+(r+1)+' 离图钉 '+d+' 步，'+hint+'还剩 '+probes+' 次。','');
+  }
+
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2531')<0){ a.push('FRAG-2531'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2531 · 探钉记录':'ARCHIVE 2531 · 探针用尽';
+    $('ctitle').textContent=won?'三枚图钉全被探了出来':'探的次数不够了';
+    $('ctext').textContent=won
+      ?'三回，三枚图钉，探的次数一次比一次少。收工时你把纪录纸翻过来，背面还有一行淡字：「第四枚在 H8，不必探。」可这一页根本没有 H8 行。'
+      :'探针用尽，图钉还钉在原位。按「再探三张」——不，是按「再探三回」，先探四个角，两三个数就能把范围夹小。';
+    $('cfrag').textContent=won?'FRAG-2531 · 已收入':'FRAG-2531 · 未收入';
+    if(won) save();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ended=false; busy=false;
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('grid').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.cell');
+    if(!b) return;
+    click(parseInt(b.getAttribute('data-r'),10), parseInt(b.getAttribute('data-c'),10));
+  });
+  $('btnRestart').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+  buildLabels();
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

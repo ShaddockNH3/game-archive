@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>窗口排队 · 档案 2668</title>
+<meta name="ga:title" content="窗口排队">
+<meta name="ga:tagline" content="三个窗口，人一拨一拨往里涌，你只有一双手。点哪个窗口就办哪位，办满十五位收工；哪队排到五个人，队伍就炸了。">
+<meta name="ga:category" content="ad">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#2b2a22;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#efe6cf 0%,#dfd2b0 58%,#c9b98f 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#776748;text-decoration:none;z-index:50}
+.back:hover{color:#9a3d22}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#88785a;z-index:50}
+.wrap{width:100%;max-width:434px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#31281a}
+.ttl p{margin:0 auto;max-width:400px;font-size:12.5px;line-height:1.85;color:#6a5c41}
+.ttl p b{color:#9a3d22;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#776748}
+.hud b{color:#31281a;font-size:13px}
+.hud .bad b{color:#9a3d22}
+.hall{padding:14px 12px 12px;border-radius:12px;border:1px solid #b8a57c;background:linear-gradient(180deg,#faf3df,#e9dabb);box-shadow:0 14px 28px rgba(90,65,25,.25)}
+.wins{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.win{position:relative;min-height:228px;border-radius:8px 8px 4px 4px;border:1px solid #b8a57c;background:linear-gradient(180deg,#fdf8ea,#f1e6cc);cursor:pointer;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;overflow:hidden}
+.win:active{background:#f5ebd2}
+.win .num{width:100%;text-align:center;padding:5px 0;border-radius:5px;background:#3a2f1d;color:#ffe2a1;font:800 15px/1 "Songti SC",serif;letter-spacing:.1em}
+.win .glass{width:100%;flex:1;border-radius:5px;background:repeating-linear-gradient(180deg,rgba(160,180,190,.14) 0 10px,rgba(160,180,190,.06) 10px 20px);border:1px solid #cbbd9c;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:5px 4px}
+.win .cust{height:22px;border-radius:4px;background:linear-gradient(160deg,#e6c795,#c9a469);border:1px solid #9a7a44;display:flex;align-items:center;justify-content:center;font:700 9.5px/1 ui-monospace,Menlo,monospace;color:#4a3412}
+.win .cnt{width:100%;text-align:center;font:10px/1 ui-monospace,Menlo,monospace;color:#776748}
+.win .cnt b{font-size:15px;color:#31281a}
+.win.warn{border-color:#d08a4a;box-shadow:0 0 0 2px rgba(208,138,74,.3)}
+.win.danger{border-color:#b4543f;background:linear-gradient(180deg,#fdeee4,#f3d9c9);box-shadow:0 0 0 2px rgba(180,84,63,.35);animation:throb .5s infinite alternate}
+@keyframes throb{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.win.burst{animation:burst .4s}
+@keyframes burst{0%{transform:scale(1)}40%{transform:scale(1.04);filter:brightness(.9)}100%{transform:scale(1)}}
+.win.serve .cust:last-child{opacity:.3}
+.say{min-height:40px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#6a5c41}
+.say.ok{color:#2f6b3d}.say.no{color:#9a3d22}
+.foot{display:flex;justify-content:center;margin-top:11px}
+.foot button{min-height:40px;padding:8px 18px;border-radius:9px;border:1px solid #b8a57c;background:#ecdfc4;color:#776748;font:inherit;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:88vw;padding:10px 15px;border-radius:9px;background:#31281a;color:#fbf1d8;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,30,12,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:12px;border:1px solid #b8a57c;background:linear-gradient(180deg,#faf3df,#e6d6b4);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#776748}
+.card h2{margin:10px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#31281a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#6a5c41}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b8a57c;background:#efe3c8;color:#8a4a14;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:9px;border:1px solid #b8a57c;background:#f2e8cf;color:#2b2a22;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2668 / post-window-queue</div>
+<main class="wrap">
+  <header class="ttl">
+    <h1>窗口排队</h1>
+    <p>三个窗口，人一拨一拨往里涌，你只有一双手。<br><b>点哪个窗口，就办那个窗口最前面的一位</b>；办满十五位收工，哪队排到五个人，队伍就炸了。</p>
+  </header>
+  <div class="hud">
+    <span>已办 <b id="servedN">0</b> / 15 位</span>
+    <span>满 5 人就炸 <b id="levelTxt">排队中</b></span>
+    <span class="bad">炸队 <b id="burstN">0</b> / 3</span>
+  </div>
+  <section class="hall">
+    <div class="wins" id="wins"></div>
+    <p class="say" id="say">盯着人最多的那个窗口点。手别停。</p>
+  </section>
+  <div class="foot"><button type="button" id="restart">重新开门</button></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2668 · 窗口日志</div>
+    <h2 id="ctitle">十五位都办妥，大厅空了</h2>
+    <p id="ctext">最后一位顾客接过回执，转身出门。大厅里一下子静了。你低头整理台面，发现三个窗口的号码牌背面都写着一行小字：本窗口不办「找人」。</p>
+    <span class="frag" id="cfrag">FRAG-2668 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再开一次门</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var WINDOWS=3, GOAL=15, BURSTMAX=3, QUEUEMAX=4;
+  var BIZ=['寄信','取钱','汇款','挂号','买票','打戳'];
+  var $=function(id){return document.getElementById(id);};
+  var queues=[[],[],[]], served=0, bursts=0, running=false, over=false, spawnTimer=null, spawnGap=1450, minGap=760, audio=null, tick=0;
+
+  function bell(freq,dur,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur/1000+.03);
+    }catch(e){}
+  }
+  function say(txt,cls){ var s=$('say'); s.textContent=txt; s.className='say'+(cls?' '+cls:''); }
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },4200);
+  }
+
+  function buildWins(){
+    var box=$('wins'); box.innerHTML='';
+    for(var i=0;i<WINDOWS;i++){
+      (function(idx){
+        var b=document.createElement('button'); b.type='button'; b.className='win'; b.setAttribute('data-w',idx);
+        b.innerHTML='<span class="num">'+(idx+1)+' 号窗</span><span class="glass"></span><span class="cnt">队里 <b>0</b> 人</span>';
+        b.addEventListener('click',function(){ serve(idx); });
+        box.appendChild(b);
+      })(i);
+    }
+  }
+
+  function draw(){
+    for(var i=0;i<WINDOWS;i++){
+      var el=document.querySelector('.win[data-w="'+i+'"]');
+      if(!el) continue;
+      var q=queues[i];
+      el.className='win'+(q.length>=QUEUEMAX?' danger':(q.length>=3?' warn':''));
+      var glass=el.querySelector('.glass');
+      glass.innerHTML='';
+      for(var k=0;k<q.length;k++){
+        var c=document.createElement('div'); c.className='cust'; c.textContent=q[k];
+        glass.appendChild(c);
+      }
+      el.querySelector('.cnt b').textContent=q.length;
+    }
+    $('servedN').textContent=served;
+    $('burstN').textContent=bursts;
+  }
+
+  function spawn(){
+    if(!running||over) return;
+    var open=[];
+    for(var i=0;i<WINDOWS;i++) if(queues[i].length<QUEUEMAX) open.push(i);
+    if(open.length){
+      var w=open[Math.floor(Math.random()*open.length)];
+      queues[w].push(BIZ[Math.floor(Math.random()*BIZ.length)]);
+      bell(300+w*80,50,'sine');
+      draw();
+      if(queues[w].length>=QUEUEMAX){
+        // 满 5 人：稍等一拍再判定，给玩家最后点掉的机会
+        (function(wi){
+          setTimeout(function(){
+            if(!running||over) return;
+            if(queues[wi].length>=QUEUEMAX){
+              queues[wi]=[];
+              bursts++;
+              bell(110,260,'sawtooth');
+              var el=document.querySelector('.win[data-w="'+wi+'"]');
+              if(el){ el.classList.add('burst'); setTimeout(function(){ el.classList.remove('burst'); },420); }
+              say((wi+1)+' 号窗排到五个人，队伍炸开了！','no');
+              draw();
+              if(bursts>=BURSTMAX){ running=false; setTimeout(function(){ finish(false); },520); }
+            }
+          },520);
+        })(w);
+      }
+    }
+    tick++;
+    spawnGap=Math.max(minGap, spawnGap-12);
+    spawnTimer=setTimeout(spawn, spawnGap);
+  }
+
+  function serve(w){
+    if(!running||over) return;
+    if(!queues[w].length){
+      bell(160,90,'sawtooth');
+      say((w+1)+' 号窗空着，这一下白点了。','no');
+      return;
+    }
+    queues[w].shift();
+    served++;
+    bell(560,60,'triangle');
+    var el=document.querySelector('.win[data-w="'+w+'"]');
+    if(el){ el.classList.add('serve'); setTimeout(function(){ el.classList.remove('serve'); },120); }
+    draw();
+    if(served>=GOAL){
+      running=false;
+      clearTimeout(spawnTimer);
+      say('十五位都办完了，大厅空了。','ok');
+      bell(780,150,'triangle'); setTimeout(function(){ bell(1040,180,'triangle'); },110);
+      setTimeout(function(){ finish(true); },620);
+      return;
+    }
+    say('办完一位，还剩 '+(GOAL-served)+' 位。','ok');
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2668')<0){ a.push('FRAG-2668'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2668 · 窗口日志':'ARCHIVE 2668 · 大厅暂停办理';
+    $('ctitle').textContent=win?'十五位都办妥，大厅空了':'三支队伍都炸过，号牌翻到了暂停';
+    $('ctext').textContent=win
+      ?'最后一位顾客接过回执，转身出门。大厅里一下子静了。你低头整理台面，发现三个窗口的号码牌背面都写着一行小字：本窗口不办「找人」。'
+      :'第三次炸队，牌子翻到「暂停办理」。你靠着柜台喘气，大厅里的长椅却还是满的——刚才明明都办完了，长椅上坐着的那些人，手里都捏着同一张号票：019。';
+    $('cfrag').textContent=win?'FRAG-2668 · 已收入':'FRAG-2668 · 未收入';
+  }
+  function finish(win){
+    over=true; running=false;
+    clearTimeout(spawnTimer);
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  function reset(){
+    clearTimeout(spawnTimer);
+    queues=[[],[],[]]; served=0; bursts=0; running=true; over=false; tick=0; spawnGap=1500;
+    $('overlay').classList.remove('on');
+    buildWins(); draw();
+    say('盯着人最多的那个窗口点。手别停。','');
+    spawnTimer=setTimeout(spawn, 1300);
+  }
+
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+
+  var taps=0;
+  document.querySelector('.hud').addEventListener('click',function(){
+    taps++;
+    if(taps===5) toast('柜台底下的旧排号机，吐出的每一张票都是同一个号：019。');
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; running=false;
+    clearTimeout(spawnTimer);
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  reset();
+})();
+</script>
+</body>
+</html>

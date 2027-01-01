@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骰子滚到井边 · 档案 3397</title>
+<meta name="ga:title" content="骰子滚到井边">
+<meta name="ga:tagline" content="一颗骰子摆在沙盘左上角，翻一格滚一次，六点贴在下头；走到右下角井上时顶面还得正好是六点，九步内滚不到就埋进沙里。">
+<meta name="ga:category" content="puzzle">
+<style>
+:root{--bgg:radial-gradient(700px 420px at 50% -10%,#2d2a55,#15132e 62%,#090818);--tx:#e6e2f5;--dim:#b0a9d2;--dim2:#7c76a8;--hi:#fff2d0;--hot:#ffc97a;--hot2:#d99a4e;--sh:#6a4a1c;--btnt:#2a1d08;--ln:#3f3a70;--ln2:#67619f;--pan:linear-gradient(180deg,#1e1b40,#12102a);--btn:#1c1938;--fragbg:#17142f;--good:#9ee2b4;--bad:#ff9c96;--ov:rgba(5,4,16,.95);--shadow:rgba(0,0,10,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;color:var(--tx);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bgg)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:var(--dim);text-decoration:none;z-index:50}
+.back:hover{color:var(--hi)}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--dim2);z-index:50}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:var(--hi)}
+.head p{margin:0;font-size:12.5px;line-height:1.85;color:var(--dim)}
+.head p b{color:var(--hot);font-weight:600}
+.panel{padding:12px;border-radius:14px;border:1px solid var(--ln);background:var(--pan);box-shadow:0 14px 30px var(--shadow)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--dim)}
+.hud b{color:var(--hi);font-size:13px}
+.go{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(180deg,var(--hot),var(--hot2));color:var(--btnt);font:800 17px/1 "Songti SC","STSong",serif;letter-spacing:.28em;text-indent:.28em;cursor:pointer;box-shadow:0 4px 0 var(--sh)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.go:disabled{opacity:.45}
+.msg{min-height:40px;margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:var(--dim)}
+.msg.ok{color:var(--good)}.msg.no{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);width:max-content;max-width:88vw;padding:10px 16px;border-radius:9px;background:var(--hi);color:var(--btnt);font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:var(--ov);z-index:60}
+.overlay.on{display:flex}
+.oc{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid var(--ln2);background:var(--pan);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--dim2)}
+.oc h2{margin:10px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:var(--hi)}
+.oc p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:var(--dim)}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid var(--ln2);background:var(--fragbg);color:var(--hi);font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid var(--ln2);background:var(--btn);color:var(--tx);font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shk .22s linear}
+
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;border-radius:12px;border:1px solid var(--ln);background:var(--btn)}
+.sq{position:relative;min-width:0;aspect-ratio:1/1;border-radius:9px;border:1px solid var(--ln);background:var(--pan)}
+.sq.goal{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.sq.goal::after{content:"六";position:absolute;left:0;right:0;bottom:5px;text-align:center;font:10px/1 ui-monospace,Menlo,monospace;color:var(--good)}
+.die{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;height:70%;border-radius:10px;background:linear-gradient(160deg,var(--hi),var(--hot) 70%,var(--hot2));color:var(--btnt);display:flex;align-items:center;justify-content:center;font:800 20px/1 ui-monospace,Menlo,monospace;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pad button{min-height:50px;border-radius:12px;border:1px solid var(--ln2);background:var(--btn);color:var(--hi);font:700 14px/1 "Songti SC","STSong",serif;letter-spacing:.08em;cursor:pointer}
+.pad button:active{background:var(--pan)}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3397 / dune-die-roll</div>
+<main class="wrap">
+<header class="head">
+  <h1>骰子滚到井边</h1>
+  <p>一颗骰子摆在沙盘左上角，<b>翻一格就是滚一次</b>：顶面朝哪边倒，那一面就贴到下头。走到右下角那口井上，顶面还得正好是<b>六点</b>。九步之内滚不到，骰子就埋进沙里。</p>
+</header>
+<section class="panel">
+  <div class="hud">
+    <span>走了 <b id="mvN">0</b> / 9 步</span>
+    <span>顶面 <b id="topN">1</b> 点</span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="pad">
+    <button type="button" data-dr="-1" data-dc="0">向上滚</button>
+    <button type="button" data-dr="1" data-dc="0">向下滚</button>
+    <button type="button" data-dr="0" data-dc="-1">向左滚</button>
+    <button type="button" data-dr="0" data-dc="1">向右滚</button>
+  </div>
+  <p class="msg" id="msg">骰子摆在左上角，六点贴在下头。先想想滚几格。</p>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="oc">
+    <div class="cno" id="cno">ARCHIVE 3397 · 六点落井</div>
+    <h2 id="ctitle">骰子滚到井边，六点朝上</h2>
+    <p id="ctext">六点压在井沿那一格上，骰子却没有倒。井里传出很轻的一声，像有人在下头接住了它。</p>
+    <span class="frag" id="cfrag">FRAG-3397 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再滚一回</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i);};
+  var COLS=4, ROWS=3, r=0, c=0, moves=0, LIMIT=9, over=false, ac=null;
+  var f={top:1,bottom:6,n:2,s:5,e:3,w:4};
+  function tone(fr,d,type){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(fr,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.04);
+    }catch(e){}
+  }
+  function say(t,cl){ var m=$('msg'); m.textContent=t; m.className='msg'+(cl?' '+cl:''); }
+  function paint(){
+    var h='';
+    for(var i=0;i<ROWS*COLS;i++){
+      var rr=Math.floor(i/COLS), cc=i%COLS;
+      var cls='sq'+((rr===ROWS-1&&cc===COLS-1)?' goal':'');
+      h+='<div class="'+cls+'">'+((rr===r&&cc===c)?'<span class="die">'+f.top+'</span>':'')+'</div>';
+    }
+    $('board').innerHTML=h;
+    $('mvN').textContent=moves;
+    $('topN').textContent=f.top;
+  }
+  function roll(dr,dc){
+    var old={top:f.top,bottom:f.bottom,n:f.n,s:f.s,e:f.e,w:f.w};
+    if(dc>0){ f.top=old.w; f.w=old.bottom; f.bottom=old.e; f.e=old.top; }
+    else if(dc<0){ f.top=old.e; f.e=old.bottom; f.bottom=old.w; f.w=old.top; }
+    else if(dr>0){ f.top=old.n; f.n=old.bottom; f.bottom=old.s; f.s=old.top; }
+    else { f.top=old.s; f.s=old.bottom; f.bottom=old.n; f.n=old.top; }
+  }
+  function finish(win,title,text){
+    over=true;
+    if(win) saveFrag();
+    $('cno').textContent=win?'ARCHIVE 3397 · 六点落井':'ARCHIVE 3397 · 埋进沙里';
+    $('ctitle').textContent=title;
+    $('ctext').textContent=text;
+    $('cfrag').textContent=win?'FRAG-3397 · 已收入':'FRAG-3397 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function go(dr,dc){
+    if(over) return;
+    var nr=r+dr, nc=c+dc;
+    if(nr<0||nr>=ROWS||nc<0||nc>=COLS){ tone(160,110,'sawtooth'); say('沙盘边上没有格子，滚不过去。','no'); return; }
+    r=nr; c=nc; moves++; roll(dr,dc);
+    tone(300+f.top*18,70,'triangle'); paint();
+    if(r===ROWS-1 && c===COLS-1){
+      if(f.top===6){
+        tone(720,170,'sine'); setTimeout(function(){ tone(960,210,'sine'); },120);
+        say('六点朝上，正压在井口。','ok');
+        finish(true,'骰子滚到井边，六点朝上','六点压在井沿那一格上，骰子却没有倒。井里传出很轻的一声，像有人在下头接住了它。');
+      } else {
+        say('是到了井边，可顶面是 '+f.top+' 点。得滚开再滚回来。','no');
+      }
+      return;
+    }
+    if(moves>=LIMIT){
+      tone(110,300,'sawtooth');
+      finish(false,'九步滚完，骰子沉进沙里','骰子越滚越偏，最后那一下砸进沙里，只露一个角。井边的人说，骰子这种东西不讲理——但它每次都滚出一样的结果，只要人愿意算。');
+      return;
+    }
+    say('滚了一格。顶面 '+f.top+' 点，底面 '+f.bottom+' 点。');
+  }
+  document.querySelector('.pad').addEventListener('click',function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    go(parseInt(b.getAttribute('data-dr'),10),parseInt(b.getAttribute('data-dc'),10));
+  });
+  function restart(){
+    over=false; r=0; c=0; moves=0; f={top:1,bottom:6,n:2,s:5,e:3,w:4};
+    $('overlay').classList.remove('on');
+    paint(); say('骰子摆在左上角，六点贴在下头。先想想滚几格。');
+  }
+  $('again').addEventListener('click',restart);
+  window.__GA_FINISH=function(){
+    over=true; saveFrag();
+    $('cno').textContent='ARCHIVE 3397 · 六点落井';
+    $('ctitle').textContent='骰子滚到井边，六点朝上';
+    $('ctext').textContent='六点压在井沿那一格上，骰子却没有倒。井里传出很轻的一声，像有人在下头接住了它。';
+    $('cfrag').textContent='FRAG-3397 · 已收入';
+    $('overlay').classList.add('on');
+  };
+  restart();
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-3397')<0){ a.push('FRAG-3397'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

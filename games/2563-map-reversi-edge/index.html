@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界碑翻转棋 · 档案 2563</title>
+<meta name="ga:title" content="界碑翻转棋">
+<meta name="ga:tagline" content="六六棋盘，四块界碑摆在正中。你执朱红，夹住对方的碑就能翻成自家颜色；对手执青灰，只顾多翻。三局两胜，先让对手赢两局就得重下。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2c2b34;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(170deg,#e9e3d3 0%,#d4c9ae 55%,#bdb08f 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#6f6550;text-decoration:none;z-index:40}
+.back:hover{color:#2c2b34}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#857b63;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(24px,7vw,32px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#26201a}
+.head p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#574c3a}
+.head p b{color:#a23c22;font-weight:600}
+.table{padding:13px 12px 15px;border-radius:10px;border:1px solid #b0a381;background:#f5efdd;box-shadow:0 16px 30px rgba(60,48,20,.28)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6f6550}
+.hud b{color:#26201a;font-size:13px}
+.hud .red b{color:#a23c22}
+.hud .blue b{color:#2f5f86}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px;border-radius:8px;background:#3a3324;border:1px solid #5c523a;margin-bottom:10px}
+.cell{width:100%;min-width:0;aspect-ratio:1/1;border-radius:5px;border:1px solid #4a412e;background:linear-gradient(160deg,#5d6b4f,#465440);cursor:default;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
+.cell.legal{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,210,122,.55)}
+.cell.legal::after{content:"";width:30%;height:30%;border-radius:50%;background:rgba(155,60,36,.55);border:1px solid rgba(255,190,160,.6)}
+.cell .stone{width:80%;height:80%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px/1 "Songti SC","STSong",serif}
+.cell .stone.red{background:radial-gradient(circle at 36% 30%,#ffb199,#c4472c 62%,#7a2514);color:#ffe9df;border:1px solid #7a2514}
+.cell .stone.blue{background:radial-gradient(circle at 36% 30%,#cfe0f0,#5f7f9e 62%,#2c4a66);color:#eef5fb;border:1px solid #2c4a66}
+.cell.last{box-shadow:inset 0 0 0 2px #ffd27a}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#574c3a}
+.msg.ok{color:#2f6224}.msg.no{color:#a83c22}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:8px;border:1px solid #b0a381;background:#eae1c8;color:#2c2b34;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #b0a381;border-radius:8px;background:rgba(245,239,221,.6);font-size:11.5px;line-height:1.85;color:#6f6550}
+.tips b{color:#a23c22}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,32,16,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:10px;border:1px solid #b0a381;background:linear-gradient(180deg,#f7f1df,#e0d6b8)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6f6550}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#26201a}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#54483a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a8966e;background:#efe8d3;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#84461c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:8px;border:1px solid #a8966e;background:#efe8d3;color:#26201a;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2563 / map-reversi-edge</div>
+<main class="wrap">
+  <header class="head">
+    <h1>界碑翻转棋</h1>
+    <p>六六棋盘，正中摆着四块界碑，你执朱红、对手执青灰。<br>点一个亮边的空格落子，<b>把夹住的青灰碑翻成朱红</b>；棋盘走满时谁的多谁赢。三局两胜，对手先赢两局，这盘就推倒重下。</p>
+  </header>
+  <section class="table">
+    <div class="hud">
+      <span>第 <b id="hMatch">1</b> 局（<span id="hScore">0 : 0</span>）</span>
+      <span class="red">朱红 <b id="hRed">2</b></span>
+      <span class="blue">青灰 <b id="hBlue">2</b></span>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="msg" id="msg">你执朱红先手。点亮边的空格落子。</p>
+    <div class="row"><button type="button" id="btnAgain">推倒重下</button></div>
+  </section>
+  <p class="tips"><b>翻碑规矩：</b>落子后，沿横、竖、斜八个方向看：如果某个方向紧挨着对方颜色的碑、再往后的某一格是自己颜色的碑，中间那一串对方的碑就全翻成你的。没有能夹的格子就不能落。对手只按「翻得最多、爱占角」的贪心走。棋盘填满或双方都无子可落时结算，子多为胜，平局算对手守擂成功。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2563 · 界碑棋谱</div>
+    <h2 id="ctitle">三局棋都赢下了青灰方</h2>
+    <p id="ctext">三局棋谱摊开，朱红每一局都把青灰翻得只剩角落几块。收棋入盒时你数了数界碑：一共三十六块，可这盒子上印的规格，是「四十九块装」——空着的那十三格，在棋盘上从来就画不出来。</p>
+    <span class="frag" id="cfrag">FRAG-2563 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再下一盘</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N=6, WINS_NEEDED=2;
+  var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  var board=[], lastIdx=-1, turn=1, matchNo=1, redWins=0, blueWins=0, ended=false, busy=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function tap(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.002,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function inB(r,c){ return r>=0&&r<N&&c>=0&&c<N; }
+  function flipsFor(bd, r, c, side){
+    if(bd[r*N+c]!==0) return [];
+    var opp=3-side, out=[];
+    for(var d=0;d<8;d++){
+      var dr=DIRS[d][0], dc=DIRS[d][1];
+      var rr=r+dr, cc=c+dc, line=[];
+      while(inB(rr,cc) && bd[rr*N+cc]===opp){ line.push(rr*N+cc); rr+=dr; cc+=dc; }
+      if(line.length && inB(rr,cc) && bd[rr*N+cc]===side){ for(var k=0;k<line.length;k++) out.push(line[k]); }
+    }
+    return out;
+  }
+  function legalMoves(side){
+    var out=[];
+    for(var r=0;r<N;r++) for(var c=0;c<N;c++){
+      if(flipsFor(board,r,c,side).length) out.push(r*N+c);
+    }
+    return out;
+  }
+  function counts(){
+    var r=0, b=0;
+    for(var i=0;i<N*N;i++){ if(board[i]===1) r++; else if(board[i]===2) b++; }
+    return { r:r, b:b };
+  }
+  function newMatch(){
+    board=[];
+    for(var i=0;i<N*N;i++) board.push(0);
+    board[2*N+2]=2; board[2*N+3]=1; board[3*N+2]=1; board[3*N+3]=2;
+    lastIdx=-1; turn=1; busy=false;
+    render();
+    say('第 '+matchNo+' 局：你执朱红先手。点亮边的空格落子，夹住青灰就能翻。','');
+  }
+  function render(){
+    var legal={}, i;
+    if(!ended && !busy && turn===1){
+      var ms=legalMoves(1);
+      for(i=0;i<ms.length;i++) legal[ms[i]]=1;
+    }
+    var c=counts();
+    var html='';
+    for(i=0;i<N*N;i++){
+      var cls='cell'+(legal[i]?' legal':'')+(i===lastIdx?' last':'');
+      var stone='';
+      if(board[i]===1) stone='<span class="stone red">碑</span>';
+      else if(board[i]===2) stone='<span class="stone blue">桩</span>';
+      html+='<button type="button" class="'+cls+'" data-i="'+i+'">'+stone+'</button>';
+    }
+    $('board').innerHTML=html;
+    $('hRed').textContent=c.r;
+    $('hBlue').textContent=c.b;
+    $('hMatch').textContent=matchNo;
+    $('hScore').textContent=redWins+' : '+blueWins;
+  }
+  function place(r,c,side){
+    var fl=flipsFor(board,r,c,side);
+    board[r*N+c]=side;
+    for(var k=0;k<fl.length;k++) board[fl[k]]=side;
+    lastIdx=r*N+c;
+    return fl.length;
+  }
+  function endCheck(){
+    var rMoves=legalMoves(1).length, bMoves=legalMoves(2).length;
+    if(rMoves===0 && bMoves===0) return true;
+    return false;
+  }
+  function finishMatch(){
+    var c=counts();
+    ended=true;
+    render();
+    if(c.r>c.b){
+      redWins++;
+      tap(860,140); setTimeout(function(){ tap(1100,150); },90);
+      say('本局朱红 '+c.r+' 比 '+c.b+' 赢了！','ok');
+    } else {
+      blueWins++;
+      tap(140,220,'sawtooth');
+      say(c.r===c.b?('平局 '+c.r+' : '+c.b+'，算对手守擂成功。'):('本局青灰 '+c.b+' 比 '+c.r+' 赢了。'),'no');
+    }
+    if(redWins>=WINS_NEEDED){ setTimeout(function(){ finish(true); },720); return; }
+    if(blueWins>=WINS_NEEDED){ setTimeout(function(){ finish(false); },720); return; }
+    setTimeout(function(){
+      matchNo++; ended=false; newMatch();
+    },1400);
+  }
+  function aiMove(){
+    var moves=legalMoves(2);
+    if(!moves.length) return -1;
+    var best=-1, bestScore=-1e9;
+    for(var i=0;i<moves.length;i++){
+      var idx=moves[i], r=Math.floor(idx/N), c=idx%N;
+      var fl=flipsFor(board,r,c,2).length;
+      var pos=0;
+      if((r===0||r===N-1)&&(c===0||c===N-1)) pos=8;
+      else if(r===0||r===N-1||c===0||c===N-1) pos=1.5;
+      if((r===1||r===N-2)&&(c===1||c===N-2)) pos-=3;
+      var score=fl+pos+Math.random()*0.8;
+      if(score>bestScore){ bestScore=score; best=idx; }
+    }
+    return best;
+  }
+  function afterAiIfNeeded(){
+    if(ended) return;
+    if(endCheck()){ finishMatch(); return; }
+    if(legalMoves(1).length){ busy=false; render(); return; }
+    busy=true;
+    say('你没处可落，对手再走一步。','');
+    setTimeout(function(){
+      if(ended) return;
+      var mv=aiMove();
+      if(mv>=0){ place(Math.floor(mv/N), mv%N, 2); tap(320,80,'sine'); }
+      render();
+      afterAiIfNeeded();
+    },380);
+  }
+  function playerClick(i){
+    if(ended||busy||turn!==1) return;
+    var r=Math.floor(i/N), c=i%N;
+    if(board[i]!==0) return;
+    var fl=flipsFor(board,r,c,1);
+    if(!fl.length){ tap(150,100,'sawtooth'); say('这里夹不住青灰，不能落子。','no'); return; }
+    var n=place(r,c,1);
+    tap(520,70,'triangle');
+    render();
+    if(endCheck()){ finishMatch(); return; }
+    turn=2; busy=true;
+    setTimeout(function(){
+      if(ended) return;
+      if(legalMoves(2).length){
+        var mv=aiMove();
+        if(mv>=0){ place(Math.floor(mv/N), mv%N, 2); tap(320,80,'sine'); }
+      }
+      turn=1;
+      render();
+      afterAiIfNeeded();
+      if(!ended && !busy){ say('你翻了 '+n+' 块。轮到你了。',''); }
+    },360);
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2563')<0){ a.push('FRAG-2563'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2563 · 界碑棋谱':'ARCHIVE 2563 · 推盘重下';
+    $('ctitle').textContent=won?'两局都赢下了青灰方':'青灰方先赢了两局';
+    $('ctext').textContent=won
+      ?'棋谱摊开，朱红每一局都把青灰翻得只剩角落几块。收棋入盒时你数了数界碑：一共三十六块，可这盒子上印的规格，是「四十九块装」——空着的那十三格，在棋盘上从来就画不出来。'
+      :'青灰方先占满了两局。按「再下一盘」，别急着在中间抢翻子，先把四个角占住——角上的碑翻不了身，站住角就站住了半盘棋。';
+    $('cfrag').textContent=won?'FRAG-2563 · 已收入':'FRAG-2563 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    matchNo=1; redWins=0; blueWins=0; ended=false; busy=false;
+    $('overlay').classList.remove('on');
+    newMatch();
+  }
+
+  $('board').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.cell');
+    if(!b) return;
+    playerClick(parseInt(b.getAttribute('data-i'),10));
+  });
+  $('btnAgain').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

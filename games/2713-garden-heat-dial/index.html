@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>温室守温 · 档案 2713</title>
+<meta name="ga:title" content="温室守温">
+<meta name="ga:tagline" content="一夜四十秒，温室里的温度计自己会跑。加热和通风只能开一个，温度掉出安全带太久，这一棚苗就保不住了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 38px;color:#dff1ee;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0f3034,#16474a 55%,#0c2a2d)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#86b3af;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;color:#64918e;z-index:40}
+.wrap{width:100%;max-width:400px;margin:0 auto}
+.hd{text-align:center;margin-bottom:10px}
+.hd h1{margin:0 0 6px;font:800 clamp(26px,7.4vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#eafaf6}
+.hd p{margin:0 auto;max-width:360px;font-size:12.5px;line-height:1.8;color:#a7c9c5}
+.hd p b{color:#ffd27a;font-weight:600}
+.panel{padding:12px;border-radius:15px;border:1px solid #2c6467;background:linear-gradient(180deg,#123c40,#0a2629);box-shadow:0 12px 28px rgba(0,15,18,.5)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#86b3af}
+.hud b{color:#ffd27a;font-size:13px}
+.stage{display:flex;gap:12px;align-items:stretch}
+.thermo{position:relative;flex:0 0 58px;height:236px;border-radius:29px;border:1px solid #2c6467;background:#08252a;overflow:hidden}
+.thermo .band{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(255,210,122,.3) 0 6px,rgba(255,210,122,.1) 6px 12px);border-top:1px dashed #ffd27a;border-bottom:1px dashed #ffd27a}
+.thermo .mercury{position:absolute;left:8px;right:8px;bottom:6px;border-radius:20px;background:linear-gradient(0deg,#3f8fb0,#8fd6e8);transition:height .12s linear}
+.thermo .bulb{position:absolute;left:50%;bottom:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#8fd6e8;box-shadow:0 0 10px rgba(143,214,232,.7);z-index:2}
+.side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.now{padding:10px 12px;border-radius:10px;background:#08252a;border:1px solid #20525a}
+.now small{display:block;font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#86b3af}
+.now strong{display:block;margin-top:3px;font:700 34px/1.05 ui-monospace,Menlo,monospace;color:#eafaf6}
+.now strong i{font-style:normal;font-size:15px;color:#86b3af}
+.now em{font-style:normal;font-size:11.5px;color:#9fc5c2}
+.bar{height:8px;border-radius:5px;background:#08252a;border:1px solid #20525a;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3f8fb0,#8fd6e8)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{min-height:64px;border-radius:12px;border:1px solid #2c6467;background:#0f3a3e;color:#cfe8e5;font:700 15px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.acts button i{font-style:normal;font:10px/1 ui-monospace,Menlo,monospace;color:#7fa9a6}
+.acts button.on{background:linear-gradient(180deg,#ffd98a,#d99f42);color:#33230a;border-color:#ffd98a}
+.acts button.on i{color:#5c3d10}
+.acts button.hot.on{background:linear-gradient(180deg,#ff9d7a,#d9613f);border-color:#ff9d7a;color:#3a1408}
+.msg{min-height:38px;margin:10px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a7c9c5}
+.msg.ok{color:#9fe0b4}.msg.no{color:#f39482}
+.tips{margin:10px 0 0;padding:8px 10px;border:1px dashed #2c6467;border-radius:10px;background:rgba(8,28,30,.6);font-size:11.5px;line-height:1.8;color:#86b3af}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;background:rgba(3,12,13,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:22px 18px 18px;text-align:center;border-radius:14px;border:1px solid #3b7d80;background:linear-gradient(180deg,#123f43,#082226)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#86b3af}
+.card h2{margin:10px 0 9px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#eafaf6}
+.card p{margin:0 0 15px;font-size:12.5px;line-height:1.9;color:#a7c9c5}
+.frag{display:inline-block;margin-bottom:15px;padding:5px 13px;border-radius:99px;border:1px solid #3b7d80;background:#0c2c2f;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts2 a,.acts2 button{flex:1 1 118px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #2c6467;background:#0f3a3e;color:#e2f6f4;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2713 / garden-heat-dial</div>
+<main class="wrap">
+  <header class="hd">
+    <h1>温室守温</h1>
+    <p>一夜四十秒，温度计自己会跑：<b>日头出来它往上蹿，夜深了它往下掉</b>。<br>加热和通风一次只能开一个。让温度待在斜纹带里，掉出去太久，这一棚苗就保不住了。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>守夜 <b id="left">40</b> 秒</span>
+      <span>安全 <b>16–24℃</b></span>
+      <span>出带 <b id="out">0</b> / 18</span>
+    </div>
+    <div class="stage">
+      <div class="thermo" id="thermo">
+        <div class="band" id="band"></div>
+        <div class="mercury" id="mercury"></div>
+        <div class="bulb"></div>
+      </div>
+      <div class="side">
+        <div class="now">
+          <small>棚内温度</small>
+          <strong><span id="tv">18.0</span><i>℃</i></strong>
+          <em id="state">风门关着，炉子也闲着。</em>
+        </div>
+        <div class="bar"><i id="timebar"></i></div>
+        <div class="acts">
+          <button type="button" class="hot" id="btnHeat">开炉<i>升温</i></button>
+          <button type="button" id="btnVent">开风门<i>降温</i></button>
+        </div>
+      </div>
+    </div>
+    <p class="msg" id="msg">温度往哪边偏，就往反方向拉一把。</p>
+  </section>
+  <p class="tips"><b>刻度：</b>温度计从 0℃ 到 32℃。斜纹带是 16℃ 到 24℃，越靠中间越稳。开炉每步大约升半度，开风门每步大约降半度，都关着会慢慢往 12℃ 滑；日头出来时会额外往上顶一阵。开炉和风门互斥，按另一个就自动换过来。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2713 · 天亮交班</div>
+    <h2 id="ctitle">一夜没出带，苗都立着</h2>
+    <p id="ctext">天亮交班时，温度计停在带子正中间。值班簿最后一行的字迹和前面不太一样：这一夜的温度，是有人替温室记着的。</p>
+    <span class="frag" id="cfrag">FRAG-2713 · 已收入</span>
+    <div class="acts2">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再守一夜</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var LO=16, HI=24, MAXT=32, SPAN=40, STEP=250, LIMIT=18;
+  var temp=18, left=SPAN, out=0, heater=false, vent=false, sun=0, halt=false, timer=0;
+  function $(x){ return document.getElementById(x); }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function keep(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2713')<0){ a.push('FRAG-2713'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function paint(){
+    $('tv').textContent=temp.toFixed(1);
+    $('mercury').style.height=Math.max(0,Math.min(100,temp/MAXT*100))+'%';
+    $('band').style.top=(100-HI/MAXT*100)+'%';
+    $('band').style.height=((HI-LO)/MAXT*100)+'%';
+    $('left').textContent=Math.ceil(left);
+    $('timebar').style.width=Math.max(0,left/SPAN*100)+'%';
+    $('out').textContent=out;
+    $('btnHeat').className=heater?'hot on':'hot';
+    $('btnVent').className=vent?'on':'';
+    if(heater) $('state').textContent='炉子烧着，火门映得棚布发红。';
+    else if(vent) $('state').textContent='风门开着，夜风从苗尖上刮过去。';
+    else $('state').textContent='风门关着，炉子也闲着。';
+  }
+  function tick(){
+    if(halt) return;
+    left-=STEP/1000;
+    var drift=(Math.random()-0.5)*0.34;
+    if(heater) drift+=0.52;
+    if(vent) drift-=0.52;
+    if(!heater&&!vent) drift-=0.1;
+    if(sun>0){ drift+=0.3; sun--; }
+    else if(Math.random()<0.045){ sun=14; say('日头从云缝里探了一下，温度要往上顶。','ok'); }
+    temp=Math.max(2,Math.min(MAXT-1,temp+drift));
+    if(temp<LO||temp>HI){
+      out++;
+      if(out>=LIMIT){ paint(); finish(false); return; }
+    }
+    if(left<=0){ paint(); finish(true); return; }
+    paint();
+  }
+  function toggle(which){
+    if(halt) return;
+    if(which==='h'){ heater=!heater; if(heater) vent=false; }
+    else { vent=!vent; if(vent) heater=false; }
+    paint();
+  }
+  function finish(win){
+    halt=true;
+    if(timer) window.clearInterval(timer);
+    if(win) keep();
+    $('cno').textContent=win?'ARCHIVE 2713 · 天亮交班':'ARCHIVE 2713 · 温度出了带';
+    $('ctitle').textContent=win?'一夜没出带，苗都立着':'出带太久，苗蔫了一圈';
+    $('ctext').textContent=win
+      ?'天亮交班时，温度计停在带子正中间。值班簿最后一行的字迹和前面不太一样：这一夜的温度，是有人替温室记着的。'
+      :'温度掉出斜纹带太久，靠边的几株苗先耷拉下去。风门和炉子重新归位，这一夜从头守起——别等针出了带才动手，偏一点就拉回来。';
+    $('cfrag').textContent=win?'FRAG-2713 · 已收入':'FRAG-2713 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    temp=18; left=SPAN; out=0; heater=false; vent=false; sun=0; halt=false;
+    if(timer) window.clearInterval(timer);
+    $('overlay').classList.remove('on');
+    paint();
+    say('温度往哪边偏，就往反方向拉一把。','');
+    timer=window.setInterval(tick,STEP);
+  }
+  $('btnHeat').addEventListener('click', function(){ toggle('h'); });
+  $('btnVent').addEventListener('click', function(){ toggle('v'); });
+  $('again').addEventListener('click', restart);
+  window.__GA_FINISH=function(){ halt=true; keep(); finish(true); };
+  restart();
+})();
+</script>
+</body>
+</html>

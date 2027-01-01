@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信箱闪灯 · 档案 2658</title>
+<meta name="ga:title" content="信箱闪灯">
+<meta name="ga:tagline" content="夜里九格信箱的指示灯会一格一格亮起来，那是投递顺序。看一遍，照着按回去；顺序每轮长一格，错一下就得从头再记。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#e9e4d2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(640px 430px at 50% -10%,#243640,#121e26 62%,#080f14)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8198a5;text-decoration:none;z-index:50}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#61788a;z-index:50}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#eef3ea}
+.ttl p{margin:0 auto;max-width:380px;font-size:12.5px;line-height:1.85;color:#a8bcc4}
+.ttl p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8198a5}
+.hud b{color:#ffd98a;font-size:13px}
+.wall{padding:15px 13px 13px;border-radius:14px;border:1px solid #34505f;background:linear-gradient(180deg,#1c2c36,#0c161d);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.box{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #2f4858;background:linear-gradient(180deg,#152530,#0d1921);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.box .led{width:22px;height:22px;border-radius:50%;background:#22394a;border:2px solid #2f4e63;transition:background .08s,box-shadow .08s}
+.box b{font:800 13px/1 "Songti SC","STSong",serif;color:#8fa8b6;letter-spacing:.06em}
+.box small{font:8.5px/1 ui-monospace,Menlo,monospace;color:#5f7b8c}
+.box.lit{background:linear-gradient(180deg,#4a3f1e,#2a2410)}
+.box.lit .led{background:#ffd98a;box-shadow:0 0 18px #ffd98a,0 0 6px #fff3c8;border-color:#fff0c8}
+.box.lit b{color:#ffe6a8}
+.box.good .led{background:#7fe0a8;box-shadow:0 0 16px #7fe0a8;border-color:#c8f7dc}
+.box.bad .led{background:#ff8a72;box-shadow:0 0 16px #ff8a72;border-color:#ffd0c4}
+.box:disabled{cursor:default}
+.say{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a8bcc4}
+.say.ok{color:#9fe2b8}.say.no{color:#ff9a86}
+.foot{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.foot button{min-height:40px;padding:8px 16px;border-radius:9px;border:1px solid #34505f;background:#0e1a22;color:#8198a5;font:inherit;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:88vw;padding:10px 15px;border-radius:9px;background:#ffd98a;color:#2a2109;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,9,12,.94);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:14px;border:1px solid #3d5e72;background:linear-gradient(180deg,#1b2c37,#0a1218);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8198a5}
+.card h2{margin:10px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#eef3ea}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a8bcc4}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #3d7a8c;background:#0e1a22;color:#ffd98a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3d5e72;background:#152530;color:#e9e4d2;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2658 / post-box-simon</div>
+<main class="wrap">
+  <header class="ttl">
+    <h1>信箱闪灯</h1>
+    <p>夜里九格信箱的指示灯，会一格一格亮起来，那是投递顺序。<br><b>看一遍，照着按回去</b>；顺序每轮长一格，按错一下，灯就全灭。</p>
+  </header>
+  <div class="hud">
+    <span>第 <b id="roundN">0</b> / 8 轮</span>
+    <span>本轮长度 <b id="lenN">0</b></span>
+    <span class="bad">已按错 <b id="missN">0</b></span>
+  </div>
+  <section class="wall">
+    <div class="grid" id="grid"></div>
+    <p class="say" id="say">灯亮起来的时候先别动，看完整串再按。</p>
+  </section>
+  <div class="foot">
+    <button type="button" id="replay">再看一遍灯</button>
+    <button type="button" id="restart">重新开局</button>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2658 · 闪灯记录</div>
+    <h2 id="ctitle">八轮，一格都没按错</h2>
+    <p id="ctext">最后一串灯按完，九格信箱同时亮了一下，又齐齐熄灭。你数了数，刚才亮过的格子里，有一格从头到尾没被点过——它亮的时候，你记得自己分明按了空处。</p>
+    <span class="frag" id="cfrag">FRAG-2658 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再记一遍</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var CELLS=9, ROUNDS=8;
+  var LABELS=['甲','乙','丙','丁','戊','己','庚','辛','壬'];
+  var $=function(id){return document.getElementById(id);};
+  var seq=[], inputPos=0, round=0, showing=false, over=false, locked=false, audio=null, timers=[];
+
+  function tone(freq,dur,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.075,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur/1000+.03);
+    }catch(e){}
+  }
+  function say(txt,cls){ var s=$('say'); s.textContent=txt; s.className='say'+(cls?' '+cls:''); }
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },4200);
+  }
+  function boxEl(i){ return document.querySelector('.box[data-i="'+i+'"]'); }
+  function clearTimers(){ for(var i=0;i<timers.length;i++) clearTimeout(timers[i]); timers=[]; }
+
+  function buildWall(){
+    var grid=$('grid'); grid.innerHTML='';
+    for(var i=0;i<CELLS;i++){
+      var b=document.createElement('button'); b.type='button'; b.className='box'; b.setAttribute('data-i',i);
+      b.innerHTML='<span class="led"></span><b>'+LABELS[i]+'</b><small>第 '+(i+1)+' 格</small>';
+      b.addEventListener('click',function(ev){
+        var idx=parseInt(ev.currentTarget.getAttribute('data-i'),10);
+        press(idx);
+      });
+      grid.appendChild(b);
+    }
+  }
+
+  function flash(i,dur){
+    var el=boxEl(i);
+    if(!el) return;
+    el.classList.add('lit');
+    tone(300+i*48,dur||240,'sine');
+    timers.push(setTimeout(function(){ el.classList.remove('lit'); },dur||240));
+  }
+
+  function playSequence(){
+    clearTimers();
+    showing=true; inputPos=0;
+    var i=0;
+    say('看好——灯要亮了。','');
+    function next(){
+      if(over) return;
+      if(i>=seq.length){
+        showing=false;
+        say('轮到你了。按刚才的顺序，一共 '+seq.length+' 下。','ok');
+        return;
+      }
+      flash(seq[i], Math.max(170, 330-round*14));
+      i++;
+      timers.push(setTimeout(next, Math.max(260, 470-round*14)));
+    }
+    timers.push(setTimeout(next, 520));
+  }
+
+  function press(i){
+    if(over||showing||locked) return;
+    var el=boxEl(i);
+    if(!el) return;
+    el.classList.add('lit');
+    tone(300+i*48,130,'triangle');
+    setTimeout(function(){ el.classList.remove('lit'); },150);
+    if(seq[inputPos]===i){
+      inputPos++;
+      if(inputPos>=seq.length){
+        locked=true;
+        timers.push(setTimeout(function(){
+          locked=false;
+          if(round>=ROUNDS){ say('八轮都记对了。','ok'); finish(true); return; }
+          round++;
+          seq.push(Math.floor(Math.random()*CELLS));
+          $('roundN').textContent=round;
+          $('lenN').textContent=seq.length;
+          say('对了。下一串长一格。','ok');
+          playSequence();
+        },520));
+      }
+    } else {
+      el.classList.add('bad');
+      $('missN').textContent='1';
+      tone(110,320,'sawtooth');
+      say('按错了——灯全灭了。','no');
+      over=true; showing=false; clearTimers();
+      timers.push(setTimeout(function(){ finish(false); },700));
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2658')<0){ a.push('FRAG-2658'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2658 · 闪灯记录':'ARCHIVE 2658 · 串记错了';
+    $('ctitle').textContent=win?'八轮，一格都没按错':'按错一下，灯全灭了';
+    $('ctext').textContent=win
+      ?'最后一串灯按完，九格信箱同时亮了一下，又齐齐熄灭。你数了数，刚才亮过的格子里，有一格从头到尾没被点过——它亮的时候，你记得自己分明按了空处。'
+      :'按错的那一格还暗着，其余八格已经灭了。值班室的挂钟敲了一下，你才想起值班表上写的是：记不住的，明天再记一遍，明天记不住，后天还在。';
+    $('cfrag').textContent=win?'FRAG-2658 · 已收入':'FRAG-2658 · 未收入';
+  }
+  function finish(win){
+    over=true; showing=false; clearTimers();
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+
+  function start(){
+    clearTimers();
+    seq=[Math.floor(Math.random()*CELLS),Math.floor(Math.random()*CELLS)];
+    inputPos=0; round=1; showing=false; over=false; locked=false;
+    $('roundN').textContent='1'; $('lenN').textContent=seq.length; $('missN').textContent='0';
+    $('overlay').classList.remove('on');
+    var boxes=document.querySelectorAll('.box');
+    for(var i=0;i<boxes.length;i++) boxes[i].className='box';
+    say('灯亮起来的时候先别动，看完整串再按。','');
+    playSequence();
+  }
+
+  function replay(){
+    if(over||showing||locked) return;
+    playSequence();
+  }
+
+  $('replay').addEventListener('click',replay);
+  $('restart').addEventListener('click',start);
+  $('again').addEventListener('click',start);
+
+  var taps=0;
+  document.querySelector('.hud').addEventListener('click',function(){
+    taps++;
+    if(taps===5) toast('九格信箱的背板上，用铅笔多画了一格，没有编号，也没接灯线。');
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; showing=false; locked=true; clearTimers();
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  buildWall();
+  start();
+})();
+</script>
+</body>
+</html>

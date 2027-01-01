@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高程排序 · 档案 2550</title>
+<meta name="ga:title" content="高程排序">
+<meta name="ga:tagline" content="几块高程碑胡乱立在图上，每块都写着米数。从最低的一块点起，一路点到最高；三回，点错三次，这页高程表重抄。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2c2620;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(170deg,#ebe1cb 0%,#d6c7a6 55%,#c0ae88 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#75654a;text-decoration:none;z-index:40}
+.back:hover{color:#2c2620}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#88785c;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#282016}
+.head p{margin:0 auto;max-width:390px;font-size:12.5px;line-height:1.85;color:#5c4e38}
+.head p b{color:#9a4416;font-weight:600}
+.rack{padding:13px 12px 15px;border-radius:8px;border:1px solid #b3a17d;background:#f6efdd;box-shadow:0 16px 30px rgba(58,46,20,.28)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#75654a}
+.hud b{color:#282016;font-size:13px}
+.hud .bad b{color:#a8391f}
+.tbar{height:7px;border-radius:99px;background:#e0d3b4;overflow:hidden;margin-bottom:11px;border:1px solid #c9ba98}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b5523a,#e0a12a)}
+.stones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stone{position:relative;min-height:78px;border-radius:8px 8px 5px 5px;border:1px solid #9a8862;background:linear-gradient(180deg,#efe2c4,#d3bf96);color:#33291a;cursor:pointer;padding:8px 2px 6px;font-family:inherit;box-shadow:0 4px 0 #b3a17d}
+.stone:active{transform:translateY(2px);box-shadow:0 2px 0 #b3a17d}
+.stone b{display:block;font:800 22px/1 ui-monospace,Menlo,monospace}
+.stone small{display:block;margin-top:3px;font:10px/1 ui-monospace,Menlo,monospace;color:#7a6a4c}
+.stone .order{position:absolute;right:5px;top:-7px;min-width:20px;height:20px;border-radius:50%;background:#9a4416;color:#fff3df;font:700 11px/20px ui-monospace,Menlo,monospace;display:none}
+.stone.done{background:linear-gradient(180deg,#cfe2b4,#a9c486);border-color:#6f8a4d;color:#3c5a2a;box-shadow:0 4px 0 #6f8a4d;cursor:default}
+.stone.done .order{display:block}
+.stone.err{animation:sh .25s linear;background:#f0b4a2}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#5c4e38}
+.msg.ok{color:#2f6224}.msg.no{color:#a8391f}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:8px;border:1px solid #b3a17d;background:#eae0c6;color:#2c2620;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #b3a17d;border-radius:8px;background:rgba(246,239,221,.6);font-size:11.5px;line-height:1.85;color:#75654a}
+.tips b{color:#9a4416}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(40,32,16,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:8px;border:1px solid #b3a17d;background:linear-gradient(180deg,#f7f0de,#e0d5b7)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#75654a}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#282016}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#54483a}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a8966e;background:#efe8d3;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#84461c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:8px;border:1px solid #a8966e;background:#efe8d3;color:#282016;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2550 / map-relief-order</div>
+<main class="wrap">
+  <header class="head">
+    <h1>高程排序</h1>
+    <p>几块高程碑东倒西歪立在图上，每块都刻着米数。<br>从<b>最低的一块</b>点起，一路点到最高；三回，每回倒计时越来越短，点错三次，这页高程表重抄。</p>
+  </header>
+  <section class="rack">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 3 回</span>
+      <span>已排 <b id="hDone">0</b> / <span id="hAll">6</span></span>
+      <span class="bad">点错 <b id="hBad" class="x">0</b> / 3</span>
+    </div>
+    <div class="tbar"><i id="tfill"></i></div>
+    <div class="stones" id="stones"></div>
+    <p class="msg" id="msg">从最低的那块开始，按高程从低到高点。</p>
+    <div class="row"><button type="button" id="btnAgain">重排三回</button></div>
+  </section>
+  <p class="tips"><b>排序规矩：</b>三回的高程碑分别是 6、7、8 块，米数各不相同，限时 14、12、10 秒。点对了，碑顶冒出它的序号；点错了记一次点错，碑身晃一下，但顺序不变。倒计时走完还没排完，也算一次点错并重发这一回的新碑。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2550 · 高程表</div>
+    <h2 id="ctitle">三回高程碑都排成了队</h2>
+    <p id="ctext">三回，二十一块碑，从最低排到最高一块不差。你把最后一页合上时，发现碑顶那串序号连起来正好是这间档案室的编号——可最高的那一块写着的米数，比这座城里的山都高。</p>
+    <span class="frag" id="cfrag">FRAG-2550 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再排三回</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var COUNTS=[6,7,8], LIMIT_MS=[14000,12000,10000], ROUNDS=3, TICK=100, MAXBAD=3;
+  var stones=[], nextIdx=0, round=0, bad=0, left=0, timer=null, live=false, ended=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function tick(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+  function newRound(){
+    stopTimer();
+    var n=COUNTS[round], vals=[], guard=0;
+    while(vals.length<n && guard<500){
+      guard++;
+      var v=120+Math.floor(Math.random()*1800);
+      if(vals.indexOf(v)>=0) continue;
+      vals.push(v);
+    }
+    stones=[];
+    for(var i=0;i<vals.length;i++) stones.push({ v:vals[i], done:false, order:0 });
+    shuffle(stones);
+    nextIdx=0; live=true;
+    left=LIMIT_MS[round];
+    $('hRound').textContent=round+1;
+    $('hAll').textContent=n;
+    $('hDone').textContent='0';
+    $('hBad').textContent=bad;
+    $('tfill').style.width='100%';
+    render();
+    timer=setInterval(function(){
+      if(!live||ended) return;
+      left-=TICK;
+      if(left<=0){
+        left=0; $('tfill').style.width='0%';
+        live=false; stopTimer();
+        timeoutPunish();
+      } else {
+        $('tfill').style.width=(left/LIMIT_MS[round]*100)+'%';
+      }
+    },TICK);
+    say('第 '+(round+1)+' 回：'+n+' 块碑，限时 '+(LIMIT_MS[round]/1000)+' 秒。从最低点起。','');
+  }
+  function render(){
+    var sorted=stones.slice().sort(function(a,b){ return a.v-b.v; });
+    var html='';
+    for(var i=0;i<stones.length;i++){
+      var s=stones[i];
+      html+='<button type="button" class="stone'+(s.done?' done':'')+'" data-v="'+s.v+'"><span class="order">'+(s.done?s.order:'')+'</span><b>'+s.v+'</b><small>米</small></button>';
+    }
+    $('stones').innerHTML=html;
+    var doneN=0;
+    for(i=0;i<stones.length;i++) if(stones[i].done) doneN++;
+    $('hDone').textContent=doneN;
+  }
+  function timeoutPunish(){
+    bad++;
+    tick(140,200,'sawtooth');
+    $('hBad').textContent=bad;
+    if(bad>=MAXBAD){ ended=true; live=false; say('倒计时走完，点错满三次。','no'); setTimeout(function(){ finish(false); },600); return; }
+    say('时间到，这一回重发新碑。点错 '+bad+' / '+MAXBAD+'。','no');
+    setTimeout(function(){ if(!ended) newRound(); },900);
+  }
+  function pick(v, btn){
+    if(!live||ended) return;
+    var sorted=stones.slice().sort(function(a,b){ return a.v-b.v; });
+    var target=sorted[nextIdx];
+    var s=null;
+    for(var i=0;i<stones.length;i++) if(stones[i].v===v) s=stones[i];
+    if(!s||s.done){ say('这块已经排过了。',''); return; }
+    if(v===target.v){
+      s.done=true; s.order=nextIdx+1; nextIdx++;
+      tick(360+nextIdx*70,70,'triangle');
+      render();
+      if(nextIdx>=stones.length){
+        live=false; stopTimer();
+        tick(820,130); setTimeout(function(){ tick(1080,140); },90);
+        say('第 '+(round+1)+' 回排齐了！','ok');
+        round++;
+        if(round>=ROUNDS){ ended=true; say('三回高程碑全部排齐。','ok'); setTimeout(function(){ finish(true); },600); return; }
+        setTimeout(function(){ if(!ended) newRound(); },760);
+        return;
+      }
+      say('排上第 '+(nextIdx)+' 块（'+v+' 米）。','ok');
+    } else {
+      bad++;
+      tick(150,160,'sawtooth');
+      $('hBad').textContent=bad;
+      if(btn){ btn.classList.remove('err'); void btn.offsetWidth; btn.classList.add('err'); }
+      if(bad>=MAXBAD){ ended=true; live=false; stopTimer(); say('点错三次，高程表重抄。','no'); setTimeout(function(){ finish(false); },650); return; }
+      say('下一块该是更低的（还没排到 '+v+' 米）。点错 '+bad+' / '+MAXBAD+'。','no');
+    }
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2550')<0){ a.push('FRAG-2550'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; live=false; stopTimer();
+    $('cno').textContent=won?'ARCHIVE 2550 · 高程表':'ARCHIVE 2550 · 重抄高程表';
+    $('ctitle').textContent=won?'三回高程碑都排成了队':'点错三次，高程表重抄';
+    $('ctext').textContent=won
+      ?'三回，二十一块碑，从最低排到最高一块不差。你把最后一页合上时，发现碑顶那串序号连起来正好是这间档案室的编号——可最高的那一块写着的米数，比这座城里的山都高。'
+      :'点错三次，高程表被抽走重抄。按「再排三回」，先一眼扫出最小的两三块，按住了再往大里找。';
+    $('cfrag').textContent=won?'FRAG-2550 · 已收入':'FRAG-2550 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    stopTimer();
+    round=0; bad=0; ended=false; live=false;
+    $('overlay').classList.remove('on');
+    newRound();
+  }
+
+  $('stones').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.stone');
+    if(!b) return;
+    pick(parseInt(b.getAttribute('data-v'),10), b);
+  });
+  $('btnAgain').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

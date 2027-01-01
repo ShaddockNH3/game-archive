@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼出标价 · 档案 3485</title>
+<meta name="ga:title" content="拼出标价">
+<meta name="ga:tagline" content="三张数字牌、两个运算记号，摆来摆去要凑出牌子上那个价。凑对了就挂牌；凑错两回，这三张牌就得重新写。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;color:#f2ede2;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -10%,#2f2d26,#21201a 58%,#0f0e0b)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#a6a08c;text-decoration:none;z-index:50}
+.back:hover{color:#ffe4a8}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7b7563;z-index:50}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.18em;text-indent:.18em;color:#f8f2e2}
+.head p{margin:0;font-size:12.5px;line-height:1.85;color:#bdb7a3}
+.head p b{color:#ffd88a;font-weight:600}
+.counter{border-radius:16px;border:1px solid #4f4a37;background:linear-gradient(180deg,#231f17,#100e09);padding:14px 12px 13px;box-shadow:0 18px 32px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a6a08c}
+.hud b{color:#ffd88a;font-size:13px}
+.hud .bad b{color:#f08c74}
+.target{margin-bottom:10px;padding:10px 12px;border-radius:11px;background:#0b0905;border:1px dashed #4a4331;text-align:center}
+.target small{display:block;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8c846f}
+.target b{display:block;margin-top:3px;font:700 30px/1.1 ui-monospace,Menlo,monospace;color:#ffe3ae}
+.expr{min-height:62px;margin-bottom:10px;padding:12px;border-radius:11px;background:#0c0a06;border:1px solid #3d3727;display:flex;align-items:center;justify-content:center;gap:8px;font:700 22px/1 ui-monospace,Menlo,monospace;color:#f2ede2;flex-wrap:wrap}
+.expr .slot{min-width:38px;height:44px;border-radius:9px;border:1px dashed #4a4331;display:flex;align-items:center;justify-content:center;color:#6d6553;font-size:18px}
+.expr .slot.filled{border-style:solid;border-color:#6b5c36;background:#1a150d;color:#ffe3ae}
+.expr .op{color:#ffd88a}
+.expr em{font-style:normal;color:#9c9380;font-size:15px}
+.digits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.digits button{min-height:64px;border-radius:12px;border:1px solid #5a5038;background:#1c170d;color:#ffe3ae;font:700 26px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.digits button:active{background:#272013}
+.digits button:disabled{opacity:.28}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.ops button{min-height:48px;border-radius:11px;border:1px solid #4f4a37;background:#17130c;color:#ffd88a;font:700 15px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.ops button:active{background:#221c11}
+.go{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.go button{min-height:52px;border-radius:12px;border:1px solid #4f4a37;background:#17130c;color:#a6a08c;font:600 13px/1 inherit;cursor:pointer}
+.go button.hang{background:linear-gradient(180deg,#ffe3a6,#cfa850);color:#2c2409;border:0;font:800 17px/1 "Songti SC","STSong",serif;letter-spacing:.26em;text-indent:.26em;box-shadow:0 4px 0 #7c6526}
+.go button.hang:active{transform:translateY(3px);box-shadow:0 1px 0 #7c6526}
+.say{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.75;color:#bdb7a3}
+.say.ok{color:#a8dc90}.say.no{color:#ff9a82}
+.foot{display:flex;justify-content:center;margin-top:10px}
+.foot button{border:1px solid #4f4a37;background:#19160f;color:#a6a08c;font:inherit;font-size:12px;min-height:40px;padding:8px 18px;border-radius:10px;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,3,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #786f49;background:linear-gradient(180deg,#262215,#110f09)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#a6a08c}
+.card h2{margin:11px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.08em;color:#f8f2e2}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#bdb7a3}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a1894d;background:#1e180c;color:#ffd88a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #655c3a;background:#211c10;color:#f2ede2;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3485 / shop-digit-price</div>
+<main class="wrap">
+  <header class="head">
+    <h1>拼出标价</h1>
+    <p>柜台上摆着三张数字牌和两个运算记号，要凑出牌子上的价。<br><b>点数字牌按顺序排，点记号换算法</b>（先乘后加减）——凑对了就能挂牌。</p>
+  </header>
+  <section class="counter">
+    <div class="hud">
+      <span>第 <b id="rd">1</b> / 4 张牌</span>
+      <span>凑对 <b id="okN">0</b></span>
+      <span class="bad">凑错 <b id="badN">0</b> / 2</span>
+    </div>
+    <div class="target"><small>牌子上写的价</small><b id="tgt">24</b></div>
+    <div class="expr" id="expr"></div>
+    <div class="digits" id="digits"></div>
+    <div class="ops">
+      <button type="button" id="op1Btn">第一个记号：×</button>
+      <button type="button" id="op2Btn">第二个记号：＋</button>
+    </div>
+    <div class="go">
+      <button type="button" id="clearBtn">重 排</button>
+      <button type="button" class="hang" id="hangBtn">挂 牌</button>
+    </div>
+    <p class="say" id="say">三张牌都得用上，顺序随你。</p>
+    <div class="foot"><button type="button" id="reset">换四张牌子</button></div>
+  </section>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3485 · 标价牌</div>
+    <h2 id="ctitle">四张牌子都凑对了</h2>
+    <p id="ctext">四张标价牌挂上柜，价钱一分不差。老板挨个儿看了一眼，说这个价是他自己定的——可数字牌是他亲手写的，写的时候他说：数字就这几个，怎么摆都行，摆对了才算数的。</p>
+    <span class="frag" id="cfrag">FRAG-3485 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再凑四张</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var OPS=['+','−','×'];
+  var LIMIT=2, TOTAL=4;
+  var digits=[], order=[], op1=2, op2=0, target=0, rd=0, okN=0, badN=0, locked=false, ended=false, ac=null;
+  function $(id){ return document.getElementById(id); }
+  function tok(f,dur,ty){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=ty||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t+dur/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var s=$('say'); s.textContent=t; s.className='say'+(c?' '+c:''); }
+  function apply(a,op,b){
+    if(op===0) return a+b;
+    if(op===1) return a-b;
+    return a*b;
+  }
+  function evalExpr(){
+    if(order.length<3) return null;
+    var a=order[0], b=order[1], c=order[2];
+    if(op1===2) return apply(apply(a,op1,b), op2, c);
+    if(op2===2) return apply(a, op1, apply(b,op2,c));
+    return apply(apply(a,op1,b), op2, c);
+  }
+  function paint(){
+    var h='', i;
+    for(i=0;i<3;i++){
+      if(order[i]===undefined) h+='<span class="slot">?</span>';
+      else h+='<span class="slot filled">'+order[i]+'</span>';
+      if(i===0) h+='<span class="op">'+OPS[op1]+'</span>';
+      if(i===1) h+='<span class="op">'+OPS[op2]+'</span>';
+    }
+    var v=evalExpr();
+    if(v!==null) h+='<em>= '+(v<0?'负'+Math.abs(v):v)+'</em>';
+    $('expr').innerHTML=h;
+    var used={}, k;
+    for(k=0;k<order.length;k++) used[order[k]]=true;
+    var dh='', j;
+    for(j=0;j<3;j++){
+      dh+='<button type="button" data-d="'+digits[j]+'"'+(used[digits[j]]?' disabled':'')+'>'+digits[j]+'</button>';
+    }
+    $('digits').innerHTML=dh;
+    $('op1Btn').textContent='第一个记号：'+OPS[op1];
+    $('op2Btn').textContent='第二个记号：'+OPS[op2];
+    $('rd').textContent=Math.min(TOTAL,rd+1);
+    $('okN').textContent=okN;
+    $('badN').textContent=badN;
+    $('tgt').textContent=target;
+  }
+  function makeRound(){
+    var guard=0, ok=false;
+    while(guard++<80){
+      var pool=[2,3,4,5,6,7,8,9], ds=[];
+      while(ds.length<3){ var pk=pool[Math.floor(Math.random()*pool.length)]; if(ds.indexOf(pk)<0) ds.push(pk); }
+      digits=ds;
+      var oa=Math.floor(Math.random()*3), ob=Math.floor(Math.random()*3);
+      var a=digits[Math.floor(Math.random()*3)];
+      // compute target from a fixed random arrangement
+      var perm=digits.slice();
+      for(var i=perm.length-1;i>0;i--){ var k=Math.floor(Math.random()*(i+1)); var t=perm[i]; perm[i]=perm[k]; perm[k]=t; }
+      var val;
+      if(oa===2) val=apply(apply(perm[0],oa,perm[1]), ob, perm[2]);
+      else if(ob===2) val=apply(perm[0], oa, apply(perm[1],ob,perm[2]));
+      else val=apply(apply(perm[0],oa,perm[1]), ob, perm[2]);
+      if(val>0 && val<=120 && val!==perm[0] && val!==perm[2]){ target=val; ok=true; break; }
+    }
+    if(!ok){ digits=[3,4,5]; target=12; }
+    order=[]; op1=2; op2=0; locked=false;
+    paint();
+    say('三张牌都得用上，顺序随你。','');
+  }
+  function pickDigit(d){
+    if(ended || locked) return;
+    if(order.length>=3) return;
+    if(order.indexOf(d)>=0) return;
+    order.push(d);
+    tok(440+d*20,45,'sine');
+    paint();
+    var v=evalExpr();
+    if(v!==null) say('现在算出来是 '+v+'，要的是 '+target+'。','');
+    else say('还差 '+(3-order.length)+' 张牌。','');
+  }
+  function cycleOp(which){
+    if(ended || locked) return;
+    if(which===1) op1=(op1+1)%3; else op2=(op2+1)%3;
+    tok(360,45,'triangle');
+    paint();
+    var v=evalExpr();
+    if(v!==null) say('换成「'+OPS[which===1?op1:op2]+'」后算出来是 '+v+'。','');
+  }
+  function hang(){
+    if(ended || locked) return;
+    if(order.length<3){ say('三张牌都得摆上去。','no'); tok(180,90,'sawtooth'); return; }
+    var v=evalExpr();
+    if(v===target){
+      okN++; rd++;
+      locked=true;
+      tok(740,140,'triangle');
+      say('凑对了：'+order[0]+OPS[op1]+order[1]+OPS[op2]+order[2]+' = '+v+'。挂牌。','ok');
+      $('okN').textContent=okN;
+      if(rd>=TOTAL){ setTimeout(function(){ finish(true,'四张凑对'); },700); return; }
+      setTimeout(function(){ makeRound(); },900);
+    } else {
+      badN++;
+      $('badN').textContent=badN;
+      tok(130,260,'sawtooth');
+      say('不对：这么摆算出来是 '+v+'，牌子上要的是 '+target+'。','no');
+      if(badN>=LIMIT){ locked=true; setTimeout(function(){ finish(false,'凑错两回'); },750); return; }
+      order=[];
+      paint();
+    }
+  }
+  $('digits').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b || b.disabled) return;
+    pickDigit(parseInt(b.getAttribute('data-d'),10));
+  });
+  $('op1Btn').addEventListener('click', function(){ cycleOp(1); });
+  $('op2Btn').addEventListener('click', function(){ cycleOp(2); });
+  $('clearBtn').addEventListener('click', function(){
+    if(ended || locked) return;
+    order=[];
+    tok(280,50,'sine');
+    paint();
+    say('都撤下来了，重新摆。','');
+  });
+  $('hangBtn').addEventListener('click',hang);
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-3485')<0){ arr.push('FRAG-3485'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win,why){
+    $('cno').textContent=win?'ARCHIVE 3485 · 标价牌':'ARCHIVE 3485 · '+why;
+    $('ctitle').textContent=win?'四张牌子都凑对了':'牌子没凑出来';
+    $('ctext').textContent=win
+      ?'四张标价牌挂上柜，价钱一分不差。老板挨个儿看了一眼，说这个价是他自己定的——可数字牌是他亲手写的，写的时候他说：数字就这几个，怎么摆都行，摆对了才算数的。'
+      :'凑错两回，数字牌被收进抽屉。抽屉里有厚厚一叠旧牌，牌上都是同样的三个数——只是运算记号磨得看不清了，磨得比数字还平。';
+    $('cfrag').textContent=win?'FRAG-3485 · 已收入':'FRAG-3485 · 未收入';
+  }
+  function finish(win,why){
+    if(ended) return;
+    ended=true; locked=true;
+    if(win) saveFrag();
+    fill(win,why);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true; locked=true; okN=TOTAL; rd=TOTAL;
+    $('okN').textContent=okN;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+  function reset(){
+    rd=0; okN=0; badN=0; ended=false; locked=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    makeRound();
+  }
+  $('reset').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邮路板 · 档案 2697</title>
+<meta name="ga:title" content="邮路板">
+<meta name="ga:tagline" content="六块邮路牌打乱了钉在板上，每块都写着「从哪站到哪站」。点两块牌对调位置，让每一块的终点接上下块的起点，首尾接成一圈。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#e8e2d0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 430px at 50% -10%,#2b3440,#161c24 62%,#0a0e13)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8b96a6;text-decoration:none;z-index:50}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6a7585;z-index:50}
+.wrap{width:100%;max-width:414px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.24em;text-indent:.24em;color:#f0ead8}
+.ttl p{margin:0 auto;max-width:384px;font-size:12.5px;line-height:1.85;color:#a9b3c0}
+.ttl p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8b96a6}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff917a}
+.board{padding:14px 13px 12px;border-radius:12px;border:1px solid #39485c;background:linear-gradient(180deg,#1b2430,#0d131b);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.ring{display:flex;flex-direction:column;gap:7px}
+.card{display:flex;align-items:center;gap:9px;min-height:56px;padding:7px 11px;border-radius:8px;border:1px solid #3a4c62;background:linear-gradient(180deg,#243246,#161f2c);color:#e8e2d0;cursor:pointer;font-family:inherit;text-align:left}
+.card:active{background:#2a3a50}
+.card .pin{flex:0 0 22px;height:22px;border-radius:50%;border:1px solid #5a6d86;display:flex;align-items:center;justify-content:center;font:700 10px/1 ui-monospace,Menlo,monospace;color:#8b96a6}
+.card .route{flex:1;display:flex;align-items:center;gap:8px;font:800 18px/1 "Songti SC","STSong",serif;letter-spacing:.06em}
+.card .route .from{color:#9fd8f0}
+.card .route .ar{font:600 12px/1 ui-monospace,Menlo,monospace;color:#8b96a6}
+.card .route .to{color:#ffd98a}
+.card .tag{font:9px/1.2 ui-monospace,Menlo,monospace;color:#7a8798;text-align:right}
+.card.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.25)}
+.card.sel .pin{background:#ffd98a;color:#2a2109;border-color:#ffd98a}
+.card.link{border-left:4px solid #5f9a6a}
+.card.broken{border-left:4px solid #b4543f}
+.card.shake{animation:shk .28s}
+@keyframes shk{0%,100%{transform:translateX(0)}35%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.hintline{margin-top:10px;padding:8px 11px;border-radius:7px;border:1px dashed #39485c;background:#0c141c;font:10.5px/1.7 ui-monospace,Menlo,monospace;color:#8b96a6;text-align:center}
+.say{min-height:40px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a9b3c0}
+.say.ok{color:#9fe2bc}.say.no{color:#ff9a86}
+.bar{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:7px;margin-top:10px}
+.bar button{min-height:46px;border-radius:9px;border:1px solid #3a4c62;background:#14202c;color:#a9b3c0;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.bar button.go{background:#ffd98a;color:#2a2109;border-color:#ffd98a;font-weight:700}
+.bar button:active{transform:translateY(1px)}
+.foot{display:flex;justify-content:center;margin-top:11px}
+.foot button{min-height:40px;padding:8px 18px;border-radius:9px;border:1px solid #39485c;background:#101922;color:#8b96a6;font:inherit;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:88vw;padding:10px 15px;border-radius:9px;background:#ffd98a;color:#2a2109;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,12,.94);z-index:60}
+.overlay.on{display:flex}
+.card2{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:12px;border:1px solid #465c76;background:linear-gradient(180deg,#1b2634,#090e14);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8b96a6}
+.card2 h2{margin:10px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#f0ead8}
+.card2 p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a9b3c0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8a6a35;background:#101922;color:#ffd98a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3a4c62;background:#152130;color:#e8e2d0;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2697 / post-dispatch-board</div>
+<main class="wrap">
+  <header class="ttl">
+    <h1>邮路板</h1>
+    <p>六块邮路牌打乱了钉在板上，每块都写着「从哪站到哪站」。<br><b>点两块牌对调位置</b>，让每一块的终点接上下块的起点；首尾接成一圈，才准挂出去。三回，接错三次就摘牌。</p>
+  </header>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 3 回</span>
+    <span>已接上 <b id="okN">0</b></span>
+    <span class="bad">接错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="board">
+    <div class="ring" id="ring"></div>
+    <div class="hintline" id="hintLine">点两块牌即可对调。绿色左边框表示接得上下一块。</div>
+    <p class="say" id="say">先找一块的「到」字，和另一块的「从」字相同的。</p>
+    <div class="bar">
+      <button type="button" id="clearSel">取消选中</button>
+      <button type="button" id="reshuffle">打乱重排</button>
+      <button type="button" class="go" id="checkBtn">接 成 一 圈</button>
+    </div>
+  </section>
+  <div class="foot"><button type="button" id="restart">换三轮重来</button></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card2">
+    <div class="cno" id="cno">ARCHIVE 2697 · 邮路牌存根</div>
+    <h2 id="ctitle">三轮都接成了一整圈</h2>
+    <p id="ctext">三轮都接成了闭环，调度员拿起来一推，六块牌自己沿着圈滑了半格，又稳稳停住。他说这板子有灵性：哪一年少钉一块，剩下的五块也能自己接成一圈——只是圈里会多出一个站。</p>
+    <span class="frag" id="cfrag">FRAG-2697 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再接三轮</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=6, ROUNDS=3, LIMIT=3;
+  var STATIONS=['甲','乙','丙','丁','戊','己','庚'];
+  var $=function(id){return document.getElementById(id);};
+  var cards=[], sel=-1, round=0, ok=0, bad=0, locked=false, over=false, audio=null;
+  var shownOK=false;
+
+  function chime(freq,dur,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur/1000+.03);
+    }catch(e){}
+  }
+  function say(txt,cls){ var s=$('say'); s.textContent=txt; s.className='say'+(cls?' '+cls:''); }
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },4200);
+  }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function makeCards(){
+    var nodes=shuffle(STATIONS.slice()).slice(0,N);
+    var list=[];
+    for(var i=0;i<N;i++) list.push({from:nodes[i], to:nodes[(i+1)%N]});
+    var guard=0;
+    do { cards=shuffle(list.slice()); guard++; } while(isRing()&&guard<30);
+    sel=-1; locked=false; shownOK=false;
+  }
+  function isRing(){
+    for(var i=0;i<N;i++){
+      if(cards[i].to!==cards[(i+1)%N].from) return false;
+    }
+    return true;
+  }
+
+  function draw(){
+    var ring=$('ring'); ring.innerHTML='';
+    for(var i=0;i<N;i++){
+      var c=cards[i];
+      var b=document.createElement('button'); b.type='button';
+      var linked=cards[i].to===cards[(i+1)%N].from;
+      b.className='card'+(sel===i?' sel':'')+((shownOK&&linked)?' link':'');
+      b.setAttribute('data-i',i);
+      b.innerHTML='<span class="pin">'+(i+1)+'</span>'
+        +'<span class="route"><span class="from">'+c.from+'</span><span class="ar">→</span><span class="to">'+c.to+'</span></span>'
+        +'<span class="tag">'+(i+1===N?'接回第一块':'接下一块')+(linked?' · 接上了':' · 待接')+'</span>';
+      b.addEventListener('click',function(){ tap(parseInt(this.getAttribute('data-i'),10)); });
+      ring.appendChild(b);
+    }
+    $('roundN').textContent=Math.min(ROUNDS,round+1);
+    $('okN').textContent=ok;
+    $('badN').textContent=bad;
+  }
+
+  function tap(i){
+    if(locked||over) return;
+    if(sel<0){ sel=i; chime(360,45,'sine'); draw(); say('选中了第 '+(i+1)+' 块。再点另一块跟它对调。',''); return; }
+    if(sel===i){ sel=-1; draw(); say('取消选中。',''); return; }
+    var a=sel, b=i;
+    var t=cards[a]; cards[a]=cards[b]; cards[b]=t;
+    sel=-1; shownOK=false;
+    chime(520,65,'triangle');
+    draw();
+    say('两块牌对调了。看看现在接上了几处。','');
+  }
+
+  function check(){
+    if(locked||over) return;
+    shownOK=true;
+    if(isRing()){
+      ok++; locked=true;
+      $('okN').textContent=ok;
+      draw();
+      chime(700,130,'triangle'); setTimeout(function(){ chime(940,160,'triangle'); },100);
+      say('接成一整圈了！每一块的终点都接上了下一块的起点。','ok');
+      round++;
+      if(round>=ROUNDS){ setTimeout(function(){ finish(true); },640); return; }
+      setTimeout(function(){ makeCards(); draw(); say('下一轮。牌换了，还是六块。',''); },740);
+    } else {
+      bad++; $('badN').textContent=bad;
+      chime(140,220,'sawtooth');
+      var broken=0;
+      for(var i=0;i<N;i++) if(cards[i].to!==cards[(i+1)%N].from) broken++;
+      draw();
+      say('还没成圈：有 '+broken+' 处接头对不上。','no');
+      if(bad>=LIMIT){ locked=true; setTimeout(function(){ finish(false); },640); }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2697')<0){ a.push('FRAG-2697'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2697 · 邮路牌存根':'ARCHIVE 2697 · 接头对不上';
+    $('ctitle').textContent=win?'三轮都接成了一整圈':'接错三回，牌子全摘了下来';
+    $('ctext').textContent=win
+      ?'三轮都接成了闭环，调度员拿起来一推，六块牌自己沿着圈滑了半格，又稳稳停住。他说这板子有灵性：哪一年少钉一块，剩下的五块也能自己接成一圈——只是圈里会多出一个站。'
+      :'接错三回，牌子被一块块摘下来码进木盒。你数了数，盒里躺着七块——明明板上只有六块，多出来的那块背面写着两个字：起点。';
+    $('cfrag').textContent=win?'FRAG-2697 · 已收入':'FRAG-2697 · 未收入';
+  }
+  function finish(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function reset(){
+    round=0; ok=0; bad=0; over=false; locked=false; sel=-1; shownOK=false;
+    $('overlay').classList.remove('on');
+    makeCards(); draw();
+    say('先找一块的「到」字，和另一块的「从」字相同的。','');
+  }
+
+  $('clearSel').addEventListener('click',function(){
+    if(locked||over) return;
+    sel=-1; draw(); say('取消选中。','');
+  });
+  $('reshuffle').addEventListener('click',function(){
+    if(over) return;
+    makeCards(); draw(); say('牌又打乱了一回。','');
+  });
+  $('checkBtn').addEventListener('click',check);
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+
+  var taps=0;
+  document.querySelector('.hintline').addEventListener('click',function(){
+    taps++;
+    if(taps===5) toast('木盒底刻着一行小字：「第六块之后，还有一块，谁也没见过它的终点。」');
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  reset();
+})();
+</script>
+</body>
+</html>

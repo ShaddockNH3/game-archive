@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预约队列 · 档案 2775</title>
+<meta name="ga:title" content="预约队列">
+<meta name="ga:tagline" content="柜台上的书等着被预约的人领走，四位读者各有各的脾气。看准索书号递过去，别让他们等过了头——气走三位，窗口就关了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#f4e9d6;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(560px 400px at 50% -8%,#3a2f1c,#241c11 58%,#120e08)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#b09872;text-decoration:none;z-index:40}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#94805e;z-index:40}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.22em;text-indent:.22em;color:#fbeed2}
+.head p{margin:0 auto;max-width:372px;font-size:12.5px;line-height:1.85;color:#c8b18a}
+.head p b{color:#ffd98a;font-weight:600}
+.panel{padding:13px 12px 12px;border-radius:16px;border:1px solid #513f25;background:linear-gradient(180deg,#261d11,#16100a);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a8946e}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#f08f76}
+.desk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid #6b5430;background:linear-gradient(180deg,#332716,#1f170c);margin-bottom:12px}
+.desk .lbl{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a8946e}
+.desk .big{font:700 30px/1.05 ui-monospace,Menlo,monospace;color:#ffd98a;letter-spacing:.03em}
+.desk .who{font:12px/1.6 "Songti SC","STSong",serif;color:#d9c29a;text-align:right}
+.readers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reader{position:relative;min-height:92px;padding:10px 10px 12px;border-radius:12px;border:1px solid #5a4728;background:linear-gradient(180deg,#2b2114,#1a130b);color:#f4e9d6;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.reader:active{background:#3a2c19}
+.reader .nm{font:600 13px/1.3 "Songti SC","STSong",serif;letter-spacing:.08em;color:#f0dfbd}
+.reader .cd{font:700 19px/1 ui-monospace,Menlo,monospace;color:#ffd98a;letter-spacing:.02em}
+.reader .pl{position:relative;height:6px;border-radius:3px;background:#3d3020;overflow:hidden;margin-top:auto}
+.reader .pl i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#e6a04a,#8ec46c);border-radius:3px}
+.reader.warn{border-color:#b05a47}
+.reader.warn .pl i{background:linear-gradient(90deg,#e2604a,#f0a58e)}
+.reader.ok{border-color:#8ec46c;background:#22331f}
+.reader.no{border-color:#b05a47;animation:shake .22s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:38px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#c8b18a}
+.msg.ok{color:#a6dd8c}.msg.bad{color:#f08f76}
+.tip{margin:12px 0 0;padding:10px 12px;border:1px dashed #513f25;border-radius:10px;background:rgba(18,12,7,.6);font-size:11.5px;line-height:1.85;color:#a8946e}
+.tip b{color:#ffd98a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,5,2,.95);z-index:60}
+.overlay.on{display:flex}
+.cbox{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #8a6c3a;background:linear-gradient(180deg,#2a1e10,#140e07)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#b39a6c}
+.cbox h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f6e7c4}
+.cbox p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#c6b28c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #b08a3e;background:#22170a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#f0c470}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #6d562c;background:#2c2010;color:#f0e2c4;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2775 / lib-hold-queue</div>
+<main class="wrap">
+  <header class="head">
+    <h1>预约队列</h1>
+    <p>柜台上放着一本书，底下四位读者都在等自己的号。<b>点中预约了这本书的那位</b>，把书递过去；谁等到进度条走完还没拿到书，就拂袖而去。</p>
+  </header>
+  <section class="panel">
+    <div class="hud">
+      <span>已递出 <b id="served">0</b> / 8</span>
+      <span>气走 <b id="angry">0</b> / 3</span>
+    </div>
+    <div class="desk">
+      <div>
+        <div class="lbl">柜 台 上 的 书</div>
+        <div class="big" id="deskCode">—</div>
+      </div>
+      <div class="who">谁的预约？<br>看号，别看脸。</div>
+    </div>
+    <div class="readers" id="readers"></div>
+    <p class="msg" id="msg">书在柜台上。找到预约了它的那一位。</p>
+  </section>
+  <p class="tip"><b>窗口手记：</b>四位读者各预约了一本，号都不一样。递错不扣书，只让那位读者多等一会儿；等过头的人会走，走满三位，窗口提前关。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="cbox">
+    <div class="cno" id="cno">ARCHIVE 2775 · 预约窗口</div>
+    <h2 id="ctitle">八本书，都递到了</h2>
+    <p id="ctext">最后一位读者接过书，道了声谢，却没走。他翻到扉页，指着预约贴纸上的日期问：今天几号？你抬头看挂钟——钟面上的日期停在八年前。</p>
+    <span class="frag" id="cfrag">FRAG-2775 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新开窗</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var GOAL=8, MAX_ANGRY=3;
+  var CODES=['001.4','150.3','292.7','371.5','510.4','629.1','741.5','813.6','943.0','005.7','398.2','621.8'];
+  var NAMES=['周女士','老陈','戴眼镜的','背帆布包的','穿灰风衣的','三年级生','推婴儿车的','夜里写字的'];
+  var readers=[], seated=[], deskCode='', served=0, angry=0, over=false, loop=null, lastTs=0, sel=0;
+  function byId(i){ return document.getElementById(i); }
+  function say(t,c){ var m=byId('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function tone(freq,dur,kind){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!tone.ctx) tone.ctx=new AC();
+      var c=tone.ctx; if(c.state==='suspended') c.resume();
+      var t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type=kind||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur/1000+0.02);
+    }catch(e){}
+  }
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function freshReader(id){
+    var pool=CODES.filter(function(c){ return c!==deskCode && !seated.some(function(r){ return r && r.code===c; }); });
+    return { id:id, code:pool[rnd(pool.length)], name:NAMES[rnd(NAMES.length)], left:9000+rnd(7000), max:16000 };
+  }
+  function pickDesk(){
+    var alive=seated.filter(Boolean);
+    if(!alive.length) return;
+    var c=alive[rnd(alive.length)].code;
+    deskCode=c;
+    byId('deskCode').textContent=c;
+    paint();
+  }
+  function fillSeats(){
+    seated=[];
+    for(var i=0;i<4;i++) seated.push(freshReader(i));
+    // 保证书架上的号互不重复
+    var used={};
+    for(i=0;i<4;i++){
+      while(used[seated[i].code]) seated[i].code=CODES[rnd(CODES.length)];
+      used[seated[i].code]=true;
+    }
+    pickDesk();
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<seated.length;i++){
+      var r=seated[i];
+      var pct=Math.max(0,Math.min(100,Math.round(r.left/r.max*100)));
+      h+='<button type="button" class="reader'+(pct<28?' warn':'')+'" data-i="'+i+'">'
+        +'<span class="nm">'+r.name+'</span>'
+        +'<span class="cd">'+r.code+'</span>'
+        +'<span class="pl"><i style="width:'+pct+'%"></i></span></button>';
+    }
+    byId('readers').innerHTML=h;
+    byId('served').textContent=served;
+    byId('angry').textContent=angry;
+  }
+  function step(ts){
+    if(over) return;
+    if(!lastTs) lastTs=ts;
+    var dt=Math.min(120, ts-lastTs);
+    lastTs=ts;
+    for(var i=0;i<seated.length;i++){
+      if(!seated[i]) continue;
+      seated[i].left-=dt;
+      if(seated[i].left<=0){
+        var gone=seated[i];
+        angry++;
+        tone(170,220,'sawtooth');
+        say(gone.name+' 等不下去了，把预约号揉成一团走了。','bad');
+        seated[i]=freshReader(i);
+        pickDesk();
+        if(angry>=MAX_ANGRY){ finish(false); return; }
+        paint();
+        loop=requestAnimationFrame(step);
+        return;
+      }
+    }
+    paint();
+    loop=requestAnimationFrame(step);
+  }
+  function hand(id, btn){
+    if(over) return;
+    var r=seated[id];
+    if(!r) return;
+    if(r.code===deskCode){
+      served++;
+      tone(660,100); setTimeout(function(){ tone(880,130); },70);
+      btn.classList.add('ok');
+      say('递对了，'+r.name+'接过书走了。','ok');
+      byId('served').textContent=served;
+      if(served>=GOAL){ finish(true); return; }
+      seated[id]=freshReader(id);
+      pickDesk();
+    }else{
+      tone(180,160,'square');
+      btn.classList.add('no');
+      setTimeout(function(){ btn.classList.remove('no'); },240);
+      r.left-=1200;
+      say('这位预约的是 '+r.code+'，不是柜台上这本。','bad');
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var list=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(list)) list=[];
+      if(list.indexOf('FRAG-2775')<0){ list.push('FRAG-2775'); localStorage.setItem('gameArchiveFrag',JSON.stringify(list)); }
+    }catch(e){}
+  }
+  function fill(win){
+    byId('cno').textContent=win?'ARCHIVE 2775 · 预约窗口':'ARCHIVE 2775 · 提前关窗';
+    byId('ctitle').textContent=win?'八本书，都递到了':'三位读者，等过了头';
+    byId('ctext').textContent=win
+      ?'最后一位读者接过书，道了声谢，却没走。他翻到扉页，指着预约贴纸上的日期问：今天几号？你抬头看挂钟——钟面上的日期停在八年前。'
+      :'第三个人把号揉成团扔进还书箱，窗口的木板「哗」地拉了下来。柜台上那本书还摊着，预约贴纸上的名字被磨得只剩一个偏旁。';
+    byId('cfrag').textContent=win?'FRAG-2775 · 已收入':'FRAG-2775 · 未收入';
+  }
+  function finish(win){
+    over=true;
+    if(loop){ cancelAnimationFrame(loop); loop=null; }
+    if(win) saveFrag();
+    fill(win);
+    byId('overlay').classList.add('on');
+  }
+
+  byId('readers').addEventListener('click', function(ev){
+    var b=ev.target.closest('.reader');
+    if(!b) return;
+    hand(parseInt(b.getAttribute('data-i'),10), b);
+  });
+  byId('again').addEventListener('click', function(){
+    byId('overlay').classList.remove('on');
+    restart();
+  });
+
+  window.__GA_FINISH=function(){
+    over=true;
+    if(loop){ cancelAnimationFrame(loop); loop=null; }
+    saveFrag(); fill(true);
+    byId('overlay').classList.add('on');
+  };
+
+  function restart(){
+    if(loop){ cancelAnimationFrame(loop); loop=null; }
+    served=0; angry=0; over=false; lastTs=0;
+    byId('overlay').classList.remove('on');
+    say('书在柜台上。找到预约了它的那一位。','');
+    fillSeats();
+    loop=requestAnimationFrame(step);
+  }
+  restart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背包已满 · 档案 3000</title>
+<meta name="ga:title" content="背包已满">
+<meta name="ga:tagline" content="五五二十五格的包里，有三格被硬底占着，剩下二十二格要塞进八样东西。先点东西，再点格子落位；塞不进死角，就只能全倒出来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#3a2f22;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#e9dcc2 0%,#dccaa8 55%,#c6b088)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#7c6849;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#8a775a;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin-bottom:11px}
+.head h1{margin:0 0 7px;font:700 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#32271b}
+.head p{margin:0 auto;max-width:392px;font-size:12.5px;line-height:1.85;color:#65543c}
+.head p b{color:#a04a1c;font-weight:700}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#6c5a3f}
+.hud b{color:#8f3f14;font-size:13px}
+.sheet{padding:12px 12px 13px;border-radius:12px;border:1px solid #b39b70;background:linear-gradient(180deg,#f4ead3,#e3d2ad);box-shadow:0 12px 26px rgba(70,50,20,.24)}
+.bagwrap{display:flex;justify-content:center}
+.bag{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;max-width:268px;padding:6px;border-radius:12px;background:#6f5b3f;border:1px solid #5d4b32}
+.cell{position:relative;aspect-ratio:1/1;border-radius:7px;border:1px solid #8b7451;background:#efe3c7;color:#4a3923;font:700 11px/1 "Songti SC",serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.cell.hard{background:repeating-linear-gradient(135deg,#4c3d2a 0 6px,#3e3121 6px 12px);border-color:#33291c;color:#b7a37f;cursor:default}
+.cell.set{background:linear-gradient(160deg,#d9b877,#b98a45);border-color:#8f6a33;color:#3a2a12}
+.cell.anchor{box-shadow:inset 0 0 0 2px #6f4d1e;font-size:13px}
+.cell.hint{border-color:#a04a1c;box-shadow:0 0 0 2px rgba(160,74,28,.35) inset}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:11px}
+.item{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #b39b70;background:#efe2c4;color:#3a2f22;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.item span{font:10.5px/1 ui-monospace,Menlo,monospace;color:#8a6a3e}
+.item.sel{background:#3c2c1a;border-color:#3c2c1a;color:#f6e7c4}
+.item.sel span{color:#ffc36b}
+.item.placed{opacity:.38;pointer-events:none}
+.msg{min-height:44px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#65543c}
+.msg.ok{color:#38632a}.msg.no{color:#a8321f}
+.row{display:flex;gap:8px;margin-top:9px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #b39b70;background:#efe3c7;color:#5a4628;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #b39b70;border-radius:10px;background:rgba(255,249,235,.5);font-size:11.5px;line-height:1.85;color:#6c5a3f}
+.tips b{color:#8f3f14}
+.overlay{position:fixed;inset:0;background:rgba(30,22,12,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #a98a52;background:linear-gradient(180deg,#f5ead2,#e2d0aa)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8a775a}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#30261b}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#65543d}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #a98a52;background:#efe2c4;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8f3f14}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #8a6f42;background:#3a2c1a;color:#f6e7c4;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3000 / camp-bag-pack</div>
+<main class="wrap">
+  <header class="head">
+    <h1>背包已满</h1>
+    <p>五五二十五格的包里，有三格被硬底占着，剩下二十二格要塞进八样东西。<br><b>先点东西，再点格子落位</b>；哪样东西再也放不进去，就只能全倒出来重塞。</p>
+  </header>
+  <div class="hud">
+    <span>已装 <b id="packN">0</b> / 8 样</span>
+    <span>空格 <b id="freeN">22</b> 格</span>
+  </div>
+  <section class="sheet">
+    <div class="bagwrap"><div class="bag" id="bag"></div></div>
+    <div class="items" id="items"></div>
+    <p class="msg" id="msg">点下面一样东西，再点包里你想放的格子（从左上角算起）。</p>
+    <div class="row"><button id="clearBtn" type="button">全部倒出来</button></div>
+  </section>
+  <p class="tips"><b>装包须知：</b>东西不能旋转，按标注的「宽×高」占格；三块深色硬底格不能压。点已经装进去的格子，可以把那件东西取出来。装到最后有东西无处可放，也算失败。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3000 · 八样东西全塞进去了</div>
+    <h2 id="ctitle">背包的扣终于扣上了</h2>
+    <p id="ctext">八样东西一件不差，三块硬底上一点没压着。你背起来试了试重量，觉得比想象中轻——低头一看，包里最上面那件东西的标签，写着的是你上山前就弄丢的那只打火机。</p>
+    <span class="frag" id="cfrag">FRAG-3000 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重新装包</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var N=5;
+  var HARD=[4,12,20];
+  var ITEMS=[
+    {n:'帐篷',w:2,h:2,short:'帐'},
+    {n:'炊具',w:2,h:2,short:'炊'},
+    {n:'睡袋',w:1,h:3,short:'袋'},
+    {n:'防潮垫',w:3,h:1,short:'垫'},
+    {n:'干粮',w:1,h:2,short:'粮'},
+    {n:'水袋',w:1,h:2,short:'水'},
+    {n:'头灯',w:1,h:1,short:'灯'},
+    {n:'雨衣',w:1,h:1,short:'衣'}
+  ];
+  var occ=[], placed=[], sel=-1, finished=false, au=null;
+  function $(i){ return document.getElementById(i); }
+  function tone(f,d,w){
+    try{
+      if(!au) au=new (window.AudioContext||window.webkitAudioContext)();
+      if(au.state==='suspended') au.resume();
+      var t=au.currentTime, o=au.createOscillator(), g=au.createGain();
+      o.type=w||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(au.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function isHard(i){ return HARD.indexOf(i)>=0; }
+  function fits(idx,r,c){
+    var it=ITEMS[idx];
+    if(r<0||c<0||r+it.h>N||c+it.w>N) return false;
+    for(var dy=0;dy<it.h;dy++) for(var dx=0;dx<it.w;dx++){
+      var k=(r+dy)*N+(c+dx);
+      if(isHard(k)||occ[k]>=0) return false;
+    }
+    return true;
+  }
+  function anyPlaceFor(idx){
+    for(var r=0;r<=N-ITEMS[idx].h;r++) for(var c=0;c<=N-ITEMS[idx].w;c++) if(fits(idx,r,c)) return true;
+    return false;
+  }
+  function freeCount(){ var n=0; for(var i=0;i<N*N;i++) if(!isHard(i)&&occ[i]<0) n++; return n; }
+  function render(){
+    var box=$('bag'); box.innerHTML='';
+    for(var i=0;i<N*N;i++){
+      var b=document.createElement('button');
+      b.type='button'; b.setAttribute('data-i',i);
+      var cls='cell';
+      if(isHard(i)) cls+=' hard';
+      var inner='';
+      if(isHard(i)) inner='硬';
+      else if(occ[i]>=0){
+        cls+=' set';
+        var p=placed[occ[i]];
+        if(p&&p.r*N+p.c===i){ cls+=' anchor'; inner=ITEMS[occ[i]].short; }
+      }
+      b.className=cls; b.innerHTML=inner;
+      box.appendChild(b);
+    }
+    var list=$('items'); list.innerHTML='';
+    for(var k=0;k<ITEMS.length;k++){
+      var it=ITEMS[k];
+      var tb=document.createElement('button');
+      tb.type='button'; tb.setAttribute('data-item',k);
+      var pcls=placed[k]?' placed':'';
+      tb.className='item'+(k===sel?' sel':'')+pcls;
+      tb.innerHTML='<b style="font-weight:600">'+it.n+'</b><span>'+it.w+'×'+it.h+'</span>';
+      list.appendChild(tb);
+    }
+    var n=0; for(var q=0;q<ITEMS.length;q++) if(placed[q]) n++;
+    $('packN').textContent=n;
+    $('freeN').textContent=freeCount();
+  }
+  function selectItem(k){
+    if(finished) return;
+    if(placed[k]){ say('「'+ITEMS[k].n+'」已经装进去了。点包里它的格子可以取出来。',''); return; }
+    sel=(sel===k?-1:k);
+    tone(sel>=0?420:300,60,'triangle');
+    render();
+    say(sel>=0?'选了「'+ITEMS[sel].n+'」（'+ITEMS[sel].w+'×'+ITEMS[sel].h+'）。点包里它的左上角格子。':'放下了手里那件东西。','');
+  }
+  function removeItem(k){
+    var p=placed[k];
+    if(!p) return;
+    var it=ITEMS[k];
+    for(var dy=0;dy<it.h;dy++) for(var dx=0;dx<it.w;dx++){
+      var pos=(p.r+dy)*N+(p.c+dx);
+      if(occ[pos]===k) occ[pos]=-1;
+    }
+    placed[k]=null;
+    tone(280,70,'sine');
+    render();
+    say('把「'+it.n+'」取出来了。','');
+  }
+  function tapCell(i){
+    if(finished) return;
+    if(isHard(i)){ tone(140,110,'sine'); say('这格是硬底，东西压上去会硌坏。','no'); return; }
+    if(occ[i]>=0){ removeItem(occ[i]); return; }
+    if(sel<0){ say('先在下面点一样东西，再点格子。',''); return; }
+    var r=Math.floor(i/N), c=i%N;
+    if(!fits(sel,r,c)){
+      tone(150,130,'sawtooth');
+      say('「'+ITEMS[sel].n+'」在这儿放不下：越界、压到硬底、或者撞上别的东西了。','no');
+      return;
+    }
+    var it=ITEMS[sel];
+    for(var dy=0;dy<it.h;dy++) for(var dx=0;dx<it.w;dx++) occ[(r+dy)*N+(c+dx)]=sel;
+    placed[sel]={r:r,c:c};
+    var k=sel; sel=-1;
+    tone(500,90,'triangle');
+    render();
+    var allDone=true;
+    for(var q=0;q<ITEMS.length;q++) if(!placed[q]) allDone=false;
+    if(allDone){
+      finished=true;
+      tone(780,150,'triangle'); setTimeout(function(){ tone(960,200,'sine'); },110);
+      say('八样东西全塞进去了，一格不差！','ok');
+      setTimeout(function(){ finish(true); },600);
+      return;
+    }
+    for(var t=0;t<ITEMS.length;t++){
+      if(!placed[t]&&!anyPlaceFor(t)){
+        finished=true;
+        tone(130,330,'sawtooth');
+        say('「'+ITEMS[t].n+'」再也找不到地方放了——只能全倒出来重塞。','no');
+        setTimeout(function(){ finish(false); },680);
+        return;
+      }
+    }
+    say('「'+it.n+'」放好了。还差 '+freeCount()+' 格要填。','ok');
+  }
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-3000')<0){ a.push('FRAG-3000'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(win){
+    finished=true;
+    if(win) store();
+    $('cno').textContent=win?'ARCHIVE 3000 · 八样东西全塞进去了':'ARCHIVE 3000 · 塞不进死角';
+    $('ctitle').textContent=win?'背包的扣终于扣上了':'剩下那件，怎么也放不下';
+    $('ctext').textContent=win
+      ?'八样东西一件不差，三块硬底上一点没压着。你背起来试了试重量，觉得比想象中轻——低头一看，包里最上面那件东西的标签，写着的是你上山前就弄丢的那只打火机。'
+      :'剩下的那件东西在包里比划了半天，哪个角都塞不进去。你只好把包倒空重来——倒出来的东西在垫子上摊了一地，唯独那块硬底，比刚才多占了一格。';
+    $('cfrag').textContent=win?'FRAG-3000 · 已收入':'FRAG-3000 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function reset(){
+    occ=[]; for(var i=0;i<N*N;i++) occ.push(-1);
+    placed=[]; for(var k=0;k<ITEMS.length;k++) placed.push(null);
+    sel=-1; finished=false;
+    $('overlay').classList.remove('on');
+    render();
+    say('点下面一样东西，再点包里你想放的格子（从左上角算起）。','');
+  }
+  $('bag').addEventListener('click',function(ev){
+    var b=ev.target.closest('.cell');
+    if(!b) return;
+    tapCell(parseInt(b.getAttribute('data-i'),10));
+  });
+  $('items').addEventListener('click',function(ev){
+    var b=ev.target.closest('.item');
+    if(!b) return;
+    selectItem(parseInt(b.getAttribute('data-item'),10));
+  });
+  $('clearBtn').addEventListener('click',function(){ if(!finished) reset(); });
+  $('again').addEventListener('click',reset);
+  window.__GA_FINISH=function(){
+    finished=true; store();
+    $('cno').textContent='ARCHIVE 3000 · 八样东西全塞进去了';
+    $('ctitle').textContent='背包的扣终于扣上了';
+    $('ctext').textContent='八样东西一件不差，三块硬底上一点没压着。你背起来试了试重量，觉得比想象中轻——低头一看，包里最上面那件东西的标签，写着的是你上山前就弄丢的那只打火机。';
+    $('cfrag').textContent='FRAG-3000 · 已收入';
+    $('overlay').classList.add('on');
+  };
+  var cellTaps=0;
+  $('bag').addEventListener('click',function(ev){
+    if(ev.target.closest('.cell.hard')){ cellTaps++; if(cellTaps===4) say('你敲了敲硬底格，声音是实的——底下不是地，是另一层包。',''); }
+  });
+  reset();
+})();
+</script>
+</body>
+</html>

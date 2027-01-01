@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日期戳排队 · 档案 2662</title>
+<meta name="ga:title" content="日期戳排队">
+<meta name="ga:tagline" content="待归档的信按邮戳日期排成一列，可这列被谁拨乱了。点两封信互换位置，把它们从早到晚排好，交卷三次不过就得重排。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#eae2d0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -10%,#2a3240,#181d26 60%,#0b0e13)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8b97a8;text-decoration:none;z-index:50}
+.back:hover{color:#ffd98a}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#69758a;z-index:50}
+.wrap{width:100%;max-width:416px;margin:0 auto}
+.ttl{text-align:center;margin:0 0 12px}
+.ttl h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#f1e8d2}
+.ttl p{margin:0 auto;max-width:386px;font-size:12.5px;line-height:1.85;color:#a8b3c2}
+.ttl p b{color:#ffd98a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8b97a8}
+.hud b{color:#ffd98a;font-size:13px}
+.hud .bad b{color:#ff917a}
+.desk{padding:14px 13px 12px;border-radius:12px;border:1px solid #3e4b5e;background:linear-gradient(180deg,#1d2531,#0f151d);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.col{display:flex;flex-direction:column;gap:7px}
+.card{display:flex;align-items:center;gap:11px;min-height:58px;padding:8px 12px;border-radius:7px;border:1px solid #3e4b5e;background:linear-gradient(180deg,#26303e,#18202b);cursor:pointer;text-align:left;font-family:inherit;color:#eae2d0;position:relative}
+.card:active{background:#2d3a4b}
+.card .idx{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid #4e5d73;display:flex;align-items:center;justify-content:center;font:700 11px/1 ui-monospace,Menlo,monospace;color:#8b97a8}
+.card .date{font:800 20px/1 ui-monospace,Menlo,monospace;color:#ffd98a;letter-spacing:.02em;min-width:92px}
+.card .info{flex:1;min-width:0;font:10px/1.5 ui-monospace,Menlo,monospace;color:#8b97a8}
+.card.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.25)}
+.card.sel .idx{background:#ffd98a;color:#2a2109;border-color:#ffd98a}
+.card.ok{border-color:#5f9a6a}
+.card.mis{border-color:#b4543f}
+.say{min-height:22px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#a8b3c2}
+.say.ok{color:#9fe2b8}.say.no{color:#ff9a86}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.bar button{min-height:46px;border-radius:9px;border:1px solid #3e4b5e;background:#17212c;color:#a8b3c2;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.bar button.main{background:#ffd98a;color:#2a2109;border-color:#ffd98a;font-weight:700}
+.bar button:active{transform:translateY(1px)}
+.foot{display:flex;justify-content:center;margin-top:11px}
+.foot button{min-height:40px;padding:8px 18px;border-radius:9px;border:1px solid #3e4b5e;background:#111821;color:#8b97a8;font:inherit;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:88vw;padding:10px 15px;border-radius:9px;background:#ffd98a;color:#2a2109;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,12,.94);z-index:60}
+.overlay.on{display:flex}
+.card2{width:100%;max-width:350px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:12px;border:1px solid #4d6078;background:linear-gradient(180deg,#1c2531,#0b1017);text-align:center}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#8b97a8}
+.card2 h2{margin:10px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.1em;color:#f1e8d2}
+.card2 p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a8b3c2}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #8a6a35;background:#111821;color:#ffd98a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #4d6078;background:#1a2430;color:#eae2d0;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2662 / post-date-line</div>
+<main class="wrap">
+  <header class="ttl">
+    <h1>日期戳排队</h1>
+    <p>待归档的信要按邮戳日期，从早到晚排成一列，可这列被谁拨乱了。<br><b>点两封信互换位置</b>，排好后按「核对队列」；六封信，四次队列，错三次就重排。</p>
+  </header>
+  <div class="hud">
+    <span>第 <b id="roundN">1</b> / 4 列</span>
+    <span>已排对 <b id="okN">0</b></span>
+    <span class="bad">核错 <b id="badN">0</b> / 3</span>
+  </div>
+  <section class="desk">
+    <div class="col" id="col"></div>
+    <p class="say" id="say">点一封信选中，再点另一封，两封就换个位置。</p>
+    <div class="bar">
+      <button type="button" id="shuffle">打乱重排</button>
+      <button type="button" class="main" id="check">核对队列</button>
+    </div>
+  </section>
+  <div class="foot"><button type="button" id="restart">换四列重来</button></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="card2">
+    <div class="cno" id="cno">ARCHIVE 2662 · 排架记录</div>
+    <h2 id="ctitle">四列，一列比一列顺</h2>
+    <p id="ctext">四列都按日期站好了，邮戳从早到晚，像楼梯一样齐。你顺手把最后一封翻过来，邮戳背面还压着半枚更淡的戳——日期是同一天，年份却往后挪了十年。</p>
+    <span class="frag" id="cfrag">FRAG-2662 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button type="button" id="again">再排四列</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ROUNDS=4, BADMAX=3, COUNT=6;
+  var NAMES=['青石巷','望江路','铜锣井','榆树屯','白塔前','篾匠街','冷泉坡','老粮仓'];
+  var $=function(id){return document.getElementById(id);};
+  var items=[], sel=-1, round=0, ok=0, bad=0, marks=[], locked=false, over=false, audio=null;
+
+  function ding(freq,dur,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.065,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur/1000+.03);
+    }catch(e){}
+  }
+  function say(txt,cls){ var s=$('say'); s.textContent=txt; s.className='say'+(cls?' '+cls:''); }
+  function toast(txt){
+    var el=$('toast'); el.textContent=txt; el.classList.add('on');
+    clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },4200);
+  }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function dateKey(it){ return it.m*100+it.d; }
+  function dateLabel(it){ return it.m+'月'+it.d+'日'; }
+
+  function makeColumn(){
+    var used={}, list=[];
+    while(list.length<COUNT){
+      var m=1+Math.floor(Math.random()*12);
+      var d=1+Math.floor(Math.random()*(m===2?28:30));
+      var key=m*100+d;
+      if(used[key]) continue;
+      used[key]=true;
+      list.push({m:m, d:d, key:key, code:(1000+Math.floor(Math.random()*9000)), name:NAMES[Math.floor(Math.random()*NAMES.length)]});
+    }
+    return list;
+  }
+
+  function setup(){
+    items=makeColumn();
+    // 先生成有序，再随机拨乱，至少保证不是原序
+    items.sort(function(a,b){ return dateKey(a)-dateKey(b); });
+    var guard=0;
+    do { shuffle(items); guard++; } while(isSorted()&&guard<20);
+    sel=-1; marks=[]; locked=false;
+    $('roundN').textContent=Math.min(ROUNDS,round+1);
+    draw();
+  }
+  function isSorted(){
+    for(var i=1;i<items.length;i++) if(dateKey(items[i])<dateKey(items[i-1])) return false;
+    return true;
+  }
+
+  function draw(){
+    var box=$('col'); box.innerHTML='';
+    for(var i=0;i<items.length;i++){
+      var it=items[i];
+      var b=document.createElement('button'); b.type='button';
+      b.className='card'+(sel===i?' sel':'');
+      if(marks[i]==='ok') b.className+=' ok';
+      if(marks[i]==='mis') b.className+=' mis';
+      b.setAttribute('data-i',i);
+      b.innerHTML='<span class="idx">'+(i+1)+'</span><span class="date">'+dateLabel(it)+'</span>'
+        +'<span class="info">'+it.name+' · 编号 '+it.code+'<br>邮戳 上午</span>';
+      box.appendChild(b);
+    }
+  }
+
+  function tap(i){
+    if(locked||over) return;
+    if(sel<0){ sel=i; ding(360,50,'sine'); draw(); say('选中了第 '+(i+1)+' 封。再点一封，跟它换位置。',''); return; }
+    if(sel===i){ sel=-1; draw(); say('取消选中。',''); return; }
+    var a=sel, b=i;
+    var tmp=items[a]; items[a]=items[b]; items[b]=tmp;
+    sel=-1; marks=[];
+    ding(520,70,'triangle');
+    draw();
+    say('换好了。接着排。','');
+  }
+
+  function shuffleNow(){
+    if(locked||over) return;
+    shuffle(items); sel=-1; marks=[];
+    ding(240,80,'sine'); draw();
+    say('队列又被打乱了。','');
+  }
+
+  function check(){
+    if(locked||over) return;
+    if(isSorted()){
+      ok++; locked=true;
+      $('okN').textContent=ok;
+      marks=[];
+      for(var i=0;i<items.length;i++) marks[i]='ok';
+      draw();
+      ding(680,120,'triangle'); setTimeout(function(){ ding(920,150,'triangle'); },100);
+      say('从早到晚，一排顺。','ok');
+      round++;
+      if(round>=ROUNDS){ setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ setup(); say('下一列。看仔细，同月的日子最容易排拧。',''); },720);
+    } else {
+      bad++; $('badN').textContent=bad;
+      marks=[];
+      for(var i=0;i<items.length;i++){
+        var good=(i===0)||dateKey(items[i])>=dateKey(items[i-1]);
+        marks[i]=good?'ok':'mis';
+      }
+      draw();
+      ding(140,240,'sawtooth');
+      say('还没顺：标红的那些位置，比前一封早。','no');
+      if(bad>=BADMAX){ locked=true; setTimeout(function(){ finish(false); },640); }
+    }
+  }
+
+  function saveFrag(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2662')<0){ a.push('FRAG-2662'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function fill(win){
+    $('cno').textContent=win?'ARCHIVE 2662 · 排架记录':'ARCHIVE 2662 · 三列核错';
+    $('ctitle').textContent=win?'四列，一列比一列顺':'三列没排顺，架子锁了';
+    $('ctext').textContent=win
+      ?'四列都按日期站好了，邮戳从早到晚，像楼梯一样齐。你顺手把最后一封翻过来，邮戳背面还压着半枚更淡的戳——日期是同一天，年份却往后挪了十年。'
+      :'三次没排顺，架子「咔」地锁死。管理员把钥匙拔走时说：日子排不顺，不是记性差，是有人的邮戳盖错了。他指了指墙上的日历，日历停在上个月。';
+    $('cfrag').textContent=win?'FRAG-2662 · 已收入':'FRAG-2662 · 未收入';
+  }
+  function finish(win){
+    over=true;
+    if(win) saveFrag();
+    fill(win);
+    $('overlay').classList.add('on');
+  }
+  function reset(){
+    round=0; ok=0; bad=0; over=false; locked=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    setup();
+    say('点一封信选中，再点另一封，两封就换个位置。','');
+  }
+
+  $('col').addEventListener('click',function(ev){
+    var b=ev.target.closest('.card');
+    if(!b) return;
+    tap(parseInt(b.getAttribute('data-i'),10));
+  });
+  $('shuffle').addEventListener('click',shuffleNow);
+  $('check').addEventListener('click',check);
+  $('restart').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+
+  var taps=0;
+  document.querySelector('.hud').addEventListener('click',function(){
+    taps++;
+    if(taps===5) toast('排架最里面那格是空的，标签写着「闰日」，可今年的二月只有二十八天。');
+  });
+
+  window.__GA_FINISH=function(){
+    over=true; locked=true;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+
+  reset();
+})();
+</script>
+</body>
+</html>

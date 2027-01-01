@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指针停在哪 · 档案 3472</title>
+<meta name="ga:title" content="指针停在哪">
+<meta name="ga:tagline" content="老台秤没有数字屏，只有一根针和一圈刻度。六次读数，瞄一眼就得报出来，错两次就该换秤砣了。">
+<meta name="ga:category" content="classic">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:54px 14px 40px;color:#eef1ee;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(620px 420px at 50% -10%,#22302e,#17211f 58%,#090d0c)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#8ea6a0;text-decoration:none;z-index:50}
+.back:hover{color:#d4f0e6}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#617671;z-index:50}
+.wrap{width:100%;max-width:420px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 8px;font:800 clamp(25px,7.4vw,33px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.16em;text-indent:.16em;color:#e8f5ec}
+.head p{margin:0;font-size:12.5px;line-height:1.85;color:#a1b6b0}
+.head p b{color:#ffd88a;font-weight:600}
+.scale{border-radius:16px;border:1px solid #2e4441;background:linear-gradient(180deg,#152020,#0a100f);padding:14px 12px 13px;box-shadow:0 18px 32px rgba(0,0,0,.55)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#8ea6a0}
+.hud b{color:#ffd88a;font-size:13px}
+.hud .bad b{color:#f08c76}
+.dial{position:relative;width:230px;height:210px;margin:0 auto 8px;border-radius:50% 50% 12px 12px;background:radial-gradient(circle at 50% 62%,#1c2a28,#0d1413 72%);border:1px solid #314744;overflow:hidden}
+.dial .hub{position:absolute;left:50%;bottom:24px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffd88a;box-shadow:0 0 8px rgba(255,216,138,.6)}
+.needle{position:absolute;left:50%;bottom:24px;width:2px;height:96px;margin-left:-1px;background:linear-gradient(180deg,#ff8f6e,#ffd88a);transform-origin:50% 100%;border-radius:2px;box-shadow:0 0 8px rgba(255,150,110,.5)}
+.label{position:absolute;left:50%;bottom:24px;font:10px/1 ui-monospace,Menlo,monospace;color:#93a8a3;transform-origin:50% 100%}
+.ticks{position:absolute;left:50%;bottom:24px;width:0;height:0}
+.ticks i{position:absolute;left:-1px;bottom:0;width:2px;height:86px;background:#3c534f;transform-origin:50% 100%}
+.ask{min-height:30px;margin-bottom:9px;text-align:center;font:600 15px/1.5 "Songti SC","STSong",serif;color:#ffe3a8}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.opts button{min-height:56px;border-radius:11px;border:1px solid #314744;background:#162322;color:#eef1ee;font:700 17px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.opts button:active{background:#20302e}
+.opts button:disabled{opacity:.35}
+.opts button.hit{border-color:#8fb96a;background:#17210f}
+.opts button.miss{border-color:#b1553f;background:#25110c}
+.say{min-height:44px;margin:0 2px;text-align:center;font-size:12.5px;line-height:1.75;color:#a1b6b0}
+.say.ok{color:#a8e0a8}.say.no{color:#ff9a85}
+.foot{display:flex;justify-content:center;margin-top:11px}
+.foot button{border:1px solid #2e4441;background:#121b1a;color:#8ea6a0;font:inherit;font-size:12px;min-height:40px;padding:8px 18px;border-radius:10px;cursor:pointer}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,7,.95);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #3f5b53;background:linear-gradient(180deg,#152221,#080d0c)}
+.cno{font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8ea6a0}
+.card h2{margin:11px 0 10px;font:700 21px/1.4 "Songti SC","STSong",serif;letter-spacing:.08em;color:#e8f5ec}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.9;color:#a1b6b0}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #4c8577;background:#0c1917;color:#ffd88a;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 8px;border-radius:10px;border:1px solid #3a5651;background:#15221f;color:#eef1ee;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.3472 / shop-needle-read</div>
+<main class="wrap">
+  <header class="head">
+    <h1>指针停在哪</h1>
+    <p>老台秤的针老是抖，读一次要赶在它停住之前。<br><b>看针，报数</b>，六次；数字从 0 到 10，错两次，秤砣就得重新校。</p>
+  </header>
+  <section class="scale">
+    <div class="hud">
+      <span>第 <b id="rd">1</b> / 6 次</span>
+      <span>读对 <b id="okN">0</b></span>
+      <span class="bad">读错 <b id="badN">0</b> / 2</span>
+    </div>
+    <div class="dial" id="dial">
+      <div class="ticks" id="ticks"></div>
+      <div class="needle" id="needle"></div>
+      <div class="hub"></div>
+    </div>
+    <p class="ask" id="ask">指针停住了，读数是多少？</p>
+    <div class="opts" id="opts"></div>
+    <p class="say" id="say">看上头那一圈刻度。</p>
+    <div class="foot"><button type="button" id="reset">把秤归零重读</button></div>
+  </section>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 3472 · 台秤</div>
+    <h2 id="ctitle">六次都读准了</h2>
+    <p id="ctext">六次读数记在纸上，比分毫不差。可秤盘是空的——空的秤，针却总停在 2 到 9 之间，从来没有回过零。老板说零位早丢了，早年间丢了以后，秤就再没闲过。</p>
+    <span class="frag" id="cfrag">FRAG-3472 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再读六次</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var LIMIT=2, TOTAL=6, MIN=0, MAX=10;
+  var rd=0, okN=0, badN=0, value=0, answered=false, ended=false, ac=null;
+  function $(id){ return document.getElementById(id); }
+  function chime(f,dur,ty){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=ty||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t+dur/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var s=$('say'); s.textContent=t; s.className='say'+(c?' '+c:''); }
+  function angleOf(v){ return -120+(v-MIN)/(MAX-MIN)*240; }
+  function buildDial(){
+    var t=$('ticks'), h='', v;
+    for(v=MIN;v<=MAX;v+=0.5){
+      var a=angleOf(v);
+      var long=(Math.abs(v-Math.round(v))<0.001);
+      h+='<i style="transform:rotate('+a+'deg);height:'+(long?88:80)+'px;background:'+(long?'#4b6661':'#314744')+'"></i>';
+    }
+    t.innerHTML=h;
+    var lbl=[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8'],[10,'10']], i;
+    var host=$('dial');
+    var olds=host.querySelectorAll('.label');
+    for(i=0;i<olds.length;i++) olds[i].parentNode.removeChild(olds[i]);
+    for(i=0;i<lbl.length;i++){
+      var el=document.createElement('span');
+      el.className='label';
+      el.textContent=lbl[i][1];
+      el.style.transform='rotate('+angleOf(lbl[i][0])+'deg) translateY(-98px) rotate('+(-angleOf(lbl[i][0]))+'deg)';
+      host.appendChild(el);
+    }
+  }
+  function setNeedle(v){
+    $('needle').style.transform='rotate('+angleOf(v)+'deg)';
+  }
+  function askOne(){
+    value=MIN+Math.round(Math.random()*(MAX-MIN)*10)/10;
+    if(value<0.4) value=0.4;
+    if(value>9.6) value=9.6;
+    setNeedle(value);
+    answered=false;
+    $('rd').textContent=rd+1;
+    var set=[value], pool=[], d;
+    for(d=-1.2;d<=1.2;d+=0.1){
+      if(d===0) continue;
+      pool.push(Math.round((value+d)*10)/10);
+    }
+    while(set.length<4 && pool.length){
+      var pick=Math.floor(Math.random()*pool.length);
+      var v=pool.splice(pick,1)[0];
+      if(v<0||v>10) continue;
+      var dup=false, i;
+      for(i=0;i<set.length;i++) if(Math.abs(set[i]-v)<0.05) dup=true;
+      if(dup) continue;
+      set.push(v);
+    }
+    var k, j;
+    for(k=set.length-1;k>0;k--){ j=Math.floor(Math.random()*(k+1)); var tt=set[k]; set[k]=set[j]; set[j]=tt; }
+    var h='';
+    for(k=0;k<set.length;k++) h+='<button type="button" data-v="'+set[k].toFixed(1)+'">'+set[k].toFixed(1)+'</button>';
+    $('opts').innerHTML=h;
+    var bs=$('opts').querySelectorAll('button');
+    for(k=0;k<bs.length;k++) bs[k].disabled=false;
+    $('ask').textContent='指针停住了，读数是多少？';
+    say('看上头那一圈刻度，别猜。','');
+  }
+  function answer(v, el){
+    if(answered || ended) return;
+    answered=true;
+    var bs=$('opts').querySelectorAll('button'), i;
+    for(i=0;i<bs.length;i++) bs[i].disabled=true;
+    if(Math.abs(v-value)<0.001){
+      okN++; rd++;
+      el.className='hit';
+      chime(700,140,'triangle');
+      say('对：'+value.toFixed(1)+'，针尾正好压在那道小刻度上。','ok');
+      $('okN').textContent=okN;
+      if(rd>=TOTAL){ setTimeout(function(){ finish(true,'六次读准'); },700); return; }
+      setTimeout(askOne,900);
+    } else {
+      badN++;
+      el.className='miss';
+      chime(130,260,'sawtooth');
+      say('读错了：针停的是 '+value.toFixed(1)+'，你报的是 '+v.toFixed(1)+'。','no');
+      $('badN').textContent=badN;
+      if(badN>=LIMIT){ setTimeout(function(){ finish(false,'读错两次'); },750); return; }
+      rd++;
+      if(rd>=TOTAL){ setTimeout(function(){ finish(true,'六次读准'); },800); return; }
+      setTimeout(askOne,1200);
+    }
+  }
+  $('opts').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b || b.disabled) return;
+    answer(parseFloat(b.getAttribute('data-v')), b);
+  });
+  function saveFrag(){
+    try{
+      var arr=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(arr)) arr=[];
+      if(arr.indexOf('FRAG-3472')<0){ arr.push('FRAG-3472'); localStorage.setItem('gameArchiveFrag',JSON.stringify(arr)); }
+    }catch(e){}
+  }
+  function fill(win,why){
+    $('cno').textContent=win?'ARCHIVE 3472 · 台秤':'ARCHIVE 3472 · '+why;
+    $('ctitle').textContent=win?'六次都读准了':'读数报错了';
+    $('ctext').textContent=win
+      ?'六次读数记在纸上，比分毫不差。可秤盘是空的——空的秤，针却总停在 2 到 9 之间，从来没有回过零。老板说零位早丢了，早年间丢了以后，秤就再没闲过。'
+      :'读错两回，老板把秤砣取下来重新校。校的时候他不看刻度，只闭着眼把针拨回零，拨了很多下，针还是慢慢荡回原来的位置。';
+    $('cfrag').textContent=win?'FRAG-3472 · 已收入':'FRAG-3472 · 未收入';
+  }
+  function finish(win,why){
+    if(ended) return;
+    ended=true;
+    if(win) saveFrag();
+    fill(win,why);
+    $('overlay').classList.add('on');
+  }
+  window.__GA_FINISH=function(){
+    ended=true; okN=TOTAL; rd=TOTAL;
+    $('okN').textContent=okN;
+    saveFrag(); fill(true);
+    $('overlay').classList.add('on');
+  };
+  function reset(){
+    rd=0; okN=0; badN=0; ended=false; answered=false;
+    $('okN').textContent='0'; $('badN').textContent='0';
+    $('overlay').classList.remove('on');
+    buildDial();
+    askOne();
+  }
+  $('reset').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

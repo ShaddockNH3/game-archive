@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四色分界 · 档案 2535</title>
+<meta name="ga:title" content="四色分界">
+<meta name="ga:tagline" content="三张行政分界图，邻着的两个区不能同色。先挑一支彩笔，再点区块上色，改色次数比区块数多给三次；染爆了，这张图就重新印。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#2c2c34;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(170deg,#e8e6ee 0%,#d1cedc 55%,#bab6c9 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#66627c;text-decoration:none;z-index:40}
+.back:hover{color:#2c2c34}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#827e96;z-index:40}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#24232e}
+.head p{margin:0 auto;max-width:388px;font-size:12.5px;line-height:1.85;color:#53506a}
+.head p b{color:#8a4a16;font-weight:600}
+.atlas{padding:14px 12px 15px;border-radius:10px;border:1px solid #a9a4bd;background:#f4f3f9;box-shadow:0 16px 30px rgba(45,40,65,.25)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 11px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#66627c}
+.hud b{color:#24232e;font-size:13px}
+.hud .bad b{color:#a8391f}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:5px;border-radius:8px;background:#1f2230;border:1px solid #33364a}
+.rcell{width:100%;min-width:0;aspect-ratio:1/1;border-radius:4px;border:0;padding:0;cursor:pointer;font:700 10px/1 ui-monospace,Menlo,monospace;color:rgba(30,24,10,.75);display:flex;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 3px}
+.rcell.c1{background:#f2c66d}
+.rcell.c2{background:#8fc7a8}
+.rcell.c3{background:#e08f7a}
+.rcell.c4{background:#8fa8dc}
+.rcell.c0{background:#d7d3c4;color:#6a675a}
+.rcell.conflict{box-shadow:inset 0 0 0 3px #c0392b;color:#fff}
+.pens{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.pen{min-height:50px;border-radius:9px;border:1px solid #a9a4bd;background:#e9e7f1;color:#2c2c34;font:700 12px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pen i{display:block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.25)}
+.pen[data-c="1"] i{background:#f2c66d}.pen[data-c="2"] i{background:#8fc7a8}.pen[data-c="3"] i{background:#e08f7a}.pen[data-c="4"] i{background:#8fa8dc}
+.pen.on{border-color:#6a5a2e;background:#fbf1cf;box-shadow:0 0 0 2px rgba(106,90,46,.35)}
+.msg{min-height:42px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#53506a}
+.msg.ok{color:#2f6224}.msg.no{color:#a8391f}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:44px;border-radius:8px;border:1px solid #a9a4bd;background:#ebe9f2;color:#2c2c34;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.row button:active{background:#d8d4e4}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #a9a4bd;border-radius:8px;background:rgba(244,243,249,.6);font-size:11.5px;line-height:1.85;color:#66627c}
+.tips b{color:#8a4a16}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,27,44,.9);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:10px;border:1px solid #a9a4bd;background:linear-gradient(180deg,#f6f5fb,#dedbe9)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#66627c}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#24232e}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#4c4961}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #9a8a6a;background:#efe9dc;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#84461c}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:8px;border:1px solid #a9a4bd;background:#edeaf5;color:#24232e;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2535 / map-color-four</div>
+<main class="wrap">
+  <header class="head">
+    <h1>四色分界</h1>
+    <p>三张行政分界图，一块有颜色，邻着的另一块就不能撞色。<br>手里只有<b>四支彩笔</b>：先点一支笔，再点区块上色。改色次数比区块数只多三次，用完还没画匀，这张图就重新印。</p>
+  </header>
+  <section class="atlas">
+    <div class="hud">
+      <span>第 <b id="hRound">1</b> / 3 张</span>
+      <span>可改色 <b id="hLeft">0</b> 次</span>
+      <span class="bad">已改 <b id="hUsed">0</b></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="pens" id="pens">
+      <button type="button" class="pen on" data-c="1"><i></i>1 黄</button>
+      <button type="button" class="pen" data-c="2"><i></i>2 绿</button>
+      <button type="button" class="pen" data-c="3"><i></i>3 红</button>
+      <button type="button" class="pen" data-c="4"><i></i>4 蓝</button>
+    </div>
+    <p class="msg" id="msg">先挑一支彩笔，再点区块给它上色；同色的相邻块会被红框标出来。</p>
+    <div class="row"><button type="button" id="btnAgain">重新印本张（次数清零）</button></div>
+  </section>
+  <p class="tips"><b>分界规矩：</b>每个区块都标着号。先点下方一支彩笔（选中的笔有金边），再点区块，它就被涂成这支笔的颜色；同一支笔在已同色的区块上点一下不扣次数。所有区块都上色、且没有任何两块相邻同色，这张图就算画匀。每真正改一次色算一次，上限是「区块数 + 3」——四色定理说四支笔一定够，只是先涂哪块、用哪色要想一想。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2535 · 分界图</div>
+    <h2 id="ctitle">三张分界图都画匀了</h2>
+    <p id="ctext">三张行政图，四支彩笔，邻着的区块没有一个撞色。可最后一张的着色表一填，你发现第 9 区用的红，和地图背面旧印的第 9 区用的红，编号对不上——这张图上，区号比区多了一个。</p>
+    <span class="frag" id="cfrag">FRAG-2535 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再染三张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var MAPS=[
+    [1,1,1,2,2,2, 1,1,3,3,2,2, 4,4,3,3,5,5, 4,6,6,3,5,5, 4,6,6,7,7,5, 4,4,6,7,7,7],
+    [1,1,2,2,2,3, 1,4,4,2,3,3, 1,4,5,5,5,3, 6,4,4,5,7,3, 6,6,8,8,7,7, 6,8,8,9,9,7],
+    [1,2,2,3,3,4, 1,2,5,5,3,4, 1,2,5,6,6,4, 7,2,5,6,8,8, 7,7,5,6,8,8, 7,9,9,9,8,8]
+  ];
+  var REG=6, ROUNDS=3, PEN_NAMES=['','黄','绿','红','蓝'];
+  var layout=[], regionCount=0, adj=[], colors=[], used=0, budget=0, pen=1, round=0, ended=false, busy=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function dab(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'triangle'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0007,t); g.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function buildAdj(){
+    adj=[];
+    for(var i=0;i<regionCount;i++) adj.push({});
+    for(var r=0;r<REG;r++) for(var c=0;c<REG;c++){
+      var a=layout[r*REG+c]-1;
+      var nbs=[];
+      if(r>0) nbs.push(layout[(r-1)*REG+c]-1);
+      if(r<REG-1) nbs.push(layout[(r+1)*REG+c]-1);
+      if(c>0) nbs.push(layout[r*REG+c-1]-1);
+      if(c<REG-1) nbs.push(layout[r*REG+c+1]-1);
+      for(var k=0;k<nbs.length;k++) if(nbs[k]!==a){ adj[a][nbs[k]]=1; adj[nbs[k]][a]=1; }
+    }
+  }
+  function loadMap(){
+    layout=MAPS[round].slice();
+    var mx=0;
+    for(var i=0;i<layout.length;i++) if(layout[i]>mx) mx=layout[i];
+    regionCount=mx;
+    buildAdj();
+    colors=[];
+    for(i=0;i<regionCount;i++) colors.push(0);
+    used=0; budget=regionCount+3;
+    $('hRound').textContent=round+1;
+    render();
+    say('第 '+(round+1)+' 张：'+regionCount+' 个区块，最多改色 '+budget+' 次。先选笔，再点区块。','');
+  }
+  function conflicts(){
+    var badMap={};
+    for(var i=0;i<regionCount;i++){
+      if(!colors[i]) continue;
+      for(var j in adj[i]) if(parseInt(j,10)>i && colors[parseInt(j,10)]===colors[i]){ badMap[i]=1; badMap[parseInt(j,10)]=1; }
+    }
+    return badMap;
+  }
+  function render(){
+    var badMap=conflicts();
+    var html='';
+    for(var r=0;r<REG;r++) for(var c=0;c<REG;c++){
+      var reg=layout[r*REG+c]-1, col=colors[reg];
+      var cls='rcell c'+col+(badMap[reg]?' conflict':'');
+      html+='<button type="button" class="'+cls+'" data-reg="'+reg+'">'+(reg+1)+'</button>';
+    }
+    $('grid').innerHTML=html;
+    $('hLeft').textContent=Math.max(0,budget-used);
+    $('hUsed').textContent=used;
+    var pens=$('pens').querySelectorAll('button');
+    for(var k=0;k<pens.length;k++) pens[k].classList.toggle('on', parseInt(pens[k].getAttribute('data-c'),10)===pen);
+  }
+  function allColored(){
+    for(var i=0;i<regionCount;i++) if(!colors[i]) return false;
+    return true;
+  }
+  function paint(reg){
+    if(ended||busy) return;
+    if(colors[reg]===pen){ say('区块 '+(reg+1)+' 已经是'+PEN_NAMES[pen]+'色了，换支笔或换个区块。',''); return; }
+    colors[reg]=pen;
+    used++;
+    dab(300+pen*70,55,'sine');
+    render();
+    if(allColored() && Object.keys(conflicts()).length===0){
+      busy=true;
+      dab(820,130); setTimeout(function(){ dab(1080,140); },90);
+      say('第 '+(round+1)+' 张画匀了！用了 '+used+' 次改色。','ok');
+      round++;
+      if(round>=ROUNDS){ ended=true; setTimeout(function(){ finish(true); },620); return; }
+      setTimeout(function(){ if(ended) return; busy=false; loadMap(); },760);
+      return;
+    }
+    if(used>=budget){
+      ended=true; busy=true;
+      dab(150,190,'sawtooth');
+      say('改色次数用完了，图上还有区块没画对。','no');
+      setTimeout(function(){ finish(false); },650);
+      return;
+    }
+    var n=Object.keys(conflicts()).length;
+    say('区块 '+(reg+1)+' 涂成了'+PEN_NAMES[pen]+'色。'+(n?('还有 '+n+' 个区块在撞色，'):'目前没撞色，')+'还能改 '+(budget-used)+' 次。','');
+  }
+
+  function store(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2535')<0){ a.push('FRAG-2535'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true; busy=true;
+    $('cno').textContent=won?'ARCHIVE 2535 · 分界图':'ARCHIVE 2535 · 重印分界图';
+    $('ctitle').textContent=won?'三张分界图都画匀了':'改色用完，还在撞色';
+    $('ctext').textContent=won
+      ?'三张行政图，四支彩笔，邻着的区块没有一个撞色。可最后一张的着色表一填，你发现第 9 区用的红，和地图背面旧印的第 9 区用的红，编号对不上——这张图上，区号比区多了一个。'
+      :'改色次数爆了，制图科把图重新印了一张白坯。按「再染三张」，先挑相邻区块最多的那块上色，再一圈圈往外推，每块只上一次色。';
+    $('cfrag').textContent=won?'FRAG-2535 · 已收入':'FRAG-2535 · 未收入';
+    if(won) store();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    round=0; ended=false; busy=false; pen=1;
+    $('overlay').classList.remove('on');
+    loadMap();
+  }
+
+  $('grid').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.rcell');
+    if(!b) return;
+    paint(parseInt(b.getAttribute('data-reg'),10));
+  });
+  $('pens').addEventListener('click', function(ev){
+    var b=ev.target.closest('button.pen');
+    if(!b||ended||busy) return;
+    pen=parseInt(b.getAttribute('data-c'),10);
+    dab(420+pen*40,45,'sine');
+    render();
+    say('换上了'+PEN_NAMES[pen]+'笔，去点要涂的区块。','');
+  });
+  $('btnAgain').addEventListener('click', function(){
+    if(ended||busy) return;
+    loadMap();
+    say('本张重新印过，改色次数也清零。','');
+  });
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

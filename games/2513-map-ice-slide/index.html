@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冰原滑标 · 档案 2513</title>
+<meta name="ga:title" content="冰原滑标">
+<meta name="ga:tagline" content="雪原上的测标一推就滑，不撞上雪墙就停不下来。三片冰原，滑行次数比最短路线只多几步，滑过头就得重来。">
+<meta name="ga:category" content="puzzle">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 44px;color:#25323d;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(175deg,#eef4f8 0%,#d3e2ec 58%,#b9cfdd 100%)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#5e7789;text-decoration:none;z-index:40}
+.back:hover{color:#1f3a50}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#7a91a3;z-index:40}
+.wrap{width:100%;max-width:410px;margin:0 auto}
+.head{text-align:center;margin-bottom:12px}
+.head h1{margin:0 0 7px;font:800 clamp(26px,7.6vw,34px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.2em;text-indent:.2em;color:#1d3346}
+.head p{margin:0 auto;max-width:388px;font-size:12.5px;line-height:1.85;color:#4a6276}
+.head p b{color:#1d5d8a;font-weight:600}
+.slab{padding:13px 12px 14px;border-radius:14px;border:1px solid #93b1c5;background:linear-gradient(180deg,#f7fbfd,#dce9f1);box-shadow:0 16px 30px rgba(40,70,95,.25)}
+.hud{display:flex;justify-content:space-between;margin:0 2px 10px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#51697c}
+.hud b{color:#1d3346;font-size:13px}
+.hud .warn b{color:#b0442a}
+.board{display:grid;gap:3px;justify-content:center;padding:7px;border-radius:10px;background:#c3d8e5;border:1px solid #93b1c5;width:max-content;max-width:100%;margin:0 auto}
+.cell{width:38px;height:38px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+.cell.snow{background:linear-gradient(160deg,#ffffff,#e4eff6);box-shadow:inset 0 -2px 0 rgba(130,165,190,.25)}
+.cell.wall{background:linear-gradient(160deg,#6d8ea6,#476a85);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.cell.mark{background:linear-gradient(160deg,#fff3cf,#f4d98c);box-shadow:inset 0 0 0 2px #c99427}
+.cell.mark::after{content:"▲";color:#8a5c12;font-size:14px}
+.cell.mark.got{background:linear-gradient(160deg,#d9f0d0,#a9d695);box-shadow:inset 0 0 0 2px #4d8a3a}
+.cell.mark.got::after{content:"✓";color:#2c5e1e;font-size:15px;font-weight:700}
+.cell .sled{width:76%;height:76%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffffff,#7fb6d8 58%,#2c6b96);color:#0f2c42;font:700 14px/1 "Songti SC","STSong",serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(60,130,180,.55)}
+.pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,48px);gap:7px;justify-content:center;margin-top:12px}
+.pad button{border-radius:11px;border:1px solid #7da0b8;background:#e6f0f7;color:#1d3b52;font:700 19px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;user-select:none}
+.pad button:active{background:#c3d9e8}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #93b1c5;background:#e9f2f8;color:#254055;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.row button:active{background:#cfe0ec}
+.msg{min-height:40px;margin:12px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#4a6276}
+.msg.ok{color:#2c6a2a}.msg.no{color:#b0442a}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #93b1c5;border-radius:10px;background:rgba(240,247,252,.6);font-size:11.5px;line-height:1.85;color:#51697c}
+.tips b{color:#1d5d8a}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,38,52,.88);z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #93b1c5;background:linear-gradient(180deg,#f8fbfd,#d9e7f0)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5e7789}
+.card h2{margin:12px 0 10px;font:700 21px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.08em;color:#1d3346}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#42596c}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #7da0b8;background:#e6f0f7;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#1d5d8a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #7da0b8;background:#e4eff7;color:#1d3346;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2513 / map-ice-slide</div>
+<main class="wrap">
+  <header class="head">
+    <h1>冰原滑标</h1>
+    <p>雪原上立着三片测标，风一起，标就顺着冰面直滑出去。<br>推一次方向，<b>滑到撞墙才停</b>；停在三片测标上，这一片冰原就算测完。</p>
+  </header>
+  <section class="slab">
+    <div class="hud">
+      <span>冰原 <b id="hLv">1</b> / 3</span>
+      <span>测标 <b id="hGot">0</b> / <span id="hAll">2</span></span>
+      <span class="warn">滑行 <b id="hMove">0</b> / <span id="hLim">7</span></span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="pad">
+      <button class="u" type="button" data-dr="-1" data-dc="0">↑</button>
+      <button class="l" type="button" data-dr="0" data-dc="-1">←</button>
+      <button class="d" type="button" data-dr="1" data-dc="0">↓</button>
+      <button class="r" type="button" data-dr="0" data-dc="1">→</button>
+    </div>
+    <div class="row"><button type="button" id="btnAgain">重立本片测标</button></div>
+    <p class="msg" id="msg">挑一个方向推出去，滑到撞墙才停。</p>
+  </section>
+  <p class="tips"><b>滑原规矩：</b>标只能停在雪墙前一格；路上经过的测标不算数，得正好停在上面。滑行次数超过上限（7 / 9 / 12），这一片冰原就封冻重立。</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2513 · 冰原测标</div>
+    <h2 id="ctitle">三片冰原都测完了</h2>
+    <p id="ctext">六枚测标，一枚不落。收工的时候你回头看了一眼：三道滑痕停在同一个点上，像是雪底下有谁一直在悄悄接住它们。</p>
+    <span class="frag" id="cfrag">FRAG-2513 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">再滑三片</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var FIELDS=[
+    { rows:["#######","#P...T#","#.###.#","#T....#","#######"], limit:7 },
+    { rows:["#######","#.#.P.#","##..#.#","##...T#","#T.####","#######"], limit:9 },
+    { rows:["########","#.....##","#.##...#","#.T.T###","#.....##","#.T#.P.#","########"], limit:12 }
+  ];
+  var lv=0, H=0, W=0, walls=[], targets=[], got={}, pr=0, pc=0, moves=0, limit=7, sliding=false, ended=false, audio=null;
+  function $(id){ return document.getElementById(id); }
+  function chime(f,d,wave){
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain();
+      o.type=wave||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0008,t); g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function say(t,c){ var m=$('msg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+  function k(r,c){ return r+','+c; }
+  function setupField(){
+    var f=FIELDS[lv];
+    H=f.rows.length; W=Math.max.apply(null,f.rows.map(function(s){ return s.length; }));
+    limit=f.limit; moves=0; sliding=false;
+    walls=[]; targets=[]; got={};
+    for(var r=0;r<H;r++){
+      walls.push([]);
+      for(var c=0;c<W;c++){
+        var ch=f.rows[r].charAt(c)||' ';
+        walls[r][c]=(ch==='#');
+        if(ch==='T') targets.push(k(r,c));
+        if(ch==='P'){ pr=r; pc=c; }
+      }
+    }
+    draw();
+    say('第 '+(lv+1)+' 片冰原：'+targets.length+' 枚测标，最多滑 '+limit+' 次。','');
+  }
+  function draw(){
+    var html='';
+    for(var r=0;r<H;r++){
+      for(var c=0;c<W;c++){
+        var cls='cell ', kk=k(r,c);
+        if(walls[r][c]) cls+='wall';
+        else if(targets.indexOf(kk)>=0) cls+='mark'+(got[kk]?' got':'');
+        else cls+='snow';
+        html+='<div class="'+cls+'">';
+        if(!walls[r][c] && r===pr && c===pc) html+='<span class="sled">标</span>';
+        html+='</div>';
+      }
+    }
+    var b=$('board');
+    b.style.gridTemplateColumns='repeat('+W+',38px)';
+    b.innerHTML=html;
+    $('hLv').textContent=lv+1;
+    $('hAll').textContent=targets.length;
+    $('hGot').textContent=gotCount();
+    $('hMove').textContent=moves;
+    $('hLim').textContent=limit;
+  }
+  function gotCount(){
+    var n=0;
+    for(var i=0;i<targets.length;i++) if(got[targets[i]]) n++;
+    return n;
+  }
+  function slide(dr,dc){
+    if(sliding||ended) return;
+    var nr=pr, nc=pc;
+    while(true){
+      var tr=nr+dr, tc=nc+dc;
+      if(tr<0||tr>=H||tc<0||tc>=W||walls[tr][tc]) break;
+      nr=tr; nc=tc;
+    }
+    if(nr===pr && nc===pc){ chime(170,110,'sawtooth'); say('这个方向一出去就是雪墙，滑不动。','no'); return; }
+    pr=nr; pc=nc; moves++;
+    chime(560,130,'triangle');
+    var here=k(pr,pc);
+    if(targets.indexOf(here)>=0 && !got[here]){
+      got[here]=1;
+      chime(820,120,'sine');
+      say('停在测标上了！已立 '+gotCount()+' / '+targets.length+'，滑了 '+moves+' 次。','ok');
+    } else {
+      say('一路滑到墙边才停，滑了 '+moves+' / '+limit+' 次。','');
+    }
+    draw();
+    if(gotCount()>=targets.length){
+      sliding=true;
+      chime(900,150); setTimeout(function(){ chime(1200,150); },95);
+      lv++;
+      if(lv>=FIELDS.length){ ended=true; setTimeout(function(){ finish(true); },780); return; }
+      setTimeout(function(){ if(ended) return; sliding=false; setupField(); },950);
+      return;
+    }
+    if(moves>=limit){
+      ended=true;
+      chime(140,210,'sawtooth');
+      say('滑行次数用完了，还有测标没立上。','no');
+      setTimeout(function(){ finish(false); },650);
+    }
+  }
+  function save(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2513')<0){ a.push('FRAG-2513'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(won){
+    ended=true;
+    $('cno').textContent=won?'ARCHIVE 2513 · 冰原测标':'ARCHIVE 2513 · 冰原封冻';
+    $('ctitle').textContent=won?'三片冰原都测完了':'滑过头，封冻了';
+    $('ctext').textContent=won
+      ?'六枚测标，一枚不落。收工的时候你回头看了一眼：三道滑痕停在同一个点上，像是雪底下有谁一直在悄悄接住它们。'
+      :'滑行次数用完，冰面「咯吱」一声冻实了。按「再滑三片」，想清楚每次停在哪一格，再推出去。';
+    $('cfrag').textContent=won?'FRAG-2513 · 已收入':'FRAG-2513 · 未收入';
+    if(won) save();
+    $('overlay').classList.add('on');
+  }
+  function restart(){
+    lv=0; ended=false; sliding=false;
+    $('overlay').classList.remove('on');
+    setupField();
+  }
+
+  document.querySelector('.pad').addEventListener('click', function(ev){
+    var b=ev.target.closest('button');
+    if(!b) return;
+    slide(parseInt(b.getAttribute('data-dr'),10), parseInt(b.getAttribute('data-dc'),10));
+  });
+  window.addEventListener('keydown', function(ev){
+    if(ev.key==='ArrowUp'){ ev.preventDefault(); slide(-1,0); }
+    else if(ev.key==='ArrowDown'){ ev.preventDefault(); slide(1,0); }
+    else if(ev.key==='ArrowLeft'){ ev.preventDefault(); slide(0,-1); }
+    else if(ev.key==='ArrowRight'){ ev.preventDefault(); slide(0,1); }
+  });
+  $('btnAgain').addEventListener('click', function(){
+    if(ended) return;
+    setupField();
+  });
+  $('again').addEventListener('click', restart);
+
+  window.__GA_FINISH=function(){
+    finish(true);
+  };
+  restart();
+})();
+</script>
+</body>
+</html>

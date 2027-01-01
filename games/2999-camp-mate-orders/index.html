@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给同伴留指令 · 档案 2999</title>
+<meta name="ga:title" content="给同伴留指令">
+<meta name="ga:tagline" content="你先下山了，同伴还留在石堆这头，看不清路。纸条上最多写七条：前进、左转、右转。写错一条，他就多绕一圈山。">
+<meta name="ga:category" content="meta">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{min-height:100vh;padding:56px 14px 42px;color:#e9ece4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#282d26 0%,#1a1f1a 55%,#0c100d)}
+.back{position:fixed;left:14px;top:16px;font:11px/1 ui-monospace,Menlo,monospace;color:#94a391;text-decoration:none;z-index:40}
+.tag{position:fixed;right:14px;top:16px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#758573;z-index:40}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+.head{text-align:center;margin-bottom:11px}
+.head h1{margin:0 0 7px;font:700 clamp(24px,7vw,32px)/1.2 "Songti SC","STSong","SimSun",serif;letter-spacing:.14em;text-indent:.14em;color:#f0f3ea}
+.head p{margin:0 auto;max-width:392px;font-size:12.5px;line-height:1.85;color:#aab6a6}
+.head p b{color:#ffd27a;font-weight:600}
+.hud{display:flex;justify-content:space-between;margin:0 2px 9px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#93a091}
+.hud b{color:#ffd27a;font-size:13px}
+.panel{padding:13px 12px;border-radius:14px;border:1px solid #3c4a3c;background:linear-gradient(180deg,#222922,#111511);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.gridwrap{display:flex;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;max-width:286px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:8px;border:1px solid #2c3a2e;background:#18201a;display:flex;align-items:center;justify-content:center;font:700 15px/1 "Songti SC",serif;color:#a9b8a5}
+.cell.rock{background:repeating-linear-gradient(135deg,#2a312c 0 6px,#222925 6px 12px);border-color:#3a443c;color:#6f7c74}
+.cell.tent{background:linear-gradient(160deg,#4a3717,#2a1f0d);border-color:#b08a40;color:#ffd27a;font-size:18px}
+.cell.hiker{border-color:#8fd0ff;box-shadow:0 0 0 2px #8fd0ff inset}
+.cell .man{display:inline-block;font-size:17px;color:#9ed8ff;transition:transform .16s}
+.queuebox{margin-top:11px;padding:9px 10px;border-radius:10px;border:1px dashed #4a5a48;background:rgba(8,12,9,.6)}
+.qtitle{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b998a;margin-bottom:7px}
+.queue{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+.q{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:32px;padding:0 8px;border-radius:8px;border:1px solid #5b6c59;background:#1c2a1e;color:#e3ecdf;font:600 12.5px/1 "PingFang SC","Microsoft YaHei",sans-serif}
+.q.now{border-color:#ffd27a;color:#ffd27a}
+.q.emptyhint{min-width:auto;border:0;background:transparent;color:#6d7c6c;font-weight:400}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.keys button{min-height:52px;border-radius:11px;border:1px solid #4d5e4c;background:#1c2820;color:#e3ecdf;font:700 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.keys button:active{background:#2a3b2e}
+.keys button[disabled]{opacity:.4}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;min-height:46px;border-radius:11px;border:1px solid #4d5e4c;background:#17211b;color:#bccabb;font:600 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.row button.go{flex:1.4;border:0;background:linear-gradient(180deg,#f4d48d,#d29c3c);color:#31210a;font-weight:800;box-shadow:0 4px 0 #7a551a}
+.row button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7a551a}
+.row button[disabled]{opacity:.45}
+.msg{min-height:46px;margin:11px 2px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#aab6a6}
+.msg.ok{color:#a8dd8c}.msg.no{color:#f1957b}
+.tips{margin:12px 0 0;padding:9px 11px;border:1px dashed #3c4a3c;border-radius:10px;background:rgba(7,10,8,.6);font-size:11.5px;line-height:1.85;color:#93a091}
+.tips b{color:#ffd27a}
+.overlay{position:fixed;inset:0;background:rgba(5,7,5,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.overlay.on{display:flex}
+.card{width:100%;max-width:350px;max-height:88vh;overflow:auto;padding:24px 20px 20px;text-align:center;border-radius:14px;border:1px solid #5a6b4c;background:linear-gradient(180deg,#1f281d,#0b0f0a)}
+.cno{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#93a091}
+.card h2{margin:12px 0 10px;font:700 22px/1.4 "Songti SC","STSong","SimSun",serif;letter-spacing:.1em;color:#f0f3ea}
+.card p{margin:0 0 16px;font-size:12.5px;line-height:1.95;color:#aab6a6}
+.frag{display:inline-block;margin-bottom:16px;padding:5px 13px;border-radius:99px;border:1px solid #7d8a54;background:#111a12;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffd27a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts a,.acts button{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 8px;border-radius:10px;border:1px solid #4f6046;background:#17251a;color:#e8f0e4;font:600 13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 游戏档案</a>
+<div class="tag">No.2999 / camp-mate-orders</div>
+<main class="wrap">
+  <header class="head">
+    <h1>给同伴留指令</h1>
+    <p>你先下山了，同伴还留在石堆这头，看不清路。<br>纸条上<b>最多写七条</b>：前进、左转、右转。写错一条，他就多绕一圈山。</p>
+  </header>
+  <div class="hud">
+    <span>已写 <b id="lenN">0</b> / 7 条</span>
+    <span>同伴朝 <b id="dirN">东</b></span>
+  </div>
+  <section class="panel">
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <div class="queuebox">
+      <div class="qtitle">纸条上的指令（按顺序执行）</div>
+      <div class="queue" id="queue"></div>
+    </div>
+    <div class="keys">
+      <button type="button" data-cmd="F">↑ 前进</button>
+      <button type="button" data-cmd="L">↺ 左转</button>
+      <button type="button" data-cmd="R">↻ 右转</button>
+    </div>
+    <div class="row">
+      <button type="button" id="undoBtn">删最后一条</button>
+      <button type="button" class="go" id="runBtn">交 给 他</button>
+    </div>
+    <p class="msg" id="msg">同伴站在右下角，面朝东。七条指令之内，把他带到左上方那顶帐篷。</p>
+  </section>
+  <p class="tips"><b>写指令须知：</b>「前进」走一格，撞上石头就停下不动，整张纸条作废。「左转」「右转」原地转向，不走路。帐篷在起点往左两列、往上四排的地方，路上有两列石头——先自己数好，再落笔。</p>
+</main>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="cno" id="cno">ARCHIVE 2999 · 同伴走到了帐篷口</div>
+    <h2 id="ctitle">纸条上的七条，一条不多</h2>
+    <p id="ctext">同伴停在帐篷前，把纸条翻过来看背面，又翻回来——背面也写满了字，笔迹和你的一模一样，内容是再走一遍的指令。他抬头朝你下山的方向挥了挥手，手里那张纸条，比你写的那张，长出一截。</p>
+    <span class="frag" id="cfrag">FRAG-2999 · 已收入</span>
+    <div class="acts">
+      <a href="../../index.html">回到档案室</a>
+      <button id="again" type="button">重写纸条</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var MAP=['..T..','...#.','...#.','.#.#.','S....'];
+  var N=5, MAXCMD=7, START=[4,0], STARTDIR=1;
+  var DIRNAME=['北','东','南','西'], DR=[-1,0,1,0], DC=[0,1,0,-1];
+  var CMDNAME={F:'前进',L:'左转',R:'右转'};
+  var queue=[], r=START[0], c=START[1], dir=STARTDIR, running=false, done=false, ac=null, timers=[];
+  function $(i){ return document.getElementById(i); }
+  function later(fn,ms){ var t=setTimeout(fn,ms); timers.push(t); return t; }
+  function wipe(){ for(var i=0;i<timers.length;i++) clearTimeout(timers[i]); timers=[]; }
+  function step(f,d,w){
+    try{
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      o.type=w||'sine'; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d/1000+0.03);
+    }catch(e){}
+  }
+  function txt(t,k){ var m=$('msg'); m.textContent=t; m.className='msg'+(k?' '+k:''); }
+  function rockAt(x,y){ return x<0||y<0||x>=N||y>=N||MAP[y].charAt(x)==='#'; }
+  function tentAt(x,y){ return MAP[y].charAt(x)==='T'; }
+  function render(execIdx){
+    var box=$('grid'); box.innerHTML='';
+    for(var y=0;y<N;y++){
+      for(var x=0;x<N;x++){
+        var ch=MAP[y].charAt(x), cls='cell';
+        var inner='';
+        if(ch==='#'){ cls+=' rock'; inner='石'; }
+        else if(ch==='T'){ cls+=' tent'; inner='帐'; }
+        if(x===c&&y===r){
+          cls+=' hiker';
+          inner='<span class="man" style="transform:rotate('+(dir*90)+'deg)">▲</span>';
+        }
+        var d=document.createElement('div');
+        d.className=cls; d.innerHTML=inner;
+        box.appendChild(d);
+      }
+    }
+    $('lenN').textContent=queue.length;
+    $('dirN').textContent=DIRNAME[dir];
+    var q=$('queue'); q.innerHTML='';
+    if(!queue.length){
+      q.innerHTML='<span class="q emptyhint">（还空着。点下面的按钮写指令）</span>';
+    } else {
+      for(var i=0;i<queue.length;i++){
+        var s=document.createElement('span');
+        s.className='q'+(execIdx===i?' now':'');
+        s.textContent=(i+1)+'. '+CMDNAME[queue[i]];
+        q.appendChild(s);
+      }
+    }
+    var keys=document.querySelectorAll('.keys button');
+    for(var k=0;k<keys.length;k++) keys[k].disabled=running||done;
+    $('runBtn').disabled=running||done||!queue.length;
+    $('undoBtn').disabled=running||done||!queue.length;
+  }
+  function addCmd(k){
+    if(running||done) return;
+    if(queue.length>=MAXCMD){ step(170,90,'sine'); txt('纸条只有七格，写满了。删一条再写。','no'); return; }
+    queue.push(k);
+    step(420+queue.length*30,55,'triangle');
+    render(-1);
+    txt('写了第 '+queue.length+' 条：'+CMDNAME[k]+'。','');
+  }
+  function undo(){
+    if(running||done||!queue.length) return;
+    var gone=queue.pop();
+    step(260,60,'sine');
+    render(-1);
+    txt('删掉了最后一条：'+CMDNAME[gone]+'。','');
+  }
+  function run(){
+    if(running||done||!queue.length) return;
+    running=true; wipe();
+    r=START[0]; c=START[1]; dir=STARTDIR;
+    render(-1);
+    var idx=0;
+    function next(){
+      if(idx>=queue.length){
+        running=false; render(-1);
+        if(tentAt(c,r)){ return; }
+        step(130,300,'sawtooth');
+        txt('指令用完了，同伴停在半路，没找到帐篷。','no');
+        later(function(){ finish(false); },650);
+        return;
+      }
+      var k=queue[idx];
+      render(idx);
+      if(k==='L'){
+        dir=(dir+3)%4; step(300,50,'sine');
+      } else if(k==='R'){
+        dir=(dir+1)%4; step(340,50,'sine');
+      } else {
+        var nr=r+DR[dir], nc=c+DC[dir];
+        if(rockAt(nc,nr)){
+          running=false; render(idx);
+          step(120,320,'sawtooth');
+          txt('「前进」撞上了石头——同伴在石堆前站住了，纸条作废。','no');
+          later(function(){ finish(false); },650);
+          return;
+        }
+        r=nr; c=nc; step(460,45,'sine');
+      }
+      idx++;
+      if(tentAt(c,r)){
+        running=false; render(-1);
+        step(720,150,'triangle'); later(function(){ step(920,200,'sine'); },110);
+        txt('同伴走到帐篷口了！用了 '+idx+' 条指令。','ok');
+        later(function(){ finish(true); },650);
+        return;
+      }
+      render(idx);
+      later(next,360);
+    }
+    later(next,300);
+  }
+  function persist(){
+    try{
+      var a=JSON.parse(localStorage.getItem('gameArchiveFrag')||'[]');
+      if(!Array.isArray(a)) a=[];
+      if(a.indexOf('FRAG-2999')<0){ a.push('FRAG-2999'); localStorage.setItem('gameArchiveFrag',JSON.stringify(a)); }
+    }catch(e){}
+  }
+  function finish(win){
+    done=true; running=false; wipe();
+    if(win) persist();
+    $('cno').textContent=win?'ARCHIVE 2999 · 同伴走到了帐篷口':'ARCHIVE 2999 · 纸条作废';
+    $('ctitle').textContent=win?'纸条上的七条，一条不多':'他在石堆前站了很久';
+    $('ctext').textContent=win
+      ?'同伴停在帐篷前，把纸条翻过来看背面，又翻回来——背面也写满了字，笔迹和你的一模一样，内容是再走一遍的指令。他抬头朝你下山的方向挥了挥手，手里那张纸条，比你写的那张，长出一截。'
+      :'同伴照着纸条走了一半就停住了，低头把纸条折好收进兜里。后来你问他为什么不走了，他说：「纸条最后一行还有字，你写的是——原地等我回来。」可你记得，你只写了七条。';
+    $('cfrag').textContent=win?'FRAG-2999 · 已收入':'FRAG-2999 · 未收入';
+    $('overlay').classList.add('on');
+  }
+  function reset(){
+    wipe();
+    queue=[]; r=START[0]; c=START[1]; dir=STARTDIR; running=false; done=false;
+    $('overlay').classList.remove('on');
+    render(-1);
+    txt('同伴站在右下角，面朝东。七条指令之内，把他带到左上方那顶帐篷。','');
+  }
+  document.querySelector('.keys').addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-cmd]');
+    if(!b) return;
+    addCmd(b.getAttribute('data-cmd'));
+  });
+  $('undoBtn').addEventListener('click',undo);
+  $('runBtn').addEventListener('click',run);
+  $('again').addEventListener('click',reset);
+  window.__GA_FINISH=function(){
+    done=true; running=false; wipe(); persist();
+    $('cno').textContent='ARCHIVE 2999 · 同伴走到了帐篷口';
+    $('ctitle').textContent='纸条上的七条，一条不多';
+    $('ctext').textContent='同伴停在帐篷前，把纸条翻过来看背面，又翻回来——背面也写满了字，笔迹和你的一模一样，内容是再走一遍的指令。他抬头朝你下山的方向挥了挥手，手里那张纸条，比你写的那张，长出一截。';
+    $('cfrag').textContent='FRAG-2999 · 已收入';
+    $('overlay').classList.add('on');
+  };
+  var gridTaps=0;
+  $('grid').addEventListener('click',function(){
+    gridTaps++;
+    if(gridTaps===8) txt('你数了数石头，四块。可刚才画地图的时候，明明只画了三块。','');
+  });
+  reset();
+})();
+</script>
+</body>
+</html>
