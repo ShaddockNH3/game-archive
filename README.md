@@ -8,8 +8,8 @@
 
 ```text
 game-archive/
-├── index.html          # 大厅入口（卡片、搜索/类别筛选、随便一份、返回定位、彩蛋）
-├── archive.json        # 唯一事实来源（2500 条目录、分类、异常编号）
+├── index.html          # 大厅入口（卡片、搜索/类别/主题筛选、进度筛选、排序、随便一份、返回定位、彩蛋）
+├── archive.json        # 唯一事实来源（2500 条目录、分类、主题批次、异常编号）
 ├── archive.js          # 由 build-archive.js 生成（file:// 下注入数据）
 ├── games/001..2501-*/  # 2500 份单文件游戏（零外链，各含 index.html；019 留给隐藏档案）
 ├── basement/           # 隐藏页面（不列入 archive.json，Web Audio 合成音效）
@@ -17,12 +17,12 @@ game-archive/
     ├── build-archive.js
     ├── check.js
     ├── check-new.js    # 新增档案（110–2501）专用体检 + 无头 Chrome 冒烟
-    └── e2e/            # CDP 无头 Chrome 端到端测试（128 个用例）
+    └── e2e/            # CDP 无头 Chrome 端到端测试（130 个用例）
 ```
 
 ## 快速开始
 
-双击根 `index.html` 打开大厅：可按标题 / 编号 / slug 搜索、按类别筛选，或点「随便一份」随机开一局；每份档案通关会写入 `FRAG-NN`。
+双击根 `index.html` 打开大厅：可按标题 / 编号 / slug / 主题名搜索，按类别（5 类）或主题批次（42 组：主线、初批追加与 40 个主题批次）筛选，按编号 / 标题 / 分类排序，或点「随便一份」随机开一局（优先挑当前筛选里还没通关的）；每份档案通关会写入 `FRAG-NN`，进度筛选可切「未通关 / 已通关」。
 从任意一份档案退回大厅时，会回到刚才那一格（滚动定位 + 高亮 + 「已回到 No.xxx」提示），不会被扔回最前面；也认 `?from=编号` / `#from-编号`。
 集齐主线 18 个编号（001–018）后大厅底部出现暗门通往 `basement/index.html`（019 号柜可选「把我归档 / 再等等」，`♪ 音效` 可关）；
 020–2501 是追加档案（共 2482 份），也计入编号统计，但不影响暗门。共 2500 份，编号到 2501（中间空着的 019 是地下室那位）。
@@ -45,8 +45,9 @@ node tools/e2e/run.js all            # 运行全部端到端测试
 新增档案的硬性约定（`tools/check-new.js` 会逐条校验）：
 
 - 单文件、零外链、`file://` 可玩；包含 <meta name="viewport"> 与三个档案 meta：`ga:title`、`ga:tagline`、`ga:category`（`ad` / `puzzle` / `mystery` / `meta` / `classic`）。
+- `archive.json` 条目另带 `batch` 与 `theme`：`batch` 为 `main`（001–018 主线）、`early`（020–109 初批追加）或 `01`–`40`（主题批次号），`theme` 为该批主题名；`tools/check.js` 校验同批次主题名一致、编号连续，且合起来覆盖 001–2501（019 除外）。
 - 左上返回 `../../index.html`，右上编号牌 `No.NNN / SLUG`。
-- 结局层 `#overlay`（显示时加 `.on`）内有 `.frag` 徽标；通关函数写 `FRAG-NNN` 进 `localStorage.gameArchiveFrag`，并暴露 `window.__GA_FINISH`（自动化测试在初始状态直接调用它也必须能弹出结局层并入库）。
+- 结局层 `#overlay`（显示时加 `.on`）内有 `.frag` 徽标；通关函数写 `FRAG-NNN` 进 `localStorage.gameArchiveFrag`，并暴露 `window.__GA_FINISH`（自动化测试在初始状态直接调用它也必须能弹出结局层并入库）。`__GA_FINISH` 只许给测试调用，不得绑在内联事件或点击/按键监听上（`tools/check.js` 会拦）。
 - 390px 手机宽与 1100px 桌面宽都不横向溢出；页面初始加载与结局阶段无控制台报错。
 
 ### 原 108 份（001–109，含隐藏编号 019 与旧终章 109）
@@ -164,7 +165,7 @@ node tools/e2e/run.js all            # 运行全部端到端测试
 
 ### 扩充 2392 份（110–2501，40 个主题批次）
 
-完整 2500 条清单（目录 / 标题 / 标语 / 分类 / FRAG）以 `archive.json` 为准，大厅直接从 `archive.js` 渲染；下表只列批次主题，不把 README 写成电话簿。
+完整 2500 条清单（目录 / 标题 / 标语 / 分类 / 主题批次 / FRAG）以 `archive.json` 为准，大厅直接从 `archive.js` 渲染并可按 `batch`/`theme` 筛选；下表只列批次主题，不把 README 写成电话簿。
 
 | 批次 | 编号 | 主题 | 份数 | 代表档案 |
 | --- | --- | --- | --- | --- |
@@ -229,14 +230,14 @@ node tools/e2e/run.js all            # 运行全部端到端测试
 ## 测试命令
 
 ```bash
-node tools/check.js                    # 全库：archive.js 同步、内联脚本、CSS 配平、外链与乱码
+node tools/check.js                    # 全库：archive.js 同步、主题批次连续覆盖、测试钩子不可绑定、内联脚本、CSS 配平、外链与乱码
 node tools/check-new.js 110 2501 --smoke   # 新增 2392 份：结构约定 + 相似度 + 无头 Chrome 冒烟（约 9 分钟）
-node tools/e2e/run.js all              # 全量 E2E（128 个用例）
+node tools/e2e/run.js all              # 全量 E2E（130 个用例）
 node tools/e2e/run.js 005 017 new1     # 仅运行指定编号 / 分片
-node tools/e2e/run.js hall hallfilter hallreturn hallegs basement mobile
+node tools/e2e/run.js hall hallfilter hallindex hallreturn hallegs realplay basement mobile
 ```
 
-E2E 用例 = 原 108 份逐份单测 + `hall` + `hallfilter`（搜索 / 筛选 / 随机一份）+ `hallreturn`（从档案返回后回到刚才那一格）+ `hallegs`（搜索暗号 / 彩蛋档案清单 / Konami / 连点）+ `basement` + `mobile`（390px：原有档案全量 + 新增档案每 25 份抽 1 份）
+E2E 用例 = 原 108 份逐份单测 + `hall` + `hallfilter`（搜索 / 类别 / 随机一份）+ `hallindex`（主题批次 / 通关进度筛选 / 排序 / 返回定位清筛选 / 随机优先未通关）+ `hallreturn`（从档案返回后回到刚才那一格）+ `hallegs`（搜索暗号 / 彩蛋档案清单 / Konami / 连点）+ `realplay`（7 份不调 `__GA_FINISH`、用真实点击/键盘打通的抽检）+ `basement` + `mobile`（390px：原有档案全量 + 新增档案每 25 份抽 1 份）
 + `new1`–`new14`（110–2501 共 2392 份分 14 片批量冒烟：单页复用的无头 Chrome 逐份加载，检查无报错、390 宽无溢出、`__GA_FINISH`、结局层显示与 `FRAG-NN` 入库）。
 每个 E2E 用例独立启动无头 Chrome 并隔离 `localStorage`；原有 108 份单测自动走到结局并断言 `FRAG-NN` 写入，部分关卡含自动化策略
 （BFS/DFS 找解、像素读门、对弈、按 `data-seq` 复现记忆序列、压缩 `setTimeout` 跑界面动画等；
@@ -250,6 +251,7 @@ E2E 用例 = 原 108 份逐份单测 + `hall` + `hallfilter`（搜索 / 筛选 /
 - 大厅现在一次渲染 2500 张卡片（DOM 稍重，但搜索/筛选为纯前端隐藏切换）；手机端 `mobile` 用例对新增档案只做抽样，新增档案的 390 宽全量校验在 `new1`–`new14` 里。
 - 返回定位依赖同标签页的 `sessionStorage`（浏览器关闭标签即失效）；跨标签或手动输入地址进大厅时不会自动定位，可用 `?from=编号` 兜底。
 - 新增 2392 份的 E2E 为批量冒烟（加载 / 钩子结局 / 手机宽 / 无报错），不代表每份都经过真人完整通关试玩；通关手感与难度参数仍可能有主观偏差。
+- 真通关抽检 `realplay` 目前只覆盖 7 份（110、1001、1458、1502、2408、2489、2501）；它上线时抓到 2489《沙漏迷宫》第一关右侧目标在墙后、沙袋推不到，已把该关目标从 (5,4) 改到 (4,4) 修好。其余 2385 份仍只过了批量冒烟。
 - 旧副本 `../kulu-xmas-ad/` 是否删除待确认。
 
 ## 致谢

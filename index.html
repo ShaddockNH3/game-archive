@@ -52,6 +52,15 @@ h1{margin:8px 0 0;font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:
 .rand:disabled{opacity:.4;cursor:default}
 .filterInfo{max-width:1120px;margin:0 auto 12px;font:11px/1.4 var(--mono);letter-spacing:.06em;color:#6d7584;min-height:16px}
 .filterInfo[hidden]{display:none}
+.subbar{max-width:1120px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.sel{display:inline-flex;align-items:center;gap:6px;font:10.5px/1 var(--mono);letter-spacing:.1em;color:#6d7584;min-width:0}
+.sel span{flex:0 0 auto}
+.sel select{
+  height:34px;max-width:min(330px,72vw);padding:0 8px;border:1px solid var(--line);border-radius:3px;
+  background:#10141b;color:var(--bone);font:11px/1 var(--mono);letter-spacing:.04em;outline:none;cursor:pointer;
+  color-scheme:dark;
+}
+.sel select:focus{border-color:#4a5568;box-shadow:0 0 0 2px rgba(226,174,82,.12)}
 .grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
 .card{
   position:relative;display:flex;flex-direction:column;min-height:186px;padding:16px 16px 13px;
@@ -138,6 +147,8 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
   #q{flex:1 1 100%}
   .chips{flex:1 1 100%}
   .rand{flex:1 1 100%}
+  .sel{flex:1 1 100%}
+  .sel select{flex:1 1 auto;max-width:none}
 }
 </style>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
@@ -153,9 +164,22 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
 </div>
 <p class="lead">这里收着<em>两千五百份</em>不太对劲的小游戏。每份档案单独封存，打开就能玩；每份里都藏着一个异常编号。集齐前十八份（001–018），档案柜后面会多一扇门；020–2501 是后来追加的两千四百八十二份——从 001 数到 2501 只少一个 019，两千五百份档案，少一份都不算齐。<span id="doorHint"></span></p>
 <div class="toolbar" id="toolbar">
-  <input id="q" type="search" placeholder="搜标题 / 编号 / slug…" aria-label="搜索档案" autocomplete="off">
+  <input id="q" type="search" placeholder="搜标题 / 编号 / slug / 主题…" aria-label="搜索档案" autocomplete="off">
   <div class="chips" id="chips" role="group" aria-label="按类别筛选"></div>
-  <button class="rand" id="rand" type="button" title="从当前筛选结果里随机打开一份">随便一份</button>
+  <button class="rand" id="rand" type="button" title="从当前筛选结果里随机打开一份（优先没通关的）">随便一份</button>
+</div>
+<div class="subbar" id="subbar">
+  <label class="sel"><span>主题</span><select id="themeSel" aria-label="按主题批次筛选"></select></label>
+  <label class="sel"><span>进度</span><select id="progSel" aria-label="按通关进度筛选">
+    <option value="all">全部进度</option>
+    <option value="todo">未通关</option>
+    <option value="done">已通关</option>
+  </select></label>
+  <label class="sel"><span>排序</span><select id="sortSel" aria-label="排序方式">
+    <option value="no">编号顺序</option>
+    <option value="title">按标题</option>
+    <option value="cat">按分类</option>
+  </select></label>
 </div>
 <div class="filterInfo" id="filterInfo" hidden></div>
 <main class="grid" id="grid"></main>
@@ -222,10 +246,60 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     card.appendChild(meta);
     frag.appendChild(card);
     // 预计算搜索索引，避免每次输入重复拼接
-    var hay = (g.no + ' ' + g.title + ' ' + g.tagline + ' ' + g.slug + ' ' + (CAT[g.category] || g.category) + ' ' + g.category + ' ' + g.fragment).toLowerCase();
-    cards.push({ g: g, node: card, hay: hay, done: done });
+    var hay = (g.no + ' ' + g.title + ' ' + g.tagline + ' ' + g.slug + ' ' + (CAT[g.category] || g.category) + ' ' + g.category + ' ' + g.fragment + ' ' + (g.batch || '') + ' ' + (g.theme || '')).toLowerCase();
+    cards.push({ g: g, node: card, hay: hay, done: done, has: has });
   });
   grid.appendChild(frag);
+
+  // ---------- 主题 / 进度 / 排序 ----------
+  var themeSel = document.getElementById('themeSel');
+  var progSel = document.getElementById('progSel');
+  var sortSel = document.getElementById('sortSel');
+  var activeTheme = 'all';
+  var activeProg = 'all';
+  var sortBy = 'no';
+  var batchList = [];
+  var batchMap = {};
+  data.games.forEach(function (g) {
+    var key = g.batch || '';
+    if (!batchMap[key]) {
+      batchMap[key] = { key: key, theme: g.theme || '', from: g.no, to: g.no, count: 0 };
+      batchList.push(batchMap[key]);
+    }
+    batchMap[key].to = g.no;
+    batchMap[key].count++;
+  });
+  function themeName(key) {
+    var b = batchMap[key];
+    if (!b) return key;
+    return (b.key === 'main' || b.key === 'early') ? b.theme : (b.key + ' ' + b.theme);
+  }
+  (function buildThemeOptions() {
+    var all = el('option');
+    all.value = 'all';
+    all.textContent = '全部主题（' + data.games.length + ' 份）';
+    themeSel.appendChild(all);
+    batchList.forEach(function (b) {
+      var o = el('option');
+      o.value = b.key;
+      o.textContent = themeName(b.key) + ' · ' + b.from + '–' + b.to + '（' + b.count + '）';
+      themeSel.appendChild(o);
+    });
+  })();
+  themeSel.addEventListener('change', function () { activeTheme = themeSel.value; applyFilter(); });
+  progSel.addEventListener('change', function () { activeProg = progSel.value; applyFilter(); });
+  function cmpNo(a, b) { return Number(a.g.no) - Number(b.g.no); }
+  var CAT_RANK = { ad: 0, puzzle: 1, mystery: 2, meta: 3, classic: 4 };
+  function applySort() {
+    var order = cards.slice();
+    if (sortBy === 'title') order.sort(function (a, b) { return a.g.title.localeCompare(b.g.title, 'zh-Hans-CN') || cmpNo(a, b); });
+    else if (sortBy === 'cat') order.sort(function (a, b) { return (CAT_RANK[a.g.category] - CAT_RANK[b.g.category]) || cmpNo(a, b); });
+    else order.sort(cmpNo);
+    var f = document.createDocumentFragment();
+    order.forEach(function (c) { f.appendChild(c.node); });
+    grid.appendChild(f);
+  }
+  sortSel.addEventListener('change', function () { sortBy = sortSel.value; applySort(); });
 
   var doneCount = data.games.filter(function (g) { return g.status === 'done'; }).length;
   var total = data.games.length;
@@ -271,10 +345,13 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     var gotMap = {};
     got.forEach(function (f) { gotMap[f] = 1; });
     cards.forEach(function (c) {
+      var has = !!gotMap[c.g.fragment];
+      c.has = has;
       var f = c.node.querySelector('.frag');
-      if (f) f.classList.toggle('got', !!gotMap[c.g.fragment]);
+      if (f) f.classList.toggle('got', has);
     });
     paintCounts();
+    if (activeProg !== 'all') applyFilter();
   }
 
   // 搜索 / 类别筛选 / 随机一份
@@ -309,6 +386,7 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
   };
 
   var visibleDone = [];
+  var visibleUndone = [];
   function applyFilter() {
     var term = q.value.trim().toLowerCase();
     var special = term ? (SPECIAL[term] || '') : '';
@@ -319,22 +397,36 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     }
     var shown = 0;
     visibleDone = [];
+    visibleUndone = [];
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      var ok = (activeCat === 'all' || c.g.category === activeCat) && (!term || c.hay.indexOf(term) >= 0);
+      var ok = (activeCat === 'all' || c.g.category === activeCat) &&
+        (activeTheme === 'all' || c.g.batch === activeTheme) &&
+        (!term || c.hay.indexOf(term) >= 0) &&
+        (activeProg === 'all' || (activeProg === 'done' ? c.has : !c.has));
       c.node.hidden = !ok;
       if (ok) {
         shown++;
-        if (c.done) visibleDone.push(c.g.path);
+        if (c.done) {
+          visibleDone.push(c.g.path);
+          if (!c.has) visibleUndone.push(c.g.path);
+        }
       }
     }
     emptyEl.hidden = shown > 0;
-    if (activeCat === 'all' && !term && !special) {
+    var filtered = activeCat !== 'all' || !!term || activeTheme !== 'all' || activeProg !== 'all';
+    if (!filtered && !special) {
       filterInfo.hidden = true;
       filterInfo.textContent = '';
     } else {
       filterInfo.hidden = false;
-      var base = (activeCat === 'all' && !term) ? '' : '筛选中：' + shown + ' / ' + cards.length + ' 份' + (term ? ' · 关键词「' + q.value.trim() + '」' : '') + (activeCat !== 'all' ? ' · ' + CAT[activeCat] : '');
+      var base = filtered
+        ? '筛选中：' + shown + ' / ' + cards.length + ' 份' +
+          (term ? ' · 关键词「' + q.value.trim() + '」' : '') +
+          (activeCat !== 'all' ? ' · ' + CAT[activeCat] : '') +
+          (activeTheme !== 'all' ? ' · 主题：' + themeName(activeTheme) : '') +
+          (activeProg !== 'all' ? (activeProg === 'done' ? ' · 已通关' : ' · 未通关') : '')
+        : '';
       filterInfo.textContent = base + (special ? (base ? ' · ' : '') + special : '');
     }
     document.getElementById('rand').disabled = visibleDone.length === 0;
@@ -370,7 +462,8 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
       }
     }
     randTimer = setTimeout(function () {
-      location.href = visibleDone[Math.floor(Math.random() * visibleDone.length)];
+      var pool = visibleUndone.length ? visibleUndone : visibleDone;
+      location.href = pool[Math.floor(Math.random() * pool.length)];
     }, 90);
   });
 
@@ -400,6 +493,10 @@ footer{max-width:1120px;margin:28px auto 0;padding-top:14px;border-top:1px solid
     if (target.node.hidden) {
       q.value = '';
       activeCat = 'all';
+      activeTheme = 'all';
+      activeProg = 'all';
+      themeSel.value = 'all';
+      progSel.value = 'all';
       Object.keys(chipNodes).forEach(function (k) { chipNodes[k].classList.toggle('on', k === 'all'); });
       applyFilter();
     }

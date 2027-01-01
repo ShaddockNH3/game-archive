@@ -28,6 +28,37 @@ const archiveJsPath = path.join(root, 'archive.js');
 if (!fs.existsSync(archiveJsPath)) problems.push('缺少 archive.js，先跑 node tools/build-archive.js');
 else if (fs.readFileSync(archiveJsPath, 'utf8') !== expectedJs) problems.push('archive.js 与 archive.json 不同步，先跑 node tools/build-archive.js');
 
+// 1.5 主题批次：每条必须有 batch/theme；同批次主题名一致、编号连续，合起来覆盖 001–2501（019 除外）
+(function checkThemes() {
+  const group = new Map();
+  for (const g of data.games) {
+    if (!g.batch || !g.theme) { problems.push(g.no + ' 缺少 batch/theme 字段'); continue; }
+    if (!group.has(g.batch)) group.set(g.batch, { theme: g.theme, nos: [] });
+    const it = group.get(g.batch);
+    if (it.theme !== g.theme) problems.push('批次 ' + g.batch + ' 主题名不一致：「' + it.theme + '」 vs 「' + g.theme + '」(' + g.no + ')');
+    it.nos.push(Number(g.no));
+  }
+  const allNos = new Set();
+  for (const [b, it] of group) {
+    const nums = it.nos.slice().sort((x, y) => x - y);
+    if (new Set(nums).size !== nums.length) problems.push('批次 ' + b + ' 内有重复编号');
+    for (let i = 1; i < nums.length; i++) {
+      if (nums[i] !== nums[i - 1] + 1) { problems.push('批次 ' + b + ' 编号不连续: ' + nums[i - 1] + ' → ' + nums[i]); break; }
+    }
+    nums.forEach((n) => allNos.add(n));
+  }
+  for (let n = 1; n <= 2501; n++) {
+    if (n === 19) continue;
+    if (!allNos.has(n)) problems.push('编号 ' + String(n).padStart(3, '0') + ' 不属于任何主题批次');
+  }
+  for (const n of allNos) if (n === 19 || n > 2501) problems.push('主题批次含越界编号: ' + n);
+  const numeric = [...group.keys()].filter((b) => b !== 'main' && b !== 'early').sort();
+  numeric.forEach((b, i) => {
+    const want = String(i + 1).padStart(2, '0');
+    if (b !== want) problems.push('主题批次编号应从 01 连续递增：期望 ' + want + '，实际 ' + b);
+  });
+})();
+
 // 2. 每个条目
 for (const g of data.games) {
   const file = path.join(root, g.path);
@@ -57,6 +88,11 @@ for (const g of data.games) {
   // 乱码（替换符 / 控制字符）
   const bad = [...html].filter((ch) => ch === '\uFFFD' || (ch.charCodeAt(0) < 32 && !'\n\t\r'.includes(ch)));
   if (bad.length) problems.push(g.path + ' 含乱码或控制字符 ' + bad.length + ' 个');
+  // 测试钩子不得挂在内联事件或点击/按键监听上（防止玩家一键通关；钩子供自动化测试直接调用）
+  if (/\bon[a-z]+\s*=\s*["'][^"']*__GA_FINISH/i.test(html)) problems.push(g.path + ' 把 __GA_FINISH 绑在了内联事件上');
+  if (/addEventListener\s*\(\s*["'](?:click|pointerdown|mousedown|touchstart|keydown)["']\s*,\s*(?:function\s*\([^)]*\)\s*\{\s*)?(?:window\.)?__GA_FINISH\b/.test(html)) {
+    problems.push(g.path + ' 把 __GA_FINISH 直接绑成了点击/按键监听');
+  }
   notes.push('  ok  ' + g.no + '  ' + g.slug + '  ' + Math.round(html.length / 1024) + ' KB');
 }
 

@@ -139,8 +139,10 @@ const CASES = [
   ['new14', 'new14.js', '新增档案 2402–2501（批量冒烟 + 结局 + 390 宽）'],
   ['hall', 'hall.js', '大厅：卡片、编号统计、地下室入口与 019 标记'],
   ['hallfilter', 'hall-filter.js', '大厅工具栏：搜索、类别筛选、空结果与随便一份'],
+  ['hallindex', 'hall-index.js', '大厅索引：主题批次、通关进度、排序与随机优先未通关'],
   ['hallreturn', 'hall-return.js', '大厅返回定位：从档案退回时回到刚才那一格'],
   ['hallegs', 'hall-eggs.js', '大厅彩蛋：搜索暗号、彩蛋档案清单、Konami、连点'],
+  ['realplay', 'realplay.js', '真通关抽检：7 份不调钩子、真实点按/按键打到结局'],
   ['basement', 'basement.js', '地下室：18 个柜子 → 019 号柜 → 归档结局'],
   ['mobile', 'mobile.js', '手机 390 宽：全部页面无横向溢出'],
 ];
