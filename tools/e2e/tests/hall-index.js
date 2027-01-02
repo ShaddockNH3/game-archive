@@ -26,7 +26,7 @@ const HALL = BASE + 'index.html';
   })()`);
   const batches = [];
   ALL.forEach(function (g) { if (batches.indexOf(g.batch) < 0) batches.push(g.batch); });
-  chk(optInfo.n === batches.length + 1 && batches.length === 59, '主题下拉 = 全部 + ' + batches.length + ' 个批次', String(optInfo.n));
+  chk(optInfo.n === batches.length + 1 && batches.length === 60, '主题下拉 = 全部 + ' + batches.length + ' 个批次', String(optInfo.n));
   chk(optInfo.vals[0] === 'all' && optInfo.first.indexOf(String(ALL.length)) >= 0, '默认选项是全部主题（' + ALL.length + ' 份）', optInfo.first);
   chk(['all'].concat(batches).every(function (v, i) { return optInfo.vals[i] === v; }), '主题选项顺序与 archive.json 批次顺序一致');
 
