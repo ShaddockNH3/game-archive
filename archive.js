@@ -42075,6 +42075,66 @@ window.GAME_ARCHIVE = {
       "theme": "续卷 · 弱智加页",
       "status": "done",
       "fragment": "FRAG-3507"
+    },
+    {
+      "no": "3508",
+      "slug": "sr-client-revise",
+      "path": "games/3508-sr-client-revise/index.html",
+      "title": "甲方说再改改",
+      "tagline": "接私活给王总做logo：一个方块一行字，五轮神人需求，照着刻度档名改对再发过去；改错了他阴阳怪气退回重改，末轮他说还是第一版好。",
+      "category": "ad",
+      "batch": "58",
+      "theme": "续卷 · 神人加页",
+      "status": "done",
+      "fragment": "FRAG-3508"
+    },
+    {
+      "no": "3509",
+      "slug": "sr-canteen-ladle",
+      "path": "games/3509-sr-canteen-ladle/index.html",
+      "title": "阿姨今天手不抖",
+      "tagline": "三号窗口的阿姨舀菜从不手抖——她自己说的。勺子盛着菜在餐盘上方匀速打摆，你只能趁它正对盘心那一瞬按「接住」，三道全接稳她才认账。",
+      "category": "classic",
+      "batch": "58",
+      "theme": "续卷 · 神人加页",
+      "status": "done",
+      "fragment": "FRAG-3509"
+    },
+    {
+      "no": "3510",
+      "slug": "sr-group-repeat",
+      "path": "games/3510-sr-group-repeat/index.html",
+      "title": "六人群里五个复读机",
+      "tagline": "六人小群每晚玩复读接龙：群主抛一句，五台复读机照抄，总有一台忍不住偷偷改一处；三轮，把它点出来。",
+      "category": "puzzle",
+      "batch": "58",
+      "theme": "续卷 · 神人加页",
+      "status": "done",
+      "fragment": "FRAG-3510"
+    },
+    {
+      "no": "3511",
+      "slug": "sr-upstairs-sound",
+      "path": "games/3511-sr-upstairs-sound/index.html",
+      "title": "楼上那个神人",
+      "tagline": "502 每晚 23:47 准时开工。三段怪声、几条线索、四个选项；三个晚上全推对了，你才敢上去敲门。",
+      "category": "mystery",
+      "batch": "58",
+      "theme": "续卷 · 神人加页",
+      "status": "done",
+      "fragment": "FRAG-3511"
+    },
+    {
+      "no": "3512",
+      "slug": "sr-weirdo-archive",
+      "path": "games/3512-sr-weirdo-archive/index.html",
+      "title": "神人收容档案",
+      "tagline": "档案室新腾了一只柜子，专收网上的神人：一条发言里藏着两处不对劲，把对的异常标签点出来再按归档，他才肯进柜。",
+      "category": "meta",
+      "batch": "58",
+      "theme": "续卷 · 神人加页",
+      "status": "done",
+      "fragment": "FRAG-3512"
     }
   ]
 };
