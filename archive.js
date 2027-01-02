@@ -42015,6 +42015,66 @@ window.GAME_ARCHIVE = {
       "theme": "续卷 · 加页",
       "status": "done",
       "fragment": "FRAG-3502"
+    },
+    {
+      "no": "3503",
+      "slug": "regret-fist",
+      "path": "games/3503-regret-fist/index.html",
+      "title": "落手无悔",
+      "tagline": "二手猜拳机出完拳要愣 0.8 秒才落定，落定之前你把手一换就算你赢；赖赢它三局，它才肯认。",
+      "category": "ad",
+      "batch": "57",
+      "theme": "续卷 · 弱智加页",
+      "status": "done",
+      "fragment": "FRAG-3503"
+    },
+    {
+      "no": "3504",
+      "slug": "rz-wooden-man",
+      "path": "games/3504-rz-wooden-man/index.html",
+      "title": "它说数到十",
+      "tagline": "过道尽头那台看门木头人只会数到十，却要守十二格；你每回走几步，全看它这一轮打算撒哪个谎。",
+      "category": "classic",
+      "batch": "57",
+      "theme": "续卷 · 弱智加页",
+      "status": "done",
+      "fragment": "FRAG-3504"
+    },
+    {
+      "no": "3505",
+      "slug": "rz-examiner-rules",
+      "path": "games/3505-rz-examiner-rules/index.html",
+      "title": "找规律，出题人说了算",
+      "tagline": "三道「找规律，填下一项」，你算出的标准答案都会被出题人当场划掉；想拿分，只能照着他的小抄，猜那颗不太灵光的脑袋。",
+      "category": "puzzle",
+      "batch": "57",
+      "theme": "续卷 · 弱智加页",
+      "status": "done",
+      "fragment": "FRAG-3505"
+    },
+    {
+      "no": "3506",
+      "slug": "rz-eat-the-no",
+      "path": "games/3506-rz-eat-the-no/index.html",
+      "title": "它把「不」字吃了",
+      "tagline": "装机弹窗只肯听同意：你写『不同意』，它删掉『不』字回一句『已为您选择：同意』——除非这句拒绝里，一个它认得的否定字都没有。",
+      "category": "meta",
+      "batch": "57",
+      "theme": "续卷 · 弱智加页",
+      "status": "done",
+      "fragment": "FRAG-3506"
+    },
+    {
+      "no": "3507",
+      "slug": "rz-human-agent",
+      "path": "games/3507-rz-human-agent/index.html",
+      "title": "小智没有听错",
+      "tagline": "你只想让它关灯。它自称真人客服、工号 0000，理直气壮地听错了七次；转给人工，来的还是它。",
+      "category": "mystery",
+      "batch": "57",
+      "theme": "续卷 · 弱智加页",
+      "status": "done",
+      "fragment": "FRAG-3507"
     }
   ]
 };
